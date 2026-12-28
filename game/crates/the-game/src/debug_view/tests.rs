@@ -14,19 +14,16 @@ fn view_of(query: &str) -> DebugView {
     DebugView::new(&crate::run_config(query), "a build", true)
 }
 
-fn lent(page: &mut FakePage) -> Keeps<'_> {
-    Keeps {
-        page,
-        now: 0.0,
-        can_draw: true,
-    }
-}
+const NOW: At = At {
+    now: 0.0,
+    can_draw: true,
+};
 
 /// The picture of now with the debug view over it, the lines before it and all of them.
 fn laid(debug: &mut DebugView, play: &mut Play) -> (Vec<Drawn>, Vec<Drawn>) {
     let before = play.draw(1.0).drawn().to_vec();
     debug.draw(play);
-    let all = play.under_the_debug_view().list.drawn().to_vec();
+    let all = play.under_the_debug_view().0.drawn().to_vec();
     (before, all)
 }
 
@@ -79,10 +76,10 @@ fn a_day_with_everything_on_is_the_day_without() {
         let way = ways[step / 40];
         let keys = HerKeys { way, runs: false };
         debug.begin_the_picture(&clock, &mut figures);
-        debug.hears((&b, true), fit, &mut seen, lent(&mut page));
+        debug.hears((&b, true), (fit, NOW), &mut seen, &mut page);
         seen.step_timed(STEP, keys, &mut debug.timing(&clock));
         plain.step(STEP, keys);
-        debug.a_step_was_taken(1.0, &mut seen, lent(&mut page));
+        debug.a_step_was_taken((1.0, 0.0), &mut seen, &mut page);
         debug.follow_the_screens(Stands::Nothing, &seen);
         debug.see_the_picture(STEP, &seen, fit);
         debug.note_the_moment((Stands::Nothing, 0), 0, &seen);
@@ -90,18 +87,43 @@ fn a_day_with_everything_on_is_the_day_without() {
         assert!(all.len() > before.len() + 1000, "all of it is on");
         assert_eq!(all[..before.len()], before, "and lies over the picture");
         let took = Took {
+            now: 0.0,
             seconds: STEP,
             work_ms: 1.0,
             calls: 1,
             lines: 1,
             quads: 1,
         };
-        debug.a_picture_is_drawn(took, &mut seen, lent(&mut page));
+        debug.a_picture_is_drawn(took, &mut seen, &mut page);
         assert!(
             everything(&mut seen) == everything(&mut plain),
             "in step {step}"
         );
     }
+}
+
+/// The readout's figures of a second are those of its pictures: three calls to the card, five lines, seven pictures of two
+/// triangles each.
+#[test]
+fn what_a_picture_took_is_what_the_readout_counts() {
+    let mut play = play_with(plays(), "day=5");
+    let mut debug = view_of("layers=4");
+    debug.a_walk_begins(&play);
+    let mut page = FakePage::default();
+    let took = Took {
+        now: 0.0,
+        seconds: 1.0,
+        work_ms: 2.0,
+        calls: 3,
+        lines: 5,
+        quads: 7,
+    };
+    debug.a_step_was_taken((4.0, 0.0), &mut play, &mut page);
+    debug.a_step_was_taken((3.0, 0.0), &mut play, &mut page);
+    debug.a_picture_is_drawn(took, &mut play, &mut page);
+    let costs = debug.watch.costs();
+    assert_eq!((costs.draws, costs.objects, costs.primitives), (3, 5, 14));
+    assert_eq!((costs.physics_ms, costs.process_ms), (4.0, 2.0));
 }
 
 /// Off, the picture is the game's and nothing is made for anybody.
@@ -198,7 +220,7 @@ fn what_stops_her_and_what_casts_a_shadow_is_outlined_whoever_owns_it() {
         let lines = lines_of("3", &mut play).len();
         assert_eq!(lines, solid.len() + strikes + 2);
 
-        let cast = play.under_the_debug_view().cast;
+        let cast = play.under_the_debug_view().2.clone();
         let drawn = play.draw(1.0).drawn();
         let mut all = 0;
         for (shaded, lines) in shaded.iter_mut().zip(cast) {
@@ -238,12 +260,12 @@ fn a_startled_walker_has_two_levels_more() {
     }
     assert!(startled(&play), "somebody runs into her");
     let with = lines_of("1", &mut play).len();
-    let under = play.under_the_debug_view();
-    let crowd = under.of.people.crowd().everybody();
+    let (list, of, _) = play.under_the_debug_view();
+    let crowd = of.people.crowd().everybody();
     let crowd: Vec<_> = crowd.map(|body| (body.now(), None)).collect();
-    let before = under.list.drawn().len();
-    view::fields(under.list, under.of.events.living(), &crowd, &under.of.now);
-    let without = under.list.drawn().len() - before;
+    let before = list.drawn().len();
+    view::fields(list, of.events.living(), &crowd, &of.now);
+    let without = list.drawn().len() - before;
     assert!(with > without && without > 0, "{with} and {without}");
 }
 
@@ -263,7 +285,7 @@ fn in_the_building_the_map_is_neither_drawn_nor_tapped() {
     let tap = ScreenInput::Down(ports::Pointer::Mouse, base::screen::DESIGN_SIZE * 0.5);
     let mut page = FakePage::default();
     let mut hears = |debug: &mut DebugView, play: &mut Play| {
-        debug.hears((&tap, true), fit, play, lent(&mut page))
+        debug.hears((&tap, true), (fit, NOW), play, &mut page)
     };
     assert!(!hears(&mut debug, &mut play));
     debug.is_in_a_city = true;

@@ -139,3 +139,25 @@ fn who_refuses_a_log_has_the_pages_own_lines_alone() {
     assert_eq!(page.log_file(&desk.store), None);
     assert!(kept_logs(&desk.browser).is_empty());
 }
+
+/// What the page alone knows stands in the open log under its own kind: what did not load, and what no sheet has.
+#[test]
+fn what_the_page_alone_knows_stands_in_the_log() {
+    let table = without(|line| line.starts_with("props/chalk_mark "));
+    let (mut page, mut desk) = Desk::open_with(table, "day=5", WIDE, false);
+    desk.sheets.problems.push("one did not load".to_owned());
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    desk.show(&mut page, 1, 0.0, &[]);
+    let lines = &desk.page.lines;
+    for said in [
+        "  page     one did not load",
+        "  page     no sheet has the picture props/chalk_mark",
+    ] {
+        assert!(
+            lines.iter().any(|line| line.ends_with(said)),
+            "{said}: {lines:#?}"
+        );
+    }
+}

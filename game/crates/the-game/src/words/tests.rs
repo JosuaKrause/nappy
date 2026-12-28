@@ -22,7 +22,7 @@ fn an_address_without_words_changes_nothing() {
 /// The debug view's layers stand behind one word, and the readout's number among them is this page's own.
 #[test]
 fn layers_are_one_word_with_all_their_numbers() {
-    let config = run_config("?layers=1,4,3,map&skip=events,crowd&day=5");
+    let config = run_config("?layers=1,4,3,map&debug=1&skip=events,crowd&day=5");
     assert_eq!(config.layers_override(), [1, 3]);
     assert!(config.asks_for_the_map());
     assert!(config.leaves_out_the_events() && config.leaves_out_the_crowd());

@@ -72,6 +72,16 @@ pub(crate) fn tell_the_log(play: &mut Play, told: &[Told]) {
     play.with_the_log(|log, watched, _, told, trace| log.hear(watched, told, trace));
 }
 
+/// A part of the step under way leaves this for the log.
+pub(crate) fn note(play: &mut Play, text: &str) {
+    play.trace.note("test", text.to_owned());
+}
+
+/// Somebody is sent after her, as a torn sheet brings him.
+pub(crate) fn send_a_pursuer(play: &mut Play) {
+    play.with_the_events(Events::send_a_pursuer);
+}
+
 /// The baby is as excited as it can be.
 pub(crate) fn excite(play: &mut Play) {
     play.day.baby.set_meters(0.0, tuning::METER_MAX);
@@ -84,7 +94,7 @@ pub(crate) fn walk(play: &mut Play, way: Vec2, steps: u32) {
 }
 
 /// The baby falls asleep with her at home, and the day is settled.
-fn win(play: &mut Play) {
+pub(crate) fn win(play: &mut Play) {
     let map = &play.city().map;
     let home = map.grid().middle_of(map.home_tile());
     play.put_her(home);
@@ -975,6 +985,38 @@ fn a_look_at_another_place_begins_there() {
     );
 }
 
+/// The rims count as rims, and whoever is drawn after one as what they are.
+#[test]
+fn the_list_says_how_much_of_it_is_rims() {
+    let mut play = play("day=5");
+    let near = {
+        let mut bodies = play.people.crowd().everybody();
+        bodies.next().expect("somebody is out").now().place
+    };
+    put(&mut play, near);
+    let of = |play: &mut Play, wanted: DrawKind| {
+        let counts = play.draw(1.0).counts();
+        let kind = counts.iter().find(|(kind, _)| *kind == wanted);
+        kind.map_or(0, |(_, many)| *many)
+    };
+    for _ in 0..90 {
+        walk(&mut play, Vec2::ZERO, 1);
+        play.light_the_rims(0.1);
+        if of(&mut play, DrawKind::Halos) > 0 {
+            break;
+        }
+    }
+    let rims = of(&mut play, DrawKind::Halos);
+    let all = play.draw(1.0).drawn().len();
+    let crowd = of(&mut play, DrawKind::Crowd);
+    play.halo = screens::ExcitementHalo::default();
+    assert!(
+        rims > 0 && all - play.draw(1.0).drawn().len() == rims,
+        "{rims} of {all}"
+    );
+    assert_eq!(of(&mut play, DrawKind::Crowd), crowd);
+}
+
 /// What the frame's record is told of the list: how much of it is she and how much the city.
 #[test]
 fn the_list_says_what_is_scenery_and_what_is_she() {
@@ -985,6 +1027,7 @@ fn the_list_says_what_is_scenery_and_what_is_she() {
         (DrawKind::Player, her),
         (DrawKind::Events, events),
         (DrawKind::Crowd, crowd),
+        (DrawKind::Other, 0),
     ] = counts[..]
     else {
         panic!("{counts:?}");

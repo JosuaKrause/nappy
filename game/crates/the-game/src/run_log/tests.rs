@@ -1,11 +1,13 @@
 //! The log over a real play, with every part in its place: that it changes nothing, and that what it is lent is the play's.
 //! What the log makes of it is `the-run-log`'s own suite's.
 
-use crate::play::tests::{excite, play_with, plays, put, tell_the_log, told_of_a_bump, walk};
+use crate::play::tests::{
+    excite, note, play_with, plays, put, send_a_pursuer, tell_the_log, told_of_a_bump, walk, win,
+};
 use crate::{Play, RunLog};
 use base::Vec2;
 use facts::WorldMap as _;
-use ports::Told;
+use ports::{CrowdId, LiveEvents as _, Told};
 
 fn everything(play: &mut Play) -> String {
     let people = play.counted();
@@ -171,4 +173,112 @@ fn an_events_bump_says_what_the_crowd_gives_her() {
         _ => None,
     });
     assert!(matches!(given, Some(Some(_))), "{told:?}");
+}
+
+fn said(lines: &[String], what: &str) -> Vec<usize> {
+    let lines = lines.iter().enumerate();
+    let with = lines.filter(|(_, line)| line.contains(what));
+    with.map(|(at, _)| at).collect()
+}
+
+/// A step hears what it told itself, however much the one before told.
+#[test]
+fn what_a_step_tells_is_heard_whatever_the_last_one_told() {
+    let mut play = play_with(plays(), "day=5");
+    tell_the_log(&mut play, &[const { Told::CityWentQuiet }; 90]);
+    play.take_lines();
+    walk(&mut play, Vec2::ZERO, 1);
+    tell_the_log(&mut play, &[Told::CityWentQuiet]);
+    assert_eq!(said(&play.take_lines(), "the blackout came").len(), 1);
+}
+
+/// What the step noted before the day ended stands above how it ended, a won one too.
+#[test]
+fn what_was_noted_before_the_end_stands_above_it() {
+    let mut play = play_with(plays(), "day=5");
+    walk(&mut play, Vec2::ZERO, 1);
+    play.take_lines();
+    note(&mut play, "noted before the end");
+    win(&mut play);
+    let lines = play.take_lines();
+    let (noted, home) = (said(&lines, "noted before"), said(&lines, "  home  "));
+    assert!(noted.len() == 1 && home.len() == 1, "{lines:#?}");
+    assert!(noted < home, "{lines:#?}");
+}
+
+/// Whoever comes after her from outside the picture has a badge at its edge, and the log says when it came up.
+#[test]
+fn a_badge_at_the_edge_is_a_line() {
+    let mut play = play_with(plays(), "day=9");
+    walk(&mut play, Vec2::DOWN, 30);
+    send_a_pursuer(&mut play);
+    let mut lines = Vec::new();
+    for _ in 0..600 {
+        walk(&mut play, Vec2::RIGHT, 1);
+        lines.append(&mut play.take_lines());
+        if !said(&lines, "edge badge: ").is_empty() {
+            return;
+        }
+    }
+    panic!("no badge in {lines:#?}");
+}
+
+/// The line of a day lost by crying says how much of it came from the crowd round her.
+#[test]
+fn a_lost_day_says_what_the_crowd_gave_her() {
+    let mut play = play_with(plays(), "day=5");
+    walk(&mut play, Vec2::ZERO, 30);
+    let near = {
+        let mut bodies = play.people().crowd().everybody();
+        let walker = bodies.find(|body| matches!(body.now().id, CrowdId::Walker(_)));
+        walker.expect("somebody is out").now().place
+    };
+    put(&mut play, near);
+    for _ in 0..60 {
+        excite(&mut play);
+        walk(&mut play, Vec2::ZERO, 1);
+        if play.end().is_some() {
+            break;
+        }
+    }
+    let lines = play.take_lines();
+    let lost = lines.iter().find(|line| line.contains("  lost     lost_"));
+    let lost = lost.unwrap_or_else(|| panic!("the day is lost: {lines:#?}"));
+    assert!(
+        lost.contains("(crowd ") && !lost.contains("(crowd 0.0,"),
+        "{lost}"
+    );
+}
+
+/// A figure of an event that is walked into tells the bump, and cannot ask the crowd what it gives her meanwhile: that is
+/// said in the same step.
+#[test]
+fn an_event_she_walks_into_tells_what_the_crowd_gives_her() {
+    let bumps = |play: &Play| -> Vec<Option<f64>> {
+        let told = play.told().iter();
+        told.filter_map(|told| match told {
+            Told::CrowdBumped(_, given) => Some(*given),
+            _ => None,
+        })
+        .collect()
+    };
+    let mut by_an_event = 0;
+    for day in [3, 5, 9] {
+        let mut play = play_with(plays(), &format!("day={day}"));
+        walk(&mut play, Vec2::ZERO, 1);
+        let figures: Vec<_> = {
+            let living = play.events().living();
+            let all = living.ids().iter().filter_map(|id| living.now(*id));
+            let walked_into = all.filter(|event| event.row.is_bumped_into());
+            walked_into.map(|event| event.place).collect()
+        };
+        for figure in figures {
+            put(&mut play, figure);
+            walk(&mut play, Vec2::ZERO, 1);
+            let bumps = bumps(&play);
+            assert!(bumps.iter().all(Option::is_some), "day {day}: {bumps:?}");
+            by_an_event += bumps.len();
+        }
+    }
+    assert!(by_an_event > 0, "she walks into somebody");
 }

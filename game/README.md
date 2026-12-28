@@ -49,6 +49,8 @@ game asks by the plain names. The page takes the old game's flags as words of it
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
+The page is a debug build: the number keys, `M` and `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
+`?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view").
 **A run is kept at the plain address alone**: any word behind the `?` makes it a day tried out, which neither reads nor writes the
 save.
 

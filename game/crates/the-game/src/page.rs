@@ -1,6 +1,6 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::debug_view::{self, DebugView, Keeps, Took};
+use crate::debug_view::{self, At, DebugView, Took};
 use crate::front::{Front, Laid, Stands, lay_the_picture, paper};
 use crate::kept_run::{KeptRun, counted};
 use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
@@ -521,12 +521,8 @@ impl Page {
                 let took = (lent.clock)() - from;
                 steps_ms += took;
                 lent.figures.note("a_step_ms", took);
-                let keeps = Keeps {
-                    page: &mut *lent.page,
-                    now: from + took,
-                    can_draw: true,
-                };
-                self.debug.a_step_was_taken(took, play, keeps);
+                self.debug
+                    .a_step_was_taken((took, from + took), play, lent.page);
                 self.front.hear(play);
                 if play.told().contains(&Told::LetOutOfTheHold) {
                     self.controls.stand_still_after_the_hold();
@@ -623,18 +619,14 @@ impl Page {
             let now = (lent.clock)();
             lent.figures.note("a_picture_ms", now - from);
             let took = Took {
+                now,
                 seconds: lent.turn.seconds,
                 work_ms: now - from_the_first - steps_ms,
                 calls,
                 lines,
                 quads: self.work.count(),
             };
-            let keeps = Keeps {
-                page: &mut *lent.page,
-                now,
-                can_draw: true,
-            };
-            self.debug.a_picture_is_drawn(took, play, keeps);
+            self.debug.a_picture_is_drawn(took, play, lent.page);
         }
     }
 
@@ -713,14 +705,16 @@ impl Page {
             }
             let is_heard = self.returned.hears(*lent.now);
             let now = self.now_of(play, lent);
-            let keeps = Keeps {
-                page: &mut *lent.page,
+            let at = At {
                 now: (lent.clock)(),
                 can_draw: lent.surface.is_ready(),
             };
-            let of_the_debug_view =
-                self.debug
-                    .hears((input, is_heard && may_press), *lent.fit, play, keeps);
+            let of_the_debug_view = self.debug.hears(
+                (input, is_heard && may_press),
+                (*lent.fit, at),
+                play,
+                lent.page,
+            );
             if of_the_debug_view {
                 continue;
             }

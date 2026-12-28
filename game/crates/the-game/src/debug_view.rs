@@ -5,10 +5,9 @@
 //! else**, and a step keeps her way for the map alone: one distance compared.
 
 use crate::front::{Stands, paper};
-use crate::play::Under;
 use crate::{City, Play};
 use base::{Bucket, Cell, DrawKind, FrameTiming, Json, NoFrameTiming, RunTrace};
-use day_flow::Mode;
+use day_flow::{Mode, Moment};
 use facts::{RouteTree, WorldMap as _};
 use frame_figures::{
     Abroad, Bursts, CAPACITY, Counter, DayMap, DebugLayer, FrameWatch, GRAPH_AT, Graph, Ground,
@@ -29,10 +28,9 @@ const READOUT_LETTERS: f64 = 12.0;
 /// The words of the page's link to the record.
 pub(crate) const LINK: &str = "Save the frames";
 
-/// What the page lends for a key that keeps a picture.
-pub(crate) struct Keeps<'a> {
-    pub page: &'a mut dyn Page,
-    /// The page's clock, in milliseconds.
+/// When a key is pressed or a step is through, by the page's clock in milliseconds, and whether anything can be drawn.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct At {
     pub now: f64,
     pub can_draw: bool,
 }
@@ -40,6 +38,8 @@ pub(crate) struct Keeps<'a> {
 /// What a picture took of the card and of the page's time, for the readout.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Took {
+    /// The page's clock once it was drawn, in milliseconds.
+    pub now: f64,
     /// Since the picture before.
     pub seconds: f64,
     /// All the work of the picture but its steps.
@@ -136,8 +136,6 @@ impl DebugView {
     pub fn a_walk_begins(&mut self, play: &Play) {
         self.is_in_a_city = play.day().flow().spec().world_kind() == World::City;
         self.map.day_begins();
-        self.watch.restart();
-        self.shots.restart_schedule();
         self.was_over = false;
     }
 
@@ -154,9 +152,9 @@ impl DebugView {
     pub fn hears(
         &mut self,
         (input, is_heard): (&ScreenInput, bool),
-        fit: ScreenFit,
+        (fit, at): (ScreenFit, At),
         play: &mut Play,
-        keeps: Keeps<'_>,
+        page: &mut dyn Page,
     ) -> bool {
         match *input {
             ScreenInput::Key {
@@ -171,8 +169,9 @@ impl DebugView {
                 self.is_shift_down = false;
                 false
             }
-            ScreenInput::Down(_, at) => {
-                let is_on_it = is_heard && self.shows_the_map() && self.map.is_on_the_map(at, fit);
+            ScreenInput::Down(_, place) => {
+                let is_on_it =
+                    is_heard && self.shows_the_map() && self.map.is_on_the_map(place, fit);
                 if is_on_it {
                     self.switches.close_the_map();
                 }
@@ -185,7 +184,7 @@ impl DebugView {
                 is_repeat: false,
                 has_modifier,
             } if is_heard && (!has_modifier || self.is_shift_down) => {
-                self.switches.answers_the_capture_keys() && self.press(key, play, keeps)
+                self.switches.answers_the_capture_keys() && self.press(key, at, play, page)
             }
             ScreenInput::Key { .. }
             | ScreenInput::Moved(..)
@@ -195,7 +194,7 @@ impl DebugView {
         }
     }
 
-    fn press(&mut self, key: Key, play: &mut Play, keeps: Keeps<'_>) -> bool {
+    fn press(&mut self, key: Key, at: At, play: &mut Play, page: &mut dyn Page) -> bool {
         if let Some(number) = number_of(key) {
             self.switches.press(number, &mut self.graph);
             return true;
@@ -206,18 +205,13 @@ impl DebugView {
                 let context = self.context_of(play);
                 let log = play.log_mut();
                 let name = self.shots.next_name("asked", &log.attempt_in_a_name());
-                self.shots.take_asked();
-                log.picture_asked(&context, &file_name(&name), keeps.page);
+                log.picture_asked(&context, &file_name(&name), page);
             }
             Key::Sign('B') => {
                 let context = format!("asked for an animation burst at {}", self.context_of(play));
                 let mut trace = RunTrace::new();
-                self.bursts.start(
-                    microseconds(keeps.now),
-                    keeps.can_draw,
-                    &context,
-                    &mut trace,
-                );
+                self.bursts
+                    .start(microseconds(at.now), at.can_draw, &context, &mut trace);
                 play.log_mut().take(&mut trace);
             }
             _ => return false,
@@ -249,7 +243,8 @@ impl DebugView {
     /// Which screen stands over the walk now: the readout, the graph and the map come and go with it. Asked in each picture,
     /// and only a change does anything, so that a key pressed behind a screen holds.
     pub fn follow_the_screens(&mut self, stands: Stands, play: &Play) {
-        let is_walked = play.flow().mode() == Mode::Walking;
+        let is_walked = matches!(play.day().flow().moment(), Moment::Walking(_))
+            && play.flow().mode() == Mode::Walking;
         if self.stood.replace((stands, is_walked)) == Some((stands, is_walked)) {
             return;
         }
@@ -268,15 +263,20 @@ impl DebugView {
 
     // ------------------------------------------------------------------------------------------- the steps of a picture ---
 
-    /// A step is through that took so long.
-    pub fn a_step_was_taken(&mut self, took_ms: f64, play: &mut Play, keeps: Keeps<'_>) {
+    /// A step is through, which took so long, at this time of the page's clock.
+    pub fn a_step_was_taken(
+        &mut self,
+        (took_ms, now): (f64, f64),
+        play: &mut Play,
+        page: &mut dyn Page,
+    ) {
         self.longest_step_ms = self.longest_step_ms.max(took_ms);
         if self.is_in_a_city && self.switches.keeps_her_way() && play.is_she_walked() {
             self.map.walked(play.day().her().now());
         }
         let is_over = play.end().is_some();
         if is_over && !self.was_over {
-            self.end_the_burst("day ended", keeps.now, play, keeps.page);
+            self.end_the_burst("day ended", now, play, page);
         }
         self.was_over = is_over;
     }
@@ -340,14 +340,14 @@ impl DebugView {
     }
 
     /// The picture is on the card: the next of a running burst is kept, and what it took is counted for the readout.
-    pub fn a_picture_is_drawn(&mut self, took: Took, play: &mut Play, keeps: Keeps<'_>) {
+    pub fn a_picture_is_drawn(&mut self, took: Took, play: &mut Play, page: &mut dyn Page) {
         if self.bursts.is_active() {
             let mut trace = RunTrace::new();
-            let (name, manifest) = self.bursts.picture(microseconds(keeps.now), &mut trace);
+            let (name, manifest) = self.bursts.picture(microseconds(took.now), &mut trace);
             if let Some(name) = name {
-                keeps.page.keep_the_picture(&file_name(&name));
+                page.keep_the_picture(&file_name(&name));
             }
-            keep_the_manifest(manifest, keeps.page);
+            keep_the_manifest(manifest, page);
             play.log_mut().take(&mut trace);
         }
         let longest_step_ms = std::mem::take(&mut self.longest_step_ms);
@@ -383,11 +383,10 @@ impl DebugView {
     /// Writes what is on over the picture that has just been laid, before it is put in its order: what lies in the city,
     /// then what lies over the screen.
     pub fn draw(&mut self, play: &mut Play) {
-        let under = play.under_the_debug_view();
-        if !under.is_still {
-            self.draw_in_the_city(under);
+        if !play.shows_the_last_picture_of_a_day() {
+            self.draw_in_the_city(play);
         }
-        let Under { list, of, .. } = play.under_the_debug_view();
+        let (list, of, _) = play.under_the_debug_view();
         if self.switches.shows(DebugLayer::Readout) {
             draw_readout(&self.says, list);
         }
@@ -411,14 +410,9 @@ impl DebugView {
         }
     }
 
-    fn draw_in_the_city(&self, under: Under<'_>) {
-        let Under {
-            list,
-            of,
-            made,
-            cast,
-            ..
-        } = under;
+    fn draw_in_the_city(&self, play: &mut Play) {
+        let made = play.made();
+        let (list, of, cast) = play.under_the_debug_view();
         let (her, living) = (of.day.her(), of.events.living());
         if self.switches.shows(DebugLayer::Routes)
             && let Some(tree) = of.day.streets.routes()
@@ -432,7 +426,7 @@ impl DebugView {
         }
         if self.switches.shows(DebugLayer::Shadows) {
             let stroller_at = her.now().place + her.stroller_off().unwrap_or_default();
-            view::shadows(list, &cast, &[], &made.pictures, her.now(), stroller_at);
+            view::shadows(list, cast, &[], &made.pictures, her.now(), stroller_at);
         }
         if self.switches.shows(DebugLayer::Bodies) {
             let City {

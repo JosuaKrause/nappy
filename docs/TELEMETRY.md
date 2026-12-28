@@ -988,6 +988,14 @@ no pre-draw or post-draw callback, so its whole span after the process step is `
 runs in the engine's flush in every mode, so without the window the scenery cost would land in `draw`. Its share of a
 frame's `scenery` is the row's `scenery_deferred_usec`.
 
+**In the new game** the record is schema 3 (`game/crates/frame-figures/src/ledger.rs`), kept under `?framerecord=1` and
+saved by the page's link "Save the frames". What it holds under a name differs in this: `unit_draw` and `physics_tail` stay
+0, since the units drawn as she comes near are part of the events' step (`events`) and there is no engine to do anything
+after a step; `resistance` is the resistance's step, the touch of a mark and what it leads to; `scenery` is the shades
+and fronts laid out ahead of the picture, a piece at a time; `cues` is the rims' choice and the badges' measuring, and
+what lands on her is reckoned as the list is made (`draw`); `render` is laying the list out for the card and handing it
+over. A picture is kept while she walks, in the morning and in the opening shot, and under no screen.
+
 **A slow frame is one that ran into the next refresh: longer than one and a half display
 budgets.** On a display that waits for the refresh a frame lasts one budget or two, so the half
 budget of slack keeps ordinary jitter out while catching every frame that missed. The budget is
@@ -1501,6 +1509,20 @@ A debug build alone has it, never a release page asked with `?debug=1`. `--layer
 on the page, for a phone) starts it on, beside any of the numbers. What does not move is drawn once and
 kept until the day's records or what was placed change; her way is kept a tile apart whether or not the
 map shows.
+
+**What else is its own in the new game's debug view** (`game/crates/the-game/src/debug_view.rs` joins it to the page):
+
+- **Its page opens on what a player sees**, though it is a debug build: the readout comes by its key, by `?debug=1`
+  or by `4` among the layers (`?layers=1,4,map`), and the note stands under `?debug=1` alone.
+- **A key with Control, Alt or Command is the browser's** and turns nothing. Shift alone is how she runs, so a key
+  pressed meanwhile counts.
+- **`P`, `F9` and `B` hand each picture to the browser as a download**: `001-attempt1-asked.png`, and for a burst
+  `burst-<time>-001-frame-0001.png` and on, with `burst-<time>-001-burst.json` once it is over. A browser saves no
+  folder, so what was the folder's name stands before each file's. `tools/clip.sh` reads a folder: put them in one
+  and take that part of the names off.
+- **The page's window reads `unknown`**: the game is told the px its picture is drawn with and no others.
+- **A shadow drawn from a picture is outlined by that picture's box**, a passer-by's too, and a flock has a line for each
+  bird's.
 
 The mapping above is printed once on boot in a debug build. With no `--layers` flag and no
 `--spikes`, a run opens with the readout on and the other six layers off, so an unflagged debug

@@ -9,7 +9,9 @@ The player asked for the map on the M key in the debug build (inbox #3023 in cri
 the day placed by its role with a band where it goes along a way, what was built over, the calm areas' outlines,
 the closed streets' mouths and home; and new on it her place with the way she faces, the way she walked and ran
 since the dawn, and a line of words for each color. `?layers=map` (and `--layers map`) is read by
-`RunConfig::asks_for_the_map()`. The root hands it nothing yet.
+`RunConfig::asks_for_the_map()`. The root's `debug_view.rs` joins it to the page (pull request #3028) with the number
+keys, the readout, the frame's record and the kept pictures: a key with Control, Alt or Command is the browser's, one
+pressed with Shift alone counts, since she runs by it; and the escape's building, which has no city, has no map.
 
 **Held beside the old game.** On city 4242, days 1, 5 and 12, the new map and the picture `TelemetryMap` writes at
 dawn agree tile for tile but for her mark and the grown home. Day 12 has one more wall mark in the old picture,
@@ -26,6 +28,8 @@ of it; her way is one comparison of distance a step, in a debug build alone.
 - Her way is kept in every debug build whether or not the map shows, so that it holds the whole day.
 - A release page asked for its readout (`?debug=1`) has no map, though it has the number keys' layers by address.
 - A tap on the map or on its words takes it away; a tap beside them goes to the game.
+- The page opens on what a player sees, though it is a debug build: the readout waits for its key, `?debug=1` or `4`
+  among the layers (the orchestrating session's decision). In the old game a debug build shows it from the start.
 - Home is grown to 4 by 4 tiles and her way is stronger than in the old picture, for a phone.
 
 **Rejected.** A picture of the grid drawn once into a texture: the list the parts draw into holds no picture made

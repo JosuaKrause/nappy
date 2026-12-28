@@ -95,6 +95,13 @@ fn each_number_turns_its_layer_on_and_off() {
     }
     desk.press(&mut page, Key::Sign('6'));
     assert_eq!(count(&page), (0, true, false));
+    for _ in 0..5 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let bars = lines(&page).filter(|line| {
+        matches!(line.what, Shape::Filled(on) if on.size.x() == 1.0 && line.layer == Layer::Screen)
+    });
+    assert!(bars.count() >= 5, "a bar for each picture");
     desk.press(&mut page, Key::Sign('6'));
     assert_eq!(count(&page), (0, false, false));
 }
@@ -164,12 +171,11 @@ fn a_tap_on_the_map_puts_it_away_and_steers_nobody() {
     }
 }
 
-/// How many tiles of her way are on the map: they stand in the one color nothing else on it has.
-fn tiles_walked(page: &Page) -> usize {
+/// How much of the map has the color that stands before these words of it.
+fn in_the_color_of(page: &Page, said: &str) -> usize {
     let words = lines(page)
-        .position(|line| matches!(&line.what, Shape::Text { words, .. } if words == "walked"));
+        .position(|line| matches!(&line.what, Shape::Text { words, .. } if words == said));
     let words = words.expect("the map stands");
-    // The square before the word has the color her way has.
     let all: Vec<&Drawn> = lines(page).collect();
     let square = all[words - 1].tint;
     let same =
@@ -177,10 +183,44 @@ fn tiles_walked(page: &Page) -> usize {
     all.iter().filter(same).count() - 1
 }
 
+fn tiles_walked(page: &Page) -> usize {
+    in_the_color_of(page, "walked")
+}
+
+/// What is drawn on the map is the day's: its streets, its routes, what is shut and what it placed.
+#[test]
+fn the_map_is_the_days_own() {
+    let (page, _) = walked("day=5&layers=map");
+    for said in [
+        "today's routes",
+        "main road",
+        "closed street",
+        "calm place",
+        "home",
+        "wall",
+        "friction",
+    ] {
+        assert!(in_the_color_of(&page, said) > 0, "{said}");
+    }
+}
+
+/// A tap that brings the page back is no tap on the map.
+#[test]
+fn a_tap_that_is_not_heard_leaves_the_map() {
+    let (mut page, mut desk) = walked("day=5&layers=map&no-focus-pause");
+    let left = [ScreenInput::Hidden, ScreenInput::CameBack];
+    let tap = click(Vec2::new(500.0, 360.0));
+    desk.show(&mut page, 1, 0.0, &[&left[..], &tap[..]].concat());
+    assert!(has(&page, MAP));
+    desk.now += 1000.0;
+    desk.show(&mut page, 1, 0.0, &tap);
+    assert!(!has(&page, MAP));
+}
+
 /// It stays on over the evening's screen, where it is not drawn, and the next day's has nothing of her last way on it.
 #[test]
 fn a_new_day_begins_with_no_way_walked_on_a_map_that_was_left_on() {
-    let (mut page, mut desk) = walked("day=5&daylight=0.03&layers=map");
+    let (mut page, mut desk) = walked("day=5&daylight=0.03&layers=map,1");
     desk.show(&mut page, 1, 0.0, &[key(Key::Down, true)]);
     for _ in 0..90 {
         desk.show(&mut page, 1, 0.0, &[]);
@@ -197,7 +237,10 @@ fn a_new_day_begins_with_no_way_walked_on_a_map_that_was_left_on() {
     for _ in 0..30 {
         desk.show(&mut page, 1, 0.0, &[]);
     }
+    assert!(!draws_in_the_city(&page), "the street is a picture by now");
     desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+    assert!(!is_walked(&page) && !has(&page, MAP), "nobody walks yet");
     desk.until(&mut page, 300, is_walked);
     desk.show(&mut page, 1, 0.0, &[]);
     assert!(has(&page, MAP));
@@ -251,7 +294,7 @@ fn a_key_of_the_debug_view_does_not_cut_the_opening_shot() {
 /// The readout says the game's own figures of the moment, made anew four times a second.
 #[test]
 fn the_readout_says_what_is_there_now() {
-    let (mut page, mut desk) = walked("day=5&layers=4");
+    let (mut page, mut desk) = walked("day=5&layers=4&invincible");
     desk.show(
         &mut page,
         1,
@@ -313,6 +356,21 @@ fn the_readout_says_what_is_there_now() {
         assert!(costs(counted) >= 1.0, "{counted}");
     }
     assert!(costs("objects") > 100.0 && costs("primitives") > costs("objects"));
+    // The clock goes on by one between two steps, which is the picture's work, and by one within each, which is not.
+    let stands = [key(Key::Down, false), key(Key::Shift, false)];
+    desk.show(&mut page, 1, 0.0, &stands);
+    let [of_one, of_four] = [1, 4].map(|steps| {
+        for _ in 0..115 {
+            desk.show(&mut page, steps, 0.0, &[]);
+        }
+        let said = lines(&page).find_map(|line| match &line.what {
+            Shape::Text { words, .. } => words.strip_prefix("process     worst"),
+            _ => None,
+        });
+        let said = said.expect("it is there").trim().trim_end_matches(" ms");
+        said.parse::<f64>().expect("a number")
+    });
+    assert_eq!(of_four - of_one, 3.0);
 }
 
 /// P and F9: the picture of now is kept under a name of its own, and the log says where she was.
@@ -411,6 +469,13 @@ fn a_burst_ends_with_its_day_and_with_its_run() {
     desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(desk.page.files.len(), 2);
     assert!(desk.page.files[1].1.contains("run ended"));
+    // Another run numbers its pictures anew.
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    desk.page.pictures.clear();
+    desk.press(&mut page, Key::Sign('P'));
+    assert_eq!(desk.page.pictures, ["001-attempt1-asked"]);
 }
 
 /// The record of every picture: its link, its file, its line on the readout and its share of the page's own figures.
@@ -488,6 +553,66 @@ fn the_record_is_kept_where_the_address_asks_for_it() {
     let (mut page, _) = walked("day=5");
     assert_eq!(page.file_link(), None);
     assert!(page.file("now").is_none());
+}
+
+/// Every line of the picture is counted once, under what it is; and the picture in which the file was made is not kept, nor
+/// anything of it.
+#[test]
+fn the_record_counts_each_line_once_and_leaves_out_the_picture_of_its_file() {
+    let (mut page, mut desk) = walked("day=9&framerecord=1");
+    desk.show(&mut page, 1, 0.0, &[]);
+    let lines_of_it = play_of(&page).last_drawn().drawn().len() as f64;
+    desk.show(&mut page, 1, 0.0, &[]);
+    let rows = |page: &mut Page, column: &str| -> Vec<f64> {
+        let (_, text) = page.file("now").expect("it keeps one");
+        let file = base::Json::parse(&text).expect("a record");
+        let columns = file
+            .get("columns")
+            .and_then(base::Json::as_list)
+            .expect("columns");
+        let named = |name: &base::Json| name.as_str().is_some_and(|name| name.starts_with(column));
+        let rows = file
+            .get("rows")
+            .and_then(base::Json::as_list)
+            .expect("rows");
+        let sum = |row: &base::Json| {
+            let row = row.as_list().expect("a row").iter().zip(columns);
+            row.filter(|(_, name)| named(name))
+                .filter_map(|(value, _)| value.as_f64())
+                .sum()
+        };
+        rows.iter().map(sum).collect()
+    };
+    let drawn = rows(&mut page, "draws_");
+    assert_eq!(drawn.last(), Some(&lines_of_it));
+    let of_the_file = (desk.picture - 1) as f64;
+    for _ in 0..3 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let kept = rows(&mut page, "process_frame");
+    assert!(
+        !kept.contains(&of_the_file) && kept.contains(&(of_the_file + 1.0)),
+        "{kept:?}"
+    );
+    // Whoever is sent after her comes with a badge, once she walks where he has a way to her.
+    desk.show(&mut page, 1, 0.0, &[key(Key::Down, true)]);
+    for _ in 0..30 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    crate::play::tests::send_a_pursuer(play_in(&mut page));
+    desk.show(
+        &mut page,
+        1,
+        0.0,
+        &[key(Key::Down, false), key(Key::Right, true)],
+    );
+    let counts_a_badge = |page: &Page| {
+        let counts = page.over.counts();
+        counts
+            .iter()
+            .any(|(kind, many)| *kind == base::DrawKind::Badges && *many > 0)
+    };
+    desk.until(&mut page, 600, counts_a_badge);
 }
 
 /// Whoever plays in a build that is no debug one has none of it, whatever is pressed.

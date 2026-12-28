@@ -153,17 +153,6 @@ fn bucket_of(part: StepPart) -> Bucket {
     }
 }
 
-/// The picture as it lies on the list before anything of the developer's is on it, and what that is drawn from.
-pub(crate) struct Under<'a> {
-    pub list: &'a mut DrawList,
-    pub of: Watched<'a>,
-    pub made: &'a Made,
-    /// The lines of the list in which the things of the street, the events and the crowd cast their shadows.
-    pub cast: [Range<usize>; 3],
-    /// The last picture of a day that is over stands for the city, where the next one dawns already.
-    pub is_still: bool,
-}
-
 /// Where of a step a thing is drawn that has `moved` in the last one or not.
 fn drawn_at(moved: bool, between: f64) -> f64 {
     if moved { between } else { 1.0 }
@@ -952,22 +941,25 @@ impl Play {
         }
     }
 
-    /// The list of the last picture before it is in its order, and what the developer's lines on it are drawn from.
-    pub(crate) fn under_the_debug_view(&mut self) -> Under<'_> {
-        Under {
-            list: &mut self.list,
-            of: Watched {
-                city: &self.city,
-                now: self.city.now(),
-                day: &self.day,
-                events: &self.events,
-                people: &self.people,
-                run: &self.run,
-            },
-            made: &self.made,
-            cast: self.cast.clone(),
-            is_still: self.still.is_some(),
-        }
+    /// The list of the last picture before it is in its order, what the developer's lines on it are drawn from, and the lines
+    /// of it in which the things of the street, the events and the crowd cast their shadows.
+    pub(crate) fn under_the_debug_view(
+        &mut self,
+    ) -> (&mut DrawList, Watched<'_>, &[Range<usize>; 3]) {
+        let of = Watched {
+            city: &self.city,
+            now: self.city.now(),
+            day: &self.day,
+            events: &self.events,
+            people: &self.people,
+            run: &self.run,
+        };
+        (&mut self.list, of, &self.cast)
+    }
+
+    /// The last picture of a day that is over stands for the city, where the next one dawns already.
+    pub(crate) fn shows_the_last_picture_of_a_day(&self) -> bool {
+        self.still.is_some()
     }
 
     /// Everything is written on the last picture's list: it is put in its order.
