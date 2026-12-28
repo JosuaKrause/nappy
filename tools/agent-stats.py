@@ -24,12 +24,14 @@ from --since (default: the last 7 days), --all lifts the limit, --session keeps 
 debate: the figures of a design made by two planners (orchestrating, "The debate"), kept in log.jsonl
 as one line a side: the plan's name, the model, the points its critique raised and of them those
 taken, taken in part and held against (the rest cannot be told), those of weight A raised and taken,
-the rounds, whether it drafted the joint plan and the planner's tokens. --rows makes these lines from
-a list of points, one tab-separated row each under a header naming debate, date, raised_by, model,
-fate and weight; it has no rounds, drafter or tokens, a plan or rule taken whole (fate "base or whole
-rule") is in no sum, and a debate that already has a line is left out. A later line, --faults, adds
-the faults of a plan that only its build found, its review included. summary prints the debates by
-pairing of models; a debate line is no grade, so ungraded ignores it.
+the rounds, whether it drafted the joint plan and the planner's tokens. A later line, --faults with
+--a-faults, adds the faults of a plan that only its build found, its review included. --rows makes the
+side lines from a list of points, one tab-separated row each under a header naming debate, date,
+raised_by, model, fate and weight, and with --fault-rows (debate, fault, grade) the faults line of
+every debate of that list, one with no fault included; such a line has no rounds, drafter or tokens, a
+plan or rule taken whole (fate "base or whole rule") is in no sum, and what is there already is left
+alone. summary prints the debates by pairing of models; a debate line is no grade, so ungraded
+ignores it.
 
 Every line add and debate write holds the exact model id (model_id) beside the family, taken from the
 agent's run and never typed; "unknown" where no run names one. Two versions of a family are never
@@ -208,19 +210,19 @@ def debate(args: argparse.Namespace) -> int:
         name for name in ("agent", "drafted") if getattr(args, name)
     ]
     if args.rows is not None:
-        if given or args.plan or args.faults is not None:
-            print("agent-stats.py: --rows takes no other flag", file=sys.stderr)
+        if given or args.plan or args.faults is not None or args.a_faults is not None:
+            print("agent-stats.py: --rows takes no other flag but --fault-rows", file=sys.stderr)
             return 2
-        return debate_rows(args.rows)
-    if not args.plan:
-        print("agent-stats.py: debate needs --plan, or --rows", file=sys.stderr)
+        return debate_rows(args.rows, args.fault_rows)
+    if args.fault_rows is not None or not args.plan:
+        print("agent-stats.py: debate needs --plan, or --rows (which --fault-rows goes with)", file=sys.stderr)
         return 2
-    if args.faults is not None:
-        if given:
-            print("agent-stats.py: --faults takes only --plan and --date", file=sys.stderr)
+    if args.faults is not None or args.a_faults is not None:
+        if given or args.faults is None or args.a_faults is None or args.a_faults > args.faults:
+            print("agent-stats.py: --faults and --a-faults (no more of them) go with --plan alone", file=sys.stderr)
             return 2
-        append_log({"debate": args.plan, "faults": args.faults, "date": args.date})
-        print(f"recorded {args.faults} faults of {args.plan}")
+        append_log({"debate": args.plan, "faults": args.faults, "a_faults": args.a_faults, "date": args.date})
+        print(f"recorded {args.faults} faults of {args.plan}, {args.a_faults} of weight A")
         return 0
     try:
         run = run_for(args.agent, read_lines("runs.jsonl")) or {}
@@ -246,11 +248,16 @@ def debate(args: argparse.Namespace) -> int:
     return 0
 
 
-def debate_rows(path: Path) -> int:
-    """Appends a side line for each debate, side and model of a list of points."""
+def read_table(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+
+
+def debate_rows(path: Path, faults_path: Path | None) -> int:
+    """Appends a side line for each debate, side and model of a list of points, and each debate's faults."""
     try:
-        with path.open(newline="") as f:
-            points = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+        points = read_table(path)
+        faults = read_table(faults_path) if faults_path else []
     except OSError as e:
         print(f"agent-stats.py: {e}", file=sys.stderr)
         return 2
@@ -276,12 +283,26 @@ def debate_rows(path: Path) -> int:
         if column:
             sides[key][column] += 1
             sides[key]["a_taken"] += weight == "A" and column == "taken"
-    there = {row.get("debate") for row in read_lines("log.jsonl") if "faults" not in row}
+    dates = {plan: row["date"] for (plan, _), row in sides.items()}
+    for number, fault in enumerate(faults, start=2):
+        if fault.get("debate") not in dates or fault.get("grade") not in WEIGHTS:
+            print(
+                f"agent-stats.py: the faults' line {number} names no debate or grade; nothing recorded", file=sys.stderr
+            )
+            return 2
+    log = read_lines("log.jsonl")
+    there = {row.get("debate") for row in log if "faults" not in row}
     new = [row for (plan, _), row in sides.items() if plan not in there]
     for row in new:
         append_log(row)
-    left = len({plan for plan, _ in sides} & there)
-    print(f"recorded {len(new)} sides of {len({row['debate'] for row in new})} debates; {left} already there")
+    counted = {row.get("debate") for row in log if "faults" in row}
+    owed = [plan for plan in dates if plan not in counted] if faults_path else []
+    for plan in owed:
+        grades = [fault["grade"] for fault in faults if fault["debate"] == plan]
+        append_log({"debate": plan, "faults": len(grades), "a_faults": grades.count("A"), "date": dates[plan]})
+    debates = len({row["debate"] for row in new})
+    also = f" and the faults of {len(owed)}" if faults_path else ""
+    print(f"recorded {len(new)} sides of {debates} debates{also}; {len(set(dates) & there)} debates were there")
     return 0
 
 
@@ -294,10 +315,10 @@ def side_name(row: Row, by_family: bool) -> str:
 def debate_lines(rows: list[Row], by_family: bool) -> list[str]:
     """The debates summed by pairing of models, the pairing being the versions of a plan's side lines."""
     sides: defaultdict[str, list[Row]] = defaultdict(list)
-    faults: defaultdict[str, list[int]] = defaultdict(list)
+    faults: defaultdict[str, list[tuple[int, int]]] = defaultdict(list)
     for row in rows:
         if "faults" in row:
-            faults[row["debate"]].append(row["faults"])
+            faults[row["debate"]].append((row["faults"], row.get("a_faults", 0)))
         else:
             sides[row["debate"]].append(row)
     for plan in sorted(set(faults) - set(sides)):
@@ -310,7 +331,10 @@ def debate_lines(rows: list[Row], by_family: bool) -> list[str]:
         counted = [p for p in plans if p in faults]
         all_sides = [s for p in plans for s in sides[p]]
         afterwards = sum(all(s.get("from_records") for s in sides[p]) for p in plans)
-        found = f"{sum(sum(faults[p]) for p in counted)} in {len(counted)} built" if counted else "-"
+        found = "-"
+        if counted:
+            total, heavy = (sum(line[i] for p in counted for line in faults[p]) for i in (0, 1))
+            found = f"{total} ({heavy} of weight A) in {len(counted)} built, {total / len(counted):.1f} a plan"
         lines.append(f"{pairing}: {len(plans)} plans, {afterwards} counted afterwards, faults {found}")
         columns = "".join(f" {name.replace('_', '-'):>8}" for name in (*POINTS, "drafted", *MEANS))
         lines.append(f"  {'side':20}{columns}")
@@ -503,8 +527,8 @@ def parser() -> argparse.ArgumentParser:
         description="One line a side of a design debate: --plan with --model, --raised, --taken, --in-part, "
         "--held, --a-raised, --a-taken, --rounds, --agent or --tokens, and --drafted for the side that drafted "
         "the joint plan. "
-        "Later, --plan with --faults adds the faults only the build found. --rows alone makes the lines of "
-        "debates counted afterwards from a list of their points.",
+        "Later, --plan with --faults and --a-faults adds the faults only the build found. --rows makes the lines of "
+        "debates counted afterwards from a list of their points, and with --fault-rows of their faults.",
         epilog="Example: agent-stats.py debate --plan calm-fox --model sonnet --raised 9 --taken 5 "
         "--in-part 1 --held 3 --a-raised 2 --a-taken 2 --rounds 2 --drafted --agent abc123",
     )
@@ -521,7 +545,9 @@ def parser() -> argparse.ArgumentParser:
     d.add_argument("--tokens", type=int, help="default: the hook's measure of --agent")
     d.add_argument("--agent", default="", help="the planner's agent id, full or shortened")
     d.add_argument("--faults", type=int, help="faults of the plan that only the build found")
+    d.add_argument("--a-faults", type=int, help="of those faults, the ones of weight A")
     d.add_argument("--rows", type=Path, metavar="TSV", help="a list of points, one row each, with a header")
+    d.add_argument("--fault-rows", type=Path, metavar="TSV", help="with --rows: a list of faults, one row each")
     d.add_argument("--date", default=date.today().isoformat())
     s = sub.add_parser(
         "summary",

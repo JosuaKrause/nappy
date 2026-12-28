@@ -213,7 +213,7 @@ The steps of the debate, in order:
      weight and their fate by the signed plan, the exact model of each planner, the rounds and who
      drafted.
    - **When it is built**, the count is completed with the faults of the plan that only the build
-     found.
+     found. They, for each debate, are what one pairing of planners is compared with another by.
 
    Both times it is written with `tools/agent-stats.py debate`, and the plan's record has the table.
    **A figure given to the player is written down in the same turn, with how it was made**
@@ -696,47 +696,49 @@ to the player's correction:
 - **How a design is made, and which path** ("How a design is made", "Which path", "The lighter
   path"): the player's words are "do all four" to the suggestion to use the debate only for
   structural designs and, for wording, feel and cues, one design plus one critique with no
-  discussion rounds, then build (inbox #2106 in azure-stork); the reasons are the usage
-  analysis's, not the player's. The orchestrator's proposals, open to the player's overturn: that
-  every design that is not structural takes the lighter path, wording, feel and cues being the
-  player's examples; that a contract is an interface between classes or systems; that a design
-  with any structural part, or in doubt, is structural; that the orchestrator decides and the
-  designer's brief names the path on a line of its own after the mechanism's; that the lighter
-  path stays with one Opus designer and a fresh Opus critic (inbox #3021 in azure-hedgehog, which names the
+  discussion rounds, then build (inbox #2106 in azure-stork); the reasons are the usage analysis's,
+  not the player's. The orchestrator's proposals, open to the player's overturn: that every design
+  that is not structural takes the lighter path, wording, feel and cues being the player's
+  examples; that a contract is an interface between classes or systems; that a design with any
+  structural part, or in doubt, is structural; that the orchestrator decides and the designer's
+  brief names the path on a line of its own after the mechanism's; that the lighter path stays with
+  one Opus designer and a fresh Opus critic (inbox #3021 in azure-hedgehog, which names the
   planners of the debate); that the critique is a planner's reduced to what is wrong with the one
   design, with no plan of its own; that the designer revises once from it, answering each point in
-  a line, with no reply back to the critic (the orchestrator resolving it instead is what the record
-  misty-dolphin rejected for the debate's joint plan: the session's view in the design); that a
-  point only the player can decide goes to the board before the build; that the revised design is in
-  the entry's folder and every step's brief points at it; and that the working lives where the
-  debate's does.
+  a line, with no reply back to the critic (the orchestrator resolving it instead is what the
+  record misty-dolphin rejected for the debate's joint plan: the session's view in the design);
+  that a point only the player can decide goes to the board before the build; that the revised
+  design is in the entry's folder and every step's brief points at it; and that the working lives
+  where the debate's does.
 - **How the two-planner debate is run** ("How a design is made", "The debate"): the player's words
-  are that the debate and several planning agents are used for upcoming planning sessions, open work
-  items included (inbox #2051 in curly-lynx), that the two planners plan apart and critique each
-  other's plan (inbox #2046 in teal-gecko, inbox #3021 in azure-hedgehog), and that they are one Opus and one
-  Sonnet for their different biases (inbox #3021 in azure-hedgehog). The filer's readings: that it covers a
-  design for an open work item and any planning session of that size (narrowed to structural designs
-  by inbox #2106 in azure-stork, the bullet above), and not a fix of a few files with a test, an
-  investigation or a build from a signed plan; the rounds, who relays them and that the Opus planner
-  drafts the joint plan, changing from debate to debate; the file names; where the signed plan lives; that the forks pass the
-  board's check; and the evidence folder and record that keep the working.
+  are that the debate and several planning agents are used for upcoming planning sessions, open
+  work items included (inbox #2051 in curly-lynx), that the two planners plan apart and critique
+  each other's plan (inbox #2046 in teal-gecko, inbox #3021 in azure-hedgehog), and that they are
+  one Opus and one Sonnet for their different biases (inbox #3021 in azure-hedgehog). The filer's
+  readings: that it covers a design for an open work item and any planning session of that size
+  (narrowed to structural designs by inbox #2106 in azure-stork, the bullet above), and not a fix
+  of a few files with a test, an investigation or a build from a signed plan; the rounds, who
+  relays them and that one planner drafts the joint plan, a different model from one debate to the
+  next; the file names; where the signed plan lives; that the forks pass the board's check; and the
+  evidence folder and record that keep the working.
 - **What the model table carries over to the planners, the designer and the critic**: that each
-  writes only its design or critique and neither builds nor reviews it, that the lowest model builds
-  and Opus reviews, are the player's rules for whoever designs (inbox #1501 in silky-lemur, inbox
-  #1504 in silky-lemur), read as holding for both planners. That Opus is the model considered for
-  another task that needs planning is the filer's reading of inbox #1264 in olive-ferret after
+  writes only its design or critique and neither builds nor reviews it, that the lowest model
+  builds and Opus reviews, are the player's rules for whoever designs (inbox #1501 in silky-lemur,
+  inbox #1504 in silky-lemur), read as holding for both planners. That Opus is the model considered
+  for another task that needs planning is the filer's reading of inbox #1264 in olive-ferret after
   inbox #3021 in azure-hedgehog.
 - **What a debate counts** (step 5 of "The debate", `references/counting-a-debate.md`): the
-  player's words are that this kind of count is part of the rule, made again when the plan is built,
-  and that its figures are kept (inbox #3021 in azure-hedgehog). The orchestrator's: the
-  way of counting a point, the list of points kept with the working, the table and its columns, the
-  counter's lines, that the drafter changes from debate to debate, and that the figures are put to
-  the player after five debates.
-- **How versions are kept apart** (the grading paragraph above "How a design is made"): the player's
-  words are that Opus 5.5 is treated as separate from Opus 5.6 (inbox #3021 in azure-hedgehog). The
-  orchestrator's: that this holds for every family, count and comparison, that the id is taken from
-  the agent's run and never typed, that what no run or transcript names stays unknown, and that a
-  family's versions are summed only where that is asked for.
+  player's words are that this kind of count is part of the rule, made again when the plan is
+  built, and that its figures are kept (inbox #3021 in azure-hedgehog). The orchestrator's: the way
+  of counting a point and a build fault, that the pairings are compared by build faults for each
+  debate, the lists kept with the working, the table and its columns, the counter's lines, that the
+  drafter changes from debate to debate, and that the figures are put to the player after five
+  debates.
+- **How versions are kept apart** (the grading paragraph above "How a design is made"): the
+  player's words are that Opus 5.5 is treated as separate from Opus 5.6 (inbox #3021 in
+  azure-hedgehog). The orchestrator's: that this holds for every family, count and comparison, that
+  the id is taken from the agent's run and never typed, that what no run or transcript names stays
+  unknown, and that a family's versions are summed only where that is asked for.
 - **Where the rule stands** ("The task description is the contract", "Running agents in parallel",
   the opening list): the player's words are "do all four" to the suggestion of one mechanism and
   one fresh builder per pull request, with a plan's steps split into separate briefs before anyone
