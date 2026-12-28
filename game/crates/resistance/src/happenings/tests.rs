@@ -2,7 +2,7 @@ use super::{COLUMN_DAY, MARKET_DAY, ResistanceHappenings, every_days_pages, page
 use crate::testing::{Stage, frontage, lattice, moved_on, shops, town_with};
 use base::{BlockCause, BlockPurpose, Cell, Vec2, tuning};
 use facts::{BlockPlan, WorldMap};
-use ports::{Comes, ComesBy, FrontOrder, Owed, OwnsWarnings, Warned, WarnedBy, WarningId};
+use ports::{Comes, FrontOrder, Warned, WarnedBy, WarningId};
 use rows::{picture_names, resistance_steps};
 
 /// A town with a station, a main road and one block whose market is waiting to board up.
@@ -241,7 +241,7 @@ fn the_market_looks_along_the_way_she_is_going() {
 }
 
 #[test]
-fn a_column_whose_warning_is_withdrawn_is_owed_again_and_another_warnings_end_is_nothing_to_it() {
+fn a_column_whose_warning_is_withdrawn_is_owed_again_and_comes_as_three_trucks() {
     let mut stage = stage();
     let mut happenings = ResistanceHappenings::new();
     begin(&mut stage, &mut happenings, COLUMN_DAY, true);
@@ -249,27 +249,13 @@ fn a_column_whose_warning_is_withdrawn_is_owed_again_and_another_warnings_end_is
     walk(&mut stage, &mut happenings, 100.0, WALKING);
     let warning: Warned = stage.warnings.get(WarningId(1)).expect("up").clone();
     assert_eq!(warning.by, WarnedBy::Resistance);
-    let mut other = warning.clone();
-    other.way = ComesBy::HerLine {
-        direction: Vec2::RIGHT,
-    };
-    stage.lend(|around, _| happenings.was_withdrawn(&other, WarningId(2), around));
     stage.warnings.clear();
     walk(&mut stage, &mut happenings, 1.0, WALKING);
     assert!(stage.warnings.badges().is_empty());
-    stage.lend(|around, _| {
-        let owed = Owed {
-            row: warning.row.clone(),
-            by: WarnedBy::Resistance,
-            which: 0,
-            again: ports::AskedAgain::default(),
-        };
-        happenings.search_again(owed, around);
-        happenings.was_withdrawn(&warning, WarningId(1), around);
-    });
+    happenings.owe_the_column_again();
     walk(&mut stage, &mut happenings, 1.0, WALKING);
     assert_eq!(stage.warnings.badges().len(), 1);
-    let came = stage.lend(|around, _| happenings.comes(&warning, WarningId(3), around));
+    let came = stage.lend(|around, _| ResistanceHappenings::column_comes(&warning, around));
     assert!(matches!(came, Comes::Came(ids) if ids.len() == 3));
 }
 

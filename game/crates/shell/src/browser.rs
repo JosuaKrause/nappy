@@ -170,6 +170,9 @@ fn begin(
     if setup.asks.shows_figures {
         show_the_links(&document, &heard);
     }
+    if let Some(words) = setup.game.file_link() {
+        show_the_games_link(&document, &heard, words);
+    }
     let mut sent_home = SentHome::default();
     if setup.asks.shows_start_times {
         sent_home.start = StartTimes::on(clock_of_the_page);
@@ -413,6 +416,11 @@ impl Page {
                     "nappy-figures.json",
                     &self.figures.text(&self.setup.asks.build),
                 ),
+                "game file" => {
+                    if let Some((name, text)) = self.setup.game.file(&time_of_day()) {
+                        self.save(&name, &text);
+                    }
+                }
                 "start times" => {
                     if let Some((name, text)) = &self.start_file {
                         self.save(name, text);
@@ -584,6 +592,15 @@ fn show_the_links(document: &Document, heard: &Rc<RefCell<Heard>>) {
     for name in ["figures", "log"] {
         listen::on_click(&by_id(document, name), heard, name);
     }
+}
+
+fn show_the_games_link(document: &Document, heard: &Rc<RefCell<Heard>>, words: &str) {
+    let line: HtmlElement = by_id(document, "files");
+    line.set_hidden(false);
+    let link: HtmlElement = by_id(document, "game-file");
+    link.set_text_content(Some(words));
+    link.set_hidden(false);
+    listen::on_click(&link, heard, "game file");
 }
 
 thread_local! {

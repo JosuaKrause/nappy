@@ -115,10 +115,6 @@ impl Watcher for SeenThingWatcher {
         ONCE_A_RUN
     }
 
-    fn counts_per_thing(&self) -> bool {
-        true
-    }
-
     fn way(&self, _ask: &Ask<'_, '_>) -> Way {
         let Some(thing) = &self.candidate else {
             return Way::NONE;

@@ -158,8 +158,8 @@ fn order_line(order: &HerOrder) -> String {
 
 fn told_line(told: &Told) -> String {
     match told {
-        Told::CrowdBumped(at) => format!("t bumped {} {}", bits(at.x()), bits(at.y())),
-        Told::CarNearMiss(at) => format!("t nearmiss {} {}", bits(at.x()), bits(at.y())),
+        Told::CrowdBumped(at, _) => format!("t bumped {} {}", bits(at.x()), bits(at.y())),
+        Told::CarNearMiss(at, _) => format!("t nearmiss {} {}", bits(at.x()), bits(at.y())),
         Told::HardFail(why) => format!("t hardfail {why}"),
         other => format!("t {other:?}"),
     }
@@ -244,7 +244,11 @@ fn played(kind: &str) -> (usize, usize) {
         );
         let mut lines = vec![sum.to_string()];
         lines.extend(orders.iter().map(order_line));
-        lines.extend(told.iter().map(told_line));
+        // A strike's figure is for the run log, and the old game told it by no signal.
+        let signals = told
+            .iter()
+            .filter(|told| !matches!(told, Told::CarStruck(_)));
+        lines.extend(signals.map(told_line));
         lines.extend(written(people.crowd()));
         lines.extend(given(people.crowd(), now, &her, before + 1));
         sum = hash_text(&lines.join("\n"));
