@@ -539,11 +539,12 @@ def shot(asked: Asked, root: Path = ROOT) -> None:
         if asked.png:
             shutil.copyfile(raw, out)
             print(f"wrote {out}")
+            # What writes a WebP below names them itself.
+            print("The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md", file=sys.stderr)
         else:
             convert = [sys.executable, str(root / "tools" / "evidence_picture.py"), str(raw), str(out)]
             if subprocess.run(convert, check=False).returncode:
                 raise Failed("the picture could not be written")
-    print("The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md", file=sys.stderr)
 
 
 ENDINGS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
