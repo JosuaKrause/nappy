@@ -376,5 +376,77 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(tool.check_source(text), [])
 
 
+class FewFilesTests(WorkspaceCase):
+    """What a few files alone may do (`tool.RULES`)."""
+
+    def source(self, crate: str, name: str, text: str) -> None:
+        path = self.game / "crates" / crate / "src" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def test_each_thing_a_few_files_do_is_refused_elsewhere_with_the_way_out(self) -> None:
+        size = "base::tuning::TILE_SIZE"
+        for text, words in (
+            ("fn a(t: &mut Today) { t.close_streets(map, &[], &[]) }", "shuts a street; a street is shut only as"),
+            ("fn a(t: &mut Today) { t.shut_as_recorded(closed, fenced) }", "shuts a street"),
+            ("fn a() { RoadClosure::of_a_street(kind, segment); }", "builds a closure; ask the closure planner"),
+            ("fn a() { list.map(RoadClosure::of_a_park); }", "builds a closure"),
+            ("fn a() { ParkFence::fence(map, block); }", "builds a closure"),
+            ("fn a() { StreetLattice::new(&sizes, None); }", "makes a street lattice; take the StreetLattice"),
+            ("fn a() { base::CitySizes::of_the_game(); }", "makes the city's sizes; ask the sizes"),
+            ("fn a() { CitySizes::read(&asked); }", "makes the city's sizes"),
+            (f"fn a() {{ (at.x()\n / {size} as f64)\n .floor(); }}", "turns a place into a tile by"),
+            ("fn a() { floori(at.x() / 32.0); }", "turns a place into a tile by"),
+            (f"fn a() {{ x.rem_euclid({size} as f64); }}", "turns a place into a tile by"),
+            (f"fn a() {{ at.x as i64 / {size}; }}", "turns a place into a tile by"),
+            (f"const CELL: f64 = {size} as f64;\nfn a() {{ (x / CELL).floor(); }}", "turns a place into a tile by"),
+            (f"fn a() {{ (f64::from(tile.x) + 0.5) * {size} as f64; }}", "turns a tile into a place by"),
+            ("fn a() { tile.to_vec2() * TILE; }", "turns a tile into a place by"),
+            ("fn a() { TILE * tile.y as f64; }", "turns a tile into a place by"),
+            ("fn a() { TileGrid::even(); }", "takes the grid of no map; take the grid of the map"),
+        ):
+            with self.subTest(text=text):
+                self.source("her", "lib.rs", text)
+                self.assert_fails("crates/her/src/lib.rs:", words)
+
+    def test_a_length_a_word_and_a_definition_pass(self) -> None:
+        self.source(
+            "her",
+            "lib.rs",
+            """
+            /// close_streets(), StreetLattice::new and TileGrid::even are words here.
+            const TILE: f64 = tuning::TILE_SIZE as f64;
+            const REACH: f64 = 3.0 * TILE;
+            fn close_streets() -> &'static str { "CitySizes::read(" }
+            fn a(count: f64) { count * TILE; (REACH / TILE).round(); at.x() / 32; (at.x() / 2.0).floor(); }
+            """,
+        )
+        self.assertEqual(tool.check(self.game), [])
+
+    def test_what_is_for_the_tests_alone_is_not_read(self) -> None:
+        make = "fn a() { CitySizes::of_the_game(); }"
+        self.source(
+            "her",
+            "lib.rs",
+            "mod walk;\n#[cfg(test)]\nmod rig;\n#[cfg(test)]\n#[must_use]\nfn b() -> Grid { TileGrid::even() }\n"
+            "#[cfg(all(test, unix))]\nmod inline { fn a() { StreetLattice::new(); } }\n",
+        )
+        self.source("her", "walk.rs", "#[cfg(test)]\nmod tests;\n")
+        self.source("her", "walk/tests.rs", make)
+        self.source("her", "rig.rs", f"mod ground;\n{make}")
+        self.source("her", "rig/ground.rs", make)
+        self.assertEqual(tool.check(self.game), [])
+        # The same file, built into the game.
+        self.source("her", "walk.rs", "mod tests;\n")
+        self.assert_fails("crates/her/src/walk/tests.rs:1", "makes the city's sizes")
+
+    def test_a_listed_file_does_its_thing_and_one_that_no_longer_does_is_named(self) -> None:
+        self.source("the-game", "city.rs", "fn a() { StreetLattice::new(sizes, None); }")
+        self.source("the-game", "day.rs", "fn a() { today.close_streets(map, closures, dug_up) }")
+        self.assertEqual(tool.check(self.game), [])
+        self.source("the-game", "day.rs", "fn a() {}")
+        self.assert_fails("crates/the-game/src/day.rs: no longer shuts a street", "take it out of RULES")
+
+
 if __name__ == "__main__":
     unittest.main()

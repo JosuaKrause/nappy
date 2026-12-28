@@ -75,6 +75,13 @@ machine's own Rust or Cargo takes part. What it holds a crate to:
 | a `pub` field beside a closed one | nowhere | clippy |
 | a `pub` field on a struct that does not derive `Clone` | one whose every field is a borrow | `tools/lib_game_crates.py` |
 | an `allow` of one of clippy's rules above | nowhere | the compiler; in `shell` `tools/lib_game_crates.py` |
+| a read of a size the city is laid out by (a block, a sidewalk, a road, `tuning`'s): ask `lattice.sizes()` | `base`, where `CitySizes` reads them | the compiler: the constants are `pub(crate)` |
+| shutting a street, or building a closure: ask the closure planner | the files of `RULES` | `tools/lib_game_crates.py` |
+| a street lattice or the city's sizes made anew: take the lattice handed in | the root and the run's configuration | `tools/lib_game_crates.py` |
+| a place turned into a tile, or a tile into a place, by a tile's size, and the grid of no map: ask `map.grid()` | the files of `RULES` | `tools/lib_game_crates.py` |
+
+The last three rows are `RULES` at the end of `tools/lib_game_crates.py`: each names the files that may, with why, a
+listed file that no longer does its thing fails too, and code under `#[cfg(test)]` is not read.
 
 A lint, a table of a manifest or a file that a crate needs and the check does not know is added to the lists at the top
 of `tools/lib_game_crates.py`, in the pull request that needs it.

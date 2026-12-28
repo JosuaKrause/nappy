@@ -29,6 +29,17 @@ What a crate may use is the compiler's and clippy's to catch, by the lints of ga
 - a field is `pub` only on a plain value, which is a struct that derives `Clone`: what can be copied has nothing
   to guard; or on what is lent for one call, a struct whose every field is a borrow and so owns nothing.
   (That such a struct has no closed field beside the open one is clippy's `partial_pub_fields`.)
+
+What one place alone of the game may do, where the compiler cannot say so since another crate has to reach the name
+(`RULES`, each with the way out and the files that may, and why): shutting a street, building a closure, making the
+run's street lattice or the city's sizes, and turning a tile into a place or a place into a tile by a tile's size.
+Code under `#[cfg(test)]` is not read by these. A listed file that no longer does its thing fails too, so that no
+line of the list outlives its reason.
+
+It cannot see: a name brought in under another one (`use ... as`), a closure handed to a listed file from elsewhere,
+a tile's size under a name that is neither `TILE`, `A_TILE`, `TILE_SIZE` nor declared from it in the same file, a
+product or quotient cut in two by a `let`, and half a tile or a tile's far edge written as `TILE * 0.5`, which may
+as well be a length.
 """
 
 from __future__ import annotations
@@ -39,9 +50,9 @@ import re
 import subprocess
 import sys
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -406,11 +417,199 @@ def check_source(text: str, path: Path = Path("src/lib.rs"), crate: str = "") ->
     return [(code.count("\n", 0, at) + 1, message) for at, message in sorted(found)]
 
 
+# What stands for a tile's size: the constant, the names the parts give it, and its number. `_tile_size()` adds the
+# names a file declares from it.
+TILE_NAMES = ("TILE", "A_TILE", "TILE_SIZE")
+TILE_ALIAS = re.compile(r"\bconst\s+(\w+)\s*:\s*\w+\s*=\s*(?:base::)?(?:tuning::)?TILE_SIZE\s+as\s+\w+\s*;")
+
+
+def _tile_size(code: str) -> str:
+    """The pattern of one operand that is a tile's size in this file."""
+    names = "|".join(sorted({*TILE_NAMES, *TILE_ALIAS.findall(code)}))
+    return rf"(?:(?:base::)?(?:tuning::)?\b(?:{names})\b(?:\s+as\s+\w+)?|(?<![\w.])32\.0\b)"
+
+
+def _divides(code: str) -> Iterator[int]:
+    """Where a place is turned into a tile by a tile's size: divided and floored, a whole division, a remainder."""
+    size = _tile_size(code)
+    quotient = re.compile(rf"/\s*\(?\s*{size}")
+    always = re.compile(
+        rf"\bas\s+i(?:32|64)\)?\s*/\s*{size}|%\s*{size}"
+        rf"|\b(?:div_euclid|rem_euclid|fposmod|posmod|snappedf|snappedi)\s*\([^;{{}}]*?{size}"
+    )
+    floored = re.compile(r"\bfloori?\s*\(")
+    for match in always.finditer(code):
+        yield match.start()
+    # A statement at a time, so that a chain broken over lines is one.
+    for statement in re.finditer(r"[^;{}]+", code):
+        if floored.search(statement.group()):
+            for match in quotient.finditer(statement.group()):
+                yield statement.start() + match.start()
+
+
+def _multiplies(code: str) -> Iterator[int]:
+    """Where a tile's number is turned into a place by a tile's size: a cell's x or y, or a cell, times the size."""
+    size = _tile_size(code)
+    of_a_tile = r"(?:f64::from\(\s*[\w.]+\.[xy](?:\(\))?\s*\)|\.[xy](?:\(\))?(?:\s+as\s+\w+)?|\bto_vec2\(\))"
+    product = re.compile(
+        rf"{of_a_tile}(?:\s*[+-]\s*[\d.]+\s*\))?\s*\*\s*{size}"
+        rf"|{size}\s*\*\s*(?:f64::from\(\s*[\w.]+\.[xy]\b|[\w.]+\.[xy]\b)"
+    )
+    for match in product.finditer(code):
+        yield match.start()
+
+
+def _matches(pattern: str) -> Callable[[str], Iterator[int]]:
+    compiled = re.compile(pattern)
+    return lambda code: (match.start() for match in compiled.finditer(code))
+
+
+class Rule(NamedTuple):
+    """What only the files of `may` do, each with why: `where` finds it in a file's code."""
+
+    what: str
+    way_out: str
+    where: Callable[[str], Iterator[int]]
+    may: dict[str, str]
+
+
+INSIDE = "a building's own cells of 32 px, whatever a tile of the streets measures"
+FAKE = "a fake's answers on a hand-drawn map of 32 px tiles"
+RULES = (
+    Rule(
+        "shuts a street",
+        "a street is shut only as the closure planner accepted it (closures-and-regions: plan_closures, or "
+        "pin_closures for a scene), by the root's dawn",
+        _matches(r"(?<!fn )\b(?:close_streets|shut_as_recorded)\s*\("),
+        {
+            "the-game/src/day.rs": "the dawn shuts and draws what the planner chose",
+            "closures-and-regions/src/day/closures.rs": "the planner's own step of that name",
+        },
+    ),
+    Rule(
+        "builds a closure",
+        "ask the closure planner (closures-and-regions: plan_closures, or pin_closures for a scene), which checks "
+        "each against what keeps the day winnable",
+        _matches(r"\b\w+::of_a_(?:street|park)\b|\bParkFence::fence\b"),
+        {
+            "closures-and-regions/src/day/closures.rs": "the planner builds each closure it accepts, and the fence",
+            "closures-and-regions/src/day/pinned.rs": "a scene's closure, built once the planner's own check holds",
+            "facts/src/ways/road_closure.rs": "the fenced park's runs",
+            "the-cordon/src/cordon.rs": "reads the fence's runs for the line the officers stand on, and shuts nothing",
+        },
+    ),
+    Rule(
+        "makes a street lattice",
+        "take the StreetLattice this is handed: the root makes the run's once, on the run's own sizes",
+        _matches(r"\bStreetLattice::new\b"),
+        {"the-game/src/city.rs": "the root"},
+    ),
+    Rule(
+        "makes the city's sizes",
+        "ask the sizes of the lattice this is handed (StreetLattice::sizes()): another object answers the game's "
+        "sizes for a run that is played on others",
+        _matches(r"\bCitySizes::(?:of_the_game|read|new)\b"),
+        {"rows/src/run_config.rs": "the run's configuration, which holds the run's own"},
+    ),
+    Rule(
+        "turns a place into a tile by a tile's size",
+        "ask the map's grid (map.grid().tile_at()): a street's tiles are not 32 px across",
+        _divides,
+        {
+            "houses/src/house.rs": INSIDE,
+            "houses/src/house/sheets.rs": INSIDE,
+            "shadows/src/roofs.rs": INSIDE,
+            "ports/src/around.rs": FAKE,
+        },
+    ),
+    Rule(
+        "turns a tile into a place by a tile's size",
+        "ask the map's grid (map.grid().start_of(), middle_of(), rect_of()): a street's tiles are not 32 px across",
+        _multiplies,
+        {"escape-building/src/rooms.rs": INSIDE, "houses/src/house/dressed.rs": INSIDE},
+    ),
+    Rule(
+        "takes the grid of no map",
+        "take the grid of the map this is handed (map.grid()): the even grid is right only where every tile is 32 px",
+        _matches(r"\bTileGrid::even\b"),
+        {
+            "escape-building/src/building.rs": INSIDE,
+            "facts/src/map/world_map.rs": "a map with no streets has the even grid",
+            "facts/src/map/fixtures.rs": "no fixtures on no map",
+        },
+    ),
+)
+# The attribute of what is compiled for the tests alone, and a module declared by name.
+FOR_TESTS = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:all\s*\(\s*)?test\b")
+MODULE = re.compile(r"\bmod\s+(\w+)\s*;")
+
+
+def without_tests(code: str) -> tuple[str, list[str]]:
+    """The code, blanked as `code_alone()` blanks it, with every item under `#[cfg(test)]` blanked too, and the names
+    of the modules that stand in files of their own under it."""
+    modules = []
+    for match in FOR_TESTS.finditer(code):
+        at = closing(code, code.index("[", match.start())) + 1
+        while attribute := ATTRIBUTE.match(code, len(code) - len(code[at:].lstrip())):
+            at = closing(code, attribute.end() - 1) + 1
+        end = at
+        while end < len(code) and code[end] not in "{;":
+            end = closing(code, end) + 1 if code[end] in "([" else end + 1
+        if end < len(code) and code[end] == "{":
+            end = closing(code, end)
+        if declared := MODULE.search(code, at, end + 1):
+            modules.append(declared.group(1))
+        code = code[: match.start()] + re.sub(r"[^\n]", " ", code[match.start() : end + 1]) + code[end + 1 :]
+    return code, modules
+
+
+def game_code(folder: Path) -> dict[str, str]:
+    """The code of each file of a crate that the game is built from: under src/, and not for the tests alone."""
+    found: dict[str, str] = {}
+    for_tests: list[Path] = []
+    for path in sorted((folder / "src").rglob("*.rs")):
+        code, modules = without_tests(code_alone(path.read_text(encoding="utf-8")))
+        found[path.relative_to(folder).as_posix()] = code
+        # Where the modules of this file stand: beside it for a root, else in a folder of its name.
+        beside = path.parent if path.name in ("lib.rs", "main.rs", "mod.rs") else path.with_suffix("")
+        for_tests += [beside / name for name in modules]
+    tests = [under.relative_to(folder).as_posix() for under in for_tests]
+    return {
+        file: code
+        for file, code in found.items()
+        if not any(file == f"{under}.rs" or file.startswith(f"{under}/") for under in tests)
+    }
+
+
+def check_rules(folders: list[Path]) -> list[str]:
+    """Each place the game does what only a few files may (`RULES`), and each of those that no longer does."""
+    failures = []
+    for folder in folders:
+        files = game_code(folder)
+        for rule in RULES:
+            held: set[str] = set()
+            for file, code in files.items():
+                place = f"{folder.name}/{file}"
+                lines = sorted({code.count("\n", 0, at) + 1 for at in rule.where(code)})
+                if place in rule.may:
+                    held |= {place} if lines else set()
+                    continue
+                failures += [f"crates/{place}:{line}: {rule.what}; {rule.way_out}" for line in lines]
+            if files:
+                failures += [
+                    f"crates/{place}: no longer {rule.what}; take it out of RULES in tools/lib_game_crates.py"
+                    for place in rule.may
+                    if place.startswith(f"{folder.name}/") and place not in held
+                ]
+    return failures
+
+
 def check(game: Path, only: str = "") -> list[str]:
     """Every failure of the workspace and its crates, or of one crate beside the workspace's own."""
     folders = sorted(path.parent for path in (game / "crates").glob("*/Cargo.toml"))
     crates = {folder.name for folder in folders}
     failures = check_settings(game) + check_workspace(game) + check_features(game)
+    failures += check_rules([folder for folder in folders if not only or folder.name == only])
     for folder in folders:
         if only and folder.name != only:
             continue
@@ -424,7 +623,9 @@ def check(game: Path, only: str = "") -> list[str]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/lib_game_crates.py",
-        description="Fails a crate of game/ that names what it may not or gets round a lint; its header has the rules.",
+        description="Fails a crate of game/ that names what it may not, gets round a lint, or does what only a few "
+        "files may (shut a street, make the run's lattice or sizes, reckon by a tile's size); its header has the "
+        "rules.",
         epilog="example: uv run python tools/lib_game_crates.py walkers",
     )
     parser.add_argument("crate", nargs="?", default="", help="this crate alone (default: all of them)")

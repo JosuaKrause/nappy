@@ -310,6 +310,18 @@ pub type Map = std::collections::HashMap<u8, u8>;
 RUST
 unset CARGO_BUILD_RUSTFLAGS
 rm -r "$work/.cargo"
+caught "a street shut past the closure planner" "shuts a street; a street is shut only as" her src/lib.rs <<'RUST'
+
+/// A shut street.
+pub fn shut(today: &mut facts::Today, map: &facts::CityMap) {
+    today.close_streets(map, &[], &[]);
+}
+RUST
+caught "a size read past the lattice" 'constant `ROAD_PX_UP` is private' her src/lib.rs <<'RUST'
+
+/// A width.
+pub const WIDE: i64 = base::tuning::ROAD_PX_UP;
+RUST
 caught "another part named for the tests alone" "crowd is a part, and a part names contracts only" her Cargo.toml <<'TOML'
 
 [dev-dependencies]
