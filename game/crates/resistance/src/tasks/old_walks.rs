@@ -351,14 +351,16 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
             }
         }
         compare(&mut stage, &tasks, step, &old, &ways.asked, &label);
-        if let Some(guard) = step.get("guard").filter(|guard| **guard != Json::Null) {
+        if day == 13
+            && let Some(guard) = step.get("guard").filter(|guard| **guard != Json::Null)
+        {
             let row = stage.rows.task_guard().id().to_owned();
             let at = bits_of(place(guard));
             let is_there = ports::LiveEvents::ids(&stage.events).iter().any(|&id| {
                 ports::LiveEvents::now(&stage.events, id)
                     .is_some_and(|event| event.row.id() == row && bits_of(event.place) == at)
             });
-            assert!(is_there || day != 13, "{label}: where the guard stands");
+            assert!(is_there, "{label}: where the guard stands");
         }
         held += 1;
     }
@@ -407,9 +409,11 @@ fn lay_the_sections(stage: &mut Stage, step: &Json, sections: &Json) {
         // the day before the step.
         let rider = place(of(step, "rider"));
         let ids = stage.plans.ids().to_vec();
-        let (number, id) = (0..)
-            .zip(ids)
-            .find(|&(_, id)| {
+        // The number the plan the sender lays will have.
+        let number = u32::try_from(ids.len()).expect("few");
+        let id = ids
+            .into_iter()
+            .find(|&id| {
                 let plan = stage.plans.plan(id);
                 plan.row_id() == "roadblock" && plan.placed_at().distance_to(rider) < 64.0
             })
