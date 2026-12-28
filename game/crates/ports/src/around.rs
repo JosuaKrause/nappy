@@ -644,15 +644,16 @@ pub trait KeptWalk {
 /// The cordon as the resistance commands it. Implemented by `the-cordon`; the root holds it and lends it to the
 /// resistance for its step.
 pub trait Cordon {
-    /// It is to go up round the park of this block, in place of whatever stood; its officers set out in the next step, from
-    /// out of her sight. `day_shut` is what the day keeps shut.
+    /// It is to go up round the park of this block, the one before having come down; its officers set out in the next step,
+    /// from out of her sight. `day_shut` is what the day keeps shut.
     fn go_up(&mut self, city: facts::CityNow<'_>, park: Cell, day_shut: &[Cell]);
     /// Its step, taken inside the resistance's: the officers walk, lay their tape, bring people out and leave, and once
     /// everybody she could be caught by is out the last gap is closed. Tape is written on the ground at once, each stretch
     /// as its own body. Where she is shut in, the day's loss is told ([`crate::Told::HardFail`]).
     fn step(&mut self, delta: f64, around: &mut crate::AroundHer<'_>, folk: &mut dyn ParkFolk);
-    /// It is gone, its tape off the ground.
-    fn come_down(&mut self, today: &mut facts::Today);
+    /// It is gone, its tape off the ground and its officers off the day's list of who stands where, which lasts longer than
+    /// a day.
+    fn come_down(&mut self, today: &mut facts::Today, moves: &mut facts::Moves);
     /// Whether every stretch is taped.
     fn is_closed(&self) -> bool;
     /// What its look draws from.
@@ -779,7 +780,7 @@ impl Cordon for FakeCordon {
     fn step(&mut self, _: f64, _around: &mut crate::AroundHer<'_>, _folk: &mut dyn ParkFolk) {
         self.steps += 1;
     }
-    fn come_down(&mut self, _today: &mut facts::Today) {
+    fn come_down(&mut self, _today: &mut facts::Today, _moves: &mut facts::Moves) {
         self.round = None;
     }
     fn is_closed(&self) -> bool {

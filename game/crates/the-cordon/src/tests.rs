@@ -348,7 +348,8 @@ fn a_cordon_taken_down_leaves_nothing_and_goes_up_again() {
     let mut park = Closing::new();
     assert!(park.until_closed(60.0));
     assert!(obstructed(&park) > 0);
-    park.cordon.come_down(&mut park.city.today);
+    park.cordon
+        .come_down(&mut park.city.today, &mut park.moves);
     assert_eq!(obstructed(&park), 0);
     assert!(park.cordon.seen().tapes.is_empty() && park.cordon.seen().poles.is_empty());
     assert!(park.cordon.seen().officers.is_empty());

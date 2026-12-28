@@ -9,7 +9,7 @@ use crate::officer::{Job, Officer, Phase};
 use crate::strung::Poles;
 use crate::walks::Read;
 use base::{Cell, CellRect, OrderedSet, Rect, RunTrace, Vec2};
-use facts::{BodyOwner, CityNow, EventId, ParkFence, PlanId, Today, WorldMap};
+use facts::{BodyOwner, CityNow, EventId, Moves, ParkFence, PlanId, Today, WorldMap};
 use ports::{
     AroundHer, Cordon, CordonFall, CordonOfficerSeen, CordonPoleSeen, CordonRibbonEnd,
     CordonRibbonSeen, CordonSeen, HoldsGround, ParkFolk,
@@ -326,7 +326,7 @@ impl Cordon for ParkCordon {
         self.keep_what_is_seen();
     }
 
-    fn come_down(&mut self, today: &mut Today) {
+    fn come_down(&mut self, today: &mut Today, _moves: &mut Moves) {
         for (number, stretch) in (0..).zip(&self.line.stretches) {
             if stretch.taped {
                 today.release_obstruction(BodyOwner::Cordon(number));
