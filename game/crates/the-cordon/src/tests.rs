@@ -187,6 +187,47 @@ fn while_she_stands_in_the_gap_it_stays_open_with_a_taper_on_each_side_of_her_re
     assert_eq!(middle_pole, 1, "the pole at the gap goes down");
 }
 
+/// She keeps one half of the gap open from beside it, so the other half is taped alone and its taper has to come on to
+/// put down the pole where the two halves meet.
+#[test]
+fn the_half_of_the_gap_that_is_taped_while_she_holds_the_other_open_gets_the_pole_in_its_middle() {
+    for side in [-70.0, 70.0] {
+        let mut park = Closing::new();
+        park.step();
+        let gap = park.cordon.last_gap;
+        let out = (beyond_the_gap(&park) - gap).normalized();
+        park.her.place = gap - out * 26.0 + Vec2::new(out.y(), -out.x()) * side;
+        let has_pole = |park: &Closing, at: Vec2| {
+            let poles = &park.cordon.seen().poles;
+            poles.iter().any(|pole| pole.place.distance_to(at) < 1.0)
+        };
+        let mut taped: Vec<((Vec2, Vec2), u32)> = Vec::new();
+        let mut middle_taped_for = 0;
+        for _ in 0..2400 {
+            park.step();
+            for tape in &park.cordon.seen().tapes {
+                if !taped.iter().any(|(one, _)| one == tape) {
+                    taped.push((*tape, 0));
+                }
+            }
+            for ((a, b), since) in &mut taped {
+                *since += 1;
+                if *since > 60 {
+                    for end in [*a, *b] {
+                        assert!(
+                            has_pole(&park, end),
+                            "{side}: a tape ends at {end:?} with no pole"
+                        );
+                    }
+                    middle_taped_for +=
+                        u32::from(a.distance_to(gap) < 1.0 || b.distance_to(gap) < 1.0);
+                }
+            }
+        }
+        assert!(!park.cordon.is_closed() && middle_taped_for > 60, "{side}");
+    }
+}
+
 #[test]
 fn no_tape_goes_up_through_her_wherever_she_stands_beside_the_line() {
     let line = tape_line(&Closing::new());
@@ -371,6 +412,21 @@ fn a_cordon_taken_down_leaves_nothing_and_goes_up_again() {
     park.step();
     assert_eq!(park.moves.proposed.size(), 2, "only the new day's");
     assert!(park.until_closed(60.0));
+}
+
+/// A day lost early ends so: the escorts are still out, and each of the four officers is on the list of who stands
+/// where.
+#[test]
+fn a_cordon_taken_down_while_the_escorts_are_out_leaves_no_move_on_the_list() {
+    let mut park = Closing::new();
+    let middle = park.area().center();
+    for x in [-60.0, 0.0, 60.0] {
+        park.events.stand("busker", middle + Vec2::new(x, 60.0));
+    }
+    park.steps(0.5);
+    assert_eq!(park.moves.proposed.size(), 4, "two who tape, two escorts");
+    park.cordon.come_down(&mut park.city.today, &mut park.moves);
+    assert_eq!(park.moves.proposed.size(), 0, "nobody stands there unseen");
 }
 
 /// Whether walking from `from` to `to` goes across tape.

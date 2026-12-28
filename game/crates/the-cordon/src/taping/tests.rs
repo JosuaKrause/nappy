@@ -255,3 +255,18 @@ fn with_the_last_pole_of_his_round_planted_his_hand_stays_empty_and_before_it_he
         assert_eq!(arm.is_ready(), takes_another, "{k}");
     }
 }
+
+#[test]
+fn walking_in_the_first_pole_falls_for_as_long_as_he_still_has_to_walk() {
+    let mut park = set_out();
+    let officer = &mut park.cordon.officers[0];
+    officer.phase = Phase::Approach;
+    officer.path = vec![officer.at + Vec2::new(8.0, 0.0)];
+    assert!(park.cordon.poles.0.is_empty());
+    park.lend(|cordon, around, _| cordon.string(0, around));
+    // 8 px at his 80 px a second.
+    let [pole] = &park.cordon.poles.0[..] else {
+        panic!("one pole leaves his hand: {:?}", park.cordon.poles.0);
+    };
+    assert!((pole.falls_for - 0.1).abs() < 1e-9, "{}", pole.falls_for);
+}

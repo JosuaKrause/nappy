@@ -151,6 +151,29 @@ fn the_loose_tape_is_seen_while_it_runs_from_a_pole_to_his_hand() {
 }
 
 #[test]
+fn the_loose_tape_hangs_across_the_screen_along_a_side_that_runs_across_and_up_it_along_one_that_runs_up()
+ {
+    let poles = two_poles();
+    let officer = Vec2::new(-16.0, 16.0);
+    for (to, is_across) in [
+        (Vec2::new(100.0, 0.0), true),
+        (Vec2::new(0.0, 100.0), false),
+    ] {
+        let mut ribbons = Ribbons::default();
+        let now = Reach {
+            from: Vec2::ZERO,
+            to,
+            gets_tape: true,
+            is_crossed: false,
+        };
+        ribbons.pull(&poles, officer, Some(now), None);
+        pass(&mut ribbons, 0.2);
+        assert!(ribbons.loose.is_shown(), "{to:?}");
+        assert_eq!(ribbons.loose.is_across, is_across, "{to:?}");
+    }
+}
+
+#[test]
 fn between_two_poles_it_is_there_at_once_and_gone_at_once_and_the_next_stretch_runs_on() {
     let poles = two_poles();
     let officer = Vec2::new(40.0, -16.0);

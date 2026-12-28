@@ -39,6 +39,18 @@ fn the_gap_is_never_one_with_a_body_outside_it_until_that_body_is_spent() {
     assert_eq!(spent, open);
 }
 
+/// The same body a step inside the park is one the cordon walks out or takes away.
+#[test]
+fn a_body_inside_the_park_beside_the_gap_does_not_move_it() {
+    let open = gap(|_| {});
+    let beside = gap(|park| {
+        let inside = open + Vec2::new(0.0, 4.0);
+        assert!(park.area().has_point(inside), "{inside:?}");
+        barricade_beyond(park, inside + Vec2::new(0.0, 44.0));
+    });
+    assert_eq!(beside, open);
+}
+
 #[test]
 fn the_gap_opens_onto_ground_that_reaches_home_under_what_the_day_has_shut() {
     let open = gap(|_| {});
