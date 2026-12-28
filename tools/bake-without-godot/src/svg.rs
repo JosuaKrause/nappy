@@ -36,12 +36,21 @@ const LEAST_COVERAGE: u8 = 2;
 /// How many times more closely than `tiny-skia`'s own painter a stroke's outline follows a curve.
 const STROKE_PRECISION: f32 = 32.0;
 
-/// Renders `source` at scale 1.
+/// Renders `source` at scale 1, as it is baked.
+///
+/// # Errors
+/// As `rasterize_at`.
+pub fn rasterize(source: &str) -> Result<Picture, String> {
+    rasterize_at(source, 1.0)
+}
+
+/// Renders `source` at `scale` pixels to each of its own, the canvas being its width and height
+/// times that and rounded, as Godot's loader makes it.
 ///
 /// # Errors
 /// Says what the parser found wrong, what it draws that this program does not paint, or that the
 /// canvas cannot be made.
-pub fn rasterize(source: &str) -> Result<Picture, String> {
+pub fn rasterize_at(source: &str, scale: f32) -> Result<Picture, String> {
     let options = usvg::roxmltree::ParsingOptions {
         allow_dtd: true,
         ..usvg::roxmltree::ParsingOptions::default()
@@ -49,7 +58,7 @@ pub fn rasterize(source: &str) -> Result<Picture, String> {
     let xml = usvg::roxmltree::Document::parse_with_options(source, options)
         .map_err(|e| e.to_string())?;
     unpainted::refuse(&xml)?;
-    let (picture, warnings) = unpainted::listened(|| render(&xml));
+    let (picture, warnings) = unpainted::listened(|| render(&xml, scale));
     let picture = picture?;
     match warnings.first() {
         Some(warning) => Err(format!("a part of it would be left out: {warning}")),
@@ -57,16 +66,19 @@ pub fn rasterize(source: &str) -> Result<Picture, String> {
     }
 }
 
-fn render(xml: &usvg::roxmltree::Document) -> Result<Picture, String> {
+fn render(xml: &usvg::roxmltree::Document, scale: f32) -> Result<Picture, String> {
     let tree =
         usvg::Tree::from_xmltree(xml, &usvg::Options::default(), &usvg::Resolvers::default())
             .map_err(|e| e.to_string())?;
     let size = tree.size();
-    let (width, height) = (canvas_side(size.width()), canvas_side(size.height()));
+    let (width, height) = (
+        canvas_side(size.width() * scale),
+        canvas_side(size.height() * scale),
+    );
     let mut canvas = Canvas::new(width, height, false)?;
     #[allow(clippy::cast_precision_loss, reason = "a canvas side is at most 16384")]
-    let scale = Transform::from_scale(width as f32 / size.width(), height as f32 / size.height());
-    canvas.group(tree.root(), scale)?;
+    let onto = Transform::from_scale(width as f32 / size.width(), height as f32 / size.height());
+    canvas.group(tree.root(), onto)?;
     let mut data = canvas.pixels.take();
     straighten(&mut data);
     Ok(Picture {

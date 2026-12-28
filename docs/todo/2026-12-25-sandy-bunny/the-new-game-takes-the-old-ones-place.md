@@ -17,7 +17,13 @@
 - **The line under the picture** in the same `index.html` calls the page a first look at the new game, and it holds the links "Save the figures" and "Save the log". None of it stands on the old game's page.
 - **The tests' name for the save**: `SAVE` in `game/crates/the-game/src/page/tests/sittings.rs` and in `game/crates/the-game/page/kept.mjs` is the trial's. With the switch turned it is the released game's.
 
-**What has to be there before Godot leaves:** the bake of the drawn pictures without it, each sheet laid beside Godot's last; the tools; the documents.
+**What the switch turns in the tools:**
+
+- **`BAKER`** (`tools/bake-atlases.sh`) is turned from `godot` to `without-godot`. A plain call, and so every caller of the script, then bakes without Godot into `build/bake-without-godot/`, and `--check` asks about that folder. `tools/bake_atlases.gd`, the engine's half of the script, its cases in `tools/test_cli_help.sh` and `tools/test_disk_headroom.py`, and the `--without-godot` flag's reason go with Godot.
+- **`tools/svg-preview.sh`** turns nothing: it draws with the baker's painter already. Its words about the old game, and the `note:` lines that name the paints Godot's reader does not read (`tools/bake-without-godot/src/bin/svg-preview/godot.rs`, its test `tools/bake-without-godot/tests/preview.rs`), go with `tools/svg_preview_render.gd`.
+- **`tools/compare-bakes.py`** goes: the two bakes are laid side by side in `docs/evidence/sandy-bunny-the-two-bakes-side-by-side-2026-12-28/`.
+
+**What has to be there before Godot leaves:** the rest of the tools and the documents. The bake of the drawn pictures without it and the preview of an SVG are there.
 
 **Right after it, the pull requests that waited** ("need to update the PRs later for after the migration", inbox #2897 in calm-ibis), each brought up to date for the new game:
 - #2640, touching any moving car ends the day, but at its back (speckled-wombat);

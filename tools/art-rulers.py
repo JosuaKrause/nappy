@@ -135,7 +135,7 @@ def length_of(text: str | None) -> float | None:
 def frame_of(svg: Path, scale: float) -> tuple[tuple[float, float], float, float]:
     """The ruler's origin (the viewBox's corner) and pixels per user unit along x and y.
 
-    Godot renders the SVG's width by height at `scale`; the viewBox maps its user units onto that
+    A render is the SVG's width by height at `scale`; the viewBox maps its user units onto that
     box, so a unit is scale * width / viewBox width pixels. With no viewBox a user unit is one
     pixel of the unscaled render.
     """

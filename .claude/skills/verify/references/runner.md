@@ -139,5 +139,5 @@ the record `tools/decisions.sh crisp-newt`.
 **A scratch project an agent runs always names a main scene (`application/run/main_scene`), or its probe
 runs a script with `--script`.** On macOS a project with neither opens a "no main scene defined" alert
 window on the player's screen, even under `--headless`. A probe that only needs the engine's parser or
-class cache uses `--script` (as `tools/svg-preview.sh` does) or hands the engine a scene by path (as
+class cache uses `--script` (as `tools/bake-atlases.sh` does) or hands the engine a scene by path (as
 `tools/field_to_method.py` does).

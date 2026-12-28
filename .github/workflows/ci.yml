@@ -501,6 +501,9 @@ jobs:
       - name: The bake without Godot, its tests
         run: ./tools/bake-atlases.sh --test-without-godot
 
+      - name: The bake without Godot, and the check of it
+        run: ./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check
+
   # The Godot game's own gates. Skipped only on a pull request classify called skips-old-game, which by
   # construction changes nothing under src/ or tests/.
   game:
