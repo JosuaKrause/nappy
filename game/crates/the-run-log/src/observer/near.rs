@@ -4,7 +4,7 @@
 use super::Walk;
 use crate::Book;
 use crate::session::whole;
-use base::{OrderedMap, OrderedSet, Vec2, run_trace, tuning};
+use base::{OrderedMap, OrderedSet, StreetId, Vec2, run_trace, tuning};
 use facts::{EventId, PlanId, RoadClosure};
 
 /// A line is written again once the distance has fallen to this share of the one written last.
@@ -62,7 +62,8 @@ impl Near {
 /// What she saw and where she went. The trail and the met events are for the picture at dusk.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Sights {
-    seen_closures: Vec<String>,
+    /// The streets whose barrier has been seen, by their number; the one fenced park of a day has none.
+    seen_closures: Vec<Option<StreetId>>,
     last_closure: Option<(String, f64)>,
     has_seen_the_mark: bool,
     trail: Vec<(Vec2, bool)>,
@@ -100,7 +101,7 @@ impl Sights {
         };
         let here = walk.her.place;
         for closure in streets.closures() {
-            let street = closure.street_words();
+            let street = closure.street_key();
             if self.seen_closures.contains(&street) {
                 continue;
             }
@@ -109,7 +110,8 @@ impl Sights {
                 continue;
             }
             let name = RoadClosure::display_name(closure.kind()).to_ascii_lowercase();
-            let text = format!("saw the {name} on {street} from {}", walk.tile(here));
+            let on = closure.street_words();
+            let text = format!("saw the {name} on {on} from {}", walk.tile(here));
             book.note("closure", &text);
             self.seen_closures.push(street);
             self.last_closure = Some((name, book.clock()));

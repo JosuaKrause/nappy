@@ -422,7 +422,8 @@ fn a_bump_is_told_with_what_the_crowd_gives_her_once_he_is_startled() {
     let here = at - Vec2::new(4.0, 0.0);
     street.stands(false, at, Vec2::RIGHT, 60.0);
     // Somebody she does not touch, whom her baby hears all the same: the figure is all of them together.
-    street.stands(false, at + Vec2::new(30.0, 0.0), Vec2::RIGHT, 60.0);
+    let other = street.stands(false, at + Vec2::new(20.0, 0.0), Vec2::RIGHT, 60.0);
+    assert!(street.gives(other, here) > 0.0, "he is heard");
     let before = street.all_given(here);
     let (_, told) = street.step_her(&HerNow::standing(here, Vec2::UP));
     let after = street.all_given(here);

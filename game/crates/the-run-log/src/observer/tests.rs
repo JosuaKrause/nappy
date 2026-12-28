@@ -173,6 +173,10 @@ fn bumps_close_together_are_one_line_and_the_next_says_how_many_went_unwritten()
     let lines = walk.words("crowd");
     assert_eq!(lines.len(), 2, "{lines:?}");
     assert!(lines[1].starts_with("walked into somebody at (4,4) (+4 in the last 1.7s)"));
+    // None went unwritten since that line.
+    walk.step(2.0);
+    walk.step_told(0.1, std::slice::from_ref(&bump));
+    assert!(walk.words("crowd")[0].starts_with("walked into somebody at (4,4) |"));
 }
 
 #[test]
@@ -325,6 +329,27 @@ fn a_stuck_player_is_written_once_a_while() {
 }
 
 #[test]
+fn a_few_px_of_give_is_still_blocked_and_more_is_getting_on() {
+    for (give, lines) in [(5.0, 1), (7.0, 0)] {
+        let mut walk = pressing();
+        walk.steps(6);
+        walk.rig.her.place += Vec2::new(give, 0.0);
+        walk.steps(6);
+        assert_eq!(walk.words("blocked").len(), lines, "{give}px");
+    }
+}
+
+#[test]
+fn a_creep_below_the_pace_the_baby_takes_for_standing_is_standing() {
+    let mut walk = Walking::new();
+    walk.rig.her.velocity = Vec2::new(base::tuning::IDLE_SPEED_THRESHOLD - 1.0, 0.0);
+    walk.steps(25);
+    walk.rig.her.velocity = Vec2::new(100.0, 0.0);
+    walk.step(0.1);
+    assert_eq!(walk.words("idle").len(), 1);
+}
+
+#[test]
 fn nobody_who_walks_stands_without_input_or_is_held_is_written_as_blocked() {
     let mut walk = pressing();
     for _ in 0..30 {
@@ -360,6 +385,42 @@ fn doubling_back_is_written_once_it_holds_and_only_after_a_way_was_held() {
     walk.rig.her.velocity = Vec2::new(-100.0, 0.0);
     walk.steps(5);
     assert!(walk.words("turn").is_empty(), "no way was held long enough");
+}
+
+/// Walks the given way for so many steps of a tenth of a second.
+fn goes(walk: &mut Walking, (x, y): (f64, f64), steps: u32) {
+    walk.rig.her.velocity = Vec2::new(x, y);
+    walk.steps(steps);
+}
+
+#[test]
+fn a_bend_is_no_doubling_back_and_her_way_is_followed_round_it() {
+    let mut walk = Walking::new();
+    goes(&mut walk, (100.0, 0.0), 12);
+    goes(&mut walk, (0.0, 100.0), 30);
+    // A second bend the same way round: back the way she first came, and no turn, since her way was followed.
+    goes(&mut walk, (-100.0, 0.0), 8);
+    assert!(walk.words("turn").is_empty());
+}
+
+#[test]
+fn a_moment_the_other_way_is_no_turn_and_such_moments_do_not_add_up() {
+    let mut walk = Walking::new();
+    goes(&mut walk, (100.0, 0.0), 15);
+    for _ in 0..4 {
+        goes(&mut walk, (-100.0, 0.0), 2);
+        goes(&mut walk, (100.0, 0.0), 3);
+    }
+    assert!(walk.words("turn").is_empty());
+}
+
+#[test]
+fn after_a_turn_the_new_way_has_to_be_held_before_the_next_one_counts() {
+    let mut walk = Walking::new();
+    goes(&mut walk, (100.0, 0.0), 15);
+    goes(&mut walk, (-100.0, 0.0), 6);
+    goes(&mut walk, (100.0, 0.0), 8);
+    assert_eq!(walk.words("turn"), ["doubled back 270°"]);
 }
 
 #[test]
@@ -428,7 +489,8 @@ fn a_barrier_out_of_sight_is_not_written() {
         .iter()
         .map(|mouth| mouth.y())
         .fold(0.0, f64::max);
-    rig.her.place = Vec2::new(rig.her.place.x(), far + 200.5 + rig.her.place.y());
+    // Just past the sight of the nearer barrier, along the street.
+    rig.her.place = Vec2::new(rig.her.place.x(), far + 200.5);
     rig.closures = vec![closure];
     let mut walk = Walking::on(rig);
     walk.step(0.1);
@@ -496,6 +558,18 @@ fn met_means_that_its_field_reaches_her_and_one_met_stays_met() {
     walk.rig.events.live.take(id);
     walk.step(0.1);
     assert!(walk.observer.sights.met().has(&plan));
+}
+
+#[test]
+fn a_plan_that_has_no_place_is_never_met() {
+    let mut walk = Walking::new();
+    let def = walk.rig.rows.all()[0].clone();
+    let plan = walk.rig.plans.add(EventPlan::new(&def, Vec2::INF, &[]));
+    let place = walk.rig.her.place;
+    let id = stands(&mut walk.rig, any, place, 99.0);
+    walk.rig.events.of_plans = vec![(plan, id)];
+    walk.step(0.1);
+    assert!(walk.observer.sights.met().is_empty());
 }
 
 #[test]
@@ -569,7 +643,8 @@ fn a_chase_is_a_line_as_it_begins_with_its_picture_and_one_as_it_ends() {
     walk.step(0.1);
     event(&mut walk.rig, id).place = here + Vec2::new(40.0, 0.0);
     walk.rig.her.run_excess = 1.0;
-    walk.steps(5);
+    walk.step(0.3);
+    walk.step(0.2);
     walk.rig.her.run_excess = 0.0;
     event(&mut walk.rig, id).place = here + Vec2::new(60.0, 0.0);
     event(&mut walk.rig, id).is.given_up = true;
@@ -584,6 +659,10 @@ fn a_chase_is_a_line_as_it_begins_with_its_picture_and_one_as_it_ends() {
         )]
     );
     assert_eq!(walk.page.pictures, [format!("chase-{row}-attempt1")]);
+    // Written as it gave up, and not again as it goes.
+    walk.rig.events.live.take(id);
+    walk.step(0.1);
+    assert!(walk.words("chase").is_empty());
 }
 
 #[test]
@@ -633,6 +712,7 @@ fn a_warning_by_how_near_she_is_says_how_it_ended() {
         walk.step(0.1);
         event(&mut walk.rig, id).place = here + Vec2::new(70.0, 0.0);
         walk.step(0.1);
+        event(&mut walk.rig, id).place = here + Vec2::new(80.0, 0.0);
         match ending {
             "charge" => event(&mut walk.rig, id).is.telegraphing = false,
             "waits" => event(&mut walk.rig, id).is.waiting = true,
@@ -656,7 +736,8 @@ fn the_mark_over_her_head_is_written_as_it_goes_with_what_raised_it_and_its_time
     walk.rig.her.place = at(2, 6);
     walk.rig.her.velocity = Vec2::new(0.0, 100.0);
     walk.rig.her.alert = Alert::Now;
-    walk.steps(3);
+    walk.step(0.1);
+    walk.step(0.2);
     walk.rig.her.place = at(1, 6);
     walk.steps(2);
     walk.rig.her.alert = Alert::None;
@@ -706,6 +787,10 @@ fn the_mark_is_named_for_the_car_that_closes_on_her_or_the_deadly_thing_that_rea
         walk.step(0.1);
         walk.words("cue")[0].clone()
     };
+    // A deadly thing whose field does not reach her raised nothing.
+    event(&mut walk.rig, deadly).reach.heard = 1.0;
+    assert!(named(&mut walk).ends_with("| nothing in reach"));
+    event(&mut walk.rig, deadly).reach.heard = 500.0;
     // A car that does not come at her raised nothing, whatever it reaches.
     let deadly_name = name(&walk.rig, deadly);
     assert!(named(&mut walk).ends_with(&format!("| {deadly_name} 64px")));
@@ -735,6 +820,18 @@ fn a_badge_is_written_as_it_goes_up_and_as_it_comes_down() {
             format!("edge badge gone: {logged_name} after 0.3s, now 300px away"),
         ]
     );
+    // Of two of one name, the nearer says how far off it now is.
+    let farther = stands(&mut walk.rig, any, here + Vec2::new(500.0, 0.0), 0.0);
+    event(&mut walk.rig, farther).logged_name = logged_name.clone();
+    walk.rig.badges = vec![BadgeSeen {
+        logged_name: logged_name.clone(),
+        distance: 1.0,
+        approach: 0.0,
+    }];
+    walk.step(0.1);
+    walk.rig.badges.clear();
+    walk.step(0.1);
+    assert!(walk.words("cue")[1].ends_with("now 300px away"));
     walk.rig.badges = vec![BadgeSeen {
         logged_name: "nobody".into(),
         distance: 1.0,
@@ -856,4 +953,69 @@ fn the_building_has_no_street_watches() {
         .step(&mut walk.book, &lent, &[], 0.1, &mut walk.page);
     assert!(walk.observer.sights.trail().is_empty());
     assert!(walk.said().is_empty());
+}
+
+#[test]
+fn one_who_warns_by_no_radius_comes_for_her_at_once() {
+    let mut walk = Walking::new();
+    let id = stands(&mut walk.rig, any, at(9, 4), 0.0);
+    let is = &mut event(&mut walk.rig, id).is;
+    (is.pursuing, is.telegraphing) = (true, true);
+    walk.step(0.1);
+    assert!(walk.words("chase")[0].contains("came for her"));
+}
+
+#[test]
+fn a_stretch_over_a_crossing_is_on_the_road_and_no_carriageway() {
+    let mut walk = Walking::new();
+    walk.rig.her.place = at(2, 3);
+    walk.steps(10);
+    walk.rig.her.place = at(2, 4);
+    walk.step(0.2);
+    walk.steps(19);
+    walk.rig.her.place = at(4, 4);
+    walk.step(0.1);
+    assert_eq!(
+        walk.words("road"),
+        ["3.1s on the road (2.1s of it carriageway), (2,3) -> (4,4)"]
+    );
+}
+
+#[test]
+fn a_crossing_of_the_main_road_has_lights() {
+    let lattice = crate::testing::lattice();
+    let mut draft = facts::CityDraft::drawn(&lattice, &crate::testing::ROWS).expect("a drawn city");
+    draft.lay_main_road(0);
+    let mut rig = Rig::new();
+    rig.map = draft.finish();
+    let mut walk = Walking::on(rig);
+    walk.rig.her.place = at(2, 3);
+    walk.step(0.1);
+    assert_eq!(
+        walk.words("cross"),
+        ["stepped into the road at (2,3), at a signalled crossing"]
+    );
+}
+
+#[test]
+fn calm_ground_is_away_from_the_routes_whatever_they_run_over() {
+    let mut rig = Rig::new();
+    rig.routes = Some(Routes {
+        corridor: vec![Cell::new(8, 3), Cell::new(11, 2)],
+        branches: vec![1],
+        cells: Vec::new(),
+    });
+    let mut walk = Walking::on(rig);
+    walk.steps(10);
+    walk.rig.her.place = at(11, 2);
+    walk.steps(20);
+    walk.end(DayResult::Won, "", "");
+    let lines = walk.words("path");
+    assert_eq!(
+        lines,
+        [
+            "away from the corridor at (11,2), after 1.1s on it",
+            "100% of her street time on the corridor (1.0s on, 0.0s off, 1.9s off the streets)",
+        ]
+    );
 }

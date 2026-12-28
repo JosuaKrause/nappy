@@ -39,7 +39,7 @@ impl Street {
             today: &self.today,
         }
     }
-    fn gives(&self, line: usize, at: Vec2) -> f64 {
+    pub(super) fn gives(&self, line: usize, at: Vec2) -> f64 {
         let source = SourceId::Crowd(self.now(line).id);
         let all = ports::ExcitementSources::sources_at(&self.keeper, &self.city(), at);
         all.iter()

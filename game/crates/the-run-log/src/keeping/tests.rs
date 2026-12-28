@@ -80,6 +80,15 @@ fn a_run_too_long_keeps_its_beginning_and_says_what_it_left_out() {
 }
 
 #[test]
+fn a_line_that_just_fits_is_kept() {
+    let mut store = FakeStore::default();
+    let mut run = Keeping::open(&store);
+    let line = "w".repeat(MOST - 1);
+    run.keep(&mut store, std::slice::from_ref(&line));
+    assert_eq!(run.file(&store), line + "\n");
+}
+
+#[test]
 fn a_page_that_keeps_nothing_still_hands_out_this_run() {
     let mut store = Deaf;
     let mut run = Keeping::open(&store);

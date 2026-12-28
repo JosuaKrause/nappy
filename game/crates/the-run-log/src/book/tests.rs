@@ -42,3 +42,22 @@ fn the_clock_stops_with_the_day_and_a_second_attempt_is_counted() {
     book.begin_day((1, 1), (1, 1), 180.0, false);
     assert_eq!((book.clock(), book.attempt()), (0.0, 2));
 }
+
+#[test]
+fn a_new_run_counts_its_attempts_anew_and_a_rig_and_other_settings_say_so() {
+    let mut book = opened();
+    book.begin_day((1, 1), (1, 1), 180.0, false);
+    let settings = ["block 10x13".to_owned(), "tile 32".to_owned()];
+    book.open(false, "S", "v1", &settings);
+    book.begin_day((1, 1), (1, 1), 180.0, false);
+    assert_eq!(book.attempt(), 1);
+    let lines = book.take_lines();
+    assert!(
+        lines.contains(&"nappy rig log  S  version v1".to_owned()),
+        "{lines:?}"
+    );
+    assert!(
+        lines.contains(&"settings  block 10x13  tile 32".to_owned()),
+        "{lines:?}"
+    );
+}
