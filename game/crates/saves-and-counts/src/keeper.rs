@@ -4,9 +4,9 @@
 //! **The new game keeps a save of its own**, under its own key. The old game's files are named here only so that one can
 //! be asked for and read ([`name_of_the_old_file`]); nothing in this crate or the shell writes, moves or deletes one.
 //! Once the new game has taken the old one's place, the old game's save is taken up by a page that has none of its own
-//! **and has never kept a run**: with the first write or deletion a mark is left beside the save, and from then on the
-//! old file is not asked for again. It is nobody's to delete, so without the mark a run that had ended would come back
-//! out of it at the next visit.
+//! **and in which no run has ended**: whatever ends a run, or throws it away, leaves a mark beside the save
+//! ([`GameSave::clear()`]), and from then on the old file is not asked for again. It is nobody's to delete, so without
+//! the mark an ended run would come back out of it at the next visit.
 //!
 //! **A write is not a save until the browser has kept it.** Each write and deletion is told as begun
 //! ([`Told::SaveWritten`], [`Told::SaveDeleted`]) with a number of its own, and again when the store says whether it
@@ -81,12 +81,12 @@ struct Waiting {
     deleting: bool,
 }
 
-/// The name of the mark that this page has kept a run of its own, one for each channel as the save is.
-fn mark_of(build: &BuildInfo) -> &'static str {
+/// The name of the mark that a run has ended in this page, one for each channel as the save is.
+fn ended_mark_of(build: &BuildInfo) -> &'static str {
     if build.is_the_release_candidate() {
-        "save-rc-begun"
+        "save-rc-ended"
     } else {
-        "save-begun"
+        "save-ended"
     }
 }
 
@@ -94,7 +94,7 @@ fn mark_of(build: &BuildInfo) -> &'static str {
 #[derive(Clone, Debug)]
 pub struct GameSave {
     key: &'static str,
-    mark: &'static str,
+    ended_mark: &'static str,
     /// The old game's file a page takes up, `None` as long as its save is left alone.
     old_file: Option<&'static str>,
     uses_save: bool,
@@ -108,7 +108,7 @@ impl GameSave {
     pub fn new(build: &BuildInfo, has_taken_over: bool) -> Self {
         Self {
             key: key_of(build),
-            mark: mark_of(build),
+            ended_mark: ended_mark_of(build),
             old_file: has_taken_over.then(|| name_of_the_old_file(build)),
             uses_save: false,
             last_operation: 0,
@@ -130,12 +130,11 @@ impl GameSave {
     }
 
     /// The old game's file to ask the shell for before a run begins, `None` where there is none to take up: before the
-    /// switch, on a run that has no save, where this page has a save of its own, and once it has ever kept a run, an
-    /// ended one included.
+    /// switch, on a run that has no save, where this page has a save of its own, and once a run has ended in it.
     pub fn old_file_to_ask_for(&self, store: &dyn Store) -> Option<&'static str> {
-        let has_kept_a_run = || store.read(self.key).is_some() || store.read(self.mark).is_some();
-        self.old_file
-            .filter(|_| self.uses_save && !has_kept_a_run())
+        let has_its_own =
+            || store.read(self.key).is_some() || store.read(self.ended_mark).is_some();
+        self.old_file.filter(|_| self.uses_save && !has_its_own())
     }
 
     /// Writes `run`. The number of the write, or `None` where nothing was meant to be written: a run with no save of
@@ -153,7 +152,6 @@ impl GameSave {
             return None;
         }
         store.write(self.key, &file_text(run, under_way, build_text));
-        self.leave_the_mark(store);
         let state = match under_way {
             Walk::Day => "day under way",
             Walk::Section => "section under way",
@@ -176,14 +174,17 @@ impl GameSave {
         if !self.uses_save {
             return None;
         }
-        // Left also where there is nothing to delete: a run taken up from the old game can end before it is ever written.
-        self.leave_the_mark(store);
-        store.read(self.key)?;
-        store.delete(self.key);
-        trace.note("save", "deleted the save".to_owned());
-        let operation = self.begin(true);
-        told.push(Told::SaveDeleted(operation));
-        Some(operation)
+        let operation = store.read(self.key).is_some().then(|| {
+            store.delete(self.key);
+            trace.note("save", "deleted the save".to_owned());
+            let operation = self.begin(true);
+            told.push(Told::SaveDeleted(operation));
+            operation
+        });
+        // After the deletion, which makes room, and also where there was nothing to delete: a run taken up from the old
+        // game can end before it is ever written.
+        self.leave_the_ended_mark(store);
+        operation
     }
 
     /// What the browser said of a write or a deletion under `key`, `refused` with its reason where it did not keep it.
@@ -234,9 +235,9 @@ impl GameSave {
     }
 
     /// Only a page that takes up the old save has a use for the mark.
-    fn leave_the_mark(&self, store: &mut dyn Store) {
-        if self.old_file.is_some() && store.read(self.mark).is_none() {
-            store.write(self.mark, "yes");
+    fn leave_the_ended_mark(&self, store: &mut dyn Store) {
+        if self.old_file.is_some() && store.read(self.ended_mark).is_none() {
+            store.write(self.ended_mark, "yes");
         }
     }
 

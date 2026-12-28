@@ -375,7 +375,7 @@ fn before_the_switch_the_old_save_is_never_asked_for_and_only_the_save_is_kept()
 }
 
 #[test]
-fn the_old_save_is_asked_for_until_the_page_has_kept_a_run_of_its_own() {
+fn the_old_save_is_asked_for_until_the_page_has_a_save_or_a_run_has_ended_in_it() {
     for (build, file) in [(release(), "save.json"), (candidate(), "save-rc.json")] {
         let mut around = Around::default();
         let mut save = a_switched_keeper(&build);
@@ -398,7 +398,7 @@ fn a_run_that_ends_before_it_was_ever_written_is_not_asked_for_again() {
     assert_eq!(save.old_file_to_ask_for(&around.store), None);
 }
 
-/// A save that could not be marked, written by an earlier visit: the run it holds is the one to go on with.
+/// The run it holds is the one to go on with.
 #[test]
 fn a_page_with_a_save_of_its_own_asks_for_no_other() {
     let save = a_switched_keeper(&release());
@@ -408,7 +408,7 @@ fn a_page_with_a_save_of_its_own_asks_for_no_other() {
 
 /// The release candidate is served beside the release, and each takes up the old game of its own channel.
 #[test]
-fn what_one_channel_has_kept_stops_nothing_for_the_other() {
+fn what_ended_in_one_channel_stops_nothing_for_the_other() {
     let mut around = Around::default();
     around.write(&mut a_switched_keeper(&release()), &a_run(), Walk::Day);
     around.clear(&mut a_switched_keeper(&release()));
