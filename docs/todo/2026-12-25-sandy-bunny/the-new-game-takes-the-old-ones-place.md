@@ -27,7 +27,7 @@
 - **`tools/svg-preview.sh`** turns nothing: it draws with the baker's painter already. Its words about the old game, and the `note:` lines that name the paints Godot's reader does not read (`tools/bake-without-godot/src/bin/svg-preview/godot.rs`, its test `tools/bake-without-godot/tests/preview.rs`), go with `tools/svg_preview_render.gd`.
 - **`tools/compare-bakes.py`** goes: the two bakes are laid side by side in `docs/evidence/sandy-bunny-the-two-bakes-side-by-side-2026-12-28/`.
 
-**What has to be there before Godot leaves:** the rest of the tools and the documents. The bake of the drawn pictures without it and the preview of an SVG are there.
+**What has to be there before Godot leaves:** the rest of the tools and the documents. The bake of the drawn pictures without it, the preview of an SVG, and playing and photographing the new game (`tools/game.sh serve` and `shot`) are there.
 
 **Right after it, the pull requests that waited** ("need to update the PRs later for after the migration", inbox #2897 in calm-ibis), each brought up to date for the new game:
 - #2640, touching any moving car ends the day, but at its back (speckled-wombat);

@@ -168,7 +168,8 @@ try {
   };
   const startLine = () => ask('document.getElementById("nappy-start-times").checkVisibility() && document.getElementById("start-times").textContent');
   const downloaded = sent;
-  await wait(400);
+  // With --game-time the walk's times count from here, from when she can walk.
+  if (!asked['game-time']) await wait(400);
   if (asked.first) await keepThePicture(asked.first);
   const asksForStartTimes = (asked.query ?? '').split('&').includes('starttimes=1');
   const line = await startLine();

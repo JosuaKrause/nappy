@@ -546,7 +546,13 @@ def shot(asked: Asked, root: Path = ROOT) -> None:
     print("The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md", file=sys.stderr)
 
 
+ENDINGS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
+
+
 def stop(_signal: int, _frame: FrameType | None) -> None:
+    # A second signal, as a launcher that passes on its own sends, must not cut the tidying up short.
+    for number in ENDINGS:
+        signal.signal(number, signal.SIG_IGN)
     raise KeyboardInterrupt
 
 
@@ -561,7 +567,7 @@ def main(argv: list[str]) -> int:
         print(f"tools/game.sh: {why}\n\n{usage(command)}", file=sys.stderr)
         return 2
     # Ended from outside, it still takes its copy of the page and what it started with it.
-    for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+    for number in ENDINGS:
         signal.signal(number, stop)
     try:
         (serve if asked.command == "serve" else shot)(asked)
