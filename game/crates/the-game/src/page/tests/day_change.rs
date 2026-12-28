@@ -90,6 +90,28 @@ fn a_glow_stands_still_behind_the_pause() {
     assert_eq!(rims(&page), stood);
 }
 
+/// Behind the title and at her door nothing glows, however loud the street: the glow is for a day that is walked.
+#[test]
+fn nothing_glows_before_she_walks() {
+    let (mut page, mut desk) = at_the_title("day=5");
+    let at = her(&page) + Vec2::new(0.0, 80.0);
+    comes(play_in(&mut page), "leaf_blower", at);
+    for _ in 0..30 {
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(rims(&page), [0.0; 0], "behind the title");
+    }
+    desk.press(&mut page, Key::Space);
+    let mut pictures = 0;
+    while !is_walked(&page) {
+        assert!(pictures < 300, "it never comes to that");
+        assert_eq!(rims(&page), [0.0; 0], "at her door");
+        desk.show(&mut page, 1, 0.0, &[]);
+        pictures += 1;
+    }
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(!rims(&page).is_empty(), "the same man, once she walks");
+}
+
 #[test]
 fn no_glow_of_yesterday_is_in_the_next_morning() {
     let (mut page, mut desk) = beside_a_leaf_blower("day=5&tile=60,20&daylight=0.02", 100);

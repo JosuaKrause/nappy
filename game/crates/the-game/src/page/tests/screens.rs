@@ -96,6 +96,24 @@ fn a_cut_to_her_door_gives_everybody_a_new_place() {
     );
 }
 
+/// The opening view over, the crowd is hers: wherever she goes, the people of the street she left come round her again.
+#[test]
+fn after_the_view_the_walkers_come_with_her() {
+    let (mut page, mut desk) = at_the_title("");
+    leave_the_title(&mut page, &mut desk);
+    desk.until(&mut page, 900, is_walked);
+    play_in(&mut page).put_her(Vec2::new(1952.0, 1952.0));
+    for _ in 0..100 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let at = her(&page);
+    let left_behind = walkers(&page);
+    let left_behind = left_behind
+        .iter()
+        .filter(|(_, place)| place.distance_to(at) > 2000.0);
+    assert_eq!(left_behind.count(), 0);
+}
+
 /// Walking by the stick with a finger on the ring, she walks on by the same way once the pause is closed.
 #[test]
 fn a_pause_with_the_stick_gives_her_her_way_back() {
