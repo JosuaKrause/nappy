@@ -607,6 +607,7 @@ dependencies = [
  "paint",
  "painter",
  "park-people",
+ "picture-tables",
  "ports",
  "routes",
  "rows",
