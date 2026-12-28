@@ -3,7 +3,7 @@
 use super::*;
 
 /// How solid the excitement meter's name is, 0 where it is not drawn.
-fn the_meters_strength(page: &Page) -> f32 {
+pub(super) fn the_meters_strength(page: &Page) -> f32 {
     let drawn = page.over.drawn().iter();
     let names = drawn.filter(|drawn| {
         matches!(&drawn.what, paint::Shape::Text { words, .. } if words.starts_with("EXCITEMENT"))

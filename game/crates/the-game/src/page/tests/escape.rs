@@ -2,8 +2,10 @@
 //! opened, up to the last screen and the title after it.
 
 use super::kept::*;
+use super::meters::the_meters_strength;
 use super::*;
 use base::CityExit;
+use crate::play::tests::escape::lose_to_crying;
 use escape_building::{Building, EscapeRoute};
 use facts::WorldMap as _;
 use rows::day_spec::Section;
@@ -85,10 +87,15 @@ fn from_the_last_day_to_the_last_screen() {
     };
     assert_ne!(clock_at(0.0), clock_at(0.9));
     assert_eq!(page.front.hud_now(play_of(&page)).home, None);
+    assert!(is_said(&page, rows::texts::ESCAPE_CITY));
     let out = EscapeRoute::thresholds(&play_of(&page).city().map)[&CityExit::Bridge];
     crate::play::tests::put(play_in(&mut page), out);
     desk.show(&mut page, 1, 0.0, &[]);
     assert!(play_of(&page).end().is_some() && !page.front.shows_the_badges(play_of(&page)));
+    while page.front.stands() == Stands::Nothing {
+        assert_eq!(the_meters_strength(&page), 0.0, "she is on her way out");
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
     until_it_says(&mut page, &mut desk, rows::texts::FINALE_TITLE);
     assert!(
         saved(&browser).is_none(),
@@ -118,4 +125,101 @@ fn the_evening_of_the_last_day_leads_into_the_building() {
     go_on(&mut page, &mut desk);
     until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_BUILDING);
     assert_eq!(section(&page), Section::Building);
+}
+
+/// A browser in which a run was closed in `section` of the escape.
+fn closed_in(section: Section) -> Browser {
+    let mut run = a_run(14, ALL, false);
+    run.facts_mut().set_escape_section(section as i64);
+    closed_with(&run, Walk::Section)
+}
+
+/// From the title or a brief to her walk, which the section's own words stand under.
+fn sets_out_and_is_told_where(page: &mut Page, desk: &mut Desk, words: &str) {
+    walks_out(page, desk);
+    assert_eq!(page.front.stands(), Stands::Nothing);
+    desk.show(page, 1, 0.0, &[]);
+    assert!(is_said(page, words), "nothing says {words}");
+}
+
+/// **Each time she sets out it says where she has to get out of**: on a run that was opened again, and on a retry, on which
+/// the lost section's screen has given way to its brief.
+#[test]
+fn a_section_says_its_words_each_time_she_sets_out() {
+    let browser = closed_in(Section::Building);
+    let words = rows::texts::ESCAPE_BUILDING;
+    let (mut page, mut desk) = visit(&browser);
+    sets_out_and_is_told_where(&mut page, &mut desk, words);
+    for _ in 0..600 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(!is_said(&page, words), "it is said once");
+
+    lose_to_crying(play_in(&mut page));
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    go_on(&mut page, &mut desk);
+    assert_eq!(play_of(&page).flow().mode(), day_flow::Mode::Brief);
+    assert_eq!(page.front.stands(), Stands::Summary);
+    go_on(&mut page, &mut desk);
+    assert_eq!(page.front.stands(), Stands::Nothing);
+    assert!(is_walked(&page) && is_said(&page, words));
+}
+
+/// The title over a run that was closed in the escape does not show her, and what she and all the rooms are drawn from is
+/// waited for all the same: she walks as soon as it is left, and a door is a cut.
+#[test]
+fn the_start_waits_for_her_and_for_every_room() {
+    for section in [Section::Building, Section::City] {
+        let browser = closed_in(section);
+        let (mut page, mut desk) = Desk::open_in(browser, table(), "", WIDE, false);
+        for _ in 0..200 {
+            if matches!(page.stage, Some(Stage::Waiting(_))) {
+                break;
+            }
+            desk.show(&mut page, 0, 0.0, &[]);
+        }
+        assert!(matches!(page.stage, Some(Stage::Waiting(_))));
+        let needed = desk.sheets.needed.iter().flat_map(|(sheets, _)| sheets);
+        let needed: Vec<SheetId> = needed.copied().collect();
+        let hers = format!("{}_carrying", page.parent);
+        assert!(names(&page, &needed).contains(&hers), "{section:?}");
+        if section == Section::Building {
+            let rooms = play_in(&mut page).sheets_of_the_events();
+            let late = rooms.iter().filter(|sheet| !needed.contains(sheet));
+            let late: Vec<SheetId> = late.copied().collect();
+            assert_eq!(names(&page, &late), [""; 0]);
+        }
+    }
+}
+
+/// The pause stops the building's doors with the rest, and behind the last of them the meters wait for the city's brief and
+/// come in softly after it.
+#[test]
+fn the_pause_shuts_the_doors_and_the_meters_come_in_behind_the_last() {
+    let (mut page, mut desk) = Desk::walked("start-escape=1", WIDE, false);
+    let exit = the_exit(&Building::new(
+        play_of(&page).config().ground_rule().clone(),
+    ));
+    for _ in 0..90 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(the_meters_strength(&page) > 0.6);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    crate::play::tests::put(play_in(&mut page), exit);
+    for _ in 0..10 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_eq!(section(&page), Section::Building, "the game is stopped");
+    desk.press(&mut page, Key::Escape);
+    until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_CITY);
+    walks_out(&mut page, &mut desk);
+    let first = the_meters_strength(&page);
+    for _ in 0..90 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let whole = the_meters_strength(&page);
+    assert!(first < 0.5 * whole, "{first}, then {whole}");
 }

@@ -39,6 +39,8 @@ pub(crate) struct Front {
     /// The HUD speaks of the day that begins: said anew for each morning, the same day's after a loss too, so that a lesson
     /// she did not come to is taught again.
     has_told_the_day: bool,
+    /// The walk that begins has words of its own, the escape's sections', which are said in the moment she is the player's.
+    owes_the_walks_words: bool,
     is_joystick: bool,
 }
 
@@ -61,6 +63,7 @@ impl Front {
             edge: DangerEdge::default(),
             meters: DrawList::default(),
             has_told_the_day: false,
+            owes_the_walks_words: false,
             is_joystick: false,
         }
     }
@@ -158,12 +161,17 @@ impl Front {
         if !self.has_told_the_day && play.flow().mode() != Mode::Title {
             self.has_told_the_day = true;
             self.hud.use_the_day(spec, self.is_joystick);
+            self.owes_the_walks_words = !spec.title().is_empty();
             // It was put on offer as the day dawned, before there was a day to speak of.
             if let Some(offer) = play.events().tasks().on_offer() {
                 let step = u32::try_from(offer.step.index).unwrap_or(0);
                 let told = Told::ResistanceContactAvailable(step);
                 self.hud.hear(&told, play.run(), &|_: &str| None);
             }
+        }
+        if self.owes_the_walks_words && play.is_she_walked() {
+            self.owes_the_walks_words = false;
+            self.hud.say_once(spec.title());
         }
         self.hud.step(delta, &self.hud_now(play));
         let events = play.events();

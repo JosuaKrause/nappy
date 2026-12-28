@@ -1092,13 +1092,23 @@ impl Play {
     pub fn sheets_in_view(&mut self) -> Vec<SheetId> {
         let made = Rc::clone(&self.made);
         let mut sheets = self.draw(1.0).sheets(&made.pictures);
-        // A door is a cut: whatever lies behind any of them has to be here before she sets out.
-        for sheet in self.sheets_of_the_building() {
+        // She is not drawn behind a title, and is the first thing a player looks for once it is left. And a door is a cut:
+        // whatever lies behind any of them has to be here before she sets out.
+        let hers = self.sheets_of_her();
+        for sheet in hers.into_iter().chain(self.sheets_of_the_building()) {
             if !sheets.contains(&sheet) {
                 sheets.push(sheet);
             }
         }
         sheets
+    }
+
+    /// The sheets she is drawn from as she is made for this walk, with the stroller or with the baby on her arm.
+    fn sheets_of_her(&mut self) -> Vec<SheetId> {
+        let (made, her) = (&*self.made, self.day.her.seen());
+        self.ahead.begin(self.list.now());
+        made.her.draw(her, 1.0, &made.pictures, &mut self.ahead);
+        self.ahead.sheets(&made.pictures)
     }
 
     /// The sheets everything that is live is drawn from as it is now, in the picture or not. It comes into the world long

@@ -296,7 +296,7 @@ fn a_lost_section_is_tried_again() {
 }
 
 /// The baby cries, as it does in a step where something upsets it to the last.
-fn lose_to_crying(play: &mut Play) {
+pub(crate) fn lose_to_crying(play: &mut Play) {
     let told = [Told::BabyStateChanged(BabyState::Crying)];
     let city = play.city.now();
     play.day.hear(&told, city, &mut play.run, &mut play.trace);
@@ -664,4 +664,64 @@ fn a_fallen_wall_is_seen_in_its_house() {
         !names(&play, &list, "illustrated/house-falls/gap").is_empty()
     };
     assert!(places.into_iter().any(shows_a_gap));
+}
+
+/// How long the word `daylight` makes a day says nothing of the escape, which is no share of one.
+#[test]
+fn the_escapes_clock_is_no_share_of_a_day() {
+    for section in ["1", "city"] {
+        let left = |word: &str| escape(&format!("start-escape={section}{word}")).day.seconds_left();
+        assert_eq!(left("&daylight=0.1"), left(""), "{section}");
+    }
+}
+
+/// What shone on the last try is out as the next one begins: behind its brief nothing costs her anything.
+#[test]
+fn no_rim_is_left_of_a_lost_try() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let row = play.city().rows.building_fire().id();
+    let plans = play.events().plans().plans();
+    let fire = plans.iter().find(|plan| plan.row_id() == row);
+    let fire = fire.expect("the stairs burn").placed_at();
+    put(&mut play, fire + Vec2::new(0.0, 40.0));
+    for _ in 0..30 {
+        go(&mut play, Vec2::ZERO, false);
+        play.light_the_rims(STEP);
+    }
+    assert!(!play.rims_now().is_empty(), "the fire costs her");
+    lose_to_crying(&mut play);
+    for _ in 0..300 {
+        go(&mut play, Vec2::ZERO, false);
+    }
+    assert_eq!(continue_on(&mut play), day_flow::Step::RetrySection);
+    assert!(play.rims_now().is_empty());
+}
+
+/// Getting out of the escape the address asked for ends no run: it was none's. A lost section costs there what it costs.
+#[test]
+fn the_escape_on_demand_ends_no_run() {
+    let mut play = escape("start-escape=city");
+    continue_on(&mut play);
+    let threshold = EscapeRoute::thresholds(&play.city().map)[&CityExit::Bridge];
+    put(&mut play, threshold);
+    walk(&mut play, Vec2::ZERO, 1);
+    assert_eq!(play.flow().mode(), Mode::Epilogue);
+    assert_eq!(play.run().header().ending(), Ending::None);
+}
+
+/// The log knows no street while she is in the building, though it lies on the same places as the city's.
+#[test]
+fn the_log_says_the_buildings_floor_and_no_street() {
+    let mut play = escape("start-escape=lobby");
+    continue_on(&mut play);
+    let mut lines = Vec::new();
+    for step in 0..240 {
+        let way = if step % 200 < 150 { Vec2::ZERO } else { Vec2::LEFT };
+        go(&mut play, way, false);
+        lines.append(&mut play.take_lines());
+    }
+    let stood = lines.iter().find(|line| line.contains("stood still"));
+    let stood = stood.unwrap_or_else(|| panic!("{lines:?}"));
+    assert!(stood.contains("the building's floor"), "{stood}");
 }
