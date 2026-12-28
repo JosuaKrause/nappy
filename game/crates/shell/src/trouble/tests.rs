@@ -89,6 +89,23 @@ fn a_fault_is_counted_by_its_crate_file_and_line_alone() {
         ("", "nappy-fault"),
     ];
     for (place, name) in counted {
-        assert_eq!(counted_as(place), name, "{place}");
+        let by = counted_as(Stop::Panic(place), true);
+        assert_eq!(by.as_deref(), Some(name), "{place}");
+    }
+}
+
+/// A drawing surface that is gone for good is the device's doing and is told apart from a fault in the code.
+#[test]
+fn a_surface_that_does_not_come_back_is_counted_under_its_own_name() {
+    let by = counted_as(Stop::LostSurface, true);
+    assert_eq!(by.as_deref(), Some("nappy-fault-surface"));
+}
+
+/// A browser without WebGL stops the page before its first picture: the page did not load.
+#[test]
+fn a_page_that_did_not_load_counts_nothing_whatever_stopped_it() {
+    let webgl = Stop::Panic("crates/shell/src/browser.rs:223:9");
+    for stop in [webgl, Stop::LostSurface] {
+        assert_eq!(counted_as(stop, false), None, "{stop:?}");
     }
 }

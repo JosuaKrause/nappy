@@ -12,7 +12,7 @@ use crate::names::Names;
 use crate::sent_home::{CountField, count_fields};
 use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
-use crate::trouble::{counted_as, fault_name};
+use crate::trouble::{Stop, counted_as, fault_name};
 use crate::{
     Asks, DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading,
     NO_START_SENTENCE, OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
@@ -261,11 +261,12 @@ impl Page {
             // Nothing can be drawn and no step may go on unseen.
             self.pace.rest();
             if self.away.wait(now) {
-                stop_with(&Fault {
+                let gone = Fault {
                     what: "the drawing surface did not come back".to_owned(),
                     place: String::new(),
                     build: self.setup.asks.build.clone(),
-                });
+                };
+                stop_with(&gone, Stop::LostSurface);
             } else {
                 self.say(Some(AWAY_SENTENCE.to_owned()));
             }
@@ -642,19 +643,21 @@ fn say_a_fault_when_one_comes() {
             .downcast_ref::<&str>()
             .map(|text| (*text).to_owned());
         let what = what.or_else(|| payload.downcast_ref::<String>().cloned());
-        stop_with(&Fault {
+        let fault = Fault {
             what: what.unwrap_or_default(),
             place: broke
                 .location()
                 .map(ToString::to_string)
                 .unwrap_or_default(),
             build: BUILD.with(|name| name.borrow().clone()),
-        });
+        };
+        stop_with(&fault, Stop::Panic(&fault.place));
     }));
 }
 
-/// The game is over for this visit: the first fault is kept for the next start, counted and said.
-fn stop_with(fault: &Fault) {
+/// The game is over for this visit: the first fault is kept for the next start, counted where `stop` is one that is,
+/// and said.
+fn stop_with(fault: &Fault, stop: Stop<'_>) {
     if HAS_BROKEN.with(|has| has.replace(true)) {
         return;
     }
@@ -663,12 +666,14 @@ fn stop_with(fault: &Fault) {
     };
     let fault_at = FAULT_AT.with(|name| name.borrow().clone());
     let _ = Storage::new(&window).set(&fault_at, &fault.text());
-    count(&window, &counted_as(&fault.place));
+    let has_begun = HAS_BEGUN.with(Cell::get);
+    if let Some(name) = counted_as(stop, has_begun) {
+        count(&window, &name);
+    }
     let says = window
         .document()
         .and_then(|page| page.get_element_by_id("says"));
     if let Some(says) = says {
-        let has_begun = HAS_BEGUN.with(Cell::get);
         says.set_text_content(Some(if has_begun {
             FAULT_SENTENCE
         } else {

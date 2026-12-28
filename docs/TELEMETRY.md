@@ -385,9 +385,16 @@ names to the old game's answers. What differs is where it is switched on and one
   them is counted.
 - **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
   build, which every page is that is not published, and nothing before the switch.
-- **A fault of the game's own is counted**, which the old game does not do: `nappy-fault-<crate>-<file>-<line>` for a
-  panic, named by where it stopped in the source and by nothing of the machine that built the page, and
-  `nappy-fault-trap` for a game that stops with no panic. A page that could not be loaded counts nothing.
+- **A game that stops is counted**, which the old game does not do, under one of these names:
+
+| Count | When |
+|---|---|
+| `nappy-fault-<crate>-<file>-<line>` | A panic, named by where it stopped in the source and by nothing of the machine that built the page |
+| `nappy-fault-trap` | The game stops with no panic |
+| `nappy-fault-surface` | The drawing surface is taken away and does not come back, which is the device's doing and no fault in the code |
+
+**A page that did not load counts nothing**, whatever stopped it: a game counts a stop once its first picture was
+asked for, so a browser without WebGL, a program that never ran and a surface lost before that picture send nothing.
 
 ## Where the logs are
 

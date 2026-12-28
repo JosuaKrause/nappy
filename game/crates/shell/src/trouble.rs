@@ -23,9 +23,32 @@ pub(crate) fn fault_name(is_a_trial: bool, build: &BuildInfo) -> String {
 /// The longest text of it that is kept: the browser's store is small, and the save needs it more.
 const LONGEST: usize = 2000;
 
-/// The name a fault is counted under, made of where it stopped: the crate's folder, the file and the line, with
+/// What stopped the game, as far as its count goes.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Stop<'a> {
+    /// A panic of ours, at this file, line and column.
+    Panic(&'a str),
+    /// The drawing surface was taken away and did not come back: the device's doing and no fault in the code, so it
+    /// has a name of its own.
+    LostSurface,
+}
+
+/// The name a stop is counted under, `None` where it is not counted. A page that never came as far as a game did not
+/// load, whatever stopped it, a browser without WebGL among them, and a page that did not load counts nothing
+/// (docs/TELEMETRY.md, "The page counts visits"). `has_begun` is whether a picture of the game was ever asked for.
+pub(crate) fn counted_as(stop: Stop<'_>, has_begun: bool) -> Option<String> {
+    if !has_begun {
+        return None;
+    }
+    Some(match stop {
+        Stop::Panic(place) => name_of_a_panic(place),
+        Stop::LostSurface => "nappy-fault-surface".to_owned(),
+    })
+}
+
+/// The name a panic is counted under, made of where it stopped: the crate's folder, the file and the line, with
 /// nothing of the machine that built the page. It begins with `nappy-`, as every count of the game does.
-pub(crate) fn counted_as(place: &str) -> String {
+fn name_of_a_panic(place: &str) -> String {
     let parts: Vec<&str> = place.split(['/', '\\']).collect();
     let source = parts.iter().rposition(|part| *part == "src");
     let from = source.map_or(parts.len() - 1, |at| at.saturating_sub(1));
