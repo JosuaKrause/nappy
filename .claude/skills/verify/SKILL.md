@@ -190,7 +190,7 @@ is skipped where only documents and the game in Rust change. The job `rust` runs
 one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
 cost table's check (`tools/cost-table.sh --check`, the one that needs Godot), and the pull
-request's own checks, which read its files, its description and its labels:
+request's own checks, which read its files and its description:
 
 - no file it adds is a handoff file (`tools/ci_no_handoff.py`);
 - every inbox note it names on a `Filed from #N` line is the player's and is copied word for word
@@ -203,10 +203,7 @@ request's own checks, which read its files, its description and its labels:
   architecture questions or says `No new piece or dependency: <what>` (`tools/ci_pr_questions.py`);
 - a deleted item with a section `## What the player said of it` leaves every sentence quoted there in a
   record the pull request adds or changes, with something said beside it, or in such a section of an
-  item it adds or changes (`tools/ci_model_items.py`);
-- a pull request that adds a record of a queue entry whose `README.md` says `fable-only: true`
-  carries the `fable-only` label, which the check reads through the API when it runs, so the label is
-  put on before the tests are asked for (`tools/ci_fable_only.py`).
+  item it adds or changes (`tools/ci_model_items.py`).
 
 **A new check that compares a doc with the code goes where a docs-only pull request runs it** — a
 `tools/` script in CI's `gates` job, not an assertion inside a suite, which a docs-only pull

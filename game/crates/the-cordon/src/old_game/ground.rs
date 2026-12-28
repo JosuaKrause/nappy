@@ -1,0 +1,215 @@
+//! A city day the old game had, laid out again for [`super`]: the city from its file and the day painted on it by the
+//! same writers a dawn uses, held to what the old map then answered about its ground. A city whose file the facts'
+//! small set holds already is read from there.
+
+use base::{Cell, CitySizes, Json, OrderedMap, RunTrace, ShutLanes, StreetId, StreetLattice, Vec2};
+use facts::{
+    BodyOwner, CityMap, CityNow, CityState, ClosureKind, DawnWishes, HeldFor, Mover, RoadClosure,
+    RoadDugUp, Today, WorldMap,
+};
+use rows::street_filling::roadworks;
+use std::path::PathBuf;
+
+/// What a city asks of its sizes whose streets have tiles of another size than its blocks: `UNEVEN` of the script
+/// `game/recordings/facts/city_file.gd`.
+const UNEVEN: [(&str, &str); 3] = [
+    ("block", "10x10"),
+    ("streets-up", "80,128"),
+    ("streets-across", "72,96"),
+];
+
+/// One city day: its ground as the old game had it.
+#[derive(Clone)]
+pub struct Day {
+    pub map: CityMap,
+    pub today: Today,
+}
+
+pub fn bytes(name: &str) -> Vec<u8> {
+    let own = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
+        PathBuf::from,
+    );
+    let of_facts =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../facts/tests/old_game/answers");
+    let mut path = own.join(name);
+    if !path.exists() && name.starts_with("city-") {
+        path = of_facts.join(name);
+    }
+    std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
+}
+
+pub fn text(name: &str) -> String {
+    String::from_utf8(bytes(name)).unwrap_or_else(|why| panic!("{name}: {why}"))
+}
+
+pub fn json(name: &str) -> Json {
+    Json::parse(&text(name)).unwrap_or_else(|why| panic!("{name}: {why:?}"))
+}
+
+pub fn list<'a>(value: &'a Json, name: &str) -> &'a [Json] {
+    value
+        .get(name)
+        .and_then(Json::as_list)
+        .unwrap_or_else(|| panic!("no list {name:?}"))
+}
+
+pub fn whole(value: &Json) -> i64 {
+    value.as_f64().expect("a whole number") as i64
+}
+
+fn cell(value: &Json) -> Cell {
+    let parts = value.as_list().expect("a tile");
+    Cell::new(whole(&parts[0]) as i32, whole(&parts[1]) as i32)
+}
+
+pub fn cells(value: &Json) -> Vec<Cell> {
+    value.as_list().expect("tiles").iter().map(cell).collect()
+}
+
+fn street(value: &Json) -> StreetId {
+    let parts = value.as_list().expect("a street");
+    StreetId {
+        junction: Cell::new(whole(&parts[0]) as i32, whole(&parts[1]) as i32),
+        runs_up: whole(&parts[2]) == 1,
+    }
+}
+
+fn closure_kind(name: &str) -> ClosureKind {
+    match name {
+        "ROADWORKS" => ClosureKind::Roadworks,
+        "FALLEN_TREE" => ClosureKind::FallenTree,
+        "CRASH" => ClosureKind::Crash,
+        "CORDON" => ClosureKind::Cordon,
+        "RUBBLE" => ClosureKind::Rubble,
+        "CRANE" => ClosureKind::Crane,
+        _ => panic!("no closure {name:?}"),
+    }
+}
+
+/// The same tiles, in any order.
+fn same(mut one: Vec<Cell>, mut other: Vec<Cell>, what: &str, label: &str) {
+    one.sort_unstable_by_key(|tile| (tile.x, tile.y));
+    other.sort_unstable_by_key(|tile| (tile.x, tile.y));
+    assert_eq!(one, other, "{label}: {what}");
+}
+
+pub fn laid(seed: i64, day: i64, sizes: &str) -> Day {
+    let label = format!("{seed} {day}");
+    let asked: OrderedMap<String, String> = UNEVEN
+        .iter()
+        .filter(|_| sizes == "uneven")
+        .map(|(name, said)| (name.to_string(), said.to_string()))
+        .collect();
+    let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
+    let file = json(&format!("city-{seed}.json"));
+    let value = file.get("value").expect("a file holds a value");
+    let map = CityMap::of_a_file(value, &lattice, &lattice.ground_rule())
+        .unwrap_or_else(|why| panic!("{seed}: {} {}", why.at, why.why));
+    let ground = json(&format!("{seed}-{day}-ground.json"));
+
+    let mut state = CityState::new();
+    state.restore(ground.get("state").expect("the blocks"));
+    state.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
+    let mut today = Today::new(&map);
+    let fenced_act = whole(ground.get("fenced_act").expect("the fence's act"));
+    let fenced = ground.get("fenced").expect("the fence");
+    let wishes = DawnWishes {
+        spent_calm: cells(ground.get("spent").expect("the calm used up")),
+        fenced: (*fenced != Json::Null).then(|| (cell(fenced), fenced_act)),
+        act: whole(ground.get("act").expect("the act")),
+        day,
+    };
+    today.repaint(&map, &state, &wishes, &mut RunTrace::new());
+
+    for held in list(&ground, "held") {
+        let pair = held.as_list().expect("a street and its reasons");
+        let mask = whole(&pair[1]);
+        // The reasons in the order of their bits, as the old mask has them.
+        let reasons = [
+            HeldFor::Closure,
+            HeldFor::Wall,
+            HeldFor::Door,
+            HeldFor::Home,
+            HeldFor::Seal,
+            HeldFor::Noise,
+        ];
+        for (bit, why) in reasons.into_iter().enumerate() {
+            if mask & (1 << bit) != 0 {
+                today.hold_segment(street(&pair[0]), why);
+            }
+        }
+    }
+    let soft = cells(ground.get("soft").expect("the soft seals"));
+    for &tile in &soft {
+        today.seal_soft_tile(tile);
+    }
+    let closures: Vec<RoadClosure> = list(&ground, "closures")
+        .iter()
+        .map(|closure| {
+            let pair = closure.as_list().expect("a kind and a street");
+            let key = street(&pair[1]);
+            let segment = map
+                .street_network()
+                .by_key(key)
+                .expect("a street of the city");
+            let kind = closure_kind(pair[0].as_str().expect("a kind"));
+            RoadClosure::of_a_street(kind, *segment)
+        })
+        .collect();
+    let dug: Vec<RoadDugUp> = list(&ground, "dug")
+        .iter()
+        // Which picture and where it stands change nothing of the ground it takes.
+        .map(|tiles| RoadDugUp::new(roadworks(true), Vec2::ZERO, &cells(tiles)))
+        .collect();
+    today.close_streets(&map, &closures, &dug);
+    for (number, body) in list(&ground, "bodies").iter().enumerate() {
+        let parts = body.as_list().expect("a body");
+        let owner = BodyOwner::Garbage(number as u32);
+        let tiles = cells(&parts[1]);
+        if parts[0].as_bool().expect("whether it gives way") {
+            today.obstruct_tiles(owner, &tiles, true);
+        } else {
+            // The lanes of a road are not asked about: no mover of these questions is stopped by them.
+            let mut lanes = ShutLanes::new(&lattice);
+            lanes.shut_to_walkers(&cells(&parts[2]));
+            today.obstruct_body(owner, &tiles, &lanes);
+        }
+    }
+
+    // The ground as the old map had it, or no question would be about the same ground.
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let mut types = map.laid_tiles().to_vec();
+    for change in list(&ground, "changed") {
+        let change = cell(change);
+        types[change.x as usize] = change.y as u8;
+    }
+    assert!(now.tile_types() == types, "{label}: the ground types");
+    let closed = cells(ground.get("closed").expect("the closed tiles"));
+    same(
+        today.closed_tile_set().iter().copied().collect(),
+        closed.clone(),
+        "the closed ground",
+        &label,
+    );
+    let shut_to = |layer: i64| -> Vec<Cell> { now.tiles_shut_to(layer).iter().copied().collect() };
+    let bodies = cells(ground.get("body_tiles").expect("the bodies"));
+    same(shut_to(Mover::BODIES), bodies.clone(), "the bodies", &label);
+    same(
+        shut_to(Mover::BODIES_THAT_STAY),
+        cells(ground.get("staying").expect("the bodies that stay")),
+        "the bodies that stay",
+        &label,
+    );
+    for tile in cells(ground.get("walker_ground").expect("the walkers' ground")) {
+        assert!(
+            !now.passable(tile, Mover::of(Mover::WALKER_GROUND)),
+            "{label}: the walkers' ground at {tile:?}"
+        );
+    }
+
+    Day { map, today }
+}

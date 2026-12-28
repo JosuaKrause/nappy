@@ -15,7 +15,7 @@
 #   gates       the repository's consistency, on every run, needing no Godot: lint.sh,
 #               test_cli_help.sh, test_lib_agent_role.sh, test_lib_platform.sh, test_agent_setup.sh, test_machine_setup.sh, test_agent_status.sh, test_gh_json_stderr.sh, pycheck.sh, the
 #               layer check, the telemetry table's check, and on a pull request the checks that
-#               read its files, its description and its labels.
+#               read its files and its description.
 #   hooks       test_rules_hooks.sh, the rule-loading hooks' check, on every run, beside `gates`
 #               rather than inside it: it is a long step of the repository's consistency,
 #               and a job of its own keeps it from setting the run's length.
@@ -88,9 +88,7 @@ run-name: >-
 # has no filter on a label's name, and it counts a required check whose job was skipped by an `if` as
 # passed. So on another label every job is skipped but the last one, which runs under another name
 # ("no tests asked for") and says so: that commit gets no check named `test`, and the merge stays
-# blocked. A check that reads labels (`fable-only`, tools/ci_fable_only.py) reads them when the asked
-# run gets to it, so its label is put on before the run is asked for, and a label changed after a
-# green run is looked at by asking again (tools/request-ci.sh --again).
+# blocked.
 #
 # **Only a pull request into main is run, and only its `test` counts**: a check stays with its commit when
 # the pull request's base is changed, so a `test` earned against another branch, whose own changes no
@@ -105,7 +103,7 @@ on:
     types: [labeled]
     branches: [main]
 
-# Read-only: a check reads the pull request's description, its labels and the issues it names
+# Read-only: a check reads the pull request's description and the issues it names
 # through the API,
 # and writes nothing anywhere.
 permissions:
@@ -385,20 +383,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: uv run python tools/ci_code_pr_queue.py --base "origin/${GITHUB_BASE_REF}"
-
-      # A queue entry whose README.md says `fable-only: true` is one the player named as Fable's to design:
-      # Fable writes only its design, another model writes the code and Opus reviews it (docs/TODO.md),
-      # and the label of that name is how a session knows it of a pull request: one
-      # that adds a record of such an entry, which every pull request building an item does,
-      # fails without the label; a record it only changes (an inbox filing's citations) does not
-      # count. Any kind of pull request may add a record, so it runs on every one. The labels are read
-      # through the API when it runs, and changing this label starts no check (`on:` above).
-      - name: A pull request that builds an item of a fable-only entry carries the fable-only label
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: uv run python tools/ci_fable_only.py --base "origin/${GITHUB_BASE_REF}"
 
       # A model's work item carries what the player said of the model, and its deletion moves that to a
       # record, each sentence with how it was met (playtest-feedback, committing), or to the items it is

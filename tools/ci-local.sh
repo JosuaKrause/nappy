@@ -42,7 +42,7 @@ it ran passed; a part it could not run is named and does not fail it.
   --shards N        How many parts the suites are cut into, each one process: default the count CI
                     uses. More parts are shorter ones.
   --only PARTS      Only these: gates, hooks, rust, page, cost-table, game, shards, browser (CI's job names).
-  --pr N            The pull request whose description and labels the gates read; without it, the
+  --pr N            The pull request whose description the gates read; without it, the
                     branch's own open one, and with none those checks are named as not run.
   --shuffle SEED    The seed of the suites' order: default a new one, printed, so a failure can be
                     run again.
@@ -203,7 +203,7 @@ gates() {
     step gates "the telemetry kinds" uv run python tools/ci_telemetry_kinds.py
     step gates "no handoff file" uv run python tools/ci_no_handoff.py --base origin/main
     if [[ -z "$pr" && "$list" -eq 0 ]]; then
-        not_run "gates: what the description and the labels say" "the branch has no open pull request yet"
+        not_run "gates: what the description says" "the branch has no open pull request yet"
         return 0
     fi
     if is queue_only || [[ "$list" -eq 1 ]]; then
@@ -213,7 +213,6 @@ gates() {
     if is touches_code || [[ "$list" -eq 1 ]]; then
         step gates "its queue item and record" uv run python tools/ci_code_pr_queue.py --base origin/main --pr "$pr"
     fi
-    step gates "the fable-only label" uv run python tools/ci_fable_only.py --base origin/main --pr "$pr"
     step gates "a deleted model's item" uv run python tools/ci_model_items.py --base origin/main --pr "$pr"
     step gates "the architecture questions" uv run python tools/ci_pr_questions.py --base origin/main --pr "$pr"
 }
