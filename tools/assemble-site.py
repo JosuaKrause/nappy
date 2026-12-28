@@ -34,8 +34,10 @@ its `/rc/` the last build of main that worked, stays as it was.
 
 **Two sets of pages go beside main's that the game's pages neither name nor need**: a trial's under
 `rc/trial/` (`--trial`, `trials/rust-and-typescript/built`), and the new game in Rust under `rc/next/`
-(`--new-game`, `tools/game.sh page`). Pages that are missing or cannot be laid out are left out with a
-notice: neither ever holds the game back.
+(`--new-game`, `tools/game.sh page`, or the last page of it that passed, which the deploy keeps). Pages that are
+missing or cannot be laid out are left out with a notice: neither ever holds the game back. **The new game's page
+is laid out with no build of main too**, beside the page that forwards to the root, since it is built apart from
+main's and is played at its own address; the trial's pages go only beside a build of main.
 """
 
 from __future__ import annotations
@@ -206,11 +208,11 @@ def main(argv: list[str]) -> int:
         print(f"refusing: {error}", file=sys.stderr)
         return 1
     beside = (
-        (args.trial, TRIAL_DIR, "The trial's pages are"),
+        (args.trial if main_export else None, TRIAL_DIR, "The trial's pages are"),
         (args.new_game, NEW_GAME_DIR, "The page of the new game is"),
     )
     for pages, name, called in beside:
-        if pages is not None and main_export is not None:
+        if pages is not None:
             left_out = lay_out_beside_main(pages, name, called, args.out)
             if left_out:
                 print(left_out)

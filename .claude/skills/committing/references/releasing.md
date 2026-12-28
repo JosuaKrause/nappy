@@ -60,7 +60,10 @@ and the `assemble` job's summary says so, though the run shows `main`'s job red;
 the root is the one already live, so nothing new is published and the last build of `main` that
 worked stays at `/rc/`. **The page of the new game in Rust
 stands beside it at `/rc/next/`**, built by a job of its own (`build-new-game`) that nothing waits for the
-success of: where it fails, that page is missing and all else is published.
+success of: all else is published whatever it comes to. **Where it fails, `/rc/next/` keeps the last page that
+passed**, which a deploy saves in the workflow's cache and the next one without a page of its own lays out, its
+summary naming the build; with none kept, that page is missing. It is laid out on a push that moved the root with no
+build of `main` too.
 
 **Publishing is a separate, deliberate act, and it needs its own go-ahead from the player in the
 current session**; the standing merge permission is not release permission. **Moving the root
