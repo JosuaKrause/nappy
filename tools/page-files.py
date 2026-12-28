@@ -126,7 +126,9 @@ def main() -> int:
     shutil.copyfile(LICENSE, into / "letters-license.txt")
     regions = json.loads((BAKED / "regions.json").read_text())
     baked = (BAKED / "pictures.txt").read_text()
-    (into / "pictures.txt").write_text(with_the_rest(baked, json.loads(SIZES.read_text()), json.loads(HANDS.read_text())))
+    (into / "pictures.txt").write_text(
+        with_the_rest(baked, json.loads(SIZES.read_text()), json.loads(HANDS.read_text()))
+    )
     ask_ahead(into / "index.html")
     (into / "sheets").mkdir(exist_ok=True)
     PACKED.mkdir(parents=True, exist_ok=True)
