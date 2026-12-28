@@ -11,7 +11,7 @@ description: Merge main into an existing PR or branch with explicit theirs/ours/
 - **Never `--ours`, `--theirs` or any wholesale side selection.**
 - **Distinct records stay distinct**: none combined, deduplicated by name or renumbered to clear a conflict.
 - **Every merge gets the semantic review**, clean or conflicted: what each side intends and how the result keeps both.
-- **`git diff --check`, `./tools/check.sh`, `./tools/lint.sh` and the affected suites** run on the merged checkout before the commit.
+- **`git diff --check`, `tools/game.sh check` and `./tools/lint.sh`** run on the merged checkout before the commit.
 - **No `git stash`**: it is shared across worktrees.
 
 Use this skill before updating a PR branch with main, and read `committing` for the repository's
@@ -112,7 +112,7 @@ examined and the semantic decision is explicit. Use `diff3` conflict display if 
 explain the three versions; marker removal is not reconciliation.
 
 `tools/update-pr.sh <pr-number | branch>` runs the whole mechanical sequence for an ordinary PR
-update — fetch, merge, `git diff --check`/`lint.sh`/`check.sh`, commit, push — and refuses, naming
+update — fetch, merge, `git diff --check`/`lint.sh`/`tools/game.sh check`, commit, push — and refuses, naming
 the files, the moment the merge conflicts; it never substitutes for the semantic review below,
 which stays the merger's own on every merge it produces (a merge that needed resolving is then
 also reviewed under **pr-review**).
@@ -157,12 +157,12 @@ diff3/zdiff3 conflict writes a fourth `|||||||` marker that survives a hand-reso
 the other three.
 
 Recheck every renamed record against its original and search for stale references; inspect the
-PR description too. Preserve `.import` sidecars and source assets.
+PR description too. Preserve source assets.
 
-Run `./tools/check.sh` in the actual merged checkout, focused tests for the affected interactions,
+Run `tools/game.sh check` in the actual merged checkout, focused tests for the affected interactions,
 `./tools/lint.sh` and `git diff --check`. Add a focused regression test when a resolved semantic
 conflict exposes an uncovered behavior. Follow `verify` for visual gates; how much of the
-suite runs here is **verify**'s "What runs where". A clean merge or green CI is evidence,
+local run is owed here is **verify**'s "What runs where". A clean merge or green CI is evidence,
 not a substitute for the semantic review.
 
 Commit the reviewed merge and update the authorized PR. Report the three-way resolutions, any
