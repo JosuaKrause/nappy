@@ -17,6 +17,29 @@ pub(crate) fn fault_name(is_a_trial: bool) -> String {
 /// The longest text of it that is kept: the browser's store is small, and the save needs it more.
 const LONGEST: usize = 2000;
 
+/// The name a fault is counted under, made of where it stopped: the crate's folder, the file and the line, with
+/// nothing of the machine that built the page. It begins with `nappy-`, as every count of the game does.
+pub(crate) fn counted_as(place: &str) -> String {
+    let parts: Vec<&str> = place.split(['/', '\\']).collect();
+    let source = parts.iter().rposition(|part| *part == "src");
+    let from = source.map_or(parts.len() - 1, |at| at.saturating_sub(1));
+    let mut name = "nappy-fault".to_owned();
+    for part in parts[from..].iter().filter(|part| **part != "src") {
+        // The file at the end carries its line and its column, and the column is nothing to look up.
+        let mut words = part.split(':');
+        let file = words.next().unwrap_or_default();
+        for word in [file.trim_end_matches(".rs")]
+            .into_iter()
+            .chain(words.next())
+        {
+            if !word.is_empty() {
+                name = format!("{name}-{word}");
+            }
+        }
+    }
+    name.replace('_', "-").to_lowercase()
+}
+
 /// **A fault that stopped the page.** It is kept before anything else is done, and the next start takes it
 /// ([`crate::Lent::fault`]): the game writes it into its log, and the day that was under way begins again without the nerve
 /// that leaving one costs.

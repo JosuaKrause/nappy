@@ -12,10 +12,10 @@ use crate::names::Names;
 use crate::sent_home::{CountField, count_fields};
 use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
-use crate::trouble::fault_name;
+use crate::trouble::{counted_as, fault_name};
 use crate::{
-    DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE,
-    OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
+    Asks, DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading,
+    NO_START_SENTENCE, OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
 };
 use base::Vec2;
 pub use card::Card;
@@ -175,9 +175,7 @@ fn begin(
         number
     });
     let sheets = Sheets::new(files).holding(noise);
-    if setup.asks.shows_figures {
-        show_the_links(&document, &heard);
-    }
+    show_the_line(&document, &heard, &setup.asks);
     if let Some(words) = setup.game.file_link() {
         show_the_games_link(&document, &heard, words);
     }
@@ -528,7 +526,8 @@ fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValu
 }
 
 /// The page's counter and its function, `Err` while its script has not loaded or where the browser blocks it.
-/// `index.html` loads none: the new game's page counts nothing before it takes the old one's place.
+/// `index.html` loads it only on a page that may count, the release's from the switch on and never under `?debug=1`
+/// (`tools/page-files.py` puts the script in), so what finds none sends nothing.
 fn counter_of(window: &Window) -> Result<(JsValue, js_sys::Function), JsValue> {
     let counter = Reflect::get(window, &"goatcounter".into())?;
     let call = Reflect::get(&counter, &"count".into())?.dyn_into()?;
@@ -602,11 +601,16 @@ fn by_id<Kind: JsCast>(document: &Document, id: &str) -> Kind {
     element.expect("the page has it").unchecked_into()
 }
 
-fn show_the_links(document: &Document, heard: &Rc<RefCell<Heard>>) {
+/// The line under the picture, with what `asks` wants to be read on it.
+fn show_the_line(document: &Document, heard: &Rc<RefCell<Heard>>, asks: &Asks) {
     let line: HtmlElement = by_id(document, "files");
     line.set_hidden(false);
+    let words: HtmlElement = by_id(document, "first-look");
+    words.set_hidden(!asks.is_a_first_look);
     for name in ["figures", "log"] {
-        listen::on_click(&by_id(document, name), heard, name);
+        let link: HtmlElement = by_id(document, name);
+        link.set_hidden(!asks.shows_figures);
+        listen::on_click(&link, heard, name);
     }
 }
 
@@ -658,7 +662,7 @@ fn stop_with(fault: &Fault) {
     };
     let fault_at = FAULT_AT.with(|name| name.borrow().clone());
     let _ = Storage::new(&window).set(&fault_at, &fault.text());
-    count(&window, &format!("fault/{}", fault.place));
+    count(&window, &counted_as(&fault.place));
     let says = window
         .document()
         .and_then(|page| page.get_element_by_id("says"));

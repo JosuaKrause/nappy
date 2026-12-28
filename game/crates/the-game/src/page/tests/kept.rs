@@ -34,7 +34,7 @@ pub(super) fn visit(browser: &Browser) -> (Page, Desk) {
 /// The same with a day played by flags, which leave the save alone but here.
 fn visit_with(browser: &Browser, query: &str) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), query, WIDE, false);
-    let config = run_config("");
+    let config = crate::run_config("");
     let gate = Gate::of(THE_NEW_GAME_HAS_TAKEN_OVER, &config, &BUILD, true);
     page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
     to_the_title(&mut page, &mut desk);

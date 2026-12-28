@@ -1,12 +1,27 @@
 //! The settings of a run from the words of the page's address.
 
+use base::BuildInfo;
 use rows::RunConfig;
 
 /// What stands behind `?` in the address, read as the old game's flags: `?daylight=0.1&controls=joystick` is
-/// `--daylight 0.1 --controls joystick`. **This page is for trying the new game out**, so it takes every flag; the page
-/// players open takes those the old one does, from the switch on
-/// (docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md).
+/// `--daylight 0.1 --controls joystick`. A developer's build, which takes every flag: the one tried out, and the one the
+/// rigs play.
 pub fn run_config(query: &str) -> RunConfig {
+    read(query, true)
+}
+
+/// The same as the page of `build` reads it. **From the switch on a published page is a release build**, which takes
+/// the flags the old one takes (those `?debug=1` opens) and may count, at the root and at `/rc/` alike; every other
+/// build stays a developer's, which never counts.
+pub(crate) fn run_config_of_the_page(
+    query: &str,
+    build: &BuildInfo,
+    has_taken_over: bool,
+) -> RunConfig {
+    read(query, !(has_taken_over && build.is_published()))
+}
+
+fn read(query: &str, is_debug_build: bool) -> RunConfig {
     let mut args = Vec::new();
     for pair in query.trim_start_matches('?').split('&') {
         let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
@@ -27,7 +42,7 @@ pub fn run_config(query: &str) -> RunConfig {
                 .map(str::to_owned),
         );
     }
-    RunConfig::parse(&args, query, true, false, None, false)
+    RunConfig::parse(&args, query, is_debug_build, false, None, false)
 }
 
 /// The flags that take their list as one word, its commas in it.

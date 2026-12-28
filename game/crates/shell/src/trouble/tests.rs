@@ -55,3 +55,24 @@ fn a_fault_of_a_trial_is_kept_under_a_name_of_its_own() {
     let page = include_str!("../../page/index.html");
     assert!(page.contains("localStorage.setItem(window.nappyFaultName, "));
 }
+
+/// Where a fault stopped names its count, the same from every machine: nothing of the folder the page was built in.
+#[test]
+fn a_fault_is_counted_by_its_crate_file_and_line_alone() {
+    let counted = [
+        ("crates/crowd/src/lib.rs:12:5", "nappy-fault-crowd-lib-12"),
+        (
+            "crates/the-game/src/page/Old_stage.rs:7:1",
+            "nappy-fault-the-game-page-old-stage-7",
+        ),
+        (
+            "/somewhere/registry/src/index-1/indexmap-2.0.0/src/map.rs:3:9",
+            "nappy-fault-indexmap-2.0.0-map-3",
+        ),
+        ("made.rs:4:2", "nappy-fault-made-4"),
+        ("", "nappy-fault"),
+    ];
+    for (place, name) in counted {
+        assert_eq!(counted_as(place), name, "{place}");
+    }
+}

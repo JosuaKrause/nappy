@@ -5,8 +5,8 @@ use crate::front::{Front, Laid, Stands, lay_the_picture, paper};
 use crate::kept_run::{KeptRun, counted};
 use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
 use crate::run_log::RunLog;
-use crate::words::names_the_readout;
-use crate::{City, Made, Opens, Play, Plays, comers, run_config};
+use crate::words::{names_the_readout, run_config_of_the_page};
+use crate::{City, Made, Opens, Play, Plays, comers};
 use base::screen::DESIGN_SIZE;
 use base::{Bucket, BuildInfo, FrameTiming, Rect, RunTrace, THE_NEW_GAME_HAS_TAKEN_OVER, tuning};
 use controls::{Asked, Controls, Glass, Now, ReturnWindow, Side, SoftArrival};
@@ -108,8 +108,8 @@ pub struct Page {
     keeping: Option<Keeping>,
     /// What the page alone knows, a line each, until the log takes it.
     page_notes: Vec<String>,
-    /// The build, as a file names it.
-    build: String,
+    /// What this page is built from: its version on the title and at the head of a log.
+    build: BuildInfo,
     /// What became of the saved run this city was made for, `None` for a run that is new or goes on.
     taken_up: Option<TakenUp>,
     /// A fault of ours stopped the page before this start. The shell says so in the first picture alone, and the run may
@@ -142,14 +142,14 @@ pub struct Page {
     start: Option<StartMoment>,
 }
 
-/// The build as the save and the counts ask for it. This page is for trying the new game out: neither the release nor its
-/// candidate. The switch names the build here, among its other steps:
-/// docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md.
-const BUILD: BuildInfo = BuildInfo {
-    version: "unknown",
-    commit: "unknown",
-    channel: "next",
-};
+/// The build, as the one who builds the page hands it to the compiler: the version (`NAPPY_BUILD`), the short commit
+/// (`NAPPY_COMMIT`) and where the page is published (`NAPPY_CHANNEL`, `release` or `rc`; `tools/page-files.py` reads it
+/// too). A channel of another name stops the build ([`BuildInfo::handed_in()`]).
+const BUILD: BuildInfo = BuildInfo::handed_in(
+    option_env!("NAPPY_BUILD"),
+    option_env!("NAPPY_COMMIT"),
+    option_env!("NAPPY_CHANNEL"),
+);
 
 /// Where a sheet is, relative to the page.
 fn address_of(sheet: &str) -> String {
@@ -173,16 +173,17 @@ impl Page {
 
     /// Reads the table and the words of the address.
     fn of(start: &Start) -> (Self, Asks) {
-        Self::standing(start, THE_NEW_GAME_HAS_TAKEN_OVER)
+        Self::standing(start, THE_NEW_GAME_HAS_TAKEN_OVER, BUILD)
     }
 
-    /// The same with the switch as `has_taken_over` has it, so that the page as it will stand is played before it does.
-    fn standing(start: &Start, has_taken_over: bool) -> (Self, Asks) {
+    /// The same with the switch as `has_taken_over` has it and built as `build` says, so that the page as it will stand
+    /// is played before it does.
+    fn standing(start: &Start, has_taken_over: bool, build: BuildInfo) -> (Self, Asks) {
         let [table] = &start.texts[..] else {
             panic!("the page hands over the file it was asked for");
         };
         let made = Made::of(table).unwrap_or_else(|why| panic!("{why}"));
-        let config = run_config(&start.query);
+        let config = run_config_of_the_page(&start.query, &build, has_taken_over);
         let sheets = (0..).map_while(|line| made.sheet(SheetId(line)));
         let files = sheets
             .map(|name| SheetFile {
@@ -198,22 +199,22 @@ impl Page {
             0 => SEED,
             asked => asked,
         };
-        let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
-        let gate = Gate::of(has_taken_over, &config, &BUILD, true);
+        let named = build.text();
+        let gate = Gate::of(has_taken_over, &config, &build, true);
         let page = Self {
-            front: front_of(&config, &controls),
-            debug: DebugView::new(&config, build, names_the_readout(&start.query)),
+            front: front_of(&config, &controls, build.version),
+            debug: DebugView::new(&config, &named, names_the_readout(&start.query)),
             seed,
             // Who it is comes with the run, in the first picture.
             parent: "mother",
             comers: None,
-            kept: KeptRun::new(&BUILD, build.to_owned(), &config, gate, has_taken_over),
+            kept: KeptRun::new(&build, named.clone(), &config, gate, has_taken_over),
             has_broken: false,
             run: None,
             log: RunLog::default(),
             keeping: None,
             page_notes: Vec::new(),
-            build: build.to_owned(),
+            build,
             taken_up: None,
             config,
             made: Rc::new(made),
@@ -233,10 +234,11 @@ impl Page {
         };
         let asks = Asks {
             files,
-            build: build.to_owned(),
+            build: named,
             has_touch,
             most_px,
-            shows_figures: true,
+            is_a_first_look: !build.is_published(),
+            shows_figures: !build.is_published() || page.config.asks_for_the_readout(),
             shows_start_times: page.config.asks_for_start_times(),
         };
         (page, asks)
@@ -268,7 +270,8 @@ impl Page {
                 let time = stamp.split_off(at).replace('-', ":");
                 stamp += &time;
             }
-            self.log.open(true, &stamp, &self.build, &self.config);
+            self.log
+                .open(true, &stamp, self.build.version, &self.config);
             self.keeping = Some(Keeping::open(&*lent.store));
         }
         self.write_the_log(None, lent);
@@ -462,7 +465,7 @@ impl Page {
                 self.play_on(&mut play, true, lent);
                 if let Some(leads_to) = self.leads_to {
                     self.debug.a_run_ends((lent.clock)(), &mut play, lent.page);
-                    self.front = front_of(&self.config, &self.controls);
+                    self.front = front_of(&self.config, &self.controls, self.build.version);
                     let (run, log) = play.into_run();
                     self.log = log;
                     match leads_to {
@@ -865,9 +868,10 @@ fn note(log: &mut RunLog, of_the_page: &mut Vec<String>, of_the_save: &mut RunTr
     log.take(of_the_save);
 }
 
-/// The screens, whose words say how she is steered.
-fn front_of(config: &RunConfig, controls: &Controls) -> Front {
+/// The screens, whose words say how she is steered and whose title says the version.
+fn front_of(config: &RunConfig, controls: &Controls, version: &'static str) -> Front {
     let mut front = Front::new(config);
+    front.shows_the_version(version);
     front.steers_by(controls.now().is_a_joystick);
     front
 }

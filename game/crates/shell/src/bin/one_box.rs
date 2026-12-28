@@ -315,6 +315,7 @@ fn main() {
             build: "one box".to_owned(),
             has_touch: start.has_touch,
             most_px: None,
+            is_a_first_look: true,
             shows_figures: true,
             shows_start_times: false,
         };
