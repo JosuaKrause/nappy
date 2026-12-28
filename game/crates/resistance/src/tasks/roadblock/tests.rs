@@ -388,3 +388,39 @@ fn a_guard_half_in_her_picture_as_she_is_done_comes_once_he_is_off_it() {
     bench.lend(&mut stage, |lent| task.after(0.1, lent));
     assert_eq!(stage.warnings.badges().len(), 1);
 }
+
+#[test]
+fn a_roadblock_in_the_farthest_of_the_three_rings_is_still_the_days() {
+    let mut stage = with_roadblocks(&[14]);
+    let rings = mark_rings(&lattice());
+    // Every tile of her paths is farther than the second ring and within the third.
+    let far = rings[1] + 1.0;
+    for (_, paths) in &mut stage.reach.paths {
+        for tile in paths {
+            tile.1 = far;
+        }
+    }
+    assert!(placed(&mut stage).is_some());
+    assert!(stage.said()[0].starts_with("the task takes the roadblock the day placed"));
+}
+
+#[test]
+fn a_section_is_not_cleared_of_a_fixed_part_or_of_a_thing_she_can_see() {
+    let mut stage = with_roadblocks(&[]);
+    stage.sizes = crate::testing::baked_sizes();
+    let mut siting = crate::testing::Siting::that_allows(ports::StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    stage.book.places = vec![(section(&stage, 12), None)];
+    let start = stage.city.world_to_tile(stage.her.place);
+    let at = stage.city.tile_to_world(start + Cell::new(14, 3));
+    let row = stage.rows.by_id("busker").expect("a row");
+    let id = stage.plans.add(EventPlan::new(&row, at, &[]));
+    let may = |stage: &mut Stage| stage.lend(|around, _| may_be_replaced(LocationId(0), around));
+    stage.view.picture = base::Rect::at(Vec2::ZERO, Vec2::ZERO);
+    assert!(may(&mut stage), "out of her view");
+    stage.view.picture = base::Rect::at(at - Vec2::new(8.0, 8.0), Vec2::new(16.0, 16.0));
+    assert!(!may(&mut stage), "she sees it");
+    stage.plans.today_mut(id).spend();
+    assert!(may(&mut stage), "it is over");
+}

@@ -3,6 +3,7 @@
 use super::*;
 use crate::tasks::lending::Bench;
 use crate::testing::{Stage, across_start, lattice, town, up_start};
+use base::TileType;
 use facts::PlanToday;
 use ports::{DaysPlans, EventNow};
 use rows::resistance_steps;
@@ -227,4 +228,75 @@ fn a_stand_in_is_a_mast_a_way_was_confirmed_to() {
     let none =
         Bench::where_a_way(false).lend(&mut stage, |lent| nearest_confirmed(&masts, mark, lent));
     assert_eq!(none, None);
+}
+
+#[test]
+fn she_may_be_sent_to_each_of_the_four_tiles_beside_a_mast_that_her_paths_reach() {
+    let tile = sidewalk(4);
+    let mut stage = Stage::on(town());
+    let plan = a_mast(&mut stage, "mast_0", tile);
+    for side in SIDES {
+        let others = SIDES.into_iter().filter(|other| *other != side);
+        stage.reach.shut = others.map(|other| tile + other).collect();
+        let found = stage.lend(|around, _| offered(plan, around).map(|mast| mast.beside));
+        assert_eq!(found, Some(vec![tile + side]), "{side:?}");
+    }
+}
+
+#[test]
+fn one_more_mast_goes_up_on_open_ground_she_reaches_a_square_after_the_sidewalks() {
+    let square = base::CellRect::new(2, 2, 2, 2);
+    let stage = Stage::on(crate::testing::town_with(|draft, _| {
+        draft.set_tile(Cell::new(2, 2), TileType::Square);
+        draft.add_square(square);
+    }));
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let mut circle = Circle {
+        edge: base::OrderedSet::new(),
+        inside: base::OrderedSet::new(),
+    };
+    circle.edge.insert(Cell::new(2, 2));
+    let pavement = city.tiles_of_type(TileType::Sidewalk)[0];
+    circle.edge.insert(pavement);
+    assert_eq!(
+        edge_tiles_in_order(&circle, city),
+        [pavement, Cell::new(2, 2)]
+    );
+
+    let mut stage = Stage::on(town());
+    stage.her.place = stage.city.tile_to_world(sidewalk(0));
+    let mut siting = crate::testing::Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting.clone());
+    let all = feet(&mut stage);
+    let first = stage.city.tile_to_world(all[0]);
+    siting.refused = vec![(StartRule::OpenToIt, first)];
+    stage.siting = Some(siting);
+    assert!(!feet(&mut stage).contains(&all[0]), "held ground");
+    stage.siting.as_mut().expect("set").refused.clear();
+    stage.reach.shut = vec![all[0]];
+    assert!(
+        !feet(&mut stage).contains(&all[0]),
+        "ground she does not reach"
+    );
+}
+
+/// A mast's voice stops with every speaker of it, and each of them that stands in the street is told.
+#[test]
+fn silencing_a_mast_silences_every_speaker_of_it() {
+    let mut stage = Stage::on(town());
+    stage.run.start_run(7);
+    let one = a_mast(&mut stage, "mast_0", sidewalk(4));
+    let two = a_mast(&mut stage, "mast_0", sidewalk(8));
+    let other = a_mast(&mut stage, "mast_1", sidewalk(12));
+    let row = stage.rows.mast().expect("a row");
+    let speaks = stage.events.stand(EventNow::standing(&row, Vec2::ZERO));
+    stage.events.of_plans.push((two, speaks));
+    stage.lend(|around, _| silence(one, around));
+    let silent = [one, two, other].map(|id| stage.plans.today(id).is_silenced());
+    assert_eq!(silent, [true, true, false]);
+    assert!(matches!(stage.events.told[..], [(id, EventWord::Silence)] if id == speaks));
 }

@@ -2,7 +2,8 @@
 
 use super::*;
 use crate::tasks::lending::Bench;
-use crate::testing::{Siting, Stage, town};
+use crate::testing::{Siting, Stage, town, town_with};
+use base::TileType;
 use ports::DaysPlans;
 
 #[test]
@@ -120,4 +121,33 @@ fn a_thing_of_a_task_is_put_down_with_none_of_its_drawing_in_her_picture() {
             assert_eq!(found, Some(takes), "{side:?} {off}");
         }
     }
+}
+
+#[test]
+fn her_paths_go_down_as_they_go_every_other_way() {
+    let mut stage = Stage::on(town());
+    let her = stage.city.world_to_tile(stage.her.place);
+    let circle = stage.lend(|around, _| Circle::round_her(around));
+    let reaches = |toward: fn(Cell) -> i32| circle.edge.iter().any(|&tile| toward(tile - her) > 0);
+    assert!(reaches(|off| off.y), "down");
+    assert!(reaches(|off| -off.y), "up");
+    assert!(reaches(|off| off.x), "right");
+    assert!(reaches(|off| -off.x), "left");
+}
+
+/// A task's thing may stand on a square as on a sidewalk.
+#[test]
+fn a_square_is_ground_for_a_task_where_the_step_names_it() {
+    let square = base::CellRect::new(2, 2, 2, 2);
+    let mut stage = Stage::on(town_with(|draft, _| {
+        for y in 2..4 {
+            for x in 2..4 {
+                draft.set_tile(Cell::new(x, y), TileType::Square);
+            }
+        }
+        draft.add_square(square);
+    }));
+    let kinds = [TileType::Sidewalk as i64, TileType::Square as i64];
+    let tiles = stage.lend(|around, _| tiles_of(around, &kinds));
+    assert!(tiles.contains(&Cell::new(3, 3)));
 }

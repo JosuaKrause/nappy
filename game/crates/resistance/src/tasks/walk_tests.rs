@@ -17,7 +17,12 @@ fn alley(column: i32) -> CellRect {
 }
 
 /// A town with two such alleys, too far apart for the one's mark to be within a move of the other's end.
-fn two_alleys() -> Stage {
+pub(super) fn two_alleys() -> Stage {
+    two_alleys_with(|_| {})
+}
+
+/// The same with what `write` adds to it.
+pub(super) fn two_alleys_with(write: impl FnOnce(&mut facts::CityDraft)) -> Stage {
     let lots = [alley(1), alley(4)];
     let mut stage = Stage::on(town_with(|draft, _| {
         for lot in lots {
@@ -26,6 +31,7 @@ fn two_alleys() -> Stage {
             }
             draft.add_alley(lot);
         }
+        write(draft);
     }));
     stage.run.start_run(7);
     stage
@@ -878,4 +884,49 @@ fn no_task_but_the_last_nights_is_the_sabotage() {
             step.day
         );
     }
+}
+
+/// The protest's placards point at a task, never at the chalk mark that named it.
+#[test]
+fn a_mark_just_touched_is_pointed_at_by_no_placard() {
+    let mut stage = two_alleys();
+    let mut tasks = begun(&mut stage, 6, PLACED);
+    put(&mut stage, tasks.mark_on_offer().expect("a mark"));
+    stage.lend(|around, _| tasks.touch(0.5, around));
+    assert_eq!(tasks.placards_point_at(&stage.events), None);
+}
+
+/// Has nowhere to go today.
+struct Nowhere;
+
+impl Task for Nowhere {
+    fn place(&mut self, _: &Step, _: Vec2, _: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
+        None
+    }
+}
+
+const NOWHERE_TO_GO: &[TaskLine] = &[TaskLine {
+    is_of: |_| true,
+    make: || Box::new(Nowhere),
+}];
+
+/// The second of the task's things is on her way whether or not the task found its place.
+#[test]
+fn a_task_with_no_place_has_its_row_on_her_way_all_the_same() {
+    let steps = resistance_steps::all();
+    let step = steps
+        .iter()
+        .find(|step| !step.is_pickup && step.rigs_within > 0)
+        .expect("a step that rigs a row");
+    let mut stage = two_alleys();
+    let mut tasks = begun(&mut stage, step.day, NOWHERE_TO_GO);
+    put(&mut stage, tasks.mark_on_offer().expect("a mark"));
+    touch(&mut stage, &mut tasks);
+    assert!(tasks.on_offer().is_none());
+    let rigged = stage
+        .sender
+        .asked
+        .iter()
+        .any(|ask| matches!(ask, SendAsk::OnHerRoute { .. }));
+    assert!(rigged, "{:?}", stage.sender.asked);
 }

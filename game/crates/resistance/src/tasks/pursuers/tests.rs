@@ -244,3 +244,86 @@ fn a_start_that_is_none_any_more_is_looked_for_on_his_badges_bearing_first() {
     assert_eq!(looked, [vec![Vec2::DOWN]]);
     assert_eq!(stage.events.spawned.len(), 1);
 }
+
+/// The pursuers as an owner that keeps what each badge of theirs holds as it comes.
+struct Keeper<'a>(Owner<'a>, Vec<Warned>);
+
+impl OwnsWarnings for Keeper<'_> {
+    fn comes(&mut self, warned: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes {
+        self.1.push(warned.clone());
+        self.0.comes(warned, id, around)
+    }
+    fn search_again(&mut self, owed: Owed, around: &mut AroundHer<'_>) {
+        self.0.search_again(owed, around);
+    }
+    fn was_withdrawn(&mut self, warned: &Warned, id: WarningId, around: &mut AroundHer<'_>) {
+        self.0.was_withdrawn(warned, id, around);
+    }
+}
+
+#[test]
+fn his_badge_holds_where_she_stood_and_he_comes_from_there_facing_as_he_stands() {
+    let mut stage = on_the_stage(|siting, her| {
+        siting.start = Some(start(her + Vec2::new(0.0, 500.0)));
+    });
+    let her = stage.her.place;
+    let at = her + Vec2::new(0.0, 500.0);
+    let (mut pursuers, mut bench) = sent(&mut stage, false);
+    let mut held = Vec::new();
+    for _ in 0..100 {
+        bench.lend(&mut stage, |lent| {
+            let mut keeper = Keeper(Owner(&mut pursuers, lent.chance), Vec::new());
+            ports::run_the_warnings(0.1, lent.around, &mut |_, ask| ask(&mut keeper));
+            held.append(&mut keeper.1);
+        });
+    }
+    let warned = held.first().expect("his badge ran out");
+    assert_eq!(warned.her, her);
+    assert_eq!(warned.place, at);
+    assert_eq!(warned.logged_name, "robber_giving_chase");
+    assert!(!warned.is_the_pelican, "a robber is never the pelican");
+    let [(_, spawn)] = &stage.events.spawned[..] else {
+        panic!("he comes once");
+    };
+    assert_eq!(spawn.route, [at]);
+    let city = facts::CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    assert_eq!(
+        spawn.facing,
+        facts::unplanned_heading(&city, &spawn.row, at)
+    );
+}
+
+/// Two with no start are each looked for again, and neither a step sooner than her walk gives a reason.
+#[test]
+fn each_of_two_owed_comes_and_one_refused_is_not_asked_for_while_she_stands() {
+    let mut stage = on_the_stage(|_, _| {});
+    let (mut pursuers, mut bench) = sent(&mut stage, false);
+    let row = stage.rows.by_id("robber_giving_chase").expect("a row");
+    bench.lend(&mut stage, |lent| {
+        pursuers.send(&row, false, "a robber", lent.chance, lent.around);
+    });
+    let looked = |stage: &Stage| {
+        let siting = stage.siting.as_ref().expect("set");
+        siting.looked_for.borrow().len()
+    };
+    run(&mut stage, &mut pursuers, &mut bench, 30);
+    let after_a_while = looked(&stage);
+    run(&mut stage, &mut pursuers, &mut bench, 30);
+    assert_eq!(looked(&stage), after_a_while, "she has not moved");
+    stage.said();
+    stage.her.place += Vec2::new(0.0, 2000.0);
+    run(&mut stage, &mut pursuers, &mut bench, 30);
+    assert!(
+        looked(&stage) > after_a_while,
+        "asked again as she walks on"
+    );
+    assert!(stage.said().is_empty(), "and said once alone");
+    let at = stage.her.place + Vec2::new(0.0, 2000.0);
+    stage.siting.as_mut().expect("set").start = Some(start(at + Vec2::new(0.0, 500.0)));
+    stage.her.place = at;
+    run(&mut stage, &mut pursuers, &mut bench, 200);
+    assert_eq!(stage.events.spawned.len(), 2);
+}

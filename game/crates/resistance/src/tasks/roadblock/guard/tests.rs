@@ -328,3 +328,34 @@ fn his_moves_are_drawn_from_a_stream_of_their_own_that_the_day_and_the_run_give(
     assert_ne!(first_of(7, 13), first_of(8, 13));
     assert_ne!(first_of(7, 13), first_of(7, 12));
 }
+
+#[test]
+fn his_place_is_an_alley_before_his_band_and_past_that_only_where_both_are_empty() {
+    let (alley, band, past) = (
+        Vec2::new(1.0, 0.0),
+        Vec2::new(2.0, 0.0),
+        Vec2::new(3.0, 0.0),
+    );
+    let side = |alleys: &[Vec2], in_band: &[Vec2]| Side {
+        alleys: alleys.to_vec(),
+        band: in_band.to_vec(),
+        past: [(1, vec![past])].into_iter().collect(),
+    };
+    let first = |mut side: Side| side.first_drawn(&mut Random::new(5));
+    assert_eq!(first(side(&[alley], &[band])), Some(alley));
+    assert_eq!(first(side(&[], &[band])), Some(band));
+    assert_eq!(first(side(&[], &[])), Some(past));
+    assert_eq!(first(Side::default()), None);
+}
+
+#[test]
+fn he_guards_it_only_from_where_he_sees_it() {
+    let mut stage = Stage::on(town());
+    let roadblock = a_roadblock(&mut stage, 8);
+    let target = stage.events.live.get(roadblock).expect("it stands").clone();
+    let band = stage.lend(|around, _| Band::round(&target, around));
+    let spot = target.body_place + Vec2::new((band.from + band.to) * 0.5, 0.0);
+    assert!(stage.lend(|around, _| is_guarding(spot, &target, around)));
+    stage.ways.hidden = vec![spot, target.body_place];
+    assert!(!stage.lend(|around, _| is_guarding(spot, &target, around)));
+}

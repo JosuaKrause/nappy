@@ -63,3 +63,53 @@ fn in_an_alley_that_leads_through_he_stands_two_thirds_along_and_never_within_hi
     // Further on first, then back.
     assert!(along(places[1]) > along(places[0]));
 }
+
+/// Whoever waits by a mark stands clear of where she steps out of her door, by more than he keeps from the door.
+#[test]
+fn at_dawn_he_stands_clear_of_where_she_steps_out() {
+    let mark = Vec2::new(1008.0, 912.0);
+    let his = Vec2::new(1008.0, 1152.0);
+    let stands = |home: Option<base::CellRect>| {
+        let mut stage = crate::tasks::walk_tests::two_alleys_with(|draft| {
+            if let Some(home) = home {
+                draft.lay_home(home);
+            }
+        });
+        let city = CityNow {
+            map: &stage.city.map,
+            today: &stage.city.today,
+        };
+        let marks = facts::ChalkMarks::of(city);
+        let mut chance = Random::new(1);
+        let guard = stage.lend(|around, _| {
+            set_over_the_mark(&marks, mark, ClearOf::TheDoor, &mut chance, around)
+        });
+        guard.map(|id| stage.events.live.get(id).expect("he stands").place)
+    };
+    assert_eq!(stands(None), Some(his));
+    // The notch of her door 240 px below him, within her clearance and beyond his notice of the doorstep.
+    let notch = base::CellRect::new(27, 39, 1, 1);
+    assert_ne!(stands(Some(notch)), Some(his));
+}
+
+/// What is handed on as he is put down: the way an unplanned one of his row faces there.
+#[test]
+fn he_is_put_down_facing_as_one_of_his_row_stands_there() {
+    let mut stage = crate::tasks::walk_tests::two_alleys();
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let marks = facts::ChalkMarks::of(city);
+    let mark = facts::WorldMap::tile_to_world(&stage.city, marks.tiles()[0]);
+    let mut chance = Random::new(1);
+    stage.lend(|around, _| set_over_the_mark(&marks, mark, ClearOf::TheDoor, &mut chance, around));
+    let (_, spawn) = &stage.events.spawned[0];
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let faces = facts::unplanned_heading(&city, &spawn.row, spawn.at);
+    assert_eq!(spawn.facing, faces);
+    assert_ne!(faces, Vec2::ZERO);
+}

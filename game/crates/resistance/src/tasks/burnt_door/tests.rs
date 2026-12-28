@@ -82,6 +82,14 @@ fn a_run_whose_fire_left_no_shell_burns_a_front_for_it() {
     let offer = place(&mut stage);
     assert!(offer.is_some());
     assert_eq!(stage.fronts_do, [FrontOrder::ShowTheBurnt]);
+    let (_, spawn) = &stage.events.spawned[0];
+    let city = facts::CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let faces = facts::unplanned_heading(&city, &spawn.row, spawn.at);
+    assert_eq!(spawn.facing, faces);
+    assert_ne!(faces, Vec2::ZERO);
     assert!(
         stage
             .run
