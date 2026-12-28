@@ -4,7 +4,7 @@
 (`tools/bake-atlases.sh`, the word `BAKER`). This is the last look at the two before that, and at the
 preview of an SVG (`tools/svg-preview.sh`), which draws with the second baker's painter.
 
-**Where:** commit `eb57ed1f20fb1e93a6195452ae346395e2d5d5c7`, Godot 4.7.2 and resvg 0.51.
+**Where:** commit `eb57ed1f20fb1e93a6195452ae346395e2d5d5c7` (`refs/pull/3042/head`), Godot 4.7.2 and resvg 0.51.
 
 **How:** `tools/bake-atlases.sh --force` and `tools/bake-atlases.sh --without-godot`, then
 `uv run python tools/compare-bakes.py --godot assets/atlases/baked --ours build/bake-without-godot
