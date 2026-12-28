@@ -5,9 +5,6 @@ use paint::SheetId;
 /// How long a sheet nobody draws from stays. She turns a corner and back, and a sheet fetched twice in a minute costs
 /// more than one held.
 const STAYS_MS: f64 = 30_000.0;
-/// A fetch of which nothing comes for this long is given up and counts as one that failed, so that it is asked for again.
-/// The wait begins anew with each piece: a sheet on a slow line, which the day's others share, is left to arrive.
-pub(crate) const SILENT_AFTER_MS: i32 = 30_000;
 /// How soon one that did not come is asked for again, once two tries right after each other failed. Each further time it
 /// is twice as long, up to the most: a line that is gone for a moment is not waited out, and a server without the file is
 /// not asked all day.

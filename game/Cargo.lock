@@ -608,6 +608,7 @@ dependencies = [
  "facts",
  "figures",
  "finding-the-way",
+ "frame-figures",
  "her",
  "hints",
  "houses",
@@ -629,6 +630,7 @@ dependencies = [
  "street-things",
  "text-and-menus",
  "the-event-manager",
+ "the-run-log",
  "water-and-edge",
 ]
 

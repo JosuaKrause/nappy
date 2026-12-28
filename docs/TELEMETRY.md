@@ -500,6 +500,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
   `switched routes` stay), `plan regions:`, `plan hint shows left:`, a thought bubble's `obsolete`, `seen` and
   `taken down`, `replaced` or `withheld` lines (the line as it goes up stays), and the second of two
   identical `nerve` lines that name the run's mode.
+- **One kind of line is its own, `page`**: what the page alone knows. A picture that did not load, one no sheet has, what
+  the first picture is drawn from, and the fault that stopped the page before.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
 - **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
   `?telemetry=1` is asked of it only from then on.
@@ -985,6 +987,14 @@ no pre-draw or post-draw callback, so its whole span after the process step is `
 `render` is `0` and its `drawn` column is `0`. **The scenery queue's deferred window is what makes the ground modes comparable**: a region's first `_draw()`
 runs in the engine's flush in every mode, so without the window the scenery cost would land in `draw`. Its share of a
 frame's `scenery` is the row's `scenery_deferred_usec`.
+
+**In the new game** the record is schema 3 (`game/crates/frame-figures/src/ledger.rs`), kept under `?framerecord=1` and
+saved by the page's link "Save the frames". What it holds under a name differs in this: `unit_draw` and `physics_tail` stay
+0, since the units drawn as she comes near are part of the events' step (`events`) and there is no engine to do anything
+after a step; `resistance` is the resistance's step, the touch of a mark and what it leads to; `scenery` is the shades
+and fronts laid out ahead of the picture, a piece at a time; `cues` is the rims' choice and the badges' measuring, and
+what lands on her is reckoned as the list is made (`draw`); `render` is laying the list out for the card and handing it
+over. A picture is kept while she walks, in the morning and in the opening shot, and under no screen.
 
 **A slow frame is one that ran into the next refresh: longer than one and a half display
 budgets.** On a display that waits for the refresh a frame lasts one budget or two, so the half
@@ -1488,6 +1498,31 @@ build has nothing in `project.godot` to reach:
   as a different picture. Built under the same `_debug or _readout_requested` gate as the others,
   off by default, `--layers 7` (or `?layers=7`) starts it on, and the `7` key toggles it in a
   debug build.
+
+**The new game in Rust has one layer more, the day's map, on the `M` key** (`game/crates/frame-figures`):
+the grid over the screen with the main road, the day's routes, what the day placed by its role (a filled
+square for what ends the day, a cross for what costs), what was built over, the calm areas, the closed
+streets, home, the way she has walked and ran since the dawn, and where she is with the way she faces,
+a line of words for each color beside it. It is as large as the screen holds, upright too, and the game
+goes on under it. `M` again takes it away, and so does a tap on the map; in a menu the key does nothing.
+A debug build alone has it, never a release page asked with `?debug=1`. `--layers map` (or `?layers=map`
+on the page, for a phone) starts it on, beside any of the numbers. What does not move is drawn once and
+kept until the day's records or what was placed change; her way is kept a tile apart whether or not the
+map shows.
+
+**What else is its own in the new game's debug view** (`game/crates/the-game/src/debug_view.rs` joins it to the page):
+
+- **Its page opens on what a player sees**, though it is a debug build: the readout comes by its key, by `?debug=1`
+  or by `4` among the layers (`?layers=1,4,map`), and the note stands under `?debug=1` alone.
+- **A key with Control, Alt or Command is the browser's** and turns nothing. Shift alone is how she runs, so a key
+  pressed meanwhile counts.
+- **`P`, `F9` and `B` hand each picture to the browser as a download**: `001-attempt1-asked.png`, and for a burst
+  `burst-<time>-001-frame-0001.png` and on, with `burst-<time>-001-burst.json` once it is over. A browser saves no
+  folder, so what was the folder's name stands before each file's. `tools/clip.sh` reads a folder: put them in one
+  and take that part of the names off.
+- **The page's window reads `unknown`**: the game is told the px its picture is drawn with and no others.
+- **A shadow drawn from a picture is outlined by that picture's box**, a passer-by's too, and a flock has a line for each
+  bird's.
 
 The mapping above is printed once on boot in a debug build. With no `--layers` flag and no
 `--spikes`, a run opens with the readout on and the other six layers off, so an unflagged debug

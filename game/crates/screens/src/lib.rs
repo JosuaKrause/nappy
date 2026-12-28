@@ -25,7 +25,7 @@ mod title;
 mod way;
 mod words;
 
-pub use badges::{BadgeModel, DangerEdge, Subject};
+pub use badges::{BadgeModel, Coming, DangerEdge, Subject};
 pub use blast::{BlastLight, FlashRhythm};
 pub use button::{ModeButton, Symbol};
 pub use halo::ExcitementHalo;

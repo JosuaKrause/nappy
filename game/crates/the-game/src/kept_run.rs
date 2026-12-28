@@ -35,6 +35,8 @@ pub(crate) struct KeptRun {
     counter: VisitCounter,
     /// The line in a save that names the build, for a person to read.
     build: String,
+    /// What the save noted for the log since it was asked last.
+    notes: RunTrace,
 }
 
 /// What the run told, as the game's listeners hear it. The numbers are a day, a nerve count and a step of the resistance.
@@ -78,6 +80,7 @@ impl KeptRun {
             sign: SaveSign::default(),
             counter: VisitCounter::new(gate),
             build: build_text,
+            notes: RunTrace::new(),
         }
     }
 
@@ -110,13 +113,13 @@ impl KeptRun {
         let Some(resumed) = resumed else {
             return (run, None);
         };
-        let (mut news, mut trace) = (Vec::new(), RunTrace::new());
+        let mut news = Vec::new();
+        let trace = &mut self.notes;
         let taken_up = if has_broken {
             take_up_after_a_fault(&mut run, resumed)
         } else {
-            take_up(&mut run, resumed, &mut news, &mut trace)
+            take_up(&mut run, resumed, &mut news, trace)
         };
-        log(&mut trace, page);
         let has_ended = run.header().ending() != Ending::None;
         let told: Vec<Told> = news.into_iter().map(told_of).collect();
         self.hear(&told, counted(&run, 0), page);
@@ -142,36 +145,41 @@ impl KeptRun {
 
     pub fn carry_out(&mut self, dues: Vec<Due>, (store, page): Outside<'_>) {
         for due in dues {
-            let (mut told, mut trace) = (Vec::new(), RunTrace::new());
+            let mut told = Vec::new();
+            let trace = &mut self.notes;
             match due {
                 Due::Write(walk, run) => {
                     let build = &self.build;
-                    self.save
-                        .write(&run, walk, build, store, &mut trace, &mut told);
+                    self.save.write(&run, walk, build, store, trace, &mut told);
                 }
                 Due::Clear => {
-                    self.save.clear(store, &mut trace, &mut told);
+                    self.save.clear(store, trace, &mut told);
                 }
             }
-            self.said(&told, &mut trace, page);
+            self.said(&told, page);
         }
     }
 
     /// What the browser said of the changes since the last picture.
     pub fn settle(&mut self, settled: &[Settled], page: &mut dyn Page) {
         for one in settled {
-            let (mut told, mut trace) = (Vec::new(), RunTrace::new());
+            let mut told = Vec::new();
+            let trace = &mut self.notes;
             let refused = one.refused.as_deref();
             self.save
-                .settle(&one.key, one.is_deletion, refused, &mut trace, &mut told);
-            self.said(&told, &mut trace, page);
+                .settle(&one.key, one.is_deletion, refused, trace, &mut told);
+            self.said(&told, page);
         }
     }
 
     /// What a change of the save told. No count is named by the day or the run for one of these.
-    fn said(&mut self, told: &[Told], trace: &mut RunTrace, page: &mut dyn Page) {
-        log(trace, page);
+    fn said(&mut self, told: &[Told], page: &mut dyn Page) {
         self.hear(told, Counted::default(), page);
+    }
+
+    /// What the save noted since this was asked last, for the log.
+    pub fn notes(&mut self) -> &mut RunTrace {
+        &mut self.notes
     }
 
     /// Every line the game told, in its order: for the sign and for the counts.
@@ -190,12 +198,6 @@ impl KeptRun {
     /// Over every screen, so it is written on a list that is in its order already.
     pub fn draw(&self, paper: &Paper<'_>, list: &mut DrawList) {
         self.sign.draw(paper, list);
-    }
-}
-
-fn log(trace: &mut RunTrace, page: &mut dyn Page) {
-    for note in trace.take() {
-        page.log(&format!("{} {}", note.kind, note.text));
     }
 }
 
