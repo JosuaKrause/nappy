@@ -87,7 +87,7 @@ impl Step {
 }
 
 /// What came of it.
-#[derive(Debug, Default)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Met {
     pub struck: bool,
     /// How far the car's middle was short of her as she stepped, in px, and its speed then.
