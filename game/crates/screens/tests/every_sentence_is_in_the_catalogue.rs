@@ -75,6 +75,10 @@ const DEVELOPERS_FILES: &[(&str, &str)] = &[
         "the-game/src/made/table_file.rs",
         "errors of the pictures' table",
     ),
+    (
+        "the-game/src/play/staged.rs",
+        "why a staged scene does not stand",
+    ),
 ];
 
 /// The name of a file that is the developer's wherever it stands: the debug view of a running game.
