@@ -16,6 +16,7 @@ mod meters;
 mod screens;
 mod signs;
 mod sittings;
+mod stands_still;
 
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
 #[test]

@@ -354,6 +354,7 @@ impl Page {
         if may_step {
             for _ in 0..lent.turn.steps {
                 if self.front.stands() == Stands::Pause {
+                    play.stand_still();
                     break;
                 }
                 let was_over = play.end().is_some();
@@ -387,7 +388,10 @@ impl Page {
             self.dawn_behind_the_evening(play, lent);
             let is_stopped = self.front.stands() != Stands::Nothing || !play.is_she_walked();
             self.controls.match_the_pause(is_stopped);
-            play.light_the_rims(lent.turn.seconds);
+            // They are the game's, which the pause stops.
+            if self.front.stands() != Stands::Pause {
+                play.light_the_rims(lent.turn.seconds);
+            }
             let [out, seen] = play.counted();
             let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
             for (what, many) in [
@@ -481,13 +485,12 @@ impl Page {
     }
 
     fn now_of(&self, play: &Play, lent: &Lent<'_>) -> Now {
-        let her = play.day().her();
-        let middle = her.camera().drawn_from(lent.turn.into);
+        let middle = play.her_view(lent.turn.into);
         Now {
             is_stopped: self.front.stands() != Stands::Nothing || !play.is_she_walked(),
             milliseconds: *lent.now,
             picture: *lent.picture,
-            her: Some(her.now().place),
+            her: Some(play.day().her().now().place),
             glass: Glass::of_a_camera(middle, ZOOM, lent.fit.is_turned),
         }
     }
