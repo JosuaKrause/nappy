@@ -9,6 +9,7 @@ use base::{Cell, CellRect, Color, GroundShape, Rect, Vec2, palette};
 use facts::{CityMap, ClosureKind, RoadClosure, TrafficSignals};
 use paint::{FakePictures, Layer, PictureId, PictureNow, Pictures, Region, Shadow, Shape, Shine};
 use ports::{SolidOf, SolidShape, SolidThings};
+use rows::city_kit::drawn_art;
 use rows::{PictureSizes, street_filling};
 
 #[test]
@@ -311,6 +312,17 @@ fn what_closed_a_street_lies_across_it_and_is_centered_on_it_whichever_way_it_ru
         }
     }
     assert!(lies.contains(&true) && lies.contains(&false));
+}
+
+/// Carried over from `tests/test_closure_marker.gd`, which read each cause's size off the baked table: a picture no
+/// page holds has none, and is not drawn.
+#[test]
+fn each_causes_picture_is_on_a_page() {
+    let listed = drawn_art::on_the_pages();
+    for (_, across, down) in CAUSES {
+        assert!(listed.contains_key(across), "{across} is on no page");
+        assert!(listed.contains_key(down), "{down} is on no page");
+    }
 }
 
 #[test]

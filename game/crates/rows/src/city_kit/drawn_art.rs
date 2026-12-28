@@ -166,6 +166,41 @@ pub fn members_of(group: &str) -> BTreeSet<String> {
         .collect()
 }
 
+/// Where the sheets' list (`assets/atlases/membership.json`) puts a picture.
+#[derive(Clone)]
+pub struct OnAPage {
+    pub page: String,
+    /// Whether its page holds numbers in place of colors.
+    pub is_by_number: bool,
+}
+
+/// Every picture a page of the sheets holds, by its region name, the pictures of the game's own bake among them.
+pub fn on_the_pages() -> BTreeMap<String, OnAPage> {
+    let text = std::fs::read_to_string(format!("{ART}../assets/atlases/membership.json"))
+        .expect("the pages of the atlas");
+    let table = Json::parse(&text).expect("the pages are JSON");
+    let groups = table
+        .get("groups")
+        .and_then(Json::as_record)
+        .expect("the groups of the pages");
+    let mut found = BTreeMap::new();
+    for (page, record) in groups.iter() {
+        for list in ["members", "members_png"] {
+            let members = record.get(list).and_then(Json::as_list).unwrap_or(&[]);
+            for file in members.iter().filter_map(Json::as_str) {
+                let named = file.strip_prefix("art/").and_then(|f| f.rsplit_once('.'));
+                let (region, _) = named.expect("a picture of the art");
+                let on = OnAPage {
+                    page: page.clone(),
+                    is_by_number: record.get("by_number").and_then(Json::as_bool) == Some(true),
+                };
+                found.insert(region.to_owned(), on);
+            }
+        }
+    }
+    found
+}
+
 /// The pixels of a PNG of eight bits a channel with alpha and without interlacing, which all of the art is.
 fn decoded(file: &[u8]) -> Picture {
     let word = |at: usize| u32::from_be_bytes([0, 1, 2, 3].map(|byte| file[at + byte])) as usize;

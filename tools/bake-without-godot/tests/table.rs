@@ -84,6 +84,7 @@ fn the_painter_reads_of_the_compact_table_what_the_whole_one_says() {
     );
     // Read off the same bake, since one of the whole tree is too dear to make twice.
     the_pages_hold_every_member_and_nothing_else(regions);
+    every_picture_and_its_border_lie_on_its_page_and_its_part_on_its_canvas(&folder, regions);
     no_two_pictures_of_a_page_lie_over_each_other(regions);
     every_page_is_full_and_near_square_enough(&folder, regions);
 }
@@ -143,10 +144,8 @@ fn every_page_is_full_and_near_square_enough(
         pages.entry(group).or_default().push((side(2), side(3)));
     }
     for (group, sizes) in pages {
-        let png = fs::read(folder.join(format!("{group}.png"))).unwrap();
-        // A PNG's width and height stand in its first chunk, at bytes 16 to 24.
-        let word = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().unwrap());
-        let (wide, high) = (f64::from(word(16)), f64::from(word(20)));
+        let (wide, high) = page_size(folder, group);
+        let (wide, high) = (f64::from(wide), f64::from(high));
         let bordered: u64 = sizes.iter().map(|&(w, h)| (w + 2) * (h + 2)).sum();
         let bordered = f64::from(u32::try_from(bordered).unwrap());
         let longest = sizes.iter().map(|&(w, h)| w.max(h)).max().unwrap();
@@ -165,8 +164,49 @@ fn every_page_is_full_and_near_square_enough(
     }
 }
 
-/// Each picture of a page owns itself and the px round it, so no two overlap; but for one that stands under two names,
-/// and one that is a part of another (the mountain above its foot).
+/// A page's width and height, which stand in its PNG's first chunk, at bytes 16 to 24.
+fn page_size(folder: &Path, group: &str) -> (u32, u32) {
+    let png = fs::read(folder.join(format!("{group}.png"))).unwrap();
+    let word = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().unwrap());
+    (word(16), word(20))
+}
+
+/// Carried over from `tests/test_atlas_library.gd`: a region and the px round it lie on its page, and what the page
+/// holds of a picture lies on that picture's own canvas. The colors of a page by number are no picture and stand on
+/// the page's last rows.
+fn every_picture_and_its_border_lie_on_its_page_and_its_part_on_its_canvas(
+    folder: &Path,
+    regions: &serde_json::Map<String, Value>,
+) {
+    let mut pages = BTreeMap::new();
+    for (name, record) in regions {
+        let group = record["group"].as_str().unwrap();
+        let (wide, high) = *pages
+            .entry(group)
+            .or_insert_with(|| page_size(folder, group));
+        let n = |key: &str, i: usize| record[key][i].as_i64().unwrap_or(0);
+        let (x, y, w, h) = (n("rect", 0), n("rect", 1), n("rect", 2), n("rect", 3));
+        let border = i64::from(*name != format!("{group}_colors"));
+        assert!(
+            x >= border
+                && y >= border
+                && w > 0
+                && h > 0
+                && x + w + border <= i64::from(wide)
+                && y + h + border <= i64::from(high),
+            "{name}: {w} by {h} at {x}, {y} is not on {group}, {wide} by {high}"
+        );
+        let (left, top) = (n("at", 0), n("at", 1));
+        assert!(
+            left >= 0 && top >= 0 && left + w <= n("size", 0) && top + h <= n("size", 1),
+            "{name}: its part is not on its own canvas"
+        );
+    }
+}
+
+/// Each picture of a page owns itself and the px round it, so no two overlap; but for the pairs the composed list
+/// makes one picture of, told by their names: a tile of grass that is a tile of forest too, and the mountain further
+/// up, which is the upper part of the mountain's own picture.
 fn no_two_pictures_of_a_page_lie_over_each_other(regions: &serde_json::Map<String, Value>) {
     let mut pages: BTreeMap<&str, Vec<([i64; 4], &str)>> = BTreeMap::new();
     for (name, record) in regions {
@@ -186,13 +226,33 @@ fn no_two_pictures_of_a_page_lie_over_each_other(regions: &serde_json::Map<Strin
                 .take_while(|(b, _)| b[0] - 1 < a[0] + a[2] + 1);
             for &(b, other) in near {
                 let is_apart = b[1] > a[1] + a[3] + 1 || a[1] > b[1] + b[3] + 1;
+                let is_one_picture = a == b && is_the_grass_and_the_forest(name, other);
+                let is_the_part = |upper: &str, part, whole_name: &str, whole| {
+                    upper == "illustrated/city-edge/mountain_upper"
+                        && whole_name == "illustrated/city-edge/mountain"
+                        && within(part, whole)
+                };
                 assert!(
-                    is_apart || within(a, b) || within(b, a),
+                    is_apart
+                        || is_one_picture
+                        || is_the_part(name, a, other, b)
+                        || is_the_part(other, b, name, a),
                     "{page}: {name} {a:?} and {other} {b:?} lie over each other"
                 );
             }
         }
     }
+}
+
+/// Whether the two names are those of one tile of grass as the grass and as the forest, which share its pictures.
+fn is_the_grass_and_the_forest(one: &str, other: &str) -> bool {
+    let which =
+        |name: &str, stem: &str| name.strip_prefix(stem).and_then(|n| n.parse::<u32>().ok());
+    let pair = |grass: &str, forest: &str| {
+        let grass = which(grass, "tiles/grass_");
+        grass.is_some() && grass == which(forest, "tiles/forest_")
+    };
+    pair(one, other) || pair(other, one)
 }
 
 /// **The check that says which picture is missing**: every number of ground the new game lays, the grass in

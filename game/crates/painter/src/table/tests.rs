@@ -206,8 +206,17 @@ fn the_grounds_page_holds_what_the_ground_is_drawn_from_and_no_other() {
                 .iter()
                 .map(|name| format!("{}{name}", ground_kit::FOLDER)),
         )
+        // The grass's layers, which only the game's own bake puts on the page.
+        .chain(
+            ["base", "feature_a", "feature_b", "feature_c"]
+                .map(|layer| format!("tiles/layers/grass_{layer}")),
+        )
         .collect();
-    let held = drawn_art::members_of("ground");
+    let held: BTreeSet<String> = drawn_art::on_the_pages()
+        .into_iter()
+        .filter(|(_, on)| on.page == "ground")
+        .map(|(picture, _)| picture)
+        .collect();
     let absent: Vec<_> = wanted.difference(&held).collect();
     let extra: Vec<_> = held.difference(&wanted).collect();
     assert!(absent.is_empty(), "the ground's page lacks {absent:?}");

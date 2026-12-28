@@ -45,12 +45,17 @@ fn every_loop() -> BTreeMap<String, Loop> {
 #[test]
 fn every_loop_has_its_pictures_and_every_picture_is_a_loops() {
     let loops = every_loop();
+    let on_the_familys_page = drawn_art::members_of(ATLAS_GROUP);
     let mut named = Vec::new();
     for a_loop in loops.values() {
         assert_eq!(a_loop.picture(FRAMES), a_loop.picture(0));
         for frame in 0..FRAMES {
             let picture = a_loop.picture(frame);
             assert!(test_art::exists(&picture), "{picture}");
+            assert!(
+                on_the_familys_page.contains(&picture),
+                "{picture} is not on the page {ATLAS_GROUP}"
+            );
             named.push(picture);
         }
     }
@@ -388,7 +393,8 @@ fn every_loop_moves_from_each_picture_to_the_next() {
             for y in 0..one.height() {
                 for x in 0..one.width() {
                     let (a, b) = (one.pixel(x, y), next.pixel(x, y));
-                    moved += usize::from((0..3).any(|at| a[at].abs_diff(b[at]) > SEEN));
+                    // Red and green, the two a flame and its light are seen to move by.
+                    moved += usize::from((0..2).any(|at| a[at].abs_diff(b[at]) > SEEN));
                 }
             }
             assert!(
