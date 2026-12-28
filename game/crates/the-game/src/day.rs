@@ -316,8 +316,6 @@ impl StreetsInTheMaking {
     ) -> Self {
         run.begin_day(trace);
         let day = run.day();
-        let arcs = run.attempt_spend_mut().block_arcs_mut();
-        arcs.begin_day(city.map.plans_by_block(), day, trace);
         let fence = run.facts().fenced_park();
         let wishes = DawnWishes {
             spent_calm: run.settled_this_act(),
@@ -325,16 +323,8 @@ impl StreetsInTheMaking {
             act: run.current_act(),
             day,
         };
-        let arcs = run.attempt_spend().block_arcs();
-        city.today.repaint(&city.map, arcs, &wishes, trace);
+        paint_the_ground(city, run, Some(&wishes), made, trace);
         let fenced = city.today.fenced_park_block();
-        city.ground = Ground::new(city.now());
-        city.houses.begin_the_day(&city.map, run, day);
-        let now = facts::CityNow {
-            map: &city.map,
-            today: &city.today,
-        };
-        city.things.dress(now, arcs, &made.sizes, &made.pictures);
         let fountains = fountains_of(city, run);
 
         let length = config.day_length_for(day);
@@ -388,6 +378,66 @@ impl StreetsInTheMaking {
     }
 }
 
+// Three pieces of a morning are the same wherever she walks in the city, on a day and on the last night (`escape.rs`), so that
+// what a morning gains there the last night has too.
+
+/// The city as its blocks have it this morning, painted by the day's `wishes` or, with none, as the last day left it; and what
+/// stands in it by itself.
+pub(crate) fn paint_the_ground(
+    city: &mut City,
+    run: &mut RunState,
+    wishes: Option<&DawnWishes>,
+    made: &Made,
+    trace: &mut RunTrace,
+) {
+    let day = run.day();
+    let arcs = run.attempt_spend_mut().block_arcs_mut();
+    arcs.begin_day(city.map.plans_by_block(), day, trace);
+    let arcs = run.attempt_spend().block_arcs();
+    match wishes {
+        Some(wishes) => city.today.repaint(&city.map, arcs, wishes, trace),
+        None => city.today.repaint_for_the_escape(&city.map, arcs, trace),
+    }
+    city.ground = Ground::new(city.now());
+    city.houses.begin_the_day(&city.map, run, day);
+    let now = CityNow {
+        map: &city.map,
+        today: &city.today,
+    };
+    city.things.dress(now, arcs, &made.sizes, &made.pictures);
+}
+
+/// What shuts the streets stands on the ground and in the picture, nothing where the walk shuts none; whether the lights burn;
+/// and the paper on the walls. **A walk in the dark puts them out whatever the days before it left**, and on every other the
+/// power is as it was.
+pub(crate) fn show_what_is_shut(
+    city: &mut City,
+    (spec, shuts, is_blacked_out_on_demand): (&DaySpec, Option<&DayStreets>, bool),
+    run: &mut RunState,
+    made: &Made,
+    trace: &mut RunTrace,
+) {
+    let closures = shuts.map_or(&[][..], DayStreets::closures);
+    let lights_down = shuts.map_or(&[][..], |streets| streets.region_plan().lights_taken_down());
+    let dug_up = roads_dug_up(&city.map, closures, &city.houses);
+    city.today.close_streets(&city.map, closures, &dug_up);
+    city.things
+        .close_streets(&city.map, closures, &dug_up, lights_down, &made.pictures);
+    if city.blackout.is_none() || spec.is_dark_from_the_start() {
+        let blackout = Blackout::of(city.now(), spec, is_blacked_out_on_demand);
+        city.blackout = Some(blackout);
+    }
+    city.paper_the_walls(spec, shuts.and_then(DayStreets::routes), run, trace);
+}
+
+/// Nothing of the walk before lies on the ground or holds it any more: the streets can be sealed.
+pub(crate) fn clear_the_ground(city: &mut City) {
+    city.dressing.begin_the_day(&mut city.today);
+    city.today.clear_day_obstructions();
+    city.today.clear_day_soft_seals();
+    city.today.clear_day_holds();
+}
+
 /// What shuts the streets of a day off its routes, on the ground and in the picture, and the paper on its walls.
 fn shut_them(
     city: &mut City,
@@ -405,8 +455,6 @@ fn shut_them(
         run,
         trace,
     );
-    let dug_up = roads_dug_up(&city.map, &shut.closures, &city.houses);
-    let lights_down = shut.region.lights_taken_down().to_vec();
     let streets = DayStreets::new(
         city.now(),
         DayWalk::Routes(Box::new(tree)),
@@ -415,13 +463,8 @@ fn shut_them(
         shut.closures,
         shut.fires,
     );
-    let closures = streets.closures();
-    city.today.close_streets(&city.map, closures, &dug_up);
-    city.things
-        .close_streets(&city.map, closures, &dug_up, &lights_down, &made.pictures);
-    let blackout = Blackout::of(city.now(), spec, is_blacked_out_on_demand);
-    city.blackout.get_or_insert(blackout);
-    city.paper_the_walls(spec, streets.routes(), run, trace);
+    let shown = (spec, Some(&streets), is_blacked_out_on_demand);
+    show_what_is_shut(city, shown, run, made, trace);
     streets
 }
 
@@ -434,9 +477,7 @@ fn seal_them(
     made: &Made,
     trace: &mut RunTrace,
 ) -> DayInTheMaking {
-    city.dressing.begin_the_day(&mut city.today);
-    city.today.clear_day_obstructions();
-    city.today.clear_day_soft_seals();
+    clear_the_ground(city);
     let (sealed, falls) = seal_the_streets(
         (&city.map, &mut city.today),
         (&rows, &spec),

@@ -21,8 +21,7 @@ pub struct AroundHer<'a> {
     pub rows: &'a EventCatalogue,
     /// How large everything is drawn, for whether a thing is out of her picture ([`rows::event_boxes`]).
     pub sizes: &'a PictureSizes,
-    /// The day's routes, as questions: what lies ahead of her on them.
-    /// The day's routes, `None` for a walk that grows none: the escape's.
+    /// The day's routes, as questions: what lies ahead of her on them. `None` for a walk that grows none, the escape's.
     pub routes: Option<&'a RouteTree>,
     /// The first day's way with its lessons; `None` on every other day.
     pub first_days_route: Option<&'a TutorialRoute>,

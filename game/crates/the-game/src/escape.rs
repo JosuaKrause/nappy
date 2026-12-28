@@ -4,26 +4,22 @@
 //! **A section is a day like any other** with a spec of its own ([`DaySpec::for_section`]): what is different is asked of the
 //! spec wherever a day asks it, and only what a section has in place of a dawn stands here.
 
-use crate::dawn::{Planned, Sites};
-use crate::day::{Day, WalkToBegin};
+use crate::dawn::{EventsToPlace, PlacedBy, Planned, Sites};
+use crate::day::{Day, WalkToBegin, clear_the_ground, paint_the_ground, show_what_is_shut};
 use crate::no_streets::NoStreets;
 use crate::{City, Made};
-use atlas_and_ground::Ground;
 use base::{OrderedSet, Random, RunTrace, StreetId, Vec2};
-use dawn_draws::DawnDraws;
-use dawn_phases::{Bags, Given, PartsOfADay, Standing, plan_the_dawn};
+use dawn_phases::PartsOfADay;
 use escape_building::{Building, EscapeRoute};
 use facts::{
     CalmAreas, CityNow, DayEvents, DayPlan, DayStreets, DayWalk, EscapeWalk, FireStreets,
     RegionPlan, RunState,
 };
-use picture_tables::PlacementPictures;
-use ports::{BuildsPlans, Dressing as _, Fronts as _, PlansTheEscape as _};
+use ports::{Fronts as _, PlansTheEscape as _};
 use rows::day_spec::Section;
 use rows::{DaySpec, RunConfig, texts};
 use seals::DayToSeal;
 use std::rc::Rc;
-use street_judge::{PlanBuilder, StreetRules};
 use the_event_manager::Blackout;
 
 /// The spec of one of the two sections, with its own words.
@@ -99,8 +95,8 @@ pub(crate) fn day_in_the_building(
 /// The section in the city: its blocks as the last day left them, no route, closure or wall of a region, nobody out, and the
 /// seals and the events of the escape's own bag round the two ways.
 ///
-/// **The order is a day's** ([`crate::day::DayInTheMaking::begin`]), without what the spec leaves out. The seals come before
-/// the events, both on the one row of draws.
+/// **The order is a day's** ([`crate::day::StreetsInTheMaking`]), in the same pieces, without what the spec leaves out. The
+/// seals come before the events, both on the one row of draws.
 pub(crate) fn day_in_the_city(
     city: &mut City,
     run: &mut RunState,
@@ -110,26 +106,9 @@ pub(crate) fn day_in_the_city(
 ) -> Day {
     let mut spec = spec_of(Section::City, config);
     let day = run.day();
-    let arcs = run.attempt_spend_mut().block_arcs_mut();
-    arcs.begin_day(city.map.plans_by_block(), day, trace);
-    let arcs = run.attempt_spend().block_arcs();
-    city.today.repaint_for_the_escape(&city.map, arcs, trace);
-    city.ground = Ground::new(city.now());
-    city.houses.begin_the_day(&city.map, run, day);
-    let now = CityNow {
-        map: &city.map,
-        today: &city.today,
-    };
-    city.things.dress(now, arcs, &made.sizes, &made.pictures);
-    city.today.close_streets(&city.map, &[], &[]);
-    city.things
-        .close_streets(&city.map, &[], &[], &[], &made.pictures);
-    city.blackout = Some(Blackout::of(city.now(), &spec, false));
-    city.paper_the_walls(&spec, None, run, trace);
-    city.dressing.begin_the_day(&mut city.today);
-    city.today.clear_day_obstructions();
-    city.today.clear_day_soft_seals();
-    city.today.clear_day_holds();
+    paint_the_ground(city, run, None, made, trace);
+    show_what_is_shut(city, (&spec, None, false), run, made, trace);
+    clear_the_ground(city);
 
     let route = EscapeRoute::through(city.now());
     let streets = streets_of(city.now(), route.walk().clone());
@@ -152,7 +131,6 @@ pub(crate) fn day_in_the_city(
         holds_streets: false,
     };
     let mut draws = run.day_rng(day, spec.events_stream());
-    let seed = draws.seed();
     let sealed = seals::plan_day(
         asked,
         &city.rows,
@@ -166,17 +144,21 @@ pub(crate) fn day_in_the_city(
         masts: &[],
         posters: &posters,
     };
-    let (plan, parts) = place_what_happens(
-        (city, &spec, streets.walk(), day),
-        sealed,
-        (seed, sites),
-        made,
-        trace,
-    );
+    let by = PlacedBy {
+        city: city.now(),
+        rows: &city.rows,
+        spec: &spec,
+        streets: &streets,
+        run,
+    };
+    // In one go: she is behind the black of the building's exit, or has not set out.
+    let mut events = EventsToPlace::begin(by, sealed, (&city.dressing, sites, &made.sizes));
+    while events.go_on(by) {}
+    let planned = events.done(streets.region_plan(), trace);
     city.show_the_fallen(&falls, run, trace);
     trace.note(
         "plan",
-        format!("finale: {}", route.summary(plan.plans().len())),
+        format!("finale: {}", route.summary(planned.plan().plans().len())),
     );
     let (lengthwise, across) = (city.map.lattice().up(), city.map.lattice().across());
     spec.use_exits(
@@ -185,10 +167,6 @@ pub(crate) fn day_in_the_city(
         across.frontage_tile_px(),
     );
     let at = EscapeRoute::side_door(&city.map);
-    let planned = Planned {
-        plan,
-        parts: Some(parts),
-    };
     WalkToBegin::new(spec, streets, planned, Vec::new()).put_her_down(
         city,
         run,
@@ -207,55 +185,6 @@ fn streets_of(city: CityNow<'_>, walk: EscapeWalk) -> DayStreets {
         Vec::new(),
         FireStreets::default(),
     )
-}
-
-/// The events on what the seals leave of the city, in one go: she is behind the black of the building's exit, or has not
-/// set out. **It knows nothing of the run**: no scar, no spent one-shot, no heat, since every row in it is at its full heat.
-fn place_what_happens(
-    (city, spec, walk, day): (&City, &DaySpec, &DayWalk, i64),
-    sealed: Vec<facts::EventPlan>,
-    (seed, sites): (i64, Sites<'_>),
-    made: &Made,
-    trace: &mut RunTrace,
-) -> (DayPlan, PartsOfADay) {
-    let calm = CalmAreas::of(city.now(), &[], 0, &[]);
-    let standing = Standing::of(sealed.clone(), Vec::new());
-    let rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(&made.sizes))))
-        .with_poster_walls(sites.posters);
-    let builds: Rc<dyn BuildsPlans> = Rc::new(PlanBuilder);
-    let day = u32::try_from(day).unwrap_or(0);
-    let dawned = plan_the_dawn(&Given {
-        city: city.now(),
-        spec,
-        seed,
-        rows: &city.rows,
-        walk,
-        tutorial: None,
-        calm: &calm,
-        spent_one_shots: &[],
-        scars: &[],
-        heat: 0,
-        doors: &[],
-        fires: None,
-        standing: &standing,
-        mast_sites: sites.masts,
-        sack_piles: &city.dressing.alley_piles(city.now(), day),
-        is_traced: true,
-        makes_rules: &rules,
-        makes_the_draw: &DawnDraws,
-        makes_bags: &Bags,
-        builds: &builds,
-    });
-    for note in dawned.notes() {
-        trace.note(note.kind, note.text.clone());
-    }
-    let parts = dawned.into_parts();
-    let mut plans = sealed;
-    for seal in &mut plans {
-        seal.stand_as_a_seal();
-    }
-    plans.extend_from_slice(parts.0.placements());
-    (DayPlan::of_the_escape(plans, calm, Vec::new()), parts)
 }
 
 #[cfg(test)]

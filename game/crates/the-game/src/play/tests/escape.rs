@@ -670,7 +670,11 @@ fn a_fallen_wall_is_seen_in_its_house() {
 #[test]
 fn the_escapes_clock_is_no_share_of_a_day() {
     for section in ["1", "city"] {
-        let left = |word: &str| escape(&format!("start-escape={section}{word}")).day.seconds_left();
+        let left = |word: &str| {
+            escape(&format!("start-escape={section}{word}"))
+                .day
+                .seconds_left()
+        };
         assert_eq!(left("&daylight=0.1"), left(""), "{section}");
     }
 }
@@ -718,7 +722,11 @@ fn the_log_says_the_buildings_floor_and_no_street() {
     continue_on(&mut play);
     let mut lines = Vec::new();
     for step in 0..240 {
-        let way = if step % 200 < 150 { Vec2::ZERO } else { Vec2::LEFT };
+        let way = if step % 200 < 150 {
+            Vec2::ZERO
+        } else {
+            Vec2::LEFT
+        };
         go(&mut play, way, false);
         lines.append(&mut play.take_lines());
     }

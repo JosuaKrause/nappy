@@ -4,8 +4,8 @@
 use super::kept::*;
 use super::meters::the_meters_strength;
 use super::*;
-use base::CityExit;
 use crate::play::tests::escape::lose_to_crying;
+use base::CityExit;
 use escape_building::{Building, EscapeRoute};
 use facts::WorldMap as _;
 use rows::day_spec::Section;
