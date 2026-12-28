@@ -6,7 +6,7 @@ use crate::common::Stage;
 use crate::people_and_animals::PoseOf;
 use base::{Rect, Vec2, eight_direction, floats::ceili, tuning};
 use facts::BodyStance;
-use paint::{DrawList, Drawn, Layer, Look, Pictures, Shape};
+use paint::{DrawList, Drawn, Layer, Look, PartOf, Pictures, Shape};
 use ports::{EventPhase, EventSeen, FigurePose, ModelledFigure, PostsSeen};
 use rows::barrier_kit::{self, Force, Piece};
 use rows::event_boxes;
@@ -61,12 +61,24 @@ impl Look<EventSeen> for RoadblockLook {
             force: self.force,
             vertical: stage.runs_vertically(),
         };
+        // Once a man has set off from it, he alone is what is after her.
+        let the_rest = if has_set_off(seen) {
+            PartOf::ItsSurroundings
+        } else {
+            PartOf::TheThing
+        };
+        let from = stage.list.drawn().len();
         barrier.slices(stage, &pieces);
         barrier.shadows(stage, &pieces);
+        stage.list.all_are(from, the_rest);
         self.chaser(stage);
         stage.caret();
+        let from = stage.list.drawn().len();
         self.posted(stage, barrier.vertical);
+        stage.list.all_are(from, the_rest);
+        let from = stage.list.drawn().len();
         self.far_guard(stage);
+        stage.list.all_are(from, PartOf::ItsSurroundings);
     }
 }
 
@@ -190,12 +202,17 @@ fn posts(seen: &EventSeen) -> Option<&PostsSeen> {
     seen.posts.as_ref()
 }
 
+/// Whether one of its men is on his way after her.
+fn has_set_off(seen: &EventSeen) -> bool {
+    posts(seen).is_some_and(|posts| posts.chaser_side != 0)
+        && seen.phase != EventPhase::BarrierAlone
+}
+
 impl RoadblockLook {
     /// The one who set off after her, at the event's place, in the pose for what he does.
     fn chaser(&self, stage: &mut Stage<'_>) {
         let seen = stage.seen;
-        let set_off = posts(seen).is_some_and(|posts| posts.chaser_side != 0);
-        if !set_off || seen.phase == EventPhase::BarrierAlone {
+        if !has_set_off(seen) {
             return;
         }
         let pose = (self.pose_of)(&seen.is, seen);

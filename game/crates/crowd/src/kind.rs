@@ -3,7 +3,9 @@
 
 use base::{Cell, Color, GroundShape, Random, Vec2};
 use facts::{CityNow, HeldFor, Mover, Moves, WorldMap};
-use ports::{CrowdSeen, HerOnTheStreet, LaneBody, LaneNow, PastHerAnswer, RoadBefore, Streets};
+use ports::{
+    CrowdSeen, HerOnTheStreet, KeptBy, LaneBody, LaneNow, PastHerAnswer, RoadBefore, Streets,
+};
 
 #[cfg(test)]
 mod tests;
@@ -172,6 +174,10 @@ pub trait LaneKind {
         streets: &mut Streets<'_>,
         delta: f64,
     ) -> bool;
+    /// As [`ports::CrowdBody::is_kept`].
+    fn is_kept(&self) -> KeptBy {
+        KeptBy::default()
+    }
     /// Whether it stands before a car has changed outside its own step.
     fn hear_of_the_cars(&mut self, _streets: &Streets<'_>) {}
     /// How fast it goes in this step, and how it is seen to go.

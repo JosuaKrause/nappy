@@ -176,3 +176,24 @@ fn a_step_seats_the_shots_next_car() {
     street.step_of(None, STEP);
     assert_eq!(street.keeper.shot_cars.len(), 1);
 }
+
+/// Who waits at a hut hears of its line once everybody has stepped, whoever of them left it.
+#[test]
+fn the_line_at_a_hut_is_heard_of_behind_every_step() {
+    let mut street = Street::new();
+    let logs: Vec<_> = (0..2)
+        .map(|number| {
+            let who = CrowdId::Walker(WalkerId(number));
+            let at = Vec2::new(100.0 + 200.0 * f64::from(number), 100.0);
+            let spy = street.spy(who, at, Vec2::RIGHT);
+            street.add(spy)
+        })
+        .collect();
+    street.step_of(None, STEP);
+    for log in logs {
+        let said = log.borrow();
+        let last = |word: &str| said.iter().rposition(|line| line.starts_with(word));
+        assert!(last("hear_of_the_line") > last("step"), "{said:?}");
+        assert!(last("step").is_some());
+    }
+}

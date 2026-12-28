@@ -4,7 +4,6 @@ use super::*;
 use crate::tried::{read, table};
 use crate::{City, Play, run_config, run_of};
 use base::{Color, DrawKind};
-use facts::WorldMap;
 use paint::{Layer, Pictures, Shape};
 use ports::{HerKeys, LaneBodyNow};
 
@@ -18,7 +17,7 @@ fn play(query: &str) -> Play {
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
     let run = run_of(4242, &config);
-    Play::begin(config, made, run, city, query)
+    Play::begin(crate::play::tests::plays(), config, made, run, city, query)
 }
 
 fn stand(play: &mut Play, steps: u32) {
@@ -224,26 +223,40 @@ pub(crate) fn before_a_car(play: &mut Play, off: f64) -> LaneBodyNow {
     car
 }
 
-/// The old game ends the day there; here she stands at her door again, the crowd is the morning's, and it is counted.
+/// The day is over there. Begun anew she stands at her door again and the crowd is the morning's.
 #[test]
-fn a_car_that_strikes_her_begins_the_day_anew_at_her_door() {
+fn a_car_that_strikes_her_ends_the_day_and_the_same_day_dawns_again_at_her_door() {
     let mut play = play(&format!("day=5&{CROSSING}"));
     let door = self::play("day=5").day().her().now().place;
     let morning = bodies(&self::play("day=5"));
     before_a_car(&mut play, 2.0);
     play.draw(1.0);
     let mut steps = 0;
-    while play.strikes() == 0 && steps < 30 {
+    while play.end().is_none() && steps < 30 {
         stand(&mut play, 1);
         steps += 1;
     }
-    assert_eq!(play.strikes(), 1);
+    let end = play.end().expect("it struck her");
+    assert_eq!(end.result, base::DayResult::LostHardFail);
+    let nerves = play.run().header().nerves();
+    assert_eq!(
+        play.go_on_from(play.flow().mode().number()),
+        day_flow::Step::NextDay
+    );
     assert_eq!(play.lands, None, "no picture of the new day was made yet");
-    assert_eq!(play.day().her().now().place, door);
+    assert!(
+        play.day().her().now().place.y() < door.y(),
+        "she waits inside"
+    );
+    assert_eq!(
+        play.run().header().nerves(),
+        nerves,
+        "it was paid as the day ended"
+    );
     let again = bodies(&play);
     assert_eq!(again.len(), morning.len());
     stand(&mut play, 30);
-    assert_eq!(play.strikes(), 1, "it is over with the day");
+    assert!(play.end().is_none(), "it is over with the day");
     assert_eq!(play.day().spec.day_number(), 5);
 }
 
@@ -263,28 +276,4 @@ fn a_car_that_comes_at_her_has_its_red_caret() {
     play.draw(1.0);
     stand(&mut play, 1);
     assert!(caret(&play).is_some_and(|caret| caret.is_lethal));
-}
-
-/// The ground before her door is kept free until she has walked off it, and is given back then.
-#[test]
-fn nobody_walks_over_her_doorstep_while_she_stands_on_it() {
-    let mut play = play("");
-    let tiles = play.city().map.doorstep_tiles();
-    let is_free = |play: &Play| {
-        let now = play.city().now();
-
-        tiles.iter().all(|tile| !now.is_obstructed(*tile))
-    };
-    stand(&mut play, 60);
-    assert!(!is_free(&play));
-    let grid = play.city().map.grid().clone();
-    assert!(
-        bodies(&play)
-            .iter()
-            .filter(|body| !is_a_car(body))
-            .all(|body| !tiles.contains(&grid.tile_at(body.place)))
-    );
-    play.put_her(play.day().her().now().place + Vec2::new(200.0, 0.0));
-    stand(&mut play, 1);
-    assert!(is_free(&play));
 }

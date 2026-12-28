@@ -541,3 +541,18 @@ fn noted_where_a_recording_had_it_the_picture_is_there_and_drawn_there() {
     camera.put_down(HOME);
     assert_eq!(camera.margin(), 6.5);
 }
+
+/// A recording's camera and a look at a place are steady: it is where it wants to be in every step, with its lead, while the
+/// one she plays with trails her.
+#[test]
+fn a_steady_one_trails_her_by_nothing() {
+    let trails = |is_steady: bool| {
+        let mut camera = camera();
+        camera.be_steady(is_steady);
+        let her = walk(&mut camera, HOME, EAST, 40);
+        let lead = camera.offset;
+        (her + lead - camera.place()).x()
+    };
+    assert!(trails(false) > 5.0, "{} px", trails(false));
+    assert_eq!(trails(true), 0.0);
+}
