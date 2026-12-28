@@ -8,7 +8,7 @@ use her::press_for;
 use saves_and_counts::Walk;
 
 /// A section the address asks for, behind its brief.
-pub(super) fn escape(query: &str) -> Play {
+pub(crate) fn escape(query: &str) -> Play {
     let run = run_of(4242, &words::run_config(query));
     play_that(Opens::AtItsBrief, run, query)
 }
@@ -31,7 +31,7 @@ fn of_the_last_day(tasks: i64) -> RunState {
     run
 }
 
-pub(super) fn continue_on(play: &mut Play) -> day_flow::Step {
+pub(crate) fn continue_on(play: &mut Play) -> day_flow::Step {
     let mode = play.flow().mode().number();
     play.go_on_from(mode)
 }

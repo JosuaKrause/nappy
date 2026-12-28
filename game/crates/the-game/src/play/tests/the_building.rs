@@ -297,3 +297,22 @@ fn the_rat_dashes_across_its_passage_on_the_floor() {
     let far = far.fold(0.0, f64::max);
     assert!(far >= tuning::TILE_SIZE as f64, "it dashed only {far}");
 }
+
+/// **The building shows what the city shows**: a blow of steam that puts its points on her wears its rim.
+#[test]
+fn what_reaches_her_in_the_building_wears_its_rim() {
+    let mut play = escape("start-escape=basement");
+    continue_on(&mut play);
+    let vent = vents(&play)[0];
+    put(&mut play, vent + Vec2::new(-30.0, 0.0));
+    let is_rimmed = (0..300).any(|_| {
+        go(&mut play, Vec2::ZERO, false);
+        play.light_the_rims(STEP);
+        let Some(blow) = blow_at(&play, vent) else {
+            return false;
+        };
+        let mut rims = play.rims_now().into_iter();
+        rims.any(|(source, _)| source == SourceId::Event(blow))
+    });
+    assert!(is_rimmed);
+}
