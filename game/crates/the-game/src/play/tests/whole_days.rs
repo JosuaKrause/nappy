@@ -18,7 +18,7 @@ fn among<T>(play: &mut Play, call: impl FnOnce(&mut Events, &mut AmongTheOthers<
 }
 
 /// It comes with its warning over.
-fn comes(play: &mut Play, row: &str, at: Vec2) -> facts::EventId {
+pub(crate) fn comes(play: &mut Play, row: &str, at: Vec2) -> facts::EventId {
     let row = play.city().rows.by_id(row).expect("a row of the table");
     let asked = Spawn {
         was_warned: true,

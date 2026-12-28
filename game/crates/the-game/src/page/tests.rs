@@ -11,6 +11,10 @@ use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
 use std::cell::Cell;
 use std::collections::BTreeSet;
 
+mod day_change;
+mod meters;
+mod screens;
+mod signs;
 mod sittings;
 
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
@@ -255,6 +259,33 @@ impl Desk {
     fn press(&mut self, page: &mut Page, pressed: Key) {
         self.show(page, 0, 0.0, &[key(pressed, true)]);
         self.show(page, 0, 0.0, &[key(pressed, false)]);
+    }
+}
+
+/// A press of the mouse at a place of the window, and its release.
+fn click(at: Vec2) -> [ScreenInput; 2] {
+    [
+        ScreenInput::Down(Pointer::Mouse, at),
+        ScreenInput::Up(Pointer::Mouse, at),
+    ]
+}
+
+/// The page as a player opens it, its city made and its title standing before the game.
+fn at_the_title(query: &str) -> (Page, Desk) {
+    let (mut page, mut desk) = Desk::open_at(table(), query, WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        assert!(desk.picture < 1000, "it never comes to a start");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    assert_eq!(page.front.stands(), Stands::Title);
+    (page, desk)
+}
+
+/// The city she walks in, for what a test stands in her street.
+fn play_in(page: &mut Page) -> &mut Play {
+    match page.stage.as_mut().expect("between two pictures") {
+        Stage::Told => panic!("there is no city yet"),
+        Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
 
