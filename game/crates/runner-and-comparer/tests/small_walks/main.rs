@@ -89,24 +89,10 @@ fn the_first_day_is_the_old_games_to_its_last_step() {
     assert_eq!(events.expect("it is compared").counts_differ, 0);
 }
 
-/// To step 443, but for the thought about the chalk mark, which the resistance's tasks will say. In the next step she completes
-/// the day's task, and what follows of it is theirs.
+/// She reads the mark, goes to the man its note is for, is run after for it, and comes to the park: 525 steps, the task and
+/// all that follows of it among them.
 #[test]
-fn the_sixth_day_is_the_old_games_until_she_does_her_task() {
+fn the_sixth_day_is_the_old_games_with_its_task_done() {
     let report = played("day-06");
-    is_the_same(
-        &report,
-        &[
-            ("told", 87, 12),
-            ("day", 444, 82),
-            ("warnings", 444, 15),
-            ("events", 459, 67),
-            ("walkers", 460, 66),
-            ("baby", 461, 65),
-            ("her", 470, 34),
-            ("orders to her", 470, 25),
-            ("cars", 525, 1),
-        ],
-        &[("events", 6, 102), ("baby", 389, 91)],
-    );
+    is_the_same(&report, &[], &[("events", 6, 102), ("baby", 389, 91)]);
 }

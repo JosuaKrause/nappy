@@ -64,9 +64,8 @@ all of its lines, one after the other: turn, line and number, 13 bytes each.
 ## What the resistance sent
 
 Beside each recording lies `NAME.sent`: what the old game's resistance sent among the live events, the neighbor who leaves
-for work each morning and who waits at a task. **It stands in for the resistance's tasks as long as the new game has none**
-(`steps play WALK OUT --sent NAME.sent`), so that the crowd round who was sent and everything behind them can be compared,
-and goes with the first task of its own. The neighbor who leaves for work is the new game's own: the runner leaves him out. A line has four cells with tabs between: the step, 0 for the dawn; what was
+for work each morning and who waits at a task. The new game sends them itself, so nothing of
+it is handed to it: the file says whom to look for where two walks differ. A line has four cells with tabs between: the step, 0 for the dawn; what was
 done; a word; and places, each part the four bytes of an `f32` in hex, the lowest first.
 
 | What | Word | Places |
@@ -298,7 +297,7 @@ the fixtures and her stand there from the first page on, each with its place.
 
 ```sh
 game/recordings/steps/record.sh old.walk day-01 --whole 1-1201 --once -- --seed 4242 --day 1 --route calm,home --invincible
-tools/game.sh steps play old.walk new.walk --sent old.walk.sent --whole 1-1201
+tools/game.sh steps play old.walk new.walk --whole 1-1201
 game/recordings/steps/seen.py old.walk new.walk
 ```
 

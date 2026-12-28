@@ -682,7 +682,7 @@ impl Events {
         } = among;
         let mut her = day.her.now().clone();
         let on_the_street = people.what_she_is_to_a_car(&her, city.now());
-        let view = day.view();
+        let view = day.last_look();
         let camera = day.flow.way_of_the_shot(&her);
         let City {
             map,

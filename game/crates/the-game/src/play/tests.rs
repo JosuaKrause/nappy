@@ -4,7 +4,7 @@
 use super::*;
 use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
-use ports::{Crowd, Dressing, LiveEvents};
+use ports::{Crowd, Dressing, InView as _, LiveEvents};
 
 mod mornings;
 mod tasks;

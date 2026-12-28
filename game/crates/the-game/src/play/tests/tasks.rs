@@ -78,3 +78,26 @@ fn nobody_reads_a_mark_behind_the_title() {
     walk(&mut play, Vec2::ZERO, 3);
     assert_eq!(play.events().mark_on_offer(), Some(mark));
 }
+
+/// The events look once a step. Until they do, whoever is sent to her is sent by the picture of the step before, in which she
+/// had not walked on yet.
+#[test]
+fn what_is_sent_before_the_events_look_goes_by_the_picture_of_the_step_before() {
+    let mut play = play("day=6");
+    let down = HerKeys {
+        way: Vec2::DOWN,
+        runs: false,
+    };
+    for _ in 0..30 {
+        play.step(STEP, down);
+    }
+    let before = play.day.last_look().picture();
+    assert_eq!(before, play.day.view().picture());
+    for part in [StepPart::Her, StepPart::CameraPlace] {
+        play.take_the_part(part, STEP, (down, None));
+    }
+    assert_ne!(before, play.day.view().picture());
+    assert_eq!(before, play.day.last_look().picture());
+    play.take_the_part(StepPart::Events, STEP, (down, None));
+    assert_eq!(play.day.last_look().picture(), play.day.view().picture());
+}

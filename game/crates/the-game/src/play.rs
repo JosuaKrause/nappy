@@ -447,6 +447,7 @@ impl Play {
                 self.with_the_events(|events, among| events.happen(delta, among));
             }
             StepPart::Events => {
+                self.day.look();
                 self.with_the_events(|events, among| events.step(delta, among));
                 self.stand_the_heaps_anew();
             }

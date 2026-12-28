@@ -37,6 +37,8 @@ pub struct Day {
     /// The two corners of the screen the controls cover, in the layout's px: nothing is seen under them. `None` where they
     /// cover none.
     pub(crate) covered: Option<[Rect; 2]>,
+    /// [`Day::last_look`], `None` before the first step.
+    looked: Option<SeenGround>,
 }
 
 impl Day {
@@ -200,6 +202,18 @@ impl Day {
             size: corner.size * share,
         };
         camera.view(self.covered.map(|corners| corners.map(lay)))
+    }
+
+    /// What the events saw when they looked last, which is at the start of their own part of a step. **Whoever asks before they
+    /// look again goes by the picture of the step before**: the start of who comes after her once a task is done lies out of
+    /// that one, though she has walked on.
+    pub(crate) fn last_look(&self) -> SeenGround {
+        self.looked.clone().unwrap_or_else(|| self.view())
+    }
+
+    /// The events look: from here on they see her picture of now.
+    pub(crate) fn look(&mut self) {
+        self.looked = Some(self.view());
     }
 
     /// The way of a day that walks a lesson, which the first thoughts are about.
@@ -404,6 +418,7 @@ impl DayInTheMaking {
             fountains,
             step_out: None,
             covered: None,
+            looked: None,
         }
     }
 }
