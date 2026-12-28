@@ -7,5 +7,6 @@ mod rig;
 
 mod crowd_bodies;
 mod dog_walkers;
+mod escape_explosion;
 mod loose_dog;
 mod sent_rows;
