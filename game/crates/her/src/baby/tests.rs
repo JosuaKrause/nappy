@@ -135,6 +135,31 @@ fn standing_makes_it_less_sleepy_and_calms_nobody() {
     assert_eq!((now.excitement, now.stall), (30.0, "standing still"));
 }
 
+/// Standing still is neither a free stop nor the end of a day: it costs more than the same time's walk gains, and less
+/// than the same time in a park gives, so that stopping there stays a move.
+#[test]
+fn standing_still_costs_more_than_walking_gains_and_less_than_a_park_gives() {
+    let change = |her: &HerNow, ground: &GroundForTheBaby| {
+        Rig::at(20.0, 0.0)
+            .go(1.0, her, ground, &mut noise(&[]))
+            .sleepiness
+            - 20.0
+    };
+    let zone = tuning::CALM_ZONE_BLOCKS * tuning::CALM_ZONE_BLOCKS;
+    let park = GroundForTheBaby {
+        lulls: tuning::sleepiness_calm_multiplier(zone),
+        ..STREET
+    };
+    let lost = -change(&her(0.0, 0.0), &STREET);
+    let walked = change(&walking(), &STREET);
+    let given = change(&walking(), &park);
+    assert!(
+        lost > walked,
+        "standing loses {lost}, walking gains {walked}"
+    );
+    assert!(lost < given, "standing loses {lost}, a park gives {given}");
+}
+
 #[test]
 fn an_excited_baby_gets_neither_more_nor_less_sleepy() {
     for her in [walking(), her(0.0, 0.0)] {
