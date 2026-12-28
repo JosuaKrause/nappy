@@ -204,7 +204,7 @@ const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
 type Differs = (&'static str, usize, usize);
 
 /// Where the page keeps the run in the browser.
-const SAVE: &str = "nappy-rust/save";
+pub(super) const SAVE: &str = "nappy-rust/save";
 /// How many pictures the two games may be apart in what they keep: the same step stands in the picture before or after it.
 const KEPT_APART: usize = 2;
 
@@ -493,5 +493,13 @@ fn a_won_day_leads_into_the_next_as_the_old_games_does() {
 #[test]
 fn a_saved_run_goes_on_as_the_old_games_does() {
     let found = differing("continued", &[(AT_REST, 81, 1)]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The first day closed while she walks and opened again, twice: a nerve each time and never two, the view on the park behind
+/// the brief, the stick the second time and the keys the third, and all of it counted once.
+#[test]
+fn a_page_closed_in_the_middle_of_a_day_is_opened_again_as_the_old_games_is() {
+    let found = differing("closed", &[]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
