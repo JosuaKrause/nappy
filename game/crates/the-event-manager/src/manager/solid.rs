@@ -34,7 +34,13 @@ impl SolidThings for Living {
                     }
                 }
                 (None, Some((shape, _))) if within.grow(A_LONG_CAR).has_point(now.body_place) => {
-                    push(now.body_place, now.facing, *shape);
+                    // A boom lies across the way it faces.
+                    let seen = LiveEvents::seen(self, *id);
+                    push(
+                        now.body_place,
+                        seen.map_or(now.facing, |seen| seen.axis),
+                        *shape,
+                    );
                 }
                 _ => {}
             }

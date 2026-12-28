@@ -8,7 +8,7 @@ use crate::roof_units::TILE;
 use base::hash::hash_text;
 use base::{BlockPurpose, Cell, CellRect, OrderedMap, Rect, RunTrace, StreetId, Vec2, whole};
 use facts::map::city_map::PowerStation;
-use facts::{BlockPlan, CityMap, CityNow, PosterCell, PosterState, RunState, Today};
+use facts::{BlockPlan, CityMap, CityNow, RunState, Today};
 use paint::{DrawList, Drawn, FakeShades, Layer, PictureNow, Shape};
 use ports::{FrontOrder, Fronts, HungNow, Pasting, SolidShape, SolidThings};
 use rows::wall_fall::Wall;
@@ -201,10 +201,10 @@ fn a_house_is_laid_again_only_when_something_of_it_changed() {
     };
     let day = PictureNow::default();
     let (first, laid_all) = asked(&mut houses, day);
-    // Her door and the shadow of her yards are looked up in every picture.
+    // Her door is looked up in every picture.
     let (second, laid_none) = asked(&mut houses, day);
     assert_eq!(first, second);
-    assert!(laid_none <= 2 && laid_all > 100, "{laid_none}, {laid_all}");
+    assert!(laid_none <= 1 && laid_all > 100, "{laid_none}, {laid_all}");
     // The same light with the clock on and less of the day left, but not by a step.
     let later = PictureNow {
         seconds: 1.0,
@@ -342,28 +342,16 @@ fn only_the_fronts_on_one_line_tell_where_they_are_gone_into() {
 #[test]
 fn a_whole_sheet_keeps_the_middle_of_its_tile_free_and_a_torn_one_does_not() {
     let map = a_street();
-    let mut houses = houses_on(&map);
+    let houses = houses_on(&map);
     let wall = houses.walls_to_paste_on().remove(0);
     let (first, second) = (wall.places[0], wall.places[1]);
-    assert!(houses.sheet_ground().is_empty());
-    let sheet = |tear| PosterCell {
-        kind: 0,
-        tear,
-        under: PosterState::NONE,
-        under_tear: 0,
-        side: 1,
-    };
-    houses.hang(
-        wall.house,
-        HungNow {
-            posters: vec![
-                (first.column, sheet(PosterState::INTACT)),
-                (second.column, sheet(PosterState::INTACT + 1)),
-            ],
-            ..HungNow::default()
-        },
-    );
-    let ground = houses.sheet_ground();
+    let mut run = RunState::new();
+    assert!(houses.sheet_ground(run.posters()).is_empty());
+    let posters = run.posters_mut();
+    posters.paste(first.tile, 0, false, 1);
+    posters.paste(second.tile, 0, false, 1);
+    assert!(posters.tear(second.tile, 1));
+    let ground = houses.sheet_ground(run.posters());
     let tile = map.grid().rect_of(CellRect {
         position: first.tile,
         size: Cell::new(1, 1),
@@ -418,17 +406,12 @@ fn a_roof_is_furnished_on_a_lot_that_has_a_house() {
 }
 
 #[test]
-fn what_lies_on_the_ground_lies_under_what_stands() {
+fn a_house_lays_nothing_on_the_ground_and_her_door_comes_after_it() {
     let map = a_street();
     let mut houses = houses_on(&map);
     let pictures = AllPictures::default();
     let drawn = drawn_by(&mut houses, PictureNow::default(), &pictures);
-    let shadow: Vec<&Drawn> = drawn
-        .iter()
-        .filter(|it| it.layer != Layer::Entities)
-        .collect();
-    assert_eq!(shadow.len(), 1);
-    assert_eq!(shadow[0].layer, Layer::GroundMarks);
+    assert!(drawn.iter().all(|it| it.layer == Layer::Entities));
     // Her door stands on the line of her house's foot and is added after it.
     let her_house = map.grid().rect_of(map.building_lots()[2]).end().y();
     assert_eq!(drawn.last().map(|door| door.feet), Some(her_house));

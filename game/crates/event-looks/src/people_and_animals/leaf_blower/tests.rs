@@ -36,9 +36,9 @@ fn he_and_the_air_out_of_his_tube_stand_on_his_own_place_the_air_behind_him_goin
             Rect::at(place() - Vec2::new(61.0, 46.0), size()),
         );
         let expected = if way == "north" {
-            [air, man]
+            [air, man.clone()]
         } else {
-            [man, air]
+            [man.clone(), air]
         };
         let got: Vec<(String, Rect)> = shot
             .pictures()
@@ -46,6 +46,7 @@ fn he_and_the_air_out_of_his_tube_stand_on_his_own_place_the_air_behind_him_goin
             .map(|p| (p.name, p.on))
             .collect();
         assert_eq!(got, expected, "{way}");
+        assert_eq!(shot.loud(), [man.0], "the noise is his, not the air's");
         let shadows = shot.shadows();
         assert_eq!(shadows.len(), 1);
         assert_eq!(

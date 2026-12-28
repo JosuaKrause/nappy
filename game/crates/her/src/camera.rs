@@ -62,6 +62,8 @@ pub struct Followed {
 #[derive(Clone, Copy, Debug)]
 pub struct Camera {
     on: On,
+    /// It stands where it wants to be in each step and eases nowhere.
+    is_steady: bool,
     /// Where the camera is to be, without its lead, and where it has eased to.
     wants: Vec2,
     eased: Vec2,
@@ -88,6 +90,7 @@ impl Camera {
     pub fn new(place: Vec2, growth: Vec2) -> Self {
         Self {
             on: On::Her,
+            is_steady: false,
             wants: place,
             eased: place,
             offset: Vec2::ZERO,
@@ -103,6 +106,12 @@ impl Camera {
             grew: 0.0,
             margin_given: None,
         }
+    }
+
+    /// A camera that looks from the step's own place, which the old game took wherever it had no window: its recorded walks
+    /// are seen by it. Replaces `Stroller.use_a_steady_camera()`.
+    pub fn be_steady(&mut self, is_steady: bool) {
+        self.is_steady = is_steady;
     }
 
     /// How far to each side of its middle the picture shows ground: the screen's own, told when the window changes.
@@ -162,9 +171,9 @@ impl Camera {
         self.shaken_by = shake;
     }
 
-    /// Eases on by one step of `delta` seconds, if it is on her; a camera on its way to a hut or back is where it wants to be.
+    /// Eases on by one step of `delta` seconds, if it is on her; a steady one, and one on its way to a hut or back, is where it wants to be.
     pub fn ease(&mut self, delta: f64) {
-        if self.on != On::Her {
+        if self.on != On::Her || self.is_steady {
             self.eased = self.wants;
             return;
         }

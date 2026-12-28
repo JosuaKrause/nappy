@@ -497,6 +497,30 @@ fn every_third_car_a_step_is_told_who_is_on_the_road_before_it() {
     assert_eq!(rounds[2], [1; 6]);
 }
 
+/// The old game's city takes steps before its first day, and which cars are asked goes on through them.
+#[test]
+fn the_steps_with_nobody_out_count_in_whose_turn_it_is() {
+    for (steps, first_told) in [(0, 1), (1, 2), (2, 0), (3, 1), (5, 0)] {
+        let mut street = Street::new();
+        let spot = street.in_a_lane(true);
+        let logs: Vec<Log> = (0..3)
+            .map(|number| {
+                let at = spot + Vec2::new(100.0 * f64::from(number), 0.0);
+                let car = street.spy(CrowdId::Car(CarId(number)), at, Vec2::RIGHT);
+                street.add(car)
+            })
+            .collect();
+        street.keeper.nobody_was_out_for(steps);
+        street
+            .keeper
+            .tell_the_cars_of_the_people(&mut around!(street));
+        let told = logs
+            .iter()
+            .position(|log| !said(log, "told_of_people").is_empty());
+        assert_eq!(told, Some(first_told), "after {steps} steps");
+    }
+}
+
 /// `driving` cars that go and `standing` ones that stand, each near her and each using up a turn when asked; which of the
 /// standing are asked for her in each of `steps` steps.
 fn asked_in_turns(driving: u32, standing: u32, steps: usize) -> Vec<Vec<u32>> {

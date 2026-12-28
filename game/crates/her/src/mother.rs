@@ -267,6 +267,13 @@ impl Her {
         }
     }
 
+    /// She stands level with `y`, as she goes and faces, and the camera hears of it in her next step: who walks her down from
+    /// her door sets her on the very place at its end.
+    pub fn stand_level_with(&mut self, y: f64) {
+        self.put_at(Vec2::new(self.now.place.x(), y));
+        self.refresh();
+    }
+
     /// The camera eases after her and its place is noted ([`ports::StepPart::CameraPlace`]).
     pub fn note_the_camera(&mut self) {
         self.camera.ease(self.delta);

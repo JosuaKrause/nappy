@@ -270,6 +270,7 @@ impl Told {
     /// carried neither (a place, a yes or no, a kind). Of an event it is the row's id.
     pub fn about(&self) -> String {
         match self {
+            Self::DayEnded { day, cause, .. } if cause.is_empty() => day.to_string(),
             Self::DayEnded { cause, .. } => cause.clone(),
             Self::HardFail(why) => why.clone(),
             Self::EncounterSeen { name, .. }
@@ -372,3 +373,6 @@ pub enum ScreenAsk {
     /// The morning's fade is at black: the world may change unseen.
     WentBlack,
 }
+
+#[cfg(test)]
+mod tests;

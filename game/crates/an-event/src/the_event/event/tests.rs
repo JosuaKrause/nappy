@@ -60,15 +60,27 @@ fn what_is_over_is_silent_and_leaves_once() {
     assert_eq!(event.now().phase, EventPhase::Gone);
 }
 
+/// The strongest of the barriers is found by what each gives, so one that is outranked says it all the same, or it would stay
+/// silent when she comes to it; it has no caret meanwhile.
 #[test]
-fn a_silenced_mast_stands_and_gives_nothing_and_an_outranked_barrier_neither() {
+fn an_outranked_barrier_says_what_it_gives_and_is_not_reckoned_ahead() {
     let mut street = Street::new();
     let row = street.row(is_plain);
     let mut event = street.make(&asked(&row));
     let at = event.now().place;
+    let gives = event.gives_at(&street.ground, at, 0.0);
+    assert!(gives > 0.0 && event.is_reckoned_ahead());
     event.be_outranked(true);
-    assert_eq!(event.gives_at(&street.ground, at, 0.0), 0.0);
-    event.be_outranked(false);
+    assert_eq!(event.gives_at(&street.ground, at, 0.0), gives);
+    assert!(!event.is_reckoned_ahead());
+}
+
+#[test]
+fn a_silenced_mast_stands_and_gives_nothing() {
+    let mut street = Street::new();
+    let row = street.row(is_plain);
+    let mut event = street.make(&asked(&row));
+    let at = event.now().place;
     assert!(event.gives_at(&street.ground, at, 0.0) > 0.0);
     street.tell(&mut event, &EventWord::Silence);
     assert!(event.now().phase < EventPhase::Leaving && event.now().is.silenced);

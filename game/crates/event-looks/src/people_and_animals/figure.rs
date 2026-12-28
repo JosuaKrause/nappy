@@ -3,7 +3,7 @@
 
 use crate::common::{Stage, picture_of, view_of};
 use base::{Color, Rect, Vec2, angles, eight_direction, floats, palette, sort};
-use paint::{DrawList, Look, Pictures};
+use paint::{DrawList, Look, PartOf, Pictures};
 use ports::{EventSeen, FigurePose, ModelledFigure};
 use rows::{event_def, event_pictures as pictures_of};
 
@@ -377,7 +377,10 @@ fn street_chase(stage: &mut Stage<'_>) {
     if robber_first {
         stage.modelled(robber, fleeing, seen.way, covered, Vec2::ZERO, None);
     }
+    let from = stage.list.drawn().len();
     stage.modelled(policeman, running, turned, ground, at, None);
+    // What it costs her is the robber's.
+    stage.list.all_are(from, PartOf::ItsCompany);
     if !robber_first {
         stage.modelled(robber, fleeing, seen.way, covered, Vec2::ZERO, None);
     }

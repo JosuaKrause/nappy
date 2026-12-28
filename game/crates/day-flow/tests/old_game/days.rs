@@ -1038,7 +1038,7 @@ impl Root {
             "{here}: the clock, {seconds} and not {left}"
         );
         assert_eq!(
-            today.framed().map(|view| (
+            today.framed(1.0).map(|view| (
                 across(view.center),
                 view.zoom,
                 today.loss_hold().is_some()

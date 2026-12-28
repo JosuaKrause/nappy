@@ -61,6 +61,23 @@ all of its lines, one after the other: turn, line and number, 13 bytes each.
 
 **Widths**: `f32` and `f64`; `i32` and `u32`; `u8`; `word`, a `u32` that is a word's number.
 
+## What the resistance sent
+
+Beside each recording lies `NAME.sent`: what the old game's resistance sent among the live events, the neighbor who leaves
+for work each morning and who waits at a task. **It stands in for the resistance's tasks as long as the new game has none**
+(`steps play WALK OUT --sent NAME.sent`), so that the crowd round who was sent and everything behind them can be compared,
+and goes with the first task of its own. The neighbor who leaves for work is the new game's own: the runner leaves him out. A line has four cells with tabs between: the step, 0 for the dawn; what was
+done; a word; and places, each part the four bytes of an `f32` in hex, the lowest first.
+
+| What | Word | Places |
+|---|---|---|
+| `draws` | how far, in px | round where the ground was drawn before a way was laid |
+| `spawns` | the row | where, which way it faces, then its way |
+| `goes in` | who, counted from 0 in the order they were sent: at the door its way leads to | none |
+| `retires` | who | none |
+
+What a task does to the run (its progress, the marks, what is told of it) is not in it.
+
 ## The groups
 
 A step is taken at its end (`ports::StepPart::ToldIsRead`), but `given`, which is taken in its middle. What each
@@ -276,6 +293,20 @@ The new game's page grows part by part, and what it does not have yet it leaves 
 **`drawn` is one print for all layers**, so it is the same only when everything that is drawn is there: it is the last group.
 Before that both walks are written with some steps `--whole`, and a person reads the first things that differ: the houses,
 the fixtures and her stand there from the first page on, each with its place.
+
+**What a player sees of `drawn` is held by `seen.py`**, on two walks written whole:
+
+```sh
+game/recordings/steps/record.sh old.walk day-01 --whole 1-1201 --once -- --seed 4242 --day 1 --route calm,home --invincible
+tools/game.sh steps play old.walk new.walk --sent old.walk.sent --whole 1-1201
+game/recordings/steps/seen.py old.walk new.walk
+```
+
+The prints of the two games differ in every step even where the pictures are the same: the new painter lays a roof's shade in
+pieces and leaves out what is just outside the picture, a figure in a park lives on while nobody is near, and the old game
+draws a thing anew only where its picture changes. Each of these has a name in `seen.py --help` and is left out by it, so
+that whatever else differs is shown with its first step. What it passes over has its cases in `test_seen.py`, run by hand
+(`uv run python game/recordings/steps/test_seen.py`).
 
 ### What both games may leave empty
 

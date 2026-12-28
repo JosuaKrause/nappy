@@ -59,3 +59,9 @@ func field_reaches(point: Vector2) -> bool:
 	var its := super(point)
 	Notes.answer(0, key, [int(its)])
 	return its
+
+
+## Overrides EventInstance.go_in_at.
+func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
+	Notes.sends("goes in", str(Notes.were_sent.find(get_instance_id())), PackedVector2Array())
+	super(way_in, holds)

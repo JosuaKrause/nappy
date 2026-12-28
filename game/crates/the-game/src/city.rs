@@ -1,9 +1,12 @@
 //! One city with all that stands in it, made once from its map.
 
+use crate::papered::Papered;
 use crate::{EdgeWalls, Made};
 use atlas_and_ground::Ground;
 use base::{Cell, Random, RunTrace, StreetLattice};
 use city_dressing::{Dressing, WindowDeals};
+use dawn_phases::mast_sites_of;
+use facts::plan::placing::MastSite;
 use facts::{
     CityDraft, CityMap, CityNow, FallPlaces, LessonWalk, RouteTree, RunState, Today,
     TrafficSignals, TutorialRoute,
@@ -13,17 +16,20 @@ use paint::Overhangs;
 use park_people::ParkPeople;
 use ports::{CityChecks, FrontOrder};
 use routes::LaidWalks;
-use rows::RunConfig;
 use rows::day_spec::TutorialWalk;
 use rows::tutorial_lessons::layout_for;
+use rows::{EventCatalogue, RunConfig};
 use shadows::HousesShade;
 use std::rc::Rc;
 use street_things::StreetThings;
+use the_event_manager::Blackout;
 use water_and_edge::Edge;
 
 /// The city of a run. What of it changes by the day is changed by [`crate::Day`]; the map never does.
 pub struct City {
     pub(crate) map: Rc<CityMap>,
+    /// Every row of the events, fitted to this city's streets.
+    pub(crate) rows: Rc<EventCatalogue>,
     /// The ground of today: it lives as long as the city and is dawned again each day.
     pub(crate) today: Today,
     pub(crate) signals: TrafficSignals,
@@ -33,6 +39,12 @@ pub struct City {
     pub(crate) things: StreetThings,
     pub(crate) park_people: ParkPeople,
     pub(crate) dressing: Dressing,
+    pub(crate) papered: Papered,
+    /// Where the run's loudspeaker masts stand, worked out on the city as it is built: a later day's ground could give
+    /// others.
+    pub(crate) mast_sites: Vec<MastSite>,
+    /// The power, `None` before the first day. A day begun again finds the city as the day before left it, and lights it.
+    pub(crate) blackout: Option<Blackout>,
     pub(crate) ground: Ground,
     pub(crate) edge: Edge,
     pub(crate) walls: EdgeWalls,
@@ -112,18 +124,33 @@ impl City {
         );
         let signals = TrafficSignals::new(&map);
         let today = Today::new(&map);
+        let timing = EventCatalogue::shipped_charger_timing();
+        let rows = Rc::new(EventCatalogue::new(
+            &timing,
+            &Rc::new(map.lattice().clone()),
+        ));
         let edge = Edge::of(&map);
         let ground = Ground::new(CityNow {
             map: &map,
             today: &today,
         });
+        let dressing = Dressing::new(Rc::clone(&map), whole);
         Ok(Self {
+            papered: Papered::of(&map, &today, &houses, &dressing),
+            mast_sites: mast_sites_of(
+                &rows,
+                CityNow {
+                    map: &map,
+                    today: &today,
+                },
+            ),
+            blackout: None,
             things: StreetThings::new(&map, &signals, &made.sizes, &made.pictures),
             park_people: ParkPeople::new(&made.pictures),
             overhangs: Overhangs {
                 areas: made.edge.overhangs(&edge, &made.pictures),
             },
-            dressing: Dressing::new(Rc::clone(&map), whole),
+            dressing,
             walls: EdgeWalls::round(&map),
             today,
             signals,
@@ -132,6 +159,7 @@ impl City {
             shades,
             ground,
             edge,
+            rows,
             map,
         })
     }
@@ -147,6 +175,11 @@ impl City {
         let lost = falls.fallen().iter().copied().map(FrontOrder::LoseAWall);
         let orders: Vec<FrontOrder> = [FrontOrder::StandWhole].into_iter().chain(lost).collect();
         self.houses.carry_out(&orders, &self.map, run, trace);
+    }
+
+    /// Whether the lights burn.
+    pub(crate) fn has_power(&self) -> bool {
+        self.blackout.as_ref().is_none_or(Blackout::has_power)
     }
 
     pub fn now(&self) -> CityNow<'_> {
