@@ -70,7 +70,8 @@ node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it an
 `index.html` says and the shell looks up, so that a browser never lays the files of two versions beside each other; the
 game asks by the plain names. The page takes the old game's flags as words of its address
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
-the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
+the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place; a place off the ground is
+none, and from the switch on a published page takes neither. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
 **What the page is built from is handed to the compiler**: the version in `NAPPY_BUILD`, the short commit in
 `NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the

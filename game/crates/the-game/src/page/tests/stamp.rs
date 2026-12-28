@@ -110,3 +110,23 @@ fn a_developers_flag_reaches_no_published_page_after_the_switch() {
         assert_eq!(seed == 77, is_taken, "{channel:?} {has_taken_over}");
     }
 }
+
+/// The words that put her down elsewhere are a developer's too: the run of a published page is the player's own.
+#[test]
+fn only_a_developers_page_puts_her_down_where_the_address_says() {
+    let place_on = |channel, has_taken_over, query| {
+        let (page, _, _) = built(channel, has_taken_over, query);
+        play_of(&page).day().her().now().place
+    };
+    let door = place_on(None, false, "");
+    for (channel, has_taken_over, is_taken) in [
+        (Some("release"), true, false),
+        (Some("rc"), true, false),
+        (None, true, true),
+    ] {
+        for query in ["at=700,1000", "tile=30,20"] {
+            let place = place_on(channel, has_taken_over, query);
+            assert_eq!(place != door, is_taken, "{channel:?} ?{query}");
+        }
+    }
+}

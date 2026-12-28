@@ -12,7 +12,7 @@ use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
 use base::{
-    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
+    BlockCause, Bucket, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
 };
 use day_flow::{
     DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews,
@@ -287,8 +287,9 @@ impl EndsTheEventsDay for EndsWithTheDay<'_> {
 }
 
 impl Play {
-    /// The day of `run` it stands on, in its city. The word `at` puts her down at another place than her door for a
-    /// look at it, and `tile` in the middle of a tile, which is how the old game's log names a place.
+    /// The day of `run` it stands on, in its city. For a developer the word `at` puts her down at another place than
+    /// her door for a look at it, and `tile` in the middle of a tile, which is how the old game's log names a place
+    /// ([`words::put_down()`]).
     pub fn begin(
         plays: Plays,
         config: RunConfig,
@@ -298,8 +299,7 @@ impl Play {
         query: &str,
     ) -> Self {
         let mut trace = RunTrace::new();
-        let tile = words::place(query, "tile").map(|tile| Cell::new(tile.x as i32, tile.y as i32));
-        let at = words::place(query, "at").or(tile.map(|tile| city.map.grid().middle_of(tile)));
+        let at = words::put_down(query, &config, &city.map);
         let mut people = People::of(&city.map, &made);
         people.nobody_was_out_for(plays.steps_before);
         let mut told = vec![Told::DayStarted];
