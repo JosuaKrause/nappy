@@ -127,7 +127,7 @@ fn ground_of_an_end(city: CityNow<'_>, segment: &Segment) -> i64 {
 }
 
 /// A door on `segment`: its two huts and its gate, whose boom never lowers for cars on the main road.
-fn stand_door(rows: &EventCatalogue, city: CityNow<'_>, segment: &Segment, plan: &mut RegionPlan) {
+pub(super) fn stand_door(rows: &EventCatalogue, city: CityNow<'_>, segment: &Segment, plan: &mut RegionPlan) {
     plan.add_door(*segment);
     let places = city.map.door_positions(segment);
     let axis = if segment.is_horizontal() {

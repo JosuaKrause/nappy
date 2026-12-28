@@ -10,6 +10,6 @@ mod regions;
 
 pub use day::{
     DayToPlan, NotClosed, PinnedClosures, pin_closures, plan_closures, plan_fire_streets,
-    plan_walls_and_doors,
+    plan_walls_and_doors, stand_a_door,
 };
 pub use regions::assign_regions;

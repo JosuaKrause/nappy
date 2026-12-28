@@ -202,4 +202,4 @@ pub(crate) fn place(at: &Json) -> Vec2 {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

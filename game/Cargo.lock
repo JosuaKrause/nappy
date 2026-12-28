@@ -444,12 +444,16 @@ dependencies = [
  "city-dressing",
  "city-making",
  "closures-and-regions",
+ "dawn-draws",
+ "dawn-phases",
  "facts",
  "paint",
+ "picture-tables",
  "ports",
  "routes",
  "rows",
  "seals",
+ "street-judge",
 ]
 
 [[package]]

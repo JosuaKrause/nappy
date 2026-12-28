@@ -6,7 +6,7 @@
 #   game/recordings/scene-recipes/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
 # Both sets hold what each changed recipe of refusals.cases is refused for, and the city of every recipe of
-# scene-recipes/. The small set has a long text as its length and its hash; the large one has it whole, to find what
+# scene-recipes/ with what stands in it as its day begins. The small set has a long text as its length and its hash; the large one has it whole, to find what
 # differs where a hash does. Everything is asked twice, and written down only when both answers are the same. The
 # checksums of the large set go to large.sha256 beside this script. Then the tests are held to it, in game/:
 #
@@ -47,7 +47,7 @@ asked="$(mktemp -d "${TMPDIR:-/tmp}/ask-scene-recipes.XXXXXX")"
 trap 'rm -rf "$asked"' EXIT
 for time in first second; do
     mkdir "$asked/$time"
-    for subject in refusals built; do
+    for subject in refusals built stood; do
         echo "== $subject, the $time time"
         "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/scene-recipes/ask.gd -- \
             "$subject" "$asked/$time" "$size"

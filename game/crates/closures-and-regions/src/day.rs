@@ -24,7 +24,7 @@ pub use pinned::{NotClosed, PinnedClosures};
 
 use base::{FrontPlaces, Random, RunTrace, StreetId};
 use facts::{
-    CityMap, CityNow, ClosureKind, FireStreets, RegionPlan, RoadClosure, RouteTree, Today,
+    CityMap, CityNow, ClosureKind, FireStreets, RegionPlan, RoadClosure, RouteTree, Segment, Today,
 };
 use rows::{DaySpec, EventCatalogue};
 
@@ -90,4 +90,15 @@ pub fn pin_closures(
     pins: &[(StreetId, ClosureKind)],
 ) -> PinnedClosures {
     pinned::pin(day, city, region, pins)
+}
+
+/// Stands a door on `segment` in `plan`: its two huts and its gate. For an authored scene, which picks its own of those
+/// [`plan_walls_and_doors`] offers. The old game's `RegionPlanner.stand_door()`.
+pub fn stand_a_door(
+    rows: &EventCatalogue,
+    city: CityNow<'_>,
+    segment: &Segment,
+    plan: &mut RegionPlan,
+) {
+    walls::stand_door(rows, city, segment, plan);
 }

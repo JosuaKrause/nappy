@@ -18,7 +18,7 @@ pub(crate) fn catalogue() -> EventCatalogue {
 }
 
 /// Every recipe in the repository, by its file's name.
-fn shipped() -> Vec<(String, String)> {
+pub(crate) fn shipped() -> Vec<(String, String)> {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../scene-recipes");
     let mut files: Vec<(String, String)> = std::fs::read_dir(folder)
         .expect("the recipes' folder is in the repository")

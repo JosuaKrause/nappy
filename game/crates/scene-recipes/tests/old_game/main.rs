@@ -5,6 +5,7 @@
 
 mod built;
 mod refusals;
+mod stood;
 
 use base::{CitySizes, Json, Random, RunTrace, StreetLattice, hash::hash_text};
 use facts::{CityDraft, CityNow, LessonWalk, RouteTree, TutorialRoute};
@@ -66,12 +67,15 @@ impl Game {
         args: &[String],
     ) -> Result<SceneCity, Vec<String>> {
         let recipe = Recipe::read(&self.rows, &Walks, path, text, args)?;
-        let with = BuiltWith {
+        recipe.build(self.with(), &mut RunTrace::new())
+    }
+
+    fn with(&self) -> BuiltWith<'_> {
+        BuiltWith {
             rows: &self.rows,
             sizes: &self.sizes,
             checks: &Checks,
-        };
-        recipe.build(with, &mut RunTrace::new())
+        }
     }
 }
 
