@@ -374,7 +374,7 @@ player is close by to guarantee an encounter", "just spawn in the car just ahead
 you guarantee an encounter", "the same for the dog walker and the convoy".)* **No unit draws any of
 the three on an ordinary day**: each is sent ahead of her (`EventDraft::sent_ahead()`, a
 `SentAhead`), so it is drawn by no unit (`EventDef::is_drawn_by_units()`), counts among the moments the dawn owes her
-(`DawnMoments`) and is a marble of her route's bag, handed out on the director's clock and put in
+(`owed::owe_the_moments()`) and is a marble of her route's bag, handed out on the director's clock and put in
 the world just ahead of her on the street she is walking, as the copy the director sends
 (`EventDef::as_sent_ahead()`). An encounter is guaranteed the way a cyclist's is: it is created on her
 own street, coming her way, on a route that runs past where she is. The catalogue rows stay `SpawnMode::Map`,
@@ -385,7 +385,7 @@ dog walker at a tile.
   with no badge (`telegraphs_its_coming()` false on the copy: 32px/s is slower than a walk and it never ends the
   day, so the rule in "What telegraphs" gives it none), as the loose dog is; its route runs back down
   her line and past her by the same distance. **It is created on the route the director sited it on**
-  (`EventsAhead._send_down_her_line()`), against the camera's whole view, never sited a second time:
+  (`Director::send_down_her_line()`), against the camera's whole view, never sited a second time:
   a handout the director has spent always exists. With the camera leading her as in play, a second
   siting, from where the camera has moved by then, finds no room for a share of them, most of all on
   day 11, so the route it was sited on is what every sent one is created on (the record
@@ -399,22 +399,22 @@ dog walker at a tile.
   own line in that table prices. **On day 1's tutorial route it is the one handout while the route
   is held** ("The lessons on the tutorial route", below).
 - **The police patrol** is sent down the carriageway lane that drives toward her
-  (`_toward_her_on_the_road()`, above), created at once and standing, in its lane just out of sight
-  up the road (`PendingWarning.in_its_lane()`, against the camera's whole view, its caret and the
+  (`in_the_lane::toward_her()`, above), created at once and standing, in its lane just out of sight
+  up the road (`warnings::in_its_lane()`, against the camera's whole view, its caret and the
   camera's lead included), its route along the lane past her by as far.
 - **The military convoy** is warned of first, in the lane beside her, as day 13's column is: its
   badge alone for a second (the copy's `telegraphs_for()` cut to `tuning::WARNING_ALONE_MAX`), pointing
-  level with her along the road and just out of sight up it (`PendingWarning.in_its_lane()`), then
+  level with her along the road and just out of sight up it (`warnings::in_its_lane()`), then
   created there with its telegraph spent, driving down the lane past her and through the next
   junction box by the first way out of it that goes on, crossing that box from just short of it
-  where she stands in it or has walked back past it (`EventDirector._short_of_her_box()`), and
-  setting off a tile or two further up its lane (`EventDirector.SETS_OFF_BACK`) where its leg
+  where she stands in it or has walked back past it (`short_of_her_box()`, `sent_to_her/in_the_lane.rs`), and
+  setting off a tile or two further up its lane (`in_the_lane::SETS_OFF_BACK`) where its leg
   cannot be driven from that place, an explosion's crater at it or within a tile of it leaving the
   truck no room to pull out round the hole. Standing
   in a junction box, on a corner or a crossing, her lane is the street along her heading. **Where
   that lane has no room**, a crater or a seal in her street, it comes down the crossing street at the
-  first box wholly ahead of her, within her view (`EventDirector._across_the_next_box()`), and turns
-  there into her street toward her (`EventDirector._round_the_corner_toward()`), setting off at least
+  first box wholly ahead of her, within her view (`across_the_next_box()`), and turns
+  there into her street toward her (`round_the_corner()`), setting off at least
   a tile short of that box. It goes no other way: a truck crossing that box would go on down the
   crossing street's far arm, where her walk may have turned while its badge was up, and come up it
   behind her, and for the same reason no truck comes down the crossing street at a box she stands
@@ -422,7 +422,7 @@ dog walker at a tile.
   never from behind her ("just spawn in the car just ahead of the player", inbox #1460 in silky-lemur): a truck
   from behind her, faster than her walk, would stay loud beside her for as long as she could see
   it. **Its badge goes up only where the truck can come from wherever she is when it is created**
-  (`EventDirector._holds_while_its_badge_is_up()`): her place is asked every half tile of a run's
+  (`holds_while_its_badge_is_up()`): her place is asked every half tile of a run's
   length either way along her street and, for a truck down the crossing street, along that street
   too, across her own, so a badge never comes down with nothing behind it (minty-dolphin #852).
   **A convoy she follows stays loud while she can see it**, as the dog walker and the patrol do,
@@ -431,7 +431,7 @@ dog walker at a tile.
   `tuning::OUT_OF_SIGHT`, and a row given none ends its route and leaves quiet, which is not what
   was asked.
 
-The patrol's and the convoy's first leg is built in one place (`EventDirector.leg_in_the_lane()`),
+The patrol's and the convoy's first leg is built in one place (`leg()`, `sent_to_her/in_the_lane.rs`),
 as the row is sited and, for the convoy, again from where she is when its warning ends. **Nothing is
 sent on a leg it could not go on from**: the leg is sent only where a car may drive it
 (`WayOn::driven()`: round anything standing in its own lane by the street's other lane, out a tile
@@ -442,35 +442,35 @@ the first whose own next leg can be driven too, so a body across the street past
 after the walk's through roads were worked out (the escape's seals stand only as they stream in),
 turns it at that box rather than sending it up to the body.
 **The convoy's hold asks this of every place she may stand while its badge is up, and asks it as one
-sweep** (`WayOn.begin_a_sweep()`): what a leg asked of the same ground and the same way out of a box
-finds is worked out once (a way out's next leg, a tile or a stretch of a lane found whole, the
-stretch of a turn the navigator keeps), and the placed plans a route could be near are chosen once for
-the ground the sweep's routes lie in (`NearbyPlans`), so a siting costs a few milliseconds where
-asking every spot cold cost several frames, with the same answers.
+sweep** (`Asked`, `sent_to_her/in_the_lane.rs`): what a leg asked of the same ground and the same way out of a box
+finds is worked out once (a way out's next leg, a path as its vehicle drives it, whether a leg may be
+sent), and the placed plans a route could be near are chosen once for the ground the sweep's routes
+lie in (`Sweep::round()`, `sent_to_her/clear_ways.rs`), so a siting does not ask every spot cold, with
+the same answers.
 Otherwise the row has no room and waits. The return's patrols are the same sent copy and are sited
 the same way.
 
 **Once one exists its route is worked out as it goes** *(inbox #1460 in silky-lemur: "the route only matters
 *after* it was spawned", "and then only if the player follows them around", "so the route can be
 ad-hoc")*. At the end of each leg, while she is within `tuning::OUT_OF_SIGHT` of it, it is given
-another from where it stands (`EventRouteWalk`, asking the walk's `WayOn`), and goes on, still the
+another from where it stands (`that_drive_or_leave/route_walk.rs`, asking its `WayOn`), and goes on, still the
 event it was: it emits, carries its cue and, for the patrol, strikes as a car does. **A car drives
 from junction box to junction box**: straight through the next box where the street beyond it is a
 through road (`ThroughRoads`: a stretch a car can drive into and go on from without turning round,
 worked out once a walk from the map, the day's closures and the bodies standing at dawn), otherwise
 round the corner in that box onto the crossing street, the turn that leads away from her first, a
-quarter turn on the circle of ground the crowd's cars take there (`CarTurn.into_an_arm()`). So it never comes to a precinct's
+quarter turn on the circle of ground the crowd's cars take there (`Lays::into_an_arm()`, `crowd/src/cars/turn.rs`). So it never comes to a precinct's
 paving, a closed street, a street a calm zone absorbed or the map's edge, and never turns round. A
 turn that would newly put her in front of the patrol's nose within its warning is refused like a
 step into her, and the car stands at the corner until she is off it (`references/event-cars.md`'s
 fifth trap, in the events skill). **The dog walker walks straight on** down the street it is on, a
 street and a box at a time, as far as its ground lets it. A further leg keeps out of a region door's
-clear ground and every field a placed plan keeps clear (`EventDirector.clear_to_go_on()`), and not
+clear ground and every field a placed plan keeps clear (`Clear::to_go_on()`, `sent_to_her/clear_ways.rs`), and not
 the 64px from a placed plan the start keeps, which would refuse a dog walker its walk past a café's
 tables. **Where it has no further leg, or she is out of sight, it ends its route**, and leaves by
 legs of the same, held to her sight ("Going away"); one she has left behind is past
 `tuning::OUT_OF_SIGHT` and gone on the first tick of its departure. **Only a row the director sends
-goes on**: going on is told to the instance by whoever sends it (`EventInstance.go_on_by()`), never
+goes on**: going on is told to the event by whoever sends it (`EventWord::GoOnBy`), never
 read off its row, since day 13's column and a scene recipe's dog walker are copies of the same
 rows and end their routes where they end.
 
@@ -478,18 +478,18 @@ rows and end their routes where they end.
 sidewalk for the dog walker; no carriageway for a car, on a precinct, in a park or a square, or no
 first leg a car may drive and go on from, above), where
 its first leg runs through a region door's clear ground, where it starts within
-`EventScheduler.EVENT_SPACING_ANY` of a placed plan (lesson (3)'s dog walker going to the park excepted, "The
+`event_rules::EVENT_SPACING_ANY` of a placed plan (lesson (3)'s dog walker going to the park excepted, "The
 tutorial route"), or where any point of its first leg is inside a
 field a plan keeps clear (`EventPlan::keeps_its_field_clear()`): nothing else happens inside a lethal
 event's field, for a row sent ahead of her as for any placement. The same is asked again of the leg
-a row is created on (`EventDirector.clear_to_send()`), since she has walked on since it was sited.
+a row is created on (`Clear::to_send()`), since she has walked on since it was sited.
 **A marble with no room never holds the route** (calm-pelican-6): its slot and its marble are spent,
 and it waits on the director's list until it has room. It does not spend the clock's turn, since
-nothing was sent on it: the turn is asked again a second later (`EventDirector.SENT_RETRY`), of the
+nothing was sent on it: the turn is asked again a second later (`director::ASKED_AGAIN_AFTER`), of the
 next marble, so a row that waits costs her nothing she would meet on her walk, and the marbles behind
 it are handed out on the clock meanwhile. **What waited takes the clock's turn**: at each
 turn the first row on the list with room is sent, ahead of the next marble, and the next wait is
-rolled (`EventDirector._send_what_waited()`), so nothing is sent closer to the last thing than the
+rolled (`Director::send_what_waited()`), so nothing is sent closer to the last thing than the
 clock allows (sent-ahead-pace: in place of, at the same clock), and a walk off the streets ends in
 what waited coming one a turn. A row that never finds room that day is not met. **Once one exists it walks or
 drives its legs** while she can see it, and a player who walks away leaves it to reach a leg's end
@@ -509,18 +509,18 @@ convoy (`max_per_day` 1) whether or not it is ever sent.
 
 **The streets that go quiet from act III on get something back, on the walk home.** The crowd
 table empties them on purpose — see `docs/MECHANICS.md`, "the cruellest number in the game" — and
-the return phase (`DayPhase.RETURNING`, entered the moment the baby falls asleep) is the one
-stretch of a day nothing in the catalogue was ever pacing for. `EventDirector.RETURN_PATROLS_PER_ACT`
-(`[0, 0, 2, 3]`, one entry per act) is how many `EventDirector.owe_the_return()` owes the moment
-`EventBus.return_phase_started` fires, at the day's own heat — the patrol the director sends ahead
+the return phase (`DayPhase::Returning`, entered the moment the baby falls asleep) is the one
+stretch of a day nothing in the catalogue was ever pacing for. `queue::RETURN_PATROLS_PER_ACT`
+(`[0, 0, 2, 3]`, one entry per act) is how many `Queue::owe_the_return()` owes the moment
+`Told::ReturnBegan` is told, at the day's own heat — the patrol the director sends ahead
 of her (`EventDef::as_sent_ahead()`), already a marble of her route's bag from its first day. **Each is a rigged bag** in her route's bag (inbox
-#561 in [coral-bunny](playtests/2026-10-04-coral-bunny.md): "they will need rigged bags"): the patrol and `EventDirector.RETURN_PATROL_WITHIN_THE_NEXT` less one
+#561 in [coral-bunny](playtests/2026-10-04-coral-bunny.md): "they will need rigged bags"): the patrol and `queue::RETURN_PATROL_WITHIN_THE_NEXT` less one
 drawn from the bag she was drawing from, the next rigged once that bag is handed out, so each one's
 marble is drawn within its own bag's events rather than behind the dozens the dawn owes her route,
 which the pacing never reaches. A patrol with no room when its marble is drawn waits for a later
 turn that has some, as every sent row does, so it is met later than its bag, or not at all, and two
 can be met on two turns running. From then on the queue
-rolls `EventDirector.RETURN_PATROL_INTERVAL` (9–16s) instead of `EventDirector.AHEAD_INTERVAL` (11–26s) for the
+rolls `queue::RETURN_PATROL_INTERVAL` (9–16s) instead of `queue::AHEAD_INTERVAL` (11–26s) for the
 rest of the day, so the extra rows have a real chance of landing inside a 33–47s leg rather than
 after she is already home. Acts I and II carry nothing, so the teaching days and the return she
 learns the mechanic on stay exactly as they were measured.
@@ -609,7 +609,7 @@ sets what the warning is:
    "the bigger of the two" it had before a charge radius was split off from its warning.)* When she
    comes inside its radius (`EventDef::notice_within()`, along a clear line, its warning in her view; below)
    it turns to her in its warning picture and warns for its row's `PursuitSpec::warns_for()`
-   (`EventInstance.warns_by_radius()`, the instance's private `_notice_time()`). Back outside the radius before that has
+   (`EventState::warns_by_radius()`, `Core::notice_time()`). Back outside the radius before that has
    run, it stops warning and waits again, in its waiting picture, and can warn again from the
    start. Still inside when it has run, it charges, along a clear line: behind a wall it goes on
    warning until the line clears or she leaves. The robber walks at her at his `PursuitSpec::walk_speed()`
@@ -619,7 +619,7 @@ sets what the warning is:
 
    **Baiting is the answer the warning offers**: she steps in, waits for the hand to go up, and
    steps back out, or stands until it charges and runs. Walked on the real instance at 60Hz
-   (`tests/probes/charger_warning.gd`, her reaction 0.3s, her speed changing at
+   (her reaction 0.3s, her speed changing at
    `tuning::quickness()`), with the warning and radii the game ships (`event_catalogue::CHARGER_WARNING`,
    1.75s, shorter than the 2s the player found too long, and every charger's radius a quarter
    wider than it is written, `event_catalogue::CHARGER_REACH`, past the 180px the player found way
@@ -647,22 +647,22 @@ sets what the warning is:
    `?debug=1&chargers=W,R`) plays any other pair (`ChargerTiming`; the player chooses after
    playing, minty-dolphin #834).
 
-   **It warns only once its warning would stand in her view** (`EventInstance._would_stand_in_her_view()`):
+   **It warns only once its warning would stand in her view** (`EventState::would_stand_in_her_view()`):
    it notices her inside its radius along a clear line and only with the whole of its warning
-   picture in sight that frame (`VisibleView.sees_all()` on what `EventManager` tells it she sees,
-   `WhereSheIs.view()`): inside the camera's view and, in the joystick scheme, under neither bottom
+   picture in sight that frame (`InView::sees_all()` on the view the event is lent,
+   `AroundAnEvent::view`): inside the camera's view and, in the joystick scheme, under neither bottom
    corner its steering ring and Run disc cover, since those corners are not in sight (feathery-lynx
    #581). That holds on a day as in the escape, and the warning's clock starts from the frame its
-   whole warning picture is in sight. An instance stepped with no view handed to it (a rig that
-   steps an `EventInstance` directly) notices her by its radius alone.
+   whole warning picture is in sight. An event lent a view with no picture (a test that steps one
+   on its own) notices her by its radius alone.
 2. **A charger that exists only to charge her but does not arrive charging** — the man an
    investigating patrol car or a hunting van lets out, and day 13's task guard set on her in her
    sight — charges whatever she does, and first shows that he is about to: he stands with his hand
    raised for the off-screen badge's heads-up, `tuning::WARNING_ALONE_MAX` (1.0s), then charges.
    **A vehicle stops for her only where it and its men would stand whole in her view**
-   (`EventInvestigation`, `EventInstance._would_stand_in_her_view()`), at every place a man may get
+   (`that_chase/investigation.rs`, `EventState::would_stand_in_her_view()`), at every place a man may get
    out (its door on her side, the door on the other side and its own place,
-   `EventInstance.where_its_officer_may_get_out()`), in sight as a waiting charger's warning is
+   `places_of_its_men()`), in sight as a waiting charger's warning is
    (a covered corner left out), and only on a frame she is within its notice
    along a clear line, so the man always raises his hand where she can see it, close to her, and his
    charge, wherever it begins, carries no badge.
@@ -670,9 +670,9 @@ sets what the warning is:
    start the timer and if the player goes back no charge happens but if they stay crossed the
    charge will start. Warning starts when the player is crossing")*: the frame she walks across a
    door's line (under a raised boom), the guard at the hut across the road
-   from her raises his hand (`CheckpointController._start_the_crossing_warning()`);
+   from her raises his hand (`Doors::start_the_warning()`, `the-event-manager/src/manager/doors.rs`);
    where that hand would not be all in her sight, under a corner the joystick's controls cover or
-   past the view's edge, the nearer hut's guard raises his instead (`_hut_that_warns()`), since the
+   past the view's edge, the nearer hut's guard raises his instead (`hut_that_warns()`), since the
    warning starts with the crossing and cannot wait for him to come into sight. Back
    across the line before the warning every charger keeps (`ChargerTiming::warning()`, 1.75s) has run, it is called off and nobody
    comes; still across, a `door_guard` steps out of that hut and charges at once
@@ -687,7 +687,7 @@ sets what the warning is:
 | `charging_dog` placed on the map (past `RUN_TAUGHT_DAY`) | 1 | Sitting | Standing still, warning, for 1.75s while she is inside its 162.5px radius | Gallop |
 | `alley_robbery`, and the chalk-mark guard drawn from it | 1 | Hood up, hands in his coat | Walking at her at 40px/s with both hands out, holding at his 143px stand-off, for 1.75s while she is inside his 225px radius | Lunge |
 | `roadblock`'s hunting guard | 1 | Posted at the band, standing | Standing at his post with his hand raised, for 1.75s while she is inside 225px of the band | Lunge |
-| Day 13's task guard once the task sets him on her (`EventInstance.notice_her_at()`) | 2 in her sight, 3 off the view | Hood up | With all of his warning picture in her sight, standing in his alert for 1.0s; wholly off the camera's view, taken out unseen and sent as a task's robber is, the badge alone for 1.0s (`EventCatalogue::task_guard_sent()`); between the two, still waiting until he is one or the other | Lunge, or arriving charging |
+| Day 13's task guard once the task sets him on her (`Event::notice_her_at()`) | 2 in her sight, 3 off the view | Hood up | With all of his warning picture in her sight, standing in his alert for 1.0s; wholly off the camera's view, taken out unseen and sent as a task's robber is, the badge alone for 1.0s (`EventCatalogue::task_guard_sent()`); between the two, still waiting until he is one or the other | Lunge, or arriving charging |
 | The man out of an investigating patrol car, a hunting van or the unmarked van | 2 | None: he gets out | Standing where he got out, the guard's hand raised (the policeman's raised palm only for the unmarked van's man on day 8, who takes a passer-by and never her), for 1.0s | Lunge |
 | `door_guard` | Warned at the door | The huts' guards standing at their posts | From her crossing, for 1.75s while she stays across: the guard at the hut across the road, hand raised, or the nearer hut's where that hand would not be all in her sight | Steps out of that hut and charges at once |
 | `masked_pursuer`, sent by her step onto the door to the escape's right stairs | 3, on his line | None: not in the world until that step (`EventPlan::come_whenever_she_steps_on()`) | His badge alone, on the door's side of the screen, for 0.22s, inside the door's fade to black | Runs his line down the stairs from the tick he exists |
@@ -701,20 +701,19 @@ covered corner or half past the view's edge, the done task's order waits *(inbox
 were not visible")*. **The masked man has to be run from** *(inbox #764 in minty-lemur, the player: "player should
 have to run to the door")*, down the escape's right stairs to the lobby's door (the masked_pursuer row
 below). **Her step onto the door to his stairs sends him** (`EventPlan::come_whenever_she_steps_on()`,
-`SetOffWatch`): he is not in the world until then. His badge goes up on that tick, and 0.22s later
+`sent_to_her/set_off.rs`): he is not in the world until then. His badge goes up on that tick, and 0.22s later
 (`event_catalogue::MASKED_PURSUER_BADGE_ALONE`), while the door's picture is black, he comes, already running, from the first
 steps of the top flight and out of her sight. She is put down on the landing in the middle of them and cannot set off
 until their picture is there, and he is in her view as it is. The fairness contract counts his badge's time and how far from her he starts
 (`EventDef::warning_time()`, `event_catalogue::MASKED_PURSUER_STARTS_WITHIN`, which
-`tests/test_building_plan.gd` holds to the building).
+`escape-building/src/inside/tests.rs` holds to the building).
 **At a door the crossing is the warning's start** *(inbox #788 in minty-lemur)*: going back across within 1.75s is
 the answer that brings nobody. Staying across, what she does through it decides it: the guard steps
 out of the hut whose guard warned her, the one across the road, about 80px across from the near
 lane, unless its guard's hand was hidden from her and the nearer hut's warned instead,
-16px to 48px across, and walking on is caught, standing is caught, and going on at a run escapes
-(`tests/test_checkpoints.gd`).
+16px to 48px across, and walking on is caught, standing is caught, and going on at a run escapes.
 
-**The contract, as walked** (`tests/test_events_pursuit.gd`, `_test_every_waiting_charger_warns_by_radius`,
+**The contract, as walked** (`an-event/src/that_chase/tests/walked.rs`, `every_one_that_waits_for_her_warns_by_its_one_radius_and_then_charges`,
 for every kind-1 row from the catalogue): walking in, she is warned for the whole of its warning,
 nothing lethal in it, and then charged and caught; standing just inside its radius is charged once
 the warning has run, and caught; baiting it — standing in it and running 0.3s after the charge —
@@ -723,8 +722,8 @@ gets away; running the moment it charges shakes it off; walking away once it cha
 its radius while it warns and then standing is charged and caught**, since running counts toward
 shaking a waiting charger off only once it has charged, so the answer to a warning is leaving the
 radius, not running on the spot. A kind-2 man is
-walked in `tests/test_pursuer_on_foot.gd`: walking away from him is caught, running shakes him off.
-The door guard is walked at the door in `tests/test_checkpoints.gd`.
+walked in the same file: walking away from him is caught, running shakes him off.
+The door's warning is held at the door in `the-event-manager/src/manager/tests/doored.rs`.
 
 ### Everything arrives from off screen
 
