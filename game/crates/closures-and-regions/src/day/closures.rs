@@ -75,7 +75,7 @@ fn close_streets(
     }
     let mut hand = counts::kinds_for(number, map.city_seed());
     let reached = RoadClosure::kinds_on(number);
-    let grid = ReachabilityGrid::build(city, None);
+    let grid = city.lattice_grid();
     let tree_streets = city.fixtures().streets_with(FixtureKind::StreetTree);
     let mut today_closed: OrderedSet<StreetId> = OrderedSet::new();
     let places = places_to_reach_today(city, number, Some(region));

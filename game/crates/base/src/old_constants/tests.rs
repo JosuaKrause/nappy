@@ -1437,6 +1437,7 @@ const NOT_ASKED: &[&str] = &[
     "vec2::UP",
     "vec2::DOWN",
     "vec2::CMP_EPSILON",
+    "ordered_map/lines::FEW",
     "vehicle_footprint::REPAIR_VAN",
     "vehicle_footprint::SIZES",
 ];

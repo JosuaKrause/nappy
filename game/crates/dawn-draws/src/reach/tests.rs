@@ -2,8 +2,9 @@
 
 use super::*;
 use crate::tests::{city, rows};
-use facts::CityNow;
+use base::CellRect;
 use facts::map::city_draft::CityDraft;
+use facts::{BlockLayout, CityNow, Monument};
 
 /// Twelve tiles square, a row of houses across it but for a gap at x 5 and, where told, another at x 10.
 fn walled(second_gap: bool) -> CityDraft {
@@ -54,6 +55,19 @@ fn a_body_in_the_one_gap_takes_the_far_side_away_however_it_is_asked() {
     assert!(searched.way_from_home(FAR).is_empty());
     assert!(!searched.way_from_home(Cell::new(9, 3)).is_empty());
     assert_eq!(all_reached(&searched), all_reached(&at_once));
+}
+
+/// A statue stops a walk as a precinct's posts do, so in the one gap it takes the far side away with nothing placed.
+#[test]
+fn a_statue_in_the_one_gap_takes_the_far_side_away() {
+    let mut draft = walled(false);
+    let mut layout = BlockLayout::new();
+    layout.carve_monument(CellRect::at(GAP, Cell::new(1, 1)), Monument::Statue);
+    draft.carve_block(Cell::ZERO, layout);
+    draft.index_posts();
+    let city = draft.so_far();
+    let reach = Reach::of(city, &[]);
+    assert!(!reach.reaches(FAR) && reach.reaches(Cell::new(5, 5)));
 }
 
 #[test]

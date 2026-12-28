@@ -21,3 +21,24 @@ fn an_endless_log_says_what_it_left_out() {
     }
     assert!(sent.log_text().ends_with("x\n3 lines more were left out\n"));
 }
+
+#[test]
+fn a_name_waits_in_the_game_until_the_page_has_seen_its_counter() {
+    let mut sent = SentHome::default();
+    assert!(!sent.has_the_counter());
+    sent.counter_is_there = true;
+    assert!(sent.has_the_counter());
+}
+
+#[test]
+fn a_count_is_an_event_under_its_name_that_is_out_of_the_visits_session() {
+    assert_eq!(
+        count_fields("nappy-poster-torn"),
+        [
+            ("path", CountField::Text("nappy-poster-torn")),
+            ("title", CountField::Text("nappy-poster-torn")),
+            ("event", CountField::Yes),
+            ("no_session", CountField::Yes),
+        ]
+    );
+}

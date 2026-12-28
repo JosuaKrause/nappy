@@ -102,6 +102,14 @@ fn a_way_is_the_places_where_it_turns_and_ends_and_none_from_the_door_itself() {
     assert_eq!(way(&here, &laid, Cell::new(4, 2)), []);
 }
 
+/// How far it is to the door is the sum of what the tiles on the way cost, over a road and over what lies past it.
+#[test]
+fn how_far_the_door_is_counts_a_tile_of_road_as_so_many_others() {
+    let here = town(&drawn(&["..==.."]), Cell::new(5, 0));
+    let laid = lay(&here);
+    assert_eq!(laid.to_go[..6], [57, 56, 55, 28, 1, 0]);
+}
+
 #[test]
 fn it_takes_the_carriageway_only_where_every_way_round_costs_more_than_so_many_tiles() {
     for (down, round) in [(12, true), (14, false)] {
@@ -114,6 +122,10 @@ fn it_takes_the_carriageway_only_where_every_way_round_costs_more_than_so_many_t
         let far = i32::try_from(down).expect("a few");
         let by_the_sidewalk = vec![(0, far), (2, far), (2, 0)];
         let corners = way(&here, &laid, Cell::new(0, 0));
+        assert_eq!(
+            first(&here, &laid, Cell::new(0, 0)),
+            (true, corners.clone())
+        );
         assert_eq!(corners, if round { by_the_sidewalk } else { vec![(2, 0)] });
     }
 }
