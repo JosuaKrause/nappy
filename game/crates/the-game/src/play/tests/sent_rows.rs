@@ -16,8 +16,8 @@
 //! where she walks after it, a patrol car at a field kept clear, and a dog walker who leaves. With it, every place of
 //! every city with the rows and walks the old suite walked there, and its guards against watching nothing.
 
-use super::real_day::{self as rig, is_the_large_set_asked_for};
 use super::STEP;
+use super::real_day::{self as rig, is_the_large_set_asked_for};
 use crate::Play;
 use base::{Vec2, tuning};
 use facts::{CityNow, EventId, EventPlan, Mover, WorldMap};
@@ -155,7 +155,13 @@ fn a_truck_of_the_column_keeps_to_the_road_at_the_citys_edge() {
         .find(|spot| spot.kind == Kind::BeforeACorner && spot.her.y() > 5500.0)
         .expect("the place she walked from");
     let mut tally = Tally::default();
-    watch((4242, 2), &spot, Walk::AfterIt, Sends::TheColumn, &mut tally);
+    watch(
+        (4242, 2),
+        &spot,
+        Walk::AfterIt,
+        Sends::TheColumn,
+        &mut tally,
+    );
     assert!(tally.cars_seen > 0, "the column was seen: {tally:?}");
     assert!(tally.faults.is_empty(), "{}", tally.faults.join("\n"));
 }
@@ -219,14 +225,19 @@ fn assert_nothing_is_empty(spots: &[Spot], tally: &Tally) {
         }
     }
     // Past a paved box a car that comes toward her would cross the paving on its first leg, so none may be sent.
-    for kind in kinds.into_iter().filter(|kind| *kind != Kind::PastAPavedBox) {
+    for kind in kinds
+        .into_iter()
+        .filter(|kind| *kind != Kind::PastAPavedBox)
+    {
         if tally.of(&tally.seen_by_kind, &format!("{kind:?}")) == 0 {
             empty.push(format!("nothing seen at a place {kind:?}"));
         }
     }
     for row in CARS {
         if tally.of(&tally.three_legs, row) == 0 {
-            empty.push(format!("no {row} watched over three legs before a dead end"));
+            empty.push(format!(
+                "no {row} watched over three legs before a dead end"
+            ));
         }
         if tally.of(&tally.corners, row) == 0 {
             empty.push(format!("no {row} turning a corner live before a dead end"));
@@ -702,5 +713,3 @@ fn note(
         }
     }
 }
-
-
