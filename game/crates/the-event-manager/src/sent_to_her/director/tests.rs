@@ -2,11 +2,12 @@
 
 use super::*;
 use crate::sent_to_her::testing::{
-    StraightOn, Street, Watched, at, crossroads, lesson_street, lesson_walk_with, open_ground,
+    Starts, StraightOn, Street, Watched, at, crossroads, lesson_street, lesson_walk_with,
+    open_ground,
 };
 use base::{Cell, CellRect, tuning};
 use facts::{CityDraft, WorldMap as _};
-use ports::{DaysPlans, EventNow, FakeCity};
+use ports::{DaysPlans, EventNow, FakeCity, StartRule};
 use rows::day_spec::DEFAULT_ESCAPE_BAG;
 
 const STEP: f64 = 1.0 / 60.0;
@@ -370,6 +371,41 @@ fn the_dog_owed_waits_while_she_stands() {
         director.send_the_owed_dog(STEP, &mut street.around());
     }
     assert_eq!(street.warnings.badges().len(), 1, "it is not lost");
+}
+
+/// Carried from `tests/test_event_parts.gd`: the lesson's dog with nowhere to stand is asked again once a second and
+/// not at every step, the log says so once, and what else is owed to her goes on meanwhile.
+#[test]
+fn a_dog_with_nowhere_to_stand_is_asked_once_a_second_and_holds_nothing_else_up() {
+    let mut street = open_ground();
+    let mut director = owing(&mut street, "cat_dash");
+    let her = street.her.place;
+    // The first place it is looked for is where the fake calls just out of sight; nothing out there is unseen.
+    let first = her + Vec2::RIGHT * 400.0;
+    let asks = std::cell::Cell::new(0);
+    let starts = Starts::but_where(|rule, place: Vec2| {
+        if rule == StartRule::OpenToIt && place == first {
+            asks.set(asks.get() + 1);
+        }
+        rule == StartRule::OutOfSight && place.x() >= first.x()
+    });
+    let mut around = street.around();
+    around.starts = &starts;
+    director.warn_down_her_heading(
+        &around.rows.by_id("charging_dog").expect("a row"),
+        her + Vec2::RIGHT,
+        &mut around,
+    );
+    for _ in 0..(5.5 / STEP).round() as u32 {
+        director.place_what_is_owed(STEP, &mut around);
+    }
+    assert_eq!(asks.get(), 6, "at once, and then once a second");
+    assert_eq!(street.events.spawned.len(), 1, "the cat that fell due came");
+    let said = street.log();
+    let owed = said
+        .iter()
+        .filter(|line| line.contains("has nowhere off screen to stand"));
+    assert_eq!(owed.count(), 1, "{said:?}");
 }
 
 /// Warnings of the three ways a thing keeps its line, each of a thing at `place`.
