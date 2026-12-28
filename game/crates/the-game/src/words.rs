@@ -14,7 +14,12 @@ pub fn run_config(query: &str) -> RunConfig {
             continue;
         }
         args.push(format!("--{name}"));
-        // A list of numbers is several words to a flag, and one here.
+        if LISTS.contains(&name) {
+            let known = value.split(',').filter(|word| *word != READOUT);
+            args.push(known.collect::<Vec<_>>().join(","));
+            continue;
+        }
+        // A list of numbers is several words to the others, and one here.
         args.extend(
             value
                 .split(',')
@@ -23,6 +28,23 @@ pub fn run_config(query: &str) -> RunConfig {
         );
     }
     RunConfig::parse(&args, query, true, false, None, false)
+}
+
+/// The flags that take their list as one word, its commas in it.
+const LISTS: [&str; 2] = ["layers", "skip"];
+/// The number of the readout's key among the layers of the debug view.
+const READOUT: &str = "4";
+
+/// Whether `layers` names the readout, for whoever has no key. The old game's flag does not know that number, since there it
+/// stood from the start.
+pub(crate) fn names_the_readout(query: &str) -> bool {
+    layers_of(query).any(|layer| layer == READOUT)
+}
+
+fn layers_of(query: &str) -> impl Iterator<Item = &str> {
+    let pairs = query.trim_start_matches('?').split('&');
+    let named = pairs.filter_map(|pair| pair.strip_prefix("layers="));
+    named.flat_map(|layers| layers.split(','))
 }
 
 /// The two numbers behind a word of the address, for a place.

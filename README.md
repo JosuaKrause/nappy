@@ -67,6 +67,7 @@ folder in Godot 4.7 directly.
 | Q | Quit — from the title or the pause screen |
 | P (or F9) | Write a screenshot and a line of trace into the telemetry folder. A debug key, not a game feature — see `docs/TELEMETRY.md` |
 | B | Capture a three-second animation burst targeting 12 fps into the telemetry folder (debug only) |
+| M | In a debug build of the new game in Rust: show the map of the day over the screen, and take it away again. A tap on the map takes it away too, and `?layers=map` starts it on for a phone (`docs/TELEMETRY.md`, "The debug view") |
 
 The game also pauses itself, the same way Esc does, the moment the window loses focus — Alt-Tabbing
 away, a browser tab going to the background, or a phone sending the app away — and getting focus

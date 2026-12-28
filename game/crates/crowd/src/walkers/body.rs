@@ -1476,6 +1476,9 @@ impl CrowdBody for Body {
     fn landed(&self) -> Landed {
         self.core.excitement.landed()
     }
+    fn burst(&self) -> Option<Burst> {
+        self.core.excitement.burst()
+    }
     fn past_her(&self) -> PastHerAnswer {
         self.kind.past_her()
     }

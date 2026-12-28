@@ -245,7 +245,7 @@ fn a_run_sent_back_to_its_checkpoint_writes_each_change_once() {
     walks_out(&mut page, &mut desk);
     assert_eq!(stands(&page), (1, ALL));
     // The dusk that sent her back, and the day she walks out into.
-    assert_eq!(browser.changes.borrow().len(), 2);
+    assert_eq!(browser.changes_of_the_save().len(), 2);
 }
 
 /// The load itself ends a hard run: its ending stands behind the title, nothing is left to go on with, and what follows it is
@@ -394,7 +394,7 @@ fn a_whole_run_touches_nothing_but_its_own_save_and_counts_nothing() {
     desk.press(&mut page, Key::Escape);
     desk.press(&mut page, Key::Sign('R'));
     to_the_title(&mut page, &mut desk);
-    let changes = browser.changes.borrow();
+    let changes = browser.changes_of_the_save();
     assert!(changes.len() >= 4, "{}", changes.len());
     assert!(changes.iter().all(|(name, _)| name == SAVE));
     for name in old {
@@ -414,7 +414,7 @@ fn a_day_tried_by_the_address_costs_the_saved_run_nothing() {
     assert_eq!(stands(&page), (5, ALL));
     walks_out(&mut page, &mut desk);
     loses(&mut page, &mut desk);
-    assert!(browser.changes.borrow().is_empty());
+    assert!(browser.changes_of_the_save().is_empty());
 }
 
 /// The page said that it costs no nerve.

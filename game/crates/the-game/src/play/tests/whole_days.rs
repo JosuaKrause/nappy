@@ -327,7 +327,7 @@ fn her_neighbor_leaves_for_work_until_the_raid() {
 fn the_window_of_the_neighbor_is_boarded_as_the_day_begins() {
     let boards = |day: i64| {
         let mut play = play(&format!("day={day}"));
-        let notes = play.take_notes();
+        let notes = play.take_lines();
         notes.iter().any(|note| note.contains("window is boarded"))
     };
     assert!(!boards(10) && boards(11));
@@ -347,7 +347,7 @@ fn the_column_comes_as_she_walks_by_the_main_road() {
     for turn in 0..80 {
         let way = if turn % 2 == 0 { Vec2::UP } else { Vec2::DOWN };
         walk(&mut play, way, 30);
-        let notes = play.take_notes();
+        let notes = play.take_lines();
         warned |= notes.iter().any(|note| note.contains("a column of"));
         if is_out(&play, "military_convoy") > 0 {
             assert!(warned, "it comes with its warning");

@@ -104,6 +104,14 @@ pub(crate) struct DaysSites {
     pub(crate) posters: Vec<Cell>,
 }
 
+/// The tiles of the street her door opens onto, or `None` where it opens onto none: a saved city written by hand may
+/// put her home anywhere, and the old game then holds no street for her.
+fn her_street(map: &CityMap) -> Option<CellRect> {
+    let door = map.grid().tile_at(map.doorstep_world_position());
+    let home = map.street_network().segment_containing(door);
+    home.map(|home| home.tile_rect())
+}
+
 pub(crate) struct RowGround {
     map: CityMap,
     today: Today,
@@ -126,11 +134,10 @@ impl RowGround {
         sites: DaysSites,
     ) -> Self {
         Self {
-            doorstep: if from_her_door {
-                city.map.home_street().tile_rect()
-            } else {
-                CellRect::default()
-            },
+            doorstep: from_her_door
+                .then(|| her_street(city.map))
+                .flatten()
+                .unwrap_or_default(),
             map: city.map.clone(),
             today: city.today.clone(),
             corridor: corridor.cloned(),

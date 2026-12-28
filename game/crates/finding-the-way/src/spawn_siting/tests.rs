@@ -3,8 +3,8 @@
 
 use super::*;
 use crate::drawn_ground::{Ground, TILE, middle, tiles};
-use base::{CellRect, Disc};
-use facts::HeldFor;
+use base::{CellRect, CitySizes, Disc, StreetLattice};
+use facts::{CityDraft, CityNow, HeldFor, Today};
 
 /// What the thing sent at her draws about its feet: a figure, taller than it is wide.
 const BOX: Rect = Rect::new(-10.0, -40.0, 20.0, 44.0);
@@ -117,6 +117,30 @@ fn legal_ground_leaves_out_walls_walled_alleys_held_streets_and_what_is_off_the_
     ground.today.hold_segment(street, HeldFor::Closure);
     assert!(!legal(&ground, usual, tile.x, tile.y));
     assert!(legal(&ground, held, tile.x, tile.y));
+}
+
+/// The guard of a mark that has none stands nowhere (`Vec2::INF`), which has no tile: he is asked about her picture alone,
+/// and nothing of him is in it. On the game's own lattice, whose tiles are not all as wide.
+#[test]
+fn a_place_that_is_nowhere_is_asked_about_her_picture_and_no_tile() {
+    let lattice = std::rc::Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let line = ".".repeat(9);
+    let map = CityDraft::drawn(&lattice, &[&line, &line, &line])
+        .expect("letters it knows")
+        .finish();
+    let today = Today::new(&map);
+    let world = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let view = view_about(her());
+    let sight = Sight {
+        world: &world,
+        view: &view,
+    };
+    let asked = of_ground(BOX);
+    let rules = [StartRule::DrawingOffTheView];
+    assert!(SpawnSiting::default().allows(sight, &rules, &asked, Vec2::INF));
 }
 
 /// What the resistance asks of every tile it places on: legal ground she can walk onto today.
