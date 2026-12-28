@@ -4,6 +4,7 @@
 //! out nothing asks it for walls, ground or a picture**, since it lies on the same places as the city's northern streets.
 //! What is left of it then is the black of its last door over the screen.
 
+use crate::last_puffs::{Blowing, LastPuffs};
 use base::{Color, Vec2};
 use escape_building::{Building, Doors, Night, Rooms, ground_for_the_baby, light_over};
 use facts::WorldMap as _;
@@ -16,6 +17,7 @@ pub(crate) struct Indoors {
     doors: Doors,
     night: Night,
     rooms: Rooms,
+    puffs: LastPuffs,
     /// The night's draws, one number for the run: each try has the same night.
     seed: i64,
     is_she_in: bool,
@@ -28,6 +30,7 @@ impl Indoors {
             doors: Doors::new(&building),
             night: Night::new(config.building_flash_gap()),
             rooms: Rooms::new(&building, pictures),
+            puffs: LastPuffs::default(),
             building,
             seed,
             is_she_in: false,
@@ -40,6 +43,7 @@ impl Indoors {
         self.is_she_in = true;
         self.night.begin(self.seed);
         self.doors.clear();
+        self.puffs.clear();
     }
 
     /// She has gone out by the exit, whose black stays until [`Indoors::the_city_stands`].
@@ -68,6 +72,11 @@ impl Indoors {
     /// [`ports::StepPart::BuildingClock`].
     pub fn step(&mut self, delta: f64) {
         self.night.step(delta);
+    }
+
+    /// Behind the events' step: the vents that blow now.
+    pub fn watch_the_vents(&mut self, delta: f64, blowing: Vec<Blowing>) {
+        self.puffs.step(delta, blowing);
     }
 
     /// A bang outside lights the windows.
@@ -100,8 +109,9 @@ impl Indoors {
         light_over(self.doors.lit_for(), self.night.windows_flash())
     }
 
-    pub fn draw(&self, list: &mut DrawList) {
+    pub fn draw(&self, pictures: &dyn Pictures, list: &mut DrawList) {
         self.rooms.draw(self.night.windows_flash(), list);
+        self.puffs.draw(pictures, list);
     }
 
     /// The light of the fire on somebody who stands at `at`.
@@ -109,13 +119,12 @@ impl Indoors {
         self.rooms.firelight_on(at, self.light())
     }
 
-    /// The black of a door, over the world and under every screen.
-    pub fn draw_the_black(&self, screen: base::Rect, list: &mut DrawList) {
+    /// The black of a door over the picture, `None` where there is none.
+    pub fn black(&self, screen: base::Rect) -> Option<paint::Drawn> {
         let black = self.doors.black();
-        if black > 0.0 {
-            let dark = Color::BLACK.faded_to(black);
-            list.add(paint::Drawn::new(Layer::Screen, 0.0, Shape::Filled(screen)).tinted(dark));
-        }
+        let dark = Color::BLACK.faded_to(black);
+        let over = paint::Drawn::new(Layer::Screen, 0.0, Shape::Filled(screen)).tinted(dark);
+        (black > 0.0).then_some(over)
     }
 }
 

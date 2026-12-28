@@ -21,8 +21,13 @@ pub trait Game {
     /// Takes one step, in the order of [`ports::CITY_STEP`]. False where the day ended in it: that step is the walk's last.
     fn step(&mut self, given: &Given) -> bool;
 
-    /// Says everything about the step just taken, every group of [`crate::GROUPS`] once.
-    fn tell(&self, book: &mut StepBook);
+    /// Whether the walk goes on past the end the step just taken came to: a section of the escape that is tried again.
+    fn goes_on(&mut self) -> bool {
+        false
+    }
+
+    /// Says everything about the step just taken, every group of [`crate::GROUPS`] once, and takes the picture after it.
+    fn tell(&mut self, book: &mut StepBook);
 
     /// The lines of the run's log since this was asked last.
     fn log(&mut self) -> Vec<String> {
@@ -80,10 +85,12 @@ pub fn play<R: Read, W: Write>(
     let mut before = None;
     // Read to its end also where the game is done, since only there it says that it is whole.
     while walk.next(&mut step)? {
+        // An end with more of the recording behind it: the old game was sent on, and so is this one where it can be.
+        goes_on = goes_on || played == step.number() - 1 && game.goes_on();
         if goes_on {
             let given = given_in(&step, moved_by)
                 .and_then(|given| match given.or(before) {
-                    Some(given) if step.things(GIVEN_NAME) > 0 || step.number() == head.steps => {
+                    Some(given) if step.things(GIVEN_NAME) > 0 || is_an_end(&step, &head) => {
                         Ok(given)
                     }
                     _ => Err(says_nothing(&step)),
@@ -99,10 +106,18 @@ pub fn play<R: Read, W: Write>(
     Ok(played)
 }
 
+/// The step a day or a section of the escape ends in, which she may not have taken.
+fn is_an_end(step: &Step, head: &Head) -> bool {
+    step.number() == head.steps
+        || step
+            .thing("day", 0)
+            .is_some_and(|day| day[0] == Value::U8(2))
+}
+
 fn says_nothing(step: &Step) -> Fault {
     Fault::new(format!(
-        "step {} does not say what was given in it, so it cannot be played from; only the walk's last step may be \
-         without, and not where it is the first",
+        "step {} does not say what was given in it, so it cannot be played from; only the last step of a \
+         day may be without, and not where it is the first",
         step.number()
     ))
 }

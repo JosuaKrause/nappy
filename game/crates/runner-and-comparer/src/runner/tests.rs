@@ -60,7 +60,7 @@ impl Game for Listens {
         self.is_over_at != Some(self.given.len())
     }
 
-    fn tell(&self, book: &mut StepBook) {
+    fn tell(&mut self, book: &mut StepBook) {
         for group in &GROUPS {
             book.does_not_say(group.name);
         }

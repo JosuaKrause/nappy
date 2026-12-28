@@ -5,9 +5,12 @@ use super::*;
 use crate::day::Day;
 use crate::escape::{day_in_the_building, day_in_the_city, section_of, seed_of_the_building};
 use crate::evening::{epilogue, section_brief, section_over};
+use crate::last_puffs::Blowing;
 use base::{Color, DayResult};
 use day_flow::Opening;
 use facts::{DayEnd, Gates};
+use picture_tables::{LookFamily, look_family};
+use ports::EventPhase;
 use saves_and_counts::Walk;
 use screens::ExcitementHalo;
 
@@ -93,10 +96,8 @@ pub(super) fn set_out_in(
             indoors.the_city_stands();
         }
     }
-    let told_before = told.len();
+    // The day is not told: she is on no way home, and only a baby that wakes and sleeps again puts her on one.
     day.baby.fall_asleep(told);
-    let city = city.now();
-    day.hear(&told[told_before..], city, run, trace);
     (day, events)
 }
 
@@ -208,7 +209,9 @@ impl Play {
             };
             let shaken = self.blast.see_it_go_off(&event.row, event.place, Some(her));
             if let Some(share) = shaken {
-                self.day.her.carry_out(&[HerOrder::ShakeTheView(share)]);
+                let order = HerOrder::ShakeTheView(share);
+                self.day.her.carry_out(std::slice::from_ref(&order));
+                self.carried_out.push(order);
             }
         }
     }
@@ -298,12 +301,19 @@ impl Play {
         let looks = self.view(between);
         let hers = drawn_at(self.moved.her, between);
         let of_the_events = drawn_at(self.moved.events, between);
-        let glows = self.rims_now();
+        let mut glows = self.rims_now();
         let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
         let view = Rect::at(looks.center - half, half * 2.0);
         let (list, day, made) = (&mut self.list, &self.day, &*self.made);
         let indoors = self.indoors.as_ref();
         let indoors = indoors.expect("the building is drawn for whoever walks in it");
+        // A rim keeps its glow's own color under the light of a room, so that it is seen in a red stairwell too.
+        let over = indoors.light();
+        for (_, glow) in &mut glows {
+            glow.color.r /= over.r;
+            glow.color.g /= over.g;
+            glow.color.b /= over.b;
+        }
         list.begin(PictureNow {
             view,
             seconds: self.seconds,
@@ -314,7 +324,7 @@ impl Play {
         });
         list.show_carets(day.flow.loss_marks().is_none());
         list.count_as(DrawKind::Scenery);
-        indoors.draw(list);
+        indoors.draw(&made.pictures, list);
         list.count_as(DrawKind::Player);
         if !self.is_at_the_title {
             let light = indoors.firelight_on(day.her.now().place);
@@ -322,6 +332,11 @@ impl Play {
             alone.begin(list.now());
             made.her.draw(day.her.seen(), hers, &made.pictures, alone);
             for drawn in alone.drawn() {
+                // The fire lights her and not what hangs over her.
+                if drawn.layer != Layer::Entities {
+                    list.add(drawn.clone());
+                    continue;
+                }
                 let tint = drawn.tint;
                 let lit = Color {
                     r: tint.r * light.r,
@@ -339,16 +354,37 @@ impl Play {
         self.cast = [0..0, from..list.drawn().len(), 0..0];
         list.count_as(DrawKind::Other);
         self.draw_the_end_of_the_day(view, [of_the_events, 1.0]);
-        self.draw_the_black_of_a_door();
         &mut self.list
     }
 
-    /// Over the world, and under every screen: a section's brief stands on it.
-    pub(super) fn draw_the_black_of_a_door(&mut self) {
-        if let Some(indoors) = &self.indoors {
-            let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
-            indoors.draw_the_black(screen, &mut self.list);
-        }
+    /// The vents of the basement that blow now, for what each leaves in the air once it has stopped.
+    pub(super) fn watch_the_vents(&mut self, delta: f64) {
+        let Some(indoors) = self.indoors.as_mut() else {
+            return;
+        };
+        let living = self.events.living();
+        let blowing = living.ids().iter().filter_map(|id| {
+            let event = LiveEvents::seen(living, *id)?;
+            let steams = look_family(event.row.look().picture()) == LookFamily::Steam;
+            if !steams || event.phase == EventPhase::Gone {
+                return None;
+            }
+            let mut plans = self.events.plans().plans().iter();
+            let its = plans.find(|plan| {
+                plan.row().id() == event.row.id() && plan.placed_at() == event.place
+            })?;
+            Some(Blowing {
+                at: event.place,
+                rests_for: its.rests_for(),
+            })
+        });
+        indoors.watch_the_vents(delta, blowing.collect());
+    }
+
+    /// The black of a door over the whole picture, `None` where there is none.
+    pub(crate) fn black_of_a_door(&self) -> Option<Drawn> {
+        let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
+        self.indoors.as_ref()?.black(screen)
     }
 
     /// The sheets of all the building's rooms, none outside of it.

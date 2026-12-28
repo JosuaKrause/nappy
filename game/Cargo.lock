@@ -412,6 +412,7 @@ name = "runner-and-comparer"
 version = "0.1.0"
 dependencies = [
  "base",
+ "day-flow",
  "facts",
  "paint",
  "ports",

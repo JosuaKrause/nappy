@@ -593,6 +593,7 @@ impl Play {
                 self.with_the_events(|events, among| events.step(delta, among));
                 self.say_what_the_crowd_gives_her(told_before);
                 self.stand_the_heaps_anew();
+                self.watch_the_vents(delta);
             }
             StepPart::Contact => self.with_the_events(|events, among| events.touch(delta, among)),
             StepPart::TaskDone => self.with_the_events(Events::carry_out_the_touch),
@@ -1005,7 +1006,6 @@ impl Play {
         ];
         list.count_as(DrawKind::Other);
         self.draw_the_end_of_the_day(view, [of_the_events, of_the_crowd]);
-        self.draw_the_black_of_a_door();
         &mut self.list
     }
 
@@ -1152,7 +1152,7 @@ impl Play {
         let pictures = &self.made.pictures;
         self.events.draw(1.0, &[], pictures, &mut self.ahead);
         match self.indoors.as_ref().filter(|here| here.walked().is_some()) {
-            Some(indoors) => indoors.draw(&mut self.ahead),
+            Some(indoors) => indoors.draw(pictures, &mut self.ahead),
             None => cordon::draw(&self.city.cordon, 1.0, &self.made, &mut self.ahead),
         }
         self.ahead.sheets(pictures)
@@ -1164,6 +1164,11 @@ impl Play {
 
     pub fn people(&self) -> &People {
         &self.people
+    }
+
+    /// The ground she walks: the building's while she is in it, else the city's of today.
+    pub fn read_her_ground<R>(&self, read: impl FnOnce(&dyn WorldMap) -> R) -> R {
+        read(world_of(&self.indoors, &self.city.now()))
     }
 
     pub fn day(&self) -> &Day {

@@ -52,6 +52,14 @@ class Day:
     flags: tuple[str, ...]
     after: str
     """The walk whose run it begins on, `-` where it is a fresh run of its flags."""
+    past: str
+    """How many lost sections of the escape the walk goes on past, "" for none."""
+
+    @classmethod
+    def of(cls, row: list[str]) -> Day:
+        flags = tuple(row[3].split())
+        past, flags = (flags[1], flags[2:]) if flags[0] == "--past" else ("", flags)
+        return cls(row[0], flags, row[2], past)
 
 
 @dataclass(frozen=True)
@@ -77,7 +85,7 @@ def rows(path: Path) -> list[list[str]]:
 
 
 def days(names: list[str]) -> list[Day]:
-    all_of_them = [Day(row[0], tuple(row[3].split()), row[2]) for row in rows(HERE / "days.tsv")]
+    all_of_them = [Day.of(row) for row in rows(HERE / "days.tsv")]
     unknown = set(names) - {day.name for day in all_of_them}
     if unknown:
         raise SystemExit(f"days.py: days.tsv has no walk named {', '.join(sorted(unknown))}")
@@ -106,12 +114,14 @@ def without_the_build(run: bytes) -> bytes:
 def walk(folder: Path, day: Day, into: Path) -> dict[str, bytes]:
     """The old game walks the day once: the walk's bytes, its log's and those of the run it leaves."""
     file, begun_on = into / f"{day.name}.walk", into / "begun-on.json"
-    on_a_run: list[str | Path] = []
+    further: list[str | Path] = []
     if day.after != "-":
         begun_on.write_bytes(gzip.decompress((folder / f"{day.after}.run.gz").read_bytes()))
-        on_a_run = ["--run", begun_on]
+        further = ["--run", begun_on]
+    if day.past:
+        further += ["--past", day.past]
     said = subprocess.run(
-        [STEPS / "record.sh", file, day.name, "--whole", ALL_STEPS, "--once", "--log", *on_a_run, "--", *day.flags],
+        [STEPS / "record.sh", file, day.name, "--whole", ALL_STEPS, "--once", "--log", *further, "--", *day.flags],
         capture_output=True,
         text=True,
     )

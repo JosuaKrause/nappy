@@ -171,7 +171,7 @@ pub(crate) fn day_in_the_city(
         city,
         run,
         config,
-        (at, Vec2::UP),
+        (at, Vec2::DOWN),
     )
 }
 

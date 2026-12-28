@@ -2,6 +2,7 @@
 # days.py records them of the old game, plays them in the new one and compares them; README.md says what is held.
 # after: the walk whose run it begins on, as a page opened again begins on its save; `-` for a fresh run.
 # how: the old game's dev flags. `--tasks N`: the first N tasks are done as the day begins, so that the day's own is on offer.
+# `--past N` at its head is the recorder's: a section of the escape that is lost is tried again, N times.
 walk	city	after	how
 4242-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
 4242-day-02	4242	-	--seed 4242 --day 2 --route calm,home --invincible
@@ -37,3 +38,23 @@ lost-to-a-dog	4242	-	--seed 4242 --day 9 --route calm,home --meters 0 92
 lost-to-a-roadblock	11	-	--seed 11 --day 13 --tasks 7 --route mark,task,calm,home
 lost-to-a-cry	4242	-	--seed 4242 --day 11 --tasks 5 --route calm,home --meters 0 99
 lost-to-a-car	11	-	--seed 11 --day 8 --tasks 2 --route mark,task,calm,home --meters 0 99
+4242-day-12-no-swing	4242	-	--seed 4242 --day 12 --tasks 6 --route calm,home --invincible
+11-day-12-no-swing	11	-	--seed 11 --day 12 --tasks 6 --route calm,home --invincible
+run-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
+run-day-02	4242	run-day-01	--seed 4242 --route calm,home --invincible
+run-day-03	4242	run-day-02	--seed 4242 --route calm,home --invincible
+run-day-04	4242	run-day-03	--seed 4242 --route calm,home --invincible
+run-day-05	4242	run-day-04	--seed 4242 --route calm,home --invincible
+run-day-06	4242	run-day-05	--seed 4242 --route mark,task,calm,home --invincible
+run-day-07	4242	run-day-06	--seed 4242 --route mark,task,calm,home --invincible
+run-day-08	4242	run-day-07	--seed 4242 --route mark,task,calm,home --invincible
+run-day-09	4242	run-day-08	--seed 4242 --route mark,task,calm,home --invincible
+run-day-10	4242	run-day-09	--seed 4242 --route mark,task,calm,home --invincible
+run-day-11	4242	run-day-10	--seed 4242 --route mark,task,calm,home --invincible
+run-day-12	4242	run-day-11	--seed 4242 --route mark,task,calm,home --invincible
+run-day-13	4242	run-day-12	--seed 4242 --route mark,task,calm,home --invincible
+run-day-14	4242	run-day-13	--seed 4242 --route mark,task,calm,home --invincible
+run-escape-by-the-bridge	4242	run-day-14	--seed 4242 --route bridge --invincible
+run-escape-by-the-tunnel	4242	run-day-14	--seed 4242 --route tunnel --invincible
+escape-lost-in-the-building	4242	-	--past 1 --seed 4242 --start-escape --route tunnel --day-length 12
+escape-lost-in-the-city	4242	-	--past 1 --seed 4242 --start-escape city --route tunnel

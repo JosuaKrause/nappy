@@ -8,13 +8,15 @@ use crate::drawn::tell_what_is_drawn;
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Rect, RunTrace, Vec2, tuning};
+use base::{Color, Rect, RunTrace, Vec2, tuning};
+use day_flow::Mode;
 use facts::RunState;
 use ports::fingerprint::{NO_CELL, Value};
 use ports::{
     Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerKeys, HerOrder, HerPlaced, LiveEvents,
 };
 use rows::RunConfig;
+use rows::day_spec::Section;
 use saves_and_counts::Walk;
 use std::rc::Rc;
 use the_game::{
@@ -30,7 +32,7 @@ const UNSAID: [&str; 3] = ["ground written", "draws", "answers"];
 const PAST_THE_PICTURE: f64 = 32.0;
 
 /// The dev flags of a recorded walk that the new game reads, each as the old one does.
-const READ: [&str; 21] = [
+const READ: [&str; 22] = [
     "seed",
     "day",
     "parent",
@@ -52,6 +54,7 @@ const READ: [&str; 21] = [
     "archways",
     "roof-reach",
     "up-the-screen",
+    "start-escape",
 ];
 
 /// Those that change nothing here: who walked, since the walk itself holds what was pressed, and what is shown or kept.
@@ -82,6 +85,22 @@ pub struct NewGame {
     delta: f64,
     /// Whether the key to run is held in this step.
     runs: bool,
+    /// She was led out of the city already as this step began.
+    was_led_out: bool,
+    /// The building's exit was reached in the picture after this step: the city stands behind the black, and was gone on into.
+    is_out_of_the_building: bool,
+}
+
+/// Presses the continue of each screen that stands before the next walk of the escape: a section's loss, and its brief.
+fn go_on_past_the_screens(play: &mut Play) {
+    while matches!(play.flow().mode(), Mode::SectionLost | Mode::Brief) {
+        play.go_on_from(play.flow().mode().number());
+    }
+}
+
+/// Won at the tunnel or the bridge, she is led on until the last screen comes.
+fn is_led_out(play: &Play) -> bool {
+    play.flow().mode() == Mode::Epilogue && !play.is_the_evening_due()
 }
 
 impl NewGame {
@@ -149,11 +168,22 @@ fn play_of(
     let (run, opens) = if head.run == "-" {
         let mut run = run_of(head.seed, config);
         run.header_mut().set_day(i64::from(head.day));
-        (run, Opens::OnHerWalk)
+        let opens = if config.starts_in_the_escape() {
+            Opens::AtItsBrief
+        } else {
+            Opens::OnHerWalk
+        };
+        (run, opens)
     } else {
         let mut run = RunState::new();
         saves_and_counts::read(&mut run, &head.run).ok_or("no save says the run it begins on")?;
-        (run, Opens::AtHerDoor)
+        let is_in_the_escape = run.facts().escape_section() != 0;
+        let opens = if is_in_the_escape {
+            Opens::AtItsBrief
+        } else {
+            Opens::AtHerDoor
+        };
+        (run, opens)
     };
     let city = City::of_a_seed(head.seed, config, made, &mut trace)?;
     let mut log = RunLog::default();
@@ -165,7 +195,9 @@ fn play_of(
         log,
     };
     let (config, made) = (config.clone(), Rc::clone(made));
-    Ok(Play::begin(plays, config, made, run, city, query))
+    let mut play = Play::begin(plays, config, made, run, city, query);
+    go_on_past_the_screens(&mut play);
+    Ok(play)
 }
 
 impl Game for NewGame {
@@ -211,12 +243,21 @@ impl Game for NewGame {
         });
         self.runs = given.keys.runs;
         let play = self.play.as_mut().expect("a day is begun before its steps");
+        self.was_led_out = is_led_out(play);
         play.step_to(self.delta, given.keys, at.as_ref());
-        // The old game looks once a picture, and a recorded walk has a picture for each step.
-        let shown = self.shown.as_mut();
-        let shown = shown.expect("made with the day");
-        shown.follow(self.delta, play);
-        play.end().is_none()
+        play.end().is_none() || is_led_out(play)
+    }
+
+    fn goes_on(&mut self) -> bool {
+        let (Some(play), Some(shown)) = (&mut self.play, &mut self.shown) else {
+            return false;
+        };
+        if play.flow().mode() != Mode::SectionLost {
+            return false;
+        }
+        go_on_past_the_screens(play);
+        shown.goes_on();
+        true
     }
 
     fn log(&mut self) -> Vec<String> {
@@ -227,7 +268,7 @@ impl Game for NewGame {
         saves_and_counts::file_text(self.play().run(), Walk::Nothing, "-")
     }
 
-    fn tell(&self, book: &mut StepBook) {
+    fn tell(&mut self, book: &mut StepBook) {
         let play = self.play();
         self.tell_of_her(book);
         let baby = play.day().baby().now();
@@ -254,7 +295,6 @@ impl Game for NewGame {
         }
         self.tell_of_the_crowd(book);
         self.tell_of_the_events(book);
-        self.tell_what_is_drawn(book);
         book.begin("told");
         for told in play.told() {
             if !told.signal().is_empty() {
@@ -266,6 +306,8 @@ impl Game for NewGame {
         for group in UNSAID {
             book.does_not_say(group);
         }
+        self.take_the_picture();
+        self.tell_what_is_drawn(book);
     }
 }
 
@@ -418,24 +460,45 @@ impl NewGame {
         }
     }
 
-    /// Everything where the step took it, and nothing in a day's last step, whose picture nobody sees.
+    /// The picture after the step, which the old game takes once for each step of a recorded walk. The doors of the building
+    /// go by pictures too, so whoever stood in one is behind it from here on.
+    fn take_the_picture(&mut self) {
+        let (Some(play), Some(shown)) = (&mut self.play, &mut self.shown) else {
+            return;
+        };
+        self.is_out_of_the_building = play.go_through_the_doors(self.delta);
+        if self.is_out_of_the_building {
+            go_on_past_the_screens(play);
+            shown.goes_on();
+        }
+        shown.follow(self.delta, play);
+    }
+
+    /// Everything where the step took it, and nothing in a walk's last step or behind the black of the building's exit, whose
+    /// pictures nobody sees.
     fn tell_what_is_drawn(&self, book: &mut StepBook) {
         let play = self.play();
-        if play.end().is_some() {
+        let is_led_on = self.was_led_out && is_led_out(play);
+        if play.end().is_some() && !is_led_on || self.is_out_of_the_building {
             book.begin("drawn");
             return;
         }
         let half = tuning::VIEW_HALF_EXTENT;
         let view = Rect::at(play.day().her().camera().place() - half, half * 2.0);
         let view = view.grow(PAST_THE_PICTURE);
-        tell_what_is_drawn(play.last_drawn(), play.pictures(), view, book);
+        let list = play.last_drawn();
+        let light = if play.day().flow().spec().section_kind() == Section::Building {
+            list.now().light
+        } else {
+            Color::WHITE
+        };
+        tell_what_is_drawn((list, light), play.pictures(), view, book);
     }
 
     fn tell_of_the_events(&self, book: &mut StepBook) {
         let play = self.play();
         let events = play.events();
         let (living, her) = (events.living(), play.day().her().now().place);
-        let city = play.city().now();
         book.begin("events");
         for id in living.ids() {
             let Some(seen) = LiveEvents::seen(living, *id) else {
@@ -454,7 +517,7 @@ impl NewGame {
                 F64(seen.age),
                 F64(seen.travelled),
                 F64(seen.intensity),
-                F64(living.gives_alone(*id, &city, her)),
+                F64(play.read_her_ground(|ground| living.gives_alone(*id, ground, her))),
                 F32(flock.x),
                 F32(flock.y),
             ]);

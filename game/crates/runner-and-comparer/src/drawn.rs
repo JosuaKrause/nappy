@@ -128,11 +128,21 @@ fn line_of(drawn: &Drawn, pictures: &dyn Pictures) -> Line {
 /// The old game's `Color.to_abgr32()`.
 fn number_of(tint: Color, strength: f64) -> u32 {
     // In 32 bits throughout, as Godot has it: nine tenths of 255 is a half there, which goes up, and just under one in 64.
-    let share = |part: f32, by: f32| ((part * by).clamp(0.0, 1.0) * 255.0).round() as u32;
+    // What is brighter than white, a fire that flares up, begins again from the dark there.
+    let share = |part: f32, by: f32| ((part * by).max(0.0) * 255.0).round() as u32 & 0xff;
     share(tint.a, strength as f32) << 24
         | share(tint.b, 1.0) << 16
         | share(tint.g, 1.0) << 8
         | share(tint.r, 1.0)
+}
+
+fn lit(tint: Color, light: Color) -> Color {
+    Color {
+        r: tint.r * light.r,
+        g: tint.g * light.g,
+        b: tint.b * light.b,
+        a: tint.a,
+    }
 }
 
 /// The still ground is left out, with all that lies on it but the harbor's water and what an accident leaves on the road,
@@ -181,9 +191,10 @@ impl Rounds {
     }
 }
 
-/// Says every line of `list`, which is in order, that touches `view`.
+/// Says every line of `list`, which is in order, that touches `view`. `light` is on every thing in the world: the building's,
+/// which the old game has in the color of each and the new painter lays over the whole. The city's is over the picture in both.
 pub(crate) fn tell_what_is_drawn(
-    list: &DrawList,
+    (list, light): (&DrawList, Color),
     pictures: &dyn Pictures,
     view: Rect,
     book: &mut StepBook,
@@ -194,8 +205,15 @@ pub(crate) fn tell_what_is_drawn(
     for drawn in said.filter(|drawn| rounds.is_in_the_first(drawn)) {
         let line = line_of(drawn, pictures);
         let touches = Rect::at(line.at, line.size).grow(0.001).intersects(view);
-        let tint = number_of(drawn.tint, line.strength);
-        if (drawn.layer != Layer::Screen && !touches) || tint >> 24 == 0 {
+        let is_in_the_world = drawn.layer != Layer::Screen;
+        let has_its_own_light = matches!(drawn.shine, Shine::Light | Shine::InItsOwnColor);
+        let tint = if is_in_the_world && !has_its_own_light {
+            lit(drawn.tint, light)
+        } else {
+            drawn.tint
+        };
+        let tint = number_of(tint, line.strength);
+        if (is_in_the_world && !touches) || tint >> 24 == 0 {
             continue;
         }
         let picture = book.word(&line.picture);

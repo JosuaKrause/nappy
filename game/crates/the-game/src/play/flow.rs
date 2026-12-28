@@ -263,10 +263,14 @@ impl Play {
 
     /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
     /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would. The first day walked has
-    /// them and no other after it.
+    /// them and no other after it, and no section of the escape, which begins with a baby that sleeps.
     pub(super) fn set_the_meters_asked_for(&mut self) {
         let asked = self.config.meters_override();
-        if asked.x() < 0.0 || std::mem::replace(&mut self.has_set_the_meters, true) {
+        let is_in_the_escape = self.day.spec.section_kind() != Section::None;
+        if asked.x() < 0.0
+            || std::mem::replace(&mut self.has_set_the_meters, true)
+            || is_in_the_escape
+        {
             return;
         }
         self.day.baby.set_meters(asked.x(), asked.y());

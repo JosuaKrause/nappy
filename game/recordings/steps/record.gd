@@ -12,6 +12,8 @@ extends Node
 ## - `STEPS_LOG`: a file for the lines of the run log, where they are asked for.
 ## - `STEPS_RUN`: a file with a save, whose day is walked as the game walks it once a run was sent back to its checkpoint:
 ##   on what the save says and nothing else. Without it a fresh run of the flags' seed.
+## - `STEPS_PAST`: past how many screens the walk goes on: that of a section of the escape that was lost, whose continue
+##   tries it again.
 ##
 ## Where the day is walked to its end the run it leaves is written beside the file, as `.run.json`, in the form of a save.
 ##
@@ -21,6 +23,9 @@ extends Node
 ## A step is noted at its beginning (a child that runs before every other node), right after the camera's place (a last
 ## child of the stroller) and at its end (this node, which runs after every other). **What is drawn of it is asked for as the
 ## next step begins**: a canvas is drawn on between the two.
+##
+## **The escape is one walk**: what stands between the building and the city, and between a section that was lost and the same
+## again, are no steps, and it ends as she is in the tunnel or across the bridge.
 
 const MAIN := "res://scenes/main.tscn"
 const MainScript := preload("res://src/main.gd")
@@ -31,12 +36,15 @@ const Her := preload("res://game/recordings/steps/heard/her.gd")
 const Blocked := preload("res://game/recordings/steps/heard/blocked.gd")
 const Listeners := preload("res://game/recordings/steps/heard/listeners.gd")
 const Canvas := preload("res://game/recordings/steps/heard/canvas.gd")
+const Rig := preload("res://game/recordings/steps/heard/rig.gd")
 const NOTES_WHAT_IS_GIVEN := "NotesWhatIsGiven"
 ## The generators that draw at dawn alone, by their holder: what they drew is in the recordings of the cities.
 const OF_DAWN: Array[String] = ["_rng of park_layout.gd"]
 const NO_BUDGET_USEC := 1 << 40
 ## What the clock says to whoever asks how long a thing took.
 const LAST := 2147483647
+## How long a screen stands before its continue is pressed, in pictures: a rig that presses it itself does so in the next one.
+const A_SCREEN_STANDS := 3
 ## The questions that are asked of something made for the one question or through a `static` function, which nobody can
 ## stand in front of.
 const UNHEARD: Array[String] = ["just_out_of_sight of a warning", "is_open_way of a warning",
@@ -65,6 +73,13 @@ var _over := false
 ## The step that has been taken waits for its picture before it is written.
 var _waits_for_its_picture := false
 var _view := Rect2()
+## Past how many screens it is yet to go on, and for how many pictures the one that is up has stood.
+var _past := 0
+var _stood := 0
+## The section the step under way was taken in: at the building's exit the next one stands before the step is written.
+var _section := 0
+## Whether she was led out of the city already as the step began: the one she is won in has no picture.
+var _was_led_out := false
 
 
 ## A child that calls back in its turn of the step.
@@ -97,6 +112,7 @@ func _ready() -> void:
 	process_physics_priority = LAST
 	_alone = OS.get_environment("STEPS_ALONE") == "1"
 	_last = OS.get_environment("STEPS_LAST").to_int()
+	_past = OS.get_environment("STEPS_PAST").to_int()
 	var whole := OS.get_environment("STEPS_WHOLE")
 	var from := whole.get_slice("-", 0).to_int()
 	var to := whole.get_slice("-", 1).to_int() if whole.contains("-") else -1
@@ -131,6 +147,8 @@ func _node_came(node: Node) -> void:
 	elif node is SceneryResidency:
 		(node as SceneryResidency).budget_usec = NO_BUDGET_USEC
 	_state.node_came(node)
+	if node is RouteRig:
+		_put_on(node, Rig)
 	if _alone:
 		return
 	Canvas.node_came(node)
@@ -188,8 +206,10 @@ func _begin_the_step() -> void:
 	if lock != null:
 		lock.set("_quit_deadline_msec", 0)
 	var flow: RunFlow = _main.get("_flow") as RunFlow
-	_counts = not _over and flow != null and flow.mode() == RunFlow.Mode.WALKING and not get_tree().paused \
-			and _state.day() != null and _state.day().is_running()
+	_go_on_past_a_screen(flow)
+	_was_led_out = _is_led_out()
+	_counts = not _over and flow != null and _state.day() != null and (_was_led_out \
+			or flow.mode() == RunFlow.Mode.WALKING and not get_tree().paused and _state.day().is_running())
 	_given = []
 	Notes.clear()
 	if not _counts:
@@ -199,6 +219,7 @@ func _begin_the_step() -> void:
 	if _steps == 1:
 		_day = _state.run().header().day()
 		_seed = _state.run().header().run_seed()
+	_section = flow.spec().section_kind()
 	if _alone:
 		return
 	var map: CityMap = _state.crowd().get("_map") as CityMap if _state.crowd() else null
@@ -213,6 +234,24 @@ func _begin_the_step() -> void:
 		player.move_child(notes, -1)
 
 
+## Presses the continue of the screen that stands between two parts of one walk, where nobody else does.
+func _go_on_past_a_screen(flow: RunFlow) -> void:
+	if _over or _steps == 0 or flow == null or flow.mode() not in [RunFlow.Mode.BRIEF, RunFlow.Mode.SECTION_LOST]:
+		_stood = 0
+		return
+	var is_up: bool = (_main.get("_summary") as CanvasLayer).visible
+	_stood = _stood + 1 if is_up else 0
+	if _stood == A_SCREEN_STANDS:
+		_stood = 0
+		_main.call("_on_summary_continued", flow.mode())
+
+
+## The game walks her into the tunnel or over the bridge, once the city is behind her.
+func _is_led_out() -> bool:
+	var walk_in: EscapeWalkIn = _main.get("_walk_in") as EscapeWalkIn
+	return walk_in != null and walk_in.is_walking()
+
+
 func _note_what_is_given() -> void:
 	if _counts:
 		_given = _state.say_given()
@@ -224,7 +263,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	if not _alone or _is_the_walks_last():
 		_say_the_step()
-	if _day_is_over() or (_alone and _is_the_walks_last()):
+	if _day_is_over() and (_goes_on_from_here() or _is_led_out() and not _was_led_out):
+		_past -= int(_goes_on_from_here())
+		_book.end_step(_state.words)
+	elif not _is_led_out() and (_day_is_over() or _alone and _is_the_walks_last()):
 		_book.end_step(_state.words)
 		_over = true
 		_finish("to the walk's end")
@@ -237,8 +279,13 @@ func _day_is_over() -> bool:
 	return _state.day().phase() == GameEnums.DayPhase.OVER
 
 
+## A section of the escape was lost, and the walk goes on as it is tried again.
+func _goes_on_from_here() -> bool:
+	return _past > 0 and (_main.get("_flow") as RunFlow).mode() == RunFlow.Mode.SECTION_LOST
+
+
 func _is_the_walks_last() -> bool:
-	return _day_is_over() or (_last > 0 and _steps >= _last)
+	return (_day_is_over() and not _is_led_out()) or (_last > 0 and _steps >= _last)
 
 
 func _is_the_last() -> bool:
@@ -248,9 +295,11 @@ func _is_the_last() -> bool:
 
 func _write_the_picture() -> void:
 	_waits_for_its_picture = false
-	var words := []
-	_book.say("drawn", Canvas.say(_view, words))
-	_state.words["drawn"] = words
+	# Behind the black of the building's exit the city stands already, and nothing of the building is drawn any more.
+	if (_main.get("_flow") as RunFlow).spec().section_kind() == _section:
+		var words := []
+		_book.say("drawn", Canvas.say(_view, words))
+		_state.words["drawn"] = words
 	_book.end_step(_state.words)
 
 

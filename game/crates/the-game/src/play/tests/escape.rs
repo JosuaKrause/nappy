@@ -143,6 +143,20 @@ fn a_section_waits_behind_its_brief() {
     assert!(at(&play).x() < start.x() && play.day.seconds_left() < whole);
 }
 
+/// Her own door is behind her in the building and the side door in the city, and no way home begins with the baby asleep. The
+/// word `meters` is for the first walk from her door, and no section has it.
+#[test]
+fn a_section_begins_with_a_baby_that_sleeps_and_her_way_into_it() {
+    for (section, facing) in [("1", Vec2::UP), ("city", Vec2::DOWN)] {
+        let mut play = escape(&format!("start-escape={section}&meters=0,99"));
+        continue_on(&mut play);
+        let baby = play.day.baby.now();
+        assert_eq!((baby.state, baby.excitement), (BabyState::Asleep, 0.0));
+        assert_eq!(play.day.her.now().facing, facing, "{section}");
+        assert_eq!(play.day().phase(), base::DayPhase::Walking);
+    }
+}
+
 /// Every word of the address puts her down in its part, and the camera stays inside the building's bounds.
 #[test]
 fn the_address_begins_anywhere_in_the_escape() {
@@ -512,6 +526,69 @@ fn the_fire_shines_on_her() {
     put(&mut play, fire + Vec2::new(0.0, 40.0));
     let near = tint(&mut play);
     assert_ne!((near.r, near.g, near.b), (far.r, far.g, far.b));
+}
+
+/// The room's light lies over everything in it but a rim, which keeps its glow's color; what hangs over her keeps its own
+/// color beside the fire, whose light is on her alone.
+#[test]
+fn a_rim_and_what_hangs_over_her_are_not_colored_by_the_fire() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let row = play.city().rows.building_fire().id();
+    let plans = play.events().plans().plans();
+    let fire = plans.iter().find(|plan| plan.row_id() == row);
+    let fire = fire.expect("the stairs burn").placed_at();
+    put(&mut play, fire + Vec2::new(0.0, 40.0));
+    for _ in 0..30 {
+        go(&mut play, Vec2::ZERO, false);
+        play.light_the_rims(STEP);
+    }
+    let glow = play.rims_now().first().expect("the fire costs her").1.color;
+    let list = picture(&mut play, 1.0);
+    let light = list.now().light;
+    let rim = list.drawn().iter();
+    let mut rim = rim.filter(|one| matches!(one.shine, paint::Shine::Halo(_)));
+    let rim = rim.next().expect("a rim").tint;
+    for (rim, light, glow) in [
+        (rim.r, light.r, glow.r),
+        (rim.g, light.g, glow.g),
+        (rim.b, light.b, glow.b),
+    ] {
+        assert!((rim * light - glow).abs() < 1.0e-5, "{rim} {light} {glow}");
+    }
+    let pictures = &play.made.pictures;
+    let mut sleeps = list.drawn().iter().filter(|one| match one.what {
+        Shape::Picture { picture, .. } => pictures.name(picture) == "props/baby_zzz",
+        _ => false,
+    });
+    let over_her = sleeps.next().expect("the baby sleeps").tint;
+    assert_eq!((over_her.r, over_her.b), (1.0, 1.0));
+}
+
+/// The basement's steam thins out over its grate once it has blown its time.
+#[test]
+fn a_vent_that_stops_leaves_its_last_puffs_in_the_picture() {
+    let mut play = escape("start-escape=basement");
+    continue_on(&mut play);
+    let plans = play.events().plans().plans().iter();
+    let mut vents = plans.filter(|plan| plan.row_id() == "basement_steam");
+    let vent = vents.next().expect("it steams").placed_at();
+    put(&mut play, vent + Vec2::new(0.0, 60.0));
+    let mut seen = Vec::new();
+    for _ in 0..300 {
+        go(&mut play, Vec2::ZERO, false);
+        let list = picture(&mut play, 1.0);
+        seen.extend(names(
+            &play,
+            &list,
+            "illustrated/escape-basement/steam_end_",
+        ));
+    }
+    seen.dedup();
+    assert!(
+        seen.len() >= 15,
+        "all of them, one after the other: {seen:?}"
+    );
 }
 
 /// The last night has begun where the last day hands over to it, and not where a page comes back to it.
