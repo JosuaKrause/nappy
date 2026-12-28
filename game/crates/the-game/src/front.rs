@@ -7,7 +7,7 @@ use base::screen::DESIGN_SIZE;
 use controls::Controls;
 use day_flow::{Mode, Moment};
 use paint::DrawList;
-use ports::{ScreenFit, ScreenInput};
+use ports::{LiveEvents, ScreenFit, ScreenInput, Told};
 use rows::RunConfig;
 use screens::{
     Camera, DangerEdge, Hud, HudNow, HudSetup, Paper, Pause, Pressed, SummaryScreen, Title,
@@ -194,9 +194,14 @@ impl Front {
 
     /// Takes what a step told.
     pub fn hear(&mut self, play: &Play) {
-        let rows = &play.city().rows;
-        let row = |id: &str| rows.by_id(id).map(|row| (*row).clone());
         for told in play.told() {
+            // What is told of is asked for its own row, as the old HUD asks the instance it is handed: the run
+            // lesson's dog has a row that no name finds in the catalogue.
+            let of_it = match told {
+                Told::EventTelegraphed(id, _) => play.events().living().now(*id),
+                _ => None,
+            };
+            let row = |_: &str| of_it.map(|event| (*event.row).clone());
             self.hud.hear(told, play.run(), &row);
         }
     }
