@@ -8,14 +8,14 @@
 //
 // **Nothing here waits a set time**: each wait is for a sign (the page's own sentence, its figures file, what stands in the
 // picture, the count of pictures drawn), and each may take 40 s, so a busy machine makes it slow and not red. It serves
-// the page itself, compressed as GitHub's pages are, on a port the system gives. It needs nothing but Node 22 or later.
+// the page itself (serve.mjs), on a port the system gives. It needs nothing but Node 22 or later.
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { gzipSync, inflateSync } from 'node:zlib';
+import { inflateSync } from 'node:zlib';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { servePage } from './serve.mjs';
 
 // **The most a player may download before she can walk**, the one place that number is: what a phone waits for. It is
 // what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
@@ -64,22 +64,9 @@ if (!asked.browser) refuse('--browser is missing');
 const page = asked.page ?? join(dirname(fileURLToPath(import.meta.url)), '../../../target/page/game');
 await readFile(join(page, 'index.html')).catch(() => refuse(`no page in ${page} (tools/game.sh page builds it)`));
 
-const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', txt: 'text/plain' };
 const notThere = [];
-const server = createServer(async (request, answer) => {
-  const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
-  try {
-    const kind = KINDS[name.split('.').pop()];
-    const file = await readFile(join(page, name.replaceAll('..', '')));
-    const body = kind ? gzipSync(file) : file;
-    answer.writeHead(200, { 'content-type': kind ?? 'image/webp', 'cache-control': 'no-store', ...(kind && { 'content-encoding': 'gzip' }) }).end(body);
-  } catch {
-    if (name !== 'favicon.ico') notThere.push(name);
-    answer.writeHead(404).end();
-  }
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const server = await servePage(page, { onMissing: (name) => notThere.push(name) });
+const origin = server.address;
 
 // The px of a picture Chrome gives: a PNG of 8 bits a channel, RGB or RGBA, not interlaced.
 const pixelsOf = (png) => {
@@ -377,7 +364,6 @@ try {
   chrome.kill();
   await new Promise((done) => (chrome.exitCode !== null || chrome.signalCode ? done() : chrome.once('exit', done)));
   server.close();
-  server.closeAllConnections();
   await rm(profile, { recursive: true, force: true, maxRetries: 5 });
 }
 process.exit(failed ? 1 : 0);

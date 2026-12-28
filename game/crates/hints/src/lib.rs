@@ -35,4 +35,5 @@ mod way_to_route;
 
 pub use around::Around;
 pub use kind::HintKind;
+pub use pictures::CHALK_DRAWING;
 pub use watch::{HintWatch, Says};

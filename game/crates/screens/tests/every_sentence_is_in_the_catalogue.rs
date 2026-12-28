@@ -75,6 +75,10 @@ const DEVELOPERS_FILES: &[(&str, &str)] = &[
         "the-game/src/made/table_file.rs",
         "errors of the pictures' table",
     ),
+    (
+        "the-game/src/placements.rs",
+        "the lines a measurement writes for a developer",
+    ),
 ];
 
 /// The name of a file that is the developer's wherever it stands: the debug view of a running game.
@@ -206,26 +210,21 @@ const ONE_SENTENCE: &[(&str, &str, &str)] = &[
         "t hardfail %",
         "a comparison's line of the old game",
     ),
+    (
+        "the-game/src/run_log.rs",
+        "the building",
+        "where a section of the escape begins, in the run log",
+    ),
+    (
+        "the-game/src/run_log.rs",
+        "the city",
+        "where a section of the escape begins, in the run log",
+    ),
 ];
 
-/// The page's own words, said before the game runs or without it, where the old game's engine said its own, and what
-/// the loading line calls its parts. The player reads them: they are owed to the catalogue.
+/// What the loading line calls the parts it waits for, in the root. The player reads them: they are owed to the
+/// catalogue.
 const OWED_TO_THE_CATALOGUE: &[(&str, &str)] = &[
-    ("shell/src/away.rs", "Waiting for the picture to come back"),
-    (
-        "shell/src/browser.rs",
-        "A picture did not load: what is on it is missing until it comes.",
-    ),
-    ("shell/src/loading.rs", "Loading %, % of %"),
-    ("shell/src/loading.rs", "Loading %"),
-    (
-        "shell/src/trouble.rs",
-        "Something in the game broke: tap to begin this day again, at no cost of a nerve.",
-    ),
-    (
-        "shell/src/trouble.rs",
-        "The game did not load: tap to try again.",
-    ),
     ("the-game/src/page.rs", "the city"),
     ("the-game/src/page.rs", "the pictures"),
 ];

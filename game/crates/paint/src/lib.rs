@@ -27,7 +27,7 @@ pub use layer::Layer;
 pub use letters::{FakeLetters, Letter, Letters};
 pub use list::{DrawList, Drawn, PartOf, Shape, Turn};
 pub use looks::{
-    FakeLook, HALO_COMES_IN, HALO_GOES_IN, HALO_MOST, HALO_PLACES, HaloNow, Look, Overhangs,
+    HALO_COMES_IN, HALO_GOES_IN, HALO_MOST, HALO_PLACES, HaloNow, Look, Overhangs,
     SHADOW_OVAL_PICTURE, SHADOW_WAYS, Shadow, caret, carets, carets_rect, cast, lay_over_the_grey,
     slice_feet, trace_halo,
 };

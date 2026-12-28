@@ -120,8 +120,7 @@ impl Read<'_> {
 
     /// Whether an officer walks the whole straight line.
     fn walks_whole(&self, from: Vec2, to: Vec2) -> bool {
-        let leg = to - from;
-        self.ways.step(self.world, from, leg, officer_walks()) == leg
+        self.ways.move_to(self.world, from, to, officer_walks()) == to
     }
 
     fn path(&self, from: Vec2, to: Vec2, avoid: CellRect, inner: CellRect, near: f64) -> Vec<Vec2> {

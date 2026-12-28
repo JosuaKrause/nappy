@@ -102,6 +102,9 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
+- **`mast-sites/`** asks where the loudspeaker masts stand in the cities of the 200 seeds of `tests/test_generator.gd`,
+  on the game's streets. `mast-sites/ask.sh --help` says how it is run; its whole set is
+  `crates/the-game/src/city/tests/mast_sites.txt`.
 - **`the-cordon/`** closes day 12's park with the old `ParkCordon` in cities with parks of the three sizes, with her in
   the park, at its edge, walking out in time and outside, and writes down every question the cordon asks of the rest of
   the game and, after each step, all it is and draws. `the-cordon/ask.sh --help` says how it is run. Its small set stands
@@ -166,9 +169,9 @@ classes, and change nothing of it.
 `street-judge` and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone, and question by
 question in `street-judge/` and `dawn-draws/`. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
-`day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
-escape's dawn: no run here goes past the last day, so its seals have an asking of their own (`seals/`). The crossing of
-the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
+`day-plan`'s `besides`. The mast sites (`mast-sites/` asks them) and the sidewalks before the walls a poster may go
+up on: not written. The escape's dawn: no run here goes past the last day, so its seals have an asking of their own
+(`seals/`). The crossing of the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
 beside the module that answers it, under one name. Where

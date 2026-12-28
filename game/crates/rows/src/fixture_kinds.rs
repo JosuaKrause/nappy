@@ -343,3 +343,6 @@ fn street_lamp() -> Row {
             &by_way(LAMP_LIGHT_ON_GROUND),
         )
 }
+
+#[cfg(test)]
+mod tests;

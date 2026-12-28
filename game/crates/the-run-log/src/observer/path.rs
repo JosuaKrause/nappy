@@ -172,17 +172,14 @@ impl Ground {
             }
             let plans = city.map.plans_by_block();
             let what = run_trace::purpose(walk.arcs.purpose_of(plans, self.calm_lot));
-            let (entry, verb) = if is_calm {
-                ("calm", "entered")
-            } else {
-                ("left", "left")
-            };
+            let verb = if is_calm { "entered" } else { "left" };
             let text = format!(
                 "{verb} {what} {}, sleep {}",
                 run_trace::tile(self.calm_lot),
                 whole(walk.baby.sleepiness)
             );
-            book.note(entry, &text);
+            // The kinds stand in the call, where the check of the kinds reads them.
+            book.note(if is_calm { "calm" } else { "left" }, &text);
         }
         self.was_calm = is_calm;
     }

@@ -15,6 +15,9 @@ pub fn every_window_look() -> Vec<super::WindowLook> {
     looks
 }
 
+/// The least alpha that is more than half: a pixel a player sees as a thing and not as the air over its edge.
+pub const SOLID: u8 = 128;
+
 const ART: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../art/");
 
 /// One picture, four bytes a pixel, red, green, blue and alpha, row by row from the top.
@@ -41,6 +44,11 @@ impl Picture {
         x >= 0 && y >= 0 && x < self.width && y < self.height
     }
 
+    /// Whether the pixel at (`x`, `y`) is there and its alpha is `least` or more.
+    pub fn shows(&self, x: i64, y: i64, least: u8) -> bool {
+        self.has(x, y) && self.pixel(x, y)[3] >= least
+    }
+
     /// The bytes of the pixel at (`x`, `y`), which has to be in the picture.
     pub fn pixel(&self, x: i64, y: i64) -> [u8; 4] {
         assert!(self.has(x, y), "({x}, {y}) is outside the picture");
@@ -62,10 +70,17 @@ impl Picture {
     /// The smallest rect round the pixels that are not clear, `None` for a picture with none: what a sheet
     /// keeps of it.
     pub fn drawn_rect(&self) -> Option<Rect> {
+        let whole = (0, 0, self.width, self.height);
+        self.rect_within(whole, 1)
+    }
+
+    /// The smallest rect round the pixels of `within` (left, top, width, height, which may reach past the
+    /// picture) whose alpha is `least` or more, `None` where there is none.
+    pub fn rect_within(&self, within: (i64, i64, i64, i64), least: u8) -> Option<Rect> {
         let mut found: Option<(i64, i64, i64, i64)> = None;
-        for y in 0..self.height {
-            for x in 0..self.width {
-                if self.pixel(x, y)[3] == 0 {
+        for y in within.1.max(0)..(within.1 + within.3).min(self.height) {
+            for x in within.0.max(0)..(within.0 + within.2).min(self.width) {
+                if self.pixel(x, y)[3] < least {
                     continue;
                 }
                 let (left, top, right, bottom) = found.unwrap_or((x, y, x + 1, y + 1));
@@ -149,6 +164,41 @@ pub fn members_of(group: &str) -> BTreeSet<String> {
         .filter_map(|file| file.rsplit_once('.'))
         .map(|(region, _)| region.to_owned())
         .collect()
+}
+
+/// Where the sheets' list (`assets/atlases/membership.json`) puts a picture.
+#[derive(Clone)]
+pub struct OnAPage {
+    pub page: String,
+    /// Whether its page holds numbers in place of colors.
+    pub is_by_number: bool,
+}
+
+/// Every picture a page of the sheets holds, by its region name, the pictures of the game's own bake among them.
+pub fn on_the_pages() -> BTreeMap<String, OnAPage> {
+    let text = std::fs::read_to_string(format!("{ART}../assets/atlases/membership.json"))
+        .expect("the pages of the atlas");
+    let table = Json::parse(&text).expect("the pages are JSON");
+    let groups = table
+        .get("groups")
+        .and_then(Json::as_record)
+        .expect("the groups of the pages");
+    let mut found = BTreeMap::new();
+    for (page, record) in groups.iter() {
+        for list in ["members", "members_png"] {
+            let members = record.get(list).and_then(Json::as_list).unwrap_or(&[]);
+            for file in members.iter().filter_map(Json::as_str) {
+                let named = file.strip_prefix("art/").and_then(|f| f.rsplit_once('.'));
+                let (region, _) = named.expect("a picture of the art");
+                let on = OnAPage {
+                    page: page.clone(),
+                    is_by_number: record.get("by_number").and_then(Json::as_bool) == Some(true),
+                };
+                found.insert(region.to_owned(), on);
+            }
+        }
+    }
+    found
 }
 
 /// The pixels of a PNG of eight bits a channel with alpha and without interlacing, which all of the art is.

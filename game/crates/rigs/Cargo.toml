@@ -1,6 +1,6 @@
 [package]
 name = "rigs"
-description = "A walk by a script through the whole game"
+description = "A walk by a script through the whole game, and the pass that the table of what each event costs is measured by"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,9 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+# The pass of the cost table: a live event of each row and the baby's sleeping sensitivity (src/cost_table.rs).
+an-event.workspace = true
+her.workspace = true
 
 [lints]
 workspace = true

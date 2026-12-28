@@ -23,6 +23,8 @@ after: 2026-12-25-sandy-bunny
 
 One thing in the second does not depend on the share: whether she can walk head-on into the truck that backs into a yard and live. The install of the larger truck settles it, since what kills there has to reach round all of the truck that is on the sidewalk (the record brisk-toad-breezy-hare).
 
+In the game in Rust no check finds a length that is not asked of the ground rule, so whoever takes a step there finds them by `distance_to`, `direction_to` and `length` in `game/crates/`.
+
 What would make them worth discussing again: the player wanting another share than 1 after all. Then all of them are owed before it ships, since with her alone slower up the screen the horns, the chases and the warnings no longer fit her.
 
 **The two shares are settings of a run**, the speeds' and the distances', apart from each other: "structure your code in a way that we can easily change those things to play around. tile size width/height. speed vertical/horizontal. distances vertical/horizontal" (inbox #2514 in olive-hawk, `docs/playtests/2026-12-21-olive-hawk.md`). The distances' share stays at 1 with the speeds' (the assistant's reading, open to the player's overturn); the player's "We could update distances, too. So blocks would look rectangular? Does that look right?" (inbox #2502 in spry-lynx) was asked with the slower speeds.
