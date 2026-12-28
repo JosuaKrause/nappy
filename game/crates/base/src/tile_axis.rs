@@ -62,8 +62,11 @@ impl TileAxis {
         if self.tiles == 1 {
             return period;
         }
-        let into = (place - period as f64 * self.px_float) as i64;
-        period * self.tiles + i64::from(self.of_px[into.clamp(0, self.px - 1) as usize])
+        let into = floats::to_whole(place - period as f64 * self.px_float);
+        // The sum wraps, as the old game's does for a place no city reaches.
+        period
+            .wrapping_mul(self.tiles)
+            .wrapping_add(i64::from(self.of_px[into.clamp(0, self.px - 1) as usize]))
     }
 
     /// Where the first `count` tiles start and the next one after them does, in px: `count + 1` lines, held by
