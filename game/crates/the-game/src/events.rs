@@ -156,6 +156,12 @@ impl WhoSends<'_> {
     }
 }
 
+/// What every row laid while she walks takes its way and its facing from: a stream of the run's own that has the day in its
+/// name, and none of the day's streams.
+fn seed_of_the_siting(run: &RunState, day: i64) -> i64 {
+    run.run_rng(&format!("siting:{day}")).seed()
+}
+
 /// The judge of what is laid while she walks: today's rules of the street over the calm she has not used and the doors,
 /// asked for the first tile no rule refuses. Replaces `src/events/simulation/siting_maker.gd`.
 fn judge_of_the_walk(
@@ -185,7 +191,7 @@ fn judge_of_the_walk(
     let asked = JudgeAsk {
         day: number,
         corridor,
-        seed: run.day_rng(number, "siting").seed(),
+        seed: seed_of_the_siting(run, number),
         keeps_routes_on_the_run: true,
         ..JudgeAsk::default()
     };
@@ -885,3 +891,5 @@ impl WorkClock for StandsStill {
 }
 
 mod staged;
+#[cfg(test)]
+mod tests;

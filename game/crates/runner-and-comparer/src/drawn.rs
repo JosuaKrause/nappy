@@ -8,6 +8,9 @@ use ports::fingerprint::Value;
 
 use Value::{F32, I32, U8, U32};
 
+/// How the names of an accident's pictures begin.
+const OF_AN_ACCIDENT: &str = "illustrated/car-crash/";
+
 /// One line as the old game's calls are said.
 struct Line {
     picture: String,
@@ -132,9 +135,18 @@ fn number_of(tint: Color, strength: f64) -> u32 {
         | share(tint.r, 1.0)
 }
 
-/// The still ground is left out, with all that lies on it but the harbor's water.
-fn is_said(drawn: &Drawn) -> bool {
-    drawn.layer != Layer::Ground || matches!(drawn.what, Shape::Harbor { .. })
+/// The still ground is left out, with all that lies on it but the harbor's water and what an accident leaves on the road,
+/// which comes and goes with the accident.
+fn is_said(drawn: &Drawn, pictures: &dyn Pictures) -> bool {
+    let is_of_an_accident = || {
+        let (Shape::Picture { picture, .. } | Shape::Part { picture, .. }) = drawn.what else {
+            return false;
+        };
+        pictures.name(picture).starts_with(OF_AN_ACCIDENT)
+    };
+    drawn.layer != Layer::Ground
+        || matches!(drawn.what, Shape::Harbor { .. })
+        || is_of_an_accident()
 }
 
 /// Of a halo's rounds of its thing the first is said, as of the old game's: which of its lines have come so far, by the
@@ -178,7 +190,7 @@ pub(crate) fn tell_what_is_drawn(
 ) {
     book.begin("drawn");
     let mut rounds = Rounds::of(list);
-    let said = list.drawn().iter().filter(|drawn| is_said(drawn));
+    let said = list.drawn().iter().filter(|drawn| is_said(drawn, pictures));
     for drawn in said.filter(|drawn| rounds.is_in_the_first(drawn)) {
         let line = line_of(drawn, pictures);
         let touches = Rect::at(line.at, line.size).grow(0.001).intersects(view);

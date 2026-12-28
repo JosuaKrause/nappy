@@ -9,10 +9,9 @@
 //! old game's bits.** With the page's, as the check runs, the last digits of what some events and the baby are at come out
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
 
-use base::run_trace::is_left_out_of_the_log;
 use runner_and_comparer::{
-    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, group_named,
-    play,
+    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, compare_logs,
+    group_named, play,
 };
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -25,51 +24,49 @@ type Differs = (&'static str, u32, u32);
 /// The groups the new game says nothing of.
 const UNSAID: [&str; 4] = ["ground written", "drawn", "draws", "answers"];
 
-fn small(name: &str) -> PathBuf {
+mod whole_days;
+
+/// Where the walks of this file lie, and those of `whole_days.rs`.
+const OF_THE_STEPS: &str = "steps/small";
+const OF_THE_WHOLE_DAYS: &str = "whole-days/small";
+
+fn small(folder: &str, name: &str) -> PathBuf {
     let game = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
     let game = game.expect("the crate stands in the workspace");
-    game.join("recordings/steps/small").join(name)
+    game.join("recordings").join(folder).join(name)
 }
 
 /// A file as it was recorded. It lies there packed by gzip, which every machine the check runs on has.
-fn recorded(name: &str) -> Vec<u8> {
-    let packed = small(&format!("{name}.gz"));
+fn recorded(folder: &str, name: &str) -> Vec<u8> {
+    let packed = small(folder, &format!("{name}.gz"));
     let out = Command::new("gzip").arg("-dc").arg(&packed).output();
     let out = out.expect("gzip is there");
     assert!(out.status.success(), "{}", packed.display());
     out.stdout
 }
 
-/// Holds the lines of the walk's log to the old game's, without the kinds that one alone has: those the new log leaves out,
-/// and what its route rig and its scenery drawn late say. The heads are laid out otherwise by the recorder.
-fn the_log_is_the_same(name: &str, new: &[String]) {
-    let old = String::from_utf8(recorded(&format!("{name}.log"))).expect("a text");
-    let said = |line: &str| {
-        let (kind, text) = line.get(8..)?.split_once(' ')?;
-        let is_one = line.get(6..8) == Some("  ") && line[..6].trim().parse::<f64>().is_ok();
-        let is_the_mode = kind == "nerve" && text.contains("normal mode: ");
-        let is_left_out = is_left_out_of_the_log(kind, text.trim_start())
-            || is_the_mode
-            || matches!(kind, "route" | "ahead" | "page");
-        (is_one && !is_left_out).then(|| line.to_owned())
-    };
-    let old: Vec<String> = old.lines().filter_map(said).collect();
-    let new: Vec<String> = new.iter().filter_map(|line| said(line)).collect();
-    assert!(old.len() > 30, "{}", old.len());
-    for (old, new) in old.iter().zip(&new) {
-        assert_eq!(old, new);
-    }
-    assert_eq!(old.len(), new.len());
+/// Holds the lines of the walk's log to the old game's, without the kinds that one alone has.
+fn the_log_is_the_same(folder: &str, name: &str, new: &[String]) {
+    let old = recorded(folder, &format!("{name}.log"));
+    let old = String::from_utf8(old).expect("a text");
+    let report = compare_logs(&old, &new.join("\n"));
+    assert!(report.is_the_same(), "{report}");
+    assert!(report.both > 20, "{}", report.both);
 }
 
-/// The walk of this name, played and compared in every group that is said.
+/// The walk of this name with its log, played and compared in every group that is said.
 fn played(name: &str) -> Report {
-    let old = recorded(&format!("{name}.walk"));
     let mut game = NewGame::default();
+    let report = played_with(&mut game, OF_THE_STEPS, name);
+    the_log_is_the_same(OF_THE_STEPS, name, &game.log());
+    report
+}
+
+fn played_with(game: &mut NewGame, folder: &str, name: &str) -> Report {
+    let old = recorded(folder, &format!("{name}.walk"));
     let mut new = Vec::new();
     let mut walk = WalkReader::open("old", &old[..]).expect("a walk");
-    play(&mut walk, &mut game, MovedBy::Places, Vec::new(), &mut new).expect("it is played");
-    the_log_is_the_same(name, &game.log());
+    play(&mut walk, game, MovedBy::Places, Vec::new(), &mut new).expect("it is played");
     let asked = Asked {
         bounds: Bounds::default(),
         before: 0,
@@ -88,18 +85,21 @@ fn played(name: &str) -> Report {
 fn is_the_same(report: &Report, but_for: &[Differs], by_the_page: &[Differs]) {
     let by_the_page = if HAS_THE_OLD_ANGLES { &[] } else { by_the_page };
     let named = |name: &str| group_named(name).expect("a group");
+    let mut others = Vec::new();
     for tally in &report.tallies {
         let name = GROUPS[tally.group].name;
         let mut lines = by_the_page.iter().chain(but_for);
         let line = lines.find(|(group, ..)| named(group) == tally.group);
         let (from, most) = line.map_or((u32::MAX, 0), |(_, from, most)| (*from, *most));
         let first = tally.first.unwrap_or(u32::MAX);
-        assert!(
-            first >= from && tally.differ <= most,
-            "\"{name}\" differs in {} steps, the first is {first}",
-            tally.differ
-        );
+        if first < from || tally.differ > most {
+            let many = tally.differ;
+            others.push(format!(
+                "\"{name}\" differs in {many} steps, the first is {first}"
+            ));
+        }
     }
+    assert!(others.is_empty(), "{}", others.join("; "));
 }
 
 /// Lead by the lesson's route to the park and home, 1,201 steps. Left: that her place is noted in the step in which she is put

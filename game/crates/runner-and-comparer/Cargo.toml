@@ -17,6 +17,7 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+saves-and-counts.workspace = true
 the-game.workspace = true
 
 [lints]

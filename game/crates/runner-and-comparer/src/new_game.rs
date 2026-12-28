@@ -8,11 +8,14 @@ use crate::drawn::tell_what_is_drawn;
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Json, Rect, RunTrace, Vec2, tuning};
+use base::{Rect, RunTrace, Vec2, tuning};
 use facts::RunState;
 use ports::fingerprint::{NO_CELL, Value};
-use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPlaced, LiveEvents};
+use ports::{
+    Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerKeys, HerOrder, HerPlaced, LiveEvents,
+};
 use rows::RunConfig;
+use saves_and_counts::Walk;
 use std::rc::Rc;
 use the_game::{
     City, Made, Opens, Placed, Play, Plays, RunLog, STEPS_BEFORE_THE_FIRST_DAY, Shown, StandsStill,
@@ -66,6 +69,9 @@ const CHANGES_NOTHING: [&str; 12] = [
     "no-telemetry",
     "player-view",
 ];
+
+/// How long her door may take to open and to let her out.
+const MOST_STEPS_AT_HER_DOOR: u32 = 600;
 
 /// The game, with no day before [`Game::begin`].
 #[derive(Default)]
@@ -133,32 +139,61 @@ fn query_of(settings: &str) -> String {
     flags.map(as_a_word).collect::<Vec<_>>().join("&")
 }
 
+/// The day of a head as it begins: at once hers on a fresh run, behind her door on one that goes on.
+fn play_of(
+    head: &Head,
+    (config, query): (&RunConfig, &str),
+    made: &Rc<Made>,
+) -> Result<Play, String> {
+    let mut trace = RunTrace::new();
+    let (run, opens) = if head.run == "-" {
+        let mut run = run_of(head.seed, config);
+        run.header_mut().set_day(i64::from(head.day));
+        (run, Opens::OnHerWalk)
+    } else {
+        let mut run = RunState::new();
+        saves_and_counts::read(&mut run, &head.run).ok_or("no save says the run it begins on")?;
+        (run, Opens::AtHerDoor)
+    };
+    let city = City::of_a_seed(head.seed, config, made, &mut trace)?;
+    let mut log = RunLog::default();
+    log.open(false, "-", "-", config);
+    let plays = Plays {
+        opens,
+        clock: Rc::new(StandsStill),
+        steps_before: STEPS_BEFORE_THE_FIRST_DAY,
+        log,
+    };
+    let (config, made) = (config.clone(), Rc::clone(made));
+    Ok(Play::begin(plays, config, made, run, city, query))
+}
+
 impl Game for NewGame {
     fn begin(&mut self, head: &Head) -> Result<(), String> {
         let (config, query) = settings_of(&head.settings)?;
         let made = Rc::new(Made::of(&the_game::table_of_the_checkout())?);
-        let mut trace = RunTrace::new();
-        let run = if head.run == "-" {
-            let mut run = run_of(head.seed, &config);
-            run.header_mut().set_day(i64::from(head.day));
-            run
-        } else {
-            let saved = Json::parse(&head.run).map_err(|_| "the run is no JSON")?;
-            run_of_a_save(&saved)?
-        };
-        let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
-        let mut log = RunLog::default();
-        log.open(false, "-", "-", &config);
-        let plays = Plays {
-            opens: Opens::OnHerWalk,
-            clock: Rc::new(StandsStill),
-            steps_before: STEPS_BEFORE_THE_FIRST_DAY,
-            log,
-        };
-        self.shown = Some(Shown::new(&config, &made));
-        let play = Play::begin(plays, config, made, run, city, &query);
-        self.play = Some(play);
+        let mut shown = Shown::new(&config, &made);
         self.delta = 1.0 / f64::from(head.steps_a_second);
+        let begun = || play_of(head, (&config, &query), &made);
+        let mut play = begun()?;
+        // A run that goes on begins behind her door. The step in which she is out is the walk's first, which nobody knows
+        // before it is taken: so it is counted once and the same morning made anew.
+        let mut steps = 0;
+        while !play.is_she_walked() {
+            if steps == MOST_STEPS_AT_HER_DOOR {
+                return Err("she never comes out of her door".to_owned());
+            }
+            play.step(self.delta, HerKeys::default());
+            steps += 1;
+        }
+        if steps > 0 {
+            play = begun()?;
+            for _ in 1..steps {
+                play.step(self.delta, HerKeys::default());
+                shown.follow(self.delta, &mut play);
+            }
+        }
+        (self.play, self.shown) = (Some(play), Some(shown));
         Ok(())
     }
 
@@ -186,6 +221,10 @@ impl Game for NewGame {
 
     fn log(&mut self) -> Vec<String> {
         self.play.as_mut().map_or_else(Vec::new, Play::take_lines)
+    }
+
+    fn run_left(&self) -> String {
+        saves_and_counts::file_text(self.play().run(), Walk::Nothing, "-")
     }
 
     fn tell(&self, book: &mut StepBook) {
@@ -228,11 +267,6 @@ impl Game for NewGame {
             book.does_not_say(group);
         }
     }
-}
-
-/// The run a save holds.
-fn run_of_a_save(_: &Json) -> Result<RunState, String> {
-    Err("a walk that begins on a saved run is not played yet: only a fresh run".to_owned())
 }
 
 fn alert(level: Alert) -> u8 {

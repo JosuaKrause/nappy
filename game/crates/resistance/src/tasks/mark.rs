@@ -4,7 +4,7 @@
 
 use super::{REACH, guard};
 use base::{Cell, Rect, Vec2};
-use facts::{ChalkMarks, EventId, WorldMap};
+use facts::{ChalkMarks, EventId, Mover, WorldMap};
 use ports::{AroundHer, EventPhase, Sight, StartAsk, StartRule};
 
 /// How near her middle has to come for a mark in her view to be noticed, in px.
@@ -114,11 +114,17 @@ fn nearest_alley(marks: &ChalkMarks, her: Vec2, around: &AroundHer<'_>) -> Optio
 
 /// Whether nothing of a drawing in `drawing` round `at` would be in her view.
 pub(super) fn is_unseen(around: &AroundHer<'_>, drawing: Rect, at: Vec2) -> bool {
-    allows(around, &[StartRule::DrawingOffTheView], drawing, at)
+    allows(around, &[StartRule::DrawingOffTheView], drawing, None, at)
 }
 
 pub(super) fn is_open(around: &AroundHer<'_>, rules: &[StartRule], at: Vec2) -> bool {
-    allows(around, rules, Rect::default(), at)
+    allows(around, rules, Rect::default(), None, at)
+}
+
+/// As [`is_open`] for a man who is put down there: a heap of garbage makes way for him, so it refuses him no place.
+pub(super) fn is_open_to_a_man_put_down(around: &AroundHer<'_>, at: Vec2) -> bool {
+    let man = Some(Mover::put_down());
+    allows(around, &StartRule::CONTACT_GROUND, Rect::default(), man, at)
 }
 
 /// The tile's own question of the siting: whether nothing stands on it today.
@@ -130,11 +136,17 @@ pub(super) fn nothing_stands_on(around: &AroundHer<'_>, tile: Cell) -> bool {
     )
 }
 
-fn allows(around: &AroundHer<'_>, rules: &[StartRule], drawing: Rect, at: Vec2) -> bool {
+fn allows(
+    around: &AroundHer<'_>,
+    rules: &[StartRule],
+    drawing: Rect,
+    mover: Option<Mover>,
+    at: Vec2,
+) -> bool {
     let asked = StartAsk {
         her: Vec2::INF,
         drawing,
-        mover: None,
+        mover,
         in_sight: false,
     };
     let sight = Sight {
