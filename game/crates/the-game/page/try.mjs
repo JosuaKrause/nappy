@@ -35,6 +35,7 @@ const [WIDTH, HEIGHT] = [480, 270];
 const TITLE_TAP_BUTTON = [640, 480];
 const PAUSE_BUTTON = [1218, 62];
 const CONTINUE_BUTTON = [562, 483];
+const MIDDLE = [640, 360];
 const WALK_TO = [1150, 600];
 // Shares of the picture's px that are another colour. People and cars passing change a few in a hundred; a street that
 // scrolls under her, and the dim of the pause, change far more.
@@ -271,7 +272,6 @@ try {
     } finally {
       for (const arrow of arrows) await key('keyUp', arrow);
     }
-    await hasCome('she does not walk: the day never came to her walk', 'while_she_walks');
   };
   // The pause dims the street and holds the world still.
   const paused = (before) => until('the pause does not come: the street goes on as before', async () => {
@@ -305,8 +305,13 @@ try {
 
   step = 'a day begun by a key';
   await press('Space');
-  await hasCome('a key on the title begins no day: the title stays', 'in_the_morning', 'while_she_walks');
-  const atHerDoor = await settled('the day does not begin: the picture after the title never comes to rest', 'the-door');
+  await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
+  await settled('the day does not begin: the picture after the title never comes to rest', 'the-morning');
+  // The morning shows the city before her door and waits for a press. Only from her door is a walk told: the press
+  // that ends the morning moves the picture by itself.
+  await press('Space');
+  await hasCome('the morning stays: a key does not bring her to her door', 'while_she_walks');
+  const atHerDoor = await settled('the day does not come to her door: the picture never comes to rest', 'the-door');
   passed('a key begins the day');
 
   step = 'the walk';
@@ -330,13 +335,15 @@ try {
   await hasCome('the title does not come on a touchscreen', 'at_the_title');
   const title = await settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
   await tap(TITLE_TAP_BUTTON);
-  await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning', 'while_she_walks');
-  await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-door-on-a-phone')) > SCROLLED);
-  const door = await settled('the day does not begin after the tap: the picture never comes to rest', 'the-door-on-a-phone');
+  await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
+  await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
+  await settled('the day does not begin after the tap: the picture never comes to rest', 'the-morning-on-a-phone');
+  await tap(MIDDLE);
+  await hasCome('the morning stays: a tap does not bring her to her door', 'while_she_walks');
+  const door = await settled('the day does not come to her door after a tap: the picture never comes to rest', 'the-door-on-a-phone');
   passed('a tap begins the day');
   await tap(WALK_TO);
   await until('she does not walk: a tap on the street leaves it standing still', async () => shareChanged(door, await picture('the-walk-on-a-phone')) > SCROLLED);
-  await hasCome('she does not walk: the day never came to her walk', 'while_she_walks');
   passed('a tap walks her');
   const there = await settled('the street does not come to rest after the walk by a tap', 'the-walk-on-a-phone');
   await tap(PAUSE_BUTTON);
