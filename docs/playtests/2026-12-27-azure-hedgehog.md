@@ -69,3 +69,12 @@
 16. **Read as:** (the assistant's interpretation, not the player's words)
 
     The way of counting a plan debate stands in the rule on how a design is made, and each debate's count is made and kept when its plan is signed and again when it is built. The user's own audit skill (outside this repository) has the method, the table of every sub-agent by exact model, and the list of where each figure is kept.
+
+17. **The player's words.**
+
+    > yeah let's implement the implicit stats, like how many times a review came back etc
+    > all go together
+
+18. **Read as:** (the assistant's interpretation, not the player's words)
+
+    Said after the table of every sub-agent by exact model, when the session called its own grades of little use for comparing models and how often a review came back of more. The figures are worked out from GitHub and the transcripts and need nobody to write them down; all figures on the models stand in one place and one overview, outside this repository.
