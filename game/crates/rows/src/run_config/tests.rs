@@ -687,3 +687,26 @@ fn parent_accepts_mother_and_father_and_nothing_else() {
         assert_eq!(debug(&["--parent", word]).parent_override(), "", "{word}");
     }
 }
+
+/// The day's map is the one layer with a name and no number.
+#[test]
+fn the_map_is_named_among_the_layers() {
+    for (named, numbers) in [
+        (page("?debug=1&layers=map"), vec![]),
+        (page("?debug=1&layers=1,map,3"), vec![1, 3]),
+        (debug(&["--layers", "3,map"]), vec![3]),
+    ] {
+        assert!(named.asks_for_the_map());
+        assert_eq!(named.layers_override(), numbers);
+    }
+    for not_named in [
+        page("?debug=1&layers=1,3"),
+        page("?debug=1&layers=maps"),
+        page("?layers=map"),
+        page("?debug=1&map=1"),
+        debug(&["--layers", "1"]),
+        debug(&[]),
+    ] {
+        assert!(!not_named.asks_for_the_map());
+    }
+}

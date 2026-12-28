@@ -157,6 +157,7 @@ pub struct RunConfig {
     /// `Vec2::ONE`.
     step_rate: Vec2,
     layers_override: Vec<i64>,
+    map_override: bool,
     /// Starts as `false`.
     player_view_requested: bool,
     /// Starts as `false`.
@@ -244,6 +245,7 @@ impl RunConfig {
         let building_flash_gap = flags.building_flash_gap_reporting(&mut refused);
         let ground_mode = flags.ground_mode_reporting(&mut refused);
         let layers_override = flags.layers_override_reporting(&mut refused);
+        let map_override = flags.map_override();
         let zoom_override = flags.zoom_override_reporting(&mut refused);
         let zoom_out_seconds = flags.zoom_out_seconds_reporting(&mut refused);
         let recipe_path = flags.recipe_path();
@@ -302,6 +304,7 @@ impl RunConfig {
             ground_mode,
             step_rate,
             layers_override,
+            map_override,
             player_view_requested: flags.player_view_requested(),
             overview_requested: flags.overview_requested(),
             zoom_override,
@@ -613,6 +616,11 @@ impl RunConfig {
     /// The overlays `--layers` starts on, read-only; empty when none was given.
     pub fn layers_override(&self) -> &[i64] {
         &self.layers_override
+    }
+
+    /// Whether `--layers` names the day's map, which starts it on.
+    pub fn asks_for_the_map(&self) -> bool {
+        self.map_override
     }
 
     /// Whether `--player-view` asked for the frame a player sees.
