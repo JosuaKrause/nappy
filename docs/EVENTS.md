@@ -1145,7 +1145,7 @@ driving": "yes to the police car hitbox".)* `police_patrol` and every copy of it
 down the road, the raid's pacing at her door, the investigating one at heat — carry
 `VehicleSpec`, as the fire engine and the unmarked van do (below), which makes them the only bodies that move.
 **The patrol car's body is the ground its model stands on at its real size**: its entry in the one table of the vehicles'
-sizes (`VehicleFootprint`, 85.5 by 41.8px of ground, which the screen shows shorter up it than across it), centred on the node
+sizes (`VehicleFootprint`, 85.5 by 41.8px of ground, which the screen shows shorter up it than across it), centred on the car's place
 and lying along the car's heading, turning as it turns (`VehicleSpec::on_the_ground_of()`). Its picture and its long shadow
 ([GRAPHICS.md](GRAPHICS.md), "The modelled police car") are laid by the same shape: the picture
 is drawn over it — the bottom of each view on the body's southern edge, the crowd car's own
@@ -1174,7 +1174,7 @@ crowd's crawl (30px/s) where she could step into its side, then comes back to it
 stroller out over the road in its way it waits. **It gives way where the crowd's cars do**: short of a
 zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where
 `Keeper::give_way_at_junctions()` stops the crowd's cars (`CarDriving::room_to_its_line()`,
-asking the same `GiveWay` rules the crowd's cars do).
+asking the same give-way rules the crowd's cars do, `base::crowd_numbers`).
 For a zebra on the far side of a junction it holds at the junction's entry line, where a red light
 stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `Car::road_before_a_figure()`). That is decided before its nose reaches the box, from `tuning::CAR_JUNCTION_SIGHT`
 (200px) short of it, with her wanting to cross at either tile of that zebra — within
@@ -1208,7 +1208,7 @@ as long as the road she stands on asks for (`tuning::car_horn_time()`; 2.2s on a
 the exclamation mark over her head (`CarDriving::closes_on()`), which is longer than walking off
 the carriageway with the doubled margin, which `base/src/tuning/tests.rs` holds — the
 warning is stated in seconds of the car's own travel, so no row's numbers can break it. The doubled red caret is over the car whenever staying put in its lane
-would end the day (`ExcitementSource::will_be_lethal()`). The car does not end the day (`ends_the_day()` is false): what that decides —
+would end the day (`ExcitementSources::will_be_lethal()`). The car does not end the day (`ends_the_day()` is false): what that decides —
 a route wall, a field kept clear, the doubled telegraph margin — is about a place that ends the day,
 and this is a car on a road. A loss to it names `police_patrol` as its cause.
 
@@ -1519,9 +1519,9 @@ is drawn from the one picture its model has for the sidewalk it stands on, one o
 
 - **The market stall has a front**: its seller looks along the sidewalk to the junction that is nearer
   (`placing::parked_heading()`), and out of an alley in whose mouth it stands, where it is as wide as the alley.
-- **Half of the dug-up sidewalks have two people at work** (`SiteCrew`), by the place a site is at, on a clock of the
+- **Half of the dug-up sidewalks have two people at work** (`rows/src/site_crew.rs`), by the place a site is at, on a clock of the
   site's own: no two sites are in step, and a paused game holds them still.
-- **The restaurant's guests and waiter and the stall's seller move** (`SidewalkPeople`), in a round of eight seconds on a
+- **The restaurant's guests and waiter and the stall's seller move** (`rows/src/sidewalk_people.rs`), in a round of eight seconds on a
   clock of the place's own as well: they talk, eat, drink, wait and sell on their spot and no two of a restaurant do the same
   at once. It says nothing about her and changes nothing the thing does.
 - **What leans on a house stands only where one is**: the scaffolding everywhere, and on the upper sidewalk of a street
@@ -1967,7 +1967,7 @@ Each item quotes the code on this branch.
    bridge unhindered, inbox #1186 in gentle-owl), as the road of a street kept open for the fire's
    engine is (`KeptRoad`), with the escape's one notice at a time and its
    walk kept open in place of that), composed per walk (`Judge`, `street-judge/src/judge.rs`)
-   with a location's own ground (`LocationFit`), each asked against the dawn's plans and the draws
+   with a location's own ground (`dawn-draws/src/ground.rs`), each asked against the dawn's plans and the draws
    of the unit and the units touching it; a row drawn takes the location of its unit that weighs
    it most and offers it, and a location the first tile no rule refuses
    (`Ground`'s `offer()`, `dawn-draws/src/ground.rs`). Two things make that scope enough. A lethal row a unit draws
@@ -2826,7 +2826,7 @@ neighbourhood's own rather than a patrol's.
 | `ice_cream_van` | Recurring | 2 | The `busker` argument one size up: nothing about it is threatening, it is simply interesting. The widest ordinary radius in act I. `Pavement::Parked` on the sidewalk, and solid on the ground it covers at real size (`VehicleFootprint`), its seller at work in the window: a thing children cross a road to reach rather than a thing standing in one. A **wall** by passability — 189px of charging disc leaves no lane of a sidewalk free — so the street it is on is one she walks the far side of. |
 | `food_cart` | Recurring | 2 | A dark green cart at the kerb of her sidewalk, a steaming pan on its plank top and the vendor at it under a yellow and green striped umbrella, days 2 to 7 *(minty-hedgehog 13: "food cart")*. **A pinch, not a wall**: it takes the kerb lane of the sidewalk and leaves her the frontage lane, so it is **friction** and the day weights it onto the sidewalks her routes run along, where every other standing row on a sidewalk is a wall the day keeps off them. Friction by each of the three readings `event_rules::role_for()` makes, all off the row's own numbers: by fit, pinned `Pavement::AtTheKerb` on the middle of the tile against the curb, its 14px body (`obstructs_within()`, half the cart's 28px where it meets the ground) leaves 40px to the frontage on a street running across and 46 on one running up, over the 28px she needs (`sidewalk_stance::HER_WIDTH`), which the row says it does (`leaves_a_lane()`), and a body over 26px would be refused on load; by what it charges for, intensity 10 over 16 to 38px, its `line_reach()` stops short of the far lane, 36px away at the nearest, so the peak and the outer radius move together or not at all; by cost, walking through its middle costs a little more than walking round it, its line in [COSTS.md](COSTS.md), far under `event_rules::WALL_WORTH_OF_COST`. The vendor and the grill are heard at the cart and not across the street. **What it costs is the lane**: the walkers of the kerb lane step round it into hers (`game/crates/crowd/src/walkers`), so the choice at a cart is to squeeze past with whoever is coming the other way, wait for the lane to clear, or cross; by act III the sidewalks are emptied and the cart is gone with them. Never in a junction box (weight 0 there), a one-second warning though the contract asks less of a stationary row, no caret and no badge: the umbrella is its own cue the length of a street. Drawn in its side picture on an east-west street and its end picture on a north-south one, so its long side lies along the kerb (`FigureLook`). Weight 1.2, cap 8. The picks (a pinch that is friction, at the kerb on sidewalks only, days 2 to 7, a still picture with no line of customers) are open to overturn. |
 | `reversing_lorry` **lethal** | Recurring | 3 | Act I's second lethal thing, teaching the opposite lesson to the cyclist. That one comes *at* you and the answer is to get off the pavement; this one is **stationary**, so only walking up to it ends the day. The beeper is the telegraph. It stands `Pavement::AgainstTheBuilding`, turned to face out of the frontage with its box in the wall, where the picture is cut, and its nose at the curb, so it is solid from the houses to the curb; the day's rules read a disc of 28px, inside the 46 that ends the day. |
-| `charging_dog` **lethal** | Recurring (`SpawnMode::AheadOfPlayer` on `RUN_TAUGHT_DAY`, `SpawnMode::Map` after) | `RUN_TAUGHT_DAY` | **The one thing running is the answer to**, and the day the run is taught. Warned of first: its badge is up alone for half a second (`WarningSpec::badge_notice()`), then it is created just off screen down her heading and spends `telegraphs_for()` 4.5s visibly closing at the stand-off, then chases at 175.5px/s for `tuning::PURSUIT_TIME` — the gold timing every pursuer sent from off screen is fitted to ("Everything arrives from off screen"); walking away, the whole approach is spent in sight, and walking straight away still loses inside the row's own budget. Its 150px field is **wider than the stand-off** — a narrower one is a field the pursuer is never inside, so the warning would emit nothing at her and the `!` over her head would never go up; `validate_pursuit` refuses that. `max_per_day` 3, because a street with three of them turns the run button from an answer into a second walk speed. It trots off at 110px/s rather than blinking out: a dog that gives up in front of her and is then not there says the chase was never real. No `last_day`: it recurs after `RUN_TAUGHT_DAY`, but only that one day sites it on her exact heading — past it, `spawn_mode_on()` answers `SpawnMode::Map` and the row is placed on a tile and met by routing into it, the way `alley_robbery` is, rather than sited by the director — see "Where an event happens" above. **It does not stop being director-sited, either.** Past `RUN_TAUGHT_DAY` a `SpawnMode::Map` placement waits for her — `DaySwitch` 130px, inside its own 150px outer radius — rather than announcing itself the moment it streams in, in **three stages**: sitting while it waits; once it notices her, it stands up, comes round to her as it does, and warns, head low, teeth bared and barking (`ChargingDogLook`), standing where it is while she stays inside that radius (`PursuitSpec::stands_for_its_notice()`: "Every charger that does not arrive charging warns first"), sitting again once she is back outside it, and charging if she is still inside once its 1.75s warning has run (`PursuitSpec::warns_for()`); then the gallop. And `Director` now and then still sends the day-3 shape itself — warned first, off her heading, already noticing her, no tip, `queue::CHARGING_DOG_SPRINKLE_CHANCE` of the days it is eligible — so the lesson's dog and the later dogs are one animal, and the guarantee plus the tip are the whole of the difference. The lesson's dog is handed out as `charging_dog_tutorial` (`EventCatalogue::lesson_of()`), the dog under an id of its own, so GoatCounter counts it apart; nothing about it differs from the dog's row but the id. See "Where an event happens" and `EventDef::notice_on()`. |
+| `charging_dog` **lethal** | Recurring (`SpawnMode::AheadOfPlayer` on `RUN_TAUGHT_DAY`, `SpawnMode::Map` after) | `RUN_TAUGHT_DAY` | **The one thing running is the answer to**, and the day the run is taught. Warned of first: its badge is up alone for half a second (`WarningSpec::badge_notice()`), then it is created just off screen down her heading and spends `telegraphs_for()` 4.5s visibly closing at the stand-off, then chases at 175.5px/s for `tuning::PURSUIT_TIME` — the gold timing every pursuer sent from off screen is fitted to ("Everything arrives from off screen"); walking away, the whole approach is spent in sight, and walking straight away still loses inside the row's own budget. Its 150px field is **wider than the stand-off** — a narrower one is a field the pursuer is never inside, so the warning would emit nothing at her and the `!` over her head would never go up; `refusal_of_pursuit()` refuses that. `max_per_day` 3, because a street with three of them turns the run button from an answer into a second walk speed. It trots off at 110px/s rather than blinking out: a dog that gives up in front of her and is then not there says the chase was never real. No `last_day`: it recurs after `RUN_TAUGHT_DAY`, but only that one day sites it on her exact heading — past it, `spawn_mode_on()` answers `SpawnMode::Map` and the row is placed on a tile and met by routing into it, the way `alley_robbery` is, rather than sited by the director — see "Where an event happens" above. **It does not stop being director-sited, either.** Past `RUN_TAUGHT_DAY` a `SpawnMode::Map` placement waits for her — `DaySwitch` 130px, inside its own 150px outer radius — rather than announcing itself the moment it streams in, in **three stages**: sitting while it waits; once it notices her, it stands up, comes round to her as it does, and warns, head low, teeth bared and barking (`ChargingDogLook`), standing where it is while she stays inside that radius (`PursuitSpec::stands_for_its_notice()`: "Every charger that does not arrive charging warns first"), sitting again once she is back outside it, and charging if she is still inside once its 1.75s warning has run (`PursuitSpec::warns_for()`); then the gallop. And `Director` now and then still sends the day-3 shape itself — warned first, off her heading, already noticing her, no tip, `queue::CHARGING_DOG_SPRINKLE_CHANCE` of the days it is eligible — so the lesson's dog and the later dogs are one animal, and the guarantee plus the tip are the whole of the difference. The lesson's dog is handed out as `charging_dog_tutorial` (`EventCatalogue::lesson_of()`), the dog under an id of its own, so GoatCounter counts it apart; nothing about it differs from the dog's row but the id. See "Where an event happens" and `EventDef::notice_on()`. |
 | `chatting_mother` | Recurring | 1 | Another mother with a pram, pacing a beat of a block's side like `homeless_yeller`: the ten or twelve tiles along a street's sidewalk unless something cuts it short, one to five tiles inside a junction box (`Location::run()`). Her ambient field is person-scale (intensity 4.5, near a passer-by's 4.2) and tight (56/70px — the inner radius sits just outside her capture, which the catalogue's own check requires), so a normal pass costs a normal close pass. Entering `detain_distance()` (48px, more than half of either sidewalk's band, so neither lane of her own pavement walks past her while the far pavement still does) of an instance that has not chatted yet locks the player's movement input for `detains_for()` (5s) — the one mechanic in the catalogue that takes the controls away rather than costing a meter; the existing idle rules price the stop, so nothing new prices the time. While the conversation runs and the baby is **awake** it adds a flat `tuning::CHAT_EXCITEMENT` (25) over the whole capture; **asleep** it adds nothing, gated on the baby's own state read from `HerNow::baby_is_awake` rather than scaled through `SLEEPING_SENSITIVITY` — a *pure* time loss means exactly zero, not a smaller number. One conversation per instance: she is then spent as a detainer and departs like a `dog_walker`. **She raises no thought about a thing seen** (`ThoughtSpec::none()`): neither harmless line is true of her (her hold reaches 48px and costs a 5s stop, and her field is under the walking decay), and a passer-by is neither to avoid nor to point at (inbox #2066 in velvet-kestrel). |
 
 ### Act II — Something is off (days 4–7)
@@ -3101,7 +3101,7 @@ and nothing more, awake or asleep. `no_two_roadblocks_notice_her_from_the_same_g
 (`an-event/src/that_chase/far_guard/tests.rs`) the guard at the far post.
 
 **The escape offers its rows per street rather than per city, on the day's own ground** — a row
-fits a location of the street on the day's answer for the row (`LocationFit`, over
+fits a location of the street on the day's answer for the row (`dawn-draws/src/ground.rs`, over
 `RowGround::offers_for()`), since the chains already say which streets exist for it. *(Inbox #785 in
 minty-lemur: "does the escape use the same placement rules as the regular game? it doesn't seem
 like it does. it should, though.")* So every refusal a day makes of a tile holds here — a closed
@@ -3154,7 +3154,7 @@ placement rules keep the bodies off the route; in the escape they stand on it, s
 refused when, with the seals and everything already planned whose reach touches the street, it
 would leave neither sidewalk of a chain street walkable from end to end
 (`WalkGround::leaves_a_sidewalk_open()`, which asks the day's own
-`closes_a_walked_sidewalk_band()` of both bands), or when the ground around it would no longer join
+`closes_a_sidewalk_band()` of both bands), or when the ground around it would no longer join
 up everything it joined without it (`WalkGround::keeps_the_walk_joined()`, the day's line rule at a
 junction asked of a box round the placement, its whole rim the arms) — which is what keeps an alley's mouth
 in the middle of a block open as well as the street it opens onto. The bodies are counted as they
@@ -3168,7 +3168,7 @@ drives, the escape's unmarked van included, moves and so closes no ground. A pur
 could come within his catch, and the hunting roadblock's guard catches inside his band, so a
 roadblock counts at its band. A refused candidate is never a fallback, so a street with no such
 ground simply carries one fewer. The rule is one type
-(`WalkGround`), stated over the walk it is handed (`RouteSource`), which any spec that keeps the
+(`WalkGround`), stated over the walk it is handed (`DayWalk`), which any spec that keeps the
 walk open (`DaySpec::keeps_her_walk_open()`, the city section's) has the judge ask; a day keeps its
 routes through its corridor's own rules instead.
 
@@ -3224,7 +3224,7 @@ cell whose only free tiles lie beside a neighbor's thing goes without.
 Nothing is dropped after planning, so the day is never illegal on the way. A walk's sitings (the dusk fire, day 6's
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.
 The escape's draw asks none of the route rules, since its walk grows no corridor
-(`RouteSource.corridor()`), and its walk is kept open by its own rule (`WalkOpen`).
+(`DayWalk::Escape`), and its walk is kept open by its own rule (`WalkOpen`).
 The route tiles home no longer reaches after the dawn and after
 a walk are, by the rules, none.
 
@@ -3235,9 +3235,9 @@ it.
 
 ## The emission model
 
-An event never pushes a value at the baby. Each frame the baby asks the world for the total
-stimulus at its position, and the world sums `contribution_at()` over every live source — an
-event's is its own noise (`game/crates/an-event/src/the_event/noise.rs`), over the field the event
+An event never pushes a value at the baby. Each frame the baby asks for the total stimulus at
+its position and sums what every live source gives there (`sources_at()`,
+`ports::ExcitementSources`) — an event's is its own noise (`game/crates/an-event/src/the_event/noise.rs`), over the field the event
 states:
 
 ```rust
@@ -3272,7 +3272,7 @@ only one tile thick (`tuning::THIN_WALL_SHIELD_DEPTH`, half a tile), measured fr
 ground — `WorldMap::wall_between()`. Thick or thin is decided tile by tile: a building tile is part of
 something thicker when one of its corners is a point where four building tiles meet, and otherwise
 it is part of a one-tile wall, the bend of an L of them included. Every source asks it, the crowd's
-walkers and cars too (`crowd/src/keeper/excitement.rs`, through the same `ExcitementSource.contribution_at()`), horn and bump jolts included. A line across
+walkers and cars too (`gives_at()` in `crowd/src/keeper/excitement.rs`), horn and bump jolts included. A line across
 a one-tile wall is blocked at its middle, square or slanted, except within half a tile of an open
 end of the wall. A building two tiles thick has its points a tile in only along its middle line, so
 it blocks a line across it only away from its ends: within a tile of an open end a line straight
@@ -3285,7 +3285,7 @@ shields her from nothing. The line runs from the source's own place — a flock'
 row's middle — to her centre, and is asked only once the field is positive. It is the deeper test
 beside the pursuer's catch, which refuses a line that touches a building at all (`WorldMap::clear_line()`,
 "Running that matters" in docs/MECHANICS.md). **The meter, the halo and the caret read the same
-answer**: the meter's sum and the halo's pick both call `contribution_at()`, and the caret's
+answer**: the meter's sum and the halo's pick both call `sources_at()`, and the caret's
 projection asks the wall between where the two bodies will be at each step, so a car about to come
 out from behind a building expects what it will land once it is out. **Indoors the building's own
 walls answer it**: every source there stands on the building's map (`game/crates/escape-building`, a
@@ -3308,12 +3308,13 @@ pass measured that way — see `homeless_yeller`'s own entry above for the row t
 
 **`EventDef::emission_at_distance()` is the one place the two parts are put together**, and
 everything that prices this row goes through it: the cost table below, the placement rules that
-read what a row denies, and `contribution_at()` above, which is what the baby is actually charged.
-The event hands it `current_intensity()` rather than the catalogued peak, so **the telegraph and
+read what a row denies, and `sources_at()` above, which is what the baby is actually charged.
+The event hands it its loudness of the moment (`loudness()`, in `noise.rs`) rather than the
+catalogued peak, so **the telegraph and
 the pulse damp the core by the same fraction they damp the field by** — a leaf blower between
 bursts is a quarter of a wall inside a quarter of a busker, not a full wall inside a quiet field.
 A row with no core comes back as `field::falloff` on its own field and nothing else, bit for bit;
-no suite walks the catalogue to hold that.
+no test walks the catalogue to hold that.
 
 **The field is the Minkowski sum of the body and a kernel.** `field::falloff()` is still the one
 arithmetic home and still prices a plain distance `d` — what changed is what `d` means.
@@ -3444,7 +3445,7 @@ density breaks quietly, and which half of it is a problem is worth being exact a
 So the rule the scheduler enforces at placement is: **nothing else happens inside a lethal
 event's field.** A lethal event keeps its whole outer radius clear of every other event,
 and it is the one spacing rule with no fallback — a firefight that cannot find room is simply
-not placed. **No suite walks a
+not placed. **No test walks a
 planned day for the rule, because a walk would find no field to ask.** `event_rules::role_for()`
 gives a lethal row placed on a tile the `BlockerRole::Wall` role unless the row is a one-shot, a scenery row or
 an ambient one (the last two keep the role `NONE`, as does a plan built without `give_role()`),
@@ -3572,7 +3573,7 @@ is a decision about what a thing is (a pure obstruction) rather than a number no
 *positive* exemption is the one that still needs naming by hand.
 
 **Running is correct on exactly one row in the catalogue, and every other row is why that is a
-threshold rather than a taste.** Running costs `EXCITEMENT_FROM_RUNNING` (14.0/s) *and* collapses
+threshold rather than a taste.** Running costs `FROM_RUNNING` (14.0/s) *and* collapses
 the decay from 6.0/s to 0.5/s, so it is a fixed price per second against a saving that is only ever
 the shorter exposure — which means walking wins on every field whose mean emission along the line
 sits under about 30/s, and that is every row but `car_accident`. The crash is the one asked to cost
