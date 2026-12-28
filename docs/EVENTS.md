@@ -3136,7 +3136,7 @@ streets and the caps)*, each a setting of the city section's spec
   and the catalogue's rows are not the escape's (above).
 
 **And the ground she is put down on is refused to everything that could already be reaching her**
-(`EventScheduler.clearance_around_her`), because *"the spawning shouldn't be a check. the pathing
+(`event_rules::clearance_around_her()`), because *"the spawning shouldn't be a check. the pathing
 should start from the position. then obstacles can never happen."* Two reaches, and the wider one
 wins: a row with a body keeps her body plus its body clear, and a lethal row keeps its whole
 **outer radius** clear — the radius `EventManager` raises the doubled exclamation mark over,
@@ -3159,25 +3159,25 @@ junction asked of a box round the placement, its whole rim the arms) — which i
 in the middle of a block open as well as the street it opens onto. The bodies are counted as they
 stand for the whole walk and at the body they have: the roadblock's band
 after its guard has gone, a burst at the crater it leaves, each recentred and laid along the street
-the way a live event's body (`EventBody`) builds it, and the seals with them. **The ground a
+the way a live event's body is built, and the seals with them. **The ground a
 deadly row's catch shuts where it holds its place is counted as ground she cannot cross**, as
 well as the body under it (`walk_ground::held_by()`, `EventDef::catch_shuts_within()`), since a
 sidewalk left open past a body but inside its catch is a walk that ends the section. A car that
 drives, the escape's unmarked van included, moves and so closes no ground. A pursuer's post counts, since he notices her before she
 could come within his catch, and the hunting roadblock's guard catches inside his band, so a
 roadblock counts at its band. A refused candidate is never a fallback, so a street with no such
-ground simply carries one fewer. The rule is one class
+ground simply carries one fewer. The rule is one type
 (`WalkGround`), stated over the walk it is handed (`RouteSource`), which any spec that keeps the
 walk open (`DaySpec::keeps_her_walk_open()`, the city section's) has the judge ask; a day keeps its
 routes through its corridor's own rules instead.
 
 | id | kind | where | Behaviour |
 | --- | --- | --- | --- |
-| `finale_explosion` | Scripted | the chains' carriageways, and once a beat indoors | The bang she hears and does not see *(minty-lemur #785, the player: explosions off screen with a warning sign showing the explosion; craters already there when she walks toward them)*. **Set off by a place, under its badge** (`EventDraft::set_off_within()`, `SetOffWatch`): the plan the escape's bag puts on the road is not in the world until she comes within about 1045px of it (`SetOffWatch`: out of her sight however far her view leads her, and as far again as the view can come in its badge; never less than `event_catalogue::FINALE_EXPLOSION_SET_OFF_WITHIN`, its field's 520px reach and as far again as she runs in its badge and its bang, so heading straight at it, at a walk or a run, she hears none of its bang); then its screen-edge badge goes up, the mushroom cloud (`art/events/explosion.svg`, `Look::Explosion`, drawn only in the badge, `LookSpec::drawn_only_in_its_badge()`), pointing at it for `tuning::WARNING_ALONE_MAX`, and once that has run it goes off there, its telegraph spent, **only while everything it puts on the screen there, the crater it leaves included, is out of her sight** (`EventFootprints.footprint_of()`). It comes all at once (`EventDef::comes_all_at_once()`), so the badge is the whole of its notice: its badge goes up only where her running for the whole of it cannot bring the place into her sight (`SetOffWatch`), so it never comes down without its bang, and it is badged though it is neither lethal nor fast, the player's explicit ask (`EventDef::announces_its_coming()`). Its fairness is its badge's: the flat second a warning first owes. **The crater comes as it goes off** (`Aftermath::then()`, `EventStreaming.set_off()`), on the tick its place was found out of her sight, so a crater she walks toward stands before she can see it; it is `lane_crater`, one lane of the street wide. **The sky lights up as it goes off** (`LookSpec::flashing_as_it_goes_off()`, `BlastLight`, `FlashRhythm`): the city's light lifted toward the blast's, with fainter far flashes between, never more than three in a second, and her view shaken a little by the share of its strength that lands on her (`ViewShake`). Peak 24 over a 300–520px band, for 1.2s. Not lethal: *the danger is always noise*. Craters stand from the section's start only as the escape's seals (`SealPlanner`); every other crater is an explosion's that went off earlier in her walk. **Indoors it is the explosion outside** (`EventCatalogue::explosion_outside()`): the same field without its crater, neither set off by a place nor warned first, coming every `event_catalogue::FINALE_EXPLOSION_INTERVAL` where she stands with its notice already over, no wall stopping it (the field passes walls), and every hallway window lit as it comes; none comes while she is on the right stairs with the masked man after her (`EventPlan::stay_off()`). |
+| `finale_explosion` | Scripted | the chains' carriageways, and once a beat indoors | The bang she hears and does not see *(minty-lemur #785, the player: explosions off screen with a warning sign showing the explosion; craters already there when she walks toward them)*. **Set off by a place, under its badge** (`EventDraft::set_off_within()`, `sent_to_her/set_off.rs`): the plan the escape's bag puts on the road is not in the world until she comes within about 1045px of it (out of her sight however far her view leads her, and as far again as the view can come in its badge; never less than `event_catalogue::FINALE_EXPLOSION_SET_OFF_WITHIN`, its field's 520px reach and as far again as she runs in its badge and its bang, so heading straight at it, at a walk or a run, she hears none of its bang); then its screen-edge badge goes up, the mushroom cloud (`art/events/explosion.svg`, `Look::Explosion`, drawn only in the badge, `LookSpec::drawn_only_in_its_badge()`), pointing at it for `tuning::WARNING_ALONE_MAX`, and once that has run it goes off there, its telegraph spent, **only while everything it puts on the screen there, the crater it leaves included, is out of her sight** (`event_boxes::footprint_of()`). It comes all at once (`EventDef::comes_all_at_once()`), so the badge is the whole of its notice: its badge goes up only where her running for the whole of it cannot bring the place into her sight, so it never comes down without its bang, and it is badged though it is neither lethal nor fast, the player's explicit ask (`EventDef::announces_its_coming()`). Its fairness is its badge's: the flat second a warning first owes. **The crater comes as it goes off** (`Aftermath::then()`, `EventsAtHand::set_off()`), on the tick its place was found out of her sight, so a crater she walks toward stands before she can see it; it is `lane_crater`, one lane of the street wide. **The sky lights up as it goes off** (`LookSpec::flashing_as_it_goes_off()`, `BlastLight`, `FlashRhythm`): the city's light lifted toward the blast's, with fainter far flashes between, never more than three in a second, and her view shaken a little by the share of its strength that lands on her (`ViewShake`). Peak 24 over a 300–520px band, for 1.2s. Not lethal: *the danger is always noise*. Craters stand from the section's start only as the escape's seals (`game/crates/seals`); every other crater is an explosion's that went off earlier in her walk. **Indoors it is the explosion outside** (`EventCatalogue::explosion_outside()`): the same field without its crater, neither set off by a place nor warned first, coming every `event_catalogue::FINALE_EXPLOSION_INTERVAL` where she stands with its notice already over, no wall stopping it (the field passes walls), and every hallway window lit as it comes; none comes while she is on the right stairs with the masked man after her (`EventPlan::stay_off()`). |
 | `lane_crater` | Scripted | wherever a burst went off | What an explosion leaves in the road, for the rest of the sequence (`duration` 0): a hole one lane wide (`art/props/impact_crater_1x1.svg`, 32px). Silent and solid, with `barricade`'s own radii; `obstructs_within()` 16, half the picture, so the ground she cannot walk on is exactly the hole she can see. A burst stands on a road tile's centre, the middle of one lane, so the crater covers that lane's tile and no other: **the other lane stays a car's**, and a truck sent down her street drives round the hole by it (`WayOn::driven()`), where a crater across the whole road would refuse every truck for the streets either side of it *(minty-lemur #785: trucks first among what she meets in the escape; PLAYTEST-50 5: craters of 1x1, 2x2 and 3x3 tiles)*. She walks round it as round any body. |
-| `impact_crater` | Scripted | across the streets the escape seals | The 2x2 crater, for the rest of the sequence (`duration` 0): one of the escape's four seal pictures, where `SealPlanner._hard_positions` spaces three of them across a street, and no truck drives there. Silent and solid, with `barricade`'s own radii; `obstructs_within()` 32 against a 64px picture, so the ground she cannot walk on is exactly the hole she can see. No `aftermath.scar_id()`: the escape is the last thing in a run, so there is nothing for a scar to persist into. |
-| `masked_pursuer` | Scripted | the stairwell the fire did not close | A masked man running down the stairs after her *(inbox #2568 in frosty-elk, the player: "second you enter in the middle and the man chases from the top floor")*. **Mobile, not a pursuer (`EventDef::pursues()`)**: he runs a line (`InteriorMapPlan.run_down_the_stairs()`), from the top flight past the doorway she comes out of to the lobby's landing, and a flight leaves no room beside it, so the answer is speed: **she has to run to the lobby's door** *(inbox #764 in minty-lemur, the player: "player should have to run to the door")*. A pursuer would be shaken off by a third of a second of running (`tuning::PURSUIT_SHAKEN_OFF`), halfway down the first flight. He runs at the pace of everybody who chases her on foot (`tuning::PURSUER_SPEED`, 175.5px/s) against her walk of 124 and her run of 227; lethal within 23.5px of her (`EventDef::lethal_reach()`, `event_catalogue::MASKED_PURSUER_CATCH`, inside the 28px core his field shares with the roadblock's guard), wider than the 11.5px of play she has either side of a flight's middle, so nobody stands aside; no body, like everything mobile. **Her step onto the first floor's door to his stairs sends him** (`EventPlan::come_whenever_she_steps_on()`, `SetOffWatch`): his badge goes up on that tick, and 0.22s later (`event_catalogue::MASKED_PURSUER_BADGE_ALONE`), before the door has put her down where she would see him appear, he comes into the world on the first steps of the top flight (`BuildingPlan.PURSUER_STARTS_DOWN`), running. That door puts her down on the landing, 58px below its doorway (`InteriorMapPlan.comes_out_at()`), and as the picture of his stairs is there, before which she cannot set off (`Stroller.come_out_of_a_door()`), he is on the flight above her, in her view, about 165px away. The warning he owes is his badge's time and what he then runs, counted from the straight line between where he starts and where she is put down (`event_catalogue::MASKED_PURSUER_STARTS_WITHIN`, 264.5px, `EventDef::warning_time()`). **A runner who stands no longer than 0.6s first gets through on every stick from straight left to 80 degrees below it, and a walker gets away only by holding her way as the picture appears, by a few px**: docs/MECHANICS.md, "She has to run to the door", says how long that is and what sets it, `tests/probes/escape_stairwell_guard_trigger.gd` measures it and `tests/test_interior_masked_man.gd` holds both ends. **There is no waiting him out**: his line passes within his catch of the doorway and of every corner of its landing, and each step onto the door sends a fresh one from the top, the last one let go of out of her sight (`EventStreaming.let_go_of_the_last()`). His badge is up from the tick he comes until he is in her view (`BadgeModel`; `tests/test_interior_masked_man.gd`, `tests/test_badge_model.gd`). Drawn as the modelled guard, running from the tick he exists, turned to face where he is heading, the way a heated roadblock's guard charges in; his warning is his badge *(inbox #764 in minty-lemur, the player: an event that does not spawn already charging always needs a warning)*. His charging counter on the page is `masked-pursuer-*` (docs/TELEMETRY.md). |
-| `basement_steam` | Scripted | a fixed vent on the basement corridor | One blow of a vent that stands on a timer, and one sees at any moment which part of it it is at: wisps coming up while it warns, the cloud from wall to wall while it blows, and its last puffs, off the grate within a glance of the way being open and gone well before the next wisps, so that the bare grate is seen between two blows of every vent (`SteamLook`, from the time its vent rests, `EventPlan::rests_for()`). **It is a gate, not a lane to thread**: it stands on a cell where the basement corridor is **one tile wide** (`InteriorMap.BASEMENT_NARROWS` — the two jogs between its bands and one narrowing laid across the middle band), so her centre is held 30px out where the walls leave it 16px of play — there is no way past a vent that is blowing, and the answer is waiting rather than aiming. A vent in a two-row band leaves her the far row whichever row it stands on, which is why all three stand in the narrow stretches; each is a cell the walk to the exit cannot go round, checked by taking it out of the map. **The notice is what makes that fair, and `BodySpec::once_it_starts()` is what makes the notice worth anything**: the body goes down at the end of the telegraph rather than with the instance, and is withheld for as long as she is standing in the footprint, so a vent never closes around her. 25 over a 24–90px band, pulsing every 4s, for `event_catalogue::FINALE_STEAM_BLOWS_FOR`, which costs one blow 40 to 50 points awake (44, or 24 asleep) at the 30px a vent holds her out *(inbox #747: "steam should be 40 to 50")*; the pocket between two vents, shut at both ends, stays under the meter (`tests/test_interior.gd` measures both). The building places the vents themselves (`BuildingPlan`) — one plan on each narrow, each coming again on a period of its own out of `BuildingPlan.FINALE_STEAM_PERIODS` (`EventPlan::comes_again_every()`) — so each blow is one of these; between blows there is no instance at all, so a vent that is off costs nothing. **Its floor grate is there the whole time**, in the room's own picture (`BuildingRooms`), so the gate is in sight before it shuts and she times it from the corner rather than finding it by its notice. She walks over it between blows, and the cloud rises out of it. |
+| `impact_crater` | Scripted | across the streets the escape seals | The 2x2 crater, for the rest of the sequence (`duration` 0): one of the escape's four seal pictures, where the seals (`game/crates/seals`) space three of them across a street, and no truck drives there. Silent and solid, with `barricade`'s own radii; `obstructs_within()` 32 against a 64px picture, so the ground she cannot walk on is exactly the hole she can see. No `aftermath.scar_id()`: the escape is the last thing in a run, so there is nothing for a scar to persist into. |
+| `masked_pursuer` | Scripted | the stairwell the fire did not close | A masked man running down the stairs after her *(inbox #2568 in frosty-elk, the player: "second you enter in the middle and the man chases from the top floor")*. **Mobile, not a pursuer (`EventDef::pursues()`)**: he runs a line (`run_down_the_right_stairs()`, `escape-building/src/walks.rs`), from the top flight past the doorway she comes out of to the lobby's landing, and a flight leaves no room beside it, so the answer is speed: **she has to run to the lobby's door** *(inbox #764 in minty-lemur, the player: "player should have to run to the door")*. A pursuer would be shaken off by a third of a second of running (`tuning::PURSUIT_SHAKEN_OFF`), halfway down the first flight. He runs at the pace of everybody who chases her on foot (`tuning::PURSUER_SPEED`, 175.5px/s) against her walk of 124 and her run of 227; lethal within 23.5px of her (`EventDef::lethal_reach()`, `event_catalogue::MASKED_PURSUER_CATCH`, inside the 28px core his field shares with the roadblock's guard), wider than the 11.5px of play she has either side of a flight's middle, so nobody stands aside; no body, like everything mobile. **Her step onto the first floor's door to his stairs sends him** (`EventPlan::come_whenever_she_steps_on()`, `sent_to_her/set_off.rs`): his badge goes up on that tick, and 0.22s later (`event_catalogue::MASKED_PURSUER_BADGE_ALONE`), before the door has put her down where she would see him appear, he comes into the world on the first steps of the top flight (`PURSUER_STARTS_DOWN`, `escape-building/src/inside.rs`), running. That door puts her down on the landing, 58px below its doorway (`Building::comes_out_at()`, `escape-building/src/building.rs`), and as the picture of his stairs is there, before which she cannot set off, he is on the flight above her, in her view, about 165px away. The warning he owes is his badge's time and what he then runs, counted from the straight line between where he starts and where she is put down (`event_catalogue::MASKED_PURSUER_STARTS_WITHIN`, 264.5px, `EventDef::warning_time()`). **A runner who stands no longer than 0.6s first gets through on every stick from straight left to 80 degrees below it, and a walker gets away only by holding her way as the picture appears, by a few px**: docs/MECHANICS.md, "She has to run to the door", says how long that is and what sets it. **There is no waiting him out**: his line passes within his catch of the doorway and of every corner of its landing (`escape-building/src/walks/tests.rs`), and each step onto the door sends a fresh one from the top, the last one let go of out of her sight (`EventsAtHand::let_go_of_the_last()`). His badge is up from the tick he comes until he is in her view (`BadgeModel`; `screens/src/badges/tests.rs`). Drawn as the modelled guard, running from the tick he exists, turned to face where he is heading, the way a heated roadblock's guard charges in; his warning is his badge *(inbox #764 in minty-lemur, the player: an event that does not spawn already charging always needs a warning)*. His charging counter on the page is `masked-pursuer-*` (docs/TELEMETRY.md). |
+| `basement_steam` | Scripted | a fixed vent on the basement corridor | One blow of a vent that stands on a timer, and one sees at any moment which part of it it is at: wisps coming up while it warns, the cloud from wall to wall while it blows, and its last puffs, off the grate within a glance of the way being open and gone well before the next wisps, so that the bare grate is seen between two blows of every vent (`SteamLook`, from the time its vent rests, `EventPlan::rests_for()`). **It is a gate, not a lane to thread**: it stands on a cell where the basement corridor is **one tile wide** (`BASEMENT_NARROWS`, `escape-building/src/layout.rs` — the two jogs between its bands and one narrowing laid across the middle band), so her centre is held 30px out where the walls leave it 16px of play — there is no way past a vent that is blowing, and the answer is waiting rather than aiming. A vent in a two-row band leaves her the far row whichever row it stands on, which is why all three stand in the narrow stretches; each is a cell the walk to the exit cannot go round, checked by taking it out of the map. **The notice is what makes that fair, and `BodySpec::once_it_starts()` is what makes the notice worth anything**: the body goes down at the end of the telegraph rather than with the event, and is withheld for as long as she is standing in the footprint, so a vent never closes around her. 25 over a 24–90px band, pulsing every 4s, for `event_catalogue::FINALE_STEAM_BLOWS_FOR`, which costs one blow 40 to 50 points awake (44, or 24 asleep) at the 30px a vent holds her out *(inbox #747: "steam should be 40 to 50")*; the pocket between two vents, shut at both ends, stays under the meter (`escape-building/src/inside/tests.rs`). The building places the vents themselves (`escape-building/src/inside.rs`) — one plan on each narrow, each coming again on a period of its own out of `inside::STEAM_PERIODS` (`EventPlan::comes_again_every()`) — so each blow is one of these; between blows there is no event at all, so a vent that is off costs nothing. **Its floor grate is there the whole time**, in the room's own picture (`escape-building/src/rooms.rs`), so the gate is in sight before it shuts and she times it from the corner rather than finding it by its notice. She walks over it between blows, and the cloud rises out of it. |
 
 ## Permanent marks
 
@@ -3193,7 +3193,7 @@ street off the day's routes. Any combination that seals the home off from every 
 unwinnable in a way the player cannot see coming, so **no body is placed that could close one of
 the day's routes**, and the routes run to the calm. Nothing floods the city to see whether a route
 is still open: a route cannot be closed to begin with (gray-dolphin #1173). Every placement a day
-judges, at dawn or on her walk, is asked the day's route rules (`StreetInvalidation`) against
+judges, at dawn or on her walk, is asked the day's route rules (`Judge`) against
 everything already down, the seals and the region wall's bodies included. On a street, her line is
 followed from a route's junction box onto the sidewalks she walks to it and from it, flooded as one
 piece of ground (`RouteLine`), the sidewalk she walks keeps a line with room for her
@@ -3224,8 +3224,8 @@ Nothing is dropped after planning, so the day is never illegal on the way. A wal
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.
 The escape's draw asks none of the route rules, since its walk grows no corridor
 (`RouteSource.corridor()`), and its walk is kept open by its own rule (`WalkOpen`).
-`tests/probes/walk_rows.gd` counts the route tiles home no longer reaches after the dawn and after
-a walk, which the rules make none.
+The route tiles home no longer reaches after the dawn and after
+a walk are, by the rules, none.
 
 **On the three days the resistance sends her to one narrow place** — day 9's region door, day
 12's swing, the power station's front door on the last night — the day's routes run to that place
@@ -3236,20 +3236,19 @@ it.
 
 An event never pushes a value at the baby. Each frame the baby asks the world for the total
 stimulus at its position, and the world sums `contribution_at()` over every live source — an
-event's is the `ExcitementSource` it composes (`EventExcitement`), over the field the instance
+event's is its own noise (`game/crates/an-event/src/the_event/noise.rs`), over the field the event
 states:
 
-```gdscript
-# EventInstance: the field alone, no wall asked
-func field_at(world_position: Vector2, intensity_override: float, velocity_override: Vector2) -> float:
-    ...  # finished or leaving: zero; a flock sums its birds
-    var velocity := velocity_override if velocity_override != Vector2.INF else travel_velocity()
-    return def.emission_at_distance(_field_distance(world_position, velocity), intensity)
+```rust
+// the field alone, no wall asked
+fn field(event: &Reading<'_>, from: Vec2, at: Vec2, loud: f64, velocity: Vec2) -> f64 {
+    // gone or leaving: zero; a flock sums its birds
+    core.row.emission_at_distance(distance(core, from, at, velocity), loud)
+}
 
-# ExcitementSource: what she is charged, the wall asked only of a positive field
-func contribution_at(at: Vector2) -> float:
-    var field := _field(at)  # an event's is field_at(), cached on its age
-    return 0.0 if field > 0.0 and _walled_off_now(body.global_position, at) else field
+// what she is charged, the wall asked only of a positive field
+let is_walled = gives > 0.0 && !core.row.passes_walls() && world.wall_between(from, at, ...);
+if is_walled { 0.0 } else { gives }
 ```
 
 A source further from the point than `EventDef::silent_beyond()` answers zero before any of that is
@@ -3257,10 +3256,10 @@ read: the body's reach, plus the widest radius the field reads and one pixel mor
 `1 − tuning::FIELD_ECCENTRICITY_MAX` (0.5, the most a moving field's forward stretch shrinks a
 distance), so nothing it skips could have charged her. The radius is stretched, the body's reach is
 not: the steam's `silent_beyond()` is 198px, not 212px. A flock and a guard leaving his barrier,
-whose fields are not centred on the node, always work it out.
+whose fields are not centred on the event's place, always work it out.
 
 Because it is a pure query there is no ordering to get wrong, events compose by simple
-addition, and an instance can be tested without a scene.
+addition, and an event can be tested on its own.
 
 **Nothing reaches her through a building.** *(plaid-wombat, inbox #554: "Excitement should not go
 through any wall but it's not straightforward. If the player is partially in a wall they should
@@ -3269,10 +3268,10 @@ inbox #568: "half a tile was only supposed to be done if the wall is only one ti
 should be one tile".)* A field is zero wherever the straight line from the source to her reaches a
 tile (`tuning::WALL_SHIELD_DEPTH`) into a building thicker than one tile, or the middle of a wall
 only one tile thick (`tuning::THIN_WALL_SHIELD_DEPTH`, half a tile), measured from the nearest open
-ground — `CityMap.wall_between()`. Thick or thin is decided tile by tile: a building tile is part of
+ground — `WorldMap::wall_between()`. Thick or thin is decided tile by tile: a building tile is part of
 something thicker when one of its corners is a point where four building tiles meet, and otherwise
 it is part of a one-tile wall, the bend of an L of them included. Every source asks it, the crowd's
-walkers and cars too (`CrowdExcitement`, through the same `ExcitementSource.contribution_at()`), horn and bump jolts included. A line across
+walkers and cars too (`crowd/src/keeper/excitement.rs`, through the same `ExcitementSource.contribution_at()`), horn and bump jolts included. A line across
 a one-tile wall is blocked at its middle, square or slanted, except within half a tile of an open
 end of the wall. A building two tiles thick has its points a tile in only along its middle line, so
 it blocks a line across it only away from its ends: within a tile of an open end a line straight
@@ -3281,19 +3280,19 @@ centre — the ends as the player described them *(bouncy-kestrel, inbox #568: "
 building the same spacing is used so a 2x8 building has a 6 unit long line through its middle")*.
 A line that clips a corner, runs along a face or crosses only a building's outer tile blocks
 nothing; and half a tile is over the pram's own body radius, so her body poking into a wall's edge
-shields her from nothing. The line runs from the source's own node — a flock's centre, a shaped
+shields her from nothing. The line runs from the source's own place — a flock's centre, a shaped
 row's middle — to her centre, and is asked only once the field is positive. It is the deeper test
-beside the pursuer's catch, which refuses a line that touches a building at all (`CityMap.clear_line()`,
+beside the pursuer's catch, which refuses a line that touches a building at all (`WorldMap::clear_line()`,
 "Running that matters" in docs/MECHANICS.md). **The meter, the halo and the caret read the same
 answer**: the meter's sum and the halo's pick both call `contribution_at()`, and the caret's
 projection asks the wall between where the two bodies will be at each step, so a car about to come
 out from behind a building expects what it will land once it is out. **Indoors the building's own
-walls answer it**: every source there stands on the building's map (`InteriorMapPlan`, a
+walls answer it**: every source there stands on the building's map (`game/crates/escape-building`, a
 `WorldMap`), open where she may stand, and `WorldMap::wall_between()` answers it at the same depths,
 so the solid between two flights of a stairwell stops the masked man's field as a building stops a
 busker's. The one source indoors no wall stops is the explosion outside (`FieldSpec::through_walls()`, asked as `passes_walls()`),
-whose instance stands where she is for a bang that has already come through the walls to reach
-her. A rig's row on open ground (`WorldMap.open_ground()`) is blocked by nothing. `docs/COSTS.md`
+whose event stands where she is for a bang that has already come through the walls to reach
+her. A row on open ground (`OpenGround`, `facts/src/map/world_map.rs`) is blocked by nothing. `docs/COSTS.md`
 prices a row with nothing between, so a route past buildings pays less than the sum of its rows'
 table prices.
 
@@ -3309,7 +3308,7 @@ pass measured that way — see `homeless_yeller`'s own entry above for the row t
 **`EventDef::emission_at_distance()` is the one place the two parts are put together**, and
 everything that prices this row goes through it: the cost table below, the placement rules that
 read what a row denies, and `contribution_at()` above, which is what the baby is actually charged.
-The instance hands it `current_intensity()` rather than the catalogued peak, so **the telegraph and
+The event hands it `current_intensity()` rather than the catalogued peak, so **the telegraph and
 the pulse damp the core by the same fraction they damp the field by** — a leaf blower between
 bursts is a quarter of a wall inside a quarter of a busker, not a full wall inside a quiet field.
 A row with no core comes back as `field::falloff` on its own field and nothing else, bit for bit;
@@ -3334,7 +3333,7 @@ height" — and, asked to choose between retaining the area and retaining the wi
 the moving size should be bigger than the rest size since moving causes more excitement.")* So the
 boundary at the catalogued radius `R` is `r(θ) = R / (1 − e·cosθ)`: exactly `R` abeam whatever the
 speed, `R · field::scale(e)` (`R/(1−e)`) dead ahead, `R/(1+e)` behind. `field::scale()` is the
-one function that states the growth, beside `field::eccentricity()` itself; a car at `CAR_SPEED.x`
+one function that states the growth, beside `field::eccentricity()` itself; a car at `CAR_SPEED.x()`
 (130px/s) sits at `e` = 0.26, forward reach 1.35R and rear 0.79R, and the eccentricity cap
 (`FIELD_ECCENTRICITY_MAX` 0.5) holds every field in the game to at most twice its own catalogued
 radius ahead of itself — `FIELD_ECCENTRICITY_SPEED` is chosen so nothing catalogued reaches it: the
@@ -3346,21 +3345,21 @@ moves in the catalogue is small enough to be a point already: the cat, the loose
 flock's own birds and every pursuer. The one emitting segment that moves is the patrol car, whose
 body reaches 21px from its centre, inside its own 44px core, so priced from its centre while it moves its field loses
 none of the body; standing, it is priced from its capsule like any segment
-(`tests/test_shapes.gd` holds the body inside the core as a regression guard). `CrowdAgent`'s walkers and cars
+(`rows/src/event_catalogue/tests/ground.rs` holds the body inside the core as a regression guard). The crowd's walkers and cars
 are the same — always points in field terms, moving or not, off `velocity()` rather than a shape of
 their own — which is what keeps a car's horn jolt and a walker's bump jolt reading as the same
 source being louder rather than a second falloff with its own idea of where the source is.
 
-The debug view's fields layer (`DebugLayers`, `1`) traces the exact boundary
+The debug view's fields layer (`frame-figures/src/view/fields.rs`, `1`) traces the exact boundary
 `GroundShape::field_outline()` computes from the same arithmetic, cut wherever a wall keeps the field
-from that point (the line from the emitter's own node, asked of its own `wall_grid()`, in pieces of
-at most `DebugLayers.CUT_PIECE`, 8px), so a screenshot of a field agrees with what the meter does,
+from that point (the line from the emitter's own place, asked of the map it stands in, in pieces of
+at most `fields::PIECE`, 8px), so a screenshot of a field agrees with what the meter does,
 behind a building or in the open, to within one piece —
 see docs/TELEMETRY.md, "The debug view".
 
 The lookup is a **linear scan**, not a spatial hash. A late day has around 26 events
-instantiated at once — the whole day is four times that, but only what is inside
-`EVENT_STREAM_RADIUS` exists as a node — and 26 distance checks per physics frame is nothing,
+live at once — the whole day is four times that, but only what is inside
+`EVENT_STREAM_RADIUS` is a live event — and 26 distance checks per step is nothing,
 while a hash would be more code with more ways to be subtly wrong. Revisit if an act ever wants
 hundreds of live sources at once; the streaming radius is what decides that, not the bags.
 
@@ -3375,7 +3374,7 @@ telegraphs_for() × WALK_SPEED >= outer − inner
 i.e. *a player walking at normal pace, standing at the edge of the danger zone the instant
 the event becomes visible, can get clear before it hurts.* lethal events get double
 that margin. This is asserted in `EventDef::validate()`; a violation is a bug, not a
-difficulty setting, and `tests/test_events_catalogue.gd` checks the whole catalogue.
+difficulty setting, and `every_row_keeps_its_contracts` (`rows/tests/catalogue_rules.rs`) checks the whole catalogue.
 
 **It governs in-world telegraphs even without a coming warning** (see "What telegraphs").
 The cat, the waiting mouse and flock, and the patrol retain their validation. The loose dog is
