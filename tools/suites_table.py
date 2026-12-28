@@ -100,10 +100,9 @@ PART_CLASSES: dict[str, str] = {
     "RoadToAStop SetOffWatch PendingWarning EncounterWatch WalkEvents EventManager EventWorld EventSpawner "
     "EventStreaming EventSources ShotEvents DayPlanner CheckpointController EventScenery PosterWalls Blackout "
     "StreetLamps",
-    "resistance": "ResistanceDirector ContactPoint StationWay NeighborStarts HandPlaces ResistanceHappenings "
-    "RaidVans DroppingArm",
+    "resistance": "ResistanceDirector ContactPoint StationWay NeighborStarts ResistanceHappenings RaidVans",
     "the-cordon": "ParkCordon CordonOfficer CordonPole CordonRibbon CordonStringer CordonTape CordonTrail "
-    "CarriedPoles KeptWalkField ParkCordonGround ParkLeaver",
+    "CarriedPoles KeptWalkField ParkCordonGround ParkLeaver HandPlaces DroppingArm",
     "figures": "ParentFigure CarryingFigure PushingFigure AgentLook CarLook WalkerLook WalkerFigure PanTimetable "
     "StandingMotion ThoughtBubble PuppetPictures",
     "atlas-and-ground": "GroundLayers GroundRecipe GroundPaving GroundPieces GroundSheet SceneryGround "

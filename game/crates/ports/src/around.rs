@@ -884,6 +884,8 @@ pub enum StartMoment {
 #[derive(Clone, Debug, Default)]
 pub struct FakeFronts {
     pub fronts: Vec<(FrontNow, FrontParts)>,
+    /// What [`Fronts::way_in_behind`] answers wherever it is asked, for a wide house whose way in is far along it.
+    pub way_in: Option<Vec2>,
     pub places: Option<FrontPlaces>,
     pub home: Rect,
     pub falls: facts::FallPlaces,
@@ -923,6 +925,9 @@ impl Fronts for FakeFronts {
         self.home
     }
     fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2> {
+        if self.way_in.is_some() {
+            return self.way_in;
+        }
         let mut fronts = self.fronts.iter().map(|(front, _)| front);
         fronts
             .find(|front| (front.door.x() - sidewalk.x()).abs() < 16.0)
