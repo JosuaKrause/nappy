@@ -7,7 +7,7 @@ const WHO: CrowdId = CrowdId::Walker(WalkerId(3));
 
 fn event(is_waiting: bool, seat: u32) -> EventNow {
     let row = crate::tests::catalogue()
-        .by_id("alley_robber")
+        .by_id("alley_robbery")
         .expect("a row that waits");
     let mut event = EventNow::standing(&row, Vec2::ZERO);
     event.id = EventId { seat, filling: 0 };
@@ -29,7 +29,7 @@ fn whoever_waits_on_ground_the_scene_leaves_out_is_written_down_once() {
     watch.see(3, &event(true, 1), tile, true);
     let waits = |tick| WaitsInTheVoid {
         tile,
-        row: "alley_robber",
+        row: "alley_robbery",
         tick,
     };
     assert_eq!(watch.waits(), [waits(2)]);

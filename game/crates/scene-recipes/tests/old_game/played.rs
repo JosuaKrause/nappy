@@ -14,7 +14,8 @@ fn place(at: base::Vec2) -> String {
     format!("{:08x} {:08x}", at.x.to_bits(), at.y.to_bits())
 }
 
-/// The whole play of the scene `name`, whose file holds `text`, in the lines `played.gd` writes.
+/// The whole play of the scene `name`, whose file holds `text`, in the lines `played.gd` writes, and what more there is
+/// against it where it came to its end.
 fn played(name: &str, text: &str, made: &Rc<Made>, config: &RunConfig) -> String {
     let lattice = Rc::new(StreetLattice::new(
         config.city_sizes(),
@@ -62,6 +63,10 @@ fn played(name: &str, text: &str, made: &Rc<Made>, config: &RunConfig) -> String
         .expect("a text takes a line");
     }
     writeln!(lines, "exit {}", verdict.exit_code()).expect("a text takes a line");
+    if verdict.is_whole && !verdict.passes() {
+        let (waits, jumps) = (&verdict.in_the_void, &verdict.seen_to_jump);
+        writeln!(lines, "gives itself away {waits:?} {jumps:?}").expect("a text takes a line");
+    }
     lines
 }
 
@@ -75,6 +80,11 @@ fn every_scene_plays_as_the_old_game_plays_it() {
         let (name, _) = scene.split_once('\n').expect("a scene has lines");
         let text = file(&format!("scene-recipes/{name}.json"));
         let ours = played(name, &text, &made, &config);
+        // Whatever the old game did: a scene of the repository is as its own file asks for.
+        if !ours.ends_with("exit 0\n") {
+            let end = ours.lines().last().unwrap_or_default();
+            problems.push(format!("{name} does not pass: {end}"));
+        }
         // The small set holds every so many ticks of her walk, so what it lacks is passed over.
         let mut lines = ours.lines();
         let differs = format!("== {scene}");
@@ -93,7 +103,21 @@ fn every_scene_plays_as_the_old_game_plays_it() {
 
 /// What comes of the scene `power-station-hall` with `observations` in its file: she stands there for two seconds.
 fn asked_for(observations: &str) -> String {
-    let text = file("scene-recipes/power-station-hall.json");
+    asked_of("power-station-hall", observations)
+}
+
+/// What comes of the scene `name` with `observations` in place of its own.
+fn asked_of(name: &str, observations: &str) -> String {
+    let text = file(&format!("scene-recipes/{name}.json"));
+    let from = text.find("\"observations\":");
+    let text = match from {
+        Some(from) => {
+            let end = from + text[from..].find(']').expect("a list ends") + 1;
+            let end = end + usize::from(text[end..].starts_with(','));
+            format!("{}{}", &text[..from], &text[end..])
+        }
+        None => text,
+    };
     let changed = text.replacen(
         "\"playback\": {",
         &format!("\"playback\": {{\"observations\": [{observations}],"),
@@ -150,4 +174,78 @@ fn what_is_asked_of_her_is_answered_by_what_she_does() {
     let ours = asked_for(&checks.join(","));
     assert_eq!(last(&ours, answers.len() + 1)[..answers.len()], answers);
     assert!(ours.ends_with("exit 1\n"));
+}
+
+/// The answers to `asked` (a subject, a condition and whether it is met), all on tick `tick` of the scene `name`.
+fn answers_of(name: &str, tick: i64, asked: &[(&str, &str, bool)]) {
+    let checks: Vec<String> = asked
+        .iter()
+        .map(|(whom, word, _)| {
+            format!(r#"{{"tick": {tick}, "subject": "{whom}", "condition": "{word}"}}"#)
+        })
+        .collect();
+    let expected: Vec<String> = asked
+        .iter()
+        .map(|(whom, word, is_met)| {
+            let met = if *is_met { "met" } else { "missed" };
+            format!("{met} {tick} {whom} {word}")
+        })
+        .collect();
+    let ours = asked_of(name, &checks.join(","));
+    assert_eq!(last(&ours, expected.len() + 1)[..expected.len()], expected);
+}
+
+#[test]
+fn a_mark_is_on_offer_with_no_arrow_until_she_reads_it_and_its_task_is_from_then_on() {
+    let before = [
+        ("mark", "offered", true),
+        ("mark", "unarrowed", true),
+        ("mark", "done", false),
+        ("mark", "arrowed", false),
+        ("task", "offered", false),
+        ("task", "unarrowed", false),
+    ];
+    answers_of("task-08-burnt-shell", 1, &before);
+    let after = [
+        ("mark", "done", true),
+        ("mark", "offered", false),
+        ("task", "offered", true),
+        ("task", "arrowed", true),
+        ("task", "unarrowed", false),
+        ("task", "done", false),
+        ("mark", "arrowed", false),
+        ("rider", "visible", false),
+    ];
+    answers_of("task-08-burnt-shell", 69, &after);
+}
+
+#[test]
+fn the_last_nights_task_is_there_from_the_start_for_who_has_met_the_goal() {
+    let asked = [
+        ("task", "offered", true),
+        ("task", "arrowed", true),
+        ("task", "done", false),
+    ];
+    answers_of("task-14-last-night", 0, &asked);
+}
+
+#[test]
+fn a_mark_that_may_not_stand_where_it_is_pinned_refuses_the_scene() {
+    let text = file("scene-recipes/task-06-note.json");
+    let mark = "[4000, 3072]";
+    let changed = {
+        let at = text.find("\"task\": {").expect("a task");
+        let end = at + text[at..].find('}').expect("its end");
+        format!(
+            "{}\"task\": {{\"mark\": {mark}{}",
+            &text[..at],
+            &text[end..]
+        )
+    };
+    let made = Rc::new(Made::of(&the_game::table_of_the_checkout()).expect("the table is read"));
+    let ours = played("a changed scene", &changed, &made, &run_config(""));
+    assert!(
+        ours.contains("refused setup.task.mark (4000.0, 3072.0) is not "),
+        "{ours}"
+    );
 }

@@ -49,7 +49,7 @@ fn a_mark_is_refused_off_a_tiles_middle_off_an_alley_and_on_ground_that_is_shut(
     let mut stage = with_an_alley();
     let tile = tiles(&stage)[0];
     let at = stage.city.tile_to_world(tile);
-    let mut refusal = |stage: &mut Stage, at: Vec2, why: &str| {
+    let refusal = |stage: &mut Stage, at: Vec2, why: &str| {
         let (tasks, refused) = begun(stage, at, true);
         assert_eq!(
             refused,
