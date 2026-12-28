@@ -487,29 +487,27 @@ fn a_saved_first_day_still_shows_the_way_to_the_park() {
     }
 }
 
-/// She is taken inside to come out of her door, and nobody on the street is put elsewhere for it.
+/// She is taken inside to come out of her door, and away from it the street goes on as if nobody had pressed.
 #[test]
-fn nobody_on_the_street_jumps_as_her_door_opens() {
-    let (mut page, mut desk) = visit(&closed_with(&a_run(5, 2, false), Walk::Nothing));
-    desk.press(&mut page, Key::Space);
-    let places = |page: &Page| -> Vec<Vec2> {
-        let crowd = play_of(page).people().crowd().everybody();
+fn nobody_on_the_street_is_put_elsewhere_as_her_door_opens() {
+    let browser = closed_with(&a_run(5, 2, false), Walk::Nothing);
+    let on_the_street = |presses: bool| -> Vec<Vec2> {
+        let (mut page, mut desk) = visit(&browser);
+        desk.press(&mut page, Key::Space);
+        for _ in 0..10 {
+            desk.show(&mut page, 1, 0.0, &[]);
+        }
+        let pressed = [key(Key::Space, true)];
+        desk.show(&mut page, 1, 0.0, if presses { &pressed } else { &[] });
+        assert_eq!(page.front.stands() == Stands::Nothing, presses);
+        let play = play_of(&page);
+        let crowd = play.people().crowd().everybody();
         crowd.map(|body| body.now().place).collect()
     };
-    // Whoever has come too far from her is set down elsewhere, out of sight, in any step; most of them in the first ones.
-    let mut put_elsewhere = |desk: &mut Desk, input: &[ScreenInput]| {
-        let before = places(&page);
-        desk.show(&mut page, 1, 0.0, input);
-        let both = before.iter().zip(places(&page));
-        both.filter(|(before, after)| before.distance_to(*after) > 30.0)
-            .count()
-    };
-    for _ in 0..30 {
-        put_elsewhere(&mut desk, &[]);
-    }
-    assert_eq!(put_elsewhere(&mut desk, &[]), 0);
-    assert_eq!(put_elsewhere(&mut desk, &[key(Key::Space, true)]), 0);
-    assert_eq!(page.front.stands(), Stands::Nothing);
+    let (out, waits) = (on_the_street(true), on_the_street(false));
+    assert!(out.len() > 100 && out.len() == waits.len());
+    let far = |one: &(&Vec2, &Vec2)| one.0.distance_to(*one.1) > 30.0;
+    assert_eq!(out.iter().zip(&waits).filter(far).count(), 0);
 }
 
 /// The last step of a day is played like every other one.
