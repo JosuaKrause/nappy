@@ -117,10 +117,10 @@ func _ready() -> void:
 	_silent.begin_run(0)
 	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
 	_main.use_run_log(_silent)
+	_state = State.new(_main)
 	if not _take_up_the_run(OS.get_environment("STEPS_RUN")):
 		_fail("no run could be read from %s" % OS.get_environment("STEPS_RUN"))
 		return
-	_state = State.new(_main)
 	add_child(_main)
 
 

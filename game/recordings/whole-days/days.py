@@ -6,7 +6,8 @@
     game/recordings/whole-days/days.py sums FOLDER [NAME...]      # holds what FOLDER has to large.sha256
     game/recordings/whole-days/days.py compare FOLDER [NAME...]   # the new game plays them, her place given; the table
 
-`record` writes FOLDER/NAME.walk.gz with every step whole and FOLDER/NAME.log.gz, the lines of the run's log. `again`
+`record` writes FOLDER/NAME.walk.gz with every step whole, FOLDER/NAME.log.gz, the lines of the run's log, and
+FOLDER/NAME.run.gz, the run the day leaves in the form of a save, on which a walk that comes after it begins. `again`
 writes their checksums into large.sha256 once both walks are the same, bit for bit. `compare` needs `sums` to hold for
 what it compares. It says for each day which groups are the same to the last step and which are not, and holds what
 differs to differs.tsv: it ends with 0 only where nothing else differs. --help has this text.
@@ -18,6 +19,7 @@ Ends with 0 where all is as it should be, 1 where something differs or fails, 2 
 import argparse
 import gzip
 import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -45,22 +47,25 @@ OF_THE_CLOCK = b"texture", b"frame"
 class Day:
     name: str
     flags: tuple[str, ...]
+    after: str
+    """The walk whose run it begins on, `-` where it is a fresh run of its flags."""
 
 
 @dataclass(frozen=True)
 class Known:
     """A difference that is known: from which step on, in how many steps at most, and why. `day` and `group` are
-    patterns."""
+    patterns; `first` is None where it is in the walk's last step alone."""
 
     day: str
     group: str
-    first: int
+    first: int | None
     most: int
     why: str
 
     def is_of(self, day: str, name: str, group: Group) -> bool:
         is_there = fnmatchcase(day, self.day) and fnmatchcase(name, self.group)
-        return is_there and group.first >= self.first and group.differ <= self.most
+        first = group.steps if self.first is None else self.first
+        return is_there and group.first >= first and group.differ <= self.most
 
 
 def rows(path: Path) -> list[list[str]]:
@@ -69,7 +74,7 @@ def rows(path: Path) -> list[list[str]]:
 
 
 def days(names: list[str]) -> list[Day]:
-    all_of_them = [Day(row[0], tuple(row[2].split())) for row in rows(HERE / "days.tsv")]
+    all_of_them = [Day(row[0], tuple(row[3].split()), row[2]) for row in rows(HERE / "days.tsv")]
     unknown = set(names) - {day.name for day in all_of_them}
     if unknown:
         raise SystemExit(f"days.py: days.tsv has no walk named {', '.join(sorted(unknown))}")
@@ -77,7 +82,10 @@ def days(names: list[str]) -> list[Day]:
 
 
 def known() -> list[Known]:
-    return [Known(row[0], row[1], int(row[2]), int(row[3]), row[4]) for row in rows(HERE / "differs.tsv")]
+    def first(cell: str) -> int | None:
+        return None if cell == "last" else int(cell)
+
+    return [Known(row[0], row[1], first(row[2]), int(row[3]), row[4]) for row in rows(HERE / "differs.tsv")]
 
 
 def without_the_clock(log: bytes) -> bytes:
@@ -85,18 +93,33 @@ def without_the_clock(log: bytes) -> bytes:
     return b"".join(line for line in log.splitlines(keepends=True) if line[8:].split(b" ")[0] not in OF_THE_CLOCK)
 
 
-def walk(day: Day, into: Path) -> tuple[bytes, bytes]:
-    """The old game walks the day once: the walk's bytes and its log's."""
-    file = into / f"{day.name}.walk"
+def without_the_build(run: bytes) -> bytes:
+    """A save without the line that names the build, which is another at each commit and read by nobody."""
+    kept = json.loads(run)
+    del kept["build"]
+    return json.dumps(kept, sort_keys=True).encode()
+
+
+def walk(folder: Path, day: Day, into: Path) -> dict[str, bytes]:
+    """The old game walks the day once: the walk's bytes, its log's and those of the run it leaves."""
+    file, begun_on = into / f"{day.name}.walk", into / "begun-on.json"
+    on_a_run: list[str | Path] = []
+    if day.after != "-":
+        begun_on.write_bytes(gzip.decompress((folder / f"{day.after}.run.gz").read_bytes()))
+        on_a_run = ["--run", begun_on]
     said = subprocess.run(
-        [STEPS / "record.sh", file, day.name, "--whole", ALL_STEPS, "--once", "--log", "--", *day.flags],
+        [STEPS / "record.sh", file, day.name, "--whole", ALL_STEPS, "--once", "--log", *on_a_run, "--", *day.flags],
         capture_output=True,
         text=True,
     )
     if said.returncode != 0:
         raise RuntimeError(f"{day.name} was not walked:\n{said.stdout}{said.stderr}")
     print("\n".join(line for line in said.stdout.splitlines() if "to the walk's end" in line), flush=True)
-    return file.read_bytes(), without_the_clock(Path(f"{file}.log.txt").read_bytes())
+    log = without_the_clock(Path(f"{file}.log.txt").read_bytes())
+    made = {f"{day.name}.log": log, f"{day.name}.walk": file.read_bytes()}
+    if (left := Path(f"{file}.run.json")).exists():
+        made[f"{day.name}.run"] = without_the_build(left.read_bytes())
+    return made
 
 
 def record(folder: Path, wanted: list[Day]) -> bool:
@@ -105,10 +128,10 @@ def record(folder: Path, wanted: list[Day]) -> bool:
         if packed.exists():
             continue
         with tempfile.TemporaryDirectory() as work:
-            steps, log = walk(day, Path(work))
-        (folder / f"{day.name}.log.gz").write_bytes(gzip.compress(log, 6, mtime=0))
+            made = walk(folder, day, Path(work))
         # The walk last: where it lies the day is there.
-        packed.write_bytes(gzip.compress(steps, 6, mtime=0))
+        for name in sorted(made, key=lambda name: name.endswith(".walk")):
+            (folder / f"{name}.gz").write_bytes(gzip.compress(made[name], 6, mtime=0))
     return True
 
 
@@ -120,7 +143,10 @@ def sums() -> dict[str, str]:
 
 def kept(folder: Path, day: Day) -> dict[str, bytes]:
     steps, log = (gzip.decompress((folder / f"{day.name}.{what}.gz").read_bytes()) for what in ("walk", "log"))
-    return {f"{day.name}.walk": steps, f"{day.name}.log": without_the_clock(log)}
+    found = {f"{day.name}.walk": steps, f"{day.name}.log": without_the_clock(log)}
+    if (left := folder / f"{day.name}.run.gz").exists():
+        found[f"{day.name}.run"] = gzip.decompress(left.read_bytes())
+    return found
 
 
 def again(folder: Path, wanted: list[Day]) -> bool:
@@ -128,8 +154,9 @@ def again(folder: Path, wanted: list[Day]) -> bool:
     for day in wanted:
         first = kept(folder, day)
         with tempfile.TemporaryDirectory() as work:
-            second = dict(zip(first, walk(day, Path(work)), strict=True))
-        if first != second:
+            second = walk(folder, day, Path(work))
+        # A day walked before the recorder wrote the run it leaves has none to compare.
+        if any(second.get(name) != data for name, data in first.items()):
             print(f"{day.name}: the old game walked it otherwise the second time")
             is_well = False
             continue
@@ -182,6 +209,31 @@ def log_of(said: str) -> Group:
     return Group(both, 0, max(old, new), 0, said.splitlines()[1:])
 
 
+def told_flat(thing: object, name: str = "") -> dict[str, object]:
+    """Each number and word of a save by its way through the save."""
+    if isinstance(thing, dict):
+        inner = [(f"{name}.{key}", value) for key, value in thing.items()]
+    elif isinstance(thing, list):
+        inner = [(f"{name}[{at}]", value) for at, value in enumerate(thing)]
+    else:
+        return {name.lstrip("."): thing}
+    flat: dict[str, object] = {name.lstrip("."): len(inner)}
+    for way, value in inner:
+        flat |= told_flat(value, way)
+    return flat
+
+
+def run_of(old: object, new: object) -> Group:
+    """The run two games leave as a group: its things are the numbers of a save, and those that differ are named."""
+    one, other = told_flat(old), told_flat(new)
+    named = [
+        f"  {name}: {one.get(name)} in the old, {other.get(name)} in the new"
+        for name in sorted(one.keys() | other.keys())
+        if one.get(name) != other.get(name)
+    ]
+    return Group(len(one), 0, len(named), 0, named)
+
+
 def drawn_of(said: str) -> dict[str, Group]:
     """The picture as seen.py tells it: a group for each picture or line of text that differs, by its name."""
     head = re.match(r"(\d+) steps, \d+ the same as they are seen\n.*: (\d+) \[(\d*)", said)
@@ -203,9 +255,11 @@ def compare_a_day(folder: Path, day: Day, but_for: list[Known]) -> bool:
         work = Path(made)
         old, old_log = work / "old.walk", work / "old.log"
         new, new_log = work / "new.walk", work / "new.log"
-        for path, data in zip((old, old_log), kept(folder, day).values(), strict=True):
-            path.write_bytes(data)
-        played = of_the_program("play", old, new, "--whole", ALL_STEPS, "--log", new_log)
+        recorded = kept(folder, day)
+        old.write_bytes(recorded[f"{day.name}.walk"])
+        old_log.write_bytes(recorded[f"{day.name}.log"])
+        left = work / "left.json"
+        played = of_the_program("play", old, new, "--whole", ALL_STEPS, "--log", new_log, "--run-left", left)
         if played.returncode != 0:
             print(f"{day.name}: the new game does not play it: {played.stderr.strip()}")
             return False
@@ -218,6 +272,8 @@ def compare_a_day(folder: Path, day: Day, but_for: list[Known]) -> bool:
         found["log"] = log_of(log.stdout)
         drawn = subprocess.run([STEPS / "seen.py", old, new], capture_output=True, text=True)
         found |= drawn_of(drawn.stdout)
+        if (old_left := recorded.get(f"{day.name}.run")) is not None:
+            found["the run it leaves"] = run_of(json.loads(old_left), json.loads(without_the_build(left.read_bytes())))
     same = [name for name, group in found.items() if group.differ == 0 and group.things > 0]
     empty = [name for name, group in found.items() if group.differ == 0 and group.things == 0]
     steps = max(group.steps for group in found.values())
@@ -268,6 +324,9 @@ def main() -> int:
     if not asked.folder.is_dir():
         about.error(f"no such folder: {asked.folder}")
     wanted = days(asked.names)
+    first_owed = [day for day in wanted if day.after != "-" and not (asked.folder / f"{day.after}.walk.gz").exists()]
+    if asked.command == "record" and any(day.after not in [one.name for one in wanted] for day in first_owed):
+        about.error(f"the walk before is not recorded yet: {', '.join(day.after for day in first_owed)}")
     missing = [day.name for day in wanted if not (asked.folder / f"{day.name}.walk.gz").exists()]
     if missing and asked.command != "record":
         about.error(f"not recorded yet: {', '.join(missing)}")
