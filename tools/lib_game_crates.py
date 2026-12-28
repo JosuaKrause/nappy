@@ -45,6 +45,7 @@ as well be a length.
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import re
 import subprocess
@@ -275,6 +276,7 @@ NOT_CODE = re.compile(
 BLOCK_COMMENT = re.compile(r"/\*|\*/")
 
 
+@functools.cache
 def code_alone(text: str) -> str:
     """The text with comments, strings and characters blanked, every line where it was."""
 
@@ -429,8 +431,15 @@ def _tile_size(code: str) -> str:
     return rf"(?:(?:base::)?(?:tuning::)?\b(?:{names})\b(?:\s+as\s+\w+)?|(?<![\w.])32\.0\b)"
 
 
+def _names_a_size(code: str) -> bool:
+    """Whether a tile's size can stand in this file at all, asked before the slow patterns are."""
+    return "TILE" in code or "32.0" in code
+
+
 def _divides(code: str) -> Iterator[int]:
     """Where a place is turned into a tile by a tile's size: divided and floored, a whole division, a remainder."""
+    if not _names_a_size(code):
+        return
     size = _tile_size(code)
     quotient = re.compile(rf"/\s*\(?\s*{size}")
     always = re.compile(
@@ -449,6 +458,8 @@ def _divides(code: str) -> Iterator[int]:
 
 def _multiplies(code: str) -> Iterator[int]:
     """Where a tile's number is turned into a place by a tile's size: a cell's x or y, or a cell, times the size."""
+    if not _names_a_size(code):
+        return
     size = _tile_size(code)
     of_a_tile = r"(?:f64::from\(\s*[\w.]+\.[xy](?:\(\))?\s*\)|\.[xy](?:\(\))?(?:\s+as\s+\w+)?|\bto_vec2\(\))"
     product = re.compile(
