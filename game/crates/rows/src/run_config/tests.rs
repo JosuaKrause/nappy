@@ -687,3 +687,16 @@ fn parent_accepts_mother_and_father_and_nothing_else() {
         assert_eq!(debug(&["--parent", word]).parent_override(), "", "{word}");
     }
 }
+
+/// Carried from `tests/test_save.gd`: the page's `?nosave=1` is a word of its own, on a debug build alone, and only
+/// its `1` counts.
+#[test]
+fn the_pages_nosave_keeps_a_debug_run_off_the_save() {
+    for query in ["?nosave=1", "?seed=1&nosave=1&day=2"] {
+        assert!(parse(&[], query, true).no_save, "{query}");
+        assert!(!page(query).no_save, "a release reads no {query}");
+    }
+    for query in ["", "?nosave=0", "?seed=1"] {
+        assert!(!parse(&[], query, true).no_save, "{query}");
+    }
+}

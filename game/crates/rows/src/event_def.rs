@@ -319,7 +319,7 @@ pub const HEAT_PRESSES_POPULATION: f64 = 1.6;
 /// Authored data for one kind of event. See docs/EVENTS.md.
 ///
 /// Rows are written in code (`catalogue_rows`) rather than as data files: they are reviewable in a
-/// diff, they can be validated on load, and the fairness contract can be asserted over the whole catalogue in a
+/// diff, and the fairness contract is asserted over the whole catalogue in a
 /// test. Nothing here needs an editor to tune.
 #[derive(Clone, Debug)]
 pub struct EventDef {
@@ -638,7 +638,7 @@ impl EventDef {
     /// badge (`telegraphs_its_coming()` false: a row the director creates at once just out of sight is met as
     /// it comes, which the rule gives both anyway, each slower than a walk and neither lethal, PLAYTEST-145
     /// 18-23); one warned of first is its `as_warned_first()` copy, still `MAP`, since its 300px field is wider
-    /// than a `TOWARD_PLAYER` row may be (the convoy). Validated as it is made. Itself for a row the director
+    /// than a `TOWARD_PLAYER` row may be (the convoy). Itself for a row the director
     /// does not send.
     pub fn as_sent_ahead(self: &Rc<Self>) -> Rc<Self> {
         let Some(sent) = &self.draft.sent_ahead else {
@@ -654,8 +654,8 @@ impl EventDef {
     }
 
     /// **The copy of a row that comes quietly at first** (`WarningSpec::from_the_moment_she_sees_it()`), made
-    /// as `as_sent_ahead()` makes its copy: the row's id, picture, field, body and route kept, built and
-    /// validated again. Its noise begins `seconds` after she sees the whole of it, or once it is within `near`
+    /// as `as_sent_ahead()` makes its copy: the row's id, picture, field, body and route kept, built
+    /// again. Its noise begins `seconds` after she sees the whole of it, or once it is within `near`
     /// px of her, and what she calls it is `called`, since a thing not yet loud is thought of in other words.
     /// The catalogue's row has no such warning, so what reads the row (the day's placements and densities,
     /// `walk_through_cost()`, `docs/COSTS.md`) is never moved by it; the one sender that asks for it is the
@@ -896,8 +896,8 @@ impl EventDef {
 
     /// **Whether the row leaves her a lane of its sidewalk on purpose**: the food cart at the curb, the poster
     /// crew at the wall. A body that stands still on a sidewalk and does not say so has to shut it
-    /// (`SidewalkStance::refusal_of()`), so a strip she fits through beside a van is a row refused on load and
-    /// never a surprise on the street.
+    /// (`SidewalkStance::refusal_of()`), so a strip she fits through beside a van is a row the catalogue's test
+    /// refuses and never a surprise on the street.
     pub fn leaves_a_lane(&self) -> bool {
         self.draft.leaves_a_lane
     }
@@ -1190,7 +1190,7 @@ impl EventDef {
     /// qualification rather than the last errand.
     ///
     /// **A derived copy, never a mutation.** The catalogue's rows are shared by every day of the run and
-    /// validated once at boot. `EventCatalogue::at_heat()` caches these, so a level costs one copy per row per
+    /// built once. `EventCatalogue::at_heat()` caches these, so a level costs one copy per row per
     /// run rather than one per placement.
     pub fn at_heat(self: &Rc<Self>, level: i64, chargers: &ChargerTiming) -> Rc<Self> {
         let Some(hunts) = self.draft.hunts.as_ref().filter(|_| level > 0) else {
@@ -1250,10 +1250,10 @@ impl EventDef {
     /// AMBIENT events are exempt: each stands from dawn where its ambient source puts it, never drawn from a
     /// bag, so there is no moment it appears and nothing to warn about.
     ///
-    /// Answers every clause the row breaks, each as the sentence the log is told, and nothing for a fair one. **The
-    /// catalogue asks it of every row it builds and of every shape a row is given afterwards** (`as_sent_ahead()`,
-    /// `on_the_street_at()` and their like ask it of their copy), and stops the program on the first answer: a row is
-    /// written by us, so an unfair one is a fault that no player may meet.
+    /// Answers every clause the row breaks, each as the sentence that says why, and nothing for a fair one. **Nothing
+    /// in play asks it**: neither building the catalogue nor making a copy of a row does. A row is written by us, so
+    /// an unfair one is a fault that no player may meet, and the catalogue's tests ask it of every row the catalogue
+    /// holds and of the copies the game makes of them.
     pub fn validate(&self) -> Vec<String> {
         self.refusal().into_iter().collect()
     }
@@ -1489,7 +1489,7 @@ impl EventDef {
     /// `military_convoy` (a `MAP` place planned at dawn) and `charging_dog` sent at her down her heading
     /// (`EventSpawner::as_warned()`). Its badge alone is at most `tuning::WARNING_ALONE_MAX`: a non-pursuer's
     /// telegraph is cut to it, and a pursuer keeps its badge notice (`WarningSpec::badge_notice()`). The copy
-    /// is validated as it is made, so it is held to the flat minimum a warning first owes.
+    /// is held to the flat minimum a warning first owes.
     pub fn as_warned_first(self: &Rc<Self>) -> Rc<Self> {
         let mut draft = self.redraft();
         let mut warned = self.draft.warning.clone().warned_first();
