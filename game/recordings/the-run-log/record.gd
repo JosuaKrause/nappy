@@ -48,6 +48,7 @@ var _kept: Dictionary[String, String] = {}
 var _logged := 0
 var _told := PackedStringArray()
 var _planned := false
+var _numbers: Dictionary[int, int] = {}
 
 
 func _ready() -> void:
@@ -109,7 +110,9 @@ func _flush_log() -> void:
 		return
 	var written := run_log.current_log().recorded_lines()
 	for i in range(_logged, written.size()):
-		_lines.append("L " + written[i])
+		# What is said of loading, frames and scenery drawn late hangs on the machine's own times.
+		if written[i].substr(8, 8).strip_edges() not in ["texture", "frame", "spike", "ahead"]:
+			_lines.append("L " + written[i])
 	_logged = written.size()
 
 
@@ -169,7 +172,8 @@ func _say_step_lines() -> void:
 			baby.last_frame_incoming()]))
 	var order := PackedStringArray()
 	for instance: EventInstance in events.instances():
-		var id := str(instance.get_instance_id())
+		# The engine's own number of an object differs from play to play: here they are numbered as they come.
+		var id := str(_numbers.get_or_add(instance.get_instance_id(), _numbers.size()))
 		order.append(id)
 		var flags := [instance.is_gone(), instance.ends_the_day(), instance.pursues(),
 				instance.is_after_a_passer_by(), instance.is_waiting(), instance.warns_by_radius(),

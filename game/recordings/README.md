@@ -11,6 +11,9 @@ classes, and change nothing of it.
 - **`controls/`** plays sessions of touches, clicks and keys to the old touch controls and writes down what her step would
   read after each; `controls/ask.sh --help` says how it is run. What happens stands in the file beside the answers. Its small set is
   `crates/controls/tests/old_game/controls.answers`, and `controls/large.sha256` the sum of the large one.
+- **`the-run-log/`** plays short runs and walks and writes down what the old run log's observer reads in each step and
+  every line of the log; `the-run-log/ask.sh --help` says how it is run. Its small set is
+  `crates/the-run-log/tests/old_game/answers/`, and `the-run-log/large.sha256` holds the sums of the longer one.
 - **`rows/`** asks for the event rows, their pictures, the days, the city's kits and what stands in the street
   ([rows/README.md](rows/README.md)).
 - **`day-flow/`** asks the opening shot, the beat on a loss and the morning fade: the shot's way and which cars it lets

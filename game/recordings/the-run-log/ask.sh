@@ -69,7 +69,8 @@ while read -r name flags; do
     if [[ $times -eq 2 ]]; then
         play "$work/$name.again" "$name" "${words[@]}" </dev/null
         cmp "$work/$name" "$work/$name.again" \
-            || { echo "ask.sh: the old game played $name otherwise the second time" >&2; exit 1; }
+            || { echo "ask.sh: the old game played $name otherwise the second time:" >&2
+                 diff "$work/$name" "$work/$name.again" | head -8 | cut -c1-200 >&2; exit 1; }
     fi
     cp "$work/$name" "$folder/$name.answers"
     echo "ask.sh: $name, $(grep -c '^S ' "$work/$name") steps, $(wc -c <"$work/$name") bytes"
