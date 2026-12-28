@@ -644,6 +644,19 @@ fn a_pause_stops_the_day_and_a_press_carries_on() {
     assert!(play_of(&page).day().seconds_left() < left);
 }
 
+/// The key that stops the day lets it go on, too.
+#[test]
+fn escape_closes_the_pause_it_has_opened() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    desk.press(&mut page, Key::Escape);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    let left = play_of(&page).day().seconds_left();
+    desk.show(&mut page, 3, 0.0, &[]);
+    assert!(play_of(&page).day().seconds_left() < left);
+}
+
 /// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.
 #[test]
 fn the_figures_say_how_many_there_are_and_what_they_cost() {

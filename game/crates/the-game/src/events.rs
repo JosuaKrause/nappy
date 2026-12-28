@@ -24,10 +24,9 @@ use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use park_people::ParkPeople;
 use picture_tables::PlacementPictures;
 use ports::{
-    AllThatLands, AroundHer, CameraWay, Cordon, CordonSeen, DawnsDraw, DayReach, EventsAtHand as _,
-    FrontOrder, GroundForRows, HerOrder, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw,
-    MakesTheRules, ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Told,
-    WorkClock,
+    AllThatLands, AroundHer, CameraWay, Cordon, CordonSeen, DawnsDraw, DayReach, FrontOrder,
+    GroundForRows, HerOrder, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw, MakesTheRules,
+    ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Told, WorkClock,
 };
 use resistance::{
     BesideHer, ForTheTask, ResistanceHappenings, ResistanceTasks, ResistanceWarnings,
@@ -404,6 +403,7 @@ impl Events {
         asked: &ports::Spawn,
         among: &mut AmongTheOthers<'_>,
     ) -> EventId {
+        use ports::EventsAtHand as _;
         self.lent(among, |WhoSends { manager, .. }, around| {
             manager.living_mut().spawn(&mut around.on(), asked)
         })

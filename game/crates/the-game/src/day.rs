@@ -208,7 +208,7 @@ impl Day {
     /// look again goes by the picture of the step before**: the start of who comes after her once a task is done lies out of
     /// that one, though she has walked on.
     pub(crate) fn last_look(&self) -> SeenGround {
-        self.looked.clone().unwrap_or_else(|| self.view())
+        self.looked.unwrap_or_else(|| self.view())
     }
 
     /// The events look: from here on they see her picture of now.
