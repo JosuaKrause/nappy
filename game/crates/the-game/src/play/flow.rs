@@ -700,6 +700,7 @@ pub(super) fn go_on_dawning(
         }
         Dawning::Done(both) => Dawning::Done(both),
     };
-    keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+    let of_the_city = (city.now(), &*city.rows);
+    keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
     further
 }

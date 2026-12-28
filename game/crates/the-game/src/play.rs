@@ -11,13 +11,14 @@ use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
 use base::{
-    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
+    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, run_trace,
+    tuning,
 };
 use day_flow::{
     DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews,
     StepOut, TheLoss, finish_day, what_ended_the_day,
 };
-use facts::{CityMap, CityNow, RunState, WorldMap};
+use facts::{CityNow, RunState, WorldMap};
 use figures::ThoughtOverHer;
 use hints::HintWatch;
 use paint::{
@@ -30,7 +31,7 @@ use ports::{
     HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
     TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
-use rows::RunConfig;
+use rows::{EventCatalogue, RunConfig};
 use rows::barrier_kit::force_on;
 use screens::BlastLight;
 use slide::BodySlide;
@@ -768,7 +769,8 @@ impl Play {
         };
         call(&mut self.events, &mut among);
         let days = (&mut self.run, &mut self.trace);
-        keep_for_the_days_to_come(days, &self.city.map, &self.told[told_before..]);
+        let told = &self.told[told_before..];
+        keep_for_the_days_to_come(days, (self.city.now(), &*self.city.rows), told);
     }
 
     fn stand_the_heaps_anew(&mut self) {
@@ -1164,17 +1166,21 @@ const BURNT: &str = "burnt_shell";
 /// ashes from the next morning on.
 fn keep_for_the_days_to_come(
     (run, trace): (&mut RunState, &mut RunTrace),
-    map: &CityMap,
+    (city, rows): (CityNow<'_>, &EventCatalogue),
     told: &[Told],
 ) {
     for told in told {
         match told {
             Told::ScarLeft(kind, place) => {
+                let mut leaves_it = rows.all().iter().filter(|row| row.scar_id() == *kind);
+                let by = leaves_it.next().map_or("", |row| row.id());
+                let at = run_trace::tile(city.world_to_tile(*place));
+                trace.note("scar", format!("{kind} left at {at} by {by}"));
                 run.add_scar(kind, *place);
                 if *kind == BURNT {
-                    let (day, block) = (run.day(), map.block_at(*place));
+                    let (day, block) = (run.day(), city.map.block_at(*place));
                     let arcs = run.attempt_spend_mut().block_arcs_mut();
-                    arcs.apply_cause(map.plans_by_block(), block, BlockCause::Fire, day, trace);
+                    arcs.apply_cause(city.map.plans_by_block(), block, BlockCause::Fire, day, trace);
                 }
             }
             Told::OneShotSpent(row) => run.attempt_spend_mut().consume_one_shot(row),

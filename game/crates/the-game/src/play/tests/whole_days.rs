@@ -223,6 +223,19 @@ fn a_day_begun_again_after_the_blackout_has_light() {
     assert_eq!(is_lit(&play), (true, true));
 }
 
+/// The log says what left it and where: from there on the city hangs on what happened in it.
+#[test]
+fn a_mark_an_event_leaves_is_a_line_of_the_log() {
+    let mut play = play("day=6");
+    let at = Vec2::new(320.0, 480.0);
+    play.take_lines();
+    play.with_the_events(|_, among| among.told.push(Told::ScarLeft(BURNT, at)));
+    walk(&mut play, Vec2::ZERO, 1);
+    let lines = play.take_lines();
+    let said = "burnt_shell left at (10,15) by burning_building";
+    assert!(lines.iter().any(|line| line.ends_with("burnt_shell left at (8,13) by burning_building")), "{lines:?}");
+}
+
 /// The dawns to come are planned by it.
 #[test]
 fn what_an_event_leaves_behind_is_kept_in_the_run() {

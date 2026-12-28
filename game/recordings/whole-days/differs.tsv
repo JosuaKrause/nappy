@@ -1,3 +1,9 @@
-# What differs between the two games on the days of days.tsv, and why. walk `*`: on every day.
+# What differs between the two games on the days of days.tsv, and why. walk and group are patterns (`*` is anything);
+# `drawn, old: NAME` is a picture or a line of text the old game alone draws there, `drawn, new: NAME` the new one alone.
 # first: the step from which on it may; most: in how many steps, or lines of the log, at most.
 walk	group	first	most	why
+*	given	18	2	she is put down before her door in this step: the old recorder notes her before it, the new game after it
+*	drawn, *: awake*	18	1	the same step: her pace is read before she is put down in the one and after it in the other
+*	drawn, *: props/industrial_vent_rotor*	1	400	a fan on a roof turns by its house's own clock, which the old game starts as the house is loaded, the new one with the day
+*	drawn, *: illustrated/charging-dog/*	1	60	the legs of the dog that charges at her are up to two of 24 pictures apart: the old game reckons a turn of it in the pictures it draws alone, the new one from where it is put down
+*	drawn, *: illustrated/long-shadows/charging-dog_*	1	60	the same of its shadow

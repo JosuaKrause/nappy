@@ -24,6 +24,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -46,11 +47,17 @@ class Day:
 
 @dataclass(frozen=True)
 class Known:
-    """A difference that is known: from which step on, in how many steps at most, and why."""
+    """A difference that is known: from which step on, in how many steps at most, and why. `day` and `group` are patterns."""
 
+    day: str
+    group: str
     first: int
     most: int
     why: str
+
+    def is_of(self, day: str, name: str, group: "Group") -> bool:
+        is_there = fnmatchcase(day, self.day) and fnmatchcase(name, self.group)
+        return is_there and group.first >= self.first and group.differ <= self.most
 
 
 def rows(path: Path) -> list[list[str]]:
@@ -66,8 +73,8 @@ def days(names: list[str]) -> list[Day]:
     return [day for day in all_of_them if not names or day.name in names]
 
 
-def known() -> dict[tuple[str, str], Known]:
-    return {(row[0], row[1]): Known(int(row[2]), int(row[3]), row[4]) for row in rows(HERE / "differs.tsv")}
+def known() -> list[Known]:
+    return [Known(row[0], row[1], int(row[2]), int(row[3]), row[4]) for row in rows(HERE / "differs.tsv")]
 
 
 def walk(day: Day, into: Path) -> tuple[bytes, bytes]:
@@ -167,17 +174,22 @@ def log_of(said: str) -> Group:
     return Group(both, 0, max(old, new), 0, said.splitlines()[1:])
 
 
-def drawn_of(said: str) -> Group:
-    """The picture as seen.py tells it, a step in which only the order is another one that differs too."""
-    head = re.match(r"(\d+) steps, (\d+) the same as they are seen\n.*: (\d+) \[(\d*)", said)
+def drawn_of(said: str) -> dict[str, Group]:
+    """The picture as seen.py tells it: a group for each picture or line of text that differs, by its name."""
+    head = re.match(r"(\d+) steps, \d+ the same as they are seen\n.*: (\d+) \[(\d*)", said)
     if head is None:
         raise RuntimeError(f"no picture was compared: {said}")
-    steps, same, turned = (int(head[at]) for at in (1, 2, 3))
-    starts = [int(step) for step in re.findall(r"first in step (\d+)", said)] + [int(head[4])] * bool(head[4])
-    return Group(steps, steps, steps - same + turned, min(starts, default=0), said.splitlines()[1:])
+    steps, turned = int(head[1]), int(head[2])
+    found = {"drawn": Group(steps, steps, turned, int(head[3] or 0), ["in another order"])}
+    for line in said.splitlines()[2:]:
+        if (match := re.match(r"  the (old|new) game alone: (.*), in (\d+) steps, first in step (\d+)", line)) is None:
+            raise RuntimeError(f"no picture is named here: {line}")
+        name, many, first = f"drawn, {match[1]}: {match[2]}", int(match[3]), int(match[4])
+        found[name] = Group(steps, steps, many, first, [line])
+    return found
 
 
-def compare_a_day(folder: Path, day: Day, but_for: dict[tuple[str, str], Known]) -> bool:
+def compare_a_day(folder: Path, day: Day, but_for: list[Known]) -> bool:
     is_well = True
     with tempfile.TemporaryDirectory() as made:
         work = Path(made)
@@ -197,7 +209,7 @@ def compare_a_day(folder: Path, day: Day, but_for: dict[tuple[str, str], Known])
         log = of_the_program("logs", old_log, new_log)
         found["log"] = log_of(log.stdout)
         drawn = subprocess.run([STEPS / "seen.py", old, new], capture_output=True, text=True)
-        found["drawn"] = drawn_of(drawn.stdout)
+        found |= drawn_of(drawn.stdout)
     same = [name for name, group in found.items() if group.differ == 0 and group.things > 0]
     empty = [name for name, group in found.items() if group.differ == 0 and group.things == 0]
     steps = max(group.steps for group in found.values())
@@ -208,13 +220,12 @@ def compare_a_day(folder: Path, day: Day, but_for: dict[tuple[str, str], Known])
     for name, group in found.items():
         if group.differ == 0:
             continue
-        line = but_for.get((day.name, name)) or but_for.get(("*", name))
-        is_known = line is not None and group.first >= line.first and group.differ <= line.most
-        is_well = is_well and is_known
-        why = line.why if line is not None and is_known else "NOT KNOWN"
+        line = next((line for line in but_for if line.is_of(day.name, name, group)), None)
+        is_well = is_well and line is not None
+        why = "NOT KNOWN" if line is None else line.why
         where = f", from step {group.first} on" if group.first else ""
         print(f"  {name}: differs in {group.differ}{where}: {why}")
-        for named in [] if is_known else group.named:
+        for named in group.named if line is None else []:
             print(f"    {named}")
     sys.stdout.flush()
     return is_well

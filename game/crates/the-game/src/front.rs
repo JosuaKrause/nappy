@@ -229,6 +229,20 @@ impl Front {
         }
     }
 
+    /// What the clock says in the picture `between` two steps. **Only the escape's, which is read to the hundredth, runs on
+    /// between them**: a day's says the second the last step came to, and one that stands still runs nowhere.
+    fn seconds_shown(&self, play: &Play, now: &HudNow<'_>, between: f64) -> f64 {
+        let runs_on = play.day().flow().spec().counts_in_hundredths()
+            && !play.config().is_invincible()
+            && !now.is_stopped;
+        if runs_on {
+            let clock = play.day().flow().clock();
+            clock.seconds_shown(between / STEPS_A_SECOND)
+        } else {
+            now.time_left
+        }
+    }
+
     /// Everything that lies over the world, in the picture `between` two steps. The meters come in with the controls, `share`
     /// of them there.
     pub fn draw(
@@ -243,13 +257,7 @@ impl Front {
         let of_the_step = self.hud_now(play);
         let now = HudNow {
             camera: camera_of(play, between),
-            // The escape's clock is read to the hundredth, and it runs on between two steps.
-            time_left: if of_the_step.is_stopped {
-                of_the_step.time_left
-            } else {
-                let clock = play.day().flow().clock();
-                clock.seconds_shown(between / STEPS_A_SECOND)
-            },
+            time_left: self.seconds_shown(play, &of_the_step, between),
             ..of_the_step
         };
         if self.shows_the_badges(play) {
