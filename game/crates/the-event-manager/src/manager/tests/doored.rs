@@ -132,6 +132,17 @@ fn the_nearest_who_would_take_her_in_does_and_nobody_leaving_or_keeping_no_one()
     assert_eq!(detained(&street), 0);
 }
 
+/// Carried from `tests/test_events_chat.gd`: a talk starts within her reach and nowhere outside it, however near.
+#[test]
+fn a_talk_starts_only_within_her_reach() {
+    for (off, starts) in [(59.5, 1), (60.5, 0)] {
+        let mut street = a_street();
+        street.spawn(TALKER, Vec2::new(300.0, 48.0));
+        walk(&mut street, Vec2::new(300.0 - off, 48.0));
+        assert_eq!(detained(&street), starts, "{off}");
+    }
+}
+
 #[test]
 fn one_who_stops_her_to_talk_has_it_once_and_hides_nothing() {
     let mut street = a_street();
