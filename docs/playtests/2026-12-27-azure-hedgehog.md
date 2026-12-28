@@ -60,3 +60,12 @@
 14. **Read as:** (the assistant's interpretation, not the player's words)
 
     Said after the session gave the real count (Fable 5.2 ahead of Opus 5.5, about even with Opus 5.6): the decision for one Opus and one Sonnet stands on the real figures.
+
+15. **The player's words.**
+
+    > and make sure all historial stats are written down as well and the second part completes and updates the files, too
+    > update the skill/rule to include this kind of analysis and to make sure all are properly stored for future reference
+
+16. **Read as:** (the assistant's interpretation, not the player's words)
+
+    The way of counting a plan debate stands in the rule on how a design is made, and each debate's count is made and kept when its plan is signed and again when it is built. The user's own audit skill (outside this repository) has the method, the table of every sub-agent by exact model, and the list of where each figure is kept.

@@ -243,6 +243,21 @@ class AgentStatsTests(unittest.TestCase):
         self.assertEqual(summary.returncode, 0, summary.stderr)
         self.assertIn("log.jsonl line 1", summary.stderr)
 
+    POINTS_OF_ONE = (
+        "--raised",
+        "1",
+        "--taken",
+        "1",
+        "--in-part",
+        "0",
+        "--held",
+        "0",
+        "--a-raised",
+        "0",
+        "--a-taken",
+        "0",
+    )
+
     def side(self, plan: str, model: str, *args: str) -> subprocess.CompletedProcess[str]:
         return self.run_script(TOOL, "debate", "--plan", plan, "--model", model, *args)
 
@@ -263,7 +278,7 @@ class AgentStatsTests(unittest.TestCase):
             self.run_row("opus56111", "claude-opus-5-6", 9000),
         ]
         self.write_data(runs, [])
-        counts = ("--raised", "9", "--taken", "5", "--in-part", "1", "--held", "3")
+        counts = ("--raised", "9", "--taken", "5", "--in-part", "1", "--held", "3", "--a-raised", "2", "--a-taken", "1")
         for plan, opus, rounds in (("calm-fox", "opus55", "2"), ("sad-hen", "opus55", "3"), ("shy-cat", "opus56", "1")):
             for model, agent, drafted in (("sonnet", "sonnet111", []), ("opus", opus, ["--drafted"])):
                 done = self.side(plan, model, *counts, "--rounds", rounds, "--agent", agent, *drafted)
@@ -273,8 +288,8 @@ class AgentStatsTests(unittest.TestCase):
         rows = self.debates()
         first = "claude-opus-5-5+claude-sonnet-5-5: 2 plans, 0 counted afterwards, faults 3 in 1 built"
         self.assertEqual(rows[0], first.split())
-        self.assertEqual(rows[2], ["claude-opus-5-5", "18", "10", "2", "6", "2", "2.5", "7000"])
-        self.assertEqual(rows[3], ["claude-sonnet-5-5", "18", "10", "2", "6", "0", "2.5", "5000"])
+        self.assertEqual(rows[2], ["claude-opus-5-5", "18", "10", "2", "6", "4", "2", "2", "2.5", "7000"])
+        self.assertEqual(rows[3], ["claude-sonnet-5-5", "18", "10", "2", "6", "4", "2", "0", "2.5", "5000"])
         second = "claude-opus-5-6+claude-sonnet-5-5: 1 plans, 0 counted afterwards, faults -"
         self.assertEqual(rows[4], second.split())
         family = self.debates("--by-family")
@@ -309,8 +324,8 @@ class AgentStatsTests(unittest.TestCase):
             summary[0],
             ["claude-haiku-5-5+claude-opus-5-6:", "1", "plans,", "1", "counted", "afterwards,", "faults", "-"],
         )
-        self.assertEqual(summary[2], ["claude-haiku-5-5", "4", "1", "1", "1", "-", "-", "-"])
-        self.assertEqual(summary[3], ["claude-opus-5-6", "1", "1", "0", "0", "-", "-", "-"])
+        self.assertEqual(summary[2], ["claude-haiku-5-5", "4", "1", "1", "1", "4", "1", "-", "-", "-"])
+        self.assertEqual(summary[3], ["claude-opus-5-6", "1", "1", "0", "0", "1", "1", "-", "-", "-"])
         rows.write_text(header + "calm-fox\t2026-12-07\tSide\tclaude-opus-5-6\tx\tmaybe\tA\t\n")
         self.assertEqual(self.run_script(TOOL, "debate", "--rows", str(rows)).returncode, 2)
         self.assertEqual(self.run_script(TOOL, "debate", "--rows", str(rows), "--plan", "x").returncode, 2)
@@ -361,7 +376,7 @@ class AgentStatsTests(unittest.TestCase):
 
     def test_a_debate_line_is_no_grade(self) -> None:
         self.write_data([self.stop("aaaaaa111", "2026-11-01T10:00:00")], [])
-        counts = ("--raised", "1", "--taken", "1", "--in-part", "0", "--held", "0", "--rounds", "1")
+        counts = (*self.POINTS_OF_ONE, "--rounds", "1")
         done = self.side("calm-fox", "opus", *counts, "--agent", "aaaaaa111")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(len(self.ungraded()), 1)
@@ -373,8 +388,10 @@ class AgentStatsTests(unittest.TestCase):
         missing = self.side("calm-fox", "opus", "--taken", "1")
         self.assertEqual(missing.returncode, 2)
         self.assertIn("--raised", missing.stderr)
-        counts = ("--raised", "1", "--taken", "1", "--in-part", "1", "--held", "0", "--rounds", "1", "--tokens", "1")
-        self.assertIn("more than --raised", self.side("calm-fox", "opus", *counts).stderr)
+        over = (*self.POINTS_OF_ONE[:4], "--in-part", "1", *self.POINTS_OF_ONE[6:], "--rounds", "1", "--tokens", "1")
+        self.assertIn("more than --raised", self.side("calm-fox", "opus", *over).stderr)
+        heavy = (*self.POINTS_OF_ONE[:8], "--a-raised", "0", "--a-taken", "1", "--rounds", "1", "--tokens", "1")
+        self.assertIn("weight A", self.side("calm-fox", "opus", *heavy).stderr)
         self.assertEqual(self.side("calm-fox", "opus", "--faults", "1").returncode, 2)
         self.assertEqual(self.run_script(TOOL, "debate", "--model", "opus", "--taken", "1").returncode, 2)
         self.assertEqual(self.run_script(TOOL, "debate", "--plan", "calm-fox", "--bogus").returncode, 2)

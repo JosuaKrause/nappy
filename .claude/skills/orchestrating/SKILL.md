@@ -185,8 +185,8 @@ The steps of the debate, in order:
 1. **Two independent plans.** Each planner is briefed alone with the same task, the player's words,
    the entry and the records, and writes its own plan to the main checkout's
    `.claude/briefs/designs/<name>/` (the design path of the model table, absolute in the brief):
-   `<name>/plan-opus.md` and `<name>/plan-sonnet.md`, with any probe outputs and scripts beside them. **Neither
-   opens the other's plan until the critique.**
+   `<name>/plan-opus.md` and `<name>/plan-sonnet.md`, with any probe outputs and scripts beside
+   them. **Neither opens the other's plan until the critique.**
 2. **Two critiques.** Each planner reads the other's plan whole, against the code, the records and
    any probes, and writes what is wrong with it: `<name>/critique-of-sonnet-by-opus.md` and
    `<name>/critique-of-opus-by-sonnet.md`.
@@ -206,12 +206,25 @@ The steps of the debate, in order:
    building cannot"). A fork that does not block is otherwise built on the pick and open to the
    player's overturn (inbox #1831 in dotted-raven); one that blocks goes to the player first, as the
    rule at the top says.
+5. **The debate is counted, at two moments** (inbox #3021 in azure-hedgehog), the way
+   `references/counting-a-debate.md` says, so that what its two planners bring can be compared with
+   the figures before (the record rosy-otter, `tools/decisions.sh rosy-otter`).
+   - **When the plan is signed**, the orchestrating session has it counted: each side's points by
+     weight and their fate by the signed plan, the exact model of each planner, the rounds and who
+     drafted.
+   - **When it is built**, the count is completed with the faults of the plan that only the build
+     found.
+
+   Both times it is written with `tools/agent-stats.py debate`, and the plan's record has the table.
+   **A figure given to the player is written down in the same turn, with how it was made**
+   (inbox #3021 in azure-hedgehog). After five debates of Opus and Sonnet the figures are put to the
+   player beside those before.
 
 ### The lighter path
 
 One Opus design, one critique of it by a fresh Opus agent and one revision of the design by its
-designer, with no discussion rounds, then the build (inbox #2106 in azure-stork, inbox #3021 in azure-hedgehog).
-In order:
+designer, with no discussion rounds, then the build (inbox #2106 in azure-stork, inbox #3021 in
+azure-hedgehog). In order:
 
 1. **One design.** The Opus designer is briefed as a planner of the debate is, and writes
    `design.md` to the main checkout's `.claude/briefs/designs/<name>/`, with any probe outputs and
@@ -228,30 +241,6 @@ In order:
    `design.md` is what every step's brief points at, never the brief alone.**
 4. **The forks** (the design's, with those the critique raised) go to the board as the debate's do
    (step 4 of the debate) and are built on the pick unless they block.
-
-### The figures of each debate
-
-**Every debate is counted, so that what its two planners bring can be compared with the figures
-before** (inbox #3021 in azure-hedgehog; the record rosy-otter, `tools/decisions.sh rosy-otter`,
-holds those figures, counted this same way).
-
-- **A point** is each numbered item or numbered heading in a critique that faults the other plan or
-  asks something of it; in a list of smaller or missing things, each bullet. Not a point: where the
-  other is right, what the critic changes in its own plan, what neither plan answers; a "Still
-  disagreed" item counts only where it says something not yet counted.
-- **Its fate** is in, in part, held against, both had it or cannot be told, read from the other
-  side's answer and the later rounds; the signed plan's text is searched for a point held, partly
-  conceded, unanswered or unclear. **Its weight** is A (built wrong or unbuildable without it), B
-  (plays, costs or reads better) or C (wording, figure, reference). A rule or a plan taken whole is
-  noted apart and is in no sum.
-- **In the plan's own record**, a table under "What each planner conceded and held" with a row for
-  each planner and its exact model version: the points raised, in, in part, held against and unclear,
-  for all and for weight A alone; the rounds; and which of the two drafted the joint plan. No token
-  figures go into the repository.
-- **In the counter**, when the record is written: `tools/agent-stats.py debate`, one line a side
-  with its tokens (its `--help` has the flags), and later a line with the faults of the plan that the
-  build or its review found. `summary` prints the debates by pairing of models.
-- **After five debates of Opus and Sonnet** the figures are put to the player beside those before.
 
 **Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
 while it is made. When the plan is signed, it lives as `plan.md` in the folder of the entry it
@@ -737,10 +726,12 @@ to the player's correction:
   #1504 in silky-lemur), read as holding for both planners. That Opus is the model considered for
   another task that needs planning is the filer's reading of inbox #1264 in olive-ferret after
   inbox #3021 in azure-hedgehog.
-- **What a debate counts** ("The figures of each debate"): the player's words are that the figures
-  go on being kept so that the change can be judged (inbox #3021 in azure-hedgehog). The orchestrator's: the
-  way of counting a point, the table and its columns, the counter's lines, that the drafter changes
-  from debate to debate, and that the figures are put to the player after five debates.
+- **What a debate counts** (step 5 of "The debate", `references/counting-a-debate.md`): the
+  player's words are that this kind of count is part of the rule, made again when the plan is built,
+  and that its figures are kept (inbox #3021 in azure-hedgehog). The orchestrator's: the
+  way of counting a point, the list of points kept with the working, the table and its columns, the
+  counter's lines, that the drafter changes from debate to debate, and that the figures are put to
+  the player after five debates.
 - **How versions are kept apart** (the grading paragraph above "How a design is made"): the player's
   words are that Opus 5.5 is treated as separate from Opus 5.6 (inbox #3021 in azure-hedgehog). The
   orchestrator's: that this holds for every family, count and comparison, that the id is taken from
