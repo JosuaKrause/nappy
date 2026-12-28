@@ -2045,57 +2045,51 @@ loses its last nerve on day 1 reads day 1, not 0, and one that loses it in the e
 
 ## The escape, which is the run's ending
 
-The walk out of the building and out of the city is the fifteenth and sixteenth walks of a run:
-no route to a calm area and home, but one way out, played in two sections — the building and the
-city — that are **each a day of their own**, with a day's brief, a day's clock, a day's outcome
-screen and a checkpoint at the brief. *(minty-lemur #785: "the escape is just like a normal day
-with some special settings".)* Each is run by the day's own code: a `DaySpec`
-(`src/day/day_spec.gd`, `DaySpec.for_section()`) says what is special about it — its goal, its
-clock's precision, the night it is walked in, what losing or winning it costs — and is handed to
-the day's own `DayController`, so the clock, the three ways to lose, the loss and its cause, the
-outcome screen, the counters and the run log are a day's. Each is counted as a day of its own,
-**day 15** the building and **day 16** the city (`DaySpec.BUILDING_DAY`, `DaySpec.CITY_DAY`),
-while the calendar (`run.header().day()`) stays on day 14, since the run has not moved past it.
+The walk out of the building and out of the city is the fifteenth and sixteenth walks of a run: no route to a
+calm area and home, but one way out, played in two sections — the building and the city — that are **each a day
+of their own**, with a day's brief, a day's clock, a day's outcome screen and a checkpoint at the brief.
+*(minty-lemur #785: "the escape is just like a normal day with some special settings".)* Each is run by the
+day's own code: a `DaySpec` (`game/crates/rows/src/day_spec.rs`, `DaySpec::for_section()`) says what is special
+about it — its goal, its clock's precision, the night it is walked in, what losing or winning it costs — and is
+handed to the day's own flow (`game/crates/day-flow`), so the clock, the three ways to lose, the loss and its
+cause, the outcome screen, the counters and the run log are a day's. Each is counted as a day of its own, **day
+15** the building and **day 16** the city (`BUILDING_DAY`, `CITY_DAY`), while the calendar
+(`run.header().day()`) stays on day 14, since the run has not moved past it.
 
-**It is where a won run ends.** A day 14 that is won with every task complete — `run.calendar()
-.earned_good_ending()`, `Tuning.RESISTANCE_GOAL` errands run *and* the last night's sabotage
-performed, the same pair that has always decided the good ending — goes on from its own summary to
-the building instead of to the ending screen. A won day 14 without them keeps the neutral ending it
-has. Nothing about the run is recorded as finished on the way in: `RunCalendar.finish_day()` is not
-called until she is out of the city, so the run has no `ending` and its save stays on disk for the
-whole escape, which is what the checkpoints come back to. `--start-escape` reaches the same
-sequence directly, with a fresh run behind it, so it can be walked without playing fourteen days
-first.
+**It is where a won run ends.** A day 14 that is won with every task complete —
+`run.calendar() .earned_good_ending()`, `tuning::RESISTANCE_GOAL` errands run *and* the last night's sabotage
+performed, the same pair that has always decided the good ending — goes on from its own summary to the building
+instead of to the ending screen. A won day 14 without them keeps the neutral ending it has. Nothing about the
+run is recorded as finished on the way in: `RunCalendar::finish_day()` is not called until she is out of the
+city, so the run has no `ending` and its save stays on disk for the whole escape, which is what the checkpoints
+come back to. `--start-escape` reaches the same sequence directly, with a fresh run behind it, so it can be
+walked without playing fourteen days first.
 
-**Nothing about the last night is the easy half.** *([PLAYTEST-121](playtests/PLAYTEST-121.md):
-"the escape shouldn't be easy!")* The sabotage is a hand-over at the power station's door and
-changes nothing there; once she is `Blackout.BLACKOUT_DISTANCE` from the station the city's power
-goes (docs/CITY.md, "The power station"). Every mast stops with it, so the rest of the walk home
-has no loudspeaker anywhere — but it is walked under dead traffic lights, across a spine that no
-longer stops for anybody, with everything else the last day carries still out. The escape after it
-is in the dark as well.
+**Nothing about the last night is the easy half.** *([PLAYTEST-121](playtests/PLAYTEST-121.md): "the escape
+shouldn't be easy!")* The sabotage is a hand-over at the power station's door and changes nothing there; once
+she is `BLACKOUT_DISTANCE` from the station the city's power goes (docs/CITY.md, "The power station"). Every
+mast stops with it, so the rest of the walk home has no loudspeaker anywhere — but it is walked under dead
+traffic lights, across a spine that no longer stops for anybody, with everything else the last day carries still
+out. The escape after it is in the dark as well.
 
-**A full clock per section, `RunConfig.FINALE_LENGTH_SECONDS` (180s), stated on its own rather than
-reused from the ordinary day's length** — the player asked that the escape not be easy, so it does
-not grow when the ordinary day does. Each section starts one as it begins, standing still behind its
-brief the way a day's stands still behind the title, so the time spent walking down the building is
-not time the city has lost: the service door is the building's goal, which ends its day, and the
-city's begins with a whole clock. The countdown, the three losing paths, the
-`EventBus.day_time_changed` the HUD draws from, and `--invincible` standing the clock still are all
-a day's and none of them change; **the goal is the section's own**: the building's service exit,
-reached once its fade has covered the screen, and the city's tunnel or bridge, won when her centre
-is on the spine's last row at either end, across the carriageway
-(`DaySpec.exit_row_px()`), reached however the baby is. The border junction's crossing
-before that row is still the city. The last row is the threshold: her own control ends there, and
-the game walks her on by herself into the tunnel or across the bridge (`EscapeWalkIn`).
+**A full clock per section, `FINALE_LENGTH_SECONDS` (180s), stated on its own rather than reused from the
+ordinary day's length** — the player asked that the escape not be easy, so it does not grow when the ordinary
+day does. Each section starts one as it begins, standing still behind its brief the way a day's stands still
+behind the title, so the time spent walking down the building is not time the city has lost: the service door is
+the building's goal, which ends its day, and the city's begins with a whole clock. The countdown, the three
+losing paths, the time the HUD draws, and `--invincible` standing the clock still are all a day's and none of
+them change; **the goal is the section's own**: the building's service exit, reached once its fade has covered
+the screen, and the city's tunnel or bridge, won when her centre is on the spine's last row at either end,
+across the carriageway (`DaySpec::exit_row_px()`), reached however the baby is. The border junction's crossing
+before that row is still the city. The last row is the threshold: her own control ends there, and the game walks
+her on by herself into the tunnel or across the bridge (`EscapeWalkIn`).
 
-**The clock reads to the hundredth** — `%d:%02d.%02d` through `RunState.format_clock_hundredths()`,
-in place of a day's `%d:%02d` — and the day's clock tells the HUD on every frame while a section's
-spec says so (`DaySpec.clock_hundredths`), so the digits move as often as the screen draws; a day's
-clock still emits once a second. Digits ticking make the same countdown read as faster, which is the whole of the
-reason. *(The player: "escape clocke we can try 100s but it's not going to be much better?
-framerate is too low? all of this was on phone.")* The ending screens' run length stays at
-milliseconds, a still number.
+**The clock reads to the hundredth** — `%d:%02d.%02d` through `RunState::format_clock_hundredths()`, in place of
+a day's `%d:%02d` — and the HUD is told the clock on every picture while a section's spec says so
+(`DaySpec::counts_in_hundredths()`), so the digits move as often as the screen draws; a day's clock still
+changes once a second. Digits ticking make the same countdown read as faster, which is the whole of the reason.
+*(The player: "escape clocke we can try 100s but it's not going to be much better? framerate is too low? all of
+this was on phone.")* The ending screens' run length stays at milliseconds, a still number.
 
 **A lost section states its reason and starts again where it began, and in a normal run costs no
 Nerve.** Being taken, the meter reaching 100 and the clock running out are the same three losses a
@@ -2109,26 +2103,24 @@ full again, and, in a normal run, the run untouched. A fourteen-day run is never
 wrong turn in the last minutes; at zero the way out is gone, and what she does about it is walk it
 again.
 
-**A hard run's escape has nerves.** *(gentle-osprey, the player: "with hard mode the escape also
-has normal nerve counts and ends if nerves go to zero (instead of restarting indefinitely; this is
-only for normal mode)".)* She enters it with the nerves day 14 left her. A lost section costs one
-(`RunCalendar.finish_day()`, with the section's `DaySpec`), and the last one is the bad ending, on
-the `GAME OVER` screen after the section's outcome screen, rather than the section again. No section gives one
-back, so a hard run can be lost in the escape
-*([mossy-kestrel](playtests/2026-10-11-mossy-kestrel.md), #718, the player: "No regain in escape
-either. Also, nerves behave the same in escape for hard mode so the game can actually be lost")*.
-Walking out of the city ends the run. Hard mode is the player choosing to
-have the wrong turn in the last minutes count.
+**A hard run's escape has nerves.** *(gentle-osprey, the player: "with hard mode the escape also has normal
+nerve counts and ends if nerves go to zero (instead of restarting indefinitely; this is only for normal
+mode)".)* She enters it with the nerves day 14 left her. A lost section costs one (`RunCalendar::finish_day()`,
+with the section's `DaySpec`), and the last one is the bad ending, on the `GAME OVER` screen after the section's
+outcome screen, rather than the section again. No section gives one back, so a hard run can be lost in the
+escape *([mossy-kestrel](playtests/2026-10-11-mossy-kestrel.md), #718, the player: "No regain in escape either.
+Also, nerves behave the same in escape for hard mode so the game can actually be lost")*. Walking out of the
+city ends the run. Hard mode is the player choosing to have the wrong turn in the last minutes count.
 
 **Every section opens on its brief** — the same day brief a resumed run opens on
-(`SummaryModel.brief_for()`), titled *"Escape the building"* or *"Escape the city"* where a day's
-number stands (`DaySpec.title()`), and carrying the Nerve count as the run holds it — unchanged in a
-normal run, whose escape spends none, and in a hard run whatever its lost sections spent. A retry
-opens on it too, after the lost section's outcome screen: the outcome screen says why the section
-was lost (minty-lemur #785), and its continue brings up the section's brief before she walks it
-again, for the building and the city alike and whether or not a nerve went (PLAYTEST-94 10).
-Continuing from the brief is the moment she starts walking, and the section's own words are said
-by the HUD every time she does — a first walk, a retry and a resumed one alike.
+(`game/crates/the-game/src/evening.rs`), titled *"Escape the building"* or *"Escape the city"* where a day's
+number stands (`DaySpec::title()`), and carrying the Nerve count as the run holds it — unchanged in a normal
+run, whose escape spends none, and in a hard run whatever its lost sections spent. A retry opens on it too,
+after the lost section's outcome screen: the outcome screen says why the section was lost (minty-lemur #785),
+and its continue brings up the section's brief before she walks it again, for the building and the city alike
+and whether or not a nerve went (PLAYTEST-94 10). Continuing from the brief is the moment she starts walking,
+and the section's own words are said by the HUD every time she does — a first walk, a retry and a resumed one
+alike.
 
 **And the brief is the checkpoint a closed game comes back to.** A save is written as each brief
 comes up, carrying which section it is (`run.facts().escape_section()`, written beside the day-under-
@@ -2153,7 +2145,7 @@ different than the rest of the game.")* The screen-edge badge, the excitement ha
 view's layers are built with whichever world a boot builds first and pointed at the next one when
 she walks out of the service door. What they read is the world's **events** — the day's own
 `EventManager` in both, the building's handed the building's map and its own placements
-(`BuildingPlan`) — and a crowd only where there is one, so indoors the masked man coming down a stairwell raises the same badge a
+(`game/crates/escape-building/src/inside.rs`) — and a crowd only where there is one, so indoors the masked man coming down a stairwell raises the same badge a
 fire engine coming down a street does, and the fire she is standing beside wears the same rim a
 dog on a sidewalk does. The debug view's fields, shadows and bounding boxes (`1`–`3`) trace the
 building's events, walls and her; the readout (`4`) names the section's day and its words beside
@@ -2167,215 +2159,200 @@ leg to point one at; what guides her in the city is the route's yellow kerb tint
 streets as on a day's (below). The save indicator is built only for a run's own escape, never the flag's,
 since a dev-flagged boot writes nothing a symbol could ever announce.
 
-**Section one is a route with the first turn already taken.** A fallen ceiling fills the top
-floor's hallway between her own door and the right stair door, both rows of it
-(`InteriorMap.TOP_FLOOR_RUBBLE`), so the right stairwell cannot be entered on that floor at all and
-the only flight down is the left one — which is the shaft the fire is in
-(`BuildingPlan.BURNING_SIDE`, fixed rather than rolled, since a fire on the shut side would
-leave her nothing). **The building is the lobby and two hallways above it, hers the top one** *(inbox #2568 in frosty-elk, the
-player: "two hallways forced left side first which has a fire. second you enter in the middle and the
-man chases from the top floor")*, as many floors as the front of her home shows
+**Section one is a route with the first turn already taken.** A fallen ceiling fills the top floor's hallway
+between her own door and the right stair door, both rows of it (`TOP_FLOOR_RUBBLE`,
+`game/crates/escape-building/src/layout.rs`), so the right stairwell cannot be entered on that floor at all and
+the only flight down is the left one — which is the shaft the fire is in (fixed rather than rolled, since a fire
+on the shut side would leave her nothing). **The building is the lobby and two hallways above it, hers the top
+one** *(inbox #2568 in frosty-elk, the player: "two hallways forced left side first which has a fire. second you
+enter in the middle and the man chases from the top floor")*, as many floors as the front of her home shows
 (docs/CITY.md, "The home"). **The fire always stands on the first floor's level approach, never rolled**
-(`InteriorMapPlan.waypoint()` of the left shaft's first-floor landing, one cell in), so it closes
-the flight from there down to the lobby and the walk is the same every attempt: left from her floor to
-the one below, then across that hallway to the other stairwell and down it to the lobby. Getting past the
-fire means stepping through the nearest corridor door and walking to the other end of that
-hallway, which is why the two stair doors are at opposite ends; the right shaft it leads to is
-where the masked man is.
+(`fire_tile()`, `game/crates/escape-building/src/inside.rs`: the left shaft's first-floor landing, one cell in),
+so it closes the flight from there down to the lobby and the walk is the same every attempt: left from her floor
+to the one below, then across that hallway to the other stairwell and down it to the lobby. Getting past the
+fire means stepping through the nearest corridor door and walking to the other end of that hallway, which is why
+the two stair doors are at opposite ends; the right shaft it leads to is where the masked man is.
 
-**She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to
-the door")*. She comes out on the landing in the middle of the right stairs and a masked man runs down them
-from the top floor after her, past her door and on to the lobby's landing. **That door puts her down on the
-landing, 58px below the doorway's middle** (`InteriorMapPlan.comes_out_at()`; every other door puts her
-down in its doorway), since the doorway is beside the foot of the flight he comes down and the lobby's
-door lies down and to the left: from there a stick pointed at that door takes her to the flight down. **Her
-step onto the hallway's door sends him** (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`): his
-badge goes up on the door's side of the screen as the door closes behind her, and he sets off 0.22s
-later, while it is dark, from the first steps of the top flight (`BuildingPlan.PURSUER_STARTS_DOWN`,
-50px down his line). **She cannot set off before the picture of his stairs is there**, which is the rule
-at every door of the building (`Stroller.come_out_of_a_door()`, `InteriorScene.FADE_SECONDS`): what she
-has held since before the door takes her on from that moment, so nothing on the way is won or lost in the
-dark. As the picture stands he is on the flight above her, in her view, about 165px away. He runs at the
-pace of everybody who chases her on foot (`Tuning.PURSUER_SPEED`, 175.5px/s) against her walk of 124 and
-her run of 227.
+**She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to the
+door")*. She comes out on the landing in the middle of the right stairs and a masked man runs down them from the
+top floor after her, past her door and on to the lobby's landing. **That door puts her down on the landing, 58px
+below the doorway's middle** (`comes_out_at()`; every other door puts her down in its doorway), since the
+doorway is beside the foot of the flight he comes down and the lobby's door lies down and to the left: from
+there a stick pointed at that door takes her to the flight down. **Her step onto the hallway's door sends him**
+(`EventPlan::come_whenever_she_steps_on()`, `game/crates/the-event-manager/src/sent_to_her/set_off.rs`): his
+badge goes up on the door's side of the screen as the door closes behind her, and he sets off 0.22s later, while
+it is dark, from the first steps of the top flight (`PURSUER_STARTS_DOWN`, 50px down his line). **She cannot set
+off before the picture of his stairs is there**, which is the rule at every door of the building (`FADE`,
+`game/crates/escape-building/src/doors.rs`): what she has held since before the door takes her on from that
+moment, so nothing on the way is won or lost in the dark. As the picture stands he is on the flight above her,
+in her view, about 165px away. He runs at the pace of everybody who chases her on foot (`tuning::PURSUER_SPEED`,
+175.5px/s) against her walk of 124 and her run of 227.
 
-**A runner gets through on every stick from straight left to 80 degrees below it** if she stands no longer
-than 0.6s once the picture is there, whether the stick was held through the dark or pushed then. Until the
-lobby's door takes her he comes no nearer than 39px, 15.5 past his catch (`EventCatalogue.MASKED_PURSUER_CATCH`,
-23.5px); in that door's fade no nearer than 37px. Held all but straight down the stick runs her into the
-landing's floor, where she stands and is caught. Going down the landing first and then turning, she has the
-same 0.6s, with 12.5px to spare on the slowest such line until the door takes her; 0.7s is in time on all of them, the slowest by a
-hair, and 0.8s on one. **A walker gets away only if she already holds her way as the picture appears, and
-then by a few pixels**: with a stick from straight left to 60 degrees below it, by 2.0 to 6.1px, as the door
-is taking her; steeper she is caught. Setting off 0.1s later she is caught but at 45 and 50 degrees (by half a
-pixel), and 0.2s later on every stick. Walking down for a second and a half before she runs is in time on
-every line down the landing. A fifth of a second up the wrong flight, up and toward him, is in time if she
-stood no longer than 0.3s first, a third of a second if she stood no longer than 0.1s, and half a second is
-not. `tests/probes/escape_stairwell_guard_trigger.gd` prints all of it.
+**A runner gets through on every stick from straight left to 80 degrees below it** if she stands no longer than
+0.6s once the picture is there, whether the stick was held through the dark or pushed then. Until the lobby's
+door takes her he comes no nearer than 39px, 15.5 past his catch (`MASKED_PURSUER_CATCH`, 23.5px); in that
+door's fade no nearer than 37px. Held all but straight down the stick runs her into the landing's floor, where
+she stands and is caught. Going down the landing first and then turning, she has the same 0.6s, with 12.5px to
+spare on the slowest such line until the door takes her; 0.7s is in time on all of them, the slowest by a hair,
+and 0.8s on one. **A walker gets away only if she already holds her way as the picture appears, and then by a
+few pixels**: with a stick from straight left to 60 degrees below it, by 2.0 to 6.1px, as the door is taking
+her; steeper she is caught. Setting off 0.1s later she is caught but at 45 and 50 degrees (by half a pixel), and
+0.2s later on every stick. Walking down for a second and a half before she runs is in time on every line down
+the landing. A fifth of a second up the wrong flight, up and toward him, is in time if she stood no longer than
+0.3s first, a third of a second if she stood no longer than 0.1s, and half a second is not.
 
-**There is no waiting him out.** Standing where she is put down is caught 0.9s after the picture is there:
-his line passes within his catch of the doorway and of every corner of the landing below it
-(`InteriorMapPlan.run_down_the_stairs()`). **The door lets her back in at once while he is after her**,
-as soon as she presses into its opening or steps up onto its tile (`InteriorScene.let_her_turn_back_while()`).
-She is put down below it, so she is back in the hallway only if she turns as the picture stands, or about
-0.1s after at a run; later he has her first. Back in the hallway she is safe, and the next step onto the
-door sends a fresh one from the top. **With nobody after her the door takes her again only once she has left
-its area**, as every door does, and here that area reaches as much further as she is put down below the
-tile. On the lobby's threshold a runner is out of his reach, and the chase ends there; a walker he may still
-catch on it, while its fade begins.
+**There is no waiting him out.** Standing where she is put down is caught 0.9s after the picture is there: his
+line passes within his catch of the doorway and of every corner of the landing below it
+(`run_down_the_right_stairs()`). **The door lets her back in at once while he is after her**, as soon as she
+presses into its opening or steps up onto its tile (`turns_back_in()`). She is put down below it, so she is back
+in the hallway only if she turns as the picture stands, or about 0.1s after at a run; later he has her first.
+Back in the hallway she is safe, and the next step onto the door sends a fresh one from the top. **With nobody
+after her the door takes her again only once she has left its area**, as every door does, and here that area
+reaches as much further as she is put down below the tile. On the lobby's threshold a runner is out of his
+reach, and the chase ends there; a walker he may still catch on it, while its fade begins.
 
-**On a stair she walks the stair's own 45 degrees** *(inbox #783 in minty-lemur)*, **and off a stair the way
-she presses** *(inbox #782 in minty-lemur)*. On a flight tile any press with a leftward part walks 45 degrees to
-the left, down if the flight descends to the left and up if it climbs, and a rightward one
-likewise; a pure up or down press on a flight moves nowhere, as there is no floor beside the tread
-to step onto. On a landing, as in a hallway, a press is not turned, so stepping off a landing onto
-a flight is a level step until she is on its first tread (`WorldMap.slope_dir_at()`, the
-building's map answering it, read by `Stroller._redirect_along_a_flight()`).
+**On a stair she walks the stair's own 45 degrees** *(inbox #783 in minty-lemur)*, **and off a stair the way she
+presses** *(inbox #782 in minty-lemur)*. On a flight tile any press with a leftward part walks 45 degrees to the
+left, down if the flight descends to the left and up if it climbs, and a rightward one likewise; a pure up or
+down press on a flight moves nowhere, as there is no floor beside the tread to step onto. On a landing, as in a
+hallway, a press is not turned, so stepping off a landing onto a flight is a level step until she is on its
+first tread (`WorldMap::slope_dir_at()`, the building's map answering it, read by `along_a_flight()`).
 
-**And her body goes where she is steered, because a flight's edges are straight.** The solid
-cells either side of a flight meet it at square corners only 22.6px apart across the slope, against
-her 28px body, so with whole-cell walls she could pass each pair of corners only nearly flat or
-nearly straight down, and a held press would walk a zigzag. Each of those cells has the part inside the
-flight's band cut off along the slope (`InteriorMapPlan.blocker_outline()`), leaving straight edges
-51px apart across it (`InteriorMapPlan.FLIGHT_HALF_WIDTH`). From the landing tile level with a
-flight's first or last tread she walks the whole flight within two degrees of 45 and touches neither
-edge; from the landing tile one row below that, she slides along the stair side for about a tile
-before she is on the line. `tests/test_interior.gd` pins the steering of every tile of both
-shafts for eight directions and an analog diagonal, and her body's heading on every flight, down and
-up; `tests/probes/escape_stairs_heading.gd` prints both. **The wedge between two flights that meet at a
-landing has no point**: it is cut off upright a little short of the landing, and past the landing's edge
-there she is on the flight down, so a press down and to its side never holds her against it. In the
-building only a press within 5 degrees of straight into a wall stops her, in place of the street's 15
-(`WorldMap.goes_along_a_wall_from()`).
+**And her body goes where she is steered, because a flight's edges are straight.** The solid cells either side
+of a flight meet it at square corners only 22.6px apart across the slope, against her 28px body, so with
+whole-cell walls she could pass each pair of corners only nearly flat or nearly straight down, and a held press
+would walk a zigzag. Each of those cells has the part inside the flight's band cut off along the slope
+(`cut_outline()`, `game/crates/escape-building/src/flights.rs`), leaving straight edges 51px apart across it
+(`HALF_WIDTH`). From the landing tile level with a flight's first or last tread she walks the whole flight
+within two degrees of 45 and touches neither edge; from the landing tile one row below that, she slides along
+the stair side for about a tile before she is on the line.
+`game/crates/the-game/tests/walks_the_escape_building.rs` walks every flight at its slope. **The wedge between
+two flights that meet at a landing has no point**: it is cut off upright a little short of the landing, and past
+the landing's edge there she is on the flight down, so a press down and to its side never holds her against it.
+In the building only a press within 5 degrees of straight into a wall stops her, in place of the street's 15
+(`WorldMap::goes_along_a_wall_from()`).
 
-**The building is dark, because it is the night of the blackout.** *(The player, 2026-09-20: "it
-can be gloomy in the hallways and basement and maybe emergency (red?) lighting in the stairs".)*
-Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and the part she is in
-is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
-hallways and the lobby, the fire's own light at the lower hallway's west end, a gray one in the windowless basement, whose picture is lit by three battery lamps and the green sign over its exit alone, and the red of the emergency lighting in
-the two stairwells, where the fire keeps its own color and lights her the nearer she is
-(`BuildingRooms.firelight_on()`). Its flames burn down over the first steps of the flight to the lobby, and who comes
-up from there is stopped below them (`BuildingPlan.burning_steps()`). The light changes only when she changes part, which is under a door's fade to
-black. The city she walks out into is the same night, with every window, street lamp and traffic light dark
-from its first frame (docs/CITY.md, "The power station").
+**The building is dark, because it is the night of the blackout.** *(The player, 2026-09-20: "it can be gloomy
+in the hallways and basement and maybe emergency (red?) lighting in the stairs".)* Nothing in it has power: the
+wall lamps and the chandeliers are drawn unlit, and the part she is in is multiplied by one light, her included
+(`light_over()`, `game/crates/escape-building/src/light.rs`) — a cold gloom in the hallways and the lobby, the
+fire's own light at the lower hallway's west end, a gray one in the windowless basement, whose picture is lit by
+three battery lamps and the green sign over its exit alone, and the red of the emergency lighting in the two
+stairwells, where the fire keeps its own color and lights her the nearer she is (`firelight_on()`). Its flames
+burn down over the first steps of the flight to the lobby, and who comes up from there is stopped below them
+(`burning_steps()`). The light changes only when she changes part, which is under a door's fade to black. The
+city she walks out into is the same night, with every window, street lamp and traffic light dark from its first
+frame (docs/CITY.md, "The power station").
 
-**The night outside is light and noise, and they are separate things.** Every
-`EventCatalogue.FINALE_EXPLOSION_INTERVAL` a bomb goes off close enough to shake the building: every
-hallway window in it goes white for `InteriorScene.FINALE_WINDOW_FLASH_SECONDS` and the hallway she is in
-is lit with it, and the meter takes the hit, wherever she is standing. **None comes while she is on the
-right stairs**, where the masked man is after her. **Where the first one finds her is a matter of when she
-gets there**: somebody who never stops is in the basement by then. It falls due on his stairs for somebody
-who has lost some 4 to 6s before them, and comes to her a second after she has left them, in the lobby
-(`EventPlan.stay_off()`, `BuildingPlan.EXPLOSION_AFTER_THE_STAIRS`); a later one that falls due there is
-left out. Between those, far more often, a distant flash lights the same
-windows the same way and does nothing else at all — no event, no field, nothing on the meter. A
-shelled city is what she can see out of the window; what she is charged for is only what is close
-enough to hear.
+**The night outside is light and noise, and they are separate things.** Every `FINALE_EXPLOSION_INTERVAL` a bomb
+goes off close enough to shake the building: every hallway window in it goes white for `LIT_FOR`
+(`game/crates/escape-building/src/night.rs`) and the hallway she is in is lit with it, and the meter takes the
+hit, wherever she is standing. **None comes while she is on the right stairs**, where the masked man is after
+her. **Where the first one finds her is a matter of when she gets there**: somebody who never stops is in the
+basement by then. It falls due on his stairs for somebody who has lost some 4 to 6s before them, and comes to
+her a second after she has left them, in the lobby (`EventPlan::stay_off()`, `EXPLOSION_AFTER_THE_STAIRS`); a
+later one that falls due there is left out. Between those, far more often, a distant flash lights the same
+windows the same way and does nothing else at all — no event, no field, nothing on the meter. A shelled city is
+what she can see out of the window; what she is charged for is only what is close enough to hear.
 
-**Every window flashes together, always** — near bang or far flash, one call and no way to light a
-subset, because a window lighting while the one beside it stays dark reads as a broken sprite
-rather than as a city under fire. The waits between distant flashes are a short-biased smooth
-draw on `[InteriorScene.FINALE_DISTANT_FLASH_MIN_SECONDS, _MAX_SECONDS]` (0.1s to 5s) with its mean at
-`_MEAN_SECONDS` (1.3s), taken from the section's own seeded stream so a seed replays the same
-night: mostly quick double-taps, with the occasional long dark gap. Two flashes close enough to
-overlap run together as one longer one rather than blinking.
+**Every window flashes together, always** — near bang or far flash, one call and no way to light a subset,
+because a window lighting while the one beside it stays dark reads as a broken sprite rather than as a city
+under fire. The waits between distant flashes are a short-biased smooth draw on
+`[FINALE_DISTANT_FLASH_MIN_SECONDS, FINALE_DISTANT_FLASH_MAX_SECONDS]` (0.1s to 5s) with its mean at
+`tuning::FINALE_DISTANT_FLASH_MEAN_SECONDS` (1.3s), taken from the section's own seeded stream so a seed replays
+the same night: mostly quick double-taps, with the occasional long dark gap. Two flashes close enough to overlap
+run together as one longer one rather than blinking.
 
-**And the basement is three gates on three clocks.** The corridor jogs between three brick-walled
-bands and is one tile wide at three places on the way to the service exit
-(`InteriorMap.BASEMENT_NARROWS`), each of them a cell the walk cannot go round. A steam vent
-stands on each, in the same place every attempt, blowing on its own period out of
-`BuildingPlan.FINALE_STEAM_PERIODS` — 4, 4.5 and 5.5 seconds, pairwise coprime in half-seconds, so the
-three of them never fall into a rhythm. A blow shuts its cell outright for
-`EventCatalogue.FINALE_STEAM_BLOWS_FOR` after a notice, and the shortest period still leaves twice as long
-open as walking through the vent's reach costs. Waiting is the answer; there is no line past one.
-Standing at a blowing vent costs the meter hard *("steam should be 40 to 50")*: one blow takes 40 to
-50 points awake at the 30px a vent holds her out, so waiting right at the gate is paid for, and the
-pocket between two vents is still never shut at both ends for long enough to fill the meter.
-**And the meter does not fall in the basement** *("let's not replenish the meter in the basement it's a
-tense situation")*: walking there earns no decay, awake or asleep, because the building answers the
-ground's decay multiplier with `InteriorScene.EXCITEMENT_DECAY_BASEMENT_MULTIPLIER` (0) on the basement's
-tiles. What a blow charges her with stays until she is out, so a mistimed vent
-is paid for at the next one. **The lobby before it gives back 3.8 times what other ground does**
-(`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`), so the run from the masked man, and an explosion outside that found
-her on the way down, are off the meter as she takes the basement's door; the rest of the building is an ordinary 1.0.
+**And the basement is three gates on three clocks.** The corridor jogs between three brick-walled bands and is
+one tile wide at three places on the way to the service exit (`BASEMENT_NARROWS`), each of them a cell the walk
+cannot go round. A steam vent stands on each, in the same place every attempt, blowing on its own period out of
+`STEAM_PERIODS` — 4, 4.5 and 5.5 seconds, pairwise coprime in half-seconds, so the three of them never fall into
+a rhythm. A blow shuts its cell outright for `FINALE_STEAM_BLOWS_FOR` after a notice, and the shortest period
+still leaves twice as long open as walking through the vent's reach costs. Waiting is the answer; there is no
+line past one. Standing at a blowing vent costs the meter hard *("steam should be 40 to 50")*: one blow takes 40
+to 50 points awake at the 30px a vent holds her out, so waiting right at the gate is paid for, and the pocket
+between two vents is still never shut at both ends for long enough to fill the meter. **And the meter does not
+fall in the basement** *("let's not replenish the meter in the basement it's a tense situation")*: walking there
+earns no decay, awake or asleep, because the building answers what the ground does with
+`GroundForTheBaby::BASEMENT` (a multiplier of 0) on the basement's tiles. What a blow charges her with stays
+until she is out, so a mistimed vent is paid for at the next one. **The lobby before it gives back 3.8 times
+what other ground does** (`GroundForTheBaby::LOBBY`), so the run from the masked man, and an explosion outside
+that found her on the way down, are off the meter as she takes the basement's door; the rest of the building is
+an ordinary 1.0.
 
 **Two hint lines, said once each** as she starts walking a section she has not walked before:
 *"Escape the building"* and *"Escape the city"* — the same words that head each section's brief,
 so the line on the screen and the line in the HUD are one instruction rather than two.
 
-**Section two is the city she knows with the men in it.** Army trucks, off-screen explosions,
-unmarked vans and roadblocks at full resistance progress stand on the streets either chain walks,
-drawn from one marble bag for the whole escape: each street draws one marble and stands one row at
-most, and the bag holds the most trucks, then explosions, then vans, then roadblocks
-(`DaySpec.ESCAPE_BAGS`, the default bag's counts), beside one empty marble, and a plan draws about two full bags over its streets (inbox #2030 in leafy-yak). The trucks are the event
-director's and not a street's marble (a street owes every truck it draws and draws on), so every street
-but about one stands its one row where the bag holds one that fits. A danger a street has no room for stays in the bag for a later street. *(Inbox #785 in minty-lemur: "a marble bag is absolutely needed with empty events (nothing
-happening) as well. we need a fair mix"; "frequency order is trucks > explosions > vans >
-barriers > empty".)* See `docs/EVENTS.md`, "The escape — the walk filled before she sets off". A roadblock
-is a barrier with a guard standing at it from
-the moment it is placed; when he notices her **he** comes for her, on foot, and the barrier he
-leaves stays drawn and stays shut across the road behind him. What takes the baby is his own reach
-(`EventCatalogue.MASKED_MAN_REACH`, 28px, the same as the man on the stairs) — nothing about the
-barricade catches her. See `docs/EVENTS.md`, "The heat".
+**Section two is the city she knows with the men in it.** Army trucks, off-screen explosions, unmarked vans and
+roadblocks at full resistance progress stand on the streets either chain walks, drawn from one marble bag for
+the whole escape: each street draws one marble and stands one row at most, and the bag holds the most trucks,
+then explosions, then vans, then roadblocks (`ESCAPE_BAGS`, the default bag's counts), beside one empty marble,
+and a plan draws about two full bags over its streets (inbox #2030 in leafy-yak). The trucks are the event
+director's and not a street's marble (a street owes every truck it draws and draws on), so every street but
+about one stands its one row where the bag holds one that fits. A danger a street has no room for stays in the
+bag for a later street. *(Inbox #785 in minty-lemur: "a marble bag is absolutely needed with empty events
+(nothing happening) as well. we need a fair mix"; "frequency order is trucks > explosions > vans > barriers >
+empty".)* See `docs/EVENTS.md`, "The escape — the walk filled before she sets off". A roadblock is a barrier
+with a guard standing at it from the moment it is placed; when he notices her **he** comes for her, on foot, and
+the barrier he leaves stays drawn and stays shut across the road behind him. What takes the baby is his own
+reach (`MASKED_MAN_REACH`, 28px, the same as the man on the stairs) — nothing about the barricade catches her.
+See `docs/EVENTS.md`, "The heat".
 
-**An explosion goes off out of her sight, under its badge, and leaves its crater as it does**
-*(minty-lemur #785: explosions off screen with a warning sign showing the explosion; craters already
-there when she walks toward them; a bright flash with each, matching the building's; random flashes
-for bombs further away; a little shake for a close one; nothing so short or quick it is dangerous
-for viewers)*. One the bag stood on a street is set off as she comes near
-it, from about 1045px (`SetOffWatch`): its screen-edge badge, the mushroom cloud,
-points at it for a second, and then it goes off there, but only while it and the crater it leaves
-are wholly out of her sight, so neither a bang nor a crater ever appears in her view. The distance
-is what can be out of her sight at all (`Tuning.OUT_OF_SIGHT`, with her view led as far as it goes),
-as far again as her view can come while the badge is up, and the crater, so walking or running
-straight at one she still has it go off ahead of her, and the badge never comes down with nothing
-after it. It is never less than the field's reach (`EventCatalogue.FINALE_EXPLOSION_HEARD_WITHIN`) and
-as far again as she runs in its badge and its bang (`FINALE_EXPLOSION_SET_OFF_WITHIN`), so heading
-straight at one she hears none of its bang. The crater is laid the moment it goes
-off. As it goes off the city's light is lifted toward
-`Palette.ESCAPE_FLASH_LIGHT`, the light a hallway of the building lifts to while its windows flash,
-by `FlashRhythm.NEAR_PEAK`, rising in a twentieth of a second and dying away eased over
-`FlashRhythm.FALL_SECONDS`; between the bangs, fainter flashes (`FlashRhythm.DISTANT_PEAK`) come on the
-building's own waits, light with no noise. **No more than three flashes begin in any one second**,
-near and far together (`FlashRhythm.LEAST_GAP`), the usual guidance for photosensitive viewers; a
-bang's flash that comes sooner waits for the gap. The screen-edge badges, the HUD and the controls
-are drawn over the world and are never lit or moved. Her view shakes by how near the explosion goes off
-(`ViewShake.share_at()`: full on top of her, none at `EventCatalogue.FINALE_EXPLOSION_FELT_WITHIN`,
-further than the bang is heard), at most `Tuning.VIEW_SHAKE_PX` and eased away over `ViewShake.SECONDS`;
-the game has no reduced-motion setting for it to honour. **The building's window flashes keep the
-player's own curve**, down to a tenth of a second and a double flash; whether they take the city's
-limit waits on the player's answer on the board.
+**An explosion goes off out of her sight, under its badge, and leaves its crater as it does** *(minty-lemur
+#785: explosions off screen with a warning sign showing the explosion; craters already there when she walks
+toward them; a bright flash with each, matching the building's; random flashes for bombs further away; a little
+shake for a close one; nothing so short or quick it is dangerous for viewers)*. One the bag stood on a street is
+set off as she comes near it, from about 1045px: its screen-edge badge, the mushroom cloud, points at it for a
+second, and then it goes off there, but only while it and the crater it leaves are wholly out of her sight, so
+neither a bang nor a crater ever appears in her view. The distance is what can be out of her sight at all
+(`tuning::OUT_OF_SIGHT`, with her view led as far as it goes), as far again as her view can come while the badge
+is up, and the crater, so walking or running straight at one she still has it go off ahead of her, and the badge
+never comes down with nothing after it. It is never less than the field's reach
+(`FINALE_EXPLOSION_HEARD_WITHIN`) and as far again as she runs in its badge and its bang
+(`FINALE_EXPLOSION_SET_OFF_WITHIN`), so heading straight at one she hears none of its bang. The crater is laid
+the moment it goes off. As it goes off the city's light is lifted toward `palette::ESCAPE_FLASH_LIGHT`, the
+light a hallway of the building lifts to while its windows flash, by `NEAR_PEAK`
+(`game/crates/screens/src/blast.rs`), rising in a twentieth of a second and dying away eased over
+`FALL_SECONDS`; between the bangs, fainter flashes (`DISTANT_PEAK`) come on the building's own waits, light with
+no noise. **No more than three flashes begin in any one second**, near and far together (`LEAST_GAP`), the usual
+guidance for photosensitive viewers; a bang's flash that comes sooner waits for the gap. The screen-edge badges,
+the HUD and the controls are drawn over the world and are never lit or moved. Her view shakes by how near the
+explosion goes off (`her_numbers::share_at()`: full on top of her, none at `FINALE_EXPLOSION_FELT_WITHIN`,
+further than the bang is heard), at most `tuning::VIEW_SHAKE_PX` and eased away over `view_shake::SECONDS`; the
+game has no reduced-motion setting for it to honour. **The building's window flashes keep the player's own
+curve**, down to a tenth of a second and a double flash; whether they take the city's limit waits on the
+player's answer on the board.
 
 **A roadblock is passed by luring its guard off.** *(Inbox #771 in minty-lemur: "it should be in a way that
-luring away the guard is enough")* Walking straight past his post on the open sidewalk meets his
-charge, which catches a straight walker along his street, some 260px past the band, and a walker who
-turns the next corner first is caught round it: once he is after her he walks the way to her round
-buildings where no clear line runs to her *(inbox #1534 in velvet-alpaca: "sure, your pick", the
-pick being that he follows her round the corner)*.
-Walking in until he charges and running back until he gives up takes him off for good, and
-once he has left his post the guard at its far post walks off with him, as on every day
-(`RoadblockFarGuard`), so it stands unmanned. The band itself costs nothing to walk
-past at any time, manned or not, as every roadblock's band, a day's included
-(`EventCatalogue._roadblock()`): the guard is the danger, not the concrete. One roadblock a street means there is one guard to lure,
-not a second band's still posted beside the first, and no two bands stand where both guards can
-notice her, so she meets one guard at a time. His warning starts with him on the screen and drawn
-above everything round him. See `docs/EVENTS.md`, "The escape — the walk filled before she sets off".
+luring away the guard is enough")* Walking straight past his post on the open sidewalk meets his charge, which
+catches a straight walker along his street, some 260px past the band, and a walker who turns the next corner
+first is caught round it: once he is after her he walks the way to her round buildings where no clear line runs
+to her *(inbox #1534 in velvet-alpaca: "sure, your pick", the pick being that he follows her round the corner)*.
+Walking in until he charges and running back until he gives up takes him off for good, and once he has left his
+post the guard at its far post walks off with him, as on every day
+(`game/crates/an-event/src/that_chase/far_guard.rs`), so it stands unmanned. The band itself costs nothing to
+walk past at any time, manned or not, as every roadblock's band, a day's included (`roadblock()`,
+`game/crates/rows/src/catalogue_rows.rs`): the guard is the danger, not the concrete. One roadblock a street
+means there is one guard to lure, not a second band's still posted beside the first, and no two bands stand
+where both guards can notice her, so she meets one guard at a time. His warning starts with him on the screen
+and drawn above everything round him. See `docs/EVENTS.md`, "The escape — the walk filled before she sets off".
 
-**Nothing on the walk closes a street.** *(Inbox #747: "one sidewalk must be open if they're
-en-route. the escape's street should not have fully blocking events like in the normal game.")*
-A roadblock's band leaves the far sidewalk open past it and a burst's crater narrows the road's edge — and every street either chain walks keeps at
-least one of its two sidewalks walkable from junction to junction past all of them together,
-and past the reach of a guard's catch as well as its body, standing as they stand for the whole walk: the band stays after its
-guard has gone, and the crater stays where the burst was. The seals off the chains count too: an
-unused alley's mouth wall stands in the alley's end tile, beside the chain street it opens onto, and
-can narrow that sidewalk's outer lane. **And nothing standing on the walk cuts it anywhere else**: where a chain leaves a street
-in the middle of a block, through an alley, a park or a courtyard, the ground around a placement
-still joins up everything it joined without it, so a roadblock and a burst's crater either side of an alley's
-mouth cannot shut it while the street's far sidewalk stays open. Each placement is checked before
-it is accepted (`WalkGround.accepts()`: the day's own sidewalk-band reading asked of both bands, and
-the day's line rule at a junction asked of the ground around the placement), so a roadblock and a
-burst's crater can stand on the same side of a street and never on opposite sides of it, and the walk
-from the service exit reaches both exits past everything that stands on it.
+**Nothing on the walk closes a street.** *(Inbox #747: "one sidewalk must be open if they're en-route. the
+escape's street should not have fully blocking events like in the normal game.")* A roadblock's band leaves the
+far sidewalk open past it and a burst's crater narrows the road's edge — and every street either chain walks
+keeps at least one of its two sidewalks walkable from junction to junction past all of them together, and past
+the reach of a guard's catch as well as its body, standing as they stand for the whole walk: the band stays
+after its guard has gone, and the crater stays where the burst was. The seals off the chains count too: an
+unused alley's mouth wall stands in the alley's end tile, beside the chain street it opens onto, and can narrow
+that sidewalk's outer lane. **And nothing standing on the walk cuts it anywhere else**: where a chain leaves a
+street in the middle of a block, through an alley, a park or a courtyard, the ground around a placement still
+joins up everything it joined without it, so a roadblock and a burst's crater either side of an alley's mouth
+cannot shut it while the street's far sidewalk stays open. Each placement is checked before it is accepted
+(`WalkGround::accepts()`: the day's own sidewalk-band reading asked of both bands, and the day's line rule at a
+junction asked of the ground around the placement), so a roadblock and a burst's crater can stand on the same
+side of a street and never on opposite sides of it, and the walk from the service exit reaches both exits past
+everything that stands on it.
 
 **And the streets of the walk carry the route's kerb tint**, the faint yellow on the curbstones a
 day's route streets carry (`docs/CITY.md`, "Guiding her to the calm"), on both kerb lines of every
@@ -2383,15 +2360,14 @@ street either chain runs through. *(Inbox #747: "yes, of course the yellow tint.
 game establishing that why would it be different in the last section?")* A street a chain only
 turns at is sealed and plain.
 
-**It ends in the tunnel or across the bridge.** The section is won, and the clock stops, when she
-stands on the last row of the spine, where the tunnel's portal `CityEdge` draws begins (the bridge
-has no portal: its deck begins at the map's edge). Her control ends there. The game walks her on by
-herself, at a walk as deep as the tunnel's opening (she darkens step by step in its dark ramp) or
-at a run along the whole length of the deck, the camera
-following her past the map's edge, and **the summary screen comes up when she is in**, with the way
-out behind her and nothing triumphant on it — and the clock she took, to the millisecond, which is
-the only number that screen carries. Nothing can catch her on the way: the section is already won
-and the world stands still around her, the baby's meters with it. No walkable ground is added.
+**It ends in the tunnel or across the bridge.** The section is won, and the clock stops, when she stands on the
+last row of the spine, where the tunnel's portal (`game/crates/water-and-edge`) begins (the bridge has no
+portal: its deck begins at the map's edge). Her control ends there. The game walks her on by herself, at a walk
+as deep as the tunnel's opening (she darkens step by step in its dark ramp) or at a run along the whole length
+of the deck, the camera following her past the map's edge, and **the summary screen comes up when she is in**,
+with the way out behind her and nothing triumphant on it — and the clock she took, to the millisecond, which is
+the only number that screen carries. Nothing can catch her on the way: the section is already won and the world
+stands still around her, the baby's meters with it. No walkable ground is added.
 
 ## Nerves
 
