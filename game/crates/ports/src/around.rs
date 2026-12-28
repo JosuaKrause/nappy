@@ -551,8 +551,9 @@ pub trait LessonRoutes {
 
 /// The way of the escape, and the building's plan. Implemented by `escape-building`, asked by the planner of a day.
 pub trait PlansTheEscape {
-    /// Where the city's stretch begins and which exits it may end at, each with its way.
-    fn ways_out(&self, city: facts::CityNow<'_>) -> Vec<(base::CityExit, Vec<Vec2>)>;
+    /// The city's stretch of the escape as a day is planned round it: what the planner puts into
+    /// [`facts::DayWalk::Escape`] and hands to the seals and the events.
+    fn walk_through_the_city(&self, city: facts::CityNow<'_>) -> facts::EscapeWalk;
     /// What stands in the building.
     fn plans_of_the_building(&self, rows: &rows::EventCatalogue) -> Vec<facts::EventPlan>;
 }
@@ -999,8 +1000,17 @@ impl LessonRoutes for FakeStill {
 }
 
 impl PlansTheEscape for FakeStill {
-    fn ways_out(&self, _city: facts::CityNow<'_>) -> Vec<(base::CityExit, Vec<Vec2>)> {
-        Vec::new()
+    fn walk_through_the_city(&self, _city: facts::CityNow<'_>) -> facts::EscapeWalk {
+        facts::EscapeWalk {
+            streets: Vec::new(),
+            tiles: base::OrderedSet::new(),
+            street_tiles: base::OrderedSet::new(),
+            end_tiles: base::OrderedSet::new(),
+            starts_in: None,
+            start: Vec2::INF,
+            ends: Vec::new(),
+            corridor: None,
+        }
     }
     fn plans_of_the_building(&self, _rows: &rows::EventCatalogue) -> Vec<facts::EventPlan> {
         Vec::new()
