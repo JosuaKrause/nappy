@@ -3,6 +3,7 @@
 use crate::day::DayInTheMaking;
 use crate::evening::day_over;
 use crate::events::AmongTheOthers;
+use crate::kept_run::{Due, told_of};
 use crate::people::{Streets, seen_from};
 use crate::stands_in::{Sent, StandsIn};
 use crate::{City, Counted, Day, Events, Made, People, words};
@@ -149,8 +150,15 @@ pub struct Play {
     seconds: f64,
     solid: SolidNearHer,
     moved: Moved,
-    /// Everything told in the last step, in order.
+    /// Everything told in the last step and since, in order.
     told: Vec<Told>,
+    /// How much of it was handed to the page, and what of earlier steps was not yet.
+    handed_on: usize,
+    told_before: Vec<Told>,
+    /// What the dawn behind the evening's screen told, which is said as its day begins.
+    told_at_dawn: Vec<Told>,
+    /// The changes of the save that have come up since the page asked last.
+    dues: Vec<Due>,
     /// What is yet to be carried out, and what was in the last step.
     orders: HerOrders,
     carried_out: HerOrders,
@@ -184,6 +192,9 @@ pub struct Play {
     stands_aside: bool,
     /// She has walked these streets since the title: from then on the crowd knows where she is.
     has_been_met: bool,
+    /// Where she stood as the day dawned. The crowd's streets lie round it until she is met or a shot leads them: she is
+    /// taken inside for the morning, and nobody on the street goes with her.
+    dawned_at: Vec2,
     /// The last picture of the day that is over, shown while the next one dawns behind the evening's screen.
     still: Option<DrawList>,
 }
@@ -224,20 +235,23 @@ impl Play {
         let at = words::place(query, "at").or(tile.map(|tile| city.map.grid().middle_of(tile)));
         let mut people = People::of(&city.map, &made);
         people.nobody_was_out_for(plays.steps_before);
+        let mut told = vec![Told::DayStarted];
         let (mut day, events) = dawn_whole(
             (&mut city, &mut people),
             (&config, &made),
-            (&mut run, &mut trace),
+            (&mut run, &mut trace, &mut told),
             at,
             (&plays.clock, plays.opens),
         );
+        let dawned_at = day.her.now().place;
         let mut flow = RunFlow::new(false);
         match plays.opens {
             Opens::AtTheTitle => {
                 flow.open_title();
                 day.step_out = None;
             }
-            Opens::AtHerDoor => flow.engage(),
+            // Nothing stands before the walk, and the walk has not begun.
+            Opens::AtHerDoor => {}
             Opens::OnHerWalk => {
                 flow.engage();
                 day.flow.engage(&mut Vec::new());
@@ -260,7 +274,11 @@ impl Play {
             seconds: f64::from(plays.steps_before) * A_STEP,
             solid: Vec::new(),
             moved: Moved::default(),
-            told: Vec::new(),
+            told,
+            handed_on: 0,
+            told_before: Vec::new(),
+            told_at_dawn: Vec::new(),
+            dues: Vec::new(),
             orders: Vec::new(),
             carried_out: Vec::new(),
             trace,
@@ -280,6 +298,7 @@ impl Play {
             is_at_the_title: plays.opens == Opens::AtTheTitle,
             stands_aside: !is_on_her_walk,
             has_been_met: is_on_her_walk,
+            dawned_at,
         };
         play.begin_to_think();
         match plays.opens {
@@ -317,10 +336,16 @@ impl Play {
 
     /// As [`Play::step`], with her and the camera put where `at` says if it says so.
     pub fn step_to(&mut self, delta: f64, keys: HerKeys, at: Option<&Placed>) {
-        self.told.clear();
+        self.told_before
+            .extend(self.told.drain(..).skip(self.handed_on));
+        self.handed_on = 0;
         self.carried_out.clear();
         self.moved = Moved::default();
         let mut pause = self.pause();
+        // Before anything of the step, so that a run settled in it has it.
+        if pause == Pause::No && self.end().is_none() {
+            self.run.header_mut().count_a_play_tick();
+        }
         for part in CITY_STEP {
             let ended = self.end().is_some();
             let runs = if ended && pause == Pause::No {
@@ -339,6 +364,7 @@ impl Play {
                 // She was handed over: the step is one of her walk from here on, and what went by as a morning is made up. The
                 // day's own tick is the flow's.
                 pause = Pause::No;
+                self.run.header_mut().count_a_play_tick();
                 for owed in OWED_AS_SHE_IS_HANDED_OVER {
                     self.take_the_part(owed, delta, (keys, at));
                 }
@@ -359,9 +385,6 @@ impl Play {
         }
         if pause == Pause::Still {
             return;
-        }
-        if pause == Pause::No {
-            self.run.header_mut().count_a_play_tick();
         }
         // The old game runs them once a frame, behind every part of the step, on the picture the camera has come to.
         let view = self.crowd_view();
@@ -427,7 +450,12 @@ impl Play {
                 let shot = camera.as_ref().map(|camera| camera as &dyn CameraWay);
                 // The crowd goes with what the last picture showed, which is never farther than the step before.
                 let shot_now = self.day.flow.shot();
-                let focus = shot_now.map_or(her.place, |shot| shot.drawn_from(0.0));
+                let stands_at = if self.has_been_met {
+                    her.place
+                } else {
+                    self.dawned_at
+                };
+                let focus = shot_now.map_or(stands_at, |shot| shot.drawn_from(0.0));
                 let her = self.has_been_met.then_some(her);
                 self.people
                     .step(streets, (her, focus, shot), seen, delta, says);
@@ -600,6 +628,24 @@ impl Play {
         &self.told
     }
 
+    /// Everything told since this was asked last, whoever told it, for the page's own listeners.
+    pub fn take_what_was_told(&mut self) -> Vec<Told> {
+        let mut told = std::mem::take(&mut self.told_before);
+        told.extend_from_slice(self.told.get(self.handed_on..).unwrap_or_default());
+        self.handed_on = self.told.len();
+        told
+    }
+
+    /// Something the page did that the game's listeners hear of.
+    pub fn tell(&mut self, told: Told) {
+        self.told.push(told);
+    }
+
+    /// The changes of the save that have come up since this was asked last, in order.
+    pub fn take_what_is_due(&mut self) -> Vec<Due> {
+        std::mem::take(&mut self.dues)
+    }
+
     /// Everything she was ordered in the last step, whoever ordered it, in order.
     pub fn carried_out(&self) -> &[HerOrder] {
         &self.carried_out
@@ -746,12 +792,14 @@ impl Play {
             thing.sort();
             lay_over_the_grey(thing, list);
         }
-        // The world stays grey behind the screen of a loss, which comes up in the step the beat ends in.
+        // The world stays grey behind the screen of a loss, which comes up in the step the beat ends in. A run whose last
+        // nerve its load spent ends in a loss too, before its day began.
+        let has_ended_before_its_day = self.flow.mode() == Mode::Ending && day.end().is_none();
         if self
             .evening
             .as_ref()
             .is_some_and(|said| said.tells_of_a_loss)
-            && matches!(day.flow.moment(), Moment::LossShown(_))
+            && (matches!(day.flow.moment(), Moment::LossShown(_)) || has_ended_before_its_day)
         {
             let grey = Shine::LossDrain {
                 drained: 1.0,

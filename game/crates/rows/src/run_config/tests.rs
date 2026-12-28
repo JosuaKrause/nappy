@@ -688,15 +688,13 @@ fn parent_accepts_mother_and_father_and_nothing_else() {
     }
 }
 
-/// Carried from `tests/test_save.gd`: the page's `?nosave=1` is a word of its own, on a debug build alone, and only
-/// its `1` counts.
+/// `?nosave=1` lets a person play a debug page without touching the save they have there. Any other value is no answer, and
+/// a release page takes the word from nobody.
 #[test]
-fn the_pages_nosave_keeps_a_debug_run_off_the_save() {
-    for query in ["?nosave=1", "?seed=1&nosave=1&day=2"] {
-        assert!(parse(&[], query, true).no_save, "{query}");
-        assert!(!page(query).no_save, "a release reads no {query}");
-    }
-    for query in ["", "?nosave=0", "?seed=1"] {
-        assert!(!parse(&[], query, true).no_save, "{query}");
-    }
+fn the_address_says_that_nothing_is_to_be_saved() {
+    let asked = |query: &str, is_debug| parse(&[], query, is_debug).refuses_saving();
+    assert!(asked("?nosave=1", true));
+    assert!(asked("?day=5&nosave=1", true));
+    assert!(!asked("?nosave=0", true) && !asked("?nosave", true) && !asked("", true));
+    assert!(!asked("?nosave=1", false));
 }

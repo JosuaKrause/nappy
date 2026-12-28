@@ -4,11 +4,11 @@ priority: now
 
 **What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/next/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
 
-**How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6; each that is still open is an item below, and from step 1 on each is something the player opens on the phone. **Step 1 is built and gate 1 is passed** (inbox #2978 in lilac-penguin; the record sandy-bunny-cozy-newt), so the wave of parts behind it is open.
+**How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6; each that is still open is an item below, and from step 1 on each is something the player opens on the phone. **Step 1 is built and gate 1 is passed** (inbox #2978 in lilac-penguin; the record sandy-bunny-cozy-newt), so the wave of parts behind it is open. **Gate 2, with people and cars, is passed for speed** (amber-kestrel, "The new page on the phone"; the record sandy-bunny-sandy-otter).
 
 **What waits for the player,** both due now that step 1 stands: what share of the helpers' work goes into the rewrite, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
 
-**The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md` and `docs/playtests/2026-12-26-calm-ibis.md`), direct quotes, in the order said:
+**The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md`, `docs/playtests/2026-12-26-calm-ibis.md` and `docs/playtests/2026-12-27-amber-kestrel.md`), direct quotes, in the order said:
 
 - "Why not rip out godot completely? That could improve load times. We just need to reimplement the missing parts" · "Also we could switch to a different language like rust with wasm" (inbox #2865 in gentle-lynx).
 - "But pictures can be loaded on demand. Godot must be loaded before anything is down. Loading godot takes like a minute right now" · "I meant replacing all godot and game code we use with rust" · "Typescript would also be an option" · "C++ I would avoid" · "Yes build a small rust test / typescript test. It would be a different url?" (inbox #2866 in gentle-lynx).
@@ -21,12 +21,14 @@ priority: now
 - "use roll ups to merge rust rewrite prs together to avoid ci delays. also use roll ups in general, oo" (inbox #2893 in plush-hedgehog).
 - "yes", asked whether the old game may stand still for three weeks to two months so that the rewrite can start (inbox #2897 in calm-ibis).
 - "I thought you had merged all open PRs? if not, that's fine as well. need to update the PRs later for after the migration" (inbox #2897 in calm-ibis).
+- "Keep everything the same for the rewrite which makes it verifiable. After we switched over completely we can resume features etc" (amber-kestrel, "Keep everything the same").
 
 **Read as** (the assistant's reading, not the player's words):
 
 - The rewrite does not wait for every open pull request. What is nearly ready goes into the old game; what is not stays open and is brought up to date for the new one after the switch.
 - "Pictures can be loaded on demand" is why the start can get short without Godot: the page starts with what the title and the first day draw, and each further picture sheet is downloaded before the day that needs it. That way of doing it was the orchestrating session's proposal and not an order of the player's; it came into scope with the signed plan and is part of steps 1 and 3 below.
 - The escape is held to its rules, not to its numbers.
+- No change in play, controls or UI comes into the new game before the switch is complete; features resume after it.
 
 ## What waits for the new game
 
@@ -59,6 +61,8 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 **Its limits:** it is no phone's figure (a slowed desktop processor is not a phone, and the graphics were drawn by the processor, with no graphics card), and it is one run. **It ends before the day is planned:** under the same limits she could walk about 30 s after the loading screen had gone (two later runs, on a busy computer), and that later moment is the old wait step 1 is held to (plan.md, section 9). Without the two limits the same page's loading screen is gone after 7.8 s. Of the game's file, 16.2 MB of 21.4 MB uncompressed were picture sheets, which a page needs whatever runs it, though not at once.
 
 **The band `now`** is the filer's proposal, the player having named none.
+
+**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), and, after the switch, lilac-osprey (faults of the old game carried over).
 
 **Items,** in the plan's order.
 1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0

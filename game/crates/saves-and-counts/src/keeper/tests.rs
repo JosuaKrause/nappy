@@ -27,7 +27,7 @@ fn config(args: &[&str], query: &str, debug_build: bool) -> RunConfig {
 }
 
 fn a_keeper() -> GameSave {
-    let mut save = GameSave::new(&release());
+    let mut save = GameSave::new(&release(), false);
     save.configure(&config(&[], "", false));
     save
 }
@@ -96,7 +96,7 @@ fn nothing_is_ever_written_or_deleted_under_an_old_name() {
                 .0
                 .push((name.to_owned(), "the old save".to_owned()));
         }
-        let mut save = GameSave::new(&build);
+        let mut save = GameSave::new(&build, false);
         save.configure(&config(&[], "", false));
         around.write(&mut save, &a_run(), Walk::Day);
         around.clear(&mut save);
@@ -133,7 +133,7 @@ fn only_the_players_own_game_has_a_save() {
 #[test]
 fn without_a_configuration_nothing_is_read_written_or_deleted() {
     let mut around = Around::default();
-    let mut save = GameSave::new(&release());
+    let mut save = GameSave::new(&release(), false);
     around.store.0.push((
         key_of(&release()).to_owned(),
         file_text(&a_run(), Walk::Nothing, BUILD_TEXT),
@@ -345,4 +345,84 @@ fn a_run_with_no_save_yet_resumes_nothing() {
     let before = run.clone();
     assert_eq!(a_keeper().try_resume(&mut run, &around.store), None);
     assert_eq!(run, before);
+}
+
+/// A keeper of the page as it stands once the new game has taken the old one's place.
+fn a_switched_keeper(build: &BuildInfo) -> GameSave {
+    let mut save = GameSave::new(build, true);
+    save.configure(&config(&[], "", false));
+    save
+}
+
+#[test]
+fn before_the_switch_the_old_save_is_never_asked_for_and_only_the_save_is_kept() {
+    for build in [release(), candidate()] {
+        let mut around = Around::default();
+        let mut save = GameSave::new(&build, base::THE_NEW_GAME_HAS_TAKEN_OVER);
+        save.configure(&config(&[], "", false));
+        assert_eq!(save.old_file_to_ask_for(&around.store), None);
+        around.write(&mut save, &a_run(), Walk::Day);
+        let names: Vec<&str> = around
+            .store
+            .0
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .collect();
+        assert_eq!(names, [key_of(&build)]);
+        around.clear(&mut save);
+        assert!(around.store.0.is_empty());
+    }
+}
+
+#[test]
+fn the_old_save_is_asked_for_until_the_page_has_a_save_or_a_run_has_ended_in_it() {
+    for (build, file) in [(release(), "save.json"), (candidate(), "save-rc.json")] {
+        let mut around = Around::default();
+        let mut save = a_switched_keeper(&build);
+        assert_eq!(save.old_file_to_ask_for(&around.store), Some(file));
+        around.write(&mut save, &a_run(), Walk::Day);
+        assert_eq!(save.old_file_to_ask_for(&around.store), None, "its own");
+        // The run ends, and the old file still lies where it lay.
+        around.clear(&mut save);
+        assert_eq!(save.old_file_to_ask_for(&around.store), None);
+    }
+}
+
+/// A run taken up from the old game can end before this page has written it anywhere.
+#[test]
+fn a_run_that_ends_before_it_was_ever_written_is_not_asked_for_again() {
+    let mut around = Around::default();
+    let mut save = a_switched_keeper(&release());
+    assert_eq!(around.clear(&mut save), None, "there is nothing to delete");
+    assert!(around.told.is_empty());
+    assert_eq!(save.old_file_to_ask_for(&around.store), None);
+}
+
+/// The run it holds is the one to go on with.
+#[test]
+fn a_page_with_a_save_of_its_own_asks_for_no_other() {
+    let save = a_switched_keeper(&release());
+    let store = FakeStore(vec![(key_of(&release()).to_owned(), "a save".to_owned())]);
+    assert_eq!(save.old_file_to_ask_for(&store), None);
+}
+
+/// The release candidate is served beside the release, and each takes up the old game of its own channel.
+#[test]
+fn what_ended_in_one_channel_stops_nothing_for_the_other() {
+    let mut around = Around::default();
+    around.write(&mut a_switched_keeper(&release()), &a_run(), Walk::Day);
+    around.clear(&mut a_switched_keeper(&release()));
+    let candidate = a_switched_keeper(&candidate());
+    assert_eq!(
+        candidate.old_file_to_ask_for(&around.store),
+        Some("save-rc.json")
+    );
+}
+
+#[test]
+fn a_day_tried_out_asks_for_no_old_save() {
+    let mut save = GameSave::new(&release(), true);
+    assert_eq!(save.old_file_to_ask_for(&FakeStore::default()), None);
+    save.configure(&config(&["--seed", "3"], "", true));
+    assert_eq!(save.old_file_to_ask_for(&FakeStore::default()), None);
 }
