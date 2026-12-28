@@ -1,4 +1,4 @@
-"""The grammar of this repository's version tags, and what the site's root serves.
+"""The grammar of this repository's version tags, and which tags the site is built from.
 
 Two kinds of tag start with `v`:
 
@@ -12,7 +12,8 @@ Two kinds of tag start with `v`:
 **What a deploy publishes** (`tools/release-tags.py site`): at the root, the release
 `tools/root-release.txt` names, which a pull request moves (the player's: the release from before
 the refactor for now, as the comparison to the candidate); at `/rc/`, the build of `main`, named
-by `git describe` against the newest release reachable from it, never against a candidate.
+by `git describe` against the newest release reachable from it, never against a candidate; and at
+`/old/`, the old game, built from the tag `tools/old-game.txt` names, which need not be a release.
 """
 
 from __future__ import annotations
@@ -29,6 +30,10 @@ PARTS = ("major", "minor", "patch")
 
 # The file naming the release the site's root serves, relative to the repository.
 ROOT_RELEASE_FILE = Path("tools") / "root-release.txt"
+# The file naming the tag the old game is built from, for /old/.
+OLD_GAME_FILE = Path("tools") / "old-game.txt"
+# A tag name that is safe as a folder of the site, in a cache's key and on a line of $GITHUB_OUTPUT.
+PLAIN_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 Version = tuple[int, int, int]
 Candidate = tuple[Version, int]
@@ -83,15 +88,31 @@ def next_release(names: Iterable[str], part: str) -> Version:
     return bump(latest_release(names) or (0, 0, 0), part)
 
 
+def named_lines(text: str) -> list[str]:
+    """The lines of `text` that are neither blank nor a `#` comment, stripped."""
+    lines = [line.strip() for line in text.splitlines()]
+    return [line for line in lines if line and not line.startswith("#")]
+
+
 def read_root_release(text: str) -> str:
     """The release a `tools/root-release.txt` text names: its one line that is neither blank nor a
     `#` comment, which must be a `vX.Y.Z` release (never a candidate)."""
-    lines = [line.strip() for line in text.splitlines()]
-    named = [line for line in lines if line and not line.startswith("#")]
+    named = named_lines(text)
     if len(named) != 1:
         raise TagError(f"{ROOT_RELEASE_FILE} names {len(named)} releases; it names exactly one")
     if parse_release(named[0]) is None:
         raise TagError(f"{ROOT_RELEASE_FILE} names {named[0]!r}, which is no vX.Y.Z release")
+    return named[0]
+
+
+def read_old_game(text: str) -> str:
+    """The tag a `tools/old-game.txt` text names: its one line that is neither blank nor a `#`
+    comment, a release or any other plainly named tag."""
+    named = named_lines(text)
+    if len(named) != 1:
+        raise TagError(f"{OLD_GAME_FILE} names {len(named)} tags; it names exactly one")
+    if PLAIN_NAME_RE.fullmatch(named[0]) is None:
+        raise TagError(f"{OLD_GAME_FILE} names {named[0]!r}, which is no plain tag name")
     return named[0]
 
 

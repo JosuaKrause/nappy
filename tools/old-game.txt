@@ -1,0 +1,8 @@
+# The old game, in Godot, which https://nappy.josuakrause.com/old/ serves: one tag that exists, on the
+# one line that is neither blank nor a comment. The deploy builds that tag's own commit with that
+# commit's own recipe and keeps the build as it keeps the root's (.github/workflows/deploy.yml);
+# tools/release-tags.py old reads it, and refuses a tag that does not exist. It names the old game's
+# last tag before the new game took its place.
+#
+# v0.29.2 stands in until the switch writes that tag here.
+v0.29.2
