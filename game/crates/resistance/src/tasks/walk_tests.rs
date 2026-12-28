@@ -361,7 +361,7 @@ fn an_unseen_mark_goes_to_the_nearer_alley_she_can_reach_and_never_within_her_ne
     // With her picture over the mark it stays, however far she is.
     stage.siting = Some(by_her_view());
     put(&mut stage, her);
-    stage.view.picture = Rect::at(Vec2::new(-4000.0, -4000.0), Vec2::new(9000.0, 9000.0));
+    stage.view.picture = Rect::at(mark - Vec2::new(1.0, 1.0), Vec2::new(2.0, 2.0));
     walk(&mut stage, &mut tasks, 0.5, true);
     assert_eq!(tasks.mark_on_offer(), Some(mark));
     // Within 400 px of it, too.

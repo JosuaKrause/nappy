@@ -41,7 +41,8 @@ fn placed(stage: &mut Stage) -> Option<OnOffer> {
 
 #[test]
 fn the_nearest_the_day_placed_is_the_task_and_stays_in_the_world() {
-    let mut stage = with_roadblocks(&[30, 14]);
+    // Both within the first of the three distances, the nearer one placed last.
+    let mut stage = with_roadblocks(&[16, 14]);
     let offer = placed(&mut stage).expect("two are near");
     let near = stage.plans.ids()[1];
     assert_eq!(offer.at, stage.plans.plan(near).placed_at());

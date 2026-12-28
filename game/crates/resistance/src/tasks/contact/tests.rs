@@ -82,8 +82,12 @@ fn a_thing_with_a_body_is_touched_round_the_body_and_the_note_inside_the_mans_co
         .iter()
         .find(|step| step.completes_at_inner_radius)
         .expect("the note");
-    let van = stage.rows.all().iter().find(|row| row.solid_reach() > 0.0);
-    let van = std::rc::Rc::clone(van.expect("a row with a body"));
+    let van = stage
+        .rows
+        .all()
+        .iter()
+        .find(|row| row.solid_reach() > 0.0 && !row.body().stands_on_its_ground());
+    let van = std::rc::Rc::clone(van.expect("a row with a body about its middle"));
     let mut event = EventNow::standing(&van, beside(500.0, 0.0));
     event.body_place = AT;
     let id = stage.events.stand(event);
@@ -91,10 +95,8 @@ fn a_thing_with_a_body_is_touched_round_the_body_and_the_note_inside_the_mans_co
     let far = beside(within + 0.5, 0.0);
     let just = beside(within, 0.0);
     let rider = Some(id);
-    if !van.body().stands_on_its_ground() {
-        assert!(asked(&mut stage, &task, Touch::Near, 36.0, rider, just));
-        assert!(!asked(&mut stage, &task, Touch::Near, 36.0, rider, far));
-    }
+    assert!(asked(&mut stage, &task, Touch::Near, 36.0, rider, just));
+    assert!(!asked(&mut stage, &task, Touch::Near, 36.0, rider, far));
     // The note is delivered inside his core, about where he stands and not about his body.
     let core = van.core_within();
     let inside = beside(500.0 + core, 0.0);

@@ -150,7 +150,11 @@ fn done_he_comes_from_where_he_stands_or_under_a_badge_or_waits_between_the_two(
     let (mut stage, mut bench, mut guard, _) = guarded();
     let him = guard.him.expect("a guard");
     let place = stage.events.live.get(him).expect("he stands").place;
-    stage.view = picture(place - Vec2::new(100.0, 0.0), Vec2::new(100.0, 100.0));
+    stage.view = picture(place - Vec2::new(98.0, 0.0), Vec2::new(100.0, 100.0));
+    assert!(
+        ports::InView::sees(&stage.view, place),
+        "his feet are in it"
+    );
     bench.lend(&mut stage, |lent| guard.come_after_her(lent));
     assert!(guard.is_held() && stage.events.told.is_empty());
     bench.lend(&mut stage, |lent| guard.come_after_her(lent));

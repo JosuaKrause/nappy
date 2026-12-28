@@ -78,17 +78,28 @@ fn the_walk_home_goes_straight_on_to_each_of_its_corners_and_ends_at_the_doorste
     };
     let size = city.map.size_in_tiles();
     let mut field = vec![-1; usize::try_from(size.x * size.y).expect("tiles")];
-    // Three tiles east and two up from the last tile.
+    // Up three from where it begins, then two to the west, and a second way round that opens west on the middle of the
+    // climb, which is tried before going on up where the walk has not set out already.
     let last = Cell::new(20, 20);
-    let way = [(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (3, 2)];
-    for (far, (east, down)) in (0..).zip(way) {
+    let way = [
+        (0, 0),
+        (1, 0),
+        (2, 0),
+        (2, 1),
+        (2, 2),
+        (2, 3),
+        (1, 1),
+        (1, 2),
+    ];
+    let steps_from_home = [0, 1, 2, 3, 4, 5, 2, 3];
+    for ((east, down), far) in way.into_iter().zip(steps_from_home) {
         let tile = last + Cell::new(east, down);
         field[usize::try_from(tile.y * size.x + tile.x).expect("on the map")] = far;
     }
-    let walk = walk_home(city, &field, last + Cell::new(3, 2));
+    let walk = walk_home(city, &field, last + Cell::new(2, 3));
     let at = |east: i32, down: i32| city.tile_to_world(last + Cell::new(east, down));
     let door = city.map.doorstep_world_position();
-    assert_eq!(walk, [at(3, 2), at(0, 2), door]);
+    assert_eq!(walk, [at(2, 3), at(2, 0), door]);
 }
 
 /// Her walk home's field, laid over the town's own ground, and which of the two walks was asked for it.

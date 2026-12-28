@@ -58,3 +58,26 @@ fn a_mark_whose_guard_she_sees_stays_however_far_off_it_is() {
         None
     );
 }
+
+/// Nearer than that and she may still be on her way to it.
+#[test]
+fn a_mark_moves_only_from_more_than_400_px_off() {
+    let mut stage = crate::tasks::walk_tests::two_alleys();
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let marks = ChalkMarks::of(city);
+    let by = facts::WorldMap::tile_to_world(&stage.city, marks.tiles()[0]);
+    // Above an alley's end, where one of the marks would take it; nothing in any picture.
+    let her = by + Vec2::new(0.0, -250.0);
+    stage.her.place = her;
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    for (off, moves) in [(400.0, false), (400.5, true)] {
+        let at = her + Vec2::new(-off, 0.0);
+        let goes = stage.lend(|around, _| where_it_goes(&marks, at, None, around));
+        assert_eq!(goes.is_some(), moves, "{off}");
+    }
+}
