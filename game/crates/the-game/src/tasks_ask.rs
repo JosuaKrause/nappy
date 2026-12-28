@@ -8,7 +8,7 @@ use finding_the_way::SweptWalk;
 use ports::KeptWalk;
 
 /// One for a city, kept from day to day as the old director kept its own.
-#[derive(Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct TasksAsk {
     pub confirms: WayConfirmation,
     /// Every tile's walk home, along sidewalks and crossings alone and over the roads too.
