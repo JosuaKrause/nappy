@@ -1,9 +1,0 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. People who are loud, drawing E: two speech bubbles, one over the other, nothing written in them.
-     Canvas 110x99, laid at half that in the world. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
-  <path d="M30 5.5 L55 48.5 L5 48.5 Z" fill="#d2232a" stroke="#d2232a" stroke-width="9" stroke-linejoin="round"/>
-  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M26.4 23 A8 6.8 0 1 1 25.6 36.6 L17.4 42.6 L20.6 34.4 A8 6.8 0 0 1 26.4 23 Z" fill="#1b1920"/>
-  <ellipse cx="35.8" cy="37.4" rx="11.4" ry="9" fill="#fbf9f2"/>
-  <path d="M35.8 30.8 A9.2 6.8 0 1 0 36.4 44.2 L45.6 47.4 L42.6 42 A9.2 6.8 0 0 0 35.8 30.8 Z" fill="#1b1920"/>
-</svg>

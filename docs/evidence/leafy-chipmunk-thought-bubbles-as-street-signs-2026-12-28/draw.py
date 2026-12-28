@@ -120,17 +120,9 @@ def tutorial():
 
 
 def later_days():
-    triangle("thought_people_a", "People who are loud, drawing A: a head with thick ear defenders on.",
-             dot(30, 35.4, 5.4), box(17.2, 30, 6, 12, 2.8), box(36.8, 30, 6, 12, 2.8),
-             stroke("M20.2 31.4 A9.8 9.8 0 0 1 39.8 31.4", 3.3), shape("M19 47.6 C19.6 44.2 25 43.2 30 43.2 C35 43.2 40.4 44.2 41 47.6 Z"))
-    triangle("thought_people_d", "People who are loud, drawing D: two of them face to face, two strokes between them at the mouth's height.",
-             dot(18.8, 36, 4.2), dot(41.2, 36, 4.2), shape("M12.4 47.6 C12.4 43.6 15.4 42 18.8 42 C22 42 24.6 43.6 24.6 47.6 Z"),
-             shape("M35.4 47.6 C35.4 43.6 38 42 41.2 42 C44.6 42 47.6 43.6 47.6 47.6 Z"),
-             *sound("M27.4 33.6 L32.6 33.6", "M27.4 40.4 L32.6 40.4", width=4.2))
-    triangle("thought_people_e", "People who are loud, drawing E: two speech bubbles, one over the other, nothing written in them.",
-             shape("M26.4 23 A8 6.8 0 1 1 25.6 36.6 L17.4 42.6 L20.6 34.4 A8 6.8 0 0 1 26.4 23 Z"),
-             '<ellipse cx="35.8" cy="37.4" rx="11.4" ry="9" fill="' + WHITE + '"/>',
-             shape("M35.8 30.8 A9.2 6.8 0 1 0 36.4 44.2 L45.6 47.4 L42.6 42 A9.2 6.8 0 0 0 35.8 30.8 Z"))
+    triangle("thought_people", "People who are loud: a head with thick ear defenders on.",
+             dot(30, 38.4, 5.4), box(17.2, 33, 6, 12, 2.8), box(36.8, 33, 6, 12, 2.8),
+             stroke("M20.2 34.4 A9.8 9.8 0 0 1 39.8 34.4", 3.3))
     triangle("thought_van", "A van that is loud: from the side, two sound strokes before it.",
              shape("M12.6 42.6 L16.6 31.8 Q17 30.6 18.4 30.6 H27.6 Q29 30.6 29.8 31.8 L32.2 35.8 L35.6 37 Q37 37.6 37 39 V42.6 Z"),
              shape("M25.2 33 H27.6 L29.6 36.4 H25.2 Z", WHITE), dot(18.6, 43.2, 3.6), dot(31.4, 43.2, 3.6),
