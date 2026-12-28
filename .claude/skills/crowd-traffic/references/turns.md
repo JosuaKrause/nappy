@@ -1,7 +1,8 @@
 # Turns and the heading
 
 Read this before touching `CarTurn`, how a car turns, turns round or gives up on a turn, or anything
-that reads a car's heading. `LaneMover` is the class `CrowdAgent` extends; it holds the heading.
+that reads a car's heading. A car is `game/crates/crowd/src/cars/car.rs` in a body of
+`game/crates/crowd/src/walkers/body.rs`; a path below that begins with a crate's name is under `game/crates/`.
 
 ## A turn is a path, and the radius is the lattice's rather than yours
 
@@ -15,26 +16,27 @@ its wheels keeping their pace, and turns a little flatter than a circle drawn on
 constant**: no sooner than the near edge of the road the car comes to, and no further than the edge
 of the road it leaves on the side it turns toward. The radius is the lesser of the two lengths of
 ground that gives, and what is left over of the other is driven straight. So the near-side arm takes
-the tightest circle its streets have, `StreetLattice.tightest_turn()`: the nearer of the two
+the tightest circle its streets have, `StreetLattice::tightest_turn()`: the nearer of the two
 directions' lanes to its own curb, measured on the ground: 32px on the game's streets, on the 128px road
 running up (the 24px drawn on the 96px road running across are 37px of ground, since the camera shortens it). An about-face in a junction is half the ground between the two lanes; one in the street is the widest circle that keeps the car
 between the two curbs, with a wider one before and after it that takes the car from its lane's line over to it and out again. **If you
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
-**An event car that turns a corner takes an arc of the same kind** (`WayOn`, through `CarTurn.into_an_arm()`),
+**An event car that turns a corner takes an arc of the same kind** (`an-event/src/that_drive_or_leave/way_on.rs`, through `CarTurn::into_an_arm()`),
 driven as a few straight pieces. **The arc is laid for the vehicle it is handed**, since the turn over the far lane waits until
 its tail is off the curb: a crowd car hands its own ground, an event's the size all of them turn at until each has its real
-one (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. **One longer than a road is
+one (`vehicle_footprint::EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. **One longer than a road is
 wide takes no such arc** (`LongTurn`, the fire engine): it goes on further, swings over the far lane and comes round with its back
 inside its front, on circles its back wheels roll and that a search found for the game's streets. They are found and not worked out, so a
-street of another width needs the search again (its script is named in the class). It faces from its back wheels to its middle
-(`TrailingBack`), never along the piece of its way it is on, and after a turn over the far lane it is straight only some way past
-the box, which is why its stop may lie further on than the fire (`RoadToAStop.round_the_next_crossing()`). It points along the piece it is on, so fewer pieces swing its nose
+street of another width needs the search again (the script is
+`docs/evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/long_turns.py`). It faces from its back wheels to its middle
+(`that_drive_or_leave/trailing_back.rs`), never along the piece of its way it is on, and after a turn over the far lane it is straight only some way past
+the box, which is why its stop may lie further on than the fire (`round_the_next_crossing()`, `ports/src/warnings.rs`). It points along the piece it is on, so fewer pieces swing its nose
 further out than the arc does, over the far curb.
 
 **An arc may begin and end off its lanes' lines**, by what the car keeps over toward the middle for her at the curb
-(`LaneBerth`): it ends there from the start (`CarTurn.land_off_its_line()`), decided before the arc begins and only where the
+(`berth_beside()`): it ends there from the start (`CarTurn::land_off_its_line()`), decided before the arc begins and only where the
 run-up allows it and it sweeps nothing but road. A car on its arc is never moved sideways, and one that has landed steers back to
 its lane's line as it drives. So never take a turning car's landing place from the lane's line; ask the turn (`lands_at()`).
 
@@ -48,17 +50,17 @@ The shape of it is easy to get wrong:
 - **A half turn from lane to lane is not contained by their own street.** The body's corners
   reach further from the arc's centre than the kerb is. So an about-face is taken in a junction box,
   where the crossing street's carriageway is the room it needs, and the last resort before a barrier, in the street, is three
-  arcs (`CarTurn._lay_it_between_the_curbs()`): over on a wide circle, round the middle of the road on a tight one, out on a wide
+  arcs (`CarTurn`'s `lay_it_between_the_curbs()`): over on a wide circle, round the middle of the road on a tight one, out on a wide
   one. **No turn is let over a curb, so give none an exemption, and none may need the car to have done something first**: a turn
   that needs road to come over in before it leaves a car that stopped at a barrier standing there for good.
-- **How much road the turn takes is asked in four places, and they must agree** (`CarTurn.about_face_reach()`): where a car stops
+- **How much road the turn takes is asked in four places, and they must agree** (`CarTurn::about_face_reach()`): where a car stops
   before what shuts the road, whether a street it turns into has room to come back out of, whether the lane back has, and where
-  a car may be put down (`CarStrategy.can_go_on_from_here()`). `tests/test_car_before_a_shut_road.gd` holds that no car stands
-  for good, wherever in the block the road is shut.
-- **A half turn in the street asks where she stands before it begins** (`CarStrategy._would_turn_into_her()`), and on every
+  a car may be put down (`can_go_on_from_here()`). `crowd/src/cars/tests/driving.rs` holds that a car before a shut
+  road turns off or round and comes away.
+- **A half turn in the street asks where she stands before it begins** (`would_turn_into_her()`), and on every
   tick of its arc: no crosswalk is near, so `WayPastHer` has no ground of hers to ask about there. A body between two
-  straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `VehicleThere.gap()` takes
-  misses its corners by up to 7px. `tests/test_car_turns_round_beside_her.gd` holds it.
+  straight headings is asked by its own outline (`VehicleTouch::gap_in_a_turn()`), since the rectangle `VehicleThere::gap()` takes
+  misses its corners by up to 7px. `crowd/src/cars/car/tests.rs` holds it.
 - **Refusing outright is not available.** Cars that cannot turn round stop, one nose-to-wall car
   holds the junction it is standing in, and the street behind it queues. Whatever replaces a
   manoeuvre has to keep the road moving.
@@ -82,11 +84,11 @@ road, which is the same *nothing enters a junction it cannot leave* rule read on
 
 ## The heading is the datum, and it is continuous
 
-`LaneMover.heading()` is a unit vector along the car's actual line of travel — cardinal in a lane,
-the **tangent of its own arc** mid-turn — and `LaneMover.velocity()` is that times the speed it is really
+A car's `heading()` is a unit vector along its actual line of travel — cardinal in a lane,
+the **tangent of its own arc** mid-turn — and its `velocity()` is that times the speed it is really
 doing. Everything downstream reads it: the lethal strike box and the horn, right of way at a box,
 the checkpoint gate's along/across projection, the shadow, and the picture. **A turn that changes
 the axis without changing this points every one of them at a car that is not there.**
 
-`LaneMover.travelling_vertically()` follows the heading mid-turn for the same reason: a car that has swung
+`travels_up()` follows the heading mid-turn for the same reason: a car that has swung
 past the diagonal is across the traffic it used to be queueing with.
