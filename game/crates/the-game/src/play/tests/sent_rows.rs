@@ -14,7 +14,8 @@
 //!
 //! Without `OLD_SWEEPS=all` three watches are walked, one for each row, two of them toward a field: a truck that leaves
 //! where she walks after it, a patrol car at a field kept clear, and a dog walker who leaves. With it, every place of
-//! every city with the rows and walks the old suite walked there, and its guards against watching nothing.
+//! every city with the rows and walks the old suite walked there; a kind of place, row and walk that sees its row at
+//! none of its places fails, and so do the old suite's other guards against watching nothing.
 
 use super::STEP;
 use super::real_day::{self as rig, is_the_large_set_asked_for};
