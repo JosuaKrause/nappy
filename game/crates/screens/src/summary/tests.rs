@@ -258,3 +258,58 @@ fn a_long_title_breaks_after_a_sentence_and_no_line_is_wider_than_the_column() {
         assert!(wide <= 900.0, "{}: {wide}", line.words);
     }
 }
+
+/// The view of a loss that no one thing caused stands her below the sentence, so the row it ends at is the bottom of
+/// its last line, with the heading over it or without, on one line or two.
+#[test]
+fn the_reason_ends_under_its_last_line_where_the_screen_shows_it() {
+    let two = "A first sentence of the reason. Another one that says what comes now.";
+    for heading in ["", "GAME OVER"] {
+        for (title, last) in [
+            ("The title", "The title"),
+            (two, "Another one that says what comes now."),
+        ] {
+            let loss = Summary {
+                heading: heading.to_owned(),
+                title: title.to_owned(),
+                is_the_title_a_sentence: true,
+                tells_of_a_loss: true,
+                ..model()
+            };
+            let (_, list) = shown(loss.clone());
+            let line = line_of(&lines_of(&list), last).clone();
+            let bottom = line.at.y() - crate::text::ascent(40.0) + crate::text::line_height(40.0);
+            let mut ends = 0.0;
+            drawn(|paper, _| ends = SummaryScreen::reason_ends_at(&loss, paper));
+            assert_eq!(ends, bottom, "{heading}: {title}");
+        }
+    }
+}
+
+/// The morning's line, the note of what a load cost and an ending's paragraph are prose as the title is: two sentences
+/// that do not fit one line stand on two.
+#[test]
+fn a_brief_a_note_and_a_paragraph_break_after_a_sentence() {
+    let first = "A first sentence that fills much of the line it stands on here.";
+    let second = "And a second one that does not fit beside it on the same line.";
+    let both = format!("{first} {second}");
+    for model in [
+        Summary {
+            brief: both.clone(),
+            ..model()
+        },
+        Summary {
+            note: both.clone(),
+            ..model()
+        },
+        Summary {
+            body_prose: both.clone(),
+            ..model()
+        },
+    ] {
+        let (_, list) = shown(model);
+        let lines = lines_of(&list);
+        let above = line_of(&lines, first).at.y();
+        assert!(line_of(&lines, second).at.y() > above);
+    }
+}
