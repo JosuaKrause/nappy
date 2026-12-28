@@ -5,7 +5,7 @@ use super::*;
 use crate::drawn::{City, MAIN_ROAD, PARKS, SPLIT, city, city_with, key, tree_along, tree_with};
 use base::tuning::{DAY_LENGTH_SECONDS, RUN_LENGTH_DAYS};
 use base::{CellRect, TileType};
-use facts::{CityFixtures, DawnWishes, FoundCorridor, RouteTree};
+use facts::{BlockLayout, CityFixtures, DawnWishes, FoundCorridor, Monument, RouteTree};
 use rows::DaySpec;
 use rows::fixture::Fixture;
 use rows::resistance_steps::{TargetKind, narrow_target_on};
@@ -585,6 +585,37 @@ fn the_power_stations_front_door_is_never_closed_off_on_the_day_she_is_sent_ther
         draft.record_power_station(CellRect::new(0, 0, 2, 1), beyond, door);
     });
     assert_stays_in_reach(&city, day_of(TargetKind::StationDoor), RegionPlan::new);
+}
+
+/// A square's statue stops a walk as a precinct's posts do: a way round that leads past one is no way to her task.
+#[test]
+fn a_way_round_past_a_statue_does_not_let_the_street_to_her_task_close() {
+    let block = Cell::new(4, 4);
+    let lot = crate::drawn::lattice().block_rect(block);
+    let way_round = |has_a_statue: bool| {
+        city_with_a_dead_end(|draft| {
+            let column = CellRect::new(lot.center().x, lot.position.y, 2, lot.size.y);
+            draft.fill_rect(column, TileType::Sidewalk);
+            if has_a_statue {
+                let footing = CellRect::new(column.position.x, column.center().y, 2, 1);
+                let mut layout = BlockLayout::new();
+                layout.carve_monument(footing, Monument::Statue);
+                draft.carve_block(block, layout);
+                draft.index_posts();
+            }
+        })
+    };
+    let region = |city: &City| {
+        let mut region = RegionPlan::new();
+        region.add_door(city.street(BEYOND.0, BEYOND.1, false));
+        region
+    };
+    let (day, shut) = (day_of(TargetKind::Door), way_round(true));
+    assert_stays_in_reach(&shut, day, || region(&shut));
+    let open = way_round(false);
+    let cut = key(CUT.0, CUT.1, CUT.2);
+    let closed = closed_of_two(&open, day, region(&open));
+    assert!(closed.iter().any(|streets| streets.contains(&cut)));
 }
 
 #[test]

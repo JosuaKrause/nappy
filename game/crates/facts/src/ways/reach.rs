@@ -25,8 +25,10 @@ pub struct ReachabilityGrid {
     node_of_tile: Vec<i32>,
     /// node id -> cell coordinate it belongs to.
     cell_of_node: Vec<Cell>,
-    /// node id -> Array of `[neighbor node id, tile in this node, tile in the neighbor]`.
-    edges: Vec<Vec<BoundaryPair>>,
+    /// What every node is left by, node after node.
+    edges: Vec<BoundaryPair>,
+    /// node id -> where its own begin in `edges`; the end of the last behind them.
+    edges_from: Vec<usize>,
 }
 
 impl ReachabilityGrid {
@@ -46,6 +48,7 @@ impl ReachabilityGrid {
             node_of_tile: vec![Self::NONE as i32; (size.x * size.y).max(0) as usize],
             cell_of_node: Vec::new(),
             edges: Vec::new(),
+            edges_from: Vec::new(),
             cells,
         };
         // Where each column and row of cells starts, with the end of the last one behind it: asked once an axis, since
@@ -74,8 +77,7 @@ impl ReachabilityGrid {
                     pieces_of(&open)
                 };
                 for piece in pieces {
-                    let node = grid.edges.len() as i32;
-                    grid.edges.push(Vec::new());
+                    let node = grid.cell_of_node.len() as i32;
                     grid.cell_of_node.push(Cell::new(x, y));
                     for tile in piece {
                         // The last cells reach past the edge of a map that ends inside a band; no tile there is open.
@@ -91,7 +93,7 @@ impl ReachabilityGrid {
     }
 
     pub fn node_count(&self) -> i64 {
-        self.edges.len() as i64
+        self.cell_of_node.len() as i64
     }
 
     /// The node a tile belongs to, or `NONE` when the tile is not walkable or out of bounds.
@@ -116,7 +118,8 @@ impl ReachabilityGrid {
     /// never in it, because the tree is grown before they are chosen.
     /// Old name: `neighbours`.
     pub fn neighbors(&self, node: i64) -> &[BoundaryPair] {
-        &self.edges[node as usize]
+        let node = node as usize;
+        &self.edges[self.edges_from[node]..self.edges_from[node + 1]]
     }
 
     /// Every tile reached from `sources`, as the set of query keys a caller hands to `reaches()`. `blocked` is on
@@ -134,7 +137,7 @@ impl ReachabilityGrid {
     pub fn begin_flood(&self, sources: &[Cell], blocked: &CellSet) -> ReachabilityFlood {
         let mut flood = ReachabilityFlood {
             blocked: blocked.clone(),
-            reached: Reached::default(),
+            reached: Reached::of(self.node_count() as usize),
             queue: Vec::new(),
             head: 0,
         };
@@ -142,7 +145,7 @@ impl ReachabilityGrid {
         for tile in blocked.iter() {
             let node = self.node_at(*tile);
             if node != Self::NONE {
-                flood.reached.touched.insert(node);
+                flood.reached.touched[node as usize] = true;
             }
         }
         for source in sources {
@@ -154,10 +157,14 @@ impl ReachabilityGrid {
     /// Whether `tile` is in a `reached` set `flood()` returned for the same `blocked` ordered map.
     pub fn reaches(&self, tile: Cell, reached: &Reached) -> bool {
         let node = self.node_at(tile);
-        if reached.touched.has(&node) {
-            reached.tiles.has(&tile)
-        } else {
-            reached.nodes.has(&node)
+        let Some(node) = usize::try_from(node).ok() else {
+            return false;
+        };
+        // What was reached of no grid at all, before the first flood, holds nothing.
+        match reached.touched.get(node) {
+            Some(true) => reached.tiles.has(&tile),
+            Some(false) => reached.nodes[node],
+            None => false,
         }
     }
 
@@ -173,37 +180,52 @@ impl ReachabilityGrid {
         is_on_the_map.then(|| (tile.y * self.size.x + tile.x) as usize)
     }
 
-    /// The edges over the right and the lower side of every cell.
+    /// The edges over the right and the lower side of every cell, both ways over the side between two tiles that can be
+    /// walked. Every pair of tiles is kept, not one a pair of nodes: a flood that finds one of them blocked still has the
+    /// others. A node's own stand in the order they are met.
     fn join_the_cells(&mut self, columns: &[i32], rows: &[i32]) {
+        let mut met: Vec<(usize, BoundaryPair)> = Vec::new();
+        let mut join = |here: Cell, there: Cell| {
+            let (from, to) = (self.node_at(here), self.node_at(there));
+            if from == Self::NONE || to == Self::NONE {
+                return;
+            }
+            let over = |neighbor, here, there| BoundaryPair {
+                neighbor,
+                here,
+                there,
+            };
+            met.push((from as usize, over(to, here, there)));
+            met.push((to as usize, over(from, there, here)));
+        };
         for row in rows.windows(2) {
             for column in columns.windows(2) {
                 for y in row[0]..row[1] {
-                    self.join(Cell::new(column[1] - 1, y), Cell::new(column[1], y));
+                    join(Cell::new(column[1] - 1, y), Cell::new(column[1], y));
                 }
                 for x in column[0]..column[1] {
-                    self.join(Cell::new(x, row[1] - 1), Cell::new(x, row[1]));
+                    join(Cell::new(x, row[1] - 1), Cell::new(x, row[1]));
                 }
             }
         }
-    }
-
-    /// Records both ways over the side between the tiles `a` and `b` where both can be walked. Every pair of tiles is
-    /// kept, not one a pair of nodes: a flood that finds one of them blocked still has the others.
-    fn join(&mut self, a: Cell, b: Cell) {
-        let (from, to) = (self.node_at(a), self.node_at(b));
-        if from == Self::NONE || to == Self::NONE {
+        let Some((_, any)) = met.first().copied() else {
+            self.edges_from = vec![0; self.cell_of_node.len() + 1];
             return;
+        };
+        // Counted first, then each laid behind the last of its node.
+        let mut next = vec![0; self.cell_of_node.len() + 1];
+        for (node, _) in &met {
+            next[node + 1] += 1;
         }
-        self.edges[from as usize].push(BoundaryPair {
-            neighbor: to,
-            here: a,
-            there: b,
-        });
-        self.edges[to as usize].push(BoundaryPair {
-            neighbor: from,
-            here: b,
-            there: a,
-        });
+        for node in 1..next.len() {
+            next[node] += next[node - 1];
+        }
+        self.edges_from = next.clone();
+        self.edges = vec![any; met.len()];
+        for (node, pair) in met {
+            self.edges[next[node]] = pair;
+            next[node] += 1;
+        }
     }
 }
 
@@ -257,8 +279,10 @@ impl ReachabilityFlood {
         if node == ReachabilityGrid::NONE {
             return;
         }
-        if !self.reached.touched.has(&node) {
-            if self.reached.nodes.insert(node) {
+        let at = node as usize;
+        if !self.reached.touched[at] {
+            if !std::mem::replace(&mut self.reached.nodes[at], true) {
+                self.reached.count += 1;
                 self.queue.push(Taken::Node(node));
             }
         } else if !self.blocked.has(&tile) && self.reached.tiles.insert(tile) {
@@ -324,16 +348,29 @@ pub struct BoundaryPair {
 /// The old game's flood gives one dictionary of keys with the touched nodes hidden under a key of their own.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Reached {
-    nodes: OrderedSet<i64>,
+    /// node id -> whether it was reached whole.
+    nodes: Vec<bool>,
+    /// How many of them were.
+    count: usize,
     tiles: CellSet,
-    /// The nodes a blocked tile lies in.
-    touched: OrderedSet<i64>,
+    /// node id -> whether a blocked tile lies in it.
+    touched: Vec<bool>,
 }
 
 impl Reached {
+    /// Nothing reached yet of so many nodes.
+    fn of(nodes: usize) -> Self {
+        Self {
+            nodes: vec![false; nodes],
+            count: 0,
+            tiles: CellSet::new(),
+            touched: vec![false; nodes],
+        }
+    }
+
     /// How many keys were reached, a node or a tile each: about what making the flood again costs.
     pub fn size(&self) -> i64 {
-        (self.nodes.len() + self.tiles.len()) as i64
+        (self.count + self.tiles.len()) as i64
     }
 }
 

@@ -2321,10 +2321,10 @@ dawn-draws	ReachabilityFlood	reached	calls	1	src/events/model/day_reach.gd:180	f
 escape-building	ReachabilityGrid	NONE	reads	4	src/finale/finale_planner.gd:278	facts::ReachabilityGrid::NONE
 routes	ReachabilityGrid	any_tile_of	calls	4	src/routes/route_tree.gd:703	facts::ReachabilityGrid::any_tile_of
 dawn-draws	ReachabilityGrid	begin_flood	calls	1	src/events/model/day_reach.gd:142	facts::ReachabilityGrid::begin_flood
-closures-and-regions	ReachabilityGrid	build	calls	1	src/routes/closure_planner.gd:150	facts::ReachabilityGrid::build
-dawn-draws	ReachabilityGrid	build	calls	1	src/events/model/day_reach.gd:83	facts::ReachabilityGrid::build
+closures-and-regions	ReachabilityGrid	build	calls	1	src/routes/closure_planner.gd:150	facts::CityNow::lattice_grid
+dawn-draws	ReachabilityGrid	build	calls	1	src/events/model/day_reach.gd:83	facts::CityNow::lattice_grid
 escape-building	ReachabilityGrid	build	calls	1	src/finale/finale_planner.gd:155	facts::ReachabilityGrid::build
-routes	ReachabilityGrid	build	calls	1	src/routes/route_tree.gd:402	facts::ReachabilityGrid::build
+routes	ReachabilityGrid	build	calls	1	src/routes/route_tree.gd:402	facts::CityNow::ground_grid
 escape-building	ReachabilityGrid	cell_of	calls	3	src/finale/finale_planner.gd:249	facts::ReachabilityGrid::cell_of
 routes	ReachabilityGrid	cell_of	calls	6	src/routes/route_tree.gd:1070	facts::ReachabilityGrid::cell_of
 closures-and-regions	ReachabilityGrid	flood	calls	1	src/routes/closure_planner.gd:436	facts::ReachabilityGrid::flood

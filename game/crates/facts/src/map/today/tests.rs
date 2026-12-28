@@ -3,6 +3,7 @@
 
 use super::drawn::{game_lattice, houses, streets};
 use super::*;
+use crate::Monument;
 use crate::map::marks_and_lights::ChalkMarks;
 use base::{BlockCause, Vec2};
 
@@ -233,6 +234,27 @@ fn a_way_in_from_an_alley_keeps_the_middle_of_a_closed_street_open() {
         .collect();
     assert_eq!(today.closed_tile_set().len(), mouths.len());
     assert!(mouths.iter().all(|&tile| today.is_closed(tile)));
+}
+
+/// A statue is walked round and never past: across the only way in, it leaves the whole closed street shut.
+#[test]
+fn a_statue_across_the_way_in_leaves_the_closed_street_shut_from_mouth_to_mouth() {
+    let segment = Segment::new(&game_lattice(), Cell::new(4, 4), true);
+    let ground = segment.tile_rect();
+    let above = game_lattice().block_rect(Cell::new(4, 3));
+    let map = streets_with_a_home(|draft| {
+        let column = CellRect::new(ground.center().x, above.position.y, 2, above.size.y);
+        draft.fill_rect(column, TileType::Alley);
+        let footing = CellRect::new(column.position.x, column.center().y, 2, 1);
+        let mut layout = BlockLayout::new();
+        layout.carve_monument(footing, Monument::Statue);
+        draft.carve_block(Cell::new(4, 3), layout);
+        draft.index_posts();
+    });
+    let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, segment);
+    let mut today = Today::new(&map);
+    today.close_streets(&map, std::slice::from_ref(&closure), &[]);
+    assert_eq!(today.closed_tile_set().len(), closure.tiles(&map).len());
 }
 
 #[test]
