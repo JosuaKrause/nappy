@@ -1,7 +1,7 @@
 //! A whole city with a file's choices pinned: its lots, its dead ends, its power station, its trees. It keeps every
 //! guarantee of a run's city but those the file names as broken.
 
-use super::{BuiltWith, SceneCity, anchor_at, closures, fixtures_on};
+use super::{BuiltWith, SceneCity, anchor_at, closures, fixtures_on, tile_of};
 use crate::context::{is_a_street, pair, street_id};
 use crate::schema::rect;
 use crate::value::{int_or, list, object, text, whole_at};
@@ -363,7 +363,7 @@ fn anchors(
             errors.push("anchor.landmark: power station is absent".to_owned());
         }
         let at = anchor_at(map, anchor);
-        if !bounds.has_cell(map.grid().tile_at(at)) {
+        if !bounds.has_cell(tile_of(map, at)) {
             errors.push(format!(
                 "anchor.extent: {name} lies outside the authored bounds"
             ));

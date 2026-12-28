@@ -440,6 +440,37 @@ fn a_stretch_that_does_not_fit_its_city_is_refused() {
     assert_eq!(far, "anchor.extent: mark outside the stretch");
 }
 
+/// A number past what a place holds is in tile 0 along its axis for a named place, as the old game cut it; a thing of
+/// the stretch is on no such place, since the parts that stand it ask its tile.
+#[test]
+fn a_number_past_what_a_place_holds_is_cut_to_the_first_tile_along_its_axis() {
+    let recipe = recipe_of("task-07-package.json");
+    let runs = object(object(&recipe, "stretch"), "tiles");
+    let road = runs.get("road").expect("runs").write("", false);
+    let with_the_first_tile = format!("{}, [0, 0, 0]]", &road[..road.len() - 1]);
+    let on_it = with(&recipe, "stretch.tiles.road", &with_the_first_tile);
+    let mark = |recipe: &Json, place: &str| {
+        let anchor = format!(r#"{{"mark": {{"world": {place}}}}}"#);
+        built(&with(recipe, "anchors", &anchor))
+    };
+    let outside = ["anchor.extent: mark outside the stretch"];
+    for place in ["[1e308, 1e308]", "[-1e308, 16]", "[16, 1e308]"] {
+        assert!(mark(&on_it, place).is_ok(), "{place}");
+        assert_eq!(mark(&recipe, place).expect_err(place), outside, "{place}");
+    }
+    // Only the axis that is past is cut.
+    for place in ["[1e308, 3000]", "[3000, 1e308]"] {
+        assert_eq!(mark(&on_it, place).expect_err(place), outside, "{place}");
+    }
+    for (of, kind) in [("props", "sack"), ("litter", "cup")] {
+        for place in ["[1e308, 16]", "[16, -1e308]"] {
+            let piece = format!(r#"[{{"kind": "{kind}", "at": {place}}}]"#);
+            let why = refused(&with(&on_it, &format!("stretch.{of}"), &piece));
+            assert_eq!(why, format!("stretch.{of}: placement outside the stretch"));
+        }
+    }
+}
+
 fn rect_of(value: Option<&Json>) -> [i32; 4] {
     [0, 1, 2, 3].map(|part| crate::value::whole_at(value, part) as i32)
 }

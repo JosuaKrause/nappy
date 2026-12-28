@@ -237,6 +237,18 @@ fn an_event_stands_where_its_row_may_or_the_scene_is_refused() {
     assert_eq!(refused(&nameless), "unresolved anchor: nowhere");
 }
 
+/// The city holds an anchor past what a place holds, and nothing is stood on it: no part is asked about no place.
+#[test]
+fn nothing_is_stood_on_an_anchor_that_names_no_place() {
+    let shouting = recipe_of("walk-into-people.json");
+    let shouting = with(&shouting, "extent", r#"{"scope": "full"}"#);
+    let shouting = with(&shouting, "anchors.far", r#"{"world": [1e308, 1e308]}"#);
+    let why = "anchor far names no place: its number is past what a place holds";
+    for field in ["setup.player.at", "setup.events.0.at"] {
+        assert_eq!(refused(&with(&shouting, field, r#""far""#)), why, "{field}");
+    }
+}
+
 #[test]
 fn one_that_is_sent_to_her_stands_where_the_day_would_send_it_from() {
     let dog = recipe_of("trailer-dog.json");

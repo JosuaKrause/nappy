@@ -188,6 +188,13 @@ fn anchor_at(map: &CityMap, anchor: &Json) -> Vec2 {
     map.grid().middle_of(tile)
 }
 
+/// The tile a place the file names is in. A number past what a place holds is in tile 0 along its axis, as the old
+/// game cut it: this answers for it, since the grid is asked about finite places alone.
+fn tile_of(map: &CityMap, at: Vec2) -> Cell {
+    let held = |part: f64| if part.is_finite() { part } else { 0.0 };
+    map.grid().tile_at(Vec2::new(held(at.x()), held(at.y())))
+}
+
 /// The place of a checked `[x, y]` in px.
 pub(crate) fn place(at: &Json) -> Vec2 {
     let part = |index: usize| {

@@ -94,6 +94,13 @@ impl Asked<'_> {
             return Some(place(value));
         };
         if let Some(at) = self.city.anchors().get(&name.to_owned()) {
+            // The city holds such an anchor as the old game did, and nothing is stood on it.
+            if !at.is_finite() {
+                errors.push(format!(
+                    "anchor {name} names no place: its number is past what a place holds"
+                ));
+                return None;
+            }
             return Some(*at);
         }
         if name == "doorstep" {

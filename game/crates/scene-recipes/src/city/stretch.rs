@@ -1,7 +1,7 @@
 //! A stretch of street laid by hand. Nothing is generated: the saved city says what lies round it, and the file's own
 //! lists of tiles, buildings and trees say what she sees.
 
-use super::{BuiltWith, SceneCity, anchor_at, closures, fixtures_on, place};
+use super::{BuiltWith, SceneCity, anchor_at, closures, fixtures_on, place, tile_of};
 use crate::context::pair;
 use crate::saved_city;
 use crate::schema::rect;
@@ -189,7 +189,8 @@ fn lay_what_lies_about(
     ] {
         for piece in list(listed, field) {
             let at = place(piece.get("at").unwrap_or(&Json::Null));
-            if !stretch.tiles.has(&map.grid().tile_at(at)) {
+            // A thing is handed on to the parts that stand it, which ask its tile: one at no place is on no stretch.
+            if !at.is_finite() || !stretch.tiles.has(&map.grid().tile_at(at)) {
                 errors.push(said.to_owned());
             }
         }
@@ -217,7 +218,7 @@ fn anchors(
     let named = object(recipe, "anchors").as_record();
     for (name, anchor) in named.into_iter().flat_map(|named| named.iter()) {
         let at = anchor_at(map, anchor);
-        let tile = map.grid().tile_at(at);
+        let tile = tile_of(map, at);
         let is_in_a_building = || stretch.buildings.iter().any(|(lot, _)| lot.has_cell(tile));
         if !stretch.tiles.has(&tile) && !is_in_a_building() {
             errors.push(format!("anchor.extent: {name} outside the stretch"));
