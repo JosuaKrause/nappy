@@ -218,3 +218,18 @@ fn the_cordon_takes_over_the_walk_home_swept_at_dawn() {
     play.take_the_part(StepPart::TaskDone, STEP, (HerKeys::default(), None));
     assert!(play.city.cordon.has_handed_over());
 }
+
+/// The police set out out of her sight, and their sheet is asked for from then on, whether one of them is in the picture or not.
+#[test]
+fn the_sheet_of_the_officers_is_asked_for_before_one_is_seen() {
+    let (mut play, _) = at_the_swing("day=12&invincible");
+    walk(&mut play, Vec2::ZERO, 2);
+    let names = |play: &Play, sheets: &[SheetId]| {
+        let named = sheets.iter().filter_map(|sheet| play.made.sheet(*sheet));
+        named.map(str::to_owned).collect::<Vec<_>>()
+    };
+    let shown = picture(&mut play, 1.0).sheets(&play.made.pictures);
+    assert!(!names(&play, &shown).contains(&"cordon_men".to_owned()));
+    let live = play.sheets_of_the_events();
+    assert!(names(&play, &live).contains(&"cordon_men".to_owned()));
+}

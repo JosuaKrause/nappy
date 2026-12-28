@@ -248,6 +248,9 @@ impl DebugView {
     /// Which screen stands over the walk now: the readout, the graph and the map come and go with it. Asked in each picture,
     /// and only a change does anything, so that a key pressed behind a screen holds.
     pub fn follow_the_screens(&mut self, stands: Stands, play: &Play) {
+        if let Some(trace) = &mut self.trace {
+            trace.cover(stands != Stands::Nothing);
+        }
         let is_walked = matches!(play.day().flow().moment(), Moment::Walking(_))
             && play.flow().mode() == Mode::Walking;
         if self.stood.replace((stands, is_walked)) == Some((stands, is_walked)) {

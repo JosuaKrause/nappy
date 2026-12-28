@@ -12,6 +12,8 @@ const PICTURES: usize = 36_000;
 pub(super) struct KeptTrace {
     trace: Trace,
     pictures: i64,
+    /// A screen stands over the game: the pause does while the day still counts her as walking.
+    is_covered: bool,
 }
 
 impl Default for KeptTrace {
@@ -19,11 +21,16 @@ impl Default for KeptTrace {
         Self {
             trace: Trace::new(PICTURES),
             pictures: 0,
+            is_covered: false,
         }
     }
 }
 
 impl KeptTrace {
+    pub fn cover(&mut self, is_covered: bool) {
+        self.is_covered = is_covered;
+    }
+
     /// A picture is on the card, at `now` in microseconds. `shown` says whether the readout and the graph are on.
     pub fn presented(&mut self, now: i64, calls: usize, shown: [bool; 2], play: &Play) {
         self.pictures += 1;
@@ -43,7 +50,8 @@ impl KeptTrace {
             graph_on: i64::from(shown[1]),
             telemetry_on: i64::from(play.keeps_a_log()),
         };
-        self.trace.presented(now, play.is_she_walked(), sample);
+        let is_playing = play.is_she_walked() && !self.is_covered;
+        self.trace.presented(now, is_playing, sample);
     }
 
     /// Its file. A page does not know how often its screen is drawn a second.
