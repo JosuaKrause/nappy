@@ -17,6 +17,10 @@
 - **The line under the picture** in the same `index.html` calls the page a first look at the new game, and it holds the links "Save the figures" and "Save the log". None of it stands on the old game's page.
 - **The tests' name for the save**: `SAVE` in `game/crates/the-game/src/page/tests/sittings.rs` and in `game/crates/the-game/page/kept.mjs` is the trial's. With the switch turned it is the released game's.
 
+**What the switch turns at GitHub**, with the code above:
+
+- **A fault of the new page holds `main`.** While the old game is the one played, a failing `page` job fails a pull request and only warns on a push to `main` (the job `test` in `.github/workflows/ci.yml`), and the deploy treats the new page as one it can do without. From the switch on that page is the game, and a release tag asks only for `test`: a failing `page` fails `test` on a push to `main` too, and the deploy no longer publishes without a page of its own (`build-new-game` that nothing waits for the success of, `size-may-exceed`, and the steps of `assemble` that may fail or that show the last page that passed).
+
 **What the switch turns in the tools:**
 
 - **`BAKER`** (`tools/bake-atlases.sh`) is turned from `godot` to `without-godot`. A plain call, and so every caller of the script, then bakes without Godot into `build/bake-without-godot/`, and `--check` asks about that folder. `tools/bake_atlases.gd`, the engine's half of the script, its cases in `tools/test_cli_help.sh` and `tools/test_disk_headroom.py`, and the `--without-godot` flag's reason go with Godot.

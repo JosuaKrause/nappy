@@ -3,13 +3,15 @@
 # to be merged: tools/request-ci.sh (which tools/land-prs.sh calls) puts the label `run-tests` on it.
 # What an asked run does is sorted by what each check is about: a check of the repository's own
 # consistency runs on every pull request, and a test of the Godot game on every one that changes anything but
-# docs and the new game in Rust (game/), whose own check runs on every one.
+# docs and the new game in Rust (game/), whose own check runs on every one. The new game's page is built and
+# played on every one that changes what it is built from.
 # tools/ci-local.sh runs the same checks on a builder's own machine; a step added here is added there
 # (tools/test_ci_workflow.py compares the two).
 #   classify    sorts the pull request by the files it changes (tools/ci_classify.py) into
 #               queue-only, docs-only and touches-code, and says whether the Godot game's tests can be
-#               skipped (skips-old-game: docs and the new game alone), flags every later job reads. A push to main
-#               is none of them, so everything runs on it.
+#               skipped (skips-old-game: docs and the new game alone) and whether the new game's page can
+#               be left unbuilt (skips-new-page: nothing it is built from or tried by changes), flags every
+#               later job reads. A push to main is none of them, so everything runs on it.
 #   gates       the repository's consistency, on every run, needing no Godot: lint.sh,
 #               test_cli_help.sh, test_lib_agent_role.sh, test_lib_platform.sh, test_agent_setup.sh, test_machine_setup.sh, test_agent_status.sh, test_gh_json_stderr.sh, pycheck.sh, the
 #               layer check, the telemetry table's check, and on a pull request the checks that
@@ -22,6 +24,11 @@
 #               docs/COSTS.md against the code it is generated from.
 #   rust        the new game in Rust, on every run: tools/game.sh check over game/, then tools/test_game.sh, which
 #               puts in one break at a time and has the check name it. Its Rust is restored from a cache.
+#   page        the new game's page, built as the deploy builds it and played in Chrome
+#               (.github/actions/new-page, shared with deploy.yml): how much is downloaded before she can walk,
+#               held to a bound, the title, a day begun by key and by tap, a walk, a pause, no error; that a run
+#               is kept when the page is closed (game/crates/the-game/page/kept.mjs); then the shell's own check
+#               in Chrome (game/crates/shell/page/check.mjs). Skipped on a skips-new-page pull request.
 #   game        the Godot game's own gates, skipped on a skips-old-game pull request: check.sh's boot check,
 #               then test_cli_help.sh again with the atlases baked and uv, ffmpeg and ripgrep on PATH,
 #               which `gates` has no atlases for,
@@ -49,16 +56,19 @@
 #               pull request.
 #   test        what main's ruleset actually requires (a check named exactly `test`): it fails if
 #               any job that ran failed (`hooks`, `gates` and `rust` run on every run; `costs` almost cannot: only a timeout or a lost runner fails it), or if `game`, `plan`, `shards` or `browser` did not run on
-#               anything classify did not call skips-old-game, so the ruleset's own required-check name
-#               still means "everything this pull request owes passed" without the ruleset itself
-#               changing.
+#               anything classify did not call skips-old-game, or `page` on anything it did not call
+#               skips-new-page, so the ruleset's own required-check name still means "everything this pull
+#               request owes passed" without the ruleset itself changing. **One failure it lets by on a push
+#               to main: `page`'s.** The deploy publishes nothing without a green `test` on the commit, and a
+#               fault of the new page must not hold the game that is played back: the run is red, the deploy
+#               tries the page itself and where it fails keeps the last one that passed at rc/next/.
 # The Godot tools all honour GODOT=..., which is how CI points them at the downloaded Linux
 # binary instead of the macOS default path. uv is installed in `classify`, `gates` and `rust`, the jobs
 # that run the Python tooling, and in `browser` for the template compiler and in `game`, for the
 # trailer check of test_cli_help.sh; ffmpeg in `gates` and `game`, a pinned static build restored
 # from a cache keyed on its name (downloaded on a miss, .github/actions/setup-ffmpeg);
 # Godot is downloaded (or restored from cache) in `cost-table`, `game`, `shards` and `browser`,
-# since each boots the engine.
+# since each boots the engine; `page` needs no Godot.
 name: ci
 
 # A pull request's run says in its title whether its tests were asked for: tools/request-ci.sh tells by
@@ -156,6 +166,7 @@ jobs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       touches_code: ${{ steps.classify.outputs.touches_code }}
       skips_old_game: ${{ steps.classify.outputs.skips_old_game }}
+      skips_new_page: ${{ steps.classify.outputs.skips_new_page }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -170,7 +181,7 @@ jobs:
           enable-cache: true
 
       # Only a pull request is sorted: on a push to main this step is skipped, every flag is
-      # empty, and an empty skips_old_game is not "true", so everything runs.
+      # empty, and an empty skips_old_game or skips_new_page is not "true", so everything runs.
       - name: Sort the pull request by the files it changes
         id: classify
         if: github.event_name == 'pull_request'
@@ -503,6 +514,44 @@ jobs:
 
       - name: The bake without Godot, and the check of it
         run: ./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check
+
+  # The new game's page, which no other job opens: `rust` checks the code and builds no page. It is built the way the
+  # deploy builds it, played in the runner's Chrome as a player meets it (game/crates/the-game/page/try.mjs says
+  # what that holds; kept.mjs beside it, what becomes of a run when the page is closed), and the shell's try-out page
+  # is played too, for what only a browser can show of the shell. Skipped only on a pull request classify called
+  # skips-new-page.
+  page:
+    needs: classify
+    if: needs.classify.outputs.skips_new_page != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/
+
+      - name: Build the new game's page and play it in Chrome
+        uses: ./.github/actions/new-page
+        with:
+          build-name: ci-${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Play the shell's try-out page in Chrome
+        run: |
+          ./tools/game.sh page one_box
+          node game/crates/shell/page/check.mjs --browser /usr/bin/google-chrome
+
+      # Only a failed or canceled job has pictures worth keeping; a job that hangs is canceled by its timeout.
+      - name: Keep what the player would have seen
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-new-page-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/new-page-result
+          if-no-files-found: warn
 
   # The Godot game's own gates. Skipped only on a pull request classify called skips-old-game, which by
   # construction changes nothing under src/ or tests/.
@@ -911,7 +960,7 @@ jobs:
   # under another name instead of being skipped too, since GitHub counts a skipped `test` as passed.
   test:
     name: ${{ (github.event_name == 'push' || github.event.label.name == 'run-tests') && 'test' || 'no tests asked for' }}
-    needs: [classify, gates, hooks, cost-table, rust, game, plan, shards, costs, browser]
+    needs: [classify, gates, hooks, cost-table, rust, page, game, plan, shards, costs, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -919,12 +968,15 @@ jobs:
       - name: Every check that ran passed (costs warns; only a timeout or a lost runner fails it), and the Godot game's tests ran unless the pull request changes docs and the new game alone
         env:
           ASKED: ${{ github.event_name == 'push' || github.event.label.name == 'run-tests' }}
+          EVENT: ${{ github.event_name }}
           SKIPS_OLD_GAME: ${{ needs.classify.outputs.skips_old_game }}
+          SKIPS_NEW_PAGE: ${{ needs.classify.outputs.skips_new_page }}
           CLASSIFY: ${{ needs.classify.result }}
           GATES: ${{ needs.gates.result }}
           HOOKS: ${{ needs.hooks.result }}
           COST_TABLE: ${{ needs.cost-table.result }}
           RUST: ${{ needs.rust.result }}
+          PAGE: ${{ needs.page.result }}
           GAME: ${{ needs.game.result }}
           PLAN: ${{ needs.plan.result }}
           SHARDS: ${{ needs.shards.result }}
@@ -935,7 +987,7 @@ jobs:
             echo "no tests asked for: a label other than run-tests was put on, so nothing ran and there is no check named test"
             exit 0
           fi
-          echo "classify: $CLASSIFY, gates: $GATES, hooks: $HOOKS, cost-table: $COST_TABLE, rust: $RUST, game: $GAME, plan: $PLAN, shards: $SHARDS, costs: $COSTS, browser: $BROWSER, skips-old-game: ${SKIPS_OLD_GAME:-false}"
+          echo "classify: $CLASSIFY, gates: $GATES, hooks: $HOOKS, cost-table: $COST_TABLE, rust: $RUST, page: $PAGE, game: $GAME, plan: $PLAN, shards: $SHARDS, costs: $COSTS, browser: $BROWSER, skips-old-game: ${SKIPS_OLD_GAME:-false}, skips-new-page: ${SKIPS_NEW_PAGE:-false}"
           failed=0
           for pair in "classify=$CLASSIFY" "gates=$GATES" "hooks=$HOOKS" "cost-table=$COST_TABLE" "rust=$RUST"; do
             if [[ "${pair#*=}" != "success" ]]; then
@@ -943,6 +995,14 @@ jobs:
               failed=1
             fi
           done
+          if [[ "$PAGE" == "skipped" && "$SKIPS_NEW_PAGE" == "true" ]]; then
+            echo "page skipped: this pull request changes nothing the new game's page is built from or tried by"
+          elif [[ "$PAGE" != "success" && "$EVENT" == "push" ]]; then
+            echo "::warning::page is $PAGE: the new game's page does not pass. It does not hold the deploy of the game that is played; the deploy tries the page itself, and where it fails rc/next/ keeps the last one that passed."
+          elif [[ "$PAGE" != "success" ]]; then
+            echo "FAILED: page is $PAGE, and this pull request changes what the new game's page is built from" >&2
+            failed=1
+          fi
           for pair in "game=$GAME" "plan=$PLAN" "shards=$SHARDS" "browser=$BROWSER"; do
             result="${pair#*=}"
             if [[ "$result" == "success" ]]; then
