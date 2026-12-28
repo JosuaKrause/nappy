@@ -6,6 +6,7 @@ mod entering;
 mod gives_way;
 mod lent;
 mod rules;
+mod table;
 
 use super::her::travel_speeding_up;
 use super::*;
