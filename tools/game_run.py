@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""`tools/game.sh serve` and `tools/game.sh shot`: the new game played in a browser, and photographed.
+"""`tools/game.sh serve`, `shot` and `burst`: the new game played in a browser, and photographed.
 
-Both build the page where what it is made of has changed, and serve a copy of their own of it, so that a
+All build the page where what it is made of has changed, and serve a copy of their own of it, so that a
 second start never takes the files away under a first. The old game's flags are turned into the words
 of the page's address, which `game/crates/the-game/src/words.rs` reads back as flags.
 
 **The list of flags is the rows'** (the `DEV_FLAG_TABLE` and `DEV_FLAG_VALUES` of
 `game/crates/rows/src/dev_flags.rs`, read live). Which of them the new page does nothing with yet is
 `NOT_YET`, here: whoever has the root act on one takes its name out.
+
+**A picture is taken at a step of the game, never at a moment of the machine's clock**: `look.mjs --game-time`
+steps the page from outside, so the same words give the same pictures (`game/crates/the-game/page/stepped.mjs`).
 
 `--help` is answered under the machine's own `python3` too, which `tools/game.sh` asks where uv is missing:
 what it reaches stays 3.9's.
@@ -39,9 +42,17 @@ PAGE_SCRIPTS = "game/crates/the-game/page"
 PORT = 8737
 DEFAULT_SECONDS = 1.5
 NODE_FOR_A_PICTURE = 22
+# A burst as the old game's (`src/telemetry/burst_recorder.gd`): so many seconds, so many pictures in each.
+BURST_SECONDS = 3.0
+BURST_RATE = 12
+# A stepped page draws so many pictures for a second of the game (`PICTURES_A_SECOND` in stepped.mjs), and a burst keeps
+# every so many of them.
+PICTURES_A_SECOND = 60
+# What `tools/clip.py` takes at most (its `MAX_FRAMES`).
+CLIP_FRAMES = 36
 
 # Flags of the table that the new page takes and then does nothing with: a run started with one would not be the run
-# that was asked for. `--walk` is `shot`'s own, which walks her by the page's keys.
+# that was asked for. `--walk` and `--press` are the pictures' own, which press the page's keys.
 NOT_YET = (
     "--spawn",
     "--follow",
@@ -101,6 +112,9 @@ BEARINGS = {
     270: "ArrowLeft",
     315: "ArrowUp+ArrowLeft",
 }
+# `--press`'s action, and the names of its bare keys that are not one letter or digit.
+PRESSES = {"pause": "Escape", "key:escape": "Escape", "key:enter": "Enter", "key:space": "Space"}
+NUMBER = r"\d+(?:\.\d*)?|\.\d+"
 STEP = re.compile(r"(\d+(?:\.\d*)?|\.\d+)(?:@(\d+)@|([nsewNSEWp]))")
 
 CHROMES = ("google-chrome", "chromium", "chromium-browser", "chrome")
@@ -131,6 +145,18 @@ class Asked:
     browser: str | None = None
     out: Path | None = None
     seconds: float = DEFAULT_SECONDS
+    begins: float = 0.0
+    rate: int = BURST_RATE
+    presses: list[tuple[str, int]] = field(default_factory=list)
+
+    @property
+    def takes_pictures(self) -> bool:
+        return self.command != "serve"
+
+    @property
+    def lasts(self) -> float:
+        """The seconds of the game that are played."""
+        return self.begins + self.seconds
 
 
 def doc_comment(root: Path) -> str:
@@ -198,9 +224,10 @@ def check_values(flag: str, values: list[str], forms: dict[str, tuple[str, str]]
 
 def refusal_of(flag: str, command: str) -> str:
     own = {
-        "--walk": "serve is played by hand; shot walks her",
+        "--walk": "serve is played by hand; shot and burst walk her",
+        "--press": "serve is played by hand; shot and burst press keys",
         "--screenshot": "shot takes the picture's path as its first word",
-        "--after": "shot takes the seconds as its second word",
+        "--after": "shot takes the seconds as its second word, and burst has --from",
     }
     why = own.get(flag, "the new game does not do this yet, so the run would not be the one asked for")
     return f"{flag}: {why}"
@@ -243,7 +270,11 @@ def read_flags(asked: Asked, rest: list[str], root: Path = ROOT) -> None:
                 if word:
                     asked.words.append(word_of_the_address(word, asked.command, flags, forms))
             continue
-        if token == "--walk" and asked.command == "shot":
+        if token == "--press" and asked.takes_pictures:
+            asked.presses.append(press_of(rest[at : at + 2]))
+            at += 2
+            continue
+        if token == "--walk" and asked.takes_pictures:
             if at >= len(rest) or rest[at].startswith("--"):
                 raise Refused("--walk is missing its value")
             asked.walk = rest[at]
@@ -274,10 +305,34 @@ def read_flags(asked: Asked, rest: list[str], root: Path = ROOT) -> None:
         asked.words.append(f"{name}={','.join(values)}" if values else name if is_a_word else f"{name}=1")
 
 
+def press_of(words: list[str]) -> tuple[str, int]:
+    """`--press`'s two words, as the page's key and its milliseconds."""
+    if len(words) < 2 or any(word.startswith("--") for word in words):
+        raise Refused("--press is missing its value: pause or key:NAME, and the seconds")
+    what, seconds = words
+    if what == "snapshot_burst":
+        raise Refused("--press snapshot_burst: tools/game.sh burst takes a burst of the new game")
+    sign = re.fullmatch(r"key:([a-z0-9])", what.lower())
+    key = PRESSES.get(what.lower())
+    if sign:
+        key = f"Digit{sign[1]}" if sign[1].isdigit() else f"Key{sign[1].upper()}"
+    if key is None:
+        raise Refused(f"--press {what}: not pause, key:escape, key:enter, key:space or a letter or digit like key:r")
+    if not re.fullmatch(NUMBER, seconds):
+        raise Refused(f"--press {what} {seconds}: its seconds are no number")
+    return key, round(float(seconds) * 1000)
+
+
+def a_number(word: str, flag: str) -> str:
+    if not re.fullmatch(NUMBER, word):
+        raise Refused(f"{flag} needs a number")
+    return word
+
+
 def read_command(argv: list[str], root: Path = ROOT) -> Asked:
     """The whole command line, or `Refused`."""
-    if not argv or argv[0] not in ("serve", "shot"):
-        raise Refused("the first word is serve or shot")
+    if not argv or argv[0] not in ("serve", "shot", "burst"):
+        raise Refused("the first word is serve, shot or burst")
     asked = Asked(argv[0])
     rest: list[str] = []
     words = iter(argv[1:])
@@ -288,7 +343,14 @@ def read_command(argv: list[str], root: Path = ROOT) -> Asked:
             asked.opens = True
         elif token == "--png" and asked.command == "shot":
             asked.png = True
-        elif token == "--browser" and asked.command == "shot":
+        elif token == "--from" and asked.command == "burst":
+            asked.begins = float(a_number(next(words, ""), token))
+        elif token == "--rate" and asked.command == "burst":
+            rate = float(a_number(next(words, ""), token))
+            if not rate or PICTURES_A_SECOND % rate:
+                raise Refused(f"--rate {rate:g}: how many pictures a second, a divisor of {PICTURES_A_SECOND}")
+            asked.rate = int(rate)
+        elif token == "--browser" and asked.takes_pictures:
             asked.browser = next(words, "")
             if not asked.browser or asked.browser.startswith("-"):
                 raise Refused("--browser is missing its value")
@@ -301,14 +363,26 @@ def read_command(argv: list[str], root: Path = ROOT) -> Asked:
         ending = ".png" if asked.png else ".webp"
         if asked.out.suffix != ending:
             raise Refused(f"the picture's name ends {ending}{'' if asked.png else ' (--png keeps a PNG)'}: {asked.out}")
-        if rest and re.fullmatch(r"\d+(\.\d+)?|\.\d+", rest[0]):
+        if rest and re.fullmatch(NUMBER, rest[0]):
             asked.seconds = float(rest.pop(0))
+    if asked.command == "burst":
+        if not rest or rest[0].startswith("-"):
+            raise Refused("burst needs its folder's path first")
+        asked.out = Path(rest.pop(0))
+        asked.seconds = BURST_SECONDS
+        if rest and re.fullmatch(NUMBER, rest[0]):
+            asked.seconds = float(rest.pop(0))
+        if asked.seconds * asked.rate < 1:
+            raise Refused(f"no picture falls into {asked.seconds:g} s at {asked.rate} a second")
     # The end-of-options mark of the old commands, at the front of the flags alone.
     if rest[:1] == ["--"]:
         rest = rest[1:]
     read_flags(asked, rest, root)
     if asked.walk is not None:
-        walk_legs(asked.walk, asked.seconds)
+        walk_legs(asked.walk, asked.lasts)
+    for key, ms in asked.presses:
+        if ms >= round(asked.lasts * 1000):
+            raise Refused(f"--press: {key} at {ms / 1000:g} s comes after the last picture")
     return asked
 
 
@@ -356,7 +430,7 @@ def query_of(asked: Asked) -> str:
     """The words behind `?`. A picture is of her walk unless the title is asked for, as the old game's was."""
     words = list(asked.words)
     names = {word.partition("=")[0] for word in words}
-    if asked.command == "shot" and not names & {"title", "no-title"}:
+    if asked.takes_pictures and not names & {"title", "no-title"}:
         words.append("no-title=1")
     return "&".join(words)
 
@@ -385,23 +459,44 @@ the address, until Ctrl-C. A run is kept at the plain address alone: any word ma
   tools/game.sh serve --open
   tools/game.sh serve --day 6 --seed 4711 --invincible
 {both}"""
+    pictures = f"""  --no-build      plays the page as it was last built
+  --browser PATH  the Chrome; else NAPPY_CHROME, else google-chrome or chromium, else the Mac's applications
+  --walk SCRIPT   north, south, east or west for the whole time, or timed steps: 2s3e, 1.5p (stands), 2S (runs),
+                  3@45@ (a bearing, in eighths of a turn)
+  --press KEY SECONDS
+                  presses pause, or a key as key:r, key:escape, key:enter or key:space, at that second; may be repeated
+
+The game is stepped, not timed: a picture is of an exact step, and the same words give the same picture on any machine.
+Needs a Chrome and Node {NODE_FOR_A_PICTURE} or later. RESOLUTION defaults to 1280x720.
+"""
     shot_of = f"""usage: RESOLUTION=WxH tools/game.sh shot [--help|-h] [--png] [--no-build] [--browser PATH]
                           OUT.webp [seconds] [flags or words of the address...]
 
 Plays the new game in a headless Chrome and keeps one still, `seconds` of the game after she can walk (default
 {DEFAULT_SECONDS}), as a WebP of quality 90; with --png as a PNG, for where pixels are compared.
-Needs a Chrome and Node {NODE_FOR_A_PICTURE} or later. RESOLUTION defaults to 1280x720.
 
   --png           keeps a PNG, at a name ending .png
-  --no-build      plays the page as it was last built
-  --browser PATH  the Chrome; else NAPPY_CHROME, else google-chrome or chromium, else the Mac's applications
-  --walk SCRIPT   north, south, east or west for the whole time, or timed steps: 2s3e, 1.5p (stands), 2S (runs),
-                  3@45@ (a bearing, in eighths of a turn)
-
+{pictures}
   tools/game.sh shot door.webp 4 --seed 4242 --walk 2s3e
   RESOLUTION=720x1280 tools/game.sh shot phone.webp 4 --touch --walk south
 {both}"""
-    return {"serve": served, "shot": shot_of}.get(command, f"{served}\n\n{shot_of}")
+    burst_of = f"""usage: RESOLUTION=WxH tools/game.sh burst [--help|-h] [--from SECONDS] [--rate NUMBER] [--no-build]
+                          [--browser PATH] FOLDER [seconds] [flags or words of the address...]
+
+Plays the new game in a headless Chrome and keeps a picture of it again and again for `seconds` of the game
+(default {BURST_SECONDS:g}): frame-0001.png and on in a new FOLDER, with the burst.json that tools/clip.sh
+makes a clip from, which names the step of the game each picture shows. A clip holds {CLIP_FRAMES}
+pictures at most, a burst any number.
+
+  --from SECONDS  how long after she can walk the first picture is (default 0); the times of --walk and
+                  --press count from when she can walk
+  --rate NUMBER   how many pictures a second of the game, a divisor of {PICTURES_A_SECOND} (default {BURST_RATE});
+                  at 60 two show one step
+{pictures}
+  tools/game.sh burst turn 3 --from 2 --seed 4242 --walk 3s2e && tools/clip.sh turn
+{both}"""
+    each = {"serve": served, "shot": shot_of, "burst": burst_of}
+    return each.get(command, "\n\n".join(each.values()))
 
 
 def node(least: int | None = None) -> str:
@@ -524,39 +619,54 @@ def serve(asked: Asked, root: Path = ROOT) -> None:
             server.wait()
 
 
-def shot(asked: Asked, root: Path = ROOT) -> None:
+def play(asked: Asked, page: Path, keeps: list[str], root: Path) -> None:
+    """Plays the page in the headless Chrome, which keeps what `keeps` asks of `look.mjs`."""
+    size = os.environ.get("RESOLUTION") or "1280x720"
+    command = [node(NODE_FOR_A_PICTURE), str(root / PAGE_SCRIPTS / "look.mjs"), "--browser", chrome(asked.browser)]
+    command += ["--page", str(page), "--size", size, "--query", query_of(asked), "--game-time", "--bare", *keeps]
+    if any(word.partition("=")[0] == "touch" for word in asked.words):
+        command.append("--touch")
+    legs = walk_legs(asked.walk, asked.lasts)
+    if legs:
+        command += ["--walk", ",".join(f"{keys}:{ms}" for keys, ms in legs)]
+    if asked.presses:
+        command += ["--press", ",".join(f"{key}:{ms}" for key, ms in asked.presses)]
+    # A session of its own, so that the browser is ended with the script that started it.
+    look = subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True
+    )
+    try:
+        said, _ = look.communicate(timeout=600 + 60 * asked.lasts)
+    except subprocess.TimeoutExpired as why:
+        raise Failed("the browser did not finish in time") from why
+    finally:
+        if look.poll() is None:
+            os.killpg(look.pid, signal.SIGKILL)
+            look.wait()
+    if look.returncode:
+        raise Failed(f"no picture was taken:\n{said}")
+
+
+def ready_to_play(asked: Asked) -> Path:
+    """Where the pictures go, once everything that can be missing has been looked for."""
     assert asked.out is not None
     out = asked.out.resolve()
     if not out.parent.is_dir():
-        raise Failed(f"no folder to write the picture into: {out.parent}")
-    size = os.environ.get("RESOLUTION") or "1280x720"
-    if not re.fullmatch(r"[1-9]\d*x[1-9]\d*", size):
+        raise Failed(f"no folder to write into: {out.parent}")
+    size = os.environ.get("RESOLUTION")
+    if size and not re.fullmatch(r"[1-9]\d*x[1-9]\d*", size):
         raise Failed(f"RESOLUTION is WIDTHxHEIGHT in px: {size}")
-    program, browser = node(NODE_FOR_A_PICTURE), chrome(asked.browser)
+    node(NODE_FOR_A_PICTURE)
+    chrome(asked.browser)
+    return out
+
+
+def shot(asked: Asked, root: Path = ROOT) -> None:
+    out = ready_to_play(asked)
     with built_page(asked.build, root) as page:
         raw = page.parent / "shot.png"
-        command = [program, str(root / PAGE_SCRIPTS / "look.mjs"), "--browser", browser, "--page", str(page)]
-        command += ["--size", size, "--query", query_of(asked), "--game-time", "--bare", "--picture", str(raw)]
-        if any(word.partition("=")[0] == "touch" for word in asked.words):
-            command.append("--touch")
-        legs = walk_legs(asked.walk, asked.seconds)
-        if legs:
-            command += ["--walk", ",".join(f"{keys}:{ms}" for keys, ms in legs)]
         out.unlink(missing_ok=True)
-        # A session of its own, so that the browser is ended with the script that started it.
-        look = subprocess.Popen(
-            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True
-        )
-        try:
-            said, _ = look.communicate(timeout=600 + 10 * asked.seconds)
-        except subprocess.TimeoutExpired as why:
-            raise Failed("the browser did not finish in time") from why
-        finally:
-            if look.poll() is None:
-                os.killpg(look.pid, signal.SIGKILL)
-                look.wait()
-        if look.returncode or not raw.is_file():
-            raise Failed(f"no picture was taken:\n{said}")
+        play(asked, page, ["--picture", str(raw)], root)
         if asked.png:
             shutil.copyfile(raw, out)
             print(f"wrote {out}")
@@ -566,6 +676,21 @@ def shot(asked: Asked, root: Path = ROOT) -> None:
             convert = [sys.executable, str(root / "tools" / "evidence_picture.py"), str(raw), str(out)]
             if subprocess.run(convert, check=False).returncode:
                 raise Failed("the picture could not be written")
+
+
+def burst(asked: Asked, root: Path = ROOT) -> None:
+    out = ready_to_play(asked)
+    if out.exists():
+        raise Failed(f"a burst goes into a new folder, and this is there: {out}")
+    with built_page(asked.build, root) as page:
+        raw = page.parent / "burst"
+        begins = str(round(asked.begins * 1000))
+        play(asked, page, ["--burst", str(raw), "--rate", str(asked.rate), "--from", begins], root)
+        # Whole or not at all: the manifest is written last, and the folder is moved once it is there.
+        shutil.move(raw, out)
+    many = len(list(out.glob("frame-*.png")))
+    clip = f"tools/clip.sh {out}" if many <= CLIP_FRAMES else f"tools/clip.sh takes {CLIP_FRAMES} at most"
+    print(f"wrote {many} pictures into {out} ({clip})")
 
 
 ENDINGS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
@@ -592,7 +717,7 @@ def main(argv: list[str]) -> int:
     for number in ENDINGS:
         signal.signal(number, stop)
     try:
-        (serve if asked.command == "serve" else shot)(asked)
+        {"serve": serve, "shot": shot, "burst": burst}[asked.command](asked)
     except Failed as why:
         print(f"tools/game.sh: {why}", file=sys.stderr)
         return 1
