@@ -75,6 +75,54 @@ pub const STEPS_BEFORE_THE_FIRST_DAY: u32 = 2;
 /// How long a step of the city is, in seconds, for what is said before the first one.
 const A_STEP: f64 = 1.0 / 30.0;
 
+/// What took the last step that was due. **Only that is drawn between two steps**: everything else stands where it has come
+/// to, as the old engine settled whatever its last tick did not move. Drawn between its last two steps all the same, it would
+/// go to and fro there for as long as nothing steps it.
+#[derive(Clone, Copy, Debug, Default)]
+struct Moved {
+    her: bool,
+    camera: bool,
+    events: bool,
+    crowd: bool,
+}
+
+impl Moved {
+    fn note(&mut self, part: StepPart) {
+        match part {
+            StepPart::Her => self.her = true,
+            StepPart::CameraDrawnTo => self.camera = true,
+            StepPart::Events => self.events = true,
+            StepPart::Crowd => self.crowd = true,
+            StepPart::Header
+            | StepPart::Resistance
+            | StepPart::CarsMakeWay
+            | StepPart::Day
+            | StepPart::LedByAScene
+            | StepPart::BuildingClock
+            | StepPart::SolidNearHer
+            | StepPart::Baby
+            | StepPart::CameraPlace
+            | StepPart::Contact
+            | StepPart::TaskDone
+            | StepPart::FrontOrders
+            | StepPart::Posters
+            | StepPart::HerOrders
+            | StepPart::CarFreeStart
+            | StepPart::CrowdsOrders
+            | StepPart::Blackout
+            | StepPart::Hints
+            | StepPart::Scenes
+            | StepPart::Observers
+            | StepPart::ToldIsRead => {}
+        }
+    }
+}
+
+/// Where of a step a thing is drawn that has `moved` in the last one or not.
+fn drawn_at(moved: bool, between: f64) -> f64 {
+    if moved { between } else { 1.0 }
+}
+
 /// What of a step a morning leaves out and stands before the scene that hands her over, but for the day's tick; and what the
 /// resistance's has the cars and the fronts do.
 const OWED_AS_SHE_IS_HANDED_OVER: [StepPart; 4] = [
@@ -101,6 +149,7 @@ pub struct Play {
     /// The scenery's clock.
     seconds: f64,
     solid: SolidNearHer,
+    moved: Moved,
     /// Everything told in the last step and since, in order.
     told: Vec<Told>,
     /// How much of it was handed to the page, and what of earlier steps was not yet.
@@ -223,6 +272,7 @@ impl Play {
             stands_in: StandsIn::default(),
             seconds: f64::from(plays.steps_before) * A_STEP,
             solid: Vec::new(),
+            moved: Moved::default(),
             told,
             handed_on: 0,
             told_before: Vec::new(),
@@ -278,12 +328,18 @@ impl Play {
         self.step_to(delta, keys, None);
     }
 
+    /// A step was due and a screen over the game kept it from being taken.
+    pub fn stand_still(&mut self) {
+        self.moved = Moved::default();
+    }
+
     /// As [`Play::step`], with her and the camera put where `at` says if it says so.
     pub fn step_to(&mut self, delta: f64, keys: HerKeys, at: Option<&Placed>) {
         self.told_before
             .extend(self.told.drain(..).skip(self.handed_on));
         self.handed_on = 0;
         self.carried_out.clear();
+        self.moved = Moved::default();
         let mut pause = self.pause();
         for part in CITY_STEP {
             let ended = self.end().is_some();
@@ -297,6 +353,7 @@ impl Play {
             }
             let told_before = self.told.len();
             let was_a_morning = pause == Pause::HerAndTheCity;
+            self.moved.note(part);
             self.take_the_part(part, delta, (keys, at));
             if part == StepPart::LedByAScene && was_a_morning && self.pause() == Pause::No {
                 // She was handed over: the step is one of her walk from here on, and what went by as a morning is made up. The
@@ -641,15 +698,19 @@ impl Play {
     }
 
     /// Writes the picture `between` the last two steps on the list, 0 for the step before and 1 for the last one. Whoever has
-    /// something to add, the controls, adds it before [`DrawList::sort`]. **She and the camera are both drawn there**, so that neither jumps from step to step.
+    /// something to add, the controls, adds it before [`DrawList::sort`]. **She and the camera are both drawn there**, so that neither jumps from step to step;
+    /// what the last step left alone stands ([`Moved`]).
     pub fn draw(&mut self, between: f64) -> &mut DrawList {
         if let Some(still) = &self.still {
             self.list.clone_from(still);
             return &mut self.list;
         }
         self.see_what_lands();
-        self.shut_the_door_behind_her(between);
         let looks = self.view(between);
+        let hers = drawn_at(self.moved.her, between);
+        self.shut_the_door_behind_her(hers);
+        let of_the_events = drawn_at(self.moved.events, between);
+        let of_the_crowd = drawn_at(self.moved.crowd, between);
         let shows_her = !self.is_at_the_title;
         let glows = self.rims_now();
         let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
@@ -697,19 +758,20 @@ impl Play {
         list.count_as(DrawKind::Player);
         if shows_her {
             let her = day.her.seen();
-            made.her.draw(her, between, &made.pictures, list);
+            made.her.draw(her, hers, &made.pictures, list);
             if let Some(thought) = self.hints.bubble() {
                 let over = ThoughtOverHer { her, thought };
-                made.thought.draw(&over, between, &made.pictures, list);
+                made.thought.draw(&over, hers, &made.pictures, list);
             }
         }
         list.count_as(DrawKind::Events);
         if !self.config.leaves_out_the_events() {
-            self.events.draw(between, &glows, &made.pictures, list);
+            self.events
+                .draw(of_the_events, &glows, &made.pictures, list);
         }
         list.count_as(DrawKind::Crowd);
         if !self.config.leaves_out_the_crowd() {
-            self.people.draw(between, &glows, made, list);
+            self.people.draw(of_the_crowd, &glows, made, list);
         }
         day.flow.draw(view, screen, list);
         // What ended the day keeps its colors while all round it is grey.
@@ -717,8 +779,11 @@ impl Play {
             let thing = &mut self.cause;
             thing.begin(list.now());
             match cause {
-                SourceId::Event(id) => self.events.draw_one(id, between, &made.pictures, thing),
-                SourceId::Crowd(id) => self.people.draw_one(id, between, made, thing),
+                SourceId::Event(id) => {
+                    self.events
+                        .draw_one(id, of_the_events, &made.pictures, thing);
+                }
+                SourceId::Crowd(id) => self.people.draw_one(id, of_the_crowd, made, thing),
                 SourceId::Bump(_) => {}
             }
             thing.sort();

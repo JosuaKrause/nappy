@@ -297,13 +297,19 @@ impl Play {
         shot.map_or(self.day.her.camera().place(), OpeningShot::looks_at)
     }
 
+    /// The middle of her own camera's picture `between` two steps.
+    pub(crate) fn her_view(&self, between: f64) -> Vec2 {
+        let camera = self.day.her.camera();
+        camera.drawn_from(drawn_at(self.moved.camera, between))
+    }
+
     /// The view of the picture `between` two steps, with its zoom.
     pub(crate) fn view(&self, between: f64) -> LossView {
         let framed = self.day.flow.framed(between);
         framed.unwrap_or(LossView {
             center: match self.day.flow.shot() {
                 Some(shot) => shot.drawn_from(between),
-                None => self.day.her.camera().drawn_from(between),
+                None => self.her_view(between),
             },
             zoom: HER_ZOOM,
         })
