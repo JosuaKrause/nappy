@@ -1,7 +1,8 @@
 # Nappy — Mechanics & Tuning
 
-The balance constants two or more `src/` files read, or that `tuning.gd` itself reads, live in
-`src/autoload/tuning.gd` (autoload name `Tuning`); one that exactly one `src/` file reads is a `const` in that file. Values below are the design intent; the script is the source of truth.
+The balance constants two or more parts of the game read stand in the `base` crate, most of them in
+`game/crates/base/src/tuning.rs` (the `tuning` module); one that a single part reads is a `const` in that part's
+own file. Values below are the design intent; the code is the source of truth.
 
 ## The two meters
 
@@ -24,14 +25,14 @@ at all. It does not drain either — the baby is just too interested in the worl
 
 At `sleepiness = 100` the baby falls asleep and the day enters its **return phase**.
 
-**In acts III and IV, the return leg owes its own pressure.** `EventDirector.owe_the_return()`
-fires the moment `EventBus.return_phase_started` does, owing `EventDirector.RETURN_PATROLS_PER_ACT`
-(`[0, 0, 2, 3]`) extra `police_patrol` rows, each rigged into her route's bag so its marble is drawn
-within `EventDirector.RETURN_PATROL_WITHIN_THE_NEXT` events of the one before (a patrol with no room
-then waits for a later turn that has some), and switching its pacing to
-`EventDirector.RETURN_PATROL_INTERVAL` (9–16s, tighter than the ordinary 11–26s) for the rest of the day
-— see `docs/EVENTS.md`, "The return owes her patrols", for the siting and the fairness. Acts I
-and II are untouched, so the days she is taught the mechanic on stay exactly as they were.
+**In acts III and IV, the return leg owes its own pressure.** `owe_the_return()`
+(`game/crates/the-event-manager/src/sent_to_her/queue.rs`) runs the moment `Told::ReturnBegan` is told, owing
+`RETURN_PATROLS_PER_ACT` (`[0, 0, 2, 3]`) extra `police_patrol` rows, each rigged into her route's bag so its
+marble is drawn within `RETURN_PATROL_WITHIN_THE_NEXT` events of the one before (a patrol with no room then
+waits for a later turn that has some), and switching its pacing to `RETURN_PATROL_INTERVAL` (9–16s, tighter than
+the ordinary 11–26s) for the rest of the day — see `docs/EVENTS.md`, "The return owes her patrols", for the
+siting and the fairness. Acts I and II are untouched, so the days she is taught the mechanic on stay exactly as
+they were.
 
 **Where a day is won.** These three numbers are pitched against the *day*, not against each
 other, and they are what makes the walk the game:
@@ -60,14 +61,13 @@ than one lap wide.** See `docs/CITY.md`, "Calm zones".
 generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **20x for four
 blocks, 28.3x for two, 40x for one.**
 
-**It divides by the side rather than by the block count**, and that is the trap in it: a 1x1
-against a 2x2 is a factor of two in width and *four* in area, so dividing by blocks makes a single
-block four times a zone where twice is what the design wants. It is also what the design says in
-words — *a lap is a length, not an area.* Paying inversely to width pays every size about the same
-for one traverse of itself — **1.5 traverses for a single block against 1.02 to 1.1 for a zone**, against
-2.75x apart at a flat rate — so a small calm area is not the weaker destination for a reason that
-has nothing to do with what it is, and *which* calm area to head for stays a real question.
-`tests/test_generator.gd` holds that ratio rather than either number.
+**It divides by the side rather than by the block count**, and that is the trap in it: a 1x1 against a 2x2 is a
+factor of two in width and *four* in area, so dividing by blocks makes a single block four times a zone where
+twice is what the design wants. It is also what the design says in words — *a lap is a length, not an area.*
+Paying inversely to width pays every size about the same for one traverse of itself — **1.5 traverses for a
+single block against 1.02 to 1.1 for a zone**, against 2.75x apart at a flat rate — so a small calm area is not
+the weaker destination for a reason that has nothing to do with what it is, and *which* calm area to head for
+stays a real question. What is meant to hold is that ratio rather than either number.
 
 **A day is aimed at a minute of play, with a grace of three and a half.** Dusk — 210s on an
 ordinary day (1 to 5), 180s once curfew shortens it (6 on) — is the outer bound, not the target: a
@@ -76,10 +76,9 @@ wrong. It also means the day is not lost to the *meter* — once calm ground is 
 a formality — so **the difficulty has to live in the walk**, which is what every obstacle between
 the doorstep and the park is for.
 
-The first two are asserted in terms of `day_length()` rather than as numbers
-(`tests/test_meters.gd`), so lengthening the day cannot quietly make the street sufficient
-again. `tests/test_balance.gd` then checks the same claim against a real city with that
-day's crowd and events standing in it.
+The first two are claims about `day_length()` rather than about numbers, so lengthening the day must not quietly
+make the street sufficient again. That calm ground puts it to sleep well before the street does is held in
+`game/crates/her/src/baby/tests.rs`.
 
 ### Excitement (0 → 100)
 
@@ -96,11 +95,11 @@ Sources:
 | Standing in an alley | `+3.0` per second (slow, constant dread) |
 | Sudden events (cat dash) | one-shot impulse on trigger |
 
-The crowd is the same kind of quantity as an event and is summed the same way, which is
-what makes the **noise floor emergent**. There is no city-wide "background noise" number
-anywhere; a street is loud in proportion to how busy it is, and a park is quiet because
-no crowd walks it: the people sitting and standing in it are scenery and make no sound
-(`ParkFigure`). Both facts are visible on screen, which a constant never could be.
+The crowd is the same kind of quantity as an event and is summed the same way, which is what makes the **noise
+floor emergent**. There is no city-wide "background noise" number anywhere; a street is loud in proportion to
+how busy it is, and a park is quiet because no crowd walks it: the people sitting and standing in it are scenery
+and make no sound (`game/crates/park-people`). Both facts are visible on screen, which a constant never could
+be.
 
 Excitement moves at the **net** rate, `incoming − decay`, and the decay is two things multiplied:
 what she is doing, times what she is standing on.
@@ -161,17 +160,15 @@ ground, which is the point — an empty alley's `+3.0/s` of constant *pressure* 
 `3.5/s` an alley gives back, so it can never be a threat on its own and is never quite recovery
 either, while the same trickle on a park would be nothing at all.
 
-**The crowd is pitched so that a contact and a busy pavement cost, and a lone passer-by does not.**
-One person at arm's length is `4.2`, under the walking decay, so somebody going past at the
-pavement's width is nearly nobody and an empty street reads as recovery — which is the whole
-sentence the decay was raised for. What costs is walking **into** them, `18/s` of jolt for a second
-and a bit, and that is a thing she did rather than a thing that happened; and what costs more is
-several of them, because the load is a sum and a crowded pavement never stops emitting. One car is
-`5.4`, and no single car is dangerous either. The danger is that on a main road there is always
-another one, and the ground itself gives back next to nothing to offset it — the arterial's mean
-load runs many times what its own ground recovers, where an ordinary street's load stays under
-what it recovers. Above about half the meter to cross it, it is a street nobody can use rather than
-a route decision; `tests/crowd_rig.gd` holds both ends of that.
+**The crowd is pitched so that a contact and a busy pavement cost, and a lone passer-by does not.** One person
+at arm's length is `4.2`, under the walking decay, so somebody going past at the pavement's width is nearly
+nobody and an empty street reads as recovery — which is the whole sentence the decay was raised for. What costs
+is walking **into** them, `18/s` of jolt for a second and a bit, and that is a thing she did rather than a thing
+that happened; and what costs more is several of them, because the load is a sum and a crowded pavement never
+stops emitting. One car is `5.4`, and no single car is dangerous either. The danger is that on a main road there
+is always another one, and the ground itself gives back next to nothing to offset it — the arterial's mean load
+runs many times what its own ground recovers, where an ordinary street's load stays under what it recovers.
+Above about half the meter to cross it, it is a street nobody can use rather than a route decision.
 
 **Every one of those comparisons is against the decay on the ground it is measured on**, not
 against the walking rate on its own. The spine gives back `0.12/s` and a back street `6.0/s`, so
@@ -179,22 +176,21 @@ pricing a crowd load against the unmultiplied number flatters one street and lib
 standing still settles nothing at all, so the only question a street has to answer is what it costs
 to walk down, which is what a route is made of.
 
-**The bar may reach and sit at `excitement = 100` without ending the day.** The day ends crying
-only once a further mass of excitement has arrived while she is already sitting at the cap —
-`Baby.EXCITEMENT_OVERFLOW_TO_CRY` (9.5) points inside `Baby.EXCITEMENT_OVERFLOW_WINDOW` (3s) —
-so a single contact that only just reaches 100 leaves almost nothing behind it and does not end
-the day, and a source that keeps her at the cap does. See "Baby state machine", "A push at the
-cap", for exactly what counts as that mass and what happens to it once she gets away from the
-source.
+**The bar may reach and sit at `excitement = 100` without ending the day.** The day ends crying only once a
+further mass of excitement has arrived while she is already sitting at the cap — `OVERFLOW_TO_CRY` (9.5) points
+inside `OVERFLOW_WINDOW` (3s), both in `game/crates/her/src/baby.rs` — so a single contact that only just
+reaches 100 leaves almost nothing behind it and does not end the day, and a source that keeps her at the cap
+does. See "Baby state machine", "A push at the cap", for exactly what counts as that mass and what happens to it
+once she gets away from the source.
 
-**The entity halo reads this same subtraction, per source.** `ExcitementHalo` traces every live
-source's own gross points landed over the last `ExcitementSource.WINDOW` (five seconds, the same
-figure `Baby.decay_in_window()` sums the decay above over) and subtracts that source's own share of
-the decay taken in the same window — shared between every source in proportion to what each landed,
-never below zero (`ExcitementSource.net_landed()`). So the rims live at once sum to exactly what this
-section's net rate bought the bar over the window, and a source reads red only while the bar is
-actually climbing because of it — not merely because it is loud. See `docs/EVENTS.md`, "The visual
-vocabulary," for the whole cue and its colour and transparency curves.
+**The entity halo reads this same subtraction, per source.** `ExcitementHalo` traces every live source's own
+gross points landed over the last `LANDED_WINDOW` (five seconds, the same figure the baby sums the decay above
+over, `BabyNow::decay_lately`) and subtracts that source's own share of the decay taken in the same window —
+shared between every source in proportion to what each landed, never below zero (`net_landed()`,
+`game/crates/ports/src/shared.rs`). So the rims live at once sum to exactly what this section's net rate bought
+the bar over the window, and a source reads red only while the bar is actually climbing because of it — not
+merely because it is loud. See `docs/EVENTS.md`, "The visual vocabulary," for the whole cue and its colour and
+transparency curves.
 
 ## A conversation
 
