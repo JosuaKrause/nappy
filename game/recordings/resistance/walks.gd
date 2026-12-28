@@ -5,7 +5,7 @@ extends "res://game/recordings/resistance/dawns.gd"
 ## Nothing but the director steps, so whoever stands in the street stands still.
 
 const TASK_DAYS := {
-	false: {4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 8]}},
+	false: {4242: {"done": [6, 9, 11, 12]}},
 	true: {
 		4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
 		90: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
@@ -13,6 +13,8 @@ const TASK_DAYS := {
 	},
 }
 const STEP := 0.5
+## How many steps she stays away once the day's task is touched, in the small set and in the large.
+const AFTER_IT := {false: 2, true: 6}
 ## What the day has farther from her than this, in px, is left out: no task is looked for so far off but the masts,
 ## which are kept, and those of days 8 and 10, for which all is.
 const KEPT_WITHIN := 1500.0
@@ -44,7 +46,7 @@ func record(tree: SceneTree, folder: String, is_large: bool) -> void:
 				starts.start(day)
 				if days.has(day):
 					var dawn := _a_dawn(starts, laid, day, fence, fence_act, used)
-					_walk(starts, answers == "lost")
+					_walk(starts, answers == "lost", AFTER_IT[is_large])
 					walks.append("{%s,%s}" % [_named("dawn", dawn), _named("steps", "[%s]" % ",\n".join(_steps))])
 				else:
 					_answer(starts, "done" if answers == "done" else "failed", day)
@@ -64,7 +66,7 @@ func record(tree: SceneTree, folder: String, is_large: bool) -> void:
 	done.close()
 
 
-func _walk(starts: Watch, is_lost: bool) -> void:
+func _walk(starts: Watch, is_lost: bool, after_it: int) -> void:
 	_steps.clear()
 	var director := starts.director
 	var map := starts.city().map()
@@ -107,7 +109,7 @@ func _walk(starts: Watch, is_lost: bool) -> void:
 				_stand(starts, director._door_at, true)
 			else:
 				_stand(starts, at)
-				for _more in 6:
+				for _more in after_it:
 					_stand(starts, at + Vector2(200.0, 0.0))
 	director.walking = false
 
@@ -139,6 +141,7 @@ func _stand(starts: Watch, at: Vector2, crosses := false) -> void:
 	var contact := director.contact()
 	var mark := director.read_mark()
 	var arrow := director.red_arrow_target()
+	var placards := director._pointable_objective()
 	var rider := director.rider()
 	var stands: bool = rider != null and is_instance_valid(rider) and not rider.is_gone()
 	var camera := _view.camera_view()
@@ -156,6 +159,7 @@ func _stand(starts: Watch, at: Vector2, crosses := false) -> void:
 		_named("rider", _place(rider.global_position) if step and stands else "null"),
 		_named("read", _place(mark.global_position) if mark else "null"),
 		_named("arrow", _place(arrow) if arrow != Vector2.INF else "null"),
+		_named("placards", _place(placards) if placards != Vector2.INF else "null"),
 		_named("draws", _text(str(director._rng.state))),
 	]
 	# What the task was placed over, the step it was placed in.

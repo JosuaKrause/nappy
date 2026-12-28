@@ -103,3 +103,29 @@ fn a_tile_with_something_on_it_is_left_however_its_way_was_confirmed_before() {
     });
     assert_eq!(chosen, None);
 }
+
+/// How often it is drawn says where the day's stream stands for all that is drawn after it.
+#[test]
+fn where_every_tile_is_refused_it_is_drawn_twenty_five_times() {
+    let mut stage = with_an_alley();
+    stage.reach.shut = TILES.to_vec();
+    let mut chance = Random::new(3);
+    let found = stage.lend(|around, _| {
+        let wanted = Wanted::at_dawn(StartRule::LegalGround);
+        let confirms = &mut FakeConfirms(true);
+        pick_reachable(
+            &TILES,
+            wanted,
+            &mut chance,
+            &mut Ways::default(),
+            around,
+            confirms,
+        )
+    });
+    assert_eq!(found, None);
+    let mut drawn = Random::new(3);
+    for _ in 0..25 {
+        drawn.randi_range(0, i64::try_from(TILES.len()).expect("few") - 1);
+    }
+    assert_eq!(chance.state(), drawn.state());
+}

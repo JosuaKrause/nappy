@@ -407,6 +407,9 @@ fn compare(
         let arrow = tasks.arrow_points_at(&stage.events).map(bits_of);
         assert_eq!(arrow, maybe(of(step, "arrow")), "{label}: the arrow");
     }
+    let placards = tasks.placards_point_at(&stage.events).map(bits_of);
+    let old_placards = maybe(of(step, "placards"));
+    assert_eq!(placards, old_placards, "{label}: the placards");
     let now = tasks.chance.as_ref().expect("a day has begun").state();
     assert_eq!(now, state_of(step), "{label}: the draws");
 }
