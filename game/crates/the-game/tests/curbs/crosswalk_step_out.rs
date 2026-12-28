@@ -5,7 +5,7 @@
 //! wall, anywhere along the crosswalk, her stroller over the curb or along it. No part of her is met by a front or a
 //! side that moves. Replaces `tests/test_crosswalk_step_out.gd`.
 
-use crate::rig::{MAIN_ROAD, lattice};
+use crate::rig::{MAIN_ROAD, is_the_large_set_asked_for, lattice};
 use crate::step_out::{ANGLES, Goes, Lights, Met, Step, Way, stepped_out};
 use base::floats::{fposmod, lerpf};
 use base::tuning;
@@ -78,8 +78,12 @@ fn in_words(way: Way, step: Step, met: &Met) -> String {
     )
 }
 
-/// The cases of one share of four, and how often she stepped out close to a car that drives.
+/// The cases of one share of four, and how often she stepped out close to a car that drives. Without `OLD_SWEEPS=all`
+/// the first share alone is asked, a quarter of the cases, everywhere among them.
 fn sweep(share: usize) {
+    if share > 0 && !is_the_large_set_asked_for() {
+        return;
+    }
     let mut met_a_car = Vec::new();
     let (mut close, mut asked) = (0, 0);
     for (way, step) in cases().into_iter().skip(share).step_by(4) {

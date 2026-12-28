@@ -2,7 +2,7 @@
 //! bodies on the ground, and the crowd walks and drives round what is written there.
 //!
 //! The old suite is `tests/test_crowd_bodies_on_a_real_day.gd`: its cities, days, twenty seconds and bounds. **She stands
-//! where the day has her begin**, so the crowd lives round her door, as the old one's focus did. Without `REAL_DAYS=all`
+//! where the day has her begin**, so the crowd lives round her door, as the old one's focus did. Without `OLD_SWEEPS=all`
 //! the city of 4242 alone is asked, on both days; with it, all three.
 
 use crate::rig::{self, STEP};

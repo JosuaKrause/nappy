@@ -23,6 +23,11 @@ use rows::{EventCatalogue, PictureSizes};
 use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
+/// Whether every case of the old suites is asked for, by `OLD_SWEEPS=all`: each sweep says what it asks without it.
+pub fn is_the_large_set_asked_for() -> bool {
+    std::env::var("OLD_SWEEPS").is_ok_and(|word| word == "all")
+}
+
 /// The old suites' tick for a crowd.
 pub const TICK: f64 = 1.0 / 30.0;
 

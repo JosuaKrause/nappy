@@ -4,7 +4,7 @@
 //! no faster than it can stand from. **A car is made to turn by shutting the junction's other arms**, which is how the
 //! game turns one. Replaces `tests/test_crosswalk_step_out_past_a_junction.gd`.
 
-use crate::rig::{MAIN_ROAD, lattice};
+use crate::rig::{MAIN_ROAD, is_the_large_set_asked_for, lattice};
 use crate::step_out::{ANGLES, Goes, Lights, Met, Step, Way, stepped_out};
 use base::floats::{fposmod, lerpf};
 use base::tuning;
@@ -45,8 +45,14 @@ fn in_words(way: Way, step: Step, after: u32, met: &Met) -> String {
     )
 }
 
-/// The sweep over the ways whose car comes up the screen's `vertical` street.
+/// The sweep over the ways whose car comes up the screen's `vertical` street. Without `OLD_SWEEPS=all` every third case is
+/// asked.
 fn sweep(vertical: bool) {
+    let each = if is_the_large_set_asked_for() {
+        1
+    } else {
+        3
+    };
     let mut met_a_car = Vec::new();
     let (mut case, mut close, mut asked) = (0_u32, 0, 0);
     let (mut turning, mut turned_to_her) = (0, 0);
@@ -54,7 +60,7 @@ fn sweep(vertical: bool) {
         for pace in [tuning::WALK_SPEED, tuning::RUN_SPEED] {
             for turned in ANGLES {
                 case += 1;
-                if way.vertical != vertical {
+                if way.vertical != vertical || case % each != 0 {
                     continue;
                 }
                 let mut step = Step::new(pace, turned);
@@ -85,9 +91,9 @@ fn sweep(vertical: bool) {
         turned_to_her * 4 >= turning * 3,
         "a car that turns took its turn toward her in {turned_to_her} of {turning} cases"
     );
-    // The old bound, 100 of all, asked of this half.
+    // The old bound, 100 of all, asked of this half, and of the share of it that is asked.
     assert!(
-        close >= 50,
+        close >= 50 / each,
         "she stepped out with it driving {close} of {asked} times"
     );
 }

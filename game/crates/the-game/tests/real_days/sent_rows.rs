@@ -12,7 +12,7 @@
 //! places toward a field. `Play` has no seam for either, so the director sends what the day owes her at its own pace and
 //! every row of the three that comes is watched: she goes to and fro about her place until one is in her view. The rule on
 //! a lethal field is asked of the day's own plans alone, and the old counts of rows seen leaving toward a field are gone
-//! with the lorry. Without `REAL_DAYS=all` one place is walked; with it, every place of every city, with the walk the old
+//! with the lorry. Without `OLD_SWEEPS=all` one place is walked; with it, every place of every city, with the walk the old
 //! suite walked there, all three at a plain one.
 
 use crate::rig::{self, STEP};

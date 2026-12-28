@@ -274,7 +274,7 @@ fn goes_off_at(way: Vec2, runs: bool, part: f64, grows: Vec2) -> f64 {
     }
 }
 
-/// Without `REAL_DAYS=all` the longest lead a run may ask for alone, from one start each way and pace.
+/// Without `OLD_SWEEPS=all` the longest lead a run may ask for alone, from one start each way and pace.
 #[test]
 fn it_goes_off_ahead_of_her_however_far_her_view_leads() {
     let heard = rows::event_catalogue::FINALE_EXPLOSION_HEARD_WITHIN;

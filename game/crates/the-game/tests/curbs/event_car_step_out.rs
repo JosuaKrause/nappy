@@ -1,10 +1,13 @@
 //! **No step off the curb of a crosswalk is into a moving event car**, whichever way it comes onto it: past a junction
 //! straight on, or round its corner, for the patrol, the fire engine and the van, whose driving is one, with the baby
 //! awake and asleep. And one that has stopped for her strikes nobody until it drives again. Replaces
-//! `tests/test_event_car_step_out.gd`.
+//! `tests/test_event_car_step_out.gd`. Without `OLD_SWEEPS=all` the van's sweep is asked, the patrol's onto the main road
+//! and the patrol standing; the fire truck's and the patrol's other sweep are left to it.
 
 use crate::events::{Car, Road, STEP, lane_line};
-use crate::rig::{MAIN_ROAD, eased, on_a_street, street_map, turned_toward};
+use crate::rig::{
+    MAIN_ROAD, eased, is_the_large_set_asked_for, on_a_street, street_map, turned_toward,
+};
 use crate::step_out::{HOLDS_SECONDS, JUNCTION};
 use base::floats::{deg_to_rad, fposmod, lerpf};
 use base::{Cell, Touched, Vec2, tuning};
@@ -353,20 +356,26 @@ fn a_patrol_car_that_stands_strikes_nobody() {
 
 #[test]
 fn a_fire_truck_that_stands_strikes_nobody() {
-    one_that_stands_strikes_nobody(ROWS[1]);
+    if is_the_large_set_asked_for() {
+        one_that_stands_strikes_nobody(ROWS[1]);
+    }
 }
 
 #[test]
 fn no_step_off_the_curb_meets_a_patrol_car() {
-    no_step_off_the_curb_meets(ROWS[0], MAIN_ROAD, false);
+    if is_the_large_set_asked_for() {
+        no_step_off_the_curb_meets(ROWS[0], MAIN_ROAD, false);
+    }
     // The street that runs up is the main road here, which only a car that turns onto it gives way on.
     no_step_off_the_curb_meets(ROWS[0], i64::from(JUNCTION.x), true);
 }
 
 #[test]
 fn no_step_off_the_curb_meets_a_fire_truck() {
-    no_step_off_the_curb_meets(ROWS[1], MAIN_ROAD, false);
-    no_step_off_the_curb_meets(ROWS[1], i64::from(JUNCTION.x), true);
+    if is_the_large_set_asked_for() {
+        no_step_off_the_curb_meets(ROWS[1], MAIN_ROAD, false);
+        no_step_off_the_curb_meets(ROWS[1], i64::from(JUNCTION.x), true);
+    }
 }
 
 #[test]

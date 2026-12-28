@@ -10,7 +10,7 @@
 //! own. The old third case, a dog put down 700 px behind her and retired where it stands before its route runs out, has no
 //! way in through `Play`: the director's own dog, run from, comes to the end of its route about when it would be retired,
 //! so this file holds only that it is over out of her sight. The retiring itself is `an-event`'s
-//! `the_event/unreachable/tests.rs`. Without `REAL_DAYS=all` she runs from it; with it, she also stands and walks.
+//! `the_event/unreachable/tests.rs`. Without `OLD_SWEEPS=all` she runs from it; with it, she also stands and walks.
 
 use crate::rig::{self, STEP};
 use base::{Vec2, tuning};

@@ -7,7 +7,7 @@
 //! sidewalk she comes onto the lesson street by. Unlike that rig she is not moved along it: her keys are held toward the
 //! next point of it, so the camera, her slide past things and the crowd are the game's own.
 //!
-//! **The run is invincible**, since the old rig had no meter and nothing that ended a day. Without `REAL_DAYS=all` the
+//! **The run is invincible**, since the old rig had no meter and nothing that ended a day. Without `OLD_SWEEPS=all` the
 //! city of 4400 alone is walked and run; with it, all twenty-four.
 
 use crate::rig::{self, STEP};

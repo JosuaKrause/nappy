@@ -10,9 +10,9 @@ use the_game::{City, Made, Opens, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, Stand
 /// A step of the page, in seconds.
 pub const STEP: f64 = 1.0 / 30.0;
 
-/// Whether every case of the old suites is asked for, by `REAL_DAYS=all`: each suite says what it asks without it.
+/// Whether every case of the old suites is asked for, by `OLD_SWEEPS=all`: each suite says what it asks without it.
 pub fn is_the_large_set_asked_for() -> bool {
-    std::env::var("REAL_DAYS").is_ok_and(|word| word == "all")
+    std::env::var("OLD_SWEEPS").is_ok_and(|word| word == "all")
 }
 
 thread_local! {

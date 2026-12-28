@@ -3,10 +3,11 @@
 //! up the screen and across it, either way. It keeps over inside its own lane, goes past her slowly where she could step
 //! into its side, and is back on its lane's line at its own speed after her; with her stroller out over the road in its
 //! way it waits. The fire truck and a patrol car pacing a beat go by her too. Replaces
-//! `tests/test_event_car_past_the_curb.gd`.
+//! `tests/test_event_car_past_the_curb.gd`. Without `OLD_SWEEPS=all` the patrol car up the screen and the pacing car are
+//! asked.
 
 use crate::events::{Road, STEP, lane_line};
-use crate::rig::{MAIN_ROAD, on_a_street, street_map};
+use crate::rig::{is_the_large_set_asked_for, MAIN_ROAD, on_a_street, street_map};
 use crate::step_out::{GOES_SECONDS, HOLDS_SECONDS, JUNCTION};
 use base::crowd_numbers::CRAWLS_AT;
 use base::{HerGround, Vec2};
@@ -216,13 +217,18 @@ fn the_patrol_car_goes_by_her_up_the_screen() {
 
 #[test]
 fn the_patrol_car_goes_by_her_across_the_screen() {
-    the_patrol_car_goes_by(false);
+    if is_the_large_set_asked_for() {
+        the_patrol_car_goes_by(false);
+    }
 }
 
 /// **The fire truck is wider than a car and nearly fills its lane**, so it goes over the middle too, by what a car in the
 /// other lane leaves of it: past her at the very edge as well, from however far off it sets out.
 #[test]
 fn the_fire_truck_goes_by_her() {
+    if !is_the_large_set_asked_for() {
+        return;
+    }
     let row = Road::new(&street_map(MAIN_ROAD)).row("fire_truck");
     for vertical in [true, false] {
         for direction in [1.0, -1.0] {
