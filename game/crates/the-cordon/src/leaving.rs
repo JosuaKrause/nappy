@@ -204,7 +204,7 @@ impl ParkCordon {
         }
     }
 
-    /// Every plan in the park but the playground's is spent as the cordon closes, what is live taken away.
+    /// The playground's plans in the park, and no other, are spent as the cordon closes, what is live of them taken away.
     fn take_away_within(&mut self, around: &mut AroundHer<'_>) {
         self.draw_the_ground_over(around);
         for id in around.on.plans.ids().to_vec() {

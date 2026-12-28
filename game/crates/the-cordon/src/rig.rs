@@ -587,11 +587,17 @@ impl Closing {
     }
 
     pub fn go_up(&mut self) {
+        self.go_up_on_a_day_that_shuts(&[]);
+    }
+
+    /// The cordon of the park in place of the one before, on a day that keeps these tiles shut.
+    pub fn go_up_on_a_day_that_shuts(&mut self, shut: &[Cell]) {
+        self.cordon.come_down(&mut self.city.today, &mut self.moves);
         let city = CityNow {
             map: &self.city.map,
             today: &self.city.today,
         };
-        self.cordon.go_up(city, self.block, &[]);
+        self.cordon.go_up(city, self.block, shut);
     }
 
     /// The park's ground in px.

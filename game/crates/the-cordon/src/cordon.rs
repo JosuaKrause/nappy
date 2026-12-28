@@ -4,7 +4,7 @@
 
 use crate::kept::KeptWalkField;
 use crate::leaving::Leaver;
-use crate::line::Line;
+use crate::line::{Line, Stretch};
 use crate::officer::{Job, Officer, Phase};
 use crate::strung::Poles;
 use crate::walks::Read;
@@ -12,7 +12,8 @@ use base::{Cell, CellRect, OrderedSet, Rect, RunTrace, Vec2};
 use facts::{BodyOwner, CityNow, EventId, Moves, ParkFence, PlanId, Today, WorldMap};
 use ports::{
     AroundHer, Cordon, CordonFall, CordonOfficerSeen, CordonPoleSeen, CordonRibbonEnd,
-    CordonRibbonSeen, CordonSeen, HoldsGround, ParkFolk,
+    CordonRibbonSeen, CordonSeen, HoldsGround, ParkFolk, Solid, SolidNearHer, SolidOf, SolidShape,
+    SolidThings,
 };
 
 /// The row whose drawing an officer is, the policeman on foot's.
@@ -202,6 +203,12 @@ impl ParkCordon {
         }
     }
 
+    /// The body of each taped stretch, its middle and its size: the one answer for what stops her and what is shut.
+    fn tapes(&self) -> impl Iterator<Item = (Vec2, Vec2)> {
+        let taped = self.line.stretches.iter().filter(|stretch| stretch.taped);
+        taped.map(Stretch::body)
+    }
+
     fn keep_what_is_seen(&mut self) {
         let seen = &mut self.seen;
         seen.tapes = self
@@ -266,9 +273,8 @@ impl ParkCordon {
 impl Cordon for ParkCordon {
     fn go_up(&mut self, city: CityNow<'_>, park: Cell, day_shut: &[Cell]) {
         let kept = std::mem::take(&mut self.kept);
-        let moves: Vec<_> = self.officers.iter().filter_map(|o| o.on_the_list).collect();
         debug_assert!(
-            moves.is_empty(),
+            self.block.is_none(),
             "a cordon goes up after the one before came down"
         );
         let tiles = city.map.calm_area_rect(park);
@@ -326,10 +332,15 @@ impl Cordon for ParkCordon {
         self.keep_what_is_seen();
     }
 
-    fn come_down(&mut self, today: &mut Today, _moves: &mut Moves) {
+    fn come_down(&mut self, today: &mut Today, moves: &mut Moves) {
         for (number, stretch) in (0..).zip(&self.line.stretches) {
             if stretch.taped {
                 today.release_obstruction(BodyOwner::Cordon(number));
+            }
+        }
+        for officer in &mut self.officers {
+            if let Some(id) = officer.on_the_list.take() {
+                moves.proposed.leave(id);
             }
         }
         let kept = std::mem::take(&mut self.kept);
@@ -349,22 +360,28 @@ impl Cordon for ParkCordon {
     }
 
     fn shuts(&self, at: Vec2) -> bool {
-        self.line
-            .stretches
-            .iter()
-            .filter(|s| s.taped)
-            .any(|stretch| {
-                let size = if stretch.across() {
-                    Vec2::new(stretch.length(), crate::plan::TAPE_DEPTH)
-                } else {
-                    Vec2::new(crate::plan::TAPE_DEPTH, stretch.length())
-                };
-                Rect::at((stretch.a + stretch.b) * 0.5 - size * 0.5, size).has_point(at)
-            })
+        self.tapes()
+            .any(|(middle, size)| Rect::at(middle - size * 0.5, size).has_point(at))
     }
 
     fn is_empty_of_people(&self) -> bool {
         self.is_emptied
+    }
+}
+
+/// What of the cordon stops her: the tape of each closed stretch. Its poles and its officers have no body.
+impl SolidThings for ParkCordon {
+    fn solid_within(&self, within: Rect, out: &mut SolidNearHer) {
+        out.extend(
+            self.tapes()
+                .filter(|&(middle, size)| Rect::at(middle - size * 0.5, size).intersects(within))
+                .map(|(at, size)| Solid {
+                    at,
+                    axis: Vec2::RIGHT,
+                    shape: SolidShape::Rectangle(size * 0.5),
+                    of: SolidOf::Cordon,
+                }),
+        );
     }
 }
 

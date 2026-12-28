@@ -4,7 +4,7 @@ use super::*;
 use crate::rig::{Closing, PARK};
 use base::Rect;
 use facts::{CityNow, EventPlan, WorldMap};
-use ports::{Cordon, SeenGround};
+use ports::SeenGround;
 use std::rc::Rc;
 
 /// The gap of a cordon set out with her at the park's middle, after `lay` has put down what it puts.
@@ -48,11 +48,7 @@ fn the_gap_opens_onto_ground_that_reaches_home_under_what_the_day_has_shut() {
         let shut: Vec<base::Cell> = (-3..area.size.x + 3)
             .flat_map(|x| [-1, -2, -3].map(|y| area.position + base::Cell::new(x, y)))
             .collect();
-        let city = facts::CityNow {
-            map: &park.city.map,
-            today: &park.city.today,
-        };
-        park.cordon.go_up(city, park.block, &shut);
+        park.go_up_on_a_day_that_shuts(&shut);
     });
     assert!(open.y() < moved.y(), "{open:?} {moved:?}");
 }

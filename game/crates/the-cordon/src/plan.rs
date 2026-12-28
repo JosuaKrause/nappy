@@ -4,7 +4,7 @@
 //! Replaces the gap, the setting out and the timing of `src/resistance/park_cordon.gd`.
 
 use crate::cordon::ParkCordon;
-use crate::line::{into, outside};
+use crate::line::{TAPE_DEPTH, into, outside};
 use crate::officer::{Job, Officer, SPEED};
 use crate::walks::{OUTSIDE_SEARCH, Read, length_of};
 use base::floats::{ceili, fposmod, maxf};
@@ -30,8 +30,6 @@ pub(crate) const HER_REACH: f64 =
     tuning::PLAYER_BODY_RADIUS + base::her_numbers::PRAM_BODY_RADIUS + TAPE_DEPTH * 0.5 + 2.0;
 /// The same for one of the park's people or an officer walking them out.
 pub(crate) const WALKER_REACH: f64 = tuning::PLAYER_BODY_RADIUS + TAPE_DEPTH * 0.5 + 2.0;
-/// How deep a taped stretch's body is, across the line.
-pub(crate) const TAPE_DEPTH: f64 = 8.0;
 
 impl ParkCordon {
     /// The point a step on from `at` going `outward`: the size of the first tile beyond the park on that side.

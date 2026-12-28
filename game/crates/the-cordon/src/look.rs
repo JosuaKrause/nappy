@@ -106,7 +106,8 @@ impl HandPlaces for CordonHands {
     }
 }
 
-/// The look of the cordon. Its pictures are found once, so no name is made for one in a step.
+/// The look of the cordon. The tape's, the poles' and the pictures of an officer with the poles are found once. An
+/// officer's shadow and one with free hands are looked up by name in each picture, a handful of them at the most.
 pub struct CordonLook {
     hands: Box<dyn HandPlaces>,
     grown_ups: Box<dyn Look<CrowdSeen>>,
@@ -283,19 +284,7 @@ impl CordonLook {
         for &(a, b) in &seen.tapes {
             let across = a.y() == b.y();
             let length = a.distance_to(b);
-            let (mut far, mut near) = (a, b);
-            if far.y() > near.y() {
-                (far, near) = (b, a);
-            }
-            let end_on = (near.y() - far.y()).abs() > (near.x() - far.x()).abs();
-            let feet = if end_on {
-                near
-            } else {
-                Vec2::new(
-                    far.x() + (near.x() - far.x()) * 0.5,
-                    far.y() + (near.y() - far.y()) * 0.5,
-                )
-            };
+            let feet = crate::line::feet_of(a, b);
             let picture = if across {
                 self.tape_across
             } else {

@@ -12,7 +12,7 @@
 //! | the garbage (`city-dressing`: a large heap, which alone of all garbage stops her) | rectangles, each drawn out to the wall the heap leans on | at dawn, and when a heap gives way to a plan |
 //! | the parks (trees by their trunk, benches, the fence, the fountain) | round trunks, rectangles | at dawn |
 //! | the live events | an event's solid part, turned with it | each events' step; none for one hidden or on its way out |
-//! | the cordon (tape and poles, the officers) | capsules between two poles, discs | each step of the resistance |
+//! | the cordon (the tape of a closed stretch; its poles and officers have no body) | rectangles | each step of the resistance, and gone as it comes down |
 //!
 //! `city-dressing` answers for its heaps itself, since [`crate::Dressing::laid`] gives the street things a picture and a
 //! place and not the wall. What it writes of a heap on [`facts::Today`] is for the crowd and for whoever chases her; her

@@ -7,6 +7,8 @@ use base::floats::{ceili, fposmod, maxf, roundi};
 use base::{Cell, CellRect, Rect, Vec2, polygons, tuning};
 use facts::{Closed, RoadClosure, WorldMap};
 
+/// How deep a taped stretch's body is, across the line.
+pub(crate) const TAPE_DEPTH: f64 = 8.0;
 /// How far outside the tape the officers walk round it.
 pub(crate) const OFFICER_OUTSIDE: f64 = 16.0;
 
@@ -32,6 +34,17 @@ impl Stretch {
     pub fn across(&self) -> bool {
         self.outward.y != 0
     }
+
+    /// The solid body of its tape, the middle and the size: the whole length of it, `TAPE_DEPTH` across the line.
+    pub fn body(&self) -> (Vec2, Vec2) {
+        let (feet, length) = (feet_of(self.a, self.b), self.length());
+        if self.across() {
+            (feet, Vec2::new(length, TAPE_DEPTH))
+        } else {
+            let up = Vec2::new(0.0, -length * 0.5);
+            (feet + up, Vec2::new(TAPE_DEPTH, length))
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -39,6 +52,20 @@ pub(crate) struct Line {
     pub(crate) stretches: Vec<Stretch>,
     /// The rectangle the tape stands on. She is shut in when she is inside it as the last gap is taped.
     pub(crate) rect: Rect,
+}
+
+/// Where the tape from `a` to `b` stands, which its body is laid from and its picture sorts by: the middle of one across the
+/// screen, the nearer end of one that goes up it.
+pub(crate) fn feet_of(a: Vec2, b: Vec2) -> Vec2 {
+    let (far, near) = if a.y() > b.y() { (b, a) } else { (a, b) };
+    if (near.y() - far.y()).abs() > (near.x() - far.x()).abs() {
+        near
+    } else {
+        Vec2::new(
+            far.x() + (near.x() - far.x()) * 0.5,
+            far.y() + (near.y() - far.y()) * 0.5,
+        )
+    }
 }
 
 /// Where an officer stands beside a point of the line: out from it, off the park.

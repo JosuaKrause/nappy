@@ -5,7 +5,7 @@
 use crate::rig::{Closing, STEP};
 use base::{Rect, Vec2, polygons, tuning};
 use facts::WorldMap;
-use ports::{Cordon, LiveEvents};
+use ports::{Cordon, LiveEvents, SolidOf, SolidShape, SolidThings};
 
 /// How far her shape reaches from her middle: the pram's circle out along her facing, half the tape and a margin.
 const HER_REACH: f64 = tuning::PLAYER_BODY_RADIUS + base::her_numbers::PRAM_BODY_RADIUS + 4.0 + 2.0;
@@ -348,9 +348,11 @@ fn a_cordon_taken_down_leaves_nothing_and_goes_up_again() {
     let mut park = Closing::new();
     assert!(park.until_closed(60.0));
     assert!(obstructed(&park) > 0);
-    park.cordon
-        .come_down(&mut park.city.today, &mut park.moves);
+    // Whoever tapes walks off as the gap closes: he keeps his course on the list the crowd goes round.
+    assert_eq!(park.moves.proposed.size(), 2, "two officers");
+    park.cordon.come_down(&mut park.city.today, &mut park.moves);
     assert_eq!(obstructed(&park), 0);
+    assert_eq!(park.moves.proposed.size(), 0, "nobody stands there unseen");
     assert!(park.cordon.seen().tapes.is_empty() && park.cordon.seen().poles.is_empty());
     assert!(park.cordon.seen().officers.is_empty());
     assert!(!park.cordon.is_closed() && !park.cordon.is_empty_of_people());
@@ -364,6 +366,8 @@ fn a_cordon_taken_down_leaves_nothing_and_goes_up_again() {
     park.steps(2.0);
     assert!(park.cordon.seen().officers.is_empty() && park.told.len() == told);
     park.go_up();
+    park.step();
+    assert_eq!(park.moves.proposed.size(), 2, "only the new day's");
     assert!(park.until_closed(60.0));
 }
 
@@ -584,4 +588,83 @@ fn the_two_who_tape_walk_in_one_behind_the_other() {
     let officers = &park.cordon.seen().officers;
     let apart = officers[0].place.distance_to(officers[1].place);
     assert!(apart > 12.0 && apart < 24.0, "{apart}");
+}
+
+/// What of the cordon stops her near `at`, each body's middle and its half sides.
+fn bodies_at(park: &Closing, at: Vec2, reach: f64) -> Vec<(Vec2, Vec2)> {
+    let half = Vec2::new(reach, reach);
+    let mut found = ports::SolidNearHer::new();
+    park.cordon
+        .solid_within(Rect::at(at - half, half * 2.0), &mut found);
+    found
+        .into_iter()
+        .map(|solid| {
+            assert_eq!((solid.of, solid.axis), (SolidOf::Cordon, Vec2::RIGHT));
+            let SolidShape::Rectangle(half) = solid.shape else {
+                panic!("{:?}", solid.shape);
+            };
+            (solid.at, half)
+        })
+        .collect()
+}
+
+#[test]
+fn the_tape_stops_her_on_all_four_sides_from_the_step_it_goes_up_until_the_cordon_is_down() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(40.0, -20.0);
+    let (line, middle) = (tape_line(&park), park.area().center());
+    let everywhere = |park: &Closing| bodies_at(park, middle, 2000.0);
+    while !park.cordon.is_closed() {
+        park.step();
+        assert_eq!(everywhere(&park).len(), park.cordon.seen().tapes.len());
+    }
+    let sides = [
+        Vec2::new(middle.x(), line.position.y()),
+        Vec2::new(middle.x(), line.end().y()),
+        Vec2::new(line.position.x(), middle.y()),
+        Vec2::new(line.end().x(), middle.y()),
+    ];
+    for (n, side) in sides.into_iter().enumerate() {
+        // A stretch meets the next one in the middle of a side: the two of them, end to end on the line.
+        let found = bodies_at(&park, side, 1.0);
+        let runs_across = n < 2;
+        assert!(!found.is_empty(), "side {n}");
+        for (at, half) in found {
+            let (along, across) = if runs_across {
+                (half.x(), half.y())
+            } else {
+                (half.y(), half.x())
+            };
+            assert_eq!(across, 4.0, "side {n}: 8 px deep");
+            assert!((along - 16.0).abs() < 1.0, "side {n}: a tile long, {along}");
+            let off = if runs_across {
+                at.y() - side.y()
+            } else {
+                at.x() - side.x()
+            };
+            assert_eq!(off, 0.0, "side {n}: on the line");
+        }
+    }
+    // Every point of the line is inside a body, and none a hair beyond the tape's depth.
+    let out = |p: Vec2| (p - middle).normalized() * 8.0;
+    for point in round_the_line(line) {
+        assert!(!bodies_at(&park, point, 0.5).is_empty(), "{point:?}");
+        assert!(
+            bodies_at(&park, point + out(point), 0.5).is_empty(),
+            "{point:?}"
+        );
+    }
+    park.cordon.come_down(&mut park.city.today, &mut park.moves);
+    assert!(everywhere(&park).is_empty());
+}
+
+#[test]
+fn while_the_gap_is_open_nothing_stops_her_in_it() {
+    let mut park = Closing::new();
+    park.step();
+    let gap = park.cordon.last_gap;
+    park.her.place = gap;
+    park.steps(40.0);
+    assert!(!park.cordon.seen().tapes.is_empty());
+    assert!(bodies_at(&park, gap, HER_REACH - 4.5).is_empty());
 }
