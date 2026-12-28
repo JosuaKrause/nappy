@@ -11,6 +11,11 @@ mod tasks;
 mod thoughts;
 pub(crate) mod whole_days;
 
+// What a real day's suites of the director's row need, in the root's own tests.
+mod loose_dog;
+mod real_day;
+mod sent_rows;
+
 const STEP: f64 = 1.0 / 30.0;
 
 fn play(query: &str) -> Play {
