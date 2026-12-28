@@ -1,7 +1,15 @@
 //! **A day is a function of its seed and of what she does**: how many pictures are drawn between its steps is no input
 //! of it. Carries over `tests/test_repeatable_day.gd`.
+//!
+//! The walk goes on until the director has sent something at her, and past it: the send is what is asked about where her
+//! camera shows, so a walk that meets none compares only what stood there anyway.
 
 use super::*;
+
+/// The steps walked past the first send, and the most walked while waiting for it: longer than the director's longest
+/// wait between two sends.
+const PAST_THE_SEND: usize = 90;
+const AT_MOST: usize = 900;
 
 /// Where she, every event and everybody of the crowd are.
 fn stands(play: &Play) -> String {
@@ -16,36 +24,80 @@ fn stands(play: &Play) -> String {
     format!("{:?} {events:?} {crowd:?}", play.day().her().now().place)
 }
 
-/// Day 8 walked by the same keys, with `pictures` drawn before the step of each number. What stands after each step,
-/// and whether anything came into the street on the way.
-fn walked(pictures: impl Fn(u32) -> u32) -> (Vec<String>, bool) {
+/// Whether a line of the log tells of something the director has sent at her: the other lines of its kind tell of what it
+/// could not send, or of what it laid on her way.
+fn tells_of_a_send(line: &str) -> bool {
+    let comes = ["px in front of her at", "down the road at her"];
+    line.contains(" ahead ") && comes.iter().any(|words| line.contains(words))
+}
+
+struct Walked {
+    /// What stands after each step.
+    stands: Vec<String>,
+    /// What the director sent, each with its step.
+    sends: Vec<(usize, String)>,
+}
+
+/// Day 8 walked by the same keys, with `pictures` drawn before the step of each number, for as long as `goes_on` says of
+/// the steps walked and the first send. She turns back every 300 steps, so that no wall ever stops her: nothing is sent
+/// to one who stands.
+fn walked(
+    pictures: impl Fn(usize) -> u32,
+    goes_on: impl Fn(usize, Option<usize>) -> bool,
+) -> Walked {
     let mut play = play("day=8&invincible");
-    let (mut seen, mut has_been_sent) = (Vec::new(), false);
-    let mut known = play.events().living().ids().to_vec();
-    for step in 0..90 {
+    let (mut seen, mut sends) = (Vec::new(), Vec::<(usize, String)>::new());
+    let mut step = 0;
+    while goes_on(step, sends.first().map(|(at, _)| *at)) {
         for picture in 0..pictures(step) {
             play.draw(f64::from(picture + 1) / 3.0);
             play.work_ahead();
         }
-        let way = [Vec2::DOWN, Vec2::RIGHT][usize::from(step >= 40)];
+        let way = match step {
+            0..40 => Vec2::DOWN,
+            _ if (step - 40) / 300 % 2 == 0 => Vec2::RIGHT,
+            _ => Vec2::LEFT,
+        };
         play.step(STEP, HerKeys { way, runs: false });
-        let now = play.events().living().ids();
-        has_been_sent |= now.iter().any(|id| !known.contains(id));
-        known.extend_from_slice(now);
+        let lines = play.take_lines().into_iter();
+        sends.extend(
+            lines
+                .filter(|line| tells_of_a_send(line))
+                .map(|line| (step, line)),
+        );
         seen.push(stands(&play));
+        step += 1;
     }
-    (seen, has_been_sent)
+    Walked {
+        stands: seen,
+        sends,
+    }
 }
 
 #[test]
 fn a_day_walked_alike_stands_everything_alike_however_many_pictures_are_drawn() {
-    let (every_step, has_been_sent) = walked(|_| 1);
-    assert!(
-        has_been_sent,
-        "something came into the street as she walked"
+    let every_step = walked(
+        |_| 1,
+        |step, sent| step < AT_MOST && sent.is_none_or(|at| step <= at + PAST_THE_SEND),
     );
-    let (uneven, _) = walked(|step| if step % 3 == 0 { 2 } else { 0 });
-    let apart = every_step.iter().zip(&uneven).position(|(a, b)| a != b);
+    let steps = every_step.stands.len();
+    assert!(
+        !every_step.sends.is_empty(),
+        "the director sent nothing in {steps} steps, so this walk holds nothing of what it sends"
+    );
+    let uneven = walked(
+        |step| if step % 3 == 0 { 2 } else { 0 },
+        |step, _| step < steps,
+    );
+    assert!(
+        !uneven.sends.is_empty(),
+        "the director sent nothing with the pictures drawn unevenly"
+    );
+    assert_eq!(uneven.sends, every_step.sends, "what was sent, and when");
+    let apart = every_step
+        .stands
+        .iter()
+        .zip(&uneven.stands)
+        .position(|(a, b)| a != b);
     assert_eq!(apart, None, "the step they part at");
-    assert_eq!(every_step.len(), uneven.len());
 }
