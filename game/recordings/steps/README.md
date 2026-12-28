@@ -262,8 +262,8 @@ What it holds:
 | `coat` | 0 for a picture whose sheet holds numbers in place of colors, -1 for every other |
 | `tint` | the call's color times that of everything it is a part of. The rim round what excites her has its glow's; a picture that fades from corner to corner is as strong as at its strongest |
 
-- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) the feet, level where the engine
-  takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
+- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) and on `Warning`, where the
+  engine orders them the same way, the feet, level where the engine takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
   `CanvasLayer` stands in place of the feet. **On every other layer the order is the tree's**, though the engine lets a
   shadow follow its owner's feet: which of two shadows lies on the other shows nowhere, since all are one color.
   **The rim round what excites her lies right behind its owner, on the owner's layer** (`EntityHalo`), and not on `Halo`.

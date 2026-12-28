@@ -23,7 +23,7 @@ pub const CLEAR_OF_THE_ROOF_PX: f64 = 12.5;
 /// **Where a body stands across its sidewalk and what it leaves free on either side**: the one function of the
 /// row, the street and the side of it, so the place a body stands (`BodyStance`), whether the row is a wall
 /// (`EventScheduler::role_for()`), the room kept round her where she is put down
-/// (`EventScheduler::clearance_around_her()`), the row's own check on load (`EventDef::validate()`) and the
+/// (`EventScheduler::clearance_around_her()`), the row's own refusal (`EventDef::validate()`) and the
 /// lanes the crowd's walkers keep off beside a body (`lanes_she_cannot_pass()`) cannot disagree.
 ///
 /// **A parked vehicle** (`EventDef::Pavement::Parked`):
@@ -166,7 +166,7 @@ impl SidewalkStance {
     }
 
     /// **Why a body of `row` may not stand on a sidewalk as it would**, in words, or `""` where it may: what
-    /// `EventDef::validate()` refuses a row on as it loads, on both kinds of street and both sidewalks. A body
+    /// `EventDef::validate()` refuses a row for, on both kinds of street and both sidewalks. A body
     /// she cannot walk through either says it leaves her a lane (`EventDef::leaves_a_lane()`) and leaves one
     /// she fits through, or shuts the sidewalk. **A person is asked less**: one stands in the middle of his
     /// sidewalk and may leave her a strip on either side where his noise is what shuts it

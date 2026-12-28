@@ -341,6 +341,8 @@ impl LaysLegs for StraightOn<'_> {
 pub(super) struct Starts<'a> {
     pub(super) refused: Box<dyn Fn(StartRule, Vec2) -> bool + 'a>,
     pub(super) has_a_way: bool,
+    /// The way of the thing with each question whether it comes to her.
+    pub(super) asked_ways: RefCell<Vec<Vec2>>,
     ways: FakeWays,
 }
 
@@ -349,6 +351,7 @@ impl<'a> Starts<'a> {
         Self {
             refused: Box::new(refused),
             has_a_way: true,
+            asked_ways: RefCell::default(),
             ways: FakeWays::default(),
         }
     }
@@ -361,7 +364,8 @@ impl WhereToStart for Starts<'_> {
     fn is_open_where_legal(&self, _: Sight<'_>, _: &StartAsk, _: Cell) -> bool {
         true
     }
-    fn comes_to_her(&self, _: Sight<'_>, _: &StartAsk, _: Vec2, _: Vec2) -> bool {
+    fn comes_to_her(&self, _: Sight<'_>, _: &StartAsk, _: Vec2, way: Vec2) -> bool {
+        self.asked_ways.borrow_mut().push(way);
         self.has_a_way
     }
     fn start_out_of_sight(
