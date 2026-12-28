@@ -2,7 +2,7 @@
 //! is settled, and the next one's dawn. Replaces what `src/main.gd` did between two walks.
 
 use super::*;
-use crate::day::walked_ground;
+use crate::day::{Laid, walked_ground};
 use crate::evening::{brief, ending};
 use crate::front::paper;
 use ports::HeldGround;
@@ -588,7 +588,7 @@ pub(super) fn dawn_whole(
     }
 }
 
-/// The first piece of a dawn: the streets of the day, once yesterday's cordon is down.
+/// The first piece of a dawn: the ground of the day, once yesterday's cordon is down.
 pub(super) fn first_light(
     (city, people): (&mut City, &mut People),
     (config, made): (&RunConfig, &Made),
@@ -596,8 +596,8 @@ pub(super) fn first_light(
 ) -> Dawning {
     let moves = people.lent_to_the_events().moves;
     city.cordon.come_down(&mut city.today, moves);
-    let day = DayInTheMaking::begin(city, run, config, made, trace);
-    Dawning::Begun(Box::new(day))
+    let day = StreetsInTheMaking::begin(city, run, config, made, trace);
+    Dawning::Painted(Box::new(day))
 }
 
 /// The next piece: what is placed on the day, in many, and she, `at` for another place than her door; the live events round her, what lies on the ground and gives way to them, then who else is out.
@@ -611,6 +611,10 @@ pub(super) fn go_on_dawning(
     // What a dawn orders is ordered to nobody: her day has not begun.
     let (mut orders, told_before) = (HerOrders::new(), told.len());
     let further = match dawning {
+        Dawning::Painted(streets) => match streets.go_on(city, run, made, trace) {
+            Laid::MoreToCome(streets) => Dawning::Painted(Box::new(streets)),
+            Laid::Whole(day) => Dawning::Begun(day),
+        },
         Dawning::Begun(mut day) => {
             if day.go_on(city, run) {
                 Dawning::Begun(day)
@@ -639,11 +643,41 @@ pub(super) fn go_on_dawning(
                 trace,
             };
             let events = Events::begin(parts, Rc::clone(clock), &mut among);
-            Dawning::Happens(Box::new((*day, events)))
+            Dawning::Draws(Box::new((*day, events)))
+        }
+        Dawning::Draws(mut both) => {
+            let (day, events) = &mut *both;
+            let mut among = AmongTheOthers {
+                city,
+                day,
+                run,
+                people,
+                made,
+                is_she_here: &true,
+                lands: None,
+                orders: &mut orders,
+                told: &mut *told,
+                trace,
+            };
+            if events.draw_a_few_round_her(&mut among) {
+                Dawning::Draws(both)
+            } else {
+                events.stand_round_her(&mut among);
+                Dawning::Happens(both)
+            }
         }
         Dawning::Happens(mut both) => {
             let (day, events) = &mut *both;
-            day.lay(city, run, made, events.plans().plans());
+            day.lay_the_ground(city, run, events.plans().plans());
+            Dawning::Heaped(both)
+        }
+        Dawning::Heaped(both) => {
+            let (day, events) = &*both;
+            day.stand_what_lies_there(city, run, made, events.plans().plans());
+            Dawning::Peopled(both)
+        }
+        Dawning::Peopled(mut both) => {
+            let (day, events) = &mut *both;
             let mut among = AmongTheOthers {
                 city: &mut *city,
                 day,
@@ -662,7 +696,27 @@ pub(super) fn go_on_dawning(
             let City { houses, map, .. } = &mut *among.city;
             houses.carry_out(&boards, map, among.run, among.trace);
             events.the_tasks_begin(&mut among);
-            events.draw_round_her_start(&mut among);
+            Dawning::DrawsAhead(both)
+        }
+        Dawning::DrawsAhead(mut both) => {
+            let (day, events) = &mut *both;
+            let mut among = AmongTheOthers {
+                city: &mut *city,
+                day,
+                run,
+                people,
+                made,
+                is_she_here: &true,
+                lands: None,
+                orders: &mut orders,
+                told: &mut *told,
+                trace,
+            };
+            if events.draw_a_few_round_her_start(&mut among) {
+                keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+                return Dawning::DrawsAhead(both);
+            }
+            events.stand_round_her(&mut among);
             let fronts = events.take_what_the_fronts_do();
             if events.has_moved_a_heap() {
                 city.things

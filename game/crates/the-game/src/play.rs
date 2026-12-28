@@ -1,7 +1,7 @@
 //! The game as it is played: a run, its city, the day, and **the order of a step**.
 
 use crate::cordon;
-use crate::day::DayInTheMaking;
+use crate::day::{DayInTheMaking, StreetsInTheMaking};
 use crate::evening::day_over;
 use crate::events::AmongTheOthers;
 use crate::kept_run::{Due, told_of};
@@ -239,10 +239,20 @@ pub struct Play {
 
 /// How far a dawn is. **It is made in pieces**, so that no picture waits for the whole of it.
 enum Dawning {
+    /// Its ground is painted, and its streets are being laid.
+    Painted(Box<StreetsInTheMaking>),
     /// Its streets stand, and its events are being placed.
     Begun(Box<DayInTheMaking>),
     Planned(Box<Day>),
+    /// Her walk's events have begun, and what stands round her is being drawn.
+    Draws(Box<(Day, Events)>),
     Happens(Box<(Day, Events)>),
+    /// The ground is laid, and what lies there and the parks' people are put up.
+    Heaped(Box<(Day, Events)>),
+    /// They stand, and the resistance's day begins.
+    Peopled(Box<(Day, Events)>),
+    /// What she comes to in her first steps is being drawn.
+    DrawsAhead(Box<(Day, Events)>),
     Laid(Box<(Day, Events)>),
     Done(Box<(Day, Events)>),
 }

@@ -27,7 +27,7 @@ use picture_tables::PlacementPictures;
 use ports::{
     AllThatLands, AroundHer, CameraWay, DawnsDraw, DayReach, FrontOrder, GroundForRows, HerOrder,
     JudgeAsk, LiveEvents as _, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RulesAsk,
-    SendAsk, SendsToHer, SourceId, Told, WorkClock,
+    SendAsk, SendsToHer, Sent, SourceId, Told, WorkClock,
 };
 use resistance::{
     BesideHer, ForTheTask, ResistanceHappenings, ResistanceTasks, ResistanceWarnings,
@@ -35,6 +35,9 @@ use resistance::{
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
 use the_event_manager::{AroundTheEvents, Director, EventManager, Living, PlannedBy, WalkPlans};
+
+/// How many units a piece of a dawn draws.
+const FEW: u32 = 16;
 
 /// The live events, the day's plans and what sends more of them to her.
 pub struct Events {
@@ -56,6 +59,8 @@ pub struct Events {
     fronts_do: Vec<FrontOrder>,
     cars_leave: Vec<Cell>,
     heaps_moved: bool,
+    /// Her walk's plans are at hand and who sends more of them knows the day.
+    has_begun: bool,
 }
 
 /// What of the rest a call of the events reads and what of it they change. Lent for that call.
@@ -197,8 +202,9 @@ pub(crate) fn trace_its_rim(
 }
 
 impl Events {
-    /// The events of a planned day whose streets are sealed and whose ground nobody has laid a heap on yet. Everything
-    /// round her is in the world when this is through.
+    /// The events of a planned day whose streets are sealed and whose ground nobody has laid a heap on yet. **Nothing round her
+    /// is drawn or stands when this is through**: that is [`Events::draw_a_few_round_her`] until it has no more, then
+    /// [`Events::stand_round_her`].
     pub(crate) fn begin(
         parts: PartsOfADay,
         clock: Rc<dyn WorkClock>,
@@ -234,47 +240,67 @@ impl Events {
             fronts_do: Vec::new(),
             cars_leave: Vec::new(),
             heaps_moved: false,
+            has_begun: false,
         };
         events.lent(among, |WhoSends { manager, .. }, around| {
             manager.living().write_the_bodies(&mut around.on());
         });
         // Made once the dawn's bodies are down, so that no through road leads into one.
         events.legs = way_on(among.city.now(), among.people);
-        let spec = among.day.spec.clone();
-        events.lent(
-            among,
-            |WhoSends {
-                 manager, sender, ..
-             },
-             around| {
-                manager.begin_day(&spec, PlannedBy::Dawn, sender, around);
-            },
-        );
-        // Yesterday's cars are gone and today's not there yet.
-        events.cars_leave.clear();
         events
     }
 
-    /// The units twice as far ahead of her start as they are drawn while she walks, so that none is drawn in her first
-    /// steps, and what stands round there. Once the heaps lie.
-    pub(crate) fn draw_round_her_start(&mut self, among: &mut AmongTheOthers<'_>) {
+    /// The next few of the units that stand round her as the day begins, for a piece of the dawn, behind a first piece in which her
+    /// walk begins. Answers whether more are to come.
+    pub(crate) fn draw_a_few_round_her(&mut self, among: &mut AmongTheOthers<'_>) -> bool {
+        if !self.has_begun {
+            self.has_begun = true;
+            let spec = among.day.spec.clone();
+            self.lent(
+                among,
+                |WhoSends {
+                     manager, sender, ..
+                 },
+                 around| {
+                    manager.begin_the_walk(&spec, PlannedBy::Dawn, sender, around);
+                },
+            );
+            return true;
+        }
+        self.draw_a_few(self.living().stream_radius(), among)
+    }
+
+    /// What is planned round her stands in the street, once all of it is drawn.
+    pub(crate) fn stand_round_her(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |WhoSends { manager, .. }, around| {
+            manager.stand_what_is_round_her(around);
+        });
+        // Yesterday's cars are gone and today's not there yet.
+        self.cars_leave.clear();
+    }
+
+    /// Draws the next [`FEW`] of the units within `reach` of her, **in the order one ask for all of them draws them in**. Answers
+    /// whether there were any.
+    fn draw_a_few(&mut self, reach: f64, among: &mut AmongTheOthers<'_>) -> bool {
         self.lent(
             among,
             |WhoSends {
                  manager, sender, ..
              },
              around| {
-                let at = around.her.place;
-                let reach = manager.living().stream_radius() + around.draw.draw_ahead() * 2.0;
+                let asked = SendAsk::AFewOfTheGroundRound(around.her.place, reach, FEW);
                 let (living, warnings) = manager.at_hand();
-                sender.ask(
-                    SendAsk::TheGroundRound(at, reach),
-                    &mut around.around_her(living, warnings),
-                );
-                manager.living_mut().stream_around(at, &mut around.on());
+                let sent = sender.ask(asked, &mut around.around_her(living, warnings));
+                sent != Sent::Nothing
             },
-        );
-        self.cars_leave.clear();
+        )
+    }
+
+    /// The next few of the units twice as far ahead of her start as they are drawn while she walks, so that none is drawn in her
+    /// first steps, once the heaps lie. Answers whether more are to come; [`Events::stand_round_her`] is what follows the last.
+    pub(crate) fn draw_a_few_round_her_start(&mut self, among: &mut AmongTheOthers<'_>) -> bool {
+        let reach = self.living().stream_radius() + self.draw.draw_ahead() * 2.0;
+        self.draw_a_few(reach, among)
     }
 
     /// While nobody walks the events do not stream round her, and what stood in the street at dawn would play out and leave it
@@ -632,6 +658,12 @@ impl Events {
         let location = self.book.get(id)?.clone();
         self.judge.prepare();
         self.judge.offer_on(city, row, &location, &[tile], &[])
+    }
+
+    /// How many units there are still to draw.
+    #[cfg(test)]
+    pub(crate) fn undrawn_within(&self, at: Vec2, reach: f64) -> usize {
+        self.draw.undrawn_within(at, reach).len()
     }
 
     /// The legs of what drives and leaves.
