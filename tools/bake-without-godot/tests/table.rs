@@ -5,11 +5,12 @@
 //! This suite names the painter beside the bake: that the writer and the reader of one form agree is what
 //! it is for.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use bake_without_godot::bake::bake;
+use bake_without_godot::{membership, page_cuts, shadow};
 use base::{Rect, Vec2};
 use paint::Pictures;
 use painter::Table;
@@ -81,6 +82,70 @@ fn the_painter_reads_of_the_compact_table_what_the_whole_one_says() {
             "tiles/layers/grass_feature_c",
         ]
     );
+    // Read off the same bake, since one of the whole tree is too dear to make twice.
+    the_pages_hold_every_member_and_nothing_else(regions);
+    no_two_pictures_of_a_page_lie_over_each_other(regions);
+}
+
+/// Carried over from `tests/test_atlas_library.gd`: every member of a page is on it and nothing else is, past what the
+/// bake itself puts together or draws.
+fn the_pages_hold_every_member_and_nothing_else(regions: &serde_json::Map<String, Value>) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let text = fs::read_to_string(root.join("assets/atlases/membership.json")).unwrap();
+    let groups = page_cuts::apply(&root, membership::read(&text, false).unwrap()).unwrap();
+    let mut listed = BTreeSet::new();
+    for (group, record) in &groups {
+        for member in &record.members {
+            let name = membership::region_name(member);
+            let on = regions.get(&name).map(|region| region["group"].as_str());
+            assert_eq!(on, Some(Some(group.as_str())), "{member} is not on its page");
+            listed.insert(name);
+        }
+    }
+    assert!(listed.len() > 1000, "only {} members", listed.len());
+    let strangers: Vec<&String> = regions
+        .keys()
+        .filter(|name| {
+            !listed.contains(*name)
+                && name.as_str() != shadow::NAME
+                && !name.ends_with("_colors")
+                && !name.ends_with("_on_the_route")
+                && !name.starts_with("tiles/grass_")
+                && !name.starts_with("tiles/forest_")
+                && name.as_str() != "illustrated/city-edge/mountain_upper"
+        })
+        .collect();
+    assert!(strangers.is_empty(), "no page lists {strangers:?}");
+}
+
+/// Each picture of a page owns itself and the px round it, so no two overlap; but for one that stands under two names,
+/// and one that is a part of another (the mountain above its foot).
+fn no_two_pictures_of_a_page_lie_over_each_other(regions: &serde_json::Map<String, Value>) {
+    let mut pages: BTreeMap<&str, Vec<([i64; 4], &str)>> = BTreeMap::new();
+    for (name, record) in regions {
+        let rect = [0, 1, 2, 3].map(|i| record["rect"][i].as_i64().unwrap());
+        let group = record["group"].as_str().unwrap();
+        pages.entry(group).or_default().push((rect, name));
+    }
+    let within = |a: [i64; 4], b: [i64; 4]| {
+        a[0] >= b[0] && a[1] >= b[1] && a[0] + a[2] <= b[0] + b[2] && a[1] + a[3] <= b[1] + b[3]
+    };
+    for (page, mut rects) in pages {
+        rects.sort_unstable();
+        for (at, &(a, name)) in rects.iter().enumerate() {
+            // Sorted by the left edge, so past the first that begins beyond this one none can reach it.
+            let near = rects[at + 1..]
+                .iter()
+                .take_while(|(b, _)| b[0] - 1 < a[0] + a[2] + 1);
+            for &(b, other) in near {
+                let is_apart = b[1] - 1 >= a[1] + a[3] + 1 || a[1] - 1 >= b[1] + b[3] + 1;
+                assert!(
+                    is_apart || within(a, b) || within(b, a),
+                    "{page}: {name} {a:?} and {other} {b:?} lie over each other"
+                );
+            }
+        }
+    }
 }
 
 /// **The check that says which picture is missing**: every number of ground the new game lays, the grass in

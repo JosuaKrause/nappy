@@ -53,3 +53,43 @@ fn members_together_too_large_for_a_page_do_not_fit() {
     assert!(!layout.fits);
     assert_eq!(layout.overflow, None);
 }
+
+/// Carried over from `tests/test_atlas_packer.gd`, past what Godot's own layouts hold: whatever the sizes, each
+/// region and the px round it lies on the page and over no other, and the page is never narrower than its widest.
+#[test]
+fn every_region_and_its_border_has_the_page_to_itself() {
+    let sizes: Vec<Size> = (0..300)
+        .map(|n| Size {
+            w: 1 + (n * 37) % 91 + if n == 7 { 500 } else { 0 },
+            h: 1 + (n * 53) % 61 + if n == 3 { 400 } else { 0 },
+        })
+        .collect();
+    let layout = pack::plan(&sizes);
+    assert!(layout.fits);
+    let grown: Vec<(i32, i32, i32, i32)> = layout
+        .regions
+        .iter()
+        .map(|r| (r.x - 1, r.y - 1, r.x + r.w + 1, r.y + r.h + 1))
+        .collect();
+    for (at, (size, region)) in sizes.iter().zip(&layout.regions).enumerate() {
+        assert_eq!((region.w, region.h), (size.w, size.h), "{at}");
+        let a = grown[at];
+        assert!(
+            a.0 >= 0 && a.1 >= 0 && a.2 <= layout.size.w && a.3 <= layout.size.h,
+            "region {at} and its border leave the page: {a:?}"
+        );
+        for (other, b) in grown.iter().enumerate().skip(at + 1) {
+            assert!(
+                a.2 <= b.0 || b.2 <= a.0 || a.3 <= b.1 || b.3 <= a.1,
+                "regions {at} and {other} overlap"
+            );
+        }
+    }
+    assert!(layout.size.w >= 502, "narrower than its widest member");
+}
+
+#[test]
+fn a_group_of_nothing_fits() {
+    let layout = pack::plan(&[]);
+    assert!(layout.fits && layout.regions.is_empty());
+}

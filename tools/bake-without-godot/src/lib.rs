@@ -13,3 +13,6 @@ pub mod shadow;
 pub mod svg;
 pub mod table;
 pub mod unpainted;
+
+#[cfg(test)]
+mod art;

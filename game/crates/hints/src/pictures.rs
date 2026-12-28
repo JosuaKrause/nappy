@@ -36,8 +36,9 @@ const FENCE_PANELS: usize = 3;
 const SCHOOLCHILDREN_IN_A_THOUGHT: usize = 3;
 /// The part of a closed street's barriers the bubble shows: the two across the road and the sign behind them.
 const CLOSED_ROAD: Rect = Rect::new(82.0, 1.0, 126.0, 78.0);
-/// The part of the chalk mark's picture the bubble shows: the paper boat and a pixel of margin round it.
-const CHALK_DRAWING: Rect = Rect::new(3.0, 3.0, 26.0, 21.0);
+/// The part of the chalk mark's picture the bubble shows: the paper boat and a pixel of margin round it. Public for
+/// the bake's rules of the art, which read the mark's pixels and hold this to them.
+pub const CHALK_DRAWING: Rect = Rect::new(3.0, 3.0, 26.0, 21.0);
 /// How many times the chalk mark is laid, one over the other.
 const CHALK_PASSES: usize = 2;
 /// The crosswalk's glyphs for the way its street runs on the screen: `UPRIGHT` where it runs up the screen (she
