@@ -495,3 +495,27 @@ fn the_fences_posts_are_cut_where_they_stand() {
         "a row of five feet at either end"
     );
 }
+
+/// Water that moves is held as numbers of its colors, which is what keeps a round of 48 pictures small; what stands
+/// still is held in its colors.
+#[test]
+fn only_what_moves_is_on_a_page_of_numbers() {
+    let file = test_art::json("assets/atlases/membership.json");
+    let groups = file.get("groups").and_then(Json::as_record).expect("groups");
+    let is_by_number = |picture: &str| {
+        let source = format!("art/{picture}.png");
+        let group = groups.values().find(|group| {
+            let members = group.get("members").and_then(Json::as_list).unwrap_or(&[]);
+            members.iter().any(|member| member.as_str() == Some(&source))
+        });
+        let group = group.unwrap_or_else(|| panic!("{picture} is on no page"));
+        group.get("by_number").and_then(Json::as_bool) == Some(true)
+    };
+    for thing in THINGS {
+        for part in loops_of(thing).iter().flat_map(Loop::parts) {
+            for picture in part.pictures() {
+                assert_eq!(is_by_number(picture), part.moves(), "{picture}");
+            }
+        }
+    }
+}

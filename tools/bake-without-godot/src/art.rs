@@ -4,10 +4,15 @@
 //! in `game/`.
 //!
 //! Carried over from `tests/test_closure_marker.gd`, `tests/test_visuals.gd`, `tests/test_hint_pictures.gd`,
-//! `tests/test_atlas_events.gd` and `tests/test_atlas_ground.gd`.
+//! `tests/test_event_views.gd`, `tests/test_atlas_events.gd`, `tests/test_atlas_library.gd` and
+//! `tests/test_atlas_ground.gd`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use base::{CitySizes, StreetLattice};
+use rows::{EventCatalogue, event_pictures};
 
 use crate::bake::member_picture;
 use crate::membership;
@@ -244,6 +249,100 @@ fn every_svg_has_a_transfer_of_its_own_name() {
         assert_eq!(
             membership::illustrated_path(&format!("art/made_up/{view}.svg")),
             Some(format!("art/illustrated/svg-transfer/made_up/{view}.png"))
+        );
+    }
+}
+
+/// The unmarked van and the army truck are drawn from these pictures, which stand with their canvas's bottom on the
+/// ground: seen from an end or at a slant, the lowest of the body and its wheels is within 8 px of it, or the vehicle
+/// floats over its own shadow.
+#[test]
+fn a_drawn_vehicle_stands_at_the_bottom_of_its_canvas() {
+    for (views, wheels) in [
+        (
+            event_pictures::UNMARKED_VAN_BY_VIEW,
+            event_pictures::UNMARKED_VAN_WHEELS_BY_VIEW,
+        ),
+        (
+            event_pictures::ARMY_TRUCK_BY_VIEW,
+            event_pictures::ARMY_TRUCK_WHEELS_BY_VIEW,
+        ),
+    ] {
+        for &(view, body) in views.iter().filter(|(view, _)| *view != "side") {
+            let wheels = wheels.iter().find(|(of, _)| *of == view);
+            let (_, wheels) = wheels.expect("wheels for every view");
+            let picture = member(&format!("art/{body}.svg"));
+            let under = member(&format!("art/{wheels}.svg"));
+            let lowest = |of: &Picture| {
+                let at = shown(of, 1);
+                at.y + at.h
+            };
+            let gap = picture.height - lowest(&picture).max(lowest(&under));
+            assert!(
+                gap <= 8,
+                "{body} stands {gap} px over the bottom of its canvas"
+            );
+        }
+    }
+}
+
+fn catalogue() -> EventCatalogue {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice)
+}
+
+/// The unmarked van collides as long as its side picture is, bumper to bumper, and as wide as it is seen from either
+/// end, flank to flank, within a px once the outline's px on either side is taken off. The raid's van and the
+/// escape's are one body.
+#[test]
+fn the_unmarked_vans_body_is_as_long_and_wide_as_its_pictures() {
+    let ink = |picture: &str| f64::from(shown(&member(&format!("art/{picture}.svg")), 1).w) - 2.0;
+    let length = ink(event_pictures::UNMARKED_VAN);
+    let widths = [
+        ink(event_pictures::UNMARKED_VAN_FRONT),
+        ink(event_pictures::UNMARKED_VAN_BACK),
+    ];
+    let rows = catalogue();
+    let abduction = rows.by_id("abduction").expect("the row");
+    for van in [&abduction, rows.escape_van()] {
+        let shape = van.ground_shape().expect("a body");
+        let along = (shape.spine_half_length() + shape.rounding_radius()) * 2.0;
+        let across = shape.rounding_radius() * 2.0;
+        assert!(
+            (along - length).abs() <= 1.0,
+            "{}: {along} px along its heading, its picture {length}",
+            van.id()
+        );
+        for width in widths {
+            assert!(
+                (across - width).abs() <= 1.0,
+                "{}: {across} px across, its picture {width}",
+                van.id()
+            );
+        }
+    }
+}
+
+/// The food cart lies along its curb and meets the ground inside its body, in the picture of either street: what its
+/// bottom three rows show is no wider than twice what it obstructs as. Its umbrella may reach further.
+#[test]
+fn the_food_cart_meets_the_ground_inside_its_body() {
+    let row = catalogue().by_id("food_cart").expect("the row");
+    let most = row.obstructs_within() * 2.0;
+    for picture in [event_pictures::FOOD_CART, event_pictures::FOOD_CART_END] {
+        let art = member(&format!("art/{picture}.svg"));
+        let at = shown(&art, 1);
+        let columns: Vec<i32> = (at.y + at.h - 3..at.y + at.h)
+            .flat_map(|y| (0..art.width).map(move |x| (x, y)))
+            .filter(|&(x, y)| alpha(&art, x, y) >= 128)
+            .map(|(x, _)| x)
+            .collect();
+        let left = columns.iter().min().expect("something on the ground");
+        let right = columns.iter().max().expect("something on the ground");
+        let width = right - left + 1;
+        assert!(
+            f64::from(width) <= most,
+            "{picture} meets the ground across {width} px, its body {most}"
         );
     }
 }
