@@ -277,7 +277,7 @@ request's is `gh pr view <n> --json statusCheckRollup`, and `main`'s is the comm
 `statusCheckRollup` asked through `gh api graphql`. **`gh run watch` is never used**: it polls
 GitHub's REST API every three seconds, and the account's hourly REST quota is shared by every
 session. A session reads REST once, never in a wait, for what GraphQL does not hold (a job's log, a
-test's time in a shard's log) and to diagnose an ask that started no run. `tools/request-ci.sh`,
+test's time in its log) and to diagnose an ask that started no run. `tools/request-ci.sh`,
 `tools/await-merge.sh` and `tools/release.sh` make their own reads.
 
 ## Releasing
@@ -311,7 +311,7 @@ rollup is one commit for all its parts**, and its message holds each one's title
 squash commit's subject and the release notes sort each bullet into their Game or Tooling and docs
 section by that prefix (`references/releasing.md`). The bracket is followed by a space. A title
 without a prefix is still sorted, by the paths it changed, but sorts a comment-only or doc-only
-change that touches `src/` as Game.
+change that touches `game/` as Game.
 
 **Proposed, not asked for** (the builder's, open to the player's overturn): what each category
 covers, `[game]` being a change the player can meet in the build and `[tooling]` everything else
@@ -401,7 +401,7 @@ the rejected options — is filed under `docs/decisions/`, both on the branch. A
 still sits open in the queue is not finished, however green its checks are; if the item is only
 partly built, the PR either finishes it or rewrites the item's file on the branch to hold exactly
 what is still open, with the built half filed as a decision. CI holds a pull request that changes
-`src/` or `tests/` to this (`tools/ci_code_pr_queue.py`, which also accepts a description line `No
+`game/` to this (`tools/ci_code_pr_queue.py`, which also accepts a description line `No
 queue item: <reason>`).
 
 **And work that a person's sign-off waits on adds its review item in the same PR** (a question
@@ -559,8 +559,8 @@ A message that restates the diff is worth nothing; the diff is right there.
 
 ## Before committing
 
-Run the verification loop — see the **verify** skill, which owns it: `./tools/check.sh`, the
-suites your change touches, and a screenshot if you touched anything visual. Before the pull
+Run the verification loop — see the **verify** skill, which owns it: `tools/game.sh check` for what
+you changed under `game/`, and a picture if you touched anything visual. Before the pull
 request is handed over, run `tools/ci-local.sh` as far as that skill says.
 
 Run `./tools/lint.sh` too if the commit touches a governed doc (`CLAUDE.md`, a skill, `README.md`,
@@ -571,8 +571,6 @@ fix the sentence or commit nothing. And `./tools/pycheck.sh` if it touches `tool
 
 ## Never commit
 
-- **`.godot/`.** It is gitignored, which means a fresh clone has no `class_name` registry and every
-  typed reference fails to parse until `check.sh` runs the import pass.
 - **A doc that contradicts the code it ships with.**
 
 ## Proposed, not asked for
@@ -597,8 +595,8 @@ to the player's correction:
 - **The numbers `tools/await-merge.sh` waits by**, which its `--help` gives: how the end of CI is
   estimated, the undershoot, the time between polls and the cap. The player asked for a better
   estimate, undershot a little, with the rest polled by a script (inbox #1070 in gentle-walrus).
-- **How a run is asked for and how many machines it takes** ("Merging"): the label, that landing puts
-  it on by itself, and at most six shards at once for a pull request beside twelve for `main` are the
+- **How a run is asked for** ("Merging"): the label, and that landing puts
+  it on by itself, are the
   orchestrator's and the builder's picks (snowy-elk). The player's words are that branches run on
   demand, once ready for merge, and `main` always.
 - **How a rollup is made and when** ("Merging", `references/rollups.md`): the player's words are that ready
