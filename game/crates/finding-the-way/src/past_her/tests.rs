@@ -520,3 +520,29 @@ fn from_behind_her_the_pace_is_one_it_stands_from_before_she_could_be_in_front()
         assert!(stands_in(BRAKES, seconds) >= pace - 1e-9, "{ahead}");
     }
 }
+
+/// The table of places beside and in front of one of the crowd's cars that stands (`tests/way_table_rig.gd`): it does
+/// not set off where its way would touch her and does where it passes clear, up the screen and across it.
+#[test]
+fn a_car_does_not_set_off_at_any_place_of_the_table_its_way_touches() {
+    let car = VehicleFootprint::of(CROWD_CAR);
+    for heading in [Vec2::UP, Vec2::DOWN, Vec2::RIGHT, Vec2::LEFT] {
+        let mut way = DrivenWay::new(&car);
+        way.goes_straight(Vec2::ZERO, heading, 400.0);
+        let nose = car.half_length(heading.x() == 0.0);
+        for ahead in [0.0, 10.0, 40.0, 60.0, 90.0] {
+            for beside in [0.0, 10.0, 18.0, 28.0, 29.5, 40.0] {
+                for side in [1.0, -1.0] {
+                    let at = heading * (nose + ahead) + heading.orthogonal() * (beside * side);
+                    let her = on_the_street(HerGround::new(at), Vec2::ZERO);
+                    let sets_off = WayPastHer.may_set_off(&way, &her, 300.0);
+                    assert_eq!(
+                        sets_off,
+                        beside >= 40.0,
+                        "{heading:?} {ahead} {beside} {side}"
+                    );
+                }
+            }
+        }
+    }
+}
