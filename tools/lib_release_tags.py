@@ -14,7 +14,8 @@ Two kinds of tag start with `v`:
 the refactor for now, as the comparison to the candidate); at `/rc/`, the build of `main`, named
 by `git describe` against the newest release reachable from it, never against a candidate; and at
 `/old/`, the old game, built from the tag `tools/old-game.txt` names, which need not be a release.
-The release the root served before this one is read from the file's history and kept built.
+The release the root served before this one is read from the file's history, and kept built by a
+workflow of its own.
 """
 
 from __future__ import annotations

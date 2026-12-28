@@ -15,11 +15,12 @@
 # leaves the page in `build/web`. A tag of the game in Godot and a tag of the game in Rust are built by the
 # same steps here, so **going back is one line in tools/root-release.txt**. main's build and the old game's
 # are made with `channel: rc`: each counts nothing and keeps the candidate's save, apart from the root's.
-# **A tag's build is cached** by tag and commit, so an unchanged one is built once, not at every push, and
-# every deploy also reads, or builds, the release the root served before this one, so that it stays built.
+# **A tag's build is cached** by tag and commit, so an unchanged one is built once, not at every push;
+# .github/workflows/keep-release-before.yml keeps the build of the release the root served before this one.
 #
 # **What holds a going back.** A push that changes only tools/root-release.txt is published whatever
-# main's `test` came to (`verify`). **A build of main that fails never holds the root back**: on a push
+# main's `test` came to (`verify`), which gets it past a broken new page and past nothing else (`verify`
+# says why). **A build of main that fails never holds the root back**: on a push
 # that moved the root, the root is published without it, `/rc/` forwarding to the root, and the
 # `assemble` job's summary says so; on any other push nothing new is published, so the live site, its
 # `/rc/` the last build of main that worked, stays as it was. **The old game holds nothing back**: where
@@ -83,8 +84,11 @@ jobs:
   # to the operator, and nothing here trusts that script.
   # **One push passes without a green `test`: one that changes only tools/root-release.txt** and whose
   # check failed. It names another release, built from a tag that passed `test` before it could be
-  # tagged; main's own page is tried by `build-main`, and where it does not pass the root goes out
-  # without it. So a broken main does not keep the root from going back.
+  # tagged. **It carries a going back past a broken new page and past nothing else**: the pull request
+  # that changes the line needs a green `test` of its own before it merges, and its run skips `page`
+  # alone, so a main that fails anything else is mended or taken back first. `/rc/` then gets main as it
+  # is, if its page passes `build-main`, although its `test` is red; where it does not pass, the root
+  # goes out without it.
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -144,8 +148,8 @@ jobs:
             waited=$(( waited + 30 ))
           done
 
-  # Which release the root serves, which it served before and which tag the old game is built from, each
-  # with the commit it points at, the name of the build of main (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
+  # Which release the root serves and which tag the old game is built from, each with the commit it points
+  # at, the name of the build of main (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
   # tag, since main's name is `git describe`'s against the newest release reachable from it and the
   # move is asked of the commit Pages was last successfully deployed from, which is not the pushed
   # commit's first parent: a push whose deploy failed, was skipped by a failed `verify` or was
@@ -159,8 +163,8 @@ jobs:
   # would check out main itself for the root, under the release's channel. So the step runs under
   # `pipefail`, the script refuses a file that names no release or a tag that does not exist, its answer
   # goes to a file that is checked line by line before anything reaches `$GITHUB_OUTPUT`, and each build
-  # of a tag refuses an empty name again on its own side. **The old game and the release before may be
-  # empty**: then their jobs are skipped, with a warning for the old game.
+  # of a tag refuses an empty name again on its own side. **The old game may be empty**: then its job is
+  # skipped, with a warning.
   plan:
     needs: verify
     if: github.ref_type == 'branch'
@@ -172,8 +176,6 @@ jobs:
     outputs:
       release: ${{ steps.site.outputs.release }}
       release_commit: ${{ steps.site.outputs.release_commit }}
-      before: ${{ steps.site.outputs.before }}
-      before_commit: ${{ steps.site.outputs.before_commit }}
       old: ${{ steps.site.outputs.old }}
       old_commit: ${{ steps.site.outputs.old_commit }}
       main: ${{ steps.site.outputs.main }}
@@ -232,7 +234,6 @@ jobs:
           uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" --since "$SINCE" > "$answer"
           cat "$answer"
           for line in 'release=v[0-9]+\.[0-9]+\.[0-9]+' 'release_commit=[0-9a-f]{40}' \
-              'before=(v[0-9]+\.[0-9]+\.[0-9]+)?' 'before_commit=([0-9a-f]{40})?' \
               'old=([A-Za-z0-9][A-Za-z0-9._-]*)?' 'old_commit=([0-9a-f]{40})?' \
               'main=[A-Za-z0-9._-]+' 'root_moved=(true|false)'; do
             if ! grep -Eqx "$line" "$answer"; then
@@ -327,71 +328,6 @@ jobs:
           name: site-release
           path: ${{ runner.temp }}/site-release
           if-no-files-found: error
-
-  # The release the root served before this one, read from the cache of the deploys that served it,
-  # or built where the cache has gone: GitHub drops what nothing has read for 7 days, and a going back
-  # should not have to wait for a build. **Nothing waits for this job**, so it holds nothing back.
-  build-before:
-    needs: plan
-    if: needs.plan.outputs.before != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      # An empty ref would check out the pushed commit, which is main, not the release before.
-      - name: Refuse an empty name
-        env:
-          TAG: ${{ needs.plan.outputs.before }}
-          TAG_COMMIT: ${{ needs.plan.outputs.before_commit }}
-        run: |
-          if [[ -z "$TAG" || -z "$TAG_COMMIT" ]]; then
-            echo "refusing: the plan named no tag, or no commit, for the release before" >&2
-            exit 1
-          fi
-
-      - name: Restore the tag's build
-        id: cached
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ runner.temp }}/site-release
-          key: site-release-${{ needs.plan.outputs.before }}-${{ needs.plan.outputs.before_commit }}
-
-      # Same partial clone and sparse checkout as ci.yml's jobs: nothing a page is built from lies under
-      # docs/evidence/. docs/DECISIONS.md, M201, a CI job does not download the evidence.
-      - uses: actions/checkout@v7
-        if: steps.cached.outputs.cache-hit != 'true'
-        with:
-          ref: ${{ needs.plan.outputs.before_commit }}
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/evidence/
-
-      - name: Build the tag's page and verify it in Chrome before publishing
-        if: steps.cached.outputs.cache-hit != 'true'
-        uses: ./.github/actions/web-browser-check
-        with:
-          release-tag: ${{ needs.plan.outputs.before }}
-
-      - name: Keep browser verification evidence
-        if: always() && steps.cached.outputs.cache-hit != 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: before-web-browser
-          path: ${{ runner.temp }}/browser-result
-          if-no-files-found: warn
-
-      - name: Set the build aside for the cache
-        if: steps.cached.outputs.cache-hit != 'true'
-        shell: bash
-        run: cp -R build/web "$RUNNER_TEMP/site-release"
-
-      - name: Cache the tag's build
-        if: steps.cached.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ runner.temp }}/site-release
-          key: site-release-${{ needs.plan.outputs.before }}-${{ needs.plan.outputs.before_commit }}
 
   # The old game at /old/, built from the tag tools/old-game.txt names with `channel: rc`: its save is
   # the candidate's, apart from the root's, and it counts nothing. So its build is not the build the root

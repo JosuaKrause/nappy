@@ -235,6 +235,8 @@ class DeployTests(unittest.TestCase):
 
     WORKFLOW: dict[Any, Any] = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())
     DEPLOY: dict[str, dict[str, Any]] = WORKFLOW["jobs"]
+    # The workflow that keeps the release before built, apart from the deploy.
+    KEEPING: dict[Any, Any] = yaml.safe_load((WORKFLOWS / "keep-release-before.yml").read_text())
     ACTIONS = ROOT / ".github" / "actions"
     RECIPE = "./.github/actions/web-browser-check"
     PAGE = "./.github/actions/new-page"
@@ -257,14 +259,18 @@ class DeployTests(unittest.TestCase):
         read: dict[str, Any] = yaml.safe_load((self.ACTIONS / name / "action.yml").read_text())
         return read
 
+    def job(self, name: str) -> dict[str, Any]:
+        found: dict[str, Any] = (self.KEEPING["jobs"] if name == "build-before" else self.DEPLOY)[name]
+        return found
+
     def step(self, job: str, uses: str) -> dict[str, Any]:
-        found = [s for s in self.DEPLOY[job]["steps"] if s.get("uses", "").startswith(uses)]
+        found = [s for s in self.job(job)["steps"] if s.get("uses", "").startswith(uses)]
         self.assertEqual(len(found), 1, f"{job}: {uses}")
         step: dict[str, Any] = found[0]
         return step
 
     def named(self, job: str, name: str) -> dict[str, Any]:
-        step: dict[str, Any] = next(s for s in self.DEPLOY[job]["steps"] if s.get("name") == name)
+        step: dict[str, Any] = next(s for s in self.job(job)["steps"] if s.get("name") == name)
         return step
 
     def test_each_job_of_a_tag_builds_that_tags_commit_and_no_other(self) -> None:
@@ -294,11 +300,17 @@ class DeployTests(unittest.TestCase):
     def test_every_build_is_kept_only_after_the_action_passed_it(self) -> None:
         for job in [*self.TAGS, "build-main"]:
             with self.subTest(job):
-                steps = self.DEPLOY[job]["steps"]
+                steps = self.job(job)["steps"]
                 made = steps.index(self.step(job, self.RECIPE))
                 self.assertLess(steps.index(self.step(job, "actions/checkout@")), made, "the action is the tree's")
                 self.assertNotIn("continue-on-error", steps[made])
-                self.assertNotIn("continue-on-error", self.DEPLOY[job])
+                self.assertNotIn("continue-on-error", self.job(job))
+                # A tag's tree is checked out and built where its build is not cached, and only there.
+                missed = "steps.cached.outputs.cache-hit != 'true'" if job in self.TAGS else None
+                if job in self.TAGS:
+                    self.assertEqual(self.step(job, "actions/cache/restore@")["id"], "cached")
+                for uses in ("actions/checkout@", self.RECIPE):
+                    self.assertEqual(self.step(job, uses).get("if"), missed, uses)
                 # A step that runs after a failure would keep a page that did not pass.
                 for step in steps[made + 1 :]:
                     if step.get("name") != "Keep browser verification evidence":
@@ -316,7 +328,6 @@ class DeployTests(unittest.TestCase):
                 self.assertEqual(fetch["with"]["path"], path)
                 self.assertRegex(layout, rf"{word} {path}(\s|\))")
         self.assertEqual(self.step("assemble", "actions/upload-pages-artifact@")["with"]["path"], "build/site")
-        self.assertNotIn("build-before", self.DEPLOY["assemble"]["needs"], "it holds nothing back")
 
     def laid_out(self, main: str, moved: str) -> list[str]:
         """Runs the step that lays out the site with a `uv` that writes down what it was called with."""
@@ -357,11 +368,44 @@ class DeployTests(unittest.TestCase):
     def test_which_job_runs_when(self) -> None:
         self.assertEqual(self.DEPLOY["plan"]["if"], "github.ref_type == 'branch'")
         for job in [*self.TAGS, "build-main"]:
-            self.assertEqual(self.DEPLOY[job]["needs"], "plan", job)
+            self.assertEqual(self.job(job)["needs"], "plan", job)
         self.assertNotIn("if", self.DEPLOY["build-release"])
         self.assertNotIn("if", self.DEPLOY["build-main"])
-        self.assertEqual(self.DEPLOY["build-before"]["if"], "needs.plan.outputs.before != ''")
+        self.assertEqual(self.job("build-before")["if"], "needs.plan.outputs.before != ''")
         self.assertEqual(self.DEPLOY["build-old"]["if"], "needs.plan.outputs.old != ''")
+
+    def test_keeping_the_release_before_makes_no_deploy_wait(self) -> None:
+        self.assertNotIn("build-before", self.DEPLOY, "a deploy's run lasts until the last of its jobs has ended")
+        self.assertEqual(self.KEEPING[True], {"push": {"branches": ["main"]}})
+        self.assertEqual(self.KEEPING["concurrency"], {"group": "keep-release-before", "cancel-in-progress": False})
+        self.assertEqual(self.KEEPING["permissions"], {"contents": "read"})
+        self.assertEqual(sorted(self.KEEPING["jobs"]), ["build-before", "plan"])
+
+    def test_the_release_before_is_asked_about_the_pushed_commit_and_handed_to_its_build(self) -> None:
+        plan = self.KEEPING["jobs"]["plan"]
+        self.assertEqual(plan["steps"][0]["with"], {"filter": "blob:none", "fetch-depth": 0, "fetch-tags": True})
+        given = plan["outputs"]
+        self.assertEqual(given, {name: f"${{{{ steps.site.outputs.{name} }}}}" for name in ("before", "before_commit")})
+        text = (WORKFLOWS / "keep-release-before.yml").read_text()
+        self.assertEqual(set(re.findall(r"needs\.plan\.outputs\.(\w+)", text)), set(given))
+        step = next(s for s in plan["steps"] if s.get("id") == "site")
+        with tempfile.TemporaryDirectory() as folder:
+            uv = Path(folder) / "uv"
+            uv.write_text(
+                '#!/usr/bin/env bash\necho "$@" > asked\n'
+                "printf 'release=v0.30.0\\nbefore=v0.29.2\\nbefore_commit=abc\\nold=x\\n'\n"
+            )
+            uv.chmod(0o755)
+            env = {
+                "PATH": f"{folder}:{os.environ['PATH']}",
+                "RUNNER_TEMP": folder,
+                "GITHUB_SHA": "c0mm17",
+                "GITHUB_OUTPUT": str(Path(folder) / "output"),
+            }
+            ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            self.assertIn("tools/release-tags.py site --main c0mm17", (Path(folder) / "asked").read_text())
+            self.assertEqual((Path(folder) / "output").read_text(), "before=v0.29.2\nbefore_commit=abc\n")
 
     def test_deploys_wait_for_each_other_and_may_read_and_publish_what_they_must(self) -> None:
         self.assertEqual(
@@ -418,14 +462,16 @@ class DeployTests(unittest.TestCase):
         """Runs `verify`'s step with a `gh` that answers for a commit whose test check came to `conclusion`."""
         step = self.DEPLOY["verify"]["steps"][0]
         state = "success" if conclusion == "success" else "failure"
+        sha = "a" * 40
         with tempfile.TemporaryDirectory() as folder:
             gh = Path(folder) / "gh"
             gh.write_text(
                 "#!/usr/bin/env bash\n"
                 'case "$2" in\n'
-                "  */workflows/ci.yml/runs*) echo completed ;;\n"
-                f"  */check-runs*) echo {state} ;;\n"
-                f"  */commits/*) echo {str(only_the_root).lower()} ;;\n"
+                # It answers for the pushed commit alone: a step that asks about another gets nothing.
+                f"  */workflows/ci.yml/runs?head_sha={sha}*) echo completed ;;\n"
+                f"  */commits/{sha}/check-runs*) echo {state} ;;\n"
+                f"  */commits/{sha}) echo {str(only_the_root).lower()} ;;\n"
                 "  *) exit 1 ;;\n"
                 "esac\n"
             )
@@ -434,7 +480,7 @@ class DeployTests(unittest.TestCase):
                 "PATH": f"{folder}:{os.environ['PATH']}",
                 "GITHUB_REF_TYPE": ref_type,
                 "GITHUB_REPOSITORY": "o/r",
-                "GITHUB_SHA": "a" * 40,
+                "GITHUB_SHA": sha,
             }
             ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
             return ran.returncode

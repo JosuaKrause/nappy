@@ -15,7 +15,7 @@ A release is `vX.Y.Z`; `tools/lib_release_tags.py` holds the grammar, which also
 **`site` prints eight lines**: `release=` the release `tools/root-release.txt` names, for the root;
 `release_commit=` the full hash of the commit its tag points at, which the deploy builds and keys its
 cached build by; `before=` and `before_commit=` the same two for the release the root served before
-this one, as the file's history names it, which the deploy keeps built so that going back is at hand,
+this one, as the file's history names it, which keep-release-before.yml keeps built,
 both empty where the file never named another; `old=` and `old_commit=` the same two for the tag
 `tools/old-game.txt` names, for `/old/`, both empty, with a warning on stderr, where the file names no
 tag that exists, so that the old game never stops a deploy; `main=` the name of the build of HEAD (or

@@ -23,11 +23,16 @@ The deploy's own browser check, on the very files it publishes, is the second lo
 first.
 
 **One push is published over a failed `test`: one that changes only `tools/root-release.txt`** (the
-orchestrator's pick, so that a broken `main` does not keep the root from going back). The release it
-names passed `test` before it could be tagged, and `main`'s own page is tried by the deploy: where it
-does not pass, the root goes out without it and `rc/` forwards to the root. It still waits for
-`main`'s run to end. The plainer alternative is no exception, and a going back that waits until `main`
-is green.
+orchestrator's pick). **It carries a going back past a broken new page and past nothing else.** The
+pull request that moves the line needs a green `test` before it can merge, and its run is on `main`
+with that line changed: it skips `page` alone, so a `main` that fails `rust`, `gates`, `hooks` or any
+other check keeps the line from merging. **Then mend or take back that change on `main` first.** The
+`main` ruleset has no bypass, so merging past the check means the player switching it off in GitHub's
+settings for that one merge. Where the line merges, the release it names passed `test` before it could
+be tagged, and `rc/` gets `main` as it is if its page passes in the deploy, although its `test` is red:
+the one time a red `main` is published. Where the page does not pass, the root goes out without it and
+`rc/` forwards to the root. The deploy still waits for `main`'s run to end. The plainer alternative is
+no exception, and a going back that waits until `main` is green.
 
 **The release's notes are generated, not written.** A release tag's deploy runs `tools/release-notes.py
 <tag>` — deterministic from git alone, no model and no network call to compute — and publishes its
@@ -59,9 +64,10 @@ deploys, so every deploy publishes the whole site**: the root's release and the 
 from its own tag's commit, and `main` under `rc/`, laid out by `tools/assemble-site.py`. A tag's build
 is cached by tag and commit, the old game's under a key of its own since its channel is another, so
 each is built once and reused at every push (the filer's proposal, sunny-hawk; the plainer alternative
-is rebuilding it each time). **The release the root served before this one stays built**: every deploy
-reads it from the cache, and builds it where it is gone, as `tools/root-release.txt`'s history names
-it, since GitHub drops a cache nothing has read for 7 days and a going back should not wait for a
+is rebuilding it each time). **The release the root served before this one stays built**: a workflow of its own,
+`.github/workflows/keep-release-before.yml`, reads it from the cache at every push to `main`, and
+builds it where it is gone, as `tools/root-release.txt`'s history names it, so that no deploy waits
+for it, since GitHub drops a cache nothing has read for 7 days and a going back should not wait for a
 build. A site no push has published for 7 days has lost its caches, and the next deploy builds them
 anew. `tools/release-tags.py site` names the tags: the release, the one before it and the old game's
 with their commits, and `main` by `git describe` against the newest release reachable from it
