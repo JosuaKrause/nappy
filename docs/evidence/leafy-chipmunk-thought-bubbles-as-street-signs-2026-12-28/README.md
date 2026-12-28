@@ -1,6 +1,6 @@
 # leafy-chipmunk — the thought bubbles as street signs, sharp, small and blurred · 2026-12-28
 
-**What it shows:** the drawings of the thought bubbles proposed for the game in Rust, each alone on a plain light ground and a
+**What it shows:** the drawings of the thought bubbles and of the sign at the screen's edge proposed for the game in Rust, each bubble alone on a plain light ground and a
 plain dark one. In each picture, from left to right: sharp; in the pixels of the smallest phone, enlarged; blurred as a glance.
 Nothing in the game draws them yet.
 
@@ -57,6 +57,26 @@ them and is open; the van keeps its own. The sign is for the cafe tables and the
 on the sidewalk, who raises no thought in either game yet. The bicycle stands alone, as on the sign. Its wheels are left empty: with
 the fork and the frame drawn to the hubs, as on the sign, each wheel blurs into one gray lump. The frame has no upper tube, since at
 the set's line width it closes the frame when small.
+
+**The sign at the screen's edge, asked for:** "You can use 101 stvo for the warning exclamation mark for incoming objects" and "Not in
+a thought bubble but at the screen edge" (inbox #3062). Zeichen 101 of the table is the triangle with the exclamation mark; "Zeichen
+101 - Gefahrstelle, StVO 1970.svg" at Wikimedia Commons is marked public domain and is not in the repository. Taken over: the mark's
+tapered bar over a round dot. The rim, the colors and the size are the set's, so the sign is as large as one in a bubble. It stands
+on the street and in no cloud, so it has a white edge round its rim, `OUTLINE` wide, as real signs do, which sets the red off
+from the dark road. The pointer is the head of the set's arrow in red, since a blue one would say to go there. The meters stand on a plate
+under the sign, as the plates under real signs have them. What the player wants of the thing's picture is not said, so there are two:
+A, `edge-a-*.webp`, the sign alone with pointer and meters; B, `edge-b-*.webp`, the same with the game's own picture of the thing
+on a plate beside it, turned the way it comes.
+
+Each is laid at the place the game's badge has today (`game/crates/screens/src/badges.rs`), over stills of the new game: a phone of
+844 by 390 CSS px held across, and the same phone held upright, where the game lies on its side as it does today. A fire truck comes
+down the road and a robber along the sidewalk. `edge-?-alone.webp` is the sign alone on the two plain grounds. Blurred, the sign and its
+pointer read in both; in B the robber is still a man who runs, and the fire truck an orange vehicle. The meters are lost, as any number is.
+
+**How the edge was made:** the stills are the page of e36bad75bbb233b2313ea7c19cd0311c62b2fb23, seed 4242, day 3, she walks south for 1.2 s and east for 1.5 s
+(`game/crates/the-game/page/look.mjs --size 844x390 --ratio 3 --touch --bare --game-time`, and `--size 390x844`).
+`tools/svg-preview.sh --out RAW --scale 1.625 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
+and `tools/glance_sheet.py` lays out what it writes into `RAW/alone`.
 
 **The question mark** beside the chalk mark is an action and so is blue: "the ? needs to be blue since it is an action. Only the other
 symbol is brown" (the player, 12-28).

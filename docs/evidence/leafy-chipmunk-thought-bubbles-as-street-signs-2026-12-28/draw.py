@@ -1,7 +1,9 @@
-"""Writes the street signs of the thought bubbles, art/ui/thought_*.svg, and the two clouds they stand in.
+"""Writes the street signs of the thought bubbles, art/ui/thought_*.svg, the two clouds they stand in, and the sign at the
+screen's edge for what is coming, art/ui/edge_*.svg.
 
 Run at the repository's root: `python3 <this folder>/draw.py`. One file so that every rim, stroke and head has one
-measure. The signs are what is drawn; `compose.py` beside it puts them into the bubbles.
+measure. The signs are what is drawn; `compose.py` beside it puts them into the bubbles,
+and `edge.py` the edge's onto a picture of the game.
 """
 import re
 from math import cos, radians, sin
@@ -125,6 +127,23 @@ def clouds():
               f"     The signs' middle is ({w // 2}, 33.5), the lower dot's foot ({w // 2}, {h}).", body)
 
 
+def edge():
+    """What stands at the screen's edge, on the street itself and in no cloud: so each piece has an edge of its own round it."""
+    around = f'stroke-width="{2 * (RIM + OUTLINE):.1f}px" stroke-linejoin="round"'
+    write("edge_sign", (121, 110), (66, 60), "The sign at the screen's edge, red rim: something is coming. After the symbol of the German sign 101.", [
+        '<g transform="translate(3 3)">', f'<path d="M30 7 L53.8 48 L6.2 48 Z" fill="{WHITE}" stroke="{WHITE}" {around}/>',
+        f'<path d="M30 7 L53.8 48 L6.2 48 Z" fill="{RED}" stroke="{RED}" stroke-width="{2 * RIM}px" stroke-linejoin="round"/>',
+        shape("M30 7 L53.8 48 L6.2 48 Z", WHITE),
+        shape("M25.9 19.9 A4.1 4.1 0 0 1 34.1 19.9 L32.5 34.6 A2.5 2.5 0 0 1 27.5 34.6 Z"), dot(30, 42.2, 3.7), "</g>"])
+    head = "M5 4.4 L18.2 14 L5 23.6 Z"
+    write("edge_pointer", (44, 56), (22, 28), "The pointer beside the sign at the screen's edge: it comes from there. The head of the blue arrow, in red.\n     Drawn pointing right, laid at any turn round the sign.", [
+        f'<path d="{head}" fill="{WHITE}" stroke="{WHITE}" stroke-width="{2 * OUTLINE + 2}px" stroke-linejoin="round"/>',
+        f'<path d="{head}" fill="{RED}" stroke="{RED}" stroke-width="2px" stroke-linejoin="round"/>'])
+    for name, w, h, holds in (("edge_plate_meters", 34, 16, "how far off it is, in letters"), ("edge_plate_picture", 48, 36, "the picture of what is coming")):
+        write(name, (2 * w + 4, 2 * h + 4), (w + 2, h + 2), f"A plate beside the sign at the screen's edge, as real signs have one: it holds {holds}.", [
+            box(1, 1, w, h, 5.9), box(1 + OUTLINE, 1 + OUTLINE, round(w - 2 * OUTLINE, 1), round(h - 2 * OUTLINE, 1), 3.7, WHITE)])
+
+
 def tutorial():
     pram = [dot(12.5, 8.6, 3.9), stroke("M12 16.4 L11.6 22", BODY), stroke("M11.2 22.4 L7.6 30.6"), stroke("M12.4 22.4 L16 30.6"),
             stroke("M13.4 16 L21.6 18.4", THIN), shape("M23 19 H43 Q42.4 27.6 34.6 27.6 H30.6 Q23.6 27.6 23 19 Z M34.6 17 V8 Q42.6 8.6 43 17 Z"),
@@ -191,3 +210,4 @@ if __name__ == "__main__":
     clouds()
     tutorial()
     later_days()
+    edge()

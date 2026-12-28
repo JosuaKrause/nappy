@@ -1,0 +1,7 @@
+<!-- The pointer beside the sign at the screen's edge: it comes from there. The head of the blue arrow, in red.
+     Drawn pointing right, laid at any turn round the sign.
+     Canvas 44x56, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="56" viewBox="0 0 22 28" shape-rendering="geometricPrecision">
+  <path d="M5 4.4 L18.2 14 L5 23.6 Z" fill="#fbf9f2" stroke="#fbf9f2" stroke-width="6.4" stroke-linejoin="round"/>
+  <path d="M5 4.4 L18.2 14 L5 23.6 Z" fill="#d2232a" stroke="#d2232a" stroke-width="2" stroke-linejoin="round"/>
+</svg>
