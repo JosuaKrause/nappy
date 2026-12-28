@@ -9,3 +9,4 @@ mod rig;
 mod crowd_bodies;
 mod dog_walkers;
 mod escape_explosion;
+mod lesson_dog;
