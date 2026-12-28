@@ -456,7 +456,11 @@ impl Play {
         }
         let days = (&mut self.run, &mut self.trace, &mut self.told_at_dawn);
         let further = match self.dawning.take() {
-            None => first_light(&mut self.city, (&self.config, &self.made), (days.0, days.1)),
+            None => first_light(
+                (&mut self.city, &mut self.people),
+                (&self.config, &self.made),
+                (days.0, days.1),
+            ),
             Some(dawning) => go_on_dawning(
                 dawning,
                 (&mut self.city, &mut self.people),
@@ -527,7 +531,7 @@ impl Play {
     fn begin_the_next_day(&mut self) {
         if self.dawning.is_none() {
             self.dawning = Some(first_light(
-                &mut self.city,
+                (&mut self.city, &mut self.people),
                 (&self.config, &self.made),
                 (&mut self.run, &mut self.trace),
             ));
@@ -569,7 +573,11 @@ pub(super) fn dawn_whole(
     at: Option<Vec2>,
     (clock, opens): (&Rc<dyn WorkClock>, Opens),
 ) -> (Day, Events) {
-    let mut dawning = first_light(city, (config, made), (&mut *run, &mut *trace));
+    let mut dawning = first_light(
+        (&mut *city, &mut *people),
+        (config, made),
+        (&mut *run, &mut *trace),
+    );
     loop {
         let days = (&mut *run, &mut *trace, &mut *told);
         let city = (&mut *city, &mut *people);
@@ -580,12 +588,14 @@ pub(super) fn dawn_whole(
     }
 }
 
-/// The first piece of a dawn: the streets of the day.
+/// The first piece of a dawn: the streets of the day, once yesterday's cordon is down.
 pub(super) fn first_light(
-    city: &mut City,
+    (city, people): (&mut City, &mut People),
     (config, made): (&RunConfig, &Made),
     (run, trace): (&mut RunState, &mut RunTrace),
 ) -> Dawning {
+    let moves = people.lent_to_the_events().moves;
+    city.cordon.come_down(&mut city.today, moves);
     let day = DayInTheMaking::begin(city, run, config, made, trace);
     Dawning::Begun(Box::new(day))
 }

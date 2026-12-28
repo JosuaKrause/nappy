@@ -3,6 +3,7 @@
 mod table_file;
 
 use crate::chalk_marks::ChalkMarks;
+use crate::cordon::cordon_look;
 use figures::{CrowdLook, HerLook, ThoughtLook};
 use houses::RoofSilhouettes;
 use paint::{DrawList, Drawn, Pictures, Shape, SheetId};
@@ -10,6 +11,7 @@ use painter::Table;
 use rows::PictureSizes;
 use std::rc::Rc;
 use text_and_menus::LetterSheet;
+use the_cordon::CordonLook;
 use water_and_edge::{EdgeLook, FountainWater};
 
 /// The one kind of fountain whose water moves: the park's, by its name in the parks' table.
@@ -31,6 +33,7 @@ pub struct Made {
     pub(crate) edge: EdgeLook,
     pub(crate) fountain: FountainWater,
     pub(crate) chalk_marks: ChalkMarks,
+    pub(crate) cordon: CordonLook,
     problems: Vec<String>,
 }
 
@@ -57,6 +60,7 @@ impl Made {
         problems.extend(crowd.missing().iter().map(|name| lacks(name)));
         problems.extend(edge.missing().map(lacks));
         problems.extend(chalk_marks.missing().map(lacks));
+        let cordon = cordon_look(&pictures, &mut problems);
         Ok(Self {
             fountain: FountainWater::new(FOUNTAIN, &pictures),
             sizes: Rc::new(sizes),
@@ -69,6 +73,7 @@ impl Made {
             crowd,
             edge,
             chalk_marks,
+            cordon,
             problems,
         })
     }

@@ -629,6 +629,7 @@ dependencies = [
  "street-judge",
  "street-things",
  "text-and-menus",
+ "the-cordon",
  "the-event-manager",
  "the-run-log",
  "water-and-edge",

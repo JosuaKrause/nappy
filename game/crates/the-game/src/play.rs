@@ -1,5 +1,6 @@
 //! The game as it is played: a run, its city, the day, and **the order of a step**.
 
+use crate::cordon;
 use crate::day::DayInTheMaking;
 use crate::evening::day_over;
 use crate::events::AmongTheOthers;
@@ -89,6 +90,7 @@ struct Moved {
     camera: bool,
     events: bool,
     crowd: bool,
+    cordon: bool,
 }
 
 impl Moved {
@@ -98,8 +100,8 @@ impl Moved {
             StepPart::CameraDrawnTo => self.camera = true,
             StepPart::Events => self.events = true,
             StepPart::Crowd => self.crowd = true,
+            StepPart::Resistance => self.cordon = true,
             StepPart::Header
-            | StepPart::Resistance
             | StepPart::CarsMakeWay
             | StepPart::Day
             | StepPart::LedByAScene
@@ -455,8 +457,13 @@ impl Play {
             StepPart::SolidNearHer => {
                 self.solid.clear();
                 let near = Rect::at(self.day.her.now().place, Vec2::ZERO).grow(REACH);
-                let owners: [&dyn SolidThings; 4] =
-                    [&city.houses, &city.walls, &city.things, &city.dressing];
+                let owners: [&dyn SolidThings; 5] = [
+                    &city.houses,
+                    &city.walls,
+                    &city.things,
+                    &city.dressing,
+                    &city.cordon,
+                ];
                 for owner in owners {
                     owner.solid_within(near, &mut self.solid);
                 }
@@ -886,6 +893,12 @@ impl Play {
         if !self.config.leaves_out_the_crowd() {
             self.people.draw(of_the_crowd, &glows, made, list);
         }
+        cordon::draw(
+            &city.cordon,
+            drawn_at(self.moved.cordon, between),
+            made,
+            list,
+        );
         self.cast = [
             of_the_street,
             of_the_day.clone(),
@@ -1009,6 +1022,7 @@ impl Play {
         });
         let pictures = &self.made.pictures;
         self.events.draw(1.0, &[], pictures, &mut self.ahead);
+        cordon::draw(&self.city.cordon, 1.0, &self.made, &mut self.ahead);
         self.ahead.sheets(pictures)
     }
 

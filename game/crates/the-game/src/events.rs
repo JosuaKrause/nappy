@@ -5,9 +5,10 @@
 //! What a step hands them is `the_event_manager::AroundTheEvents`. **What the resistance's story puts in the street beside
 //! its tasks is one of who sends**: the neighbor who leaves for work, the raid, the market, the column. The tasks
 //! come behind them in the same part of a step, and the warnings of both are answered for by one owner
-//! ([`resistance::ResistanceWarnings`]). The cordon of day 12 is not there yet ([`NoCordonYet`]).
+//! ([`resistance::ResistanceWarnings`]). The cordon of day 12's park steps inside the happenings' part ([`CordonedPark`]).
 
 use crate::chalk_marks::MarksNow;
+use crate::cordon::CordonedPark;
 use crate::day::{Day, tree_of};
 use crate::ground::GroundNow;
 use crate::looks::EventLooks;
@@ -15,20 +16,18 @@ use crate::people::People;
 use crate::tasks_ask::TasksAsk;
 use crate::{City, Made};
 use an_event::{EveryAbility, Kit, WayOn};
-use base::{Cell, CellRect, DrawKind, RunTrace, Vec2};
+use base::{Cell, DrawKind, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
-use facts::{
-    CityNow, DayStreets, EventId, Mover, Moves, RegionPlan, RunState, ThroughRoads, Today,
-};
+use facts::{CityNow, DayStreets, EventId, Mover, RegionPlan, RunState, ThroughRoads};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use park_people::ParkPeople;
 use picture_tables::PlacementPictures;
 use ports::{
-    AllThatLands, AroundHer, CameraWay, Cordon, CordonSeen, DawnsDraw, DayReach, FrontOrder,
-    GroundForRows, HerOrder, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw, MakesTheRules,
-    ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Told, WorkClock,
+    AllThatLands, AroundHer, CameraWay, DawnsDraw, DayReach, FrontOrder, GroundForRows, HerOrder,
+    JudgeAsk, LiveEvents as _, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RulesAsk,
+    SendAsk, SendsToHer, SourceId, Told, WorkClock,
 };
 use resistance::{
     BesideHer, ForTheTask, ResistanceHappenings, ResistanceTasks, ResistanceWarnings,
@@ -81,29 +80,32 @@ struct WhoSends<'a> {
     happenings: &'a mut ResistanceHappenings,
     tasks: &'a mut ResistanceTasks,
     folk: &'a mut ParkPeople,
+    park: &'a mut CordonedPark,
     asks: &'a mut TasksAsk,
     districts: &'a RegionPlan,
 }
 
 impl WhoSends<'_> {
-    /// Has the happenings do something among all the others.
+    /// Has the happenings do something among all the others. **What was drawn for her walk as the park was cleared is laid on
+    /// it right behind**, since the cordon is lent nobody who sends things to her.
     fn happen(
         self,
         around: &mut AroundTheEvents<'_>,
         call: impl FnOnce(&mut ResistanceHappenings, &mut AroundHer<'_>, &mut BesideHer<'_>),
     ) {
         let (living, warnings) = self.manager.at_hand();
+        let around = &mut around.around_her(living, warnings);
+        let (cordon, park_ground) = self.park.lent();
         let mut beside = BesideHer {
             sender: self.sender,
-            cordon: &mut NoCordonYet::default(),
+            cordon,
             folk: self.folk,
-            park_ground: &mut NoCordonYet::default(),
+            park_ground,
         };
-        call(
-            self.happenings,
-            &mut around.around_her(living, warnings),
-            &mut beside,
-        );
+        call(self.happenings, around, &mut beside);
+        for plan in self.park.take_what_her_walk_is_owed() {
+            self.sender.ask(SendAsk::OnHerWay(plan), around);
+        }
     }
 
     /// Has the day's task do something among all the others. **What it drew for her walk on the way is laid on it right
@@ -124,7 +126,7 @@ impl WhoSends<'_> {
             confirms,
             sender: self.sender,
             happenings: self.happenings,
-            cordon: &mut NoCordonYet::default(),
+            cordon: self.park.lent().0,
             neighbors_walks: [aside, over],
             districts: Some(self.districts),
             sweeps: [[all, all_next], [one, one_next]],
@@ -133,41 +135,7 @@ impl WhoSends<'_> {
         for plan in lent.confirms.take_what_her_walk_is_owed() {
             lent.sender.ask(SendAsk::OnHerWay(plan), around);
         }
-    }
-}
-
-/// **The cordon of day 12's park and the ground kept for its way round, as long as `the-cordon` is not wired in
-/// here**: it goes up nowhere. Nothing asks it to before the task of that day can be done.
-#[derive(Default)]
-struct NoCordonYet {
-    seen: CordonSeen,
-}
-
-impl Cordon for NoCordonYet {
-    fn go_up(&mut self, _: CityNow<'_>, _: Cell, _: &[Cell]) {}
-    fn step(&mut self, _: f64, _: &mut AroundHer<'_>, _: &mut dyn ParkFolk) {}
-    fn come_down(&mut self, _: &mut Today, _: &mut Moves) {}
-    fn is_closed(&self) -> bool {
-        false
-    }
-    fn seen(&self) -> &CordonSeen {
-        &self.seen
-    }
-    fn shuts(&self, _: Vec2) -> bool {
-        false
-    }
-    fn is_empty_of_people(&self) -> bool {
-        false
-    }
-}
-
-impl KeptWalk for NoCordonYet {
-    fn forget(&mut self) {}
-    fn lay(&mut self, _: CityNow<'_>, _: Cell, _: &[Cell]) -> &[i32] {
-        &[]
-    }
-    fn outside(&mut self, _: CityNow<'_>, _: CellRect, _: &[Cell]) -> &[i32] {
-        &[]
+        self.park.hand_over_the_ground();
     }
 }
 
@@ -704,6 +672,7 @@ impl Events {
             blackout,
             park_people,
             tasks_ask,
+            cordon,
             ..
         } = &mut **city;
         let placards = self.tasks.placards_point_at(self.manager.living());
@@ -769,6 +738,7 @@ impl Events {
             happenings: &mut self.happenings,
             tasks: &mut self.tasks,
             folk: park_people,
+            park: cordon,
             asks: tasks_ask,
             districts: streets.region_plan(),
         };
