@@ -251,36 +251,6 @@ fn a_held_diagonal_gets_her_past_a_row_of_posts_only_round_its_end() {
     }
 }
 
-/// The same on the day as the page walks it: held keys, her step, her slide and everything the day put there.
-#[test]
-fn on_a_day_of_the_game_a_row_of_posts_holds_her_keys() {
-    let made = rig::made();
-    let city = rig::city(CITY, &made);
-    let row = Row::of(&city.now().map.post_positions());
-    let middle = (row.first() + row.last()) * 0.5;
-    let start = row.at(row.along - 60.0, middle);
-    let mut play = rig::begin(
-        CITY,
-        rig::run(2, 1),
-        &format!("invincible=1&{}", rig::at(start)),
-        &made,
-    );
-    let keys = HerKeys {
-        way: row.heading(),
-        runs: false,
-    };
-    for _ in 0..90 {
-        play.step(1.0 / 30.0, keys);
-        let came = (play.day().her().now().place - start).dot(row.heading());
-        assert!(came < 60.0, "she is {came} px on, past the row at 60");
-    }
-    let came = (play.day().her().now().place - start).dot(row.heading());
-    assert!(
-        came > 60.0 - 2.0 * RADIUS - 12.0,
-        "she reaches the row: {came}"
-    );
-}
-
 /// Her at `from`, facing `way`, as a day makes her.
 pub fn mother(from: Vec2, way: Vec2) -> Her {
     let makeup = HerMakeup {

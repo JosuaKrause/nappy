@@ -108,7 +108,8 @@ fn the_main_road_never_settles_her() {
 
 /// The day's one usable calm ground, checked against the crowd and the events together. The days are one run's, each
 /// banked as won before the next begins, so where she settled is remembered and the act's later days find that park
-/// spoiled. **Every day is asked for by `OLD_SWEEPS=all`**; without it the first day of acts III and IV, the loudest.
+/// spoiled. **Every day is asked for by `OLD_SWEEPS=all`**; without it days 8 and 9, the first two of act III, the
+/// second of which finds the first's park spoiled.
 #[test]
 fn every_day_keeps_a_park_quiet_enough_to_settle_in() {
     let made = rig::made();

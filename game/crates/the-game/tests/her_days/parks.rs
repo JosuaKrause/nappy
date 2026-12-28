@@ -259,14 +259,14 @@ fn she_comes_through_the_narrowest_lanes_of_a_park() {
         "the narrowest is {narrowest}"
     );
 
-    // Every lane is asked for by `OLD_SWEEPS=all`; without it the two narrowest beside each kind.
+    // Every lane is asked for by `OLD_SWEEPS=all`; without it the narrowest beside each kind.
     if !rig::asks_all() {
         lanes.sort_by(|a, b| a.2.width().total_cmp(&b.2.width()));
         let mut taken: BTreeMap<&str, usize> = BTreeMap::new();
         lanes.retain(|(_, kind, _)| {
             let n = taken.entry(kind).or_default();
             *n += 1;
-            *n <= 2
+            *n <= 1
         });
     }
 
@@ -299,7 +299,7 @@ const BEFORE: f64 = 45.0;
 const OFFSETS: [f64; 11] = [
     -24.0, -16.0, -12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0, 24.0,
 ];
-const A_FEW_OFFSETS: [f64; 4] = [-16.0, 0.0, 12.0, 16.0];
+const A_FEW_OFFSETS: [f64; 3] = [-16.0, 0.0, 16.0];
 const DEAD_ON: f64 = 12.0;
 
 /// One tree of each kind, with its own body and nothing else.
