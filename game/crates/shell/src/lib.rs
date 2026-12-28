@@ -18,6 +18,8 @@ mod pace;
 mod sent_home;
 mod sheets;
 mod start_times;
+#[cfg(test)]
+mod tests;
 mod trouble;
 
 pub use browser::{Card, run};
