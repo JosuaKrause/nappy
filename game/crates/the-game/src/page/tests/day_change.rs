@@ -157,3 +157,28 @@ fn the_evening_is_seen_before_the_next_day_is_made() {
     }
     assert!(is_making(&desk));
 }
+
+/// A tap on the screen holds the button's look for two pictures before it goes on, and a key goes on at once. A key
+/// inside those two pictures goes on, and the tap's own continue is dropped: from a hard run's last nerve the ending is
+/// seen and not passed. Carries over the case of `tests/test_run_flow.gd` on the run-over screen.
+#[test]
+fn a_tap_and_then_a_key_show_the_ending_and_go_no_further() {
+    let query = "hard&day=11&nerves=1&daylight=0.002";
+    let (mut page, mut desk) = Desk::walked(query, WIDE, false);
+    to_the_evening(&mut page, &mut desk);
+    for _ in 0..20 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(
+        !is_said(&page, "GAME OVER"),
+        "the screen before it, which goes on"
+    );
+    desk.show(&mut page, 1, 0.0, &click(Vec2::new(640.0, 60.0)));
+    desk.press(&mut page, Key::Space);
+    for _ in 0..60 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_eq!(page.front.stands(), Stands::Summary);
+    assert!(is_said(&page, "GAME OVER"), "the run's last screen");
+    assert_eq!(play_of(&page).run().header().ending(), base::Ending::Bad);
+}
