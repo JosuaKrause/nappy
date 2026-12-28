@@ -503,3 +503,19 @@ fn a_page_closed_in_the_middle_of_a_day_is_opened_again_as_the_old_games_is() {
     let found = differing("closed", &[]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
+
+/// The last nerve of a normal run lost at dusk: back to the checkpoint, in a city made anew and out of her door there, and
+/// that day closed on its evening's screen and gone on with.
+#[test]
+fn a_run_back_at_its_checkpoint_goes_on_as_the_old_games_does() {
+    let found = differing("last-nerve", &[(AT_REST, 81, 3)]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// A hard run closed in its fifth day: a nerve for that, the last one for closing it again, and its ending in the place of
+/// the day. A new run follows at the title, which may be a hard one, and is closed in turn.
+#[test]
+fn a_hard_run_closed_twice_ends_as_the_old_games_does() {
+    let found = differing("hard", &[(AT_REST, 81, 1)]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}

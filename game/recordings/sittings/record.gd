@@ -39,6 +39,7 @@ var _save: KeptSave
 var _kept: FileAccess
 var _is_the_first_picture := false
 var _waits_for_the_title := false
+var _is_loaded_anew := false
 var _input: Dictionary[int, PackedStringArray] = {}
 
 
@@ -157,7 +158,7 @@ func _boot() -> void:
 	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
 	_main.use_run_log(silent)
 	_main.use_sitting_home(_home)
-	_main.use_reload(func() -> void: _reload.call_deferred())
+	_main.use_reload(func() -> void: _is_loaded_anew = true)
 	if _save:
 		_main.use_save(_save)
 	_state = State.new(_main)
@@ -165,7 +166,8 @@ func _boot() -> void:
 	add_child(_main)
 
 
-## The game loads its scene anew, as it does for a restart and for a run back at its checkpoint.
+## The game loads its scene anew, as it does for a restart and for a run back at its checkpoint: once the picture in which
+## it asked for that is over, when the engine changes a scene.
 func _reload() -> void:
 	_main.free()
 	_boot()
@@ -241,6 +243,10 @@ func _press(word: String) -> void:
 
 ## The end of a picture: what stands is written, and what is pressed is heard at the beginning of the next.
 func _end_the_picture() -> void:
+	if _is_loaded_anew:
+		_is_loaded_anew = false
+		_reload.call_deferred()
+		return
 	if _state.day() == null or _state.crowd() == null or not (_main.get("_title") as TitleScreen).is_node_ready():
 		return
 	if _is_the_first_picture:

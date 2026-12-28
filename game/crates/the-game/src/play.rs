@@ -250,7 +250,8 @@ impl Play {
                 flow.open_title();
                 day.step_out = None;
             }
-            Opens::AtHerDoor => flow.engage(),
+            // Nothing stands before the walk, and the walk has not begun.
+            Opens::AtHerDoor => {}
             Opens::OnHerWalk => {
                 flow.engage();
                 day.flow.engage(&mut Vec::new());
@@ -341,6 +342,10 @@ impl Play {
         self.carried_out.clear();
         self.moved = Moved::default();
         let mut pause = self.pause();
+        // Before anything of the step, so that a run settled in it has it.
+        if pause == Pause::No && self.end().is_none() {
+            self.run.header_mut().count_a_play_tick();
+        }
         for part in CITY_STEP {
             let ended = self.end().is_some();
             let runs = if ended && pause == Pause::No {
@@ -359,6 +364,7 @@ impl Play {
                 // She was handed over: the step is one of her walk from here on, and what went by as a morning is made up. The
                 // day's own tick is the flow's.
                 pause = Pause::No;
+                self.run.header_mut().count_a_play_tick();
                 for owed in OWED_AS_SHE_IS_HANDED_OVER {
                     self.take_the_part(owed, delta, (keys, at));
                 }
@@ -379,9 +385,6 @@ impl Play {
         }
         if pause == Pause::Still {
             return;
-        }
-        if pause == Pause::No {
-            self.run.header_mut().count_a_play_tick();
         }
         // The old game runs them once a frame, behind every part of the step, on the picture the camera has come to.
         let view = self.crowd_view();
