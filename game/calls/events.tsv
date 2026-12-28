@@ -849,9 +849,6 @@ an-event	WayIn	way_from	calls	1	src/events/simulation/behaviours/event_route_wal
 ## resistance
 hints	ContactPoint	MARK	reads	1	src/player/hints/hint_pictures.gd:161	rows::picture_names::MARK
 frame-figures	ContactPoint	is	asks	1	src/telemetry/frame_recorder.gd:223	paint::DrawList::count_as
-the-cordon	HandPlaces	corner	calls	1	src/resistance/carried_poles.gd:46
-the-cordon	HandPlaces	hand	calls	1	src/resistance/carried_poles.gd:50	ports::HandPlaces::hand
-the-cordon	HandPlaces	new	makes	1	src/resistance/park_cordon.gd:1574
 the-run-log	ResistanceDirector	contact_position	calls	1	src/telemetry/telemetry_observer.gd:1085
 day-flow	ResistanceDirector	start_day	calls	1	src/run/day_director.gd:327	away: the root starts the resistance at Start::StartTheResistance
 the-event-manager	ResistanceDirector	target_ground	calls	1	src/events/simulation/day_planner.gd:240	facts::plan::placing::target_ground
