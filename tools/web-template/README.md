@@ -62,8 +62,8 @@ owner is one of these (`answers_for_owner`), and such an owner is asked as in st
 the patched source refuses to compile.
 
 **Who runs it: the release page alone.** The editor, the debug page, `tools/test.sh` and
-`tools/check.sh` run the stock engine, so no suite says anything about the patch. Two things do, both in
-`.github/actions/web-browser-check`: `../check-web-engine.sh`, which asks the known ways a name can come
+`tools/check.sh` run the stock engine, so no suite says anything about the patch. Two things do, both run
+by the `web-browser-check` action of a tag of the game in Godot: `../check-web-engine.sh`, which asks the known ways a name can come
 to mean another function (`patches/cases/`) and holds the engine to the right answers, and the
 browser check, which plays the game but would notice a wrong function only where the day goes wrong
 by it.
@@ -127,12 +127,11 @@ published release. Restore release capabilities as part of adding the feature:
 5. Measure the rebuilt WebAssembly engine with the same fixed-gzip method as the existing engine
    comparison and put the new gzip engine size in the pull request.
 
-Changes under `tools/web-template/`, including `profile.args`, automatically trigger the
-`web-template` workflow. Under GitHub's
+A change under `tools/web-template/` reaches the site only in a tag of the game in Godot, so it is checked
+by hand: the checks above, on the template it builds. Under GitHub's
 [default cache retention](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#usage-limits-and-eviction-policy),
-an unused template cache can be evicted after more than seven days; CI's `browser` job restores it
-on every code pull request and every push to `main`, and whichever job next finds it missing
-compiles it again.
+an unused template cache can be evicted after more than seven days, and whichever deploy next builds
+such a tag anew compiles it again.
 
 The preset's desktop texture-compression switch is not evidence of each texture's encoding.
 The actual pack inspection in the engine comparison checks the GST2 payload headers; browser
@@ -161,15 +160,10 @@ After changing the patch, the pins or the build's options, also ask the engine i
 tools/check-web-engine.sh --browser /path/to/google-chrome --output /tmp/new-engine-check
 ```
 
-The build, both checks and the export are one composite action,
-`.github/actions/web-browser-check`, which three workflows run. CI's `browser` job runs it on every
-pull request that is not docs-only and on every push to `main`, and the `test` check the version-tag
-ruleset requires waits for it, so a commit whose release export fails in Chrome cannot be tagged.
-The `web-template` workflow runs it without any publication permission for changes to the build
-inputs, beside the browser-scratch fixtures and the Node 22 startup checks, and supports manual
-dispatch. The deploy runs it once more on the tagged commit, against the very files it publishes,
-before uploading the Pages artifact. All three restore the same verified template cache, so an
-ordinary pull request downloads no compiler.
+The build, both checks and the export are one composite action in a tag of the game in Godot, its own
+`.github/actions/web-browser-check`. The deploy runs it on that tag's commit, against the very files it
+publishes, where it has no cached build of the tag: for the release at the root and for the old game at
+`/old/`. It restores a template verified before from the cache and compiles one where there is none.
 
 The engine comparison under `docs/evidence/web-package-size-2026-09-30/` records source/toolchain
 provenance, local gzip sizes and browser results. Local gzip bytes are not observed CDN transfer
@@ -204,4 +198,4 @@ graceful close and leaves it behind when it is stopped with a signal. So the har
 removed, kept (with the reason) or not attributed (with the evidence missing). A name or a date
 alone never makes a directory the run's. `browser-scratch.test.mjs` checks these rules against
 fixture directories held open by a stand-in process, never against a real browser or system
-directory; the `web-template` workflow runs it with `node --test`.
+directory; `node --test tools/web-template/browser-scratch.test.mjs` runs it.

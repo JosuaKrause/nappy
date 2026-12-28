@@ -130,15 +130,15 @@ the check name it. So a red one is reproduced here with the same command.
   silently on the page, and a fetch, a key, the store and WebGL are only on the page. Equal to the bit
   says nothing about how it feels, nor about the speed on a phone, which is measured in a release
   build on the phone.
-- **The page is built and played by CI's job `page`** (`.github/actions/new-page`, which the deploy runs before it
-  keeps `rc/next/`), since `check` runs no browser: "The new game's page" below says what it holds.
+- **The page is built and played by CI's job `page`** (`.github/actions/new-page`, which the deploy runs through
+  `.github/actions/web-browser-check`), since `check` runs no browser: "The new game's page" below says what it holds.
 - **Two pictures are compared only when the browser drew both by software**, since a graphics card's
   pixels differ from the next one's.
 - **A change to a contract is checked over the whole workspace**, `tools/game.sh check` with no name.
 
 ## The new game's page
 
-**CI's job `page` builds the page the way the deploy does and plays it in the runner's Chrome.** It runs on every
+**CI's job `page` builds the page by the recipe the deploy runs and plays it in the runner's Chrome.** It runs on every
 push to `main` and on a pull request whose tests were asked for that changes `game/`, `art/`, `assets/` or what the job
 is made of (`tools/ci_classify.py`, `skips_new_page`; a Markdown file counts for nothing). `tools/ci-local.sh --only
 page` runs the same here, and each failure is a sentence that says what a player would see, with pictures kept only then.
@@ -156,13 +156,9 @@ is and nothing is sent. Then the shell's own check (`game/crates/shell/page/chec
 phone, another browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those
 seconds. Its bound is on bytes and says nothing of how long a phone takes with them.
 
-**On a push to `main` a failure of `page` does not fail `test`**, since the deploy publishes nothing without `test` and
-the game that is played must not wait for the new one: the run is red, `test` warns, and the deploy tries the page
-itself. On a pull request it fails `test`. The deploy only says a page that is over the bound.
-
-**Where the deploy's own page fails, `rc/next/` keeps the last page that passed**, since the player plays there: each
-one that passes is saved in the workflow's cache under its build's name, the deploy lays out the newest and its summary
-says which build that is. With none kept (no page has passed yet, or GitHub dropped the cache) `rc/next/` is left out.
+**On a push to `main` a failure of `page` does not fail `test`** (the job `test` in `ci.yml`), though the deploy
+builds `/rc/` by the same recipe: the run is red, `test` warns, and the deploy's own build of `main` fails on what
+`page` fails on, so nothing new is published unless that push moved the root. On a pull request it fails `test`.
 
 ## What `test` means on each kind of pull request
 
@@ -244,15 +240,13 @@ was doing it to herself with the run button and nothing said so.
 
 **A green suite says nothing about whether the old game's page starts.** The suite and `check.sh` run
 headless, so they never meet the browser's keyboard events, its IndexedDB save or the Wasm runtime
-the custom template builds. CI's `browser` job exports the release build the way the deploy does
-(`.github/actions/web-browser-check`, which both run) and runs
-`tools/web-template/browser-check.mjs` on it — the title, keyboard play, a day save and its reload,
-day 2, days 8 and 14 booted by query, and the escape interior — so a commit that passes every
-shard but cannot start a day on the page fails `test`, and the tag ruleset refuses to release it.
-It cannot hear audio, plays no day at full length (day 1 is won through ordinary input from a
-nearly settled baby, which reaches the summary and day 2, and days 8 and 14 are booted by query
-rather than reached), and judges no picture: its screenshots, kept with `result.json` as the job's
-artifact when it does not pass, are evidence somebody has to open.
+the custom template builds. A tag of the game in Godot is exported and played in Chrome by its own
+`web-browser-check` action (`tools/web-template/browser-check.mjs`: the title, keyboard play, a day
+save and its reload, day 2, days 8 and 14 booted by query, and the escape interior) before the deploy
+publishes a build of it that is not cached. It cannot hear audio, plays no day at full length (day 1
+is won through ordinary input from a nearly settled baby, which reaches the summary and day 2, and
+days 8 and 14 are booted by query rather than reached), and judges no picture: its screenshots, kept
+with `result.json` as the job's artifact when it does not pass, are evidence somebody has to open.
 
 **A green `check.sh` says nothing about whether the game looks right** — a headless run calls
 `_draw()` and emits `draw` like any other, but its dummy renderer makes no pixels. Real bugs found

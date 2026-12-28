@@ -285,7 +285,8 @@ test's time in a shard's log) and to diagnose an ask that started no run. `tools
 **The root serves a named release and `/rc/` serves `main`**: `https://nappy.josuakrause.com/`
 serves the release `tools/root-release.txt` names, never a candidate, and `/rc/`, the release
 candidate, is the build of `main` at every push to it, with no tag (inbox #1811 in speckled-elk), so
-**a fix on `main` is a fix at `/rc/`, not at the root**. **Publishing needs its
+**a fix on `main` is a fix at `/rc/`, not at the root**. `/old/` serves the game in Godot, from the
+tag `tools/old-game.txt` names. **Publishing needs its
 own go-ahead from the player in the current session**, and so does moving the root (the builder's
 proposal, sunny-hawk); the standing merge permission is not release permission. A release is cut
 with `tools/release.sh <major|minor|patch>`, which prints its plan and
