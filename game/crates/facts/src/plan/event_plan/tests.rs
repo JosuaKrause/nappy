@@ -798,3 +798,20 @@ fn the_gap_between_two_plans_is_to_the_nearest_of_their_places_and_walks() {
     assert_eq!(along.gap_to(&ends_beside), 30.0);
     assert_eq!(ends_beside.gap_to(&along), 30.0);
 }
+
+/// Carried from `tests/test_events_costs.gd`: nothing else stands in the whole field of what ends the day, but for two:
+/// what pursues her, whose field follows her and can be kept clear nowhere, and what was placed as a wall.
+#[test]
+fn a_deadly_event_keeps_its_field_clear_unless_it_pursues_or_is_a_wall() {
+    let (pursuer, standing) = (row("alley_robbery"), row("reversing_lorry"));
+    assert!(pursuer.ends_the_day() && pursuer.pursues());
+    assert!(standing.ends_the_day() && !standing.pursues());
+    let keeps = |row: &Rc<EventDef>, role| {
+        let mut plan = EventPlan::new(row, HERE, &[]);
+        plan.give_role(role);
+        plan.keeps_its_field_clear()
+    };
+    assert!(!keeps(&pursuer, BlockerRole::Friction));
+    assert!(keeps(&standing, BlockerRole::Friction));
+    assert!(!keeps(&standing, BlockerRole::Wall));
+}

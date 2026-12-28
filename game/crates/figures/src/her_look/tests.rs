@@ -3,10 +3,14 @@
 //! `tests/test_danger.gd` and what `tests/test_stroller.gd` asks of her drawing.
 //!
 //! `draw()` itself lays her shadows through `paint::cast`, so these ask the three steps of it one by one.
+//!
+//! With them what `tests/test_visuals.gd` asks of the figures' own pictures: they stand on their ground, the wheels
+//! end on the shoes' row, and no dark bar stands over the hood.
 
 use super::*;
-use base::GroundShape;
+use base::{GroundShape, sixteen_direction};
 use paint::FakePictures;
+use rows::city_kit::drawn_art::{self, SOLID};
 
 /// A table with every picture her look asks for, each 20 by 40.
 fn table() -> FakePictures {
@@ -670,4 +674,105 @@ fn carrying_the_cue_hangs_over_her_own_place_34_px_to_the_side_of_a_mark() {
     assert_eq!(rig.marks(&her)[0].1, Vec2::new(0.0, -50.0));
     her.alert = Alert::Soon;
     assert_eq!(rig.marks(&her)[0].1, Vec2::new(34.0, -50.0));
+}
+
+/// The names of the pictures of the parents and the stroller: what her look asks of a table that has none.
+fn figure_pictures() -> Vec<String> {
+    let mut asked: Vec<String> = HerLook::new(&FakePictures::default())
+        .missing()
+        .iter()
+        .filter(|name| name.starts_with("illustrated/"))
+        .cloned()
+        .collect();
+    asked.sort();
+    asked.dedup();
+    asked
+}
+
+/// A parent, pushing the stroller or carrying the baby, and the stroller are drawn by the point of the ground they
+/// stand on, which is the same few rows over the lower edge of every picture of a figure: a standing parent's shoes
+/// and the stroller's wheels reach down to it.
+#[test]
+fn the_parents_and_the_stroller_stand_on_their_ground() {
+    let names = figure_pictures();
+    assert!(names.len() >= 1000, "only {} pictures", names.len());
+    for named in names {
+        let art = drawn_art::picture(&named);
+        let shown = art
+            .rect_within((0, 0, art.width(), art.height()), 3)
+            .unwrap_or_else(|| panic!("{named} has nothing on it"));
+        let is_stroller = named.starts_with("illustrated/stroller/");
+        if !is_stroller && !named.contains("/stand_") {
+            continue;
+        }
+        let below = if is_stroller {
+            STROLLER_BELOW_THE_GROUND
+        } else if named.contains("-carrying/") {
+            CARRYING_BELOW_THE_GROUND
+        } else {
+            PUSHING_BELOW_THE_GROUND
+        };
+        assert!(
+            shown.end().y() > (art.height() - below as i64) as f64,
+            "{named} does not reach the ground it stands on: row {} of {}",
+            shown.end().y(),
+            art.height()
+        );
+    }
+}
+
+/// How far the lowest row of the picture `named` that is more than half covered ends from the picture's lower edge,
+/// in px, up being negative.
+fn solid_bottom(named: &str) -> f64 {
+    let art = drawn_art::picture(named);
+    let solid = art
+        .rect_within((0, 0, art.width(), art.height()), SOLID)
+        .expect("something solid");
+    solid.end().y() - art.height() as f64
+}
+
+/// From the side the stroller's near wheels end on the row the parent's shoes end on, put down as the look puts the
+/// two down (PLAYTEST-65).
+#[test]
+fn the_strollers_wheels_end_level_with_the_shoes() {
+    for way in [0, 8] {
+        let stroller = solid_bottom(&rows::picture_names::stroller_region(way as i64))
+            + STROLLER_BELOW_THE_GROUND
+            + STROLLER_PLACES[way].y();
+        for parent in ["mother", "father"] {
+            let named = format!(
+                "illustrated/{parent}/stand_{}",
+                sixteen_direction::WAYS[way]
+            );
+            let shoes = solid_bottom(&named) + PUSHING_BELOW_THE_GROUND;
+            assert_eq!(
+                stroller, shoes,
+                "the wheels and the shoes of {named} end on two rows under the ground"
+            );
+        }
+    }
+}
+
+/// Going south the stroller is drawn without its bar, which stood as a black edge over the hood (minty-hedgehog
+/// #442): nothing in the hood's upper half is as dark as the bar is.
+#[test]
+fn no_dark_bar_stands_over_the_hood_going_south() {
+    let art = drawn_art::picture(&rows::picture_names::stroller_region(4));
+    let shown = art
+        .rect_within((0, 0, art.width(), art.height()), 3)
+        .expect("a stroller");
+    let top = shown.position.y() as i64;
+    let mut darkest = u8::MAX;
+    for y in top..top + 8 {
+        for x in 0..art.width() {
+            if art.shows(x, y, SOLID) {
+                let [r, g, b, _] = art.pixel(x, y);
+                darkest = darkest.min(r.max(g).max(b));
+            }
+        }
+    }
+    assert!(
+        f64::from(darkest) / 255.0 > 0.3,
+        "something over the hood is as dark as the bar ({darkest} of 255)"
+    );
 }

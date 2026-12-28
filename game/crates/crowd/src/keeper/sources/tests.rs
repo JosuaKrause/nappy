@@ -4,11 +4,11 @@ use super::*;
 use crate::keeper::tests::bare_streets;
 use crate::walkers::Kit;
 use crate::{Arcs, Curbs, Keeper};
-use base::{CitySizes, HerGround, StreetLattice};
+use base::{Cell, CitySizes, HerGround, StreetLattice, TileType};
 use facts::{CityDraft, CityMap, CityNow, CrowdLanes, Gates, Moves, Today, TrafficSignals};
 use ports::{
-    AroundTheCrowd, CarId, CrowdId, CrowdView, FakeCrowd, FakeLaneBody, FakePastHer, FakeWays,
-    WalkerId,
+    AroundTheCrowd, Burst, CarId, CrowdId, CrowdView, FakeCrowd, FakeLaneBody, FakePastHer,
+    FakeWays, WalkerId,
 };
 use rows::EventCatalogue;
 
@@ -166,4 +166,45 @@ fn a_source_of_the_crowd_answers_as_its_body_does() {
     assert!(!keeper.will_be_lethal(walker, &city, &before_the_car));
     assert!(!keeper.will_be_lethal(gone, &city, &before_the_car));
     assert!(keeper.row_of(walker).is_none());
+}
+
+/// Carried from `tests/test_wall_shield.gd`: the halo picks among what the crowd names, so a body behind a wall is
+/// none of it, however near.
+#[test]
+fn a_body_behind_a_wall_is_no_source_at_her_place() {
+    let (mut keeper, map, him, _) = walker_and_car();
+    // Startled, he is heard far enough for a wall to lie between.
+    keeper.bodies[0].startle(Burst {
+        intensity: 18.0,
+        seconds: 5.0,
+        inner: 45.0,
+        outer: 400.0,
+    });
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let tile = map.grid().tile_at(him);
+    let at = map.grid().middle_of(tile + Cell::new(0, 2));
+    let walled = |has_a_wall: bool| {
+        let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+        for x in -3..=3 {
+            let between = tile + Cell::new(x, 1);
+            let kind = if has_a_wall {
+                TileType::Building
+            } else {
+                TileType::Sidewalk
+            };
+            draft.set_tile(between, kind);
+        }
+        draft.finish()
+    };
+    for has_a_wall in [false, true] {
+        let ground = walled(has_a_wall);
+        let today = Today::new(&ground);
+        let city = CityNow {
+            map: &ground,
+            today: &today,
+        };
+        let walker = SourceId::Crowd(CrowdId::Walker(WalkerId(0)));
+        let named: Vec<SourceId> = keeper.sources_at(&city, at).iter().map(|it| it.0).collect();
+        assert_eq!(named.contains(&walker), !has_a_wall, "{has_a_wall}");
+    }
 }
