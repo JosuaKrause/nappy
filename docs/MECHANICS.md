@@ -1271,29 +1271,29 @@ which is how a hundred cars read as a street you can ignore. The licence for spe
 locally is that continuity of a car you cannot see is unobservable, so it is free to give away, and
 density where somebody is looking is not.
 
-**The camera leads her the way she walks, and further up the screen than down it** by a grown
-figure's height (`Stroller.lead_for()`). A figure stands upward from its feet, so what comes down the
-screen at her is whole in the picture that much later than what comes up it; with the further reach
-the two are seen whole equally far off. The further reach eases in more slowly than the rest of the
-lead, so a turn up the screen stays soft.
+**The camera leads her the way she walks, and further up the screen than down it** by a grown figure's height
+(`lead_for()`, `game/crates/her/src/camera.rs`). A figure stands upward from its feet, so what comes down the
+screen at her is whole in the picture that much later than what comes up it; with the further reach the two are
+seen whole equally far off. The further reach eases in more slowly than the rest of the lead, so a turn up the
+screen stays soft.
 
-**The longer she keeps going one way, the further the picture reaches that way** (`LeadGrowth`): by up
-to `Tuning.CAMERA_LEAD_GROWS_ACROSS` across the screen, `CAMERA_LEAD_GROWS_DOWN` down it and
-`CAMERA_LEAD_GROWS_UP` up it. Nothing is added in the first 46 px of her walk (0.4 s), and the whole of it is there
-after 276 (2.2 s), worked from her pace (`LeadGrowth.WHOLE_AFTER`). A step round somebody, a tap or a short stop leaves the picture still; a turn she keeps to
-carries the added reach over to the new way, a walk the game leads her on adds nothing, and when she stands it goes away softly, the lead of her
-first steps staying. So a street she walks down shows more of what is coming, and whoever comes from
+**The longer she keeps going one way, the further the picture reaches that way** (`LeadGrowth`): by up to
+`tuning::CAMERA_LEAD_GROWS_ACROSS` across the screen, `CAMERA_LEAD_GROWS_DOWN` down it and
+`CAMERA_LEAD_GROWS_UP` up it. Nothing is added in the first 46 px of her walk (0.4 s), and the whole of it is
+there after 276 (2.2 s), worked from her pace (`WHOLE_AFTER`, `game/crates/her/src/camera/lead_growth.rs`). A
+step round somebody, a tap or a short stop leaves the picture still; a turn she keeps to carries the added reach
+over to the new way, a walk the game leads her on adds nothing, and when she stands it goes away softly, the
+lead of her first steps staying. So a street she walks down shows more of what is coming, and whoever comes from
 behind her is seen later, but for the warning at the screen's edge, which stands until she can see him.
 `--lead-grows` plays another reach.
 
-**The crowd is a field.** `CrowdField` is a `CROWD_FIELD_RADIUS` box centred on the player.
-Agents that pass the edge they are heading for — or fall further behind the edge they came in
-at than the entry band is deep, or end up on a street the box no longer reaches — are recycled
-into a band outside the edge they will re-enter through. `Tuning.CROWD_PEDESTRIANS_PER_ACT` and
-`CROWD_CARS_PER_ACT` are populations *of the field*. **That band never crosses the map's own true
-edge**: a walker or a car on an ordinary street re-enters from inside the map, out of sight, and
-only a car on the spine re-enters through the tunnel or off the bridge — see docs/CITY.md, "Life
-on the streets".
+**The crowd is a field.** `Field` (`game/crates/crowd/src/walkers/field.rs`) is a `CROWD_FIELD_RADIUS` box
+centred on the player. Agents that pass the edge they are heading for — or fall further behind the edge they
+came in at than the entry band is deep, or end up on a street the box no longer reaches — are recycled into a
+band outside the edge they will re-enter through. `tuning::CROWD_PEDESTRIANS_PER_ACT` and `CROWD_CARS_PER_ACT`
+are populations *of the field*. **That band never crosses the map's own true edge**: a walker or a car on an
+ordinary street re-enters from inside the map, out of sight, and only a car on the spine re-enters through the
+tunnel or off the bridge — see docs/CITY.md, "Life on the streets".
 
 The radius has one floor and it is the screen: half the viewport diagonal is the furthest
 anything visible can be from the camera, so an agent recycled outside that is always off-camera
@@ -1313,23 +1313,21 @@ precinct's paving and a van parked on its lane, which is not a junction and so i
 pocket record. It does the same thing for the same reason: it stands, and it goes when nobody is
 looking.
 
-**A car a body lands on is the third.** A body placed after dawn can land on a lane where a car
-already stands: a unit's stall or barrier drawn as she comes near it (900px or more from her, out
-of her view), day 13's roadblock swapped in across a section, a mast put up, a place put on her
-route, a siting moved. `City` hands the events' streaming the crowd's `Crowd.recycle_cars_on()`,
-which `EventStreaming.add()` (a plan new to the walk: the draw, the swap, the mast, a route's place)
-and `EventStreaming.move_the_body()` (a plan the walk already holds that the director sites on her
-way, the first time or again: day 3's fire, a poster crew, a route's mast before it is in the
-world) call, through one routine, with the ground the body stands on
-(`EventSpawner.footprint_of()`) once the body is recorded, so the car's new place is
-rolled with the body already on the map. Every car whose body covers one of those tiles is
-recycled (`LaneMover.leave_if_unseen()`). A car can stand there because the crowd's field reaches
-further than a draw's distance: its box's corners are 1,131px from her, and a lane's entry band
-runs 420px beyond the box's edge. A draw lands about 870px or more from her, far past `OUT_OF_SIGHT`, so on a played day every
-such car is out of view; a body put down near her, as day 13's swapped roadblock is, can have a car
-under it in view, and the check against `OUT_OF_SIGHT` is what keeps it from vanishing there. A car
-it finds in view is left alone and drives out of the body, as a walker walks out: it is in no
-pocket, so the pocket rule above does not hold it. A walker needs none of this.
+**A car a body lands on is the third.** A body placed after dawn can land on a lane where a car already stands:
+a unit's stall or barrier drawn as she comes near it (900px or more from her, out of her view), day 13's
+roadblock swapped in across a section, a mast put up, a place put on her route, a siting moved. A plan new to
+the walk (the draw, the swap, the mast, a route's place) and a plan the walk already holds that the director
+sites on her way, the first time or again (day 3's fire, a poster crew, a route's mast before it is in the
+world), lay their body through one routine (`take_the_ground_of()`, `game/crates/ports/src/live_events.rs`),
+which notes the ground the body stands on (`BodyStance::of_plan()`) once the body is recorded; the root hands
+those tiles to the crowd's `recycle_cars_on()` before the crowd steps, so the car's new place is rolled with the
+body already on the map. Every car whose body covers one of those tiles is recycled (`leave_if_unseen()`). A car
+can stand there because the crowd's field reaches further than a draw's distance: its box's corners are 1,131px
+from her, and a lane's entry band runs 420px beyond the box's edge. A draw lands about 870px or more from her,
+far past `OUT_OF_SIGHT`, so on a played day every such car is out of view; a body put down near her, as day 13's
+swapped roadblock is, can have a car under it in view, and the check against `OUT_OF_SIGHT` is what keeps it
+from vanishing there. A car it finds in view is left alone and drives out of the body, as a walker walks out: it
+is in no pocket, so the pocket rule above does not hold it. A walker needs none of this.
 
 **Sealed-off ground has walkers in it, and they keep walking.** *(2026-09-19: "they should be able
 to spawn inside a closed off section but shouldn't stand in one place but instead walk until they
@@ -1341,29 +1339,28 @@ that ground look like a trap was walkers giving a street up from a junction away
 one junction they had left, which is fixed where it was caused — see "The crowd goes round a seal"
 above — rather than by emptying the ground of people.
 
-**The morning's own placement is unpacked before the first frame is drawn.** Every car is placed
-without consulting the ones already placed, so some of them start inside each other, and the
-front-to-back resolve is what pulls them apart. A day starts from an idle frame — the engine draws
-what was placed and only then reaches the physics tick that would correct it — so a correction left
-to the first frame is a car jumping most of its own length on the street she is standing in, on the
-first thing she sees. `Crowd.start_day()` therefore runs that resolve itself, once, before returning.
-**It is the overlap resolve and nothing else**: no car is given a position, and a car that was not
-inside another one does not move at all. Spacing the morning out to a minimum headway would be a
-different thing and is not done — it would turn a random morning into platoons and make every street
-read as busier than the day asked for. **And the index a car looks at is filled from that resolve
-before `start_day()` returns**, since the first frame's turns and recycles ask it whether the road
-is free before any frame has rebuilt it. An empty one tells each of them yes: a turn books a landing
-a queued car is standing on, and the queue's resolve shunts that car a car's length backwards
-whenever the turn arrives — seconds later, and possibly in front of her.
+**The morning's own placement is unpacked before the first picture is drawn.** Every car is placed without
+consulting the ones already placed, so some of them start inside each other, and the front-to-back resolve is
+what pulls them apart. A day's first picture may show what was placed before the step that would correct it, so
+a correction left to the first step is a car jumping most of its own length on the street she is standing in, on
+the first thing she sees. `start_day()` (`game/crates/crowd/src/keeper.rs`) therefore runs that resolve itself,
+once, before returning. **It is the overlap resolve and nothing else**: no car is given a position, and a car
+that was not inside another one does not move at all. Spacing the morning out to a minimum headway would be a
+different thing and is not done — it would turn a random morning into platoons and make every street read as
+busier than the day asked for. **And the index a car looks at is filled from that resolve before `start_day()`
+returns**, since the first step's turns and recycles ask it whether the road is free before any step has rebuilt
+it. An empty one tells each of them yes: a turn books a landing a queued car is standing on, and the queue's
+resolve shunts that car a car's length backwards whenever the turn arrives — seconds later, and possibly in
+front of her.
 
-**Events stream.** `EventScheduler` still plans the whole day across the whole city — every
-guarantee the game makes is a property of the *plan*, so nothing about one usable park, two
-routes to two calm areas, one-shots firing once, or determinism from a seed is touched. What
-changed is when a plan becomes a node: `EventManager.stream_around()` puts a planned event in
-the world when the player comes within `EVENT_STREAM_RADIUS` and takes it away again when she
-leaves, with `EVENT_STREAM_HYSTERESIS` so pacing on the boundary does not rebuild it every
-other frame. An event that has finished is **spent**: streaming may take an event away and give
-it back while it is running, and may never rewind one that is over.
+**Events stream.** The dawn (`game/crates/dawn-phases`) still plans the whole day across the whole city — every
+guarantee the game makes is a property of the *plan*, so nothing about one usable park, two routes to two calm
+areas, one-shots firing once, or determinism from a seed is touched. What changed is when a plan becomes an
+event in the world: `stream_around()` (`game/crates/the-event-manager/src/manager/streaming.rs`) puts a planned
+event in the world when the player comes within `EVENT_STREAM_RADIUS` and takes it away again when she leaves,
+with `EVENT_STREAM_HYSTERESIS` so pacing on the boundary does not rebuild it every other frame. An event that
+has finished is **spent**: streaming may take an event away and give it back while it is running, and may never
+rewind one that is over.
 
 `EVENT_STREAM_RADIUS` has a second floor on top of the screen one, and it is what makes
 streaming an event legal rather than a way of dropping things on people: it is wider than the
@@ -1374,10 +1371,10 @@ The gameplay consequence is larger than the frames. Without streaming a day can 
 events ever coming within reach: a twenty-second event planted across the city at dawn is over
 before the player could have reached it. An event that waits for her is an event she meets.
 
-**And some events have no place at all.** `EventDef.SpawnMode.AHEAD_OF_PLAYER` events are
-owed by the day and sited by `EventDirector`, which puts them across her line
-`AHEAD_LEAD_DISTANCE` in front of her while she is walking. See docs/EVENTS.md, "Where an event
-happens", for which events earn that and what the contract on them is.
+**And some events have no place at all.** `SpawnMode::AheadOfPlayer` events are owed by the day and sited by the
+director (`game/crates/the-event-manager/src/sent_to_her/director.rs`), which puts them across her line
+`AHEAD_LEAD_DISTANCE` in front of her while she is walking. See docs/EVENTS.md, "Where an event happens", for
+which events earn that and what the contract on them is.
 
 ## One event per block
 
@@ -1404,49 +1401,47 @@ contribution(d) = peak                                   , d <= inner
    where t = (d − inner) / (outer − inner)
 ```
 
-The square is the one curve: every row, the crowd and the debug layers drop by `t²` (`Field.falloff()`),
-and it is the curve the rest of this section is about. A row's shape comes from its two radii alone.
+The square is the one curve: every row, the crowd and the debug layers drop by `t²` (`field::falloff()`,
+`game/crates/base/src/field.rs`), and it is the curve the rest of this section is about. A row's shape comes
+from its two radii alone.
 
 **The shape has a shoulder on it, and that is a design decision rather than an implementation
 detail.** The meter has to go substantially up from some way off rather than waiting for contact.
 
-**One row has a second, louder part close in.** The field's core (`FieldSpec.with_a_core(rate, reach)`) puts the
-same curve over a shorter band and the row emits the larger of the two at every distance, so the
-leaf blower is a wall inside the pavement it stands on and a busker beyond it. Both numbers are
-zero everywhere else. It is one field rather than two: the same
-`EventDef.emission_at_distance()` answers the meter, the cost table and the placement rules, and an
-instance's telegraph and pulse damp the core by the fraction they damp the field by.
+**One row has a second, louder part close in.** The field's core (`FieldSpec::with_a_core(rate, reach)`) puts
+the same curve over a shorter band and the row emits the larger of the two at every distance, so the leaf blower
+is a wall inside the pavement it stands on and a busker beyond it. Both numbers are zero everywhere else. It is
+one field rather than two: the same `EventDef::emission_at_distance()` answers the meter, the cost table and the
+placement rules, and an instance's telegraph and pulse damp the core by the fraction they damp the field by.
 
-**`d` is a distance to a field, not always to a point.** The field is the Minkowski sum of the
-object's own `GroundShape` and a kernel — a disc while it stands still, an ellipse while it
-moves — so the inner and outer radii mean distance *from that shape*, not from a fixed centre.
-A point body's field is exactly the circle above; a segment's (a café frontage, a barricade) is a
-capsule about its own spine, `GroundShape.distance_to_spine()`. A moving emitter is a point either
-way — nobody builds the general capsule-and-ellipse sum, because the one emitting segment that
-moves, the patrol car, has its whole body inside its own field's core — and its field is
-`GroundShape.eccentric_distance()`: a conic with the emitter at one
-focus rather than at the centre, eccentricity from speed (`Field.eccentricity()`). **The
-resting disc's own width is what the ellipse keeps**: it holds exactly the outer radius abeam of a
-moving thing whatever its speed, reaches `outer radius · Field.scale(e)` ahead of it — more
-than a disc's outer radius, since motion only ever adds reach — and less far, `outer radius /
-(1+e)`, behind. See docs/EVENTS.md, "The emission model", for the full derivation and the debug
-view (`DebugLayers`, layer `1`) for where the boundary is checked by eye.
+**`d` is a distance to a field, not always to a point.** The field is the Minkowski sum of the object's own
+`GroundShape` and a kernel — a disc while it stands still, an ellipse while it moves — so the inner and outer
+radii mean distance *from that shape*, not from a fixed centre. A point body's field is exactly the circle
+above; a segment's (a café frontage, a barricade) is a capsule about its own spine,
+`GroundShape::distance_to_spine()`. A moving emitter is a point either way — nobody builds the general
+capsule-and-ellipse sum, because the one emitting segment that moves, the patrol car, has its whole body inside
+its own field's core — and its field is `GroundShape::eccentric_distance()`: a conic with the emitter at one
+focus rather than at the centre, eccentricity from speed (`field::eccentricity()`). **The resting disc's own
+width is what the ellipse keeps**: it holds exactly the outer radius abeam of a moving thing whatever its speed,
+reaches `outer radius · field::scale(e)` ahead of it — more than a disc's outer radius, since motion only ever
+adds reach — and less far, `outer radius / (1+e)`, behind. See docs/EVENTS.md, "The emission model", for the
+full derivation and the debug view (`DebugLayer::Fields`, layer `1`, `game/crates/frame-figures`) for where the
+boundary is checked by eye.
 
-**And `d` is never measured through a building.** *(plaid-wombat, inbox #554: "Excitement should
-not go through any wall".)* Every source — an event, a walker, a car — reaches her only while the
-straight line between them stays short of a tile (`Tuning.WALL_SHIELD_DEPTH`) into any building
-thicker than one tile, and short of the middle (`Tuning.THIN_WALL_SHIELD_DEPTH`, half a tile) of a
-wall only one tile thick, measured from the nearest open ground (`CityMap.wall_between()`); past
-that the contribution is zero. *(Inbox #568: "half a tile was only supposed to be done if the wall
-is only one tile wide otherwise it should be one tile".)* So a wall stops it once the line reaches
-that far in, and nearer its open ends a wall is shallower: within half a tile of the end of a
-one-tile wall, and within a tile of the end of a building two tiles thick, a line straight through
-passes *(bouncy-kestrel, inbox #568: "Near the end of the building the same spacing is used so a
-2x8 building has a 6 unit long line through its middle")*, and a building two tiles square blocks
-only a line through its very centre. Clipping a corner or standing with the pram's body against a
-facade stops nothing. Indoors the escape's building stops it at its own walls the same way, all but
-the explosion outside, which has already come through them. The meter, the halo
-and the caret all read the same blocked contribution. See docs/EVENTS.md, "The emission model".
+**And `d` is never measured through a building.** *(plaid-wombat, inbox #554: "Excitement should not go through
+any wall".)* Every source — an event, a walker, a car — reaches her only while the straight line between them
+stays short of a tile (`tuning::WALL_SHIELD_DEPTH`) into any building thicker than one tile, and short of the
+middle (`tuning::THIN_WALL_SHIELD_DEPTH`, half a tile) of a wall only one tile thick, measured from the nearest
+open ground (`WorldMap::wall_between()`); past that the contribution is zero. *(Inbox #568: "half a tile was
+only supposed to be done if the wall is only one tile wide otherwise it should be one tile".)* So a wall stops
+it once the line reaches that far in, and nearer its open ends a wall is shallower: within half a tile of the
+end of a one-tile wall, and within a tile of the end of a building two tiles thick, a line straight through
+passes *(bouncy-kestrel, inbox #568: "Near the end of the building the same spacing is used so a 2x8 building
+has a 6 unit long line through its middle")*, and a building two tiles square blocks only a line through its
+very centre. Clipping a corner or standing with the pram's body against a facade stops nothing. Indoors the
+escape's building stops it at its own walls the same way, all but the explosion outside, which has already come
+through them. The meter, the halo and the caret all read the same blocked contribution. See docs/EVENTS.md, "The
+emission model".
 
 **`(1 − t)²` is the shape that looks equally reasonable and inverts the game.** It puts a
 **quarter** of the intensity at the midpoint of the falloff band and six percent three quarters of
@@ -1467,81 +1462,76 @@ outer edge. Two consequences worth knowing before touching it again:
 
 ## Running that matters
 
-Running is deliberately the wrong move against every event you route **around**. The numbers above
-are why: `EXCITEMENT_FROM_RUNNING` (14/s) plus the collapsed decay outweighs the shorter exposure
-for every row in the catalogue, and `tests/test_events_costs.gd` asserts it row by row. That is
-not an accident to be tuned away — an event that merely emits is a *place*, and the answer to a
-place is a route.
+Running is deliberately the wrong move against every event you route **around**. The numbers above are why:
+`FROM_RUNNING` (14/s) plus the collapsed decay outweighs the shorter exposure for every row in the catalogue,
+and `running_is_the_answer_to_a_pursuer_and_to_nothing_else` (`game/crates/rows/tests/catalogue_rules.rs`)
+asserts it row by row. That is not an accident to be tuned away — an event that merely emits is a *place*, and
+the answer to a place is a route.
 
-The exception is the one kind of thing a route cannot answer: something that **follows**.
-Such a row says so (`EventDef.pursues()`), and three properties make walking and running give *opposite
-outcomes* rather than the same outcome at two prices:
+The exception is the one kind of thing a route cannot answer: something that **follows**. Such a row says so
+(`EventDef::pursues()`), and three properties make walking and running give *opposite outcomes* rather than the
+same outcome at two prices:
 
 | | |
 | --- | --- |
 | Speed | strictly between `WALK_SPEED` and `RUN_SPEED`, by `PURSUIT_MIN_MARGIN` either side |
-| Lethal | it ends the day (`ends_the_day()`), so the alternative to running is losing the day rather than paying points — except the man an investigating patrol car lets out at heat, whose catch is a 40-point stop (`PursuitSpec.stop_excitement()`, docs/EVENTS.md, "The heat"), still far more than running from him costs |
-| Bounded | gives up after `Tuning.PURSUIT_SHAKEN_OFF` seconds of the gap opening, which only running does, and for a charger that waits for her only once he has charged, never while he warns — **not** to a walker *(amendment 8 of M226: "pursuers should never (or a long time) stop pursuing if she walks")*: its `duration` is `PURSUIT_TIME`, a long cap (30s) a walk cannot outlast, there only so a pursuer stuck against a wall lets go in the end |
+| Lethal | it ends the day (`ends_the_day()`), so the alternative to running is losing the day rather than paying points — except the man an investigating patrol car lets out at heat, whose catch is a 40-point stop (`PursuitSpec::stop_excitement()`, docs/EVENTS.md, "The heat"), still far more than running from him costs |
+| Bounded | gives up after `tuning::PURSUIT_SHAKEN_OFF` seconds of the gap opening, which only running does, and for a charger that waits for her only once he has charged, never while he warns — **not** to a walker *(amendment 8 of M226: "pursuers should never (or a long time) stop pursuing if she walks")*: its `duration` is `PURSUIT_TIME`, a long cap (30s) a walk cannot outlast, there only so a pursuer stuck against a wall lets go in the end |
 
-Its telegraph is the **approach**: it exists and visibly closes on her the whole time it
-telegraphs. One sent at her from off screen is warned of first like everything that arrives from off
-screen, its badge alone its own half second (`EventDef.warned_for()`): the day-3 dog is then
-placed just off screen with the whole approach still to run, where a non-pursuer warned first (the
-fire engine) spends its telegraph as the badge, with nothing in the world; the resistance's robber
-and guard arrive already chasing (`PursuitSpec.Start.ARRIVES_CHASING`: "the proximity rule is only for
-standing robbers"). Running while a sent pursuer is offscreen counts toward the same
-`PURSUIT_SHAKEN_OFF` timer; he need not become visible before she can shake him off. A pursuer that stands still while it
-telegraphs hands her more ground in two seconds than the entire chase can take back; what she is
-owed by an ordinary pursuer is `PURSUIT_MIN_NOTICE` seconds of visibly being closed on. `Tuning.validate_pursuit()` is the
-whole contract and it runs on load.
+Its telegraph is the **approach**: it exists and visibly closes on her the whole time it telegraphs. One sent at
+her from off screen is warned of first like everything that arrives from off screen, its badge alone its own
+half second (`EventDef::warned_for()`): the day-3 dog is then placed just off screen with the whole approach
+still to run, where a non-pursuer warned first (the fire engine) spends its telegraph as the badge, with nothing
+in the world; the resistance's robber and guard arrive already chasing (`Start::ArrivesChasing`,
+`game/crates/rows/src/pursuit_spec.rs`: "the proximity rule is only for standing robbers"). Running while a sent
+pursuer is offscreen counts toward the same `PURSUIT_SHAKEN_OFF` timer; he need not become visible before she
+can shake him off. A pursuer that stands still while it telegraphs hands her more ground in two seconds than the
+entire chase can take back; what she is owed by an ordinary pursuer is `PURSUIT_MIN_NOTICE` seconds of visibly
+being closed on. `tuning::unfair_in_pursuit()` is the whole contract and it runs on load.
 
-**And it stops at walls.** A chase is a straight line at whatever is chasing her (all but two, who
-walk the way to her round buildings from the first, where no clear line runs to her: day 13's task guard, set on her
-from wherever he stands, `docs/EVENTS.md`, the resistance's trap; and the roadblock's posted guard,
-so turning a corner past his post is no way past him; the others take a short one in her view once something shut has stopped them,
-`docs/EVENTS.md`, "A chase never stands running against something shut"), and every step of it goes through
-the one navigator every mover moves by (`Navigator.step()`): it is refused where it would enter
-ground a figure on foot may not stand on — a building, a precinct's post, a closure, a soft seal or
-a stationary body (`CityMap.passable()`) — sliding along whichever single axis is still open when
-the direct line is not, rather than cutting the corner of a building or a barrier the way an
-unclamped chase would. **The step is swept**: every tile it crosses is asked, so a long frame cannot
-carry a chaser through a wall a tile thick, and the ground his body's reach takes past where he
-lands, in the way he is going, has to be open too. It is not a body — a pursuer stays exempt from
-`obstructs_within()` for the same reason `dog_walker` is, a moving wall on a two-tile pavement pins her
-against a building.
+**And it stops at walls.** A chase is a straight line at whatever is chasing her (all but two, who walk the way
+to her round buildings from the first, where no clear line runs to her: day 13's task guard, set on her from
+wherever he stands, `docs/EVENTS.md`, the resistance's trap; and the roadblock's posted guard, so turning a
+corner past his post is no way past him; the others take a short one in her view once something shut has stopped
+them, `docs/EVENTS.md`, "A chase never stands running against something shut"), and every step of it goes
+through the one navigator every mover moves by (`Navigator::step()`, `game/crates/finding-the-way`): it is
+refused where it would enter ground a figure on foot may not stand on — a building, a precinct's post, a
+closure, a soft seal or a stationary body (`WorldMap::passable()`) — sliding along whichever single axis is
+still open when the direct line is not, rather than cutting the corner of a building or a barrier the way an
+unclamped chase would. **The step is swept**: every tile it crosses is asked, so a long frame cannot carry a
+chaser through a wall a tile thick, and the ground his body's reach takes past where he lands, in the way he is
+going, has to be open too. It is not a body — a pursuer stays exempt from `obstructs_within()` for the same
+reason `dog_walker` is, a moving wall on a two-tile pavement pins her against a building.
 
-**Nor does it reach through them: it catches her only by touching her.** *(freckled-goose, #544:
-"Only if the Robert touches the player should it end instantly".)* A pursuer's catch is its reach
-**and** a clear line — `EventInstance.is_lethal_at()` asks whether the straight
-line from it to her crosses any ground a figure on foot may not enter (`CityMap.clear_line()`),
-every tile the line enters, so within reach across a building's corner, a barrier or a café is not
-a catch. The line sees out of a band the pursuer stands in, and the tile she stands on never hides
-her. The reach itself is unchanged, and only
-a pursuer asks — every other lethal row's catch is still the straight-line distance.
+**Nor does it reach through them: it catches her only by touching her.** *(freckled-goose, #544: "Only if the
+Robert touches the player should it end instantly".)* A pursuer's catch is its reach **and** a clear line —
+`ends_her_day_at()` (`game/crates/an-event/src/the_event/event.rs`) asks whether the straight line from it to
+her crosses any ground a figure on foot may not enter (`WorldMap::clear_line()`), every tile the line enters, so
+within reach across a building's corner, a barrier or a café is not a catch. The line sees out of a band the
+pursuer stands in, and the tile she stands on never hides her. The reach itself is unchanged, and only a pursuer
+asks — every other lethal row's catch is still the straight-line distance.
 
-**Nor does it notice or lunge through them.** *(leafy-puffin, inbox #648: "yes noticing needs a
-clear line"; mossy-beaver, inbox #650: "how can it pursue without noticing? obviously it needs a
-clear line".)* A waiting pursuer notices her within `EventDef.notice_within()` only along the same clear line,
-and its charge asks for it too: a waiting charger whose warning runs out with a wall between them
-goes on warning until the line clears or she leaves its radius. For a pursuer that comes for her, a
-lunge the wall holds back is not simply deferred
-until the line clears, which would clamp the approach at zero — at an alley mouth the line clears
-with her already well inside the stand-off, and it would fire from a fraction of it. Instead the
-pursuer holds the ground a pursuer that sets off beside her holds (`PursuitSpec.Start.SETS_OFF_BESIDE_HER`):
-it stands while she is nearer than the stand-off, follows at the stand-off once she is further, and
-lunges the moment she is back at the full stand-off with the line clear. One held while it stands
-for its notice (day 13's task guard set on her in her sight, `EventInstance.notice_her_at()`)
-follows nowhere: it stands where it is and lunges the same way. **A pursuer that
-waited for her charges on its warning's clock** (`EventInstance.warns_by_radius()`, `PursuitSpec.warns_for()`), so a
-late notice at an alley mouth is answered by the warning's whole length to leave in, and where the wall
-keeps the line from clearing until she is out of its radius, it never charges and waits again. **The timed notice of a guard a task sets on her does not run out while a
-held lunge has her inside the stand-off** (`EventPursuit.pause_a_held_notice()`), since a notice ending there
-would start the chase from a fraction of it, the same trap reached by standing still. A
-held pursuer she stays beside never sets off: it stands turned toward her with the doubled red caret
-up and its field charging her, and the way out is the walk the contract was written for. A waiting
-robber is drawn facing her only along the same clear line, so he does not visibly track her round a
-corner. The doubled red caret does not ask for the line: it projects the straight-line reach, so it
-can read red before the pursuer has come round a corner.
+**Nor does it notice or lunge through them.** *(leafy-puffin, inbox #648: "yes noticing needs a clear line";
+mossy-beaver, inbox #650: "how can it pursue without noticing? obviously it needs a clear line".)* A waiting
+pursuer notices her within `EventDef::notice_within()` only along the same clear line, and its charge asks for
+it too: a waiting charger whose warning runs out with a wall between them goes on warning until the line clears
+or she leaves its radius. For a pursuer that comes for her, a lunge the wall holds back is not simply deferred
+until the line clears, which would clamp the approach at zero — at an alley mouth the line clears with her
+already well inside the stand-off, and it would fire from a fraction of it. Instead the pursuer holds the ground
+a pursuer that sets off beside her holds (`Start::SetsOffBesideHer`): it stands while she is nearer than the
+stand-off, follows at the stand-off once she is further, and lunges the moment she is back at the full stand-off
+with the line clear. One held while it stands for its notice (day 13's task guard set on her in her sight,
+`notice_her_at()`) follows nowhere: it stands where it is and lunges the same way. **A pursuer
+that waited for her charges on its warning's clock** (`warns_by_radius()`, `PursuitSpec::warns_for()`), so a
+late notice at an alley mouth is answered by the warning's whole length to leave in, and where the wall keeps
+the line from clearing until she is out of its radius, it never charges and waits again. **The timed notice of a
+guard a task sets on her does not run out while a held lunge has her inside the stand-off**
+(`hold_the_notice()`), since a notice ending there would start the chase from a fraction of it, the same trap
+reached by standing still. A held pursuer she stays beside never sets off: it stands turned toward her with the
+doubled red caret up and its field charging her, and the way out is the walk the contract was written for. A
+waiting robber is drawn facing her only along the same clear line, so he does not visibly track her round a
+corner. The doubled red caret does not ask for the line: it projects the straight-line reach, so it can read red
+before the pursuer has come round a corner.
 
 ### The stand-off, and what a contract in seconds cannot say
 
@@ -1554,25 +1544,24 @@ after the first second.
 
 Two rules answer it, and they are the same rule twice: the contract restated as geometry.
 
-- **`PursuitSpec.standoff()`.** The telegraph is spent closing to `standoff_reach() + speed ×
-  PURSUIT_REACTION` (the reach is the inner radius unless a row catches at a reach of its own; the alley robber catches at 26px and his lunge is measured from 38px, `PursuitSpec.lunge_reach()`, so his stand-off is 143px) and *holding* it, lunging the moment she walks in, because she will: it is sited in
-  front of her and forward is where she was going. Clamping the approach at zero instead leaves the
-  contract true of the dog and false of the encounter — it stands politely still while she closes
-  the gap herself.
-- **`Tuning.PURSUIT_SHAKEN_OFF`.** It gives up once the gap has been **opening** for that long.
-  Without a break-off at all, the price of the *right* answer is set by the clock rather than by the
-  escape — the same forty points whether she reacted on the first frame or the last, which is a
-  player doing exactly what the HUD asked and losing the day to the meter with the dog well behind
-  her.
+- **`pursuit::standoff()`.** The telegraph is spent closing to `standoff_reach() + speed × PURSUIT_REACTION`
+  (the reach is the inner radius unless a row catches at a reach of its own; the alley robber catches at 26px
+  and his lunge is measured from 38px, `PursuitSpec::lunge_reach()`, so his stand-off is 143px) and *holding*
+  it, lunging the moment she walks in, because she will: it is sited in front of her and forward is where she
+  was going. Clamping the approach at zero instead leaves the contract true of the dog and false of the
+  encounter — it stands politely still while she closes the gap herself.
+- **`tuning::PURSUIT_SHAKEN_OFF`.** It gives up once the gap has been **opening** for that long. Without a
+  break-off at all, the price of the *right* answer is set by the clock rather than by the escape — the same
+  forty points whether she reacted on the first frame or the last, which is a player doing exactly what the HUD
+  asked and losing the day to the meter with the dog well behind her.
 
-**A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where
-he may be put down**: `PursuitSpec.least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what
-she walks in her `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him
-(`WALK_SPEED² / (2 × FRICTION)`), 138px for the robber's 38px lunge. The vehicle that lets him out
-does not stop while a place he may get out is nearer her (`EventInvestigation`), and
-`Tuning.validate_pursuit()` refuses a copy that keeps less or whose notice ends before she can be running
-away. It is priced for her walking at him; her running at him is the case it does not price, as
-`standoff()` does not.
+**A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where he may
+be put down**: `pursuit::least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what she walks in her
+`PURSUIT_REACTION` plus the ground she needs to brake a walk toward him (`WALK_SPEED² / (2 × FRICTION)`), 138px
+for the robber's 38px lunge. The vehicle that lets him out does not stop while a place he may get out is nearer
+her (`game/crates/an-event/src/that_chase/investigation.rs`), and `tuning::unfair_in_pursuit()` refuses a copy
+that keeps less or whose notice ends before she can be running away. It is priced for her walking at him; her
+running at him is the case it does not price, as `standoff()` does not.
 
 `charging_dog` is 175.5px/s and intensity 12 for two reasons worth keeping. 175.5 is *symmetric*, halfway between her
 walk and her run: walking loses 51px a second and running gains 51, which is the version of "opposite outcomes" a
@@ -1594,9 +1583,8 @@ close while she walks:
 - **Running away always ends one**, in `PURSUIT_SHAKEN_OFF` seconds plus the about-turn, and no
   slower for a large pursuer than for a small one.
 
-The measured encounter, on a rig that **accelerates** (`tests/test_events_pursuit.gd`,
-`_answer_rig`) — a constant-speed rig cannot see any of this, because nobody can turn round in
-nought seconds:
+The measured encounter, on a rig that **accelerates** (`game/crates/an-event/src/that_chase/tests/walked.rs`) —
+a constant-speed rig cannot see any of this, because nobody can turn round in nought seconds:
 
 | she | outcome | cost |
 | --- | --- | ---: |
@@ -1642,7 +1630,7 @@ day put it there; leaving the radius before its `PursuitSpec.warns_for()` has ru
 waits again; still inside when it has run, it charges (`EventInstance.warns_by_radius()`). Standing
 in it and running 0.3s after the charge gets away (`docs/EVENTS.md`, "Every charger that does not
 arrive charging warns first"). A guard a task sets
-on her from wherever he stands (`EventInstance.notice_her_at()`) is not on this rule: with all of
+on her from wherever he stands (`notice_her_at()`) is not on this rule: with all of
 his warning picture in her sight he stands with it up for `Tuning.WARNING_ALONE_MAX` and then
 charges, wholly off the camera's view he is sent at her under a badge of the same second, and
 between the two (under a covered corner, or half past the view's edge) the order waits until he is
