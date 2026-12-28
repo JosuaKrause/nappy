@@ -7,3 +7,4 @@ mod rig;
 
 mod crowd_bodies;
 mod dog_walkers;
+mod loose_dog;

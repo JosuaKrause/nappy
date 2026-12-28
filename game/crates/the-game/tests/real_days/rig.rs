@@ -2,7 +2,6 @@
 //! from the first step on.
 
 use base::{Rect, Vec2};
-use facts::WorldMap as _;
 use ports::HerKeys;
 use rows::{EventCatalogue, EventDef};
 use std::rc::Rc;
