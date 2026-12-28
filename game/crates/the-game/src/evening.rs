@@ -6,6 +6,7 @@ use base::tuning::{RESISTANCE_GOAL, RUN_LENGTH_DAYS};
 use facts::{DayEnd, RunState};
 use ports::Summary;
 use rows::texts;
+use saves_and_counts::TakenUp;
 
 /// The text a table has under `key`.
 fn under<K: PartialEq>(table: &[(K, &str)], key: K) -> Option<String> {
@@ -98,6 +99,26 @@ pub(crate) fn day_over(run: &RunState, end: &DayEnd) -> Summary {
         brief: under(texts::DAY_BRIEF, day).unwrap_or_default(),
         offers_to_continue: true,
         tells_of_a_loss: is_lost,
+        ..Summary::default()
+    }
+}
+
+/// The screen a run that was saved goes on from: where it stands, and what the load cost. It names no day that is over.
+pub(crate) fn brief(run: &RunState, taken_up: TakenUp) -> Summary {
+    let day = run.header().day();
+    let note = if taken_up.went_back_to_the_checkpoint {
+        filled(texts::RESUMED_LAST_NERVE, &[&day.to_string()])
+    } else if taken_up.cost_a_nerve {
+        texts::RESUMED_DAY_LOST.to_owned()
+    } else {
+        String::new()
+    };
+    Summary {
+        title: day_line(day),
+        note,
+        body: nerves_line(run.header().nerves()),
+        brief: under(texts::DAY_BRIEF, day).unwrap_or_default(),
+        offers_to_continue: true,
         ..Summary::default()
     }
 }

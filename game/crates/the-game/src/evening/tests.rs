@@ -63,3 +63,41 @@ fn the_pause_says_the_day_and_the_nerves() {
     assert!(said.starts_with("Day 3 of 14"), "{said}");
     assert!(said.contains("Nerves left: "));
 }
+
+/// The first screen of a run that was saved: the day, its nerves and its line, and what the load cost.
+#[test]
+fn a_saved_run_is_told_where_it_stands_and_what_closing_it_cost() {
+    let mut run = RunState::new();
+    run.start_run(4242);
+    run.header_mut().set_day(4);
+    run.header_mut().set_nerves(2);
+    let told = |went_back_to_the_checkpoint, cost_a_nerve| {
+        let taken_up = TakenUp {
+            went_back_to_the_checkpoint,
+            cost_a_nerve,
+            writes_the_dawn: cost_a_nerve,
+        };
+        brief(&run, taken_up)
+    };
+    let said = told(false, false);
+    assert!(said.title.starts_with("Day 4"));
+    assert!(said.body.ends_with("**") && !said.body.ends_with("***"));
+    let line = texts::DAY_BRIEF.iter().find(|(day, _)| *day == 4);
+    assert_eq!(said.brief, line.map_or("", |(_, line)| *line));
+    assert!(said.offers_to_continue && !said.tells_of_a_loss && said.note.is_empty());
+    assert_eq!(told(false, true).note, texts::RESUMED_DAY_LOST);
+    assert!(told(true, true).note.ends_with("back to day 4."));
+}
+
+/// The evening of a last nerve names the day she goes back to and not the one she lost.
+#[test]
+fn a_last_nerve_names_the_day_she_goes_back_to() {
+    let mut run = RunState::new();
+    run.start_run(4242);
+    run.header_mut().set_day(8);
+    let mut end = DayEnd::new(DayResult::LostTimeout, "Dusk.", 60.0, -1);
+    end.mark_sending_the_run_back();
+    let said = day_over(&run, &end);
+    let back = filled(texts::SUMMARY_BACK_TO_CHECKPOINT, &["8"]);
+    assert!(said.body.contains(&back), "{}", said.body);
+}

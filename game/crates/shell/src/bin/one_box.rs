@@ -295,7 +295,7 @@ fn main() {
         word(query, "noise").map_or("", |address| Box::leak(address.to_owned().into_boxed_str()))
     };
     let card = move |query: &str| setup(noise(query));
-    shell::run(&[], &[], card, |start: &Start| {
+    shell::run(true, &[], &[], card, |start: &Start| {
         let middle = Vec2::new(360.0, 360.0);
         let game = OneBox {
             at: middle,
