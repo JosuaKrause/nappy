@@ -1517,7 +1517,7 @@ street-judge	CityMap	lattice	calls	21	src/events/model/plan_builder.gd:148	facts
 street-things	CityMap	lattice	calls	11	src/city/city.gd:793	facts::CityMap::lattice
 the-event-manager	CityMap	lattice	calls	17	src/city/blackout.gd:93	facts::CityMap::lattice
 the-run-log	CityMap	lattice	calls	2	src/telemetry/telemetry_map.gd:221	facts::CityMap::lattice
-city-making	CityMap	lay_calm_edges	calls	1	src/city/city_generator.gd:274	facts::CityDraft::lay_calm_edges
+city-making	CityMap	lay_calm_edges	calls	1	src/city/city_generator.gd:274	facts::CityDraft::finish
 city-making	CityMap	lay_fixtures	calls	1	src/city/city_generator.gd:273	facts::CityDraft::lay_fixtures
 city-making	CityMap	lay_home	calls	1	src/city/city_generator.gd:1409	facts::CityDraft::lay_home
 city-making	CityMap	lay_main_road	calls	2	src/city/city_generator.gd:322	facts::CityDraft::lay_main_road
@@ -3802,10 +3802,10 @@ street-things	ParkThings	picture	calls	4	src/city/park_thing.gd:67	rows::park_th
 street-things	ParkThings	shadow	calls	1	src/city/park_thing.gd:68	rows::park_things::shadow
 street-things	ParkThings	shadow_ground	calls	1	src/city/park_thing.gd:69	rows::park_things::shadow_ground
 water-and-edge	ParkThings	water	calls	1	src/city/fountain_water.gd:40	rows::park_things::water
-an-event	PasserBy	coat	calls	2	src/events/simulation/behaviours/event_grab.gd:201	rows::PasserBy::coat
-an-event	PasserBy	place	calls	2	src/events/simulation/behaviours/event_grab.gd:200	rows::PasserBy::place
-an-event	PasserBy	standing_at	calls	1	src/events/simulation/behaviours/event_grab.gd:211	rows::PasserBy::standing_at
-crowd	PasserBy	standing_at	calls	1	src/crowd/crowd.gd:1761	rows::PasserBy::standing_at
+an-event	PasserBy	coat	calls	2	src/events/simulation/behaviours/event_grab.gd:201	away: the crowd answers where the walker stood and the coat as two values (ports::PassersBy::give_up_the_walker)
+an-event	PasserBy	place	calls	2	src/events/simulation/behaviours/event_grab.gd:200	away: the crowd answers where the walker stood and the coat as two values (ports::PassersBy::give_up_the_walker)
+an-event	PasserBy	standing_at	calls	1	src/events/simulation/behaviours/event_grab.gd:211	away: the crowd answers where the walker stood and the coat as two values (ports::PassersBy::give_up_the_walker)
+crowd	PasserBy	standing_at	calls	1	src/crowd/crowd.gd:1761	away: the crowd answers where the walker stood and the coat as two values (ports::PassersBy::give_up_the_walker)
 event-looks	PlacePerson	has_shadows	calls	2	src/events/simulation/views/crash_look.gd:46	rows::PlacePerson::has_shadows
 event-looks	PlacePerson	middle	calls	5	src/events/simulation/views/crash_look.gd:82	rows::PlacePerson::middle
 picture-tables	PlacePerson	middle	calls	1	src/events/simulation/placement_pictures.gd:91	rows::PlacePerson::middle

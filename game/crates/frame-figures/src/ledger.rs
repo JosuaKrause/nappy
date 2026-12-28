@@ -252,10 +252,6 @@ impl Ledger {
         self.keep = keep;
     }
 
-    pub fn is_keeping(&self) -> bool {
-        self.keep
-    }
-
     pub fn add(&mut self, counter: Counter, amount: i64) {
         self.open.counters[counter as usize] += amount;
     }

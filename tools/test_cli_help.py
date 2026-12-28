@@ -91,6 +91,7 @@ ENTRY_POINTS = (
     "field_answers.py",
     "field_to_method.py",
     "game_contracts.py",
+    "lib_game_members.py",
     "compare-placement-rows.py",
     "compare-bakes.py",
     "page-files.py",
