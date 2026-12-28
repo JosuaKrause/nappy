@@ -525,6 +525,7 @@ RULES = (
         _matches(r"(?<!fn )\b(?:close_streets|shut_as_recorded)\s*\("),
         {
             "the-game/src/day.rs": "the dawn shuts and draws what the planner chose",
+            "the-game/src/escape.rs": "the escape's city opens every street: the call, with nothing to shut",
             "closures-and-regions/src/day/closures.rs": "the planner's own step of that name",
         },
     ),
@@ -544,14 +545,20 @@ RULES = (
         "makes a street lattice",
         "take the StreetLattice this is handed: the root makes the run's once, on the run's own sizes",
         _matches(r"\bStreetLattice::new\b"),
-        {"the-game/src/city.rs": "the root"},
+        {
+            "the-game/src/city.rs": "the root",
+            "rigs/src/cost_table.rs": "the table of what each row costs, a run of its own on the game's sizes",
+        },
     ),
     Rule(
         "makes the city's sizes",
         "ask the sizes of the lattice this is handed (StreetLattice::sizes()): another object answers the game's "
         "sizes for a run that is played on others",
         _matches(r"\bCitySizes::(?:of_the_game|read|new)\b"),
-        {"rows/src/run_config.rs": "the run's configuration, which holds the run's own"},
+        {
+            "rows/src/run_config.rs": "the run's configuration, which holds the run's own",
+            "rigs/src/cost_table.rs": "the table of what each row costs, a run of its own on the game's sizes",
+        },
     ),
     Rule(
         "turns a place into a tile by a tile's size",
@@ -591,6 +598,10 @@ RULES = (
         },
     ),
 )
+# The listed files that a pull request open beside the list writes: until it has landed, such a file may be missing or
+# not do its thing yet. Each is taken out of here once it has.
+MEETING = frozenset({"the-game/src/escape.rs", "rigs/src/cost_table.rs"})
+
 # The attribute of what is compiled for the tests alone, and a module declared by name.
 FOR_TESTS = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:all\s*\(\s*)?test\b")
 MODULE = re.compile(r"\bmod\s+(\w+)\s*;")
@@ -684,7 +695,7 @@ def check_rules(folders: list[Path]) -> list[str]:
                 failures += [
                     f"crates/{place}: no longer {rule.what}; take it out of RULES in tools/lib_game_crates.py"
                     for place in rule.may
-                    if place.startswith(f"{folder.name}/") and place not in held
+                    if place.startswith(f"{folder.name}/") and place not in held | MEETING
                 ]
     return failures
 
@@ -697,7 +708,7 @@ def check_listed(game: Path) -> list[str]:
         "tools/lib_game_crates.py"
         for rule in RULES
         for place in rule.may
-        if not (game / "crates" / place).is_file()
+        if place not in MEETING and not (game / "crates" / place).is_file()
     ]
 
 

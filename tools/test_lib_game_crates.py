@@ -483,9 +483,16 @@ class FewFilesTests(WorkspaceCase):
                 self.source("her", "lib.rs", f"{text}{make}\n")
                 self.assert_fails("crates/her/src/lib.rs:", "makes the city's sizes")
 
+    def test_a_file_an_open_pull_request_writes_may_be_listed_before_it_does_its_thing(self) -> None:
+        self.source("rigs", "lib.rs", "")
+        self.crate("rigs", *tool.CONTRACTS)
+        self.assertEqual(tool.check(self.game), [])
+        for place in tool.MEETING:
+            self.assertTrue(any(place in rule.may for rule in tool.RULES), place)
+
     def test_a_listed_file_that_is_gone_is_named(self) -> None:
         failures = tool.check_listed(self.game)
-        self.assertEqual(len(failures), sum(len(rule.may) for rule in tool.RULES))
+        self.assertEqual(len(failures), sum(len(set(rule.may) - tool.MEETING) for rule in tool.RULES))
         self.assertIn("crates/the-game/src/day.rs: is gone", failures[0])
         self.source("the-game", "day.rs", "")
         self.assertEqual(len(tool.check_listed(self.game)), len(failures) - 1)
