@@ -219,7 +219,13 @@ fn a_roadblock_holds_its_guards_catch_with_its_band() {
     assert!(reach > tuning::PLAYER_BODY_RADIUS);
     for step in 0..16 {
         let way = Vec2::new(1.0, 0.0).rotated(f64::from(step) / 16.0 * std::f64::consts::TAU);
-        assert!(catch.stops_her_at(band.center() + way * (reach - 1.0)), "{step}");
-        assert!(!catch.stops_her_at(band.center() + way * (reach + 1.0)), "{step}");
+        assert!(
+            catch.stops_her_at(band.center() + way * (reach - 1.0)),
+            "{step}"
+        );
+        assert!(
+            !catch.stops_her_at(band.center() + way * (reach + 1.0)),
+            "{step}"
+        );
     }
 }

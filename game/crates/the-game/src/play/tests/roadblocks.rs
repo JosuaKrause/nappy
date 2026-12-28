@@ -57,7 +57,10 @@ fn bands(play: &Play) -> Vec<Band> {
         };
         let across = Vec2::new(-along.y(), along.x());
         let ground = city.tile_rect_to_world(street.tile_rect());
-        let half = ground.size.dot(Vec2::new(across.x().abs(), across.y().abs())) * 0.5;
+        let half = ground
+            .size
+            .dot(Vec2::new(across.x().abs(), across.y().abs()))
+            * 0.5;
         let middle = ground.center() + along * (at - ground.center()).dot(along);
         let body = tuning::PLAYER_BODY_RADIUS;
         let is_clear = |offset: f64| {
@@ -117,9 +120,9 @@ impl Band {
     fn live(&self, play: &Play) -> Option<EventId> {
         let living = play.events().living();
         living.ids().iter().copied().find(|id| {
-            living
-                .now(*id)
-                .is_some_and(|event| event.row.id() == "roadblock" && event.body_place.distance_to(self.at) < 48.0)
+            living.now(*id).is_some_and(|event| {
+                event.row.id() == "roadblock" && event.body_place.distance_to(self.at) < 48.0
+            })
         })
     }
 }
@@ -136,7 +139,10 @@ struct Went {
 /// A step, noting what the band's guard did in it.
 fn step_noting(play: &mut Play, band: &Band, way: Vec2, runs: bool, went: &mut Went) {
     play.step(STEP, HerKeys { way, runs });
-    if let Some(event) = band.live(play).and_then(|id| play.events().living().now(id)) {
+    if let Some(event) = band
+        .live(play)
+        .and_then(|id| play.events().living().now(id))
+    {
         went.charged |= event.is.chasing;
         went.warned |= event.is.standing_for_its_notice;
     }
@@ -208,7 +214,13 @@ fn lure(play: &mut Play, band: &Band, aside: f64) -> Went {
             break;
         }
         let across = Vec2::new(-way.y(), way.x());
-        step_noting(play, band, (across * aside - way).normalized(), true, &mut went);
+        step_noting(
+            play,
+            band,
+            (across * aside - way).normalized(),
+            true,
+            &mut went,
+        );
     }
     went
 }
@@ -234,7 +246,10 @@ fn luring_its_guard_off_is_the_way_past_a_roadblock() {
         try_again(&mut play);
         set_down(&mut play, band.from);
         let lured = lure(&mut play, band, 0.0);
-        assert!(lured.charged && lured.lost_to.is_none(), "{band:?}: {lured:?}");
+        assert!(
+            lured.charged && lured.lost_to.is_none(),
+            "{band:?}: {lured:?}"
+        );
         for _ in 0..1200 {
             if is_unmanned(&play, band) || play.end().is_some() {
                 break;
@@ -276,7 +291,10 @@ fn the_players_seed_is_passable_past_its_roadblocks() {
         try_again(&mut play);
         set_down(&mut play, band.from);
         let lured = lure(&mut play, band, 0.0);
-        assert!(lured.charged && lured.lost_to.is_none(), "{band:?}: {lured:?}");
+        assert!(
+            lured.charged && lured.lost_to.is_none(),
+            "{band:?}: {lured:?}"
+        );
         for _ in 0..1200 {
             if is_unmanned(&play, band) || play.end().is_some() {
                 break;
@@ -286,7 +304,10 @@ fn the_players_seed_is_passable_past_its_roadblocks() {
         set_down(&mut play, band.from);
         let mut after = Went::default();
         walk_on(&mut play, band, &mut after);
-        assert!(!after.charged && after.lost_to.is_none(), "{band:?}: {after:?}");
+        assert!(
+            !after.charged && after.lost_to.is_none(),
+            "{band:?}: {after:?}"
+        );
     }
 }
 
@@ -313,7 +334,10 @@ fn neither_guard_walks_off_over_a_building() {
             far_walked += usize::from(far.is_some());
             for place in near.into_iter().chain(far.map(|far| far.place)) {
                 let tile = play.city.now().world_to_tile(place);
-                assert!(play.city.now().is_walkable(tile), "{band:?}: a guard at {tile:?}");
+                assert!(
+                    play.city.now().is_walkable(tile),
+                    "{band:?}: a guard at {tile:?}"
+                );
             }
             if now.phase == EventPhase::BarrierAlone || play.end().is_some() {
                 break;
@@ -321,5 +345,8 @@ fn neither_guard_walks_off_over_a_building() {
             walk(&mut play, Vec2::ZERO, 1);
         }
     }
-    assert!(walked > 0 && far_walked > 0, "{walked} and {far_walked} steps seen");
+    assert!(
+        walked > 0 && far_walked > 0,
+        "{walked} and {far_walked} steps seen"
+    );
 }

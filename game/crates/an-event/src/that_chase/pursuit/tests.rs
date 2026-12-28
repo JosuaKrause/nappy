@@ -327,7 +327,14 @@ fn a_guard_who_walks_round_buildings_goes_however_far_it_is() {
     );
     let mut street = Street::new();
     let event = at_a_wall(&mut street, &row, 9.0, 1.5);
-    eprintln!("ZZ {:?} {:?} {:?} {} {:?}", event.now().phase, event.now().facing, event.now().place, row.notice_within(), event.now().is);
+    eprintln!(
+        "ZZ {:?} {:?} {:?} {} {:?}",
+        event.now().phase,
+        event.now().facing,
+        event.now().place,
+        row.notice_within(),
+        event.now().is
+    );
     assert!(event.now().is.chasing && event.now().facing.x() < -0.9);
 }
 

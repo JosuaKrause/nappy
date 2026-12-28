@@ -196,7 +196,10 @@ fn a_lost_section_says_its_reason_its_section_and_the_nerves() {
     let said = section_over(&run, &end, "The building");
     let clock = RunState::format_clock_seconds(9.0);
     assert_eq!(said.title, format!("A car hit us. After {clock}."));
-    assert_eq!(said.body, ["The building", "", &nerves_line(run.header().nerves())].join("\n"));
+    assert_eq!(
+        said.body,
+        ["The building", "", &nerves_line(run.header().nerves())].join("\n")
+    );
     assert!(said.is_the_title_a_sentence && said.tells_of_a_loss && said.offers_to_continue);
     assert!(said.brief.is_empty() && said.heading.is_empty());
 }
@@ -211,7 +214,10 @@ fn the_epilogue_says_the_way_behind_her_and_both_times() {
         let said = epilogue(&run, &end_at(exit));
         assert_eq!(said.heading, texts::FINALE_HEADING);
         assert_eq!(said.title, texts::FINALE_TITLE);
-        assert_eq!(Some(&said.body_prose), under(texts::FINALE_BODY, exit).as_ref());
+        assert_eq!(
+            Some(&said.body_prose),
+            under(texts::FINALE_BODY, exit).as_ref()
+        );
         assert!(said.offers_to_continue && !said.tells_of_a_loss);
         said.body_prose
     });

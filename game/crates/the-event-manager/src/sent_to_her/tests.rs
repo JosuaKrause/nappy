@@ -517,7 +517,10 @@ fn one_at_a_time_draws_the_unit_waited_for_first_and_by_itself() {
         unit.ground.position = at(Cell::new(along, 2));
     }
     street.her.place = at(Cell::new(60, 2));
-    street.draw.behind.push((ports::UnitId(0), ports::UnitId(1)));
+    street
+        .draw
+        .behind
+        .push((ports::UnitId(0), ports::UnitId(1)));
     let ask = SendAsk::AFewOfTheGroundRound(street.her.place, 6000.0, 1);
     let mut drawn = Vec::new();
     while let Sent::Placed(plans) = director.ask(ask.clone(), &mut street.around()) {

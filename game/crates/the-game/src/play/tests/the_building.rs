@@ -32,7 +32,10 @@ fn back_in_through_his_door(play: &mut Play) {
         }
         go(play, Vec2::UP, true);
     }
-    assert!(at(play).distance_to(landing) > 64.0, "the door took her back");
+    assert!(
+        at(play).distance_to(landing) > 64.0,
+        "the door took her back"
+    );
 }
 
 /// The first live event of a row.
@@ -108,10 +111,16 @@ fn he_comes_from_the_top_again_each_time_she_takes_his_door() {
         go(&mut play, Vec2::LEFT, false);
     }
     walk_the_legs(&mut play, false, 1).expect("nobody is in the hallway");
-    assert!(at(&play).distance_to(hallway) > 64.0, "she is through again");
+    assert!(
+        at(&play).distance_to(hallway) > 64.0,
+        "she is through again"
+    );
     let (second, again) = place(&play);
     assert!(first != second, "the one before is gone");
-    assert!(again.distance_to(top) < 16.0, "{again:?}, the first from {top:?}");
+    assert!(
+        again.distance_to(top) < 16.0,
+        "{again:?}, the first from {top:?}"
+    );
 }
 
 /// **His run stays inside the building**: down the stairs and away he never stands where nobody can stand.
@@ -226,7 +235,10 @@ fn a_vent_gives_notice_and_never_closes_round_her() {
     put(&mut play, vent + Vec2::new(200.0, 0.0));
     go(&mut play, Vec2::ZERO, false);
     let event = play.events().living().now(blow);
-    assert!(event.is_some_and(|event| event.solid.is_some()), "it closes behind her");
+    assert!(
+        event.is_some_and(|event| event.solid.is_some()),
+        "it closes behind her"
+    );
     // Elsewhere in the corridor a blow is open while it warns.
     let other = vents(&play)[1];
     let mut checked = 0;

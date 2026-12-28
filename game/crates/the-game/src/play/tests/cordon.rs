@@ -301,12 +301,18 @@ fn every_movers_move_stands_where_the_mover_does() {
         for (from, to) in &listed {
             assert_eq!(from, to, "a move stays open after step {step}");
             let is_somebodys = each.iter().chain(&events).any(|at| at == from);
-            assert!(is_somebodys, "step {step}: a move at {from:?}, nobody there");
+            assert!(
+                is_somebodys,
+                "step {step}: a move at {from:?}, nobody there"
+            );
         }
         for at in &each {
             let has_one = listed.iter().any(|(from, _)| from == at);
             assert!(has_one, "step {step}: nobody's move is at {at:?}");
         }
     }
-    assert!(officers_seen < most, "one of the {most} has gone, his move with him");
+    assert!(
+        officers_seen < most,
+        "one of the {most} has gone, his move with him"
+    );
 }

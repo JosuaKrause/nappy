@@ -291,10 +291,16 @@ fn no_screen_of_the_escape_takes_a_pause() {
 
 /// Where the screen's button to go on stands: on its word.
 fn the_button(page: &Page) -> Vec2 {
-    let said = page.over.drawn().iter().find_map(|drawn| match &drawn.what {
-        paint::Shape::Text { words, at, .. } if words == rows::texts::BUTTON_CONTINUE => Some(*at),
-        _ => None,
-    });
+    let said = page
+        .over
+        .drawn()
+        .iter()
+        .find_map(|drawn| match &drawn.what {
+            paint::Shape::Text { words, at, .. } if words == rows::texts::BUTTON_CONTINUE => {
+                Some(*at)
+            }
+            _ => None,
+        });
     said.expect("a button to go on") + Vec2::new(8.0, -8.0)
 }
 

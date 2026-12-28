@@ -184,12 +184,8 @@ impl Ground {
 
     /// The ways out she cannot walk to from `from`, joined four ways.
     fn cut_off(&self, from: Vec2, ways_out: &[(CityExit, Vec2)]) -> Vec<CityExit> {
-        let place = |at: Vec2| {
-            Cell::new(
-                roundi(at.x() / PITCH) as i32,
-                roundi(at.y() / PITCH) as i32,
-            )
-        };
+        let place =
+            |at: Vec2| Cell::new(roundi(at.x() / PITCH) as i32, roundi(at.y() / PITCH) as i32);
         let mut reached = vec![false; self.shut.len()];
         let mut open = vec![place(from)];
         while let Some(here) = open.pop() {
@@ -315,12 +311,13 @@ fn nothing_stands_on_a_house_and_hardly_anything_in_a_tree() {
                 let low = city.world_to_tile(ground.position);
                 let high = city.world_to_tile(ground.end());
                 let under = CellRect::new(low.x, low.y, high.x - low.x + 1, high.y - low.y + 1);
-                let is_a_house = |tile: Cell| {
-                    city.in_bounds(tile) && city.tile_at(tile) == TileType::Building
-                };
+                let is_a_house =
+                    |tile: Cell| city.in_bounds(tile) && city.tile_at(tile) == TileType::Building;
                 if under.cells().any(is_a_house) {
                     let id = plan.row_id();
-                    failed.push(format!("city {seed}: {id} at {tile:?} reaches over a house"));
+                    failed.push(format!(
+                        "city {seed}: {id} at {tile:?} reaches over a house"
+                    ));
                 }
             }
         }
