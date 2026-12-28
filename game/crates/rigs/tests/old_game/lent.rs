@@ -294,7 +294,7 @@ impl Lent {
             "of" => Rc::clone(self.plans.plan(self.plan_of[&number(said[2])]).row()),
             "as" => row(&self.rows, self.map.lattice(), self.day, said[2])
                 .on_the_street_at(place(said[3])),
-            _ => made(&self.rows, said[2], bits(said[3]), bits(said[4])),
+            _ => made(&self.rows, self.day, said[2], bits(said[3]), bits(said[4])),
         };
         self.row_of.insert(number(said[0]), row);
     }

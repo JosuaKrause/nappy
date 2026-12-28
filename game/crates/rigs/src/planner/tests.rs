@@ -663,3 +663,19 @@ fn two_huts_side_by_side_leave_each_others_line_open_and_ten_px_round_their_reac
     // Its middle is 85 px off.
     assert!(planner(&town, far.her).door_tiles(&far).has(&cell((14, 5))));
 }
+
+#[test]
+fn the_line_through_a_door_is_the_lanes_it_stands_on_along_the_way_it_faces() {
+    let near = |at: Vec2, facing: Vec2| {
+        let mut town = Town::new();
+        town.lay("checkpoint_hut", at, |plan| plan.face(facing));
+        let far = town.seen(crate::drawn::at(30, 3));
+        planner(&town, far.her).door_tiles(&far)
+    };
+    // Between two lanes both are the way through.
+    let both = near(between_the_lanes(), Vec2::RIGHT);
+    assert!(!both.has(&cell((11, 2))) && !both.has(&cell((11, 3))) && both.has(&cell((11, 4))));
+    let up = near(at(12, 3), Vec2::UP);
+    assert!(!up.has(&cell((12, 2))) && !up.has(&cell((12, 4))));
+    assert!(up.has(&cell((11, 3))) && up.has(&cell((13, 3))));
+}

@@ -103,11 +103,11 @@ fn end_of(plan: &Plan, ticks: i64) -> (Vec2, Vec<Vec2>) {
 
 #[test]
 fn a_smoothed_turn_sweeps_and_ends_where_the_abrupt_one_does() {
-    for script in ["2w2n", "2s2e2n", "2n2s"] {
+    for script in ["2w2n", "2s2e2n", "2n2s", "2@45@2@300@", "3N3E"] {
         let steps = parse(script).expect("a script");
         let abrupt = Plan::new(&steps, 30, false, ground());
         let smooth = Plan::new(&steps, 30, true, ground());
-        let ticks = 30 * 7;
+        let ticks = 30 * 8;
         let (from, hard) = end_of(&abrupt, ticks);
         let (to, soft) = end_of(&smooth, ticks);
         assert!(from.distance_to(to) < 0.5, "{script}: {from:?} {to:?}");
@@ -173,4 +173,22 @@ fn what_is_pressed_for_a_way_on_the_screen_is_read_back_as_that_way() {
     };
     let keys = press.keys(&short);
     assert!(keys.way.distance_to(way) < 1e-6 && keys.runs);
+}
+
+#[test]
+fn a_blended_press_is_read_as_the_way_it_blends_to_and_a_turn_back_keeps_its_line() {
+    for script in ["2w2n", "2n2s"] {
+        let smooth = Plan::new(&parse(script).expect("a script"), 30, true, ground());
+        let blended = (0..120)
+            .map(|tick| smooth.input_at(tick))
+            .filter(|input| input.is_blending);
+        let mut read = 0;
+        for input in blended {
+            let way = smooth.press(input).keys(&ground()).way;
+            assert!(way.distance_to(input.direction) < 1e-4, "{input:?} {way:?}");
+            assert!(script == "2w2n" || way.x() == 0.0, "{way:?}");
+            read += 1;
+        }
+        assert!(read > 5, "{script}: {read}");
+    }
 }

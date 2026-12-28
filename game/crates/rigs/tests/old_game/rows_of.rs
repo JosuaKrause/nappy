@@ -2,7 +2,9 @@
 //! in the copy (`game/recordings/dawn/row_form.gd`).
 
 use base::{GroundShape, Json, StreetLattice};
-use rows::{Aftermath, BodySpec, EventCatalogue, EventDef, body_spec::Span, event_def::Pavement};
+use rows::{
+    Aftermath, BodySpec, DaySpec, EventCatalogue, EventDef, body_spec::Span, event_def::Pavement,
+};
 use std::rc::Rc;
 
 pub fn at<'a>(value: &'a Json, name: &str) -> &'a Json {
@@ -75,8 +77,9 @@ pub fn row(rows: &EventCatalogue, lattice: &StreetLattice, day: i64, text: &str)
     draft.build()
 }
 
-/// A row the catalogue makes on the side, told by how far it is heard and how much ground it shuts.
-pub fn made(rows: &EventCatalogue, id: &str, heard: f64, shuts: f64) -> Rc<EventDef> {
+/// A row the catalogue makes on the side on a day, the men a vehicle lets out among them, told by how far it is heard and
+/// how much ground it shuts.
+pub fn made(rows: &EventCatalogue, day: i64, id: &str, heard: f64, shuts: f64) -> Rc<EventDef> {
     let on_the_side = [
         rows.mark_guard(),
         rows.door_guard(),
@@ -88,6 +91,15 @@ pub fn made(rows: &EventCatalogue, id: &str, heard: f64, shuts: f64) -> Rc<Event
     let mut all: Vec<Rc<EventDef>> = rows.all().to_vec();
     all.extend(rows.all().iter().map(|row| rows.lesson_of(row)));
     all.extend(on_the_side);
+    let spec = DaySpec::for_day(day, 0.0);
+    all.push(rows.on_foot_on(&spec));
+    let vehicles = rows.all().iter();
+    let vehicles =
+        vehicles.filter(|row| row.investigates() || row.takes_a_passer_by_by().is_some());
+    all.extend(
+        vehicles
+            .flat_map(|row| (0..=5).map(|level| rows.man_out_of(&rows.heated(row, level), &spec))),
+    );
     all.iter()
         .filter(|row| row.id() == id)
         .flat_map(|row| (0..=5).map(|level| rows.heated(row, level)))
