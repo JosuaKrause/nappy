@@ -130,8 +130,8 @@
     });
   };
 
-  // The program is waited for as long as it goes on coming, as every other file is (SILENT_AFTER_MS in
-  // game/crates/shell/src/sheets.rs). A server that takes the request and answers nothing is no start that takes long.
+  // The program is waited for as long as it goes on coming, as every other file is (SILENT_AFTER in
+  // game/crates/shell/src/silence.rs). A server that takes the request and answers nothing is no start that takes long.
   const ends = new AbortController();
   let silence;
   const still = () => clearTimeout(silence);

@@ -66,6 +66,8 @@ const server = createServer(async (request, answer) => {
     const text = await readFile(join(page, name), 'utf8');
     return answer.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(text.replace(`${NAMES}{}`, `${NAMES}{"index.html":"newer"}`));
   }
+  // One that answers while the page itself stands still.
+  if (name === 'late.png') await wait(2000);
   // A line that falls silent in the middle of a sheet, and a slow one on which it keeps coming.
   if (name === 'half.png' || name === 'slow.png') {
     answer.writeHead(200, { 'content-type': 'image/png', 'content-length': sheet.length, 'cache-control': 'no-store' });
@@ -78,7 +80,7 @@ const server = createServer(async (request, answer) => {
     return answer.end();
   }
   try {
-    const made = { 'sheet.png': sheet, 'noise.png': sheet, 'wide.png': wide }[name];
+    const made = { 'sheet.png': sheet, 'late.png': sheet, 'noise.png': sheet, 'wide.png': wide }[name];
     const body = made ?? await readFile(join(page, name.replaceAll('..', '')));
     answer.writeHead(200, { 'content-type': KINDS[name.split('.').pop()] ?? 'image/png', 'cache-control': 'no-store' }).end(body);
   } catch { answer.writeHead(404).end(); }
@@ -313,6 +315,12 @@ const cases = [
     const took = Date.now() - from, figures = JSON.parse(await saved('figures')), log = await saved('log');
     holds('a sheet that keeps coming for longer than the limit arrives, fetched once',
       took > 31000 && fetched['slow.png'] === 1 && figures.sheets_held === 1 && !log.includes('did not load'), [took, fetched, figures, log]);
+  },
+  async function a_page_that_stands_still() {
+    await open('sheet=late.png');
+    await ask('new Promise((done) => setTimeout(() => { for (const from = Date.now(); Date.now() - from < 33000;); done(); }, 0))');
+    await until(`${says} === ""`, 'the sheet that came meanwhile', 5000);
+    holds('a sheet that comes while the page stands still for longer than the limit is taken and not asked for again', fetched['late.png'] === 1, fetched);
   },
   async function a_fetch_that_falls_silent() {
     await open('sheet=never.png&noise=half.png');

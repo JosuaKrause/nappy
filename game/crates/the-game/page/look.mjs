@@ -133,6 +133,16 @@ try {
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const says = 'document.getElementById("says").textContent';
 
+  const saved = async (link) => {
+    // The page hands a file over by clicking a link of its own: its address is the file.
+    const address = await ask(`new Promise((done) => {
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(this.href); };
+      document.getElementById(${JSON.stringify(link)}).dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    })`);
+    return decodeURIComponent(address.slice(address.indexOf(',') + 1));
+  };
+
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: ratio, mobile: Boolean(asked.touch) });
   if (asked.touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -150,19 +160,11 @@ try {
     if (now === '') break;
     if (now && (/broke|did not load/.test(now) || Date.now() - from > 180000)) {
       const kept = await ask('JSON.stringify(Object.entries(localStorage))').catch(String);
-      throw new Error(`the page says: ${now}\n  and has kept ${kept}`);
+      const log = await saved('log').catch(String);
+      throw new Error(`the page says: ${now}\n  and has kept ${kept}\n  after ${told.map((one) => `${(one.at / 1000).toFixed(1)} s ${one.now}`).join(', ')}\n${log}`);
     }
     await wait(20);
   }
-  const saved = async (link) => {
-    // The page hands a file over by clicking a link of its own: its address is the file.
-    const address = await ask(`new Promise((done) => {
-      const click = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(this.href); };
-      document.getElementById(${JSON.stringify(link)}).dispatchEvent(new MouseEvent('click', { cancelable: true }));
-    })`);
-    return decodeURIComponent(address.slice(address.indexOf(',') + 1));
-  };
   const keepThePicture = async (file) => {
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(file, Buffer.from(data, 'base64'));
