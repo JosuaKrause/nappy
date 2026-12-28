@@ -156,6 +156,7 @@ impl Play {
     /// start.
     pub(super) fn begin_the_section(&mut self, section: Section) {
         self.told.push(Told::DayStarted);
+        let is_tried_again = self.day.spec.section_kind() == section;
         let (day, events) = set_out_in(
             (section, ""),
             (&mut self.city, &mut self.people, &mut self.indoors),
@@ -171,7 +172,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
-        self.log_the_walk_that_begins();
+        self.log_the_walk_that_begins(is_tried_again);
         self.begin_to_think();
         self.begin_the_night_of_the_bombs();
         self.open_the_sections_brief();

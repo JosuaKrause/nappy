@@ -34,6 +34,11 @@ pub trait Game {
         Vec::new()
     }
 
+    /// All that was planned and shut anywhere as each walk began and ended, a line each; nothing where the game has no plan.
+    fn plans(&self) -> Vec<String> {
+        Vec::new()
+    }
+
     /// The run as it is now, as a save written between two days has it.
     fn run_left(&self) -> String {
         String::new()

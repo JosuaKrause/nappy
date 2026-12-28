@@ -581,7 +581,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
-        self.log_the_walk_that_begins();
+        self.log_the_walk_that_begins(false);
         self.begin_to_think();
         self.begin_the_morning(false);
     }

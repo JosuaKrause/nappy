@@ -826,3 +826,20 @@ fn what_is_round_her_stands_there_behind_the_brief() {
     assert!(living.ids().len() >= near, "{near} are planned there");
     assert_eq!(play.events().undrawn_within(her, reach), 0);
 }
+
+/// The log tells a try from the one before it.
+#[test]
+fn the_log_says_that_a_lost_section_begins_again() {
+    let mut play = escape("start-escape=city");
+    continue_on(&mut play);
+    let begins = |play: &mut Play, how: &str| {
+        let lines = play.take_lines();
+        lines
+            .iter()
+            .any(|line| line.contains(&format!("{how} the city at")))
+    };
+    assert!(begins(&mut play, "entered"));
+    lose_to_crying(&mut play);
+    continue_on(&mut play);
+    assert!(begins(&mut play, "restarted"));
+}

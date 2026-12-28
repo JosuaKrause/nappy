@@ -47,6 +47,8 @@ struct Listens {
     begun: Vec<Head>,
     given: Vec<Given>,
     is_over_at: Option<usize>,
+    is_tried_again: bool,
+    times_asked: u32,
 }
 
 impl Game for Listens {
@@ -58,6 +60,11 @@ impl Game for Listens {
     fn step(&mut self, given: &Given) -> bool {
         self.given.push(*given);
         self.is_over_at != Some(self.given.len())
+    }
+
+    fn goes_on(&mut self) -> bool {
+        self.times_asked += 1;
+        self.is_tried_again
     }
 
     fn tell(&mut self, book: &mut StepBook) {
@@ -153,6 +160,37 @@ fn the_walk_ends_with_the_games_day_and_the_steps_asked_for_are_whole() {
         assert_eq!(step.kept("walkers") == Kept::Whole, step.number() == 2);
     }
     assert_eq!(short.steps(), 7, "the step in which it ended is there");
+}
+
+/// A section that is lost has more of the recording behind it. A game that has nothing to go on with is asked once.
+#[test]
+fn a_walk_goes_on_past_an_end_where_the_game_does() {
+    let walk = recorded(Toy::new(SMALL), STEPS, vec![]);
+    for (is_tried_again, steps) in [(true, STEPS as usize), (false, 7)] {
+        let mut game = Listens {
+            is_over_at: Some(7),
+            is_tried_again,
+            ..Listens::default()
+        };
+        played(&walk, &mut game, MovedBy::Keys);
+        assert_eq!((game.given.len(), game.times_asked), (steps, 1));
+    }
+}
+
+/// The step an earlier end came in may be one she never took, as the walk's last is.
+#[test]
+fn an_end_within_the_walk_may_say_nothing_of_what_was_given() {
+    let toy = Toy::new(SMALL).changed_by(move |step, said| {
+        if step == 7 {
+            said.of("given").clear();
+            said.of("day")[0][0] = U8(2);
+        }
+    });
+    let walk = recorded(toy, STEPS, vec![]);
+    let mut game = Listens::default();
+    played(&walk, &mut game, MovedBy::Places);
+    assert_eq!(game.given.len(), STEPS as usize);
+    assert_eq!(game.given[5], game.given[6]);
 }
 
 fn refused(walk: &[u8], game: &mut dyn Game) -> (String, Vec<u8>) {

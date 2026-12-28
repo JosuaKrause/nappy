@@ -8,9 +8,9 @@ use crate::drawn::tell_what_is_drawn;
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Color, Rect, RunTrace, Vec2, tuning};
+use base::{Cell, Color, Rect, RunTrace, Vec2, tuning};
 use day_flow::Mode;
-use facts::RunState;
+use facts::{RunState, WorldMap as _};
 use ports::fingerprint::{NO_CELL, Value};
 use ports::{
     Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerKeys, HerOrder, HerPlaced, LiveEvents,
@@ -89,6 +89,41 @@ pub struct NewGame {
     was_led_out: bool,
     /// The building's exit was reached in the picture after this step: the city stands behind the black, and was gone on into.
     is_out_of_the_building: bool,
+    steps: u32,
+    planned: Vec<String>,
+    /// The section, and whether it was over, as the plans were written last; nothing where a walk is to come.
+    planned_for: Option<(i64, bool)>,
+}
+
+/// Every event the day has planned by now, then the ground of the city, in the form of `say_plans()` of
+/// `game/recordings/steps/state.gd`.
+fn all_that_is_planned(play: &Play) -> Vec<String> {
+    let hex = |bytes: &[u8]| bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    let line_of = |plan: &facts::EventPlan| {
+        let places = [plan.placed_at(), plan.faces()];
+        let places = places.iter().chain(plan.walks());
+        let places = places.flat_map(|at| [at.x.to_le_bytes(), at.y.to_le_bytes()]);
+        let times = [
+            plan.first_comes_in(),
+            plan.comes_again_every(),
+            plan.arrives_aged(),
+        ];
+        let places: String = hex(&places.flatten().collect::<Vec<u8>>());
+        let times: String = hex(&times.map(f64::to_le_bytes).concat());
+        let (row, role, mast) = (plan.row_id(), plan.role() as i64, plan.mast_id());
+        format!("{row}\t{role}\t{mast}\t{places}\t{times}")
+    };
+    let plans = play.events().plans().plans().iter();
+    let mut said: Vec<String> = plans.map(line_of).collect();
+    if play.day().flow().spec().section_kind() == Section::Building {
+        return said;
+    }
+    let city = play.city().now();
+    let size = city.size_in_tiles();
+    let is_open = |x, y| city.is_open(Cell::new(x, y));
+    let row = |y| (0..size.x).map(move |x| if is_open(x, y) { '.' } else { '#' });
+    said.extend((0..size.y).map(|y| row(y).collect::<String>()));
+    said
 }
 
 /// Presses the continue of each screen that stands before the next walk of the escape: a section's loss, and its brief.
@@ -245,6 +280,13 @@ impl Game for NewGame {
         let play = self.play.as_mut().expect("a day is begun before its steps");
         self.was_led_out = is_led_out(play);
         play.step_to(self.delta, given.keys, at.as_ref());
+        self.steps += 1;
+        let section = play.day().flow().spec().section_kind() as i64;
+        let now = Some((section, play.end().is_some()));
+        if std::mem::replace(&mut self.planned_for, now) != now {
+            self.planned.push(format!("== step {}", self.steps));
+            self.planned.extend(all_that_is_planned(play));
+        }
         play.end().is_none() || is_led_out(play)
     }
 
@@ -257,11 +299,16 @@ impl Game for NewGame {
         }
         go_on_past_the_screens(play);
         shown.goes_on();
+        self.planned_for = None;
         true
     }
 
     fn log(&mut self) -> Vec<String> {
         self.play.as_mut().map_or_else(Vec::new, Play::take_lines)
+    }
+
+    fn plans(&self) -> Vec<String> {
+        self.planned.clone()
     }
 
     fn run_left(&self) -> String {

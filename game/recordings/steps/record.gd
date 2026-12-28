@@ -15,6 +15,9 @@ extends Node
 ## - `STEPS_PAST`: past how many screens the walk goes on: that of a section of the escape that was lost, whose continue
 ##   tries it again.
 ##
+## Beside the file `.plans.txt` is written, all the day has planned anywhere in the city and all ground that is shut, as the
+## walk begins and as it ends: of what is far from her no step says anything.
+##
 ## Where the day is walked to its end the run it leaves is written beside the file, as `.run.json`, in the form of a save.
 ##
 ## **It only reads, but for the machine's clocks**, which stand still, or a busy machine would play another walk than an idle
@@ -80,6 +83,9 @@ var _stood := 0
 var _section := 0
 ## Whether she was led out of the city already as the step began: the one she is won in has no picture.
 var _was_led_out := false
+var _plans: Array[String] = []
+## The section, and whether it was over, as the plans were written last.
+var _planned := [-1, false]
 
 
 ## A child that calls back in its turn of the step.
@@ -239,7 +245,8 @@ func _go_on_past_a_screen(flow: RunFlow) -> void:
 	if _over or _steps == 0 or flow == null or flow.mode() not in [RunFlow.Mode.BRIEF, RunFlow.Mode.SECTION_LOST]:
 		_stood = 0
 		return
-	var is_up: bool = (_main.get("_summary") as CanvasLayer).visible
+	# Once the beat a loss holds is over, as for a player: before it nothing takes a press.
+	var is_up: bool = (_main.get("_summary") as CanvasLayer).call("is_showing")
 	_stood = _stood + 1 if is_up else 0
 	if _stood == A_SCREEN_STANDS:
 		_stood = 0
@@ -263,8 +270,14 @@ func _physics_process(_delta: float) -> void:
 		return
 	if not _alone or _is_the_walks_last():
 		_say_the_step()
+	if _planned != [_section, _day_is_over()]:
+		_planned = [_section, _day_is_over()]
+		_plans.append("== step %d" % _steps)
+		_plans.append_array(_state.say_plans())
 	if _day_is_over() and (_goes_on_from_here() or _is_led_out() and not _was_led_out):
-		_past -= int(_goes_on_from_here())
+		if _goes_on_from_here():
+			_past -= 1
+			_planned = [-1, false]
 		_book.end_step(_state.words)
 	elif not _is_led_out() and (_day_is_over() or _alone and _is_the_walks_last()):
 		_book.end_step(_state.words)
@@ -359,6 +372,10 @@ func _finish(how: String) -> void:
 	for line in Notes.sent:
 		sent.store_line(line)
 	sent.close()
+	var plans := FileAccess.open(OS.get_environment("STEPS_OUT") + ".plans.txt", FileAccess.WRITE)
+	for line in _plans:
+		plans.store_line(line)
+	plans.close()
 	if _state.day() != null and _day_is_over():
 		var run_file := FileAccess.open(OS.get_environment("STEPS_OUT") + ".run.json", FileAccess.WRITE)
 		run_file.store_line(JSON.stringify(GameSave._file_data(_state.run(), false)))

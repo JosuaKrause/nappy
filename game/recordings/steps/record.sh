@@ -6,8 +6,9 @@
 #   game/recordings/steps/record.sh small [FOLDER]    # the walks of small.tsv, packed, in place of those checked in
 #   game/recordings/steps/record.sh alone NAME [--steps N] -- DEV FLAGS...
 #
-# FILE is written, and beside it FILE.sent, what the resistance sent among the live events (README.md), and where the day
-# ends the walk FILE.run.json, the run it leaves as a save has it.
+# FILE is written, and beside it FILE.sent, what the resistance sent among the live events (README.md), FILE.plans.txt,
+# all that is planned and shut anywhere in the city as it begins and ends, and where the day ends the walk FILE.run.json,
+# the run it leaves as a save has it.
 # NAME stands in FILE's head as the walk's. The dev flags are the game's own (tools/run.sh --help lists
 # them); one it does not know is refused. The walk goes from the first step of the day to the one in which the day ends.
 #
@@ -34,7 +35,7 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,32s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,33s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 refuse() { echo "record.sh: $1" >&2; usage >&2; exit 2; }
 
 last=0 whole="" of=0 times=2 log=0 run="" past=0
@@ -102,6 +103,7 @@ record() {
     if [[ $times -eq 2 ]]; then
         play "$work/second" "$name" >/dev/null
         if ! cmp "$work/first" "$work/second" || ! cmp "$work/first.sent" "$work/second.sent" \
+            || ! cmp "$work/first.plans.txt" "$work/second.plans.txt" \
             || { [[ -e "$work/first.run.json" ]] && ! cmp "$work/first.run.json" "$work/second.run.json"; }; then
             echo "record.sh: the old game walked $name otherwise the second time; nothing was written down" >&2
             return 1
@@ -109,6 +111,7 @@ record() {
     fi
     mv "$work/first" "$file"
     mv "$work/first.sent" "$file.sent"
+    mv "$work/first.plans.txt" "$file.plans.txt"
     [[ ! -e "$work/first.run.json" ]] || mv "$work/first.run.json" "$file.run.json"
     [[ "$log" == 0 ]] || mv "$work/first.log.txt" "$file.log.txt"
     echo "record.sh: $file, $(wc -c <"$file") bytes"

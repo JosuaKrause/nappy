@@ -30,6 +30,8 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
     --log FILE         Writes the lines of the run's log to FILE, as record.sh --log writes the old game's.
+    --plans FILE       Writes all that is planned and shut anywhere in the city to FILE, as the walk begins and as it ends,
+                       in the form of record.sh's WALK.plans.txt.
     --run-left FILE    Writes the run the walk leaves to FILE, in the form of a save, as record.sh writes WALK.run.json.
   logs OLD NEW         Compares two logs of one walk, line by line, without the kinds of line one game alone writes.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
@@ -237,15 +239,17 @@ fn play_file(
     let taken = take(
         "play",
         words,
-        &["--by", "--whole", "--log", "--run-left"],
-        &["--by", "--log", "--run-left"],
+        &["--by", "--whole", "--log", "--plans", "--run-left"],
+        &["--by", "--log", "--plans", "--run-left"],
     )?;
     let mut moved_by = MovedBy::Places;
     let mut whole = Vec::new();
-    let (mut log_to, mut run_to) = (None, None);
+    let (mut log_to, mut plans_to, mut run_to) = (None, None, None);
     for (flag, value) in taken.flags {
         if flag == "--log" {
             log_to = Some(value);
+        } else if flag == "--plans" {
+            plans_to = Some(value);
         } else if flag == "--run-left" {
             run_to = Some(value);
         } else if flag == "--by" {
@@ -269,6 +273,10 @@ fn play_file(
     if let Some(log_to) = log_to {
         let log = game.log().join("\n") + "\n";
         std::fs::write(log_to, log).map_err(|error| in_file(log_to, error))?;
+    }
+    if let Some(plans_to) = plans_to {
+        let plans = game.plans().join("\n") + "\n";
+        std::fs::write(plans_to, plans).map_err(|error| in_file(plans_to, error))?;
     }
     if let Some(run_to) = run_to {
         let run = game.run_left() + "\n";

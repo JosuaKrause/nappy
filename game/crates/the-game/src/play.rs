@@ -394,7 +394,7 @@ impl Play {
         if play.flow.opening() == Opening::EscapeHandedOver {
             play.told.push(Told::EscapeBegun);
         }
-        play.log_the_walk_that_begins();
+        play.log_the_walk_that_begins(false);
         play.begin_to_think();
         play.begin_the_night_of_the_bombs();
         match plays.opens {
@@ -676,14 +676,18 @@ impl Play {
     }
 
     /// A day is planned and she stands where it begins.
-    fn log_the_walk_that_begins(&mut self) {
+    fn log_the_walk_that_begins(&mut self, restarted: bool) {
         self.with_the_log(|log, watched, config, _, trace| {
-            log.a_walk_begins(watched, config, trace);
+            log.a_walk_begins(watched, restarted, config, trace);
         });
     }
 
-    /// [`StepPart::Observers`].
+    /// [`StepPart::Observers`]. The log looks round her once she is the player's: a morning's steps are none of her walk, and
+    /// what is told in them it hears all the same.
     fn see_the_step(&mut self, delta: f64) {
+        if self.pause() != Pause::No {
+            return;
+        }
         self.with_the_log(|log, watched, _, told, trace| log.see(watched, told, delta, trace));
     }
 

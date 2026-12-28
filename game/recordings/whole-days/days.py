@@ -7,8 +7,9 @@
     game/recordings/whole-days/days.py compare FOLDER [NAME...]   # the new game plays them, her place given; the table
     game/recordings/whole-days/days.py small FOLDER [NAME...]     # cuts those of small.tsv out, for every check
 
-`record` writes FOLDER/NAME.walk.gz with every step whole, FOLDER/NAME.log.gz, the lines of the run's log, and
-FOLDER/NAME.run.gz, the run the day leaves in the form of a save, on which a walk that comes after it begins. `again`
+`record` writes FOLDER/NAME.walk.gz with every step whole, FOLDER/NAME.log.gz, the lines of the run's log,
+FOLDER/NAME.plans.gz, all that is planned and shut in the city as the walk begins and ends, and FOLDER/NAME.run.gz, the
+run the day leaves in the form of a save, on which a walk that comes after it begins. `again`
 writes their checksums into large.sha256 once both walks are the same, bit for bit. `compare` needs `sums` to hold for
 what it compares. It says for each day which groups are the same to the last step and which are not, and holds what
 differs to differs.tsv: it ends with 0 only where nothing else differs. --help has this text.
@@ -29,6 +30,7 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
+from itertools import zip_longest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -129,7 +131,8 @@ def walk(folder: Path, day: Day, into: Path) -> dict[str, bytes]:
         raise RuntimeError(f"{day.name} was not walked:\n{said.stdout}{said.stderr}")
     print("\n".join(line for line in said.stdout.splitlines() if "to the walk's end" in line), flush=True)
     log = without_the_clock(Path(f"{file}.log.txt").read_bytes())
-    made = {f"{day.name}.log": log, f"{day.name}.walk": file.read_bytes()}
+    plans = Path(f"{file}.plans.txt").read_bytes()
+    made = {f"{day.name}.log": log, f"{day.name}.plans": plans, f"{day.name}.walk": file.read_bytes()}
     if (left := Path(f"{file}.run.json")).exists():
         made[f"{day.name}.run"] = without_the_build(left.read_bytes())
     return made
@@ -157,8 +160,9 @@ def sums() -> dict[str, str]:
 def kept(folder: Path, day: Day) -> dict[str, bytes]:
     steps, log = (gzip.decompress((folder / f"{day.name}.{what}.gz").read_bytes()) for what in ("walk", "log"))
     found = {f"{day.name}.walk": steps, f"{day.name}.log": without_the_clock(log)}
-    if (left := folder / f"{day.name}.run.gz").exists():
-        found[f"{day.name}.run"] = gzip.decompress(left.read_bytes())
+    for name in (f"{day.name}.run", f"{day.name}.plans"):
+        if (packed := folder / f"{name}.gz").exists():
+            found[name] = gzip.decompress(packed.read_bytes())
     return found
 
 
@@ -168,11 +172,14 @@ def again(folder: Path, wanted: list[Day]) -> bool:
         first = kept(folder, day)
         with tempfile.TemporaryDirectory() as work:
             second = walk(folder, day, Path(work))
-        # A day walked before the recorder wrote the run it leaves has none to compare.
         if any(second.get(name) != data for name, data in first.items()):
             print(f"{day.name}: the old game walked it otherwise the second time")
             is_well = False
             continue
+        # A day walked before the recorder wrote the plans has none yet.
+        for name in second.keys() - first.keys():
+            (folder / f"{name}.gz").write_bytes(gzip.compress(second[name], 6, mtime=0))
+        first |= second
         lines = sums() | {name: hashlib.sha256(data).hexdigest() for name, data in first.items()}
         SUMS.write_text("".join(f"{lines[name]}  {name}\n" for name in sorted(lines)))
         print(f"{day.name}: twice the same", flush=True)
@@ -306,8 +313,23 @@ def run_of(old: object, new: object) -> Group:
     return Group(len(one), 0, len(named), 0, named)
 
 
+def plans_of(old: str, new: str) -> Group:
+    """All that is planned and shut in the city as the walk begins and ends, a line each, those that differ named by both."""
+    lines = list(zip_longest(old.splitlines(), new.splitlines()))
+    other = [(one, two) for one, two in lines if one != two]
+    named = [f"  {str(one)[:150]} in the old, {str(two)[:150]} in the new" for one, two in other[:10]]
+    return Group(len(lines), 0, len(other), 0, named)
+
+
+def steps_in(walk: Path) -> int:
+    """How many steps a file has, by its end: the walk's own number stands in its head, whatever it has."""
+    number: int = struct.unpack("<I", walk.read_bytes()[-20:-16])[0]
+    return number
+
+
 def drawn_of(said: str) -> dict[str, Group]:
-    """The picture as seen.py tells it: a group for each picture or line of text that differs, by its name."""
+    """The picture as seen.py tells it: a group for each picture or line of text that differs, by its name. What both have
+    in as many steps from the same one on is there in both, and only lies otherwise."""
     head = re.match(r"(\d+) steps, \d+ the same as they are seen\n.*: (\d+) \[(\d*)", said)
     if head is None:
         raise RuntimeError(f"no picture was compared: {said}")
@@ -318,6 +340,13 @@ def drawn_of(said: str) -> dict[str, Group]:
             raise RuntimeError(f"no picture is named here: {line}")
         name, many, first = f"drawn, {match[1]}: {match[2]}", int(match[3]), int(match[4])
         found[name] = Group(steps, steps, many, first, [line])
+    for name, group in list(found.items()):
+        of_it = name.removeprefix("drawn, old: ")
+        other = found.get(f"drawn, new: {of_it}")
+        if of_it == name or other is None or (group.differ, group.first) != (other.differ, other.first):
+            continue
+        del found[name], found[f"drawn, new: {of_it}"]
+        found[f"drawn, both: {of_it}"] = Group(steps, steps, group.differ, group.first, group.named + other.named)
     return found
 
 
@@ -331,10 +360,15 @@ def compare_a_day(folder: Path, day: Day, but_for: list[Known]) -> bool:
         old.write_bytes(recorded[f"{day.name}.walk"])
         old_log.write_bytes(recorded[f"{day.name}.log"])
         left = work / "left.json"
-        played = of_the_program("play", old, new, "--whole", ALL_STEPS, "--log", new_log, "--run-left", left)
+        plans = work / "plans.txt"
+        told = "--log", new_log, "--plans", plans, "--run-left", left
+        played = of_the_program("play", old, new, "--whole", ALL_STEPS, *told)
         if played.returncode != 0:
             print(f"{day.name}: the new game does not play it: {played.stderr.strip()}")
             return False
+        if (has := steps_in(new)) != (of := steps_in(old)):
+            print(f"{day.name}: the new game's walk ends after {has} steps of {of}")
+            is_well = False
         said = of_the_program("compare", old, new, "--before", "0", "--without", f"{UNSAID},drawn")
         if said.returncode not in (0, 1, 3):
             print(f"{day.name}: {said.stderr.strip()}")
@@ -346,6 +380,8 @@ def compare_a_day(folder: Path, day: Day, but_for: list[Known]) -> bool:
         found |= drawn_of(drawn.stdout)
         if (old_left := recorded.get(f"{day.name}.run")) is not None:
             found["the run it leaves"] = run_of(json.loads(old_left), json.loads(without_the_build(left.read_bytes())))
+        if (old_plans := recorded.get(f"{day.name}.plans")) is not None:
+            found["all that is planned and shut"] = plans_of(old_plans.decode(), plans.read_text())
     same = [name for name, group in found.items() if group.differ == 0 and group.things > 0]
     empty = [name for name, group in found.items() if group.differ == 0 and group.things == 0]
     steps = max(group.steps for group in found.values())

@@ -115,9 +115,11 @@ impl RunLog {
     }
 
     /// A walk is planned and nobody has stepped yet: what its dawn left on `trace` stands under its header.
+    /// `restarted`: a section of the escape that was lost and is tried again.
     pub(crate) fn a_walk_begins(
         &mut self,
         of: Watched<'_>,
+        restarted: bool,
         config: &RunConfig,
         trace: &mut RunTrace,
     ) {
@@ -146,7 +148,7 @@ impl RunLog {
         self.take(trace);
         let closes = of.day.spec.closes_the_streets();
         let walk = of.walk(&[]);
-        session::day_planned(&mut self.book, &mut self.observer, &walk, closes, false);
+        session::day_planned(&mut self.book, &mut self.observer, &walk, closes, restarted);
         self.edge = DangerEdge::default();
         self.has_looked = false;
     }
