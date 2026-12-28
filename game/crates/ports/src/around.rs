@@ -1,7 +1,7 @@
 //! The smaller seams: house fronts, the lamps, the cordon and the hands that carry it, a part's day, and the page.
 
 use base::{
-    Cell, CellRect, FrontPlaces, Random, Rect, Vec2,
+    Cell, CellRect, Color, FrontPlaces, Random, Rect, Vec2,
     floats::{maxf, minf},
     hash::{self, Hashed},
     tuning,
@@ -854,10 +854,34 @@ pub trait Page {
     fn log(&mut self, line: &str);
     /// Asks for the picture on the screen under this name, for the log.
     fn keep_the_picture(&mut self, name: &str);
+    /// Keeps the picture of a day's grid for the log, under this name.
+    fn keep_the_map(&mut self, name: &str, map: MapDrawing);
     /// The page's start has come this far. Where the page's address asked for the seconds of its start
     /// ([`rows::RunConfig::asks_for_start_times`]), the shell reads its clock, shows the line and takes it away; else it
     /// reads none. The root says it, in the order of [`StartMoment`].
     fn start_comes_to(&mut self, moment: StartMoment);
+}
+
+/// The picture of a day's grid that goes with the run log, as the list of what is drawn, all in tiles: the ground,
+/// then each mark over what lies under it. Stands for the image of `src/telemetry/telemetry_map.gd`, four px a tile.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MapDrawing {
+    /// How many tiles it is each way.
+    pub size: Cell,
+    /// The color of each tile's ground, row by row.
+    pub ground: Vec<Color>,
+    /// Laid over the ground in this order.
+    pub marks: Vec<MapMark>,
+}
+
+/// One mark of a [`MapDrawing`]: these tiles, of which those outside the picture are left out, mixed with what is under
+/// them by `share`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MapMark {
+    pub tiles: CellRect,
+    pub color: Color,
+    /// How much of the color is in the mix: 1 covers what is under it.
+    pub share: f64,
 }
 
 /// The moments of a page's start by which the old game's and the new one's are compared (docs/TELEMETRY.md, "The page's
@@ -1023,6 +1047,7 @@ pub struct FakePage {
     pub counts: Vec<String>,
     pub lines: Vec<String>,
     pub pictures: Vec<String>,
+    pub maps: Vec<(String, MapDrawing)>,
     pub start: Vec<StartMoment>,
 }
 
@@ -1035,6 +1060,9 @@ impl Page for FakePage {
     }
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
+    }
+    fn keep_the_map(&mut self, name: &str, map: MapDrawing) {
+        self.maps.push((name.to_owned(), map));
     }
     fn start_comes_to(&mut self, moment: StartMoment) {
         self.start.push(moment);

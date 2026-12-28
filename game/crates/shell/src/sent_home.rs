@@ -1,7 +1,7 @@
 //! What the game counts, writes down and photographs, and how far it says its start is.
 
 use crate::start_times::StartTimes;
-use ports::{Page, StartMoment};
+use ports::{MapDrawing, Page, StartMoment};
 
 /// The most lines of the log that are held: hours of play, and still little beside one sheet.
 const MOST_LINES: usize = 50_000;
@@ -50,6 +50,9 @@ impl Page for SentHome {
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
     }
+    /// A page has no folder for the log's maps: the old game writes them into one of the browser's that nothing hands
+    /// out, and this keeps none.
+    fn keep_the_map(&mut self, _name: &str, _map: MapDrawing) {}
     fn start_comes_to(&mut self, moment: StartMoment) {
         self.start.come_to(moment);
     }
