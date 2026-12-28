@@ -1994,7 +1994,7 @@ check_that "the shared row rules keep the old row of a suite nothing measured an
 check_that "ci-costs-merge.sh blends a measured row half and half with the frozen one" \
     'grep -qx "$cm_first 2000" "$cm_dir/next.txt"'
 check_that "ci-costs-merge.sh takes a measurement as it stands where the frozen file has no row" \
-    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -qx "[a-z_0-9]*.gd 1000"'
+    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && [[ -n "$(grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -x "[a-z_0-9]*.gd 1000")" ]]'
 head -1 "$cm_dir/all.txt" > "$cm_dir/partial.txt"
 check_that "ci-costs-merge.sh refuses, writing nothing, when a suite was not measured" \
     '! "$root/tools/ci-costs-merge.sh" --frozen "$cm_dir/frozen.txt" --measured "$cm_dir/partial.txt" --out "$cm_dir/none.txt" 2>/dev/null && [[ ! -e "$cm_dir/none.txt" ]]'
