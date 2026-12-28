@@ -176,7 +176,7 @@ func record(folder: String, large: bool, root: Node) -> void:
 		elif seed_value == 4245:
 			variants.assign(["edge"])
 		else:
-			variants.assign(["out"])
+			variants.assign(["far"])
 		for variant in variants:
 			await _case(folder, seed_value, variant, LARGE_STEP if large else SMALL_STEP, root)
 

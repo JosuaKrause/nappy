@@ -234,3 +234,24 @@ fn a_stretch_beside_the_gap_whose_ground_the_way_out_crosses_waits_with_it() {
     assert!(gap.iter().all(|&s| park.cordon.on_the_way_out(s)));
     assert!(!park.cordon.on_the_way_out(elsewhere));
 }
+
+#[test]
+fn with_the_last_pole_of_his_round_planted_his_hand_stays_empty_and_before_it_he_takes_the_next() {
+    for (k, takes_another) in [(0, true), (1, true), (2, false)] {
+        let mut park = set_out();
+        with_legs(&mut park, 3, 10.0);
+        let (_, end) = park.cordon.ends_of(true, k);
+        let end = outside(end, park.cordon.line.stretches[k].outward);
+        let officer = &mut park.cordon.officers[0];
+        officer.path.clear();
+        (officer.taped_upto, officer.next) = (k, k + 1);
+        (officer.at, officer.figure.stands_at) = (end, end);
+        assert!(park.lend(|cordon, around, _| cordon.tape_what_he_can(0, around)));
+        assert!(park.cordon.line.stretches[k].taped);
+        let arm = park.cordon.officers[0].figure.arm.as_mut();
+        let arm = arm.expect("he carries the poles");
+        assert!(!arm.is_ready(), "he has just let one go");
+        arm.follow(500.0, 0.0);
+        assert_eq!(arm.is_ready(), takes_another, "{k}");
+    }
+}

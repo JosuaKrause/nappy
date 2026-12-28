@@ -72,9 +72,9 @@ fn the_gap_waits_for_one_who_leaves_alone_and_slowly_from_across_the_park() {
     }
     let slow = park.events.stand("busker", middle + Vec2::new(60.0, 60.0));
     let took = closes_behind_everybody(&mut park, |park| {
-        park.events.speed[slow.seat as usize] = 12.0;
+        park.events.speed[slow.seat as usize] = 5.0;
     });
-    assert!(took > PLAIN + 2.0, "{took}");
+    assert!(took > PLAIN + 8.0, "{took}");
 }
 
 /// Where the escort of `person` stands, and whether he has sent them off.
@@ -99,6 +99,12 @@ fn the_gap_waits_for_an_escort_who_comes_back_out_alone() {
         if let Some((at, true)) = escort_of(park, person) {
             park.events.remove(person);
             was_alone_inside |= line.has_point(at) && park.cordon.elapsed > PLAIN;
+            if line.has_point(at) && park.cordon.elapsed > 1.0 {
+                assert!(
+                    !park.cordon.is_empty_of_people(),
+                    "the officer is still in there"
+                );
+            }
         }
     });
     assert!(was_alone_inside && took > PLAIN, "{took}");
@@ -290,6 +296,14 @@ fn the_two_who_taped_leave_one_behind_the_other_no_faster_than_they_may() {
         let officers = &park.cordon.seen().officers;
         for officer in officers {
             fastest = fastest.max(officer.covered_last_step);
+            let went = officer.place - officer.place_before;
+            if went.length() > 0.5 {
+                let drawn = base::eight_direction::way(i64::from(officer.way));
+                assert!(
+                    drawn.dot(went.normalized()) > 0.6,
+                    "he faces {drawn:?} going {went:?}"
+                );
+            }
             let carries = officer.carries.expect("the two who tape");
             // Whoever put the last pole down has none left; the other, whom it was spared, walks off with his.
             let has_one = carries.arm >= 4;

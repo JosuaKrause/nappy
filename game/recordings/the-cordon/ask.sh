@@ -4,8 +4,9 @@
 #   game/recordings/the-cordon/ask.sh             # the small set, which stands beside the tests
 #   game/recordings/the-cordon/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
-# The small set holds cities 4242, 4245 and 4247 (uneven streets), one of each park size, with her staying in the park,
-# walking out, standing at its edge or standing outside, at seven tenths of a second a step; the large one eight cities
+# The small set holds cities 4242, 4245 and 4247 (uneven streets), one of each park size, with her staying in the park
+# (it closes with her inside), standing at its edge (the last gap stays open for her) or outside it (it closes with her
+# outside), at seven tenths of a second a step; the large one eight cities
 # with every way of the four, at a sixtieth. Everything is asked twice, and written down only when both answers are the same. The checksums of
 # the large set go to large.sha256 beside this script. Then the tests are held to it, in game/, with the angles of the
 # machine that answered:

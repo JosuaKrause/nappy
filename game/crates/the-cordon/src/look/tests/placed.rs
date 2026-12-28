@@ -4,8 +4,14 @@
 use super::*;
 use paint::Turn;
 
-/// The officers', the poles' and the tape's pictures at their real sizes.
-fn real() -> (FakePictures, rows::PictureSizes) {
+/// The officers', the poles' and the tape's pictures at their real sizes, with a look that has the made-up table of hands.
+struct Real {
+    pictures: FakePictures,
+    look: CordonLook,
+    sizes: rows::PictureSizes,
+}
+
+fn real() -> Real {
     let json = Json::parse(&file("../rows/data/picture_sizes.json")).expect("JSON");
     let sizes = rows::PictureSizes::read(&json).expect("the pictures' sizes");
     let mut pictures = Vec::new();
@@ -16,28 +22,36 @@ fn real() -> (FakePictures, rows::PictureSizes) {
         .expect("by name")
         .iter()
     {
+        if !name.contains("policeman") && !name.contains("cordon") {
+            continue;
+        }
         let size = size.as_list().expect("six numbers");
         let side = |n: usize| size[n].as_f64().expect("a number");
         pictures.push((name.clone(), Vec2::new(side(0), side(1))));
     }
-    (FakePictures(pictures), sizes)
-}
-
-/// Everything drawn of `seen` at `between`, with real pictures and the made-up table of hands, in the picture `view`.
-fn in_view(seen: &CordonSeen, between: f64, view: Rect, pictures: &FakePictures) -> Vec<Drawn> {
+    let pictures = FakePictures(pictures);
     let asked = Asked::default();
     let look = CordonLook::new(
         Box::new(FakeHands::default()),
         Box::new(GrownUps(asked.clone())),
         Box::new(Children(asked)),
-        pictures,
+        &pictures,
     );
+    Real {
+        pictures,
+        look,
+        sizes,
+    }
+}
+
+/// Everything drawn of `seen` at `between`, with real pictures and the made-up table of hands, in the picture `view`.
+fn in_view(seen: &CordonSeen, between: f64, view: Rect, real: &Real) -> Vec<Drawn> {
     let mut list = DrawList::default();
     list.begin(PictureNow {
         view,
         ..PictureNow::default()
     });
-    look.draw(seen, between, pictures, &mut list);
+    real.look.draw(seen, between, &real.pictures, &mut list);
     list.drawn().to_vec()
 }
 
@@ -74,7 +88,7 @@ fn pole(at: Vec2) -> CordonPoleSeen {
 #[test]
 fn a_pole_and_a_tape_are_drawn_where_they_stand_while_any_of_them_is_in_the_picture_and_not_beyond()
 {
-    let (pictures, _) = real();
+    let real = real();
     let (left, down) = (Vec2::new(500.0, 300.0), Vec2::new(0.0, 32.0));
     let of = |tapes: Vec<(Vec2, Vec2)>, poles| CordonSeen {
         tapes,
@@ -106,7 +120,7 @@ fn a_pole_and_a_tape_are_drawn_where_they_stand_while_any_of_them_is_in_the_pict
             332.0,
         ),
     ] {
-        let drawn = in_view(&seen, 1.0, everywhere(), &pictures);
+        let drawn = in_view(&seen, 1.0, everywhere(), &real);
         assert_eq!(drawn.len(), 1);
         let Shape::Picture { on: found, .. } = drawn[0].what else {
             panic!("{drawn:?}");
@@ -118,14 +132,14 @@ fn a_pole_and_a_tape_are_drawn_where_they_stand_while_any_of_them_is_in_the_pict
         assert_eq!((found.size, drawn[0].feet), (on.size, feet));
         for view in views_over(on, 1.0) {
             assert_eq!(
-                in_view(&seen, 1.0, view, &pictures).len(),
+                in_view(&seen, 1.0, view, &real).len(),
                 1,
                 "{on:?} just in {view:?}"
             );
         }
         for view in views_over(on, -1.0) {
             assert!(
-                in_view(&seen, 1.0, view, &pictures).is_empty(),
+                in_view(&seen, 1.0, view, &real).is_empty(),
                 "{on:?} just out of {view:?}"
             );
         }
@@ -147,15 +161,16 @@ fn man(way: u8, arm: Option<u8>, stands: bool) -> CordonOfficerSeen {
 #[test]
 fn an_officer_and_his_shadow_are_drawn_while_any_of_either_is_in_the_picture_and_not_from_far_beside()
  {
-    let (pictures, sizes) = real();
+    let real = real();
+    let sizes = &real.sizes;
     let figure = ModelledFigure::Policeman;
     let all_of_him = figure
-        .box_about(&sizes)
-        .merge(figure.shadow_box_about(&sizes));
+        .box_about(sizes)
+        .merge(figure.shadow_box_about(sizes));
     for arm in [None, Some(6)] {
         for way in [0, 2, 4, 6] {
             let seen = seen_with(&[man(way, arm, false)]);
-            let whole = in_view(&seen, 1.0, everywhere(), &pictures).len();
+            let whole = in_view(&seen, 1.0, everywhere(), &real).len();
             assert_eq!(whole, if arm.is_some() { 3 } else { 2 });
             let on = Rect::at(
                 all_of_him.position + Vec2::new(40.0, 200.0),
@@ -163,14 +178,14 @@ fn an_officer_and_his_shadow_are_drawn_while_any_of_either_is_in_the_picture_and
             );
             for view in views_over(on, 1.0) {
                 assert_eq!(
-                    in_view(&seen, 1.0, view, &pictures).len(),
+                    in_view(&seen, 1.0, view, &real).len(),
                     whole,
                     "{way} {view:?}"
                 );
             }
             for view in views_over(on, -60.0) {
                 assert!(
-                    in_view(&seen, 1.0, view, &pictures).is_empty(),
+                    in_view(&seen, 1.0, view, &real).is_empty(),
                     "{way} {view:?}"
                 );
             }
@@ -198,7 +213,7 @@ fn standing(drawn: &[Drawn], pictures: &FakePictures) -> Vec<(String, Rect, bool
 #[test]
 fn between_two_steps_an_officer_is_drawn_on_his_way_in_the_picture_of_the_ground_he_has_covered_by_then()
  {
-    let (pictures, _) = real();
+    let real = real();
     let figure = ModelledFigure::Policeman;
     let walking = FigurePose::Walking;
     // A quarter into the step from 30 to 40, which covered the ground from 60 to 100.
@@ -212,7 +227,7 @@ fn between_two_steps_an_officer_is_drawn_on_his_way_in_the_picture_of_the_ground
     let foot = at + figure.off_his_ground(walking, 0, covered) + figure.foot();
 
     let seen = seen_with(&[man(0, Some(6), false)]);
-    let found = standing(&in_view(&seen, 0.25, everywhere(), &pictures), &pictures);
+    let found = standing(&in_view(&seen, 0.25, everywhere(), &real), &real.pictures);
     assert!(
         found[0].0.ends_with(&format!("right_east_{frame}")),
         "{found:?}"
@@ -233,7 +248,7 @@ fn between_two_steps_an_officer_is_drawn_on_his_way_in_the_picture_of_the_ground
 
     // His shadow goes with him, laid at its own corner from his place.
     let (_, corner) = figure.shadow(walking, 0, covered);
-    let drawn = in_view(&seen, 0.25, everywhere(), &pictures);
+    let drawn = in_view(&seen, 0.25, everywhere(), &real);
     let shadow = drawn
         .iter()
         .find(|one| one.layer != Layer::Entities)
@@ -250,14 +265,14 @@ fn between_two_steps_an_officer_is_drawn_on_his_way_in_the_picture_of_the_ground
     let mut seen = loose(CordonRibbonEnd::Hand(0), 1.0, 0.0);
     seen.officers.push(man(0, Some(0), false));
     let last = |between| {
-        let drawn = in_view(&seen, between, everywhere(), &pictures);
-        let pieces = drawn.into_iter().filter_map(|one| match one.what {
+        let drawn = in_view(&seen, between, everywhere(), &real);
+        let mut pieces = drawn.into_iter().filter_map(|one| match one.what {
             Shape::Slanted {
                 at, right, down, ..
             } => Some((at, right, down)),
             _ => None,
         });
-        pieces.last().expect("a piece")
+        pieces.next_back().expect("a piece")
     };
     let (at_last, _, down) = last(0.25);
     // To his hand from the row above it: the tape goes down the screen here, 3 px to each side of its middle.
@@ -316,12 +331,12 @@ fn those_who_walk_out_are_drawn_as_far_into_the_step_as_the_officers() {
 
 #[test]
 fn he_is_drawn_from_the_side_he_faces_with_his_arm_before_him_in_his_own_row() {
-    let (pictures, _) = real();
+    let real = real();
     let mut turned = [false, false];
     for stands in [false, true] {
         for way in 0..8 {
             let seen = seen_with(&[man(way, None, stands)]);
-            let found = standing(&in_view(&seen, 1.0, everywhere(), &pictures), &pictures);
+            let found = standing(&in_view(&seen, 1.0, everywhere(), &real), &real.pictures);
             let pose = if stands {
                 FigurePose::Standing
             } else {
@@ -340,7 +355,7 @@ fn he_is_drawn_from_the_side_he_faces_with_his_arm_before_him_in_his_own_row() {
     for way in [0, 2, 4, 6] {
         for arm in 0..7 {
             let seen = seen_with(&[man(way, Some(arm), true)]);
-            let found = standing(&in_view(&seen, 1.0, everywhere(), &pictures), &pictures);
+            let found = standing(&in_view(&seen, 1.0, everywhere(), &real), &real.pictures);
             assert_eq!(found.len(), 2);
             assert!(
                 !found[0].0.contains("empty") && !found[0].0.contains("held"),
@@ -431,6 +446,23 @@ fn the_loose_tapes_picture_runs_on_along_it_in_bands_of_a_tile() {
         "{:?}",
         sunk[8]
     );
+}
+
+#[test]
+fn an_end_handed_across_the_gap_lies_on_the_ground_until_it_is_there() {
+    // Half way over to the other pole, sunk: one end is fastened, the other drags behind.
+    let mut seen = between_poles((0.0, 0.0), (64.0, 0.0), 1.0);
+    seen.ribbons[0].out = 0.5;
+    let end = |seen: &CordonSeen| {
+        let pieces = laid(seen);
+        let (_, _, at, along, _, _) = pieces[pieces.len() - 1];
+        at + along
+    };
+    assert!(end(&seen).distance_to(Vec2::new(32.0, -22.0)) < 0.05);
+    seen.ribbons[0].lies = true;
+    assert!(end(&seen).distance_to(Vec2::new(32.0, -22.0 + 15.3)) < 0.05);
+    seen.ribbons[0].out = 1.0;
+    assert!(end(&seen).distance_to(Vec2::new(64.0, -22.0)) < 0.05);
 }
 
 /// The row the loose tape sorts by.

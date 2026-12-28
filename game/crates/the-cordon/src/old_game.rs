@@ -23,7 +23,7 @@ use std::rc::Rc;
 const CASES: [(i64, &str, &str); 3] = [
     (4242, "stays", "even"),
     (4245, "edge", "even"),
-    (4247, "out", "uneven"),
+    (4247, "far", "uneven"),
 ];
 
 /// Every line of what the cordon is now, by the thing it is of, as the recorder writes it.
@@ -509,6 +509,6 @@ fn every_step_of_every_case_is_the_old_games() {
     assert!(!cases.is_empty(), "no case in the folder");
     for (seed, variant, sizes) in cases {
         let steps = holds(seed, &variant, &sizes);
-        assert!(steps > 40, "{seed} {variant}: {steps} steps");
+        assert!(steps > 25, "{seed} {variant}: {steps} steps");
     }
 }

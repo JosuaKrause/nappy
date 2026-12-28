@@ -150,6 +150,10 @@ fn what_the_day_planned_in_the_park_and_never_stood_is_spent_and_the_playground_
     park.city
         .today
         .obstruct_body(BodyOwner::Plan(inside), &[tile], &lanes);
+    let another = a_row(&mut park, |row| {
+        row.is_ambient() && row.id() != "playground"
+    });
+    let ambient = plan(&mut park, &another, middle);
     park.step();
     assert!(park.plans.today(inside).is_spent() && !park.city.is_obstructed(tile));
     assert!(!park.plans.today(beside).is_spent());
@@ -159,6 +163,10 @@ fn what_the_day_planned_in_the_park_and_never_stood_is_spent_and_the_playground_
     );
     assert!(park.until_closed(60.0));
     assert!(park.plans.today(playground).is_spent());
+    assert!(
+        !park.plans.today(ambient).is_spent(),
+        "{another} is no thing of the park"
+    );
 
     // A live one stays until the cordon closes.
     let mut park = Closing::new();
