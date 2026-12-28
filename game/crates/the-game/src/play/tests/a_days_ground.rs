@@ -9,7 +9,7 @@ use super::whole_days::dawns_again;
 use super::*;
 use base::Cell;
 use facts::map::tiles::Tile;
-use facts::{Mover, WorldMap as _};
+use facts::{BodyOwner, CityNow, Mover, PlanId, Today, WorldMap as _};
 
 fn days() -> Vec<i64> {
     let asks_all = std::env::var("OLD_SWEEPS").is_ok_and(|word| word == "all");
@@ -29,9 +29,12 @@ fn on_each_day(mut ask: impl FnMut(&mut Play, i64)) {
     }
 }
 
-/// Every tile her own walk from the doorstep can reach today, over ground nothing of the day shuts.
-fn reached_from_home(play: &Play) -> Vec<Cell> {
-    let city = play.city().now();
+/// Every tile her own walk from the doorstep can reach, over ground nothing of `today` shuts.
+fn reached_from_home(play: &Play, today: &Today) -> Vec<Cell> {
+    let city = CityNow {
+        map: play.city().now().map,
+        today,
+    };
     let on_foot = Mover::on_foot(0.0);
     let start = city.map.home_tile();
     let mut reached = vec![start];
@@ -49,24 +52,73 @@ fn reached_from_home(play: &Play) -> Vec<Cell> {
     reached
 }
 
+/// The day's bodies of the region wall and those of its seals.
+fn walls_and_seals(play: &Play) -> [Vec<PlanId>; 2] {
+    let plans = play.day().planned().plan().plans();
+    let ids = (0..).map(PlanId).zip(plans);
+    let of = |is_one: fn(&facts::EventPlan) -> bool| {
+        let found = ids.clone().filter(|(_, plan)| is_one(plan));
+        found.map(|(id, _)| id).collect()
+    };
+    [
+        of(|plan| plan.is_in_the_wall()),
+        // What is left of the city's fixed parts.
+        of(|plan| {
+            plan.is_a_fixed_part()
+                && !plan.is_in_the_wall()
+                && !plan.is_door()
+                && plan.mast_id().is_empty()
+                && !plan.row().is_ambient()
+        }),
+    ]
+}
+
+/// The day's ground with those bodies taken off it.
+fn without(today: &Today, bodies: &[PlanId]) -> Today {
+    let mut left = today.clone();
+    for &id in bodies {
+        left.release_obstruction(BodyOwner::Plan(id));
+    }
+    left
+}
+
+/// Each of the four also has to shut her out of some ground on one of the days, or the rule would pass with it gone: her
+/// walk goes farther when it is taken off a copy of the day's ground. A soft seal's tiles lie behind its bodies, so they
+/// are asked with the seals' bodies gone.
 #[test]
 fn some_calm_ground_is_reached_past_the_walls_closures_and_seals_of_a_day() {
-    let mut shut = [0, 0];
+    let mut shuts = [0; 4];
     on_each_day(|play, day| {
-        let reached = reached_from_home(play);
         let city = play.city().now();
+        let reached = reached_from_home(play, city.today);
         let calm =
             |tile: &Cell| Tile::is_calm(city.tile_type_at_world(city.map.grid().middle_of(*tile)));
         assert!(reached.iter().any(calm), "day {day}");
-        let layers = [Mover::CLOSED | Mover::SOFT_SEALS, Mover::BODIES];
-        for (count, layer) in shut.iter_mut().zip(layers) {
-            *count += city.blocked().tiles_of(layer).len();
+
+        let [walls, seals] = walls_and_seals(play);
+        let farther = |today: &Today| reached_from_home(play, today).len();
+        let mut no_closures = city.today.clone();
+        no_closures.close_streets(city.map, &[], &[]);
+        let no_seal_bodies = without(city.today, &seals);
+        let mut no_seals = no_seal_bodies.clone();
+        no_seals.clear_day_soft_seals();
+
+        let as_it_is = reached.len();
+        let past_the_bodies = farther(&no_seal_bodies);
+        let adds = [
+            farther(&no_closures) > as_it_is,
+            farther(&without(city.today, &walls)) > as_it_is,
+            past_the_bodies > as_it_is,
+            farther(&no_seals) > past_the_bodies,
+        ];
+        for (days, adds) in shuts.iter_mut().zip(adds) {
+            *days += usize::from(adds);
         }
     });
-    assert!(
-        shut[0] > 0 && shut[1] > 0,
-        "closures, seals and bodies stand: {shut:?}"
-    );
+    let names = ["closures", "walls", "the seals' bodies", "soft seals"];
+    for (name, days) in names.into_iter().zip(shuts) {
+        assert!(days > 0, "{name} shut her out of no ground on any day");
+    }
 }
 
 /// The sacks and heaps of the day, each by where it lies.
