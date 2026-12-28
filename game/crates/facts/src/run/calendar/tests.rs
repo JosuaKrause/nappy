@@ -620,3 +620,62 @@ fn a_good_end_and_a_loss_in_the_escape_are_told() {
         )]
     );
 }
+
+/// Day 3's fire is the case: a lost attempt owes it again, leaves no shell, and hands the block back at the step
+/// it was on that morning; a won day keeps all of it, and a later loss gives back its own attempt only.
+#[test]
+fn a_lost_day_gives_back_what_it_burned() {
+    let block = Cell::new(3, 3);
+    let plan =
+        BlockPlan::of(BlockPurpose::Residential).then(BlockPurpose::BurntOut, 1, BlockCause::Fire);
+    let plans: BlockPlans = [(block, plan)].into_iter().collect();
+    let burn = |run: &mut RunState, at: Vec2| {
+        let day = run.header().day();
+        run.attempt_spend_mut().consume_one_shot("burning_building");
+        run.add_scar("burnt_shell", at);
+        run.attempt_spend_mut().block_arcs_mut().apply_cause(
+            &plans,
+            block,
+            BlockCause::Fire,
+            day,
+            &mut RunTrace::new(),
+        )
+    };
+    let purpose = |run: &RunState| run.attempt_spend().block_arcs().purpose_of(&plans, block);
+    let owed = |run: &RunState| {
+        !run.attempt_spend()
+            .consumed_one_shots()
+            .iter()
+            .any(|id| id == "burning_building")
+    };
+
+    let mut run = run_of(SEED);
+    run.header_mut().set_day(tuning::RUN_TAUGHT_DAY);
+    begin(&mut run);
+    assert!(burn(
+        &mut run,
+        Vec2 {
+            x: 1000.0,
+            y: 1000.0
+        }
+    ));
+    assert_eq!(purpose(&run), BlockPurpose::BurntOut);
+    finish(&mut run, DayResult::LostCrying);
+    assert!(owed(&run), "the fire is owed again");
+    assert!(run.attempt_spend().scars().is_empty(), "no shell stands");
+    assert_eq!(purpose(&run), BlockPurpose::Residential);
+
+    // The retry is won with a fire of its own, and that one is the run's.
+    let kept_at = Vec2 {
+        x: 2000.0,
+        y: 2000.0,
+    };
+    begin(&mut run);
+    assert!(burn(&mut run, kept_at), "the block can burn again");
+    finish(&mut run, DayResult::Won);
+    begin(&mut run);
+    finish(&mut run, DayResult::LostTimeout);
+    assert!(!owed(&run), "a won day keeps the fire spent");
+    assert_eq!(run.attempt_spend().scar_positions("burnt_shell"), [kept_at]);
+    assert_eq!(purpose(&run), BlockPurpose::BurntOut);
+}

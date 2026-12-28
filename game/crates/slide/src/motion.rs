@@ -38,6 +38,8 @@ pub struct Motion {
 #[derive(Clone, Copy, Debug)]
 pub struct Hit {
     pub normal: Vec2,
+    /// The point of its edge nearest her, which the engine calls the place of the collision.
+    pub at: Vec2,
     pub depth: f32,
     pub of: SolidOf,
 }
@@ -192,6 +194,7 @@ fn deepest(
             if depth >= least && depth > best.map_or(0.0, |hit| hit.depth) {
                 best = Some(Hit {
                     normal: out / f64::from(depth),
+                    at: contact.edge,
                     depth,
                     of: body.whose(),
                 });
