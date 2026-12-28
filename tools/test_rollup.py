@@ -137,13 +137,11 @@ class FakeShell(rollup.Shell):
         number = max(self.pulls) + 1
         branch = command[command.index("--head") + 1]
         head = git(self.root, "ls-remote", "origin", f"refs/heads/{branch}").split()[0]
-        labels = [command[at + 1] for at, word in enumerate(command) if word == "--label"]
-        self.add(number, branch, head, title=command[command.index("--title") + 1], body=body, labels=labels)
+        self.add(number, branch, head, title=command[command.index("--title") + 1], body=body)
         git(self.root, "push", "-q", "origin", f"{head}:refs/pull/{number}/head")
         return rollup.Done(0, f"https://github.com/o/r/pull/{number}\n")
 
     def add(self, number: int, branch: str, head: str, **fields: Any) -> None:
-        labels = [{"name": name} for name in fields.pop("labels", [])]
         self.pulls[number] = {
             "title": f"[game] Part {number}",
             "body": f"What {number} does.",
@@ -154,7 +152,6 @@ class FakeShell(rollup.Shell):
             "head": {"ref": branch, "sha": head},
             "user": {"login": CODER},
             "auto_merge": None,
-            "labels": labels,
             "merge_commit_sha": None,
             "closed_at": None,
             **fields,
@@ -294,7 +291,7 @@ class RollupTests(unittest.TestCase):
         self.part(28, {"n.txt": "28\n"}, approved=False)
         self.shell.review(28, author=CODER)
         self.part(29, {"n.txt": "29\n"})
-        self.shell.failing["ci_fable_only.py", 29] = "no label"
+        self.shell.failing["ci_model_items.py", 29] = "a sentence lost"
         code, said = self.make("21", "22", "23", "24", "25", "26", "27", "28", "29", "11", "12")
         self.assertEqual(code, 0, said)
         for number, reason in {
@@ -306,7 +303,7 @@ class RollupTests(unittest.TestCase):
             26: "it was approved at 000000000",
             27: "JosuaKrause asks for changes",
             28: "no reviewer has approved it",
-            29: "tools/ci_fable_only.py: no label",
+            29: "tools/ci_model_items.py: a sentence lost",
         }.items():
             self.assertIn(f"left out: #{number}: {reason}", said)
         self.assertEqual(self.rows(30), [11, 12])
@@ -329,11 +326,6 @@ class RollupTests(unittest.TestCase):
         self.assertIn("land #11 alone", said)
         self.assertNotIn(13, self.shell.pulls)
         self.assertNotIn("rollup-", git(self.repo, "ls-remote", "origin"))
-
-    def test_the_label_a_check_reads_is_on_the_rollup_when_it_is_opened(self) -> None:
-        self.shell.pulls[12]["labels"] = [{"name": "fable-only"}, {"name": "documentation"}]
-        self.make("11", "12")
-        self.assertEqual(self.shell.pulls[13]["labels"], [{"name": "fable-only"}])
 
     def test_making_it_anew_closes_the_old_one_and_takes_a_part_out(self) -> None:
         self.part(14, {"src/c.gd": "c\n"})
@@ -992,12 +984,10 @@ class RollupTests(unittest.TestCase):
         self.shell.review(11, "CHANGES_REQUESTED")
         self.shell.pulls[12]["head"]["sha"] = self.part(18, {"y.txt": "y\n"})
         self.shell.pulls[11]["body"] = "Another text."
-        self.shell.pulls[11]["labels"] = [{"name": "fable-only"}]
         code, said = self.call("check", "13")
         self.assertEqual(code, 1)
         self.assertIn(f"- #11: {REVIEWER} asks for changes", said)
         self.assertIn("- #12: its head is now", said)
-        self.assertIn("#11 has the label fable-only and the rollup has not", said)
         self.assertIn("its description is not the one its parts give now", said)
 
     def test_the_text_its_parts_give_now_can_be_written_and_then_passes(self) -> None:
@@ -1312,7 +1302,6 @@ class TextTests(unittest.TestCase):
             head="a" * 40,
             author=CODER,
             auto_merge=False,
-            labels=frozenset(),
             merge_commit="",
             closed_at="",
         )
