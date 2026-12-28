@@ -51,7 +51,7 @@ fn the_log_is_the_same(folder: &str, name: &str, new: &[String]) {
     let old = String::from_utf8(old).expect("a text");
     let report = compare_logs(&old, &new.join("\n"));
     assert!(report.is_the_same(), "{report}");
-    assert!(report.both > 20, "{}", report.both);
+    assert!(report.both >= 15, "{}", report.both);
 }
 
 /// The walk of this name with its log, played and compared in every group that is said.

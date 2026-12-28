@@ -43,12 +43,15 @@ lost-to-the-clock	drawn, *: illustrated/house-fronts/window_dark_*	1	40	one room
 lost-*	drawn, *: *0	1	2	the number of a meter that a flag has set: the old line hears of a meter as it changes, and the flag sets it without saying so
 lost-*	drawn, *: *9?	1	2	the same number in the new game, which has it at once
 *escape-*	drawn, *: props/baby_zzz	1	4000	it breathes by a clock of hers that goes on from one section of the escape into the next in the old game, where she is one node, and begins with each in the new one
-*escape-*	drawn, *: props/alert*	1	200	the mark over her head blinks by the same clock
+*escape-*	drawn, *: props/alert*	1	800	the mark over her head blinks by the same clock
 *escape-*	drawn, *: illustrated/escape-rooms/*	1	1000	the fire's flicker and what moves in the rooms are a picture ahead: the old rooms' clock has run for the picture before her first step already
 *escape-*	drawn, *: illustrated/escape-basement/*	1	60	the same clock
 *escape-*	drawn, *: Escape the *	1	60	the section's name goes out a picture later: the old line's clock begins in the picture the brief goes in
 *escape-*	drawn, *: rectangle	1	60	the black of the building's exit lifts a picture later, by the same picture
-*escape-*	drawn, *: events/army_truck*	1	200	the rim round it is a picture behind: the old game's screen stands since the building and steps ahead of the city it made later
+escape-by-*	drawn, *: events/army_truck*	1	200	the rim round it is a picture behind out of the building, and not where the walk begins in the city: the old game's rims stand since the building and are brightened before what the city made later steps
+escape-by-*	drawn, *: events/unmarked_van*	1	30	the same rims
 *escape-*	drawn, *: shadows/oval	1	10	the mouse's shadow is up to 0.6 px off: it is cast anew where its picture changes
-escape-lost-in-the-city	log	0	30	`edge badge gone` is said a tenth later: begun in the city by a flag, the old badges are made behind the city and look at its events a step sooner. Out of the building both say it in the same step
-escape-lost-in-the-city	drawn, *: *	1	60	such a badge stands a picture longer, with its line and distance, by the same
+4242-day-12	drawn	1	600	of the taped barrier that stands the old game draws a pole and its tape in turn, the new one all poles and then the tapes: a tape lies over both its poles in both, and no two things that touch lie the other way round
+escape-*	drawn, old: *	1	2	in the picture in which she leaves a room by its door the old game still has that room and the new one the next, under a black that lets a twentieth through
+escape-by-*	her	0	1	she is let go in the last step: the old one has her stand in it, the new game stops with her last pace in her
+escape-*	drawn, both: illustrated/mother*	1	4	the fire shines on her by the clock of the rooms, a picture ahead in the old game

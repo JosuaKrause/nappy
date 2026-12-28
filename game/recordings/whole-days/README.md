@@ -34,7 +34,7 @@ walkers and the cars are empty in both games.
 say; the light over the world, which is no quantity of what is drawn; sound, which the new game does not have.
 **That she, the camera and what is given are the same proves nothing**, since she is put where the recording has her.
 
-**`run-…` is one run of one city, day after day to the last screen**, each walk begun on the run the one before leaves.
+**`run-…` is one run of one city, day after day to the last evening**, each walk begun on the run the one before leaves.
 
 **The fourteen days of the two cities are walked with `--invincible`**, so that she comes home: the clock stands, nothing charges
 the meter and nothing ends the day. **The walks named `lost-…` are not**: each ends in another loss, and the morning after one

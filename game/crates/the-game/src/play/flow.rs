@@ -292,7 +292,7 @@ impl Play {
     }
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
-    pub(super) fn pause(&self) -> Pause {
+    pub(crate) fn pause(&self) -> Pause {
         if self.stands_still_behind_a_screen() {
             return Pause::Still;
         }

@@ -256,6 +256,7 @@ def cut(walk: bytes, most: int) -> bytes:
         made += walk[at : at + 5]
         at += 5
         written += 1
+        is_given = True
         for name, size in groups:
             kept, many = walk[at], struct.unpack_from("<I", walk, at + 1)[0]
             if kept != 1:
@@ -263,6 +264,9 @@ def cut(walk: bytes, most: int) -> bytes:
             whole = walk[at + 1 : at + 5 + many * size]
             at += 5 + many * size
             if name == "given":
+                is_given = many > 0
+            # A step within the walk that she was given nothing for says itself that a section ended in it.
+            if name == "given" or (name == "day" and not is_given and written < most):
                 made += b"\x01" + whole
             elif name in (*UNSAID.split(","), "drawn"):
                 made += b"\x02"
@@ -314,7 +318,7 @@ def run_of(old: object, new: object) -> Group:
 
 
 def plans_of(old: str, new: str) -> Group:
-    """All that is planned and shut in the city as the walk begins and ends, a line each, those that differ named by both."""
+    """All that is planned and shut in the city as the walk begins and ends, a line each; what differs named by both."""
     lines = list(zip_longest(old.splitlines(), new.splitlines()))
     other = [(one, two) for one, two in lines if one != two]
     named = [f"  {str(one)[:150]} in the old, {str(two)[:150]} in the new" for one, two in other[:10]]
@@ -328,8 +332,8 @@ def steps_in(walk: Path) -> int:
 
 
 def drawn_of(said: str) -> dict[str, Group]:
-    """The picture as seen.py tells it: a group for each picture or line of text that differs, by its name. What both have
-    in as many steps from the same one on is there in both, and only lies otherwise."""
+    """The picture as seen.py tells it: a group for each picture or line of text that differs, by its name. What
+    both have in as many steps from the same one on is there in both, and only lies otherwise."""
     head = re.match(r"(\d+) steps, \d+ the same as they are seen\n.*: (\d+) \[(\d*)", said)
     if head is None:
         raise RuntimeError(f"no picture was compared: {said}")

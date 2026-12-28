@@ -28,7 +28,6 @@ day-flow/day.rs screen_turned
 day-flow/flow.rs reload
 day-flow/shot.rs point_in
 day-flow/start.rs start_of_a_walk
-event-looks/people_and_animals/vents_and_rats.rs steam_puffs
 facts/map/city_map.rs laid_tiles_of_type
 facts/map/crowd_lanes.rs arterial_index
 facts/map/crowd_lanes.rs arterial_sidewalk

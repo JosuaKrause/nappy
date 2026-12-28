@@ -368,6 +368,9 @@ impl Shown {
         self.front.hear(play);
         self.front.show_the_evening(play);
         self.front.step(delta, play, &mut NoFrameTiming);
+        // Led out of the city she has no pause button, as on the page.
+        self.controls
+            .match_the_pause(play.pause() == ports::Pause::SheAlone);
         let made = play.made();
         let laid = Laid {
             between: 1.0,
