@@ -24,15 +24,15 @@ pub(crate) const RUN_SEED: i64 = 2;
 #[derive(Debug, Default)]
 pub(crate) struct DayCount {
     /// The rows that stand on a tile.
-    pub placed: u32,
+    placed: u32,
     /// The moments she is owed, which the director places as she walks.
-    pub moments: u32,
+    moments: u32,
     /// How many of the plans were drawn after dawn, by the units.
-    pub drawn: u32,
+    drawn: u32,
     /// By the row's name and its view, 0 on her route, 1 route-adjacent, 2 off it.
-    pub by_view: BTreeMap<(String, u8), u32>,
+    by_view: BTreeMap<(String, u8), u32>,
     /// By the row's name and its kind of ground.
-    pub by_kind: BTreeMap<(String, &'static str), u32>,
+    by_kind: BTreeMap<(String, &'static str), u32>,
 }
 
 impl DayCount {
