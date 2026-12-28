@@ -97,6 +97,19 @@ impl EscapeRoute {
         map.grid().middle_of(side_door(map))
     }
 
+    /// The two ways out of the city, where her own control ends: each the middle of the road, on the last row she can stand
+    /// on. What the city's section is won at. Not where the portal and the deck are drawn, which is past that row.
+    pub fn thresholds(map: &CityMap) -> OrderedMap<CityExit, Vec2> {
+        let middle = map.lattice().up().middle_px(map.main_road_corridor());
+        [CityExit::Tunnel, CityExit::Bridge]
+            .into_iter()
+            .map(|exit| {
+                let row = map.grid().middle_of(exit_tile(map, exit));
+                (exit, Vec2::new(middle, row.y()))
+            })
+            .collect()
+    }
+
     /// What the planner of a day is handed for it.
     pub fn walk(&self) -> &EscapeWalk {
         &self.walk

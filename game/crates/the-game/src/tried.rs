@@ -1,6 +1,7 @@
 //! What plays with no page in a checkout, the root's suites and the comparer's program, is handed in place of what the page
 //! loads: the table of the pictures the bake last measured, and the files it is read from.
 
+use crate::cordon::HANDS;
 use base::Json;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -83,10 +84,14 @@ pub fn table() -> String {
         })
         .collect();
     lines.sort();
-    let rest = ["figures", "roof_outlines"].map(|of| {
-        let its = file.get(of).expect("the bake's own record");
-        format!("\"{of}\":{}", its.write("", false))
-    });
+    let hands = Json::parse(&read("../../assets/cordon_hands.json")).expect("the bake's own hands");
+    let record = |of| file.get(of).expect("the bake's own record");
+    let rest = [
+        ("figures", record("figures")),
+        ("roof_outlines", record("roof_outlines")),
+        (HANDS, &hands),
+    ];
+    let rest = rest.map(|(of, its)| format!("\"{of}\":{}", its.write("", false)));
     let sheets: Vec<String> = sheets.keys().map(|name| format!("{name} 0")).collect();
     format!(
         "pictures 1\n{} {}\n{}\n{}\nrest\n{{\"pictures\":{{}},{}}}\n",

@@ -9,7 +9,7 @@ use super::whole_days::dawns_again;
 use super::*;
 use base::Cell;
 use facts::map::tiles::Tile;
-use facts::{BodyOwner, CityNow, Mover, PlanId, Today, WorldMap as _};
+use facts::{BodyOwner, CityNow, Mover, PlanId, Today};
 
 fn days() -> Vec<i64> {
     let asks_all = std::env::var("OLD_SWEEPS").is_ok_and(|word| word == "all");

@@ -7,7 +7,7 @@
 use super::whole_days::{among, is_out};
 use super::*;
 use base::{Cell, TileType};
-use facts::{EventId, Mover, WorldMap as _};
+use facts::{EventId, Mover};
 use ports::{CrowdId, EventPhase, HerPlaced, SourceId, Spawn};
 use rows::event_catalogue::OFFICER_STOP_EXCITEMENT;
 

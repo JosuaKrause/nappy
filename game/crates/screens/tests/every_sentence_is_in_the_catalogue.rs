@@ -206,6 +206,16 @@ const ONE_SENTENCE: &[(&str, &str, &str)] = &[
         "t hardfail %",
         "a comparison's line of the old game",
     ),
+    (
+        "the-game/src/run_log.rs",
+        "the building",
+        "where a section of the escape begins, in the run log",
+    ),
+    (
+        "the-game/src/run_log.rs",
+        "the city",
+        "where a section of the escape begins, in the run log",
+    ),
 ];
 
 /// What the loading line calls the parts it waits for, in the root. The player reads them: they are owed to the

@@ -3,7 +3,6 @@
 
 use super::*;
 use day_flow::Step;
-use facts::WorldMap as _;
 
 const CLOUD: &str = "ui/thought_bubble";
 /// The first thought of the first day: the way to the park.
