@@ -85,7 +85,10 @@ fn a_sent_row_keeps_to_its_ground_and_is_never_gone_in_her_view() {
         Asked::WhatIsSent,
         &mut tally,
     );
-    assert!(tally.long_watched > 0, "a car was sent and watched: {tally:?}");
+    assert!(
+        tally.long_watched > 0,
+        "a car was sent and watched: {tally:?}"
+    );
     assert!(tally.faults.is_empty(), "{}", tally.faults.join("\n"));
 }
 
@@ -140,7 +143,10 @@ fn every_place_of(city: (i64, i64)) {
             watch(city, spot, *walk, Asked::WhatIsSent, &mut tally);
         }
     }
-    let kinds: BTreeSet<String> = spots.iter().map(|spot| format!("{:?}", spot.kind)).collect();
+    let kinds: BTreeSet<String> = spots
+        .iter()
+        .map(|spot| format!("{:?}", spot.kind))
+        .collect();
     println!("{city:?}: {} places of {kinds:?}; {tally:?}", spots.len());
     assert!(
         tally.seen > 0 && tally.cars_seen > 0 && tally.long_watched > 0 && tally.followed > 0,
@@ -362,7 +368,9 @@ fn watch(
             if known.insert(*id) && was_sent {
                 sent.insert(*id);
             }
-            if of_the_column.contains(id) != (asked == Asked::TheColumn) && row_is_a_truck(now.row.id()) {
+            if of_the_column.contains(id) != (asked == Asked::TheColumn)
+                && row_is_a_truck(now.row.id())
+            {
                 continue;
             }
             // A car of these two is held to the road however it came; a dog walker counts where it was sent.

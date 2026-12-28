@@ -122,11 +122,7 @@ fn on_a_clear_line() -> Vec2 {
 /// She walks the arterial until a dog is sent, turns round and goes at `pace` (0 stands), running if `runs`.
 fn meet_and_turn(pace: f64, runs: bool) -> Came {
     let at = on_a_clear_line();
-    let mut play = rig::play(
-        CITY,
-        RUN_SEED,
-        &format!("{QUERY}&at={},{}", at.x(), at.y()),
-    );
+    let mut play = rig::play(CITY, RUN_SEED, &format!("{QUERY}&at={},{}", at.x(), at.y()));
     let (dog, heading) = walk_until_one_is_sent(&mut play);
     let out_of_sight = rig::row(&play, ROW).out_of_sight_beyond();
     let mut came = Came {
@@ -155,7 +151,8 @@ fn meet_and_turn(pace: f64, runs: bool) -> Came {
 
 /// Walks her up and down the arterial until a dog appears that the director sent for her, and says which way she walked.
 fn walk_until_one_is_sent(play: &mut Play) -> (facts::EventId, Vec2) {
-    let mut known: BTreeSet<facts::EventId> = play.events().living().ids().iter().copied().collect();
+    let mut known: BTreeSet<facts::EventId> =
+        play.events().living().ids().iter().copied().collect();
     let mut heading = Vec2::DOWN;
     let (mut before, mut stuck) = (rig::her(play), 0.0);
     let bottom = play.city().now().world_size().y();

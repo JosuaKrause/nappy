@@ -131,10 +131,7 @@ impl Ground<'_> {
     }
 
     fn on_the_lattice(&self, junction: Cell) -> bool {
-        junction.x >= 0
-            && junction.y >= 0
-            && junction.x < self.boxes.x
-            && junction.y < self.boxes.y
+        junction.x >= 0 && junction.y >= 0 && junction.x < self.boxes.x && junction.y < self.boxes.y
     }
 
     /// Where a car that passes her comes to a dead end on its second leg.
@@ -303,8 +300,8 @@ impl Ground<'_> {
         let middle = cross.start_of(i64::from(if vertical { junction.y } else { junction.x }))
             + cross.width() / 2;
         street.road_lanes().iter().any(|lane| {
-            let across = street.start_of(i64::from(if vertical { junction.x } else { junction.y }))
-                + lane;
+            let across =
+                street.start_of(i64::from(if vertical { junction.x } else { junction.y })) + lane;
             let tile = if vertical {
                 cell(across, middle)
             } else {

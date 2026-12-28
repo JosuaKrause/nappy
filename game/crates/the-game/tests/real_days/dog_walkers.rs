@@ -66,23 +66,20 @@ fn holds_at(runs: bool, part: usize) {
     let mut failed = Vec::new();
     for &seed in asked {
         let pace = if runs { "runs" } else { "walks" };
-        match walk(seed, runs) {
-            Some(met) => {
-                walked += 1;
-                if !met.on_three {
-                    failed.push(format!(
-                        "seed {seed}, she {pace}: no sent walker within reach on the lesson's street: {}",
-                        met.log
-                    ));
-                }
-                if !met.home {
-                    failed.push(format!(
-                        "seed {seed}, she {pace}: no second sent walker within reach on her way home: {}",
-                        met.log
-                    ));
-                }
+        if let Some(met) = walk(seed, runs) {
+            walked += 1;
+            if !met.on_three {
+                failed.push(format!(
+                    "seed {seed}, she {pace}: no sent walker within reach on the lesson's street: {}",
+                    met.log
+                ));
             }
-            None => {}
+            if !met.home {
+                failed.push(format!(
+                    "seed {seed}, she {pace}: no second sent walker within reach on her way home: {}",
+                    met.log
+                ));
+            }
         }
     }
     assert!(walked > 0, "there were tutorial routes to walk");
@@ -221,8 +218,10 @@ fn walk(seed: i64, runs: bool) -> Option<Met> {
         for point in points {
             if !go_to(&mut play, &mut watch, point, runs, home) {
                 let mut met = watch.met();
-                met.log
-                    .push_str(&format!(" and could not walk to {point:?} from {:?}", rig::her(&play)));
+                met.log.push_str(&format!(
+                    " and could not walk to {point:?} from {:?}",
+                    rig::her(&play)
+                ));
                 met.on_three = false;
                 met.home = false;
                 return Some(met);
@@ -242,7 +241,9 @@ fn go_to(play: &mut Play, watch: &mut Watch<'_>, point: Vec2, runs: bool, home: 
         let to = point - her;
         // There, or past it, or as near as what stands on the point lets her come: the old rig walked through the things
         // of the street, and she does not.
-        if to.length() < 6.0 || (to.length() < 24.0 && to.dot(started) < 0.0) || (aside > 0 && to.length() < NEAR_ENOUGH)
+        if to.length() < 6.0
+            || (to.length() < 24.0 && to.dot(started) < 0.0)
+            || (aside > 0 && to.length() < NEAR_ENOUGH)
         {
             return true;
         }
@@ -296,7 +297,8 @@ fn to_the_park(city: CityNow<'_>, route: &TutorialRoute) -> Vec<Vec2> {
             for dx in -8..9 {
                 let tile = Cell::new(end.x + dx, end.y + dy);
                 let off = |tile: Cell| (tile.x - end.x).pow(2) + (tile.y - end.y).pow(2);
-                if route.has_in_its_park(city, tile) && near.is_none_or(|best| off(tile) < off(best))
+                if route.has_in_its_park(city, tile)
+                    && near.is_none_or(|best| off(tile) < off(best))
                 {
                     near = Some(tile);
                 }
@@ -331,7 +333,9 @@ fn keeping_her_sidewalk(
     let coming = network
         .by_key(streets[if homeward { 2 } else { 0 }])
         .expect("a street of the lesson");
-    let sidewalk = city.tile_rect_to_world(route.line_sidewalk(coming)).center();
+    let sidewalk = city
+        .tile_rect_to_world(route.line_sidewalk(coming))
+        .center();
     let way = route.way_toward_her_along(&Lesson::NoiseWithLessRoom, sidewalk, homeward);
     let across = if street.is_horizontal() {
         Vec2::DOWN
@@ -348,7 +352,8 @@ fn keeping_her_sidewalk(
         let tile = city.world_to_tile(point);
         if street.tile_rect().has_cell(tile) {
             point += across * (way[0] - point).dot(across);
-        } else if square.has_cell(tile) && base::floats::signf((point - middle).dot(across)) != side {
+        } else if square.has_cell(tile) && base::floats::signf((point - middle).dot(across)) != side
+        {
             continue;
         }
         kept.push(point);

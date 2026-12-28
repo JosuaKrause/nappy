@@ -63,7 +63,7 @@ fn car_bodies(play: &Play) -> Vec<(Vec2, GroundShape)> {
                 Vec2::RIGHT,
                 stance.lies_vertically(),
             );
-            bodies.push((laid.center(), laid.ground_shape().clone()));
+            bodies.push((laid.center(), *laid.ground_shape()));
         }
     }
     bodies

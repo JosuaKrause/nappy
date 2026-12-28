@@ -48,11 +48,7 @@ fn in_words(way: Way, step: Step, after: u32, met: &Met) -> String {
 /// The sweep over the ways whose car comes up the screen's `vertical` street. Without `OLD_SWEEPS=all` every third case is
 /// asked.
 fn sweep(vertical: bool) {
-    let each = if is_the_large_set_asked_for() {
-        1
-    } else {
-        3
-    };
+    let each = if is_the_large_set_asked_for() { 1 } else { 3 };
     let mut met_a_car = Vec::new();
     let (mut case, mut close, mut asked) = (0_u32, 0, 0);
     let (mut turning, mut turned_to_her) = (0, 0);

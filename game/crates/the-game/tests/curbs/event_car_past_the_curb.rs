@@ -7,7 +7,7 @@
 //! asked.
 
 use crate::events::{Road, STEP, lane_line};
-use crate::rig::{is_the_large_set_asked_for, MAIN_ROAD, on_a_street, street_map};
+use crate::rig::{MAIN_ROAD, is_the_large_set_asked_for, on_a_street, street_map};
 use crate::step_out::{GOES_SECONDS, HOLDS_SECONDS, JUNCTION};
 use base::crowd_numbers::CRAWLS_AT;
 use base::{HerGround, Vec2};

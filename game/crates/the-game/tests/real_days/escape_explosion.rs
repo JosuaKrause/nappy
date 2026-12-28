@@ -9,21 +9,21 @@
 
 use crate::rig;
 use base::{CitySizes, OrderedMap, OrderedSet, RunTrace, StreetLattice, Vec2, tuning};
+use facts::map::world_map::OpenGround;
 use facts::{
     CityDraft, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates, GrownRoutes, Moves,
     PlanId, ReachabilityGrid, RouteTree, RunState, SitingRegion, Today,
 };
 use finding_the_way::SpawnSiting;
-use facts::map::world_map::OpenGround;
 use her::{Her, HerMakeup};
-use slide::BodySlide;
 use ports::{
     AroundHer, DaysPlans as _, FakeCity, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
-    FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans, HerNow,
-    HerFigure, HerKeys, HerOrder, InView, SeenGround, SendsToHer as _, TakesOrders as _, Told,
+    FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans, HerFigure,
+    HerKeys, HerNow, HerOrder, InView, SeenGround, SendsToHer as _, TakesOrders as _, Told,
     WarningBoard,
 };
 use rows::{EventCatalogue, PictureSizes};
+use slide::BodySlide;
 use std::rc::Rc;
 use the_event_manager::Director;
 
@@ -289,7 +289,11 @@ fn it_goes_off_ahead_of_her_however_far_her_view_leads() {
         &[tuning::CAMERA_LEAD_GROWS_ACROSS_MOST]
     };
     // From one start to the next the step she crosses its distance on falls at another part of a step.
-    let parts: &[f64] = if is_whole { &[0.0, 0.25, 0.5, 0.75] } else { &[0.0] };
+    let parts: &[f64] = if is_whole {
+        &[0.0, 0.25, 0.5, 0.75]
+    } else {
+        &[0.0]
+    };
     let mut failed = Vec::new();
     for &reach in reaches {
         let grows = if reach > 0.0 {
@@ -351,7 +355,10 @@ fn running_into_its_place_still_brings_it() {
     let badge = watch.warned_for();
     watch.stands(start() + Vec2::new(within + 10.0, 0.0), 0.0);
     watch.stands(start() + Vec2::new(within - 10.0, 0.0), 0.0);
-    assert!(watch.has_a_badge(), "running into its place, its badge goes up");
+    assert!(
+        watch.has_a_badge(),
+        "running into its place, its badge goes up"
+    );
     let ran_to = start() + Vec2::new(within - 10.0 - tuning::RUN_SPEED * badge, 0.0);
     watch.stands(ran_to, badge + 0.01);
     assert!(
