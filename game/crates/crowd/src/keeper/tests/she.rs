@@ -138,11 +138,13 @@ fn the_car_that_strikes_her_ends_the_step_and_strikes_once() {
     let there = her.place + Vec2::new(3.0, 0.0);
     let him = street.spy(CrowdId::Walker(WalkerId(9)), there, Vec2::LEFT);
     street.add(him);
+    let before = street.all_given(her.place);
     let (orders, told) = street.step_her(&her);
-    assert_eq!(
-        told.last(),
-        Some(&Told::HardFail(Keeper::CAR_STRIKE.to_owned()))
-    );
+    let ends = [
+        Told::CarStruck(before),
+        Told::HardFail(Keeper::CAR_STRIKE.to_owned()),
+    ];
+    assert!(told.ends_with(&ends), "{told:?}");
     assert_eq!(
         orders,
         [],
@@ -178,7 +180,7 @@ fn a_car_that_comes_sounds_its_horn_and_she_is_warned_until_she_is_off_the_road(
     let (orders, told) = street.step_her(&her);
     assert_eq!(
         (orders, told),
-        (vec![warned.clone()], vec![Told::CarNearMiss(here)])
+        (vec![warned.clone()], vec![Told::CarNearMiss(here, before)])
     );
     assert!(street.gives(car, here) > before, "her baby hears the horn");
     let again = street.step_her(&her);
@@ -346,7 +348,7 @@ fn warning_of_a_car(
         );
         for told in told {
             match told {
-                Told::CarNearMiss(_) => horn = horn.or(Some(tick)),
+                Told::CarNearMiss(..) => horn = horn.or(Some(tick)),
                 Told::HardFail(_) => {
                     return horn.map(|horn| f64::from(tick - horn) * STEP);
                 }

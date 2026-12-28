@@ -127,8 +127,13 @@ pub enum Told {
     RunBoutBegan {
         day: u32,
     },
-    CrowdBumped(Vec2),
-    CarNearMiss(Vec2),
+    /// She walked into somebody, or a car sounded its horn at her: where she was, and what the whole crowd gave her as it
+    /// was told, before the crowd went on. The log writes that figure in its line. An event's own bump holds none, since
+    /// the events cannot ask the crowd: the root fills it in after the events' step and before the crowd's.
+    CrowdBumped(Vec2, Option<f64>),
+    CarNearMiss(Vec2, f64),
+    /// A car's strike, told just before its [`Told::HardFail`], with what the whole crowd gave her then.
+    CarStruck(f64),
     RoadEntered,
     CalmGroundEntered,
     TutorialPlaceEntered(WalkPlace),
@@ -219,12 +224,14 @@ impl Told {
             Self::PosterTorn => "poster_torn",
             Self::PosterPursuitSent => "poster_pursuit_sent",
             Self::DoorCrossed { .. } => "door_crossed",
-            Self::PelicanDrawn | Self::ScarLeft(..) | Self::OneShotSpent(_) | Self::BangOutside => {
-                ""
-            }
+            Self::PelicanDrawn
+            | Self::ScarLeft(..)
+            | Self::OneShotSpent(_)
+            | Self::BangOutside
+            | Self::CarStruck(_) => "",
             Self::RunBoutBegan { .. } => "run_bout_began",
-            Self::CrowdBumped(_) => "crowd_bumped",
-            Self::CarNearMiss(_) => "car_near_miss",
+            Self::CrowdBumped(..) => "crowd_bumped",
+            Self::CarNearMiss(..) => "car_near_miss",
             Self::RoadEntered => "road_entered",
             Self::CalmGroundEntered => "calm_ground_entered",
             Self::TutorialPlaceEntered(_) => "tutorial_place_entered",

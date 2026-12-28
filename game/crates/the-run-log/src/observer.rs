@@ -1,13 +1,13 @@
 //! What is seen of the walk by itself, one step after another. Replaces `src/telemetry/telemetry_observer.gd`; the
 //! frame's cost (`frame`, `spike`) is `frame-figures`' and is not written here.
 
-use crate::Book;
 use crate::session::{tenth, whole};
+use crate::{Book, map};
 use base::{BabyState, Cell, DayResult, Vec2, run_trace};
 use facts::{CityNow, CityState, DayStreets, RouteTree, WorldMap};
 use ports::{
     BabyNow, DayNow, DaysPlans, EventNow, EventPhase, EventsAtHand, ExcitementSources, HerNow,
-    Page, Told,
+    MapDrawing, Page, Told,
 };
 
 mod chase;
@@ -21,6 +21,8 @@ pub trait Strands {
     fn is_on_the_corridor(&self, tile: Cell) -> bool;
     /// The branches of the routes that run over the tile, by number.
     fn branches_on(&self, tile: Cell) -> Vec<i64>;
+    /// Every cell the routes run over, for the picture of the grid.
+    fn cells(&self) -> Vec<Cell>;
 }
 
 impl Strands for RouteTree {
@@ -29,6 +31,9 @@ impl Strands for RouteTree {
     }
     fn branches_on(&self, tile: Cell) -> Vec<i64> {
         RouteTree::branches_on(self, tile)
+    }
+    fn cells(&self) -> Vec<Cell> {
+        RouteTree::cells(self)
     }
 }
 
@@ -93,12 +98,18 @@ impl<'a> Walk<'a> {
 
     /// Where the excitement comes from, and both meters.
     fn meters(&self) -> String {
+        self.meters_with(None)
+    }
+
+    /// [`Walk::meters`] with what the crowd gave her at the moment the line is about, where that was told; what it gives
+    /// her now otherwise.
+    fn meters_with(&self, from_the_crowd: Option<f64>) -> String {
         let total = |sources: &dyn ExcitementSources| {
             let each = sources.sources_at(self.world, self.her.place);
             each.iter().fold(0.0, |sum, (_, rate)| sum + rate)
         };
         let from_events = self.events.map_or(0.0, |(_, sources)| total(sources));
-        let from_crowd = self.crowd.map_or(0.0, total);
+        let from_crowd = from_the_crowd.unwrap_or_else(|| self.crowd.map_or(0.0, total));
         format!(
             "exc {}, in {}/s (crowd {}, events {}), sleep {}",
             whole(self.baby.excitement),
@@ -140,6 +151,8 @@ pub struct Observer {
     near: near::Near,
     chase: chase::Chases,
     sights: near::Sights,
+    /// What the crowd gave her as a car struck her.
+    struck: Option<f64>,
 }
 
 impl Observer {
@@ -177,6 +190,8 @@ impl Observer {
         if !book.is_open() {
             return;
         }
+        // A strike is of the step it is told in: one that ended no day says nothing later.
+        self.struck = None;
         for told in told {
             self.hear(book, walk, told);
         }
@@ -229,11 +244,16 @@ impl Observer {
             "lost",
             &format!(
                 "{name}{inside} after {after}s{to} — {loss_reason} | {} | near: {}",
-                walk.meters(),
+                walk.meters_with(self.struck),
                 walk.nearest()
             ),
         );
         page.keep_the_picture(&format!("lost-{name}-attempt{}", book.attempt()));
+    }
+
+    /// The picture of the grid as the day ends, with where she went and what she came near; `None` in the building.
+    pub(crate) fn dusk_map(&self, walk: &Walk<'_>) -> Option<MapDrawing> {
+        map::of(walk, self.sights.trail(), self.sights.met())
     }
 
     /// What is written as a signal is heard.
@@ -264,15 +284,19 @@ impl Observer {
             Told::CityWentQuiet => {
                 book.note("quiet", "the blackout came; every city-wide source is off");
             }
-            Told::CrowdBumped(at) if is_running => self.spans.bumped(book, walk, *at),
-            Told::CarNearMiss(at) if is_running => {
+            Told::CrowdBumped(at, given) if is_running => {
+                self.spans.bumped(book, walk, (*at, *given))
+            }
+            Told::CarNearMiss(at, given) if is_running => {
                 let text = format!(
                     "a car sounded its horn at her in the road at {} | {}",
                     walk.tile(*at),
-                    walk.meters()
+                    walk.meters_with(Some(*given))
                 );
                 book.note("crowd", &text);
             }
+            // The strike ends the day: the `lost` line says what the crowd gave her as the car struck.
+            Told::CarStruck(given) => self.struck = Some(*given),
             Told::PelicanSighted(id, _) => pelican(book, walk, *id, "on screen"),
             Told::PelicanStruckHer(id, _) => pelican(book, walk, *id, "struck her"),
             // Every other value is no line of the observer's.

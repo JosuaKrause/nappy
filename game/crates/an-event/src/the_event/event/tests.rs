@@ -145,7 +145,7 @@ fn whom_she_walks_into_is_moved_off_startled_once_and_pushes_her_the_other_way()
     assert!(event.now().place.distance_to(at) <= tuning::BUMP_STEP_ASIDE);
     let bumps = |told: &[Told]| {
         told.iter()
-            .filter(|line| matches!(line, Told::CrowdBumped(_)))
+            .filter(|line| matches!(line, Told::CrowdBumped(..)))
             .count()
     };
     assert_eq!(bumps(&street.told), 1);

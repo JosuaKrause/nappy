@@ -13,16 +13,18 @@
 //!   barrier just seen).
 //!
 //! - [`Keeping`]: the runs in the browser's store, handed every line as it is taken from the book.
-//!
-//! Still to come: the picture of a day's grid.
+//! - The picture of a day's grid: the session draws it at dawn and at dusk and hands it to the page.
 //!
 //! Nothing here draws, sets or orders anything of the game: every input is a shared borrow.
 
 mod book;
 mod gate;
 mod keeping;
+mod map;
 mod observer;
 pub mod session;
+#[cfg(test)]
+mod testing;
 
 pub use book::Book;
 pub use gate::keeps_a_log;

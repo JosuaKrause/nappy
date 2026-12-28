@@ -84,6 +84,16 @@ impl Sights {
         self.meet(walk);
     }
 
+    /// Where she went, a point for each tile's length, with whether she ran there.
+    pub(super) fn trail(&self) -> &[(Vec2, bool)] {
+        &self.trail
+    }
+
+    /// The planned events she came near.
+    pub(super) fn met(&self) -> &OrderedSet<PlanId> {
+        &self.met
+    }
+
     fn closures(&mut self, book: &mut Book, walk: &Walk<'_>) {
         let (Some(city), Some(streets)) = (walk.city, walk.streets) else {
             return;

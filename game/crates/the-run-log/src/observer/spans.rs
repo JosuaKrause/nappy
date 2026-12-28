@@ -351,7 +351,12 @@ impl Spans {
     }
 
     /// She walked into somebody: a line at most every so often, with how many went unwritten.
-    pub(super) fn bumped(&mut self, book: &mut Book, walk: &Walk<'_>, at: Vec2) {
+    pub(super) fn bumped(
+        &mut self,
+        book: &mut Book,
+        walk: &Walk<'_>,
+        (at, from_the_crowd): (Vec2, Option<f64>),
+    ) {
         let now = book.clock();
         if self
             .last_bump
@@ -372,7 +377,7 @@ impl Spans {
         let text = format!(
             "walked into somebody at {}{also} | {}",
             walk.tile(at),
-            walk.meters()
+            walk.meters_with(from_the_crowd)
         );
         book.note("crowd", &text);
     }
