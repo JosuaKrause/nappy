@@ -30,6 +30,7 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
     --log FILE         Writes the lines of the run's log to FILE, as record.sh --log writes the old game's.
+    --run-left FILE    Writes the run the walk leaves to FILE, in the form of a save, as record.sh writes WALK.run.json.
   logs OLD NEW         Compares two logs of one walk, line by line, without the kinds of line one game alone writes.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
   answers              Prints the table of the questions that are written down, as game/recordings/steps/answers.tsv has
@@ -236,15 +237,17 @@ fn play_file(
     let taken = take(
         "play",
         words,
-        &["--by", "--whole", "--log"],
-        &["--by", "--log"],
+        &["--by", "--whole", "--log", "--run-left"],
+        &["--by", "--log", "--run-left"],
     )?;
     let mut moved_by = MovedBy::Places;
     let mut whole = Vec::new();
-    let mut log_to = None;
+    let (mut log_to, mut run_to) = (None, None);
     for (flag, value) in taken.flags {
         if flag == "--log" {
             log_to = Some(value);
+        } else if flag == "--run-left" {
+            run_to = Some(value);
         } else if flag == "--by" {
             moved_by = MovedBy::of_word(value)
                 .ok_or_else(|| Refusal::Words(format!("--by takes `keys` or `places`: {value}")))?;
@@ -266,6 +269,10 @@ fn play_file(
     if let Some(log_to) = log_to {
         let log = game.log().join("\n") + "\n";
         std::fs::write(log_to, log).map_err(|error| in_file(log_to, error))?;
+    }
+    if let Some(run_to) = run_to {
+        let run = game.run_left() + "\n";
+        std::fs::write(run_to, run).map_err(|error| in_file(run_to, error))?;
     }
     writeln!(
         out,

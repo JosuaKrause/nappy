@@ -8,11 +8,12 @@ use crate::drawn::tell_what_is_drawn;
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Json, Rect, RunTrace, Vec2, tuning};
+use base::{Rect, RunTrace, Vec2, tuning};
 use facts::RunState;
 use ports::fingerprint::{NO_CELL, Value};
 use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPlaced, LiveEvents};
 use rows::RunConfig;
+use saves_and_counts::Walk;
 use std::rc::Rc;
 use the_game::{
     City, Made, Opens, Placed, Play, Plays, RunLog, STEPS_BEFORE_THE_FIRST_DAY, Shown, StandsStill,
@@ -143,8 +144,10 @@ impl Game for NewGame {
             run.header_mut().set_day(i64::from(head.day));
             run
         } else {
-            let saved = Json::parse(&head.run).map_err(|_| "the run is no JSON")?;
-            run_of_a_save(&saved)?
+            let mut run = RunState::new();
+            saves_and_counts::read(&mut run, &head.run)
+                .ok_or("no save says the run it begins on")?;
+            run
         };
         let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
         let mut log = RunLog::default();
@@ -188,6 +191,10 @@ impl Game for NewGame {
         self.play.as_mut().map_or_else(Vec::new, Play::take_lines)
     }
 
+    fn run_left(&self) -> String {
+        saves_and_counts::file_text(self.play().run(), Walk::Nothing, "-")
+    }
+
     fn tell(&self, book: &mut StepBook) {
         let play = self.play();
         self.tell_of_her(book);
@@ -228,11 +235,6 @@ impl Game for NewGame {
             book.does_not_say(group);
         }
     }
-}
-
-/// The run a save holds.
-fn run_of_a_save(_: &Json) -> Result<RunState, String> {
-    Err("a walk that begins on a saved run is not played yet: only a fresh run".to_owned())
 }
 
 fn alert(level: Alert) -> u8 {

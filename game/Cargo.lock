@@ -416,6 +416,7 @@ dependencies = [
  "paint",
  "ports",
  "rows",
+ "saves-and-counts",
  "the-game",
 ]
 

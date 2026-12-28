@@ -1110,6 +1110,7 @@ fn a_lamp_is_on_the_body_it_belongs_to_and_rides_with_it() {
             let on = box_of(drawn);
             assert!((on.position - body.position).length() < 0.001, "{name}");
             assert_eq!(drawn.feet, one.place.y(), "a lamp sorts with its vehicle");
+            assert_eq!(drawn.of, PartOf::ItsCompany, "no glow traces a lamp");
         }
         heights.push(body.position.y());
     }

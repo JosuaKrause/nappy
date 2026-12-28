@@ -10,6 +10,10 @@ extends Node
 ## - `STEPS_ALONE`: 1 to play the walk with nothing heard and nothing put on, and to read the last step alone: what
 ##   the last step says then is what it says with the recorder.
 ## - `STEPS_LOG`: a file for the lines of the run log, where they are asked for.
+## - `STEPS_RUN`: a file with a save, whose day is walked as the game walks it once a run was sent back to its checkpoint:
+##   on what the save says and nothing else. Without it a fresh run of the flags' seed.
+##
+## Where the day is walked to its end the run it leaves is written beside the file, as `.run.json`, in the form of a save.
 ##
 ## **It only reads, but for the machine's clocks**, which stand still, or a busy machine would play another walk than an idle
 ## one. What no state tells is heard by the subclasses in `heard/`, put on the living things as they come into the tree.
@@ -50,6 +54,8 @@ var _steps := 0
 ## The day that is walked: the run is a day further once it is won.
 var _day := 0
 var _seed := 0
+## The save the walk begins on, `-` for a fresh run.
+var _begun_on := "-"
 var _last := 0
 var _alone := false
 ## Whether the step under way counts: she walks the day and the tree was not paused before it.
@@ -111,6 +117,9 @@ func _ready() -> void:
 	_silent.begin_run(0)
 	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
 	_main.use_run_log(_silent)
+	if not _take_up_the_run(OS.get_environment("STEPS_RUN")):
+		_fail("no run could be read from %s" % OS.get_environment("STEPS_RUN"))
+		return
 	_state = State.new(_main)
 	add_child(_main)
 
@@ -136,6 +145,25 @@ func _node_came(node: Node) -> void:
 			var notes := InItsTurn.new(_note_what_is_given, false)
 			notes.name = NOTES_WHAT_IS_GIVEN
 			node.add_child(notes), CONNECT_ONE_SHOT)
+
+
+## Puts the run of a save where the game looks for one that goes on in a new boot. True without a save too.
+func _take_up_the_run(path: String) -> bool:
+	if path.is_empty():
+		return true
+	_begun_on = FileAccess.get_file_as_string(path).strip_edges()
+	var saved: Variant = JSON.parse_string(_begun_on)
+	if not saved is Dictionary:
+		return false
+	var run := RunState.new()
+	GameSave._apply(run, saved as Dictionary)
+	var sitting := Sitting.new()
+	sitting.name = Sitting.NODE_NAME
+	sitting.use_run(run)
+	sitting.mark_the_run_carried_over()
+	add_child(sitting)
+	_main.use_sitting_home(self)
+	return true
 
 
 func _put_on(thing: Object, script: GDScript) -> void:
@@ -270,7 +298,7 @@ func _finish(how: String) -> void:
 	var head := [
 		["walk", OS.get_environment("STEPS_WALK")], ["game", "old last-godot"], ["moved by", "keys"],
 		["seed", _seed], ["day", _day], ["steps a second", Engine.physics_ticks_per_second],
-		["steps", of if of > 0 else _steps], ["settings", OS.get_environment("STEPS_FLAGS")], ["run", "-"],
+		["steps", of if of > 0 else _steps], ["settings", OS.get_environment("STEPS_FLAGS")], ["run", _begun_on],
 		["answers", FileAccess.get_md5(Book.ANSWERS)],
 	]
 	if is_inside_tree():
@@ -282,6 +310,10 @@ func _finish(how: String) -> void:
 	for line in Notes.sent:
 		sent.store_line(line)
 	sent.close()
+	if _state.day() != null and _day_is_over():
+		var run_file := FileAccess.open(OS.get_environment("STEPS_OUT") + ".run.json", FileAccess.WRITE)
+		run_file.store_line(JSON.stringify(GameSave._file_data(_state.run(), false)))
+		run_file.close()
 	if _silent.keeps:
 		var log_file := FileAccess.open(OS.get_environment("STEPS_LOG"), FileAccess.WRITE)
 		for line in _silent.lines:

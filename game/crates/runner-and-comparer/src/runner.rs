@@ -28,6 +28,11 @@ pub trait Game {
     fn log(&mut self) -> Vec<String> {
         Vec::new()
     }
+
+    /// The run as it is now, as a save written between two days has it.
+    fn run_left(&self) -> String {
+        String::new()
+    }
 }
 
 /// What a step is handed. In the last step of a recording, where the day ended before she took hers, it is what the step
