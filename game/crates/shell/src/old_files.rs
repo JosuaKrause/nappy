@@ -30,12 +30,14 @@ impl OldFiles {
         std::mem::take(&mut self.came)
     }
 
-    pub(crate) fn take_asked(&mut self) -> Vec<String> {
+    /// The browser's side: what has been asked for since the last call, for whoever reads the old game's files.
+    pub fn take_asked(&mut self) -> Vec<String> {
         std::mem::take(&mut self.asked)
     }
 
-    /// What a browser hands back may be cut short or not text at all.
-    pub(crate) fn came(&mut self, name: String, bytes: Option<Vec<u8>>) {
+    /// The browser's side: what became of one file that was asked for. What it hands back may be cut short or not text at
+    /// all.
+    pub fn came(&mut self, name: String, bytes: Option<Vec<u8>>) {
         let text = bytes.and_then(|bytes| String::from_utf8(bytes).ok());
         self.came.push((name, text.filter(|text| !text.is_empty())));
     }

@@ -767,7 +767,8 @@ fn nothing_of_yesterday_stays() {
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
     let of_the_city = (&mut run.city, &mut run.people);
-    let days = (&mut run.run, &mut trace);
+    let mut told = Vec::new();
+    let days = (&mut run.run, &mut trace, &mut told);
     let clock = plays().clock;
     (run.day, run.events) = dawn_whole(
         of_the_city,
@@ -1603,4 +1604,21 @@ fn nothing_of_the_day_sees_her_before_it_is_hers() {
         play.step(STEP, HerKeys::default());
     }
     assert!(!play.stands_aside && play.has_been_met);
+}
+
+/// A picture may take several steps, and what is told between two of them is nobody's: the page is handed all of it, once.
+#[test]
+fn the_page_is_handed_everything_that_was_told_and_each_line_once() {
+    let mut play = play("day=6");
+    play.take_what_was_told();
+    play.tell(Told::RoadEntered);
+    walk(&mut play, Vec2::ZERO, 2);
+    play.tell(Told::CalmGroundEntered);
+    let told = play.take_what_was_told();
+    let times = |what: &Told| told.iter().filter(|told| *told == what).count();
+    assert_eq!(times(&Told::RoadEntered), 1);
+    assert_eq!(times(&Told::CalmGroundEntered), 1);
+    assert!(play.take_what_was_told().is_empty());
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(!play.take_what_was_told().contains(&Told::CalmGroundEntered));
 }
