@@ -1,5 +1,6 @@
 //! What is said and kept when the game breaks.
 
+use crate::kept::names_begin_with;
 use base::{Json, OrderedMap};
 
 /// What the page says when the game stopped by a fault of ours.
@@ -8,8 +9,12 @@ pub const FAULT_SENTENCE: &str =
 /// What it says when it never came as far as a game.
 pub const NO_START_SENTENCE: &str = "The game did not load: tap to try again.";
 
-/// The name it is kept under until the next start. Not one of the game's own names, since the game is not asked any more.
-pub(crate) const FAULT_NAME: &str = "nappy-rust-fault";
+/// The name it is kept under in the browser until the next start, written past the game's store, since the game is not
+/// asked any more. It begins as every name of the page does: a trial's fault is none of the released game's, which
+/// would give its day back for nothing.
+pub(crate) fn fault_name(is_a_trial: bool) -> String {
+    format!("{}fault", names_begin_with(is_a_trial))
+}
 /// The longest text of it that is kept: the browser's store is small, and the save needs it more.
 const LONGEST: usize = 2000;
 
