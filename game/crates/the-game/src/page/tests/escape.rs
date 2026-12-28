@@ -223,3 +223,104 @@ fn the_pause_shuts_the_doors_and_the_meters_come_in_behind_the_last() {
     let whole = the_meters_strength(&page);
     assert!(first < 0.5 * whole, "{first}, then {whole}");
 }
+
+/// From a title to the brief of the section a run was closed in.
+fn to_its_brief(section: Section) -> (Page, Desk) {
+    let browser = closed_in(section);
+    let (mut page, mut desk) = visit(&browser);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Summary);
+    (page, desk)
+}
+
+/// **The words are not said behind the brief**: however long she reads it, nothing says them there, and they stand under her
+/// once she sets out.
+#[test]
+fn a_sections_words_wait_for_her_behind_its_brief() {
+    for (of, words) in [
+        (Section::Building, rows::texts::ESCAPE_BUILDING),
+        (Section::City, rows::texts::ESCAPE_CITY),
+    ] {
+        let (mut page, mut desk) = to_its_brief(of);
+        for _ in 0..600 {
+            desk.show(&mut page, 1, 0.0, &[]);
+            assert!(!is_said(&page, words), "{words} behind the brief");
+        }
+        go_on(&mut page, &mut desk);
+        assert_eq!(page.front.stands(), Stands::Nothing);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert!(is_said(&page, words), "nothing says {words}");
+    }
+}
+
+/// Escape, then a window left and come back to: whatever screen stands stands on, with no pause over it.
+fn takes_no_pause(page: &mut Page, desk: &mut Desk, title: &str) {
+    desk.press(page, Key::Escape);
+    desk.show(page, 1, 0.0, &[ScreenInput::Hidden]);
+    desk.show(page, 1, 0.0, &[ScreenInput::CameBack]);
+    desk.now += 5000.0;
+    desk.show(page, 1, 0.0, &[]);
+    assert_eq!(page.front.stands(), Stands::Summary, "over {title}");
+    assert!(is_said(page, title), "over {title}");
+}
+
+/// **No pause opens over a screen of the escape**: not a section's brief, not a lost section's screen and not the last one,
+/// neither by the key nor by the window left.
+#[test]
+fn no_screen_of_the_escape_takes_a_pause() {
+    let (mut page, mut desk) = to_its_brief(Section::Building);
+    let title = play_of(&page).day().flow().spec().title().to_owned();
+    takes_no_pause(&mut page, &mut desk, &title);
+    go_on(&mut page, &mut desk);
+    assert!(is_walked(&page), "no pause is owed");
+
+    lose_to_crying(play_in(&mut page));
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    takes_no_pause(&mut page, &mut desk, &title);
+
+    let (mut page, mut desk) = to_its_brief(Section::City);
+    go_on(&mut page, &mut desk);
+    let out = EscapeRoute::thresholds(&play_of(&page).city().map)[&CityExit::Tunnel];
+    crate::play::tests::put(play_in(&mut page), out);
+    until_it_says(&mut page, &mut desk, rows::texts::FINALE_TITLE);
+    takes_no_pause(&mut page, &mut desk, rows::texts::FINALE_TITLE);
+}
+
+/// Where the screen's button to go on stands: on its word.
+fn the_button(page: &Page) -> Vec2 {
+    let said = page.over.drawn().iter().find_map(|drawn| match &drawn.what {
+        paint::Shape::Text { words, at, .. } if words == rows::texts::BUTTON_CONTINUE => Some(*at),
+        _ => None,
+    });
+    said.expect("a button to go on") + Vec2::new(8.0, -8.0)
+}
+
+/// **A tap on the button goes on from a lost section's screen, and a key right behind it goes no further**: the brief it
+/// leads to still stands.
+#[test]
+fn a_tap_and_then_a_key_leave_a_lost_sections_screen_once() {
+    for is_a_key_behind_it in [false, true] {
+        let (mut page, mut desk) = to_its_brief(Section::Building);
+        go_on(&mut page, &mut desk);
+        lose_to_crying(play_in(&mut page));
+        desk.until(&mut page, 300, |page| {
+            page.front.stands() == Stands::Summary
+        });
+        for _ in 0..90 {
+            desk.show(&mut page, 1, 0.0, &[]);
+        }
+        let button = the_button(&page);
+        desk.show(&mut page, 0, 0.0, &click(button));
+        assert_eq!(play_of(&page).flow().mode(), day_flow::Mode::SectionLost);
+        if is_a_key_behind_it {
+            desk.press(&mut page, Key::Space);
+        }
+        for _ in 0..30 {
+            desk.show(&mut page, 1, 0.0, &[]);
+        }
+        assert_eq!(play_of(&page).flow().mode(), day_flow::Mode::Brief);
+        assert_eq!(page.front.stands(), Stands::Summary);
+    }
+}

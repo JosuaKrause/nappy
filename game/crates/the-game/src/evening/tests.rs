@@ -186,3 +186,44 @@ fn an_ending_says_the_last_days_length_and_that_a_reload_made_the_total_short() 
     let end = DayEnd::new(DayResult::Won, "", 83.0, -1);
     assert!(!day_over(&run, &end).body.contains("Inaccurate"));
 }
+
+/// A lost section says why as a lost day does, names the section that is tried again and the nerves left, and has no
+/// morning.
+#[test]
+fn a_lost_section_says_its_reason_its_section_and_the_nerves() {
+    let run = run_on(14);
+    let end = DayEnd::new(DayResult::LostHardFail, "A car hit us.", 9.0, -1);
+    let said = section_over(&run, &end, "The building");
+    let clock = RunState::format_clock_seconds(9.0);
+    assert_eq!(said.title, format!("A car hit us. After {clock}."));
+    assert_eq!(said.body, ["The building", "", &nerves_line(run.header().nerves())].join("\n"));
+    assert!(said.is_the_title_a_sentence && said.tells_of_a_loss && said.offers_to_continue);
+    assert!(said.brief.is_empty() && said.heading.is_empty());
+}
+
+/// **The escape's last screen says which way out lies behind her**, the clock she took it on and the run's whole time,
+/// marked where a reload in the middle of a day made that short; the escape's own clock is not marked.
+#[test]
+fn the_epilogue_says_the_way_behind_her_and_both_times() {
+    let mut run = run_on(14);
+    let end_at = |exit: CityExit| DayEnd::new(DayResult::Won, "", 75.0, exit as i64);
+    let bodies = [CityExit::Tunnel, CityExit::Bridge].map(|exit| {
+        let said = epilogue(&run, &end_at(exit));
+        assert_eq!(said.heading, texts::FINALE_HEADING);
+        assert_eq!(said.title, texts::FINALE_TITLE);
+        assert_eq!(Some(&said.body_prose), under(texts::FINALE_BODY, exit).as_ref());
+        assert!(said.offers_to_continue && !said.tells_of_a_loss);
+        said.body_prose
+    });
+    assert_ne!(bodies[0], bodies[1], "each way out has its own words");
+    run.facts_mut().note_a_reload_mid_day();
+    let said = epilogue(&run, &end_at(CityExit::Bridge));
+    let took = RunState::format_clock(75.0);
+    let played = RunState::format_clock(run.header().play_seconds());
+    let short = texts::TIME_PLAYED_INACCURATE;
+    assert_eq!(
+        said.body,
+        filled(texts::FINALE_OUT_IN, &["", &took, &played, short])
+    );
+    assert!(said.body.contains(&took), "{}", said.body);
+}
