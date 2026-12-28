@@ -108,7 +108,7 @@ fn one_watch(city: (i64, i64), kind: Kind, her: Vec2, row: &'static str, walk: W
     let mut tally = Tally::default();
     watch(city, &spot, walk, Sends::Once(row), &mut tally);
     assert!(
-        tally.of(&tally.seen_as_sent, &format!("{kind:?} {row}")) > 0,
+        tally.of(&tally.seen_as_sent, &format!("{kind:?} {row} {walk:?}")) > 0,
         "a {row} was sent and seen: {tally:?}"
     );
     assert!(tally.faults.is_empty(), "{}", tally.faults.join("\n"));
@@ -224,12 +224,14 @@ fn assert_nothing_is_empty(spots: &[Spot], tally: &Tally) {
             }
         }
     }
-    // Every row the old suite walked from a kind of place is sent there and seen.
+    // A watch is a kind of place, a row and a walk, and it walks every place of its kind: at one place alone the
+    // director may find nowhere to send the row from, so it is the watch that has to see one.
     for kind in kinds {
-        let rows: BTreeSet<&str> = watches_of(kind).into_iter().map(|(row, _)| row).collect();
-        for row in rows {
-            if tally.of(&tally.seen_as_sent, &format!("{kind:?} {row}")) == 0 {
-                empty.push(format!("no {row} sent and seen at a place {kind:?}"));
+        for (row, walk) in watches_of(kind) {
+            if tally.of(&tally.seen_as_sent, &format!("{kind:?} {row} {walk:?}")) == 0 {
+                empty.push(format!(
+                    "no {row} sent and seen at a place {kind:?}, {walk:?}"
+                ));
             }
         }
     }
@@ -260,7 +262,7 @@ fn assert_nothing_is_empty(spots: &[Spot], tally: &Tally) {
 /// What the watches came to.
 #[derive(Debug, Default)]
 struct Tally {
-    /// The rows sent for that were in her view, by the kind of place and the row.
+    /// The rows sent for that were in her view, by the kind of place, the row and the walk.
     seen_as_sent: BTreeMap<String, usize>,
     sent_by_axis: BTreeMap<String, usize>,
     cars_seen: usize,
@@ -679,7 +681,10 @@ fn note(
         }
         if one.seen_for > 0.0 {
             if one.is_the_one {
-                Tally::count(&mut tally.seen_as_sent, &format!("{kind} {}", one.row));
+                Tally::count(
+                    &mut tally.seen_as_sent,
+                    &format!("{kind} {} {walk:?}", one.row),
+                );
             }
             tally.cars_seen += usize::from(one.is_a_car());
             tally.long_watched += usize::from(one.is_a_car() && one.seen_for > LONG_WATCH);
