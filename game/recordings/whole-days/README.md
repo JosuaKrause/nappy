@@ -11,7 +11,7 @@ game/recordings/whole-days/days.py compare FOLDER    # the new game plays them, 
 ```
 
 `compare` ends with 0 only where nothing differs but what `differs.tsv` has with its reason. The walks are too large for the
-repository, 5 to 25 MB packed each: `large.sha256` has the sums of those walked twice. The three walks in `../steps/small`
+repository, 5 to 25 MB packed each: `again` writes their sums into `large.sha256`, and `compare` refuses a walk that has none there. The three walks in `../steps/small`
 are played by every check.
 
 **Compared in every step:** she and the camera, the baby, the day, the orders to her, the walkers, the cars, the events, the
