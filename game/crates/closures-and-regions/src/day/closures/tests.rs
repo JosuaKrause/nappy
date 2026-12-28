@@ -628,3 +628,35 @@ fn the_door_of_a_region_she_is_sent_to_is_never_closed_off_on_that_day() {
     };
     assert_stays_in_reach(&city, day_of(TargetKind::Door), region);
 }
+
+/// Carried from `tests/routes_closures_rig.gd`: the check of a closure is the second opinion and not the guard. A
+/// barrier stands on its own street, so no street off her routes can cut one, the junctions on her way included.
+#[test]
+fn a_street_off_her_routes_never_cuts_one() {
+    let city = city();
+    let walk: Vec<Vec<Cell>> = walked()
+        .iter()
+        .flat_map(|key| {
+            let segment = city.map.street_network().by_key(*key).expect("a street");
+            let rect = segment.tile_rect();
+            // One tile on into the junction at either end.
+            let along = if segment.is_horizontal() {
+                Cell::RIGHT
+            } else {
+                Cell::DOWN
+            };
+            city.map.rect_tiles(CellRect::at(
+                rect.position - along,
+                rect.size + along + along,
+            ))
+        })
+        .filter(|&tile| city.map.is_walkable(tile))
+        .map(|tile| vec![tile])
+        .collect();
+    // Every street that meets one of hers: the only ones whose barriers stand near her way.
+    let beside = tree_along(&city, &walked()).rim();
+    assert!(beside.len() > 8, "{beside:?}");
+    for street in beside {
+        assert!(holds(&city, &[street], &walk), "{street:?}");
+    }
+}
