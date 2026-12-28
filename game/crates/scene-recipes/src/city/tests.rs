@@ -855,18 +855,21 @@ fn a_closure_whose_axis_is_none_is_told_in_its_place() {
     assert_eq!(city.map().scene().expect("a scene").closures.len(), 1);
 }
 
-/// The old game answers neither: it goes through the tiles of the one for ever and fills the memory with the other's.
+/// The old game goes through a block's ground tile by tile, so a ground of billions keeps it for ever, and it fills the
+/// memory with a refusal for each tile of a run off the map. A ground no larger than the map is built.
 #[test]
-fn a_file_the_old_game_never_comes_back_from_is_refused() {
+fn a_file_that_would_keep_the_program_is_refused() {
     let package = recipe_of("task-07-package.json");
     let ground = "[2147483647, 2147483647, 2147483647, 2147483647]";
-    for wide in [ground, "[0, 0, 4097, 1]", "[0, 0, 1, 4097]"] {
-        let open = with(&package, "context.blocks.0.layout.open_rect", wide);
-        assert_eq!(
-            refused(&open),
-            "context.blocks.layout.open_rect: expected rectangle"
-        );
-    }
+    let open = with(&package, "context.blocks.0.layout.open_rect", ground);
+    assert_eq!(
+        refused(&open),
+        "context.blocks.layout.open_rect: larger than the map"
+    );
+    let size = catalogue().lattice().map_tiles();
+    // As wide as the map, with room left for the other blocks' ground.
+    let wide = format!("[0, 0, {}, {}]", size.x, size.y - 10);
+    built(&with(&package, "context.blocks.0.layout.open_rect", &wide)).expect("as wide as the map");
     let endless = r#"[[90, -2147483648, 2147483647]]"#;
     let why = built(&with(&package, "stretch.tiles.road", endless)).expect_err("off the map");
     let outside = why.iter().filter(|one| one.ends_with("outside the map"));

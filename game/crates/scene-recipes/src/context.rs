@@ -5,7 +5,7 @@ use crate::schema::{has_area, lies_within, rect};
 use crate::value::*;
 use crate::words::*;
 use base::tuning::{CITY_BLOCKS, REGION_COUNT};
-use base::{Cell, Json, StreetId, StreetLattice};
+use base::{Cell, CellRect, Json, OrderedMap, StreetId, StreetLattice};
 use facts::StreetNetwork;
 
 const PAIRS: [&str; 2] = ["size", "home_block"];
@@ -19,9 +19,6 @@ const RECT_LISTS: [&str; 6] = [
     "courtyard_rects",
 ];
 const LAYOUT_RECTS: [&str; 5] = ["open_rect", "playground", "square", "alley", "passage"];
-/// The longest side an open ground may have, in tiles: some twenty maps. The old game goes through its tiles one by one
-/// and never comes back from one of billions, so there is no answer of its to keep, and the file is refused.
-const LONGEST_OPEN_SIDE: i32 = 4096;
 
 /// Every field a saved city has, all of them required.
 fn fields() -> Vec<&'static str> {
@@ -98,7 +95,7 @@ pub(crate) fn validate(data: &Json, lattice: &StreetLattice) -> Vec<String> {
     streets(data, lattice, &network, &mut errors);
     regions(data, &mut errors);
     walls(data, &network, &mut errors);
-    blocks(data, &mut errors);
+    blocks(data, lattice.map_tiles(), &mut errors);
     tiles(data, lattice, &mut errors);
     errors
 }
@@ -251,8 +248,43 @@ fn has_block_fields(block: &Json) -> bool {
         && is_integer(block.get("forced_open_on"))
 }
 
-fn blocks(data: &Json, errors: &mut Vec<String>) {
+/// **What the blocks' ground may cover.** It is gone through tile by tile, so a file that names billions keeps the
+/// program for ever, and one that gives every block a ground as large as the map keeps it for minutes. In a city the
+/// ground of one kind lies apart from block to block: no side of it, and not all of it together, is larger than the map.
+/// The old game takes some of what is refused here, and never comes back from the rest.
+struct Grounds {
+    map: Cell,
+    /// The tiles of each kind of ground, over the blocks so far.
+    covered: OrderedMap<&'static str, i64>,
+}
+
+impl Grounds {
+    fn take(&mut self, kind: &'static str, field: &str, rect: CellRect, errors: &mut Vec<String>) {
+        if rect.size.x > self.map.x || rect.size.y > self.map.y {
+            errors.push(format!(
+                "context.blocks.layout.{field}: larger than the map"
+            ));
+            return;
+        }
+        let tiles = i64::from(rect.size.x.max(0)) * i64::from(rect.size.y.max(0));
+        let before = self.covered.get(&kind).copied().unwrap_or(0);
+        self.covered.insert(kind, before + tiles);
+        let map = i64::from(self.map.x) * i64::from(self.map.y);
+        // Told once, at the rect that takes the kind past the map.
+        if before <= map && before + tiles > map {
+            errors.push(format!(
+                "context.blocks.layout.{field}: together larger than the map"
+            ));
+        }
+    }
+}
+
+fn blocks(data: &Json, map: Cell, errors: &mut Vec<String>) {
     let mut seen: Vec<Cell> = Vec::new();
+    let mut grounds = Grounds {
+        map,
+        covered: OrderedMap::new(),
+    };
     for block in list(data, "blocks") {
         if block.as_record().is_none() || !has_block_fields(block) {
             errors.push("context.blocks: expected at, steps, layout and forced_open_on".to_owned());
@@ -265,7 +297,7 @@ fn blocks(data: &Json, errors: &mut Vec<String>) {
         }
         seen.push(at);
         steps(list(block, "steps"), errors);
-        layout(object(block, "layout"), errors);
+        layout(object(block, "layout"), &mut grounds, errors);
     }
 }
 
@@ -285,13 +317,11 @@ fn steps(steps: &[Json], errors: &mut Vec<String>) {
     }
 }
 
-fn layout(layout: &Json, errors: &mut Vec<String>) {
+fn layout(layout: &Json, grounds: &mut Grounds, errors: &mut Vec<String>) {
     for field in LAYOUT_RECTS {
-        let is_endless = || {
-            let size = rect(layout.get(field)).size;
-            field == "open_rect" && (size.x > LONGEST_OPEN_SIDE || size.y > LONGEST_OPEN_SIDE)
-        };
-        if !is_tuple(layout.get(field), 4, true) || is_endless() {
+        if is_tuple(layout.get(field), 4, true) {
+            grounds.take(field, field, rect(layout.get(field)), errors);
+        } else {
             errors.push(format!("context.blocks.layout.{field}: expected rectangle"));
         }
     }
@@ -302,7 +332,9 @@ fn layout(layout: &Json, errors: &mut Vec<String>) {
             ),
             Some(archways) => {
                 for archway in archways {
-                    if !is_tuple(Some(archway), 4, true) {
+                    if is_tuple(Some(archway), 4, true) {
+                        grounds.take("passage", "more_passages", rect(Some(archway)), errors);
+                    } else {
                         errors.push(
                             "context.blocks.layout.more_passages: expected rectangle".to_owned(),
                         );
@@ -312,12 +344,14 @@ fn layout(layout: &Json, errors: &mut Vec<String>) {
         }
     }
     let kind = written(layout.get("monument_kind")).to_lowercase();
-    if layout.get("monument").is_some()
-        && (!is_tuple(layout.get("monument"), 4, true) || monument(&kind).is_none())
-    {
-        errors.push(
-            "context.blocks.layout.monument: expected rectangle and a monument_kind".to_owned(),
-        );
+    if layout.get("monument").is_some() {
+        if is_tuple(layout.get("monument"), 4, true) && monument(&kind).is_some() {
+            grounds.take("monument", "monument", rect(layout.get("monument")), errors);
+        } else {
+            errors.push(
+                "context.blocks.layout.monument: expected rectangle and a monument_kind".to_owned(),
+            );
+        }
     }
 }
 

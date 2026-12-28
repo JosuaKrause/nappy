@@ -287,6 +287,75 @@ fn a_saved_block_is_held() {
 }
 
 #[test]
+fn no_block_ground_is_larger_than_the_map() {
+    let size = catalogue().lattice().map_tiles();
+    let (wide, high) = (size.x, size.y);
+    let step = r#"[["park", 1, "scheduled"]]"#;
+    // The errors of blocks that each have `rect` as their `field`, the other rects empty.
+    let given = |field: &str, rects: &[String]| {
+        let blocks: Vec<String> = rects
+            .iter()
+            .enumerate()
+            .map(|(at, rect)| {
+                let mut layout = LAYOUT.to_owned();
+                let empty = format!(r#""{field}": [0,0,0,0]"#);
+                let asked = format!(r#""{field}": {rect}"#);
+                if field == "more_passages" {
+                    layout = format!(r#"{layout}, "more_passages": [{rect}]"#);
+                } else if field == "monument" {
+                    layout = format!(r#"{layout}, {asked}, "monument_kind": "statue""#);
+                } else {
+                    layout = layout.replace(&empty, &asked);
+                }
+                block(step, &layout).replace("[1, 1]", &format!("[{at}, 1]"))
+            })
+            .collect();
+        errors("blocks", &format!("[{}]", blocks.join(",")))
+    };
+    let whole = format!("[0, 0, {wide}, {high}]");
+    let one_tile = "[0, 0, 1, 1]".to_owned();
+    for field in LAYOUT_RECTS
+        .into_iter()
+        .chain(["more_passages", "monument"])
+    {
+        let larger = format!("context.blocks.layout.{field}: larger than the map");
+        assert!(
+            given(field, std::slice::from_ref(&whole)).is_empty(),
+            "{field}"
+        );
+        for rect in [
+            format!("[0, 0, {}, 1]", wide + 1),
+            format!("[0, 0, 1, {}]", high + 1),
+        ] {
+            assert_eq!(given(field, &[rect]), std::slice::from_ref(&larger));
+        }
+        // Told once, however many blocks come after.
+        let together = format!("context.blocks.layout.{field}: together larger than the map");
+        assert_eq!(
+            given(field, &[whole.clone(), one_tile.clone(), one_tile.clone()]),
+            [together]
+        );
+        // A rect with a side under nothing covers no tile, whatever its two sides make of each other.
+        let under = format!("[0, 0, -{wide}, -{high}]");
+        assert!(given(field, &[whole.clone(), under]).is_empty(), "{field}");
+    }
+    // Each kind of ground is added up by itself, the two lists of passages as one kind.
+    let both = LAYOUT
+        .replace(
+            r#""open_rect": [0,0,0,0]"#,
+            &format!(r#""open_rect": {whole}"#),
+        )
+        .replace(r#""square": [0,0,0,0]"#, &format!(r#""square": {whole}"#));
+    assert!(errors("blocks", &format!("[{}]", block(step, &both))).is_empty());
+    let passages = LAYOUT.replace(r#""passage": [0,0,0,0]"#, &format!(r#""passage": {whole}"#));
+    let passages = format!(r#"{passages}, "more_passages": [{one_tile}]"#);
+    assert_eq!(
+        errors("blocks", &format!("[{}]", block(step, &passages))),
+        ["context.blocks.layout.more_passages: together larger than the map"]
+    );
+}
+
+#[test]
 fn every_row_of_tiles_covers_the_map() {
     let size = catalogue().lattice().map_tiles();
     let rows = |row: &str| {
