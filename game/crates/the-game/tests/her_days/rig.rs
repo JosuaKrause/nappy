@@ -5,8 +5,8 @@ use facts::map::tiles::Tile;
 use facts::{CityNow, CityState, RunState, TrafficSignals, WorldMap as _};
 use ports::{HerKeys, HerPlaced};
 use rows::PictureSizes;
-use street_things::StreetThings;
 use std::rc::Rc;
+use street_things::StreetThings;
 use the_game::{
     City, Made, Opens, Placed, Play, Plays, StandsStill, run_config, run_of, table_of_the_checkout,
 };
@@ -75,7 +75,8 @@ pub fn calm_spot(city: CityNow<'_>, block: Cell) -> Option<Vec2> {
     for x in rect.position.x..rect.position.x + rect.size.x {
         for y in rect.position.y..rect.position.y + rect.size.y {
             let at = city.tile_to_world(Cell::new(x, y));
-            let is_nearer = best.is_none_or(|best| at.distance_to(middle) < best.distance_to(middle));
+            let is_nearer =
+                best.is_none_or(|best| at.distance_to(middle) < best.distance_to(middle));
             if Tile::is_calm(city.tile_type_at_world(at)) && is_nearer {
                 best = Some(at);
             }
@@ -86,7 +87,10 @@ pub fn calm_spot(city: CityNow<'_>, block: Cell) -> Option<Vec2> {
 
 /// The bake's sizes of the pictures, from the file the game reads them from.
 pub fn sizes() -> PictureSizes {
-    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../rows/data/picture_sizes.json");
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
     let text = std::fs::read_to_string(file).expect("the bake's file");
     let json = Json::parse(&text).expect("it is read");
     PictureSizes::read(&json).expect("its sizes")

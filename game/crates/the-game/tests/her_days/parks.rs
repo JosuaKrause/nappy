@@ -7,10 +7,13 @@
 use crate::past_solids::mother;
 use crate::rig;
 use base::{
-    BlockPurpose, Cell, CellRect, CitySizes, GroundRule, Rect, StreetLattice, TileType, Vec2, tuning,
+    BlockPurpose, Cell, CellRect, CitySizes, GroundRule, Rect, StreetLattice, TileType, Vec2,
+    tuning,
 };
-use facts::{BlockLayout, BlockPlan, CityDraft, CityState, ParkLayout, ParkStanding, TrafficSignals};
 use facts::map::world_map::OpenGround;
+use facts::{
+    BlockLayout, BlockPlan, CityDraft, CityState, ParkLayout, ParkStanding, TrafficSignals,
+};
 use ports::{HerKeys, SolidNearHer, SolidOf, SolidThings as _};
 use rows::park_things;
 use slide::BodySlide;
@@ -104,7 +107,11 @@ struct Lane {
 
 impl Lane {
     fn at(&self, across: f64, along: f64) -> Vec2 {
-        if self.runs_up { Vec2::new(across, along) } else { Vec2::new(along, across) }
+        if self.runs_up {
+            Vec2::new(across, along)
+        } else {
+            Vec2::new(along, across)
+        }
     }
 
     fn width(&self) -> f64 {
@@ -119,10 +126,18 @@ impl Lane {
         }
         [true, false].into_iter().find_map(|runs_up| {
             let over = |rect: Rect| {
-                if runs_up { (rect.position.x(), rect.end().x()) } else { (rect.position.y(), rect.end().y()) }
+                if runs_up {
+                    (rect.position.x(), rect.end().x())
+                } else {
+                    (rect.position.y(), rect.end().y())
+                }
             };
             let along = |rect: Rect| {
-                if runs_up { (rect.position.y(), rect.end().y()) } else { (rect.position.x(), rect.end().x()) }
+                if runs_up {
+                    (rect.position.y(), rect.end().y())
+                } else {
+                    (rect.position.x(), rect.end().x())
+                }
             };
             let lane = Self {
                 runs_up,
@@ -152,8 +167,14 @@ fn narrowest_lanes(park: &Park) -> Vec<(&'static str, Lane)> {
         .into_iter()
         .filter_map(|(kind, names)| {
             let mut best: Option<Lane> = None;
-            for thing in standings.iter().filter(|thing| names.contains(&thing.thing())) {
-                for lane in standings.iter().filter_map(|other| Lane::between(thing, other)) {
+            for thing in standings
+                .iter()
+                .filter(|thing| names.contains(&thing.thing()))
+            {
+                for lane in standings
+                    .iter()
+                    .filter_map(|other| Lane::between(thing, other))
+                {
                     if best.is_none_or(|best| lane.width() < best.width()) {
                         best = Some(lane);
                     }
@@ -168,7 +189,10 @@ fn narrowest_lanes(park: &Park) -> Vec<(&'static str, Lane)> {
 /// `aside` of its middle. `None` where something stands where she would set off.
 fn walks_through(park: &Park, lane: Lane, onward: f64, lean: f64, aside: f64) -> Option<bool> {
     let entry = if onward > 0.0 { lane.from } else { lane.to };
-    let start = lane.at((lane.near + lane.far) * 0.5 + aside, entry - onward * RUN_IN);
+    let start = lane.at(
+        (lane.near + lane.far) * 0.5 + aside,
+        entry - onward * RUN_IN,
+    );
     let ground = Rect::at(lane.at(lane.near, lane.from), Vec2::ZERO)
         .expand(lane.at(lane.far, lane.to))
         .grow(RUN_IN + 60.0);
@@ -220,9 +244,20 @@ fn she_comes_through_the_narrowest_lanes_of_a_park() {
     for (_, kind, _) in &lanes {
         *counts.entry(kind).or_default() += 1;
     }
-    assert!(BESIDE.iter().all(|(kind, _)| counts.get(kind).is_some_and(|&n| n >= 3)), "{counts:?}");
-    let narrowest = lanes.iter().map(|(_, _, lane)| lane.width()).fold(f64::INFINITY, f64::min);
-    assert!(narrowest < ParkLayout::HER_WAY + 0.5, "the narrowest is {narrowest}");
+    assert!(
+        BESIDE
+            .iter()
+            .all(|(kind, _)| counts.get(kind).is_some_and(|&n| n >= 3)),
+        "{counts:?}"
+    );
+    let narrowest = lanes
+        .iter()
+        .map(|(_, _, lane)| lane.width())
+        .fold(f64::INFINITY, f64::min);
+    assert!(
+        narrowest < ParkLayout::HER_WAY + 0.5,
+        "the narrowest is {narrowest}"
+    );
 
     // Every lane is asked for by `OLD_SWEEPS=all`; without it the two narrowest beside each kind.
     if !rig::asks_all() {
@@ -251,14 +286,19 @@ fn she_comes_through_the_narrowest_lanes_of_a_park() {
             }
         }
     }
-    assert!(held.is_empty() && walked >= lanes.len(), "{walked} come through, not {held:?}");
+    assert!(
+        held.is_empty() && walked >= lanes.len(),
+        "{walked} come through, not {held:?}"
+    );
 }
 
 /// How far before the trunk she sets off.
 const BEFORE: f64 = 45.0;
 /// How far aside of the trunk's middle she walks at it, all of them asked for by `OLD_SWEEPS=all`, and how near its
 /// middle is dead on.
-const OFFSETS: [f64; 11] = [-24.0, -16.0, -12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0, 24.0];
+const OFFSETS: [f64; 11] = [
+    -24.0, -16.0, -12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0, 24.0,
+];
 const A_FEW_OFFSETS: [f64; 4] = [-16.0, 0.0, 12.0, 16.0];
 const DEAD_ON: f64 = 12.0;
 
@@ -274,7 +314,12 @@ fn one_of_each_tree(made: &the_game::Made) -> Vec<(String, Vec2, SolidNearHer)> 
             let trunk = tree.foot().center();
             let mut body = park.bodies(Rect::at(trunk, Vec2::ZERO).grow(1.0));
             body.retain(|solid| solid.at.distance_to(trunk) < 0.01);
-            assert_eq!(body.len(), 1, "a {} has one body at its trunk", tree.thing());
+            assert_eq!(
+                body.len(),
+                1,
+                "a {} has one body at its trunk",
+                tree.thing()
+            );
             found.push((tree.thing().to_owned(), trunk, body));
         }
     }
@@ -285,7 +330,11 @@ fn one_of_each_tree(made: &the_game::Made) -> Vec<(String, Vec2, SolidNearHer)> 
 fn she_slides_by_every_trunk_and_is_never_held_by_it() {
     let made = rig::made();
     let trees = one_of_each_tree(&made);
-    assert_eq!(trees.len(), park_things::TREES.len(), "every kind of tree stands in some park");
+    assert_eq!(
+        trees.len(),
+        park_things::TREES.len(),
+        "every kind of tree stands in some park"
+    );
     let world = OpenGround::new(GroundRule::shipped());
     let ways = [
         (1.0, 0.0),
@@ -301,7 +350,11 @@ fn she_slides_by_every_trunk_and_is_never_held_by_it() {
         for (x, y) in ways {
             let way = Vec2::new(x, y);
             let onward = way.normalized();
-            for &aside in if rig::asks_all() { &OFFSETS[..] } else { &A_FEW_OFFSETS[..] } {
+            for &aside in if rig::asks_all() {
+                &OFFSETS[..]
+            } else {
+                &A_FEW_OFFSETS[..]
+            } {
                 let start = *trunk - onward * BEFORE + onward.orthogonal() * aside;
                 let mut her = mother(start, way);
                 // A lean is one more key where she walks along one axis, and one key fewer where she walks between two.
@@ -312,7 +365,10 @@ fn she_slides_by_every_trunk_and_is_never_held_by_it() {
                 };
                 let mut walk = |keys_way: Vec2| {
                     for _ in 0..(LONGEST / STEP) as u32 {
-                        let keys = HerKeys { way: keys_way, runs: false };
+                        let keys = HerKeys {
+                            way: keys_way,
+                            runs: false,
+                        };
                         let now = her.step(STEP, &keys, &world, &BodySlide, body);
                         her.end_the_step();
                         if (now.place - *trunk).dot(onward) > BEFORE * 0.8 {
@@ -324,8 +380,14 @@ fn she_slides_by_every_trunk_and_is_never_held_by_it() {
                 if walk(way) {
                     continue;
                 }
-                assert!(aside.abs() <= DEAD_ON, "{kind} walking {way:?}: held {aside} px aside");
-                assert!(walk(leaned), "{kind} walking {way:?}: held after leaning, {aside} px aside");
+                assert!(
+                    aside.abs() <= DEAD_ON,
+                    "{kind} walking {way:?}: held {aside} px aside"
+                );
+                assert!(
+                    walk(leaned),
+                    "{kind} walking {way:?}: held after leaning, {aside} px aside"
+                );
             }
         }
     }

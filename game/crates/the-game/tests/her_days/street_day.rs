@@ -37,15 +37,31 @@ fn a_day_is_not_won_on_the_street_alone() {
     for day in 1..=tuning::RUN_LENGTH_DAYS {
         let whole_day = tuning::SLEEPINESS_GAIN_WALKING * tuning::day_length(day);
         assert!(whole_day < tuning::METER_MAX, "day {day}: {whole_day}");
-        assert!(whole_day > tuning::METER_MAX * 0.5, "day {day} still makes progress: {whole_day}");
+        assert!(
+            whole_day > tuning::METER_MAX * 0.5,
+            "day {day} still makes progress: {whole_day}"
+        );
     }
     let made = rig::made();
     let city = rig::city(CITY, &made);
     let mut baby = Baby::new(0.0, false);
-    walk(&mut baby, city.now(), her_sidewalk(city.now()), tuning::day_length(1));
+    walk(
+        &mut baby,
+        city.now(),
+        her_sidewalk(city.now()),
+        tuning::day_length(1),
+    );
     assert_eq!(baby.now().state, BabyState::Awake);
-    assert!(baby.now().sleepiness < tuning::METER_MAX, "{}", baby.now().sleepiness);
-    assert!(baby.now().sleepiness > tuning::METER_MAX * 0.5, "{}", baby.now().sleepiness);
+    assert!(
+        baby.now().sleepiness < tuning::METER_MAX,
+        "{}",
+        baby.now().sleepiness
+    );
+    assert!(
+        baby.now().sleepiness > tuning::METER_MAX * 0.5,
+        "{}",
+        baby.now().sleepiness
+    );
 }
 
 /// Calm ground finishes a day comfortably and not barely, measured against the shortest day: from any calm area of
@@ -54,13 +70,19 @@ fn a_day_is_not_won_on_the_street_alone() {
 fn one_calm_stretch_wins_a_day() {
     let stretch = tuning::METER_MAX / tuning::sleepiness_gain_calm(1.0);
     let short_day = tuning::day_length(tuning::RUN_LENGTH_DAYS);
-    assert!(stretch < short_day * 0.6, "a calm stretch takes {stretch} s of {short_day}");
+    assert!(
+        stretch < short_day * 0.6,
+        "a calm stretch takes {stretch} s of {short_day}"
+    );
 
     let made = rig::made();
     let play = rig::begin(CITY, rig::run(2, 1), "", &made);
     let city = play.city().now();
     let blocks: Vec<Cell> = city.today.calm_blocks_now().to_vec();
-    let spots: Vec<Vec2> = blocks.iter().filter_map(|&block| rig::calm_spot(city, block)).collect();
+    let spots: Vec<Vec2> = blocks
+        .iter()
+        .filter_map(|&block| rig::calm_spot(city, block))
+        .collect();
     assert!(spots.len() > 1, "the city has calm areas");
     for spot in spots {
         let mut baby = Baby::new(0.0, false);
@@ -71,6 +93,9 @@ fn one_calm_stretch_wins_a_day() {
             elapsed += 1.0;
         }
         assert_eq!(baby.now().state, BabyState::Asleep, "at {spot:?}");
-        assert!(elapsed < short_day * 0.75, "she sleeps after {elapsed} s at {spot:?}");
+        assert!(
+            elapsed < short_day * 0.75,
+            "she sleeps after {elapsed} s at {spot:?}"
+        );
     }
 }

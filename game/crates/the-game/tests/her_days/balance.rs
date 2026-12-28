@@ -6,8 +6,8 @@ use crate::rig;
 use base::{BabyState, Vec2, tuning};
 use facts::{CrowdLanes, RunState, WorldMap as _};
 use ports::ExcitementSources as _;
-use the_game::{Made, Play};
 use std::rc::Rc;
+use the_game::{Made, Play};
 
 const CITY: i64 = 4242;
 const RUN_SEED: i64 = 2;
@@ -119,9 +119,18 @@ fn every_day_keeps_a_park_quiet_enough_to_settle_in() {
         assert_eq!(run.header().day(), day, "the run is on its day");
         let park = quietest_park(&run, &made);
         let (play, settled) = settles(&run, park, tuning::day_length(day), &made);
-        assert!(settled.is_some(), "day {day} has a park she can settle in, at {park:?}: {:?}", play.end());
+        assert!(
+            settled.is_some(),
+            "day {day} has a park she can settle in, at {park:?}: {:?}",
+            play.end()
+        );
         run = play.into_run();
-        run.finish_day(base::DayResult::Won, None, &mut Vec::new(), &mut base::RunTrace::new());
+        run.finish_day(
+            base::DayResult::Won,
+            None,
+            &mut Vec::new(),
+            &mut base::RunTrace::new(),
+        );
     }
 }
 

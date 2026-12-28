@@ -31,7 +31,14 @@ fn stroller(way: Vec2) -> Option<Vec2> {
 
 /// A straight sweep of her body in steps of `step`, with her facing `facing`, until something stops her: how far she
 /// got, at most `distance`.
-fn sweep(from: Vec2, heading: Vec2, facing: Vec2, distance: f64, step: f64, solid: &SolidNearHer) -> f64 {
+fn sweep(
+    from: Vec2,
+    heading: Vec2,
+    facing: Vec2,
+    distance: f64,
+    step: f64,
+    solid: &SolidNearHer,
+) -> f64 {
     let (mut at, mut walked) = (from, 0.0);
     while walked < distance {
         let pushed = BodySlide.push(at, stroller(facing), heading * step, solid);
@@ -61,27 +68,49 @@ impl Row {
         let spacing = first.distance_to(posts[1]);
         let mut across = Vec::new();
         for post in posts {
-            let (on, off) = if runs_up { (post.y(), post.x()) } else { (post.x(), post.y()) };
-            let follows = across.last().is_none_or(|last: &f64| (off - last - spacing).abs() < 1e-6);
+            let (on, off) = if runs_up {
+                (post.y(), post.x())
+            } else {
+                (post.x(), post.y())
+            };
+            let follows = across
+                .last()
+                .is_none_or(|last: &f64| (off - last - spacing).abs() < 1e-6);
             if on != along || !follows {
                 break;
             }
             across.push(off);
         }
-        Self { along, across, runs_up }
+        Self {
+            along,
+            across,
+            runs_up,
+        }
     }
 
     fn heading(&self) -> Vec2 {
-        if self.runs_up { Vec2::DOWN } else { Vec2::RIGHT }
+        if self.runs_up {
+            Vec2::DOWN
+        } else {
+            Vec2::RIGHT
+        }
     }
 
     fn sideways(&self) -> Vec2 {
-        if self.runs_up { Vec2::RIGHT } else { Vec2::DOWN }
+        if self.runs_up {
+            Vec2::RIGHT
+        } else {
+            Vec2::DOWN
+        }
     }
 
     /// A place `along` the street and `across` it.
     fn at(&self, along: f64, across: f64) -> Vec2 {
-        if self.runs_up { Vec2::new(across, along) } else { Vec2::new(along, across) }
+        if self.runs_up {
+            Vec2::new(across, along)
+        } else {
+            Vec2::new(along, across)
+        }
     }
 
     fn across_of(&self, place: Vec2) -> f64 {
@@ -100,12 +129,22 @@ impl Row {
 /// The posts' own bodies, and nothing else of the street.
 fn posts_of(things: &StreetThings, row: &Row) -> SolidNearHer {
     let mut found = SolidNearHer::new();
-    things.solid_within(Rect::at(row.at(row.along, row.first()), Vec2::ZERO).grow(200.0), &mut found);
+    things.solid_within(
+        Rect::at(row.at(row.along, row.first()), Vec2::ZERO).grow(200.0),
+        &mut found,
+    );
     found.retain(|solid| {
         matches!(solid.shape, SolidShape::Disc(_))
-            && row.across.iter().any(|&across| solid.at == row.at(row.along, across))
+            && row
+                .across
+                .iter()
+                .any(|&across| solid.at == row.at(row.along, across))
     });
-    assert_eq!(found.len(), row.across.len(), "every post of the row has its body");
+    assert_eq!(
+        found.len(),
+        row.across.len(),
+        "every post of the row has its body"
+    );
     found
 }
 
@@ -126,14 +165,33 @@ fn a_row_of_posts_stops_her_and_the_sidewalks_beside_it_do_not() {
     let tile = tuning::TILE_SIZE as f64;
     let cases = [
         ("a post", row.first(), false),
-        ("the gap between two posts", (row.across[0] + row.across[1]) * 0.5, false),
+        (
+            "the gap between two posts",
+            (row.across[0] + row.across[1]) * 0.5,
+            false,
+        ),
         ("the pavement beside the row", band_starts - tile, true),
-        ("the pavement on the other side", band_starts + band + tile, true),
+        (
+            "the pavement on the other side",
+            band_starts + band + tile,
+            true,
+        ),
     ];
     for (what, across, passes) in cases {
         let start = row.at(row.along - RUN_UP, across);
-        let walked = sweep(start, row.heading(), row.heading(), RUN_UP * 2.0, 8.0, &posts);
-        assert_eq!(walked >= RUN_UP * 2.0, passes, "walking at {what} she gets {walked} px");
+        let walked = sweep(
+            start,
+            row.heading(),
+            row.heading(),
+            RUN_UP * 2.0,
+            8.0,
+            &posts,
+        );
+        assert_eq!(
+            walked >= RUN_UP * 2.0,
+            passes,
+            "walking at {what} she gets {walked} px"
+        );
     }
     // Facing need not be the way she goes: from nine places across the band, turned to either side, she stops.
     for degrees in [0.0, 30.0, 45.0] {
@@ -143,7 +201,11 @@ fn a_row_of_posts_stops_her_and_the_sidewalks_beside_it_do_not() {
                 let across = row.first() + (row.last() - row.first()) * f64::from(step) / 8.0;
                 let start = row.at(row.along - RUN_UP, across);
                 let walked = sweep(start, row.heading(), facing, RUN_UP * 2.0, 8.0, &posts);
-                assert!(walked < RUN_UP, "from {step}, turned {}, she gets {walked} px", degrees * side);
+                assert!(
+                    walked < RUN_UP,
+                    "from {step}, turned {}, she gets {walked} px",
+                    degrees * side
+                );
             }
         }
     }
@@ -161,11 +223,14 @@ fn a_held_diagonal_gets_her_past_a_row_of_posts_only_round_its_end() {
     for side in [-1.0, 1.0] {
         let held = (row.heading() + row.sideways() * side).normalized();
         for step in 0..7 {
-            let across = row.first() - 30.0 + (row.last() - row.first() + 60.0) * f64::from(step) / 6.0;
+            let across =
+                row.first() - 30.0 + (row.last() - row.first() + 60.0) * f64::from(step) / 6.0;
             let start = row.at(row.along - 60.0, across);
             let (mut at, mut crossed, mut past) = (start, None, false);
             for _ in 0..240 {
-                at = BodySlide.slide(at, stroller(held), held * 8.0, &posts, along_from).to;
+                at = BodySlide
+                    .slide(at, stroller(held), held * 8.0, &posts, along_from)
+                    .to;
                 let progress = (at - start).dot(row.heading());
                 if crossed.is_none() && progress > 60.0 {
                     crossed = Some(row.across_of(at));
@@ -175,9 +240,13 @@ fn a_held_diagonal_gets_her_past_a_row_of_posts_only_round_its_end() {
                     break;
                 }
             }
-            let crossed = crossed.unwrap_or_else(|| panic!("she never crossed, holding {held:?} from {step}"));
+            let crossed = crossed
+                .unwrap_or_else(|| panic!("she never crossed, holding {held:?} from {step}"));
             assert!(past, "holding {held:?} from {step} she is held at {at:?}");
-            assert!(crossed <= row.first() || crossed >= row.last(), "through the row at {crossed}");
+            assert!(
+                crossed <= row.first() || crossed >= row.last(),
+                "through the row at {crossed}"
+            );
         }
     }
 }
@@ -190,21 +259,35 @@ fn on_a_day_of_the_game_a_row_of_posts_holds_her_keys() {
     let row = Row::of(&city.now().map.post_positions());
     let middle = (row.first() + row.last()) * 0.5;
     let start = row.at(row.along - 60.0, middle);
-    let mut play = rig::begin(CITY, rig::run(2, 1), &format!("invincible=1&{}", rig::at(start)), &made);
-    let keys = HerKeys { way: row.heading(), runs: false };
+    let mut play = rig::begin(
+        CITY,
+        rig::run(2, 1),
+        &format!("invincible=1&{}", rig::at(start)),
+        &made,
+    );
+    let keys = HerKeys {
+        way: row.heading(),
+        runs: false,
+    };
     for _ in 0..90 {
         play.step(1.0 / 30.0, keys);
         let came = (play.day().her().now().place - start).dot(row.heading());
         assert!(came < 60.0, "she is {came} px on, past the row at 60");
     }
     let came = (play.day().her().now().place - start).dot(row.heading());
-    assert!(came > 60.0 - 2.0 * RADIUS - 12.0, "she reaches the row: {came}");
+    assert!(
+        came > 60.0 - 2.0 * RADIUS - 12.0,
+        "she reaches the row: {came}"
+    );
 }
 
 /// Her at `from`, facing `way`, as a day makes her.
 pub fn mother(from: Vec2, way: Vec2) -> Her {
     let makeup = HerMakeup {
-        figure: HerFigure { is_the_father: false, is_carrying: false },
+        figure: HerFigure {
+            is_the_father: false,
+            is_carrying: false,
+        },
         step_rate: Vec2::new(1.0, 1.0),
         lead_grows: Vec2::ZERO,
     };
@@ -225,7 +308,9 @@ fn a_monuments_footing_stops_her_from_every_side() {
         .into_iter()
         .filter_map(|block| {
             let layout = map.layout_of(block)?;
-            layout.has_monument().then(|| (map.grid().rect_of(layout.monument_rect()).center(), block))
+            layout
+                .has_monument()
+                .then(|| (map.grid().rect_of(layout.monument_rect()).center(), block))
         })
         .collect();
     assert!(monuments.len() > 1, "a statue and a fountain");
@@ -240,15 +325,34 @@ fn a_monuments_footing_stops_her_from_every_side() {
             let start = center - heading * RUN_UP;
             let walked = sweep(start, heading, heading, RUN_UP * 2.0, 4.0, &solid);
             let nearest = RUN_UP - walked;
-            assert!(walked < RUN_UP && nearest >= allowed - 4.0, "{block:?} side {step}: {nearest} px");
-            assert!(nearest <= allowed + RADIUS + 8.0, "{block:?} side {step} stops far off: {nearest}");
+            assert!(
+                walked < RUN_UP && nearest >= allowed - 4.0,
+                "{block:?} side {step}: {nearest} px"
+            );
+            assert!(
+                nearest <= allowed + RADIUS + 8.0,
+                "{block:?} side {step} stops far off: {nearest}"
+            );
             let beside = heading.orthogonal() * (allowed + 10.0);
-            let past = sweep(start + beside, heading, heading.orthogonal(), RUN_UP * 2.0, 4.0, &solid);
-            assert!(past >= RUN_UP * 2.0, "{block:?} side {step}: held beside it after {past} px");
+            let past = sweep(
+                start + beside,
+                heading,
+                heading.orthogonal(),
+                RUN_UP * 2.0,
+                4.0,
+                &solid,
+            );
+            assert!(
+                past >= RUN_UP * 2.0,
+                "{block:?} side {step}: held beside it after {past} px"
+            );
         }
         // Held keys walk round its base and never through it.
         let mut her = mother(center - Vec2::DOWN * RUN_UP, Vec2::DOWN);
-        let keys = HerKeys { way: Vec2::DOWN, runs: false };
+        let keys = HerKeys {
+            way: Vec2::DOWN,
+            runs: false,
+        };
         let world = OpenGround::new(base::GroundRule::shipped());
         let mut closest = f64::INFINITY;
         for _ in 0..90 {
@@ -256,6 +360,9 @@ fn a_monuments_footing_stops_her_from_every_side() {
             her.end_the_step();
             closest = closest.min(now.place.distance_to(center));
         }
-        assert!(closest >= allowed - 1.0 && closest < allowed + RADIUS + 8.0, "{block:?}: {closest}");
+        assert!(
+            closest >= allowed - 1.0 && closest < allowed + RADIUS + 8.0,
+            "{block:?}: {closest}"
+        );
     }
 }
