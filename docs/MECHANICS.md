@@ -18,10 +18,10 @@ The win meter. Fills only under the right conditions.
 | Walking, in a **single-block** calm area | `+0.42 × 40` = `+16.8` |
 | Running | `0` (never fills while running) |
 | Idle / near-idle | `-1.0` (drains) |
-| Excitement at or above `CALM_THRESHOLD` | `0` (frozen, never drains) |
+| Excitement at or above `EXCITEMENT_CALM_THRESHOLD` | `0` (frozen, never drains) |
 
-**Key rule:** while `excitement >= CALM_THRESHOLD` (default `35`), sleepiness does not rise
-at all. It does not drain either — the baby is just too interested in the world.
+**Key rule:** while `excitement >= EXCITEMENT_CALM_THRESHOLD` (default `35`), sleepiness does not rise at all.
+It does not drain either — the baby is just too interested in the world.
 
 At `sleepiness = 100` the baby falls asleep and the day enters its **return phase**.
 
@@ -194,28 +194,26 @@ transparency curves.
 
 ## A conversation
 
-`chatting_mother` is the one row in the catalogue that takes the player's own controls away rather
-than costing a meter: coming within `EventDef.detain_distance()` of an instance that has not yet
-chatted locks her movement input for `detains_for()` (5s) — the run key does nothing, and she
-keeps no speed of her own: velocity runs out through
-the ordinary friction rather than stopping her dead, the same as letting go of every key would.
+`chatting_mother` is the one row in the catalogue that takes the player's own controls away rather than costing
+a meter: coming within `EventDef::detain_distance()` of an instance that has not yet chatted locks her movement
+input for `detains_for()` (5s) — the run key does nothing, and she keeps no speed of her own: velocity runs out
+through the ordinary friction rather than stopping her dead, the same as letting go of every key would.
 
-**No new meter rule prices the stop**, because the idle rules above already do: sleepiness drains
-at `SLEEPINESS_DRAIN_IDLE` and excitement decay freezes at `EXCITEMENT_DECAY_IDLE` (zero) for as
-long as she is held still, exactly as they would for a player who stopped on her own. What the
-conversation adds on top is the meter's own content while it runs — `Tuning.CHAT_EXCITEMENT` (25)
-added flat over the capture while the baby is **awake**, and nothing at all while she is **asleep**,
-read off the baby's state rather than scaled through `SLEEPING_SENSITIVITY`: a *pure* time loss
-means the contribution is exactly zero, not merely smaller. Five seconds is a quarter of the lose
-meter outbound and only the clock on the way home, which is why the same body reads as a different
-obstacle in each half of a day. See docs/EVENTS.md for the row itself.
+**No new meter rule prices the stop**, because the idle rules above already do: sleepiness drains at
+`SLEEPINESS_DRAIN_IDLE` and excitement decay freezes at `DECAY_IDLE` (zero) for as long as she is held still,
+exactly as they would for a player who stopped on her own. What the conversation adds on top is the meter's own
+content while it runs — `tuning::CHAT_EXCITEMENT` (25) added flat over the capture while the baby is **awake**,
+and nothing at all while she is **asleep**, read off the baby's state rather than scaled through
+`SLEEPING_SENSITIVITY`: a *pure* time loss means the contribution is exactly zero, not merely smaller. Five
+seconds is a quarter of the lose meter outbound and only the clock on the way home, which is why the same body
+reads as a different obstacle in each half of a day. See docs/EVENTS.md for the row itself.
 
 ## A checkpoint
 
-`checkpoint_hut` — the gatehouse a region wall's own door stands,
-see docs/DECISIONS.md, "M62 — Checkpoints that divide the map" — reuses the conversation
-mechanism above at a shorter hold, `EventCatalogue.CHECKPOINT_DETAIN_SECONDS` (2s): a toll paid at every
-crossing of the wall has to stay cheap to repeat, where a conversation is spent once.
+`checkpoint_hut` — the gatehouse a region wall's own door stands, see docs/DECISIONS.md, "M62 — Checkpoints that
+divide the map" — reuses the conversation mechanism above at a shorter hold, `CHECKPOINT_DETAIN_SECONDS` (2s,
+`game/crates/rows/src/event_catalogue.rs`): a toll paid at every crossing of the wall has to stay cheap to
+repeat, where a conversation is spent once.
 
 **The boom between a street door's gatehouses, `checkpoint_gate`, is not an inspection.** *(2026-09-24,
 the player: "Boom shouldn't inspect her. It should block her.")* Lowered it is a wall across the
@@ -225,116 +223,106 @@ the boom spans, so the inspection is where the guards are: at the gatehouses, on
 under it is unlawful: a guard steps out of the nearer gatehouse after her — running outpaces him, walking
 does not — and a catch ends the day. See docs/EVENTS.md, "Checkpoints".
 
-**The inspection starts as she walks up, measured from the door body's own wall** —
-`EventCatalogue.CHECKPOINT_DETAIN_REACH` (48px) past its solid edge, rather than a radius from its middle.
-A door body is something she cannot walk through, so a trigger stated from the middle has to be
-wider than her own body *and* than whatever she is pushing in front of it; stated from the wall,
-one number covers both, and the hold cannot be switched off by a change to the pram. Only the
-nearest of a door's bodies ever captures her, so one approach is one inspection.
+**The inspection starts as she walks up, measured from the door body's own wall** — `CHECKPOINT_DETAIN_REACH`
+(48px) past its solid edge, rather than a radius from its middle. A door body is something she cannot walk
+through, so a trigger stated from the middle has to be wider than her own body *and* than whatever she is
+pushing in front of it; stated from the wall, one number covers both, and the hold cannot be switched off by a
+change to the pram. Only the nearest of a door's bodies ever captures her, so one approach is one inspection.
 
-**She comes out just clear of the door, standing inside its own trigger, and what stops it taking
-her again is a latch rather than distance.** `ReleaseLatch` (`src/world/release_latch.gd`) is armed
-on the way out with the trigger's own circle and holds until she is measured outside it: standing
-where she was let out is free for as long as she likes, and leaving is what re-arms the toll. Every
-door body whose reach she lands in gets one — two doors can meet at a corner — so a crossing costs
-one hold. The escape scene's own doors reuse the same class.
+**She comes out just clear of the door, standing inside its own trigger, and what stops it taking her again is a
+latch rather than distance.** `ReleaseLatch` (`game/crates/ports/src/shared.rs`) is armed on the way out with
+the trigger's own circle and holds until she is measured outside it: standing where she was let out is free for
+as long as she likes, and leaving is what re-arms the toll. Every door body whose reach she lands in gets one —
+two doors can meet at a corner — so a crossing costs one hold. The escape scene's own doors reuse the same
+latch.
 
-**She and the guard are both gone for the hold's duration**, reading as *inside* rather than as
-frozen in the street — `Stroller.hide_for_inspection()` and `EventInstance.is_its_guard_inside()`
-stop drawing the two of them the moment the hold starts, and both are back the moment it ends, her
-on the far side of the door so being let out reads as being let through
-(`CheckpointController._release_finished_holds()`).
+**She and the guard are both gone for the hold's duration**, reading as *inside* rather than as frozen in the
+street — `HerOrder::HideForInspection` and the hut's picture, which draws no guard while its hold runs, stop
+drawing the two of them the moment the hold starts, and both are back the moment it ends, her on the far side of
+the door so being let out reads as being let through (`let_her_out()`,
+`game/crates/the-event-manager/src/manager/doors.rs`).
 
-**Going in and coming out are owned by different halves, and that asymmetry is the whole of why
-she reappears where she is let out.** Hiding her happens on the frame `start_chat()` fires, which
-is a physics frame, so no drawn frame can catch her between the two. Showing her again has to
-happen on the frame she is *moved*, and the move is the release, on the same physics tick as the
-step whose seconds ran the hold down and after it. So the release does both, in order: teleport,
-then show, then hand the camera back. Ending the hold by un-hiding her where its clock ran out would
-draw her standing at the place she went in. The pram's cue and the alert mark hidden
-along with her are the same drawing call that draws her, so nothing about them needs its own
-switch. The meters keep running throughout — sleepiness still drains at the idle rate, because the
-baby is still there whether or not the player can see her.
+**Going in and coming out are owned by different halves, and that asymmetry is the whole of why she reappears
+where she is let out.** Hiding her is ordered in the step the hold starts, so no drawn frame can catch her
+between the two. Showing her again has to happen in the step she is *moved*, and the move is the release, in the
+same step as the one whose seconds ran the hold down and after it. So the release does both, in order: teleport,
+then show, then hand the camera back. Ending the hold by un-hiding her where its clock ran out would draw her
+standing at the place she went in. The pram's cue and the alert mark hidden along with her are the same drawing
+call that draws her, so nothing about them needs its own switch. The meters keep running throughout — sleepiness
+still drains at the idle rate, because the baby is still there whether or not the player can see her.
 
-**An input held through the release keeps steering her; one lifted during the hold leaves her
-standing still.** *(2026-10-11, the player: "with the gatehouses if I don't lift my finger during
-the move I don't expect the movement to get reset. so, only reset if I lift my finger. basically
-keep updating navigation"; for a key: "Keyboard holding is the same as finger holding. If I don't
-lift it I expect it to remain active".)* The release zeroes her velocity. A key, a held finger and a
-joystick drag still down at the release steer her from that frame on; one let go during the hold is
-gone, so she stands still until the player chooses again. A tap's or a drag's locked heading whose
-finger is already up counts as let go and is dropped (`TouchControls.stand_still_after_hold()`). It
-is one mechanism for every `detains_again()` hold: the region doors' gatehouses.
-`tests/test_checkpoints.gd` holds both halves for a key, a tap's finger and a joystick drag's.
+**An input held through the release keeps steering her; one lifted during the hold leaves her standing still.**
+*(2026-10-11, the player: "with the gatehouses if I don't lift my finger during the move I don't expect the
+movement to get reset. so, only reset if I lift my finger. basically keep updating navigation"; for a key:
+"Keyboard holding is the same as finger holding. If I don't lift it I expect it to remain active".)* The release
+zeroes her velocity. A key, a held finger and a joystick drag still down at the release steer her from that
+frame on; one let go during the hold is gone, so she stands still until the player chooses again. A tap's or a
+drag's locked heading whose finger is already up counts as let go and is dropped
+(`TouchControls::stand_still_after_the_hold()`). It is one mechanism for every `detains_again()` hold: the
+region doors' gatehouses. `game/crates/controls/src/touch/tests.rs` holds both halves for a finger on the
+joystick.
 
-**The hold charges its toll and nothing else.** While she is inside a door — inside the trigger of
-a `detains_again()` instance whose hold is running — the only thing the meter sums is that hold's own
-flat `Tuning.CHAT_EXCITEMENT` (25) over `EventCatalogue.CHECKPOINT_DETAIN_SECONDS`. Every other event field
-and the whole crowd are off: a set of sources that holds her alone is the whole of what
-`WorldContext.excitement_sources_at()` answers (`ExcitementSources.all_at()`), and the events' set
-holds her exactly while `CheckpointController.door_holding_her_at()` finds a door. She is in the gatehouse for those two seconds, not on the
-pavement, so what happens to stand beside that particular door is not part of what the crossing
-costs — *"it works in both directions with the same cost each time"*. Nothing gives back either,
-since `EXCITEMENT_DECAY_IDLE` is zero for a player held still, so the hold is exactly the toll.
-`chatting_mother` is deliberately not in this: her conversation happens on the pavement with both
-of them still drawn, so a lorry reversing beside them is part of what it costs.
+**The hold charges its toll and nothing else.** While she is inside a door — inside the trigger of a
+`detains_again()` instance whose hold is running — the only thing the meter sums is that hold's own flat
+`tuning::CHAT_EXCITEMENT` (25) over `CHECKPOINT_DETAIN_SECONDS`. Every other event field and the whole crowd are
+off: a set of sources that holds her alone is the whole of what charges her (`everything_at()`,
+`game/crates/ports/src/her.rs`), and the events' set holds her alone exactly while `door_holding_her_at()` finds
+a door. She is in the gatehouse for those two seconds, not on the pavement, so what happens to stand beside that
+particular door is not part of what the crossing costs — *"it works in both directions with the same cost each
+time"*. Nothing gives back either, since `EXCITEMENT_DECAY_IDLE` is zero for a player held still, so the hold is
+exactly the toll. `chatting_mother` is deliberately not in this: her conversation happens on the pavement with
+both of them still drawn, so a lorry reversing beside them is part of what it costs.
 
 **The gatehouse, the boom and the shadow under them stay exactly where they are.** The guard is what goes
 inside, not the building he works in: a checkpoint that blinks out for two seconds reads as the
 door having been removed rather than as her having gone through it.
 
-**The crowd is held at the same gatehouses, and none of it is her machinery.** *(Playtest 58: "walkers
-walk through checkpoints..."; asked which rule they get, "Held at the hut like her"; then "a small
-fraction can do that"; "others can turn back"; "don't want a queue that is long".)* A walker draws
-its answer once, when it is placed: one in eight walks through, one in four turns back at the last
-junction the way it does at a wall, and the rest are held. A held walker walks up to the gatehouse on its
-own sidewalk, waits stopped beside it in its last facing behind whoever is already in the line,
-goes **inside** for `WalkerStrategy.WALKER_DOOR_HOLD_SECONDS` (1s, shorter than her own two, because a
-walker is not the one being looked for) and is not drawn, and comes out on the far side of the door
-on the same lane with a cooldown that keeps that gatehouse from taking it again until it has left the
-gatehouse's area — so the crowd's own steering turning it round just past a door cannot put it through a
-second inspection. One inside at a time, and **the line is short by construction**: a door holds
-one walker inside and `WalkerStrategy.WALKER_DOOR_QUEUE_MAX` (2) behind it, and the next walker to see it
-turns back at the last junction instead of joining. The decision is taken where the lookahead first
-sees the door — the same seven tiles the crowd sees a wall from — rather than at the gatehouse, because a
-walker has no about-face to make once it is standing in a queue.
+**The crowd is held at the same gatehouses, and none of it is her machinery.** *(Playtest 58: "walkers walk
+through checkpoints..."; asked which rule they get, "Held at the hut like her"; then "a small fraction can do
+that"; "others can turn back"; "don't want a queue that is long".)* A walker draws its answer once, when it is
+placed: one in eight walks through, one in four turns back at the last junction the way it does at a wall, and
+the rest are held. A held walker walks up to the gatehouse on its own sidewalk, waits stopped beside it in its
+last facing behind whoever is already in the line, goes **inside** for `WALKER_DOOR_HOLD_SECONDS` (1s, shorter
+than her own two, because a walker is not the one being looked for) and is not drawn, and comes out on the far
+side of the door on the same lane with a cooldown that keeps that gatehouse from taking it again until it has
+left the gatehouse's area — so the crowd's own steering turning it round just past a door cannot put it through
+a second inspection. One inside at a time, and **the line is short by construction**: a door holds one walker
+inside and `DOOR_QUEUE_MAX` (2, `game/crates/crowd/src/walkers/walker.rs`) behind it, and the next walker to see
+it turns back at the last junction instead of joining. The decision is taken where the lookahead first sees the
+door — the same seven tiles the crowd sees a wall from — rather than at the gatehouse, because a walker has no
+about-face to make once it is standing in a queue.
 
-It is the crowd's own state throughout — `Crowd._hold_walkers_at_doors()`, `WalkerDoorHold` and
-`WalkerStrategy`'s four `DoorState`s, keyed on the gatehouse body's ground point from the region plan. It
-reads no catalogue row: not `detain_distance()`, which is the reach *she* is caught at, and none of the
+It is the crowd's own state throughout — `hold_walkers_at_doors()` (`game/crates/crowd/src/keeper.rs`), the
+huts' `HutLines` and the walker's four `DoorState`s, keyed on the gatehouse body's ground point from the region
+plan. It reads no catalogue row: not `detain_distance()`, which is the reach *she* is caught at, and none of the
 detention above, which teleports her, hides her, moves the camera and charges her meter.
 
 **The camera eases onto the door instead of following her**, and back again once she is released —
-`Stroller.focus_camera_on()`/`release_camera_focus()`, a smooth-stepped ease over `Tuning.
-CAMERA_EASE_SECONDS` rather than a cut or the ordinary per-frame walking follow. This is the one
-camera move in the game that is not her walking; any later one that is not either reuses the same
-two calls rather than a second camera.
+`HerOrder::FocusCameraOn` and `HerOrder::ReleaseCameraFocus`, a smooth-stepped ease over `EASE_SECONDS`
+(`game/crates/her/src/camera.rs`) rather than a cut or the ordinary walking follow of each step. This is the one
+camera move in the game that is not her walking; any later one that is not either reuses the same two calls
+rather than a second camera.
 
-**An ease starts from where the camera was drawing, which is not where the camera is.** Three
-things sit between `Camera2D.global_position` and the point on screen — `position_smoothing_enabled`
-still catching up, the walking look-ahead in `offset`, and the city limits — so
-`Stroller._camera_screen_center()` is what the ease reads. Two more belong to the switch itself:
-taking the camera off her transform (`top_level`) leaves its *local* position, the world origin, as
-its new global one, so it is put back on the drawn point in the same call; and its own smoothing is
-switched off for the duration, because the ease is the smoothing and two of them in series make a
-half-second move read as a cut.
+**An ease starts from where the camera was drawing, which is not her place.** The picture follows her by an ease
+of its own, leads her the way she walks and, indoors, is held inside the building's bounds, so
+`Camera::focus_on()` starts from the noted picture, which has all three in it, and the lead ends there. While
+the camera is on its way to a hut or back there is no following ease on top, because the ease is the smoothing
+and two of them in series make a half-second move read as a cut.
 
 ## Baby state machine
 
-**A push at the cap.** The bar may reach and sit at `Tuning.METER_MAX` without ending the day —
-`_update_excitement()` still nets `incoming − decay` every frame the way it always has, and the
-day only ends once `Baby.EXCITEMENT_OVERFLOW_TO_CRY` (9.5) points of that net have arrived
-**while she is already sitting at the cap**, summed over the last `Baby.EXCITEMENT_OVERFLOW_WINDOW`
-(3s). That sum is the bar's own would-be overflow — the part of a positive net rate the clamp would
-otherwise have piled on top of 100 — not the raw incoming: a single contact from just under the cap
-spends nearly all of itself getting *to* 100 and leaves almost nothing over, so it no longer ends
-the day on its own, while a source that keeps emitting once she is there keeps feeding the sum. The
-moment incoming drops under decay, the bar falls back from 100 at its ordinary ground-and-motion
-rate exactly as it always has, and the sum itself never resets — it simply drains as its own
-entries age out of the three-second window, the same way the decay side of the meter already ages
-out of `ExcitementSource.WINDOW`. Two constants, both in `src/autoload/tuning.gd`, tightened once
-from the player's own starting point of 10 over 3s to 9.5 over 3s (`docs/DECISIONS.md`, M96 and
-M100).
+**A push at the cap.** The bar may reach and sit at `tuning::METER_MAX` without ending the day — `Baby::step()`
+still nets `incoming − decay` every step the way it always has, and the day only ends once `OVERFLOW_TO_CRY`
+(9.5) points of that net have arrived **while she is already sitting at the cap**, summed over the last
+`OVERFLOW_WINDOW` (3s). That sum is the bar's own would-be overflow — the part of a positive net rate the clamp
+would otherwise have piled on top of 100 — not the raw incoming: a single contact from just under the cap spends
+nearly all of itself getting *to* 100 and leaves almost nothing over, so it no longer ends the day on its own,
+while a source that keeps emitting once she is there keeps feeding the sum. The moment incoming drops under
+decay, the bar falls back from 100 at its ordinary ground-and-motion rate exactly as it always has, and the sum
+itself never resets — it simply drains as its own entries age out of the three-second window, the same way the
+decay side of the meter already ages out of `LANDED_WINDOW`. Two constants, both in
+`game/crates/her/src/baby.rs`, tightened once from the player's own starting point of 10 over 3s to 9.5 over 3s
+(`docs/DECISIONS.md`, M96 and M100).
 
 ```
         ┌────────────────────────────────────────────┐
@@ -359,12 +347,12 @@ directly rather than waking her first.
 While `ASLEEP`:
 
 - Sleepiness is pinned at 100.
-- Excitement still accumulates, but from a *lower* baseline — a sleeping baby is harder to
-  disturb. Incoming excitement is multiplied by `SLEEPING_SENSITIVITY` (default `0.55`).
-- If excitement crosses `WAKE_THRESHOLD` (default `60`) without the push below having reached the
-  day-ending mass yet, the baby wakes: sleepiness resets to `WAKE_SLEEPINESS_PENALTY` (default
-  `50`) and the day continues.
-- If excitement reaches 100 and a push at the cap reaches `EXCITEMENT_OVERFLOW_TO_CRY` while
+- Excitement still accumulates, but from a *lower* baseline — a sleeping baby is harder to disturb. Incoming
+  excitement is multiplied by `SLEEPING_SENSITIVITY` (default `0.55`).
+- If excitement crosses `EXCITEMENT_WAKE_THRESHOLD` (default `60`) without the push below having reached the
+  day-ending mass yet, the baby wakes: sleepiness resets to `SLEEPINESS_ONCE_WOKEN` (default `50`) and the day
+  continues.
+- If excitement reaches 100 and a push at the cap reaches `OVERFLOW_TO_CRY` while
   asleep, the baby cries → day lost — "A push at the cap" above is what a push is and how it
   drains.
 
