@@ -1,0 +1,157 @@
+//! **A loose dog sent ahead of her arrives and runs past, or is over out of her sight**, never left running for good
+//! where she cannot see it: she may turn round once it is on its way, and stand, walk off or run.
+//!
+//! The old suite is `tests/test_loose_dog_arrives.gd`: its city, run seed, day, speeds and bounds, and the director
+//! handed the dog as the old one was forced to send it. She walks the arterial's sidewalk until it is there, then turns
+//! round. Standing or walking off, it reaches her and is over; running, it is over within the bound and out of her
+//! sight.
+//!
+//! **It stands in the root's own tests**, not in `tests/`: handing the director its one row is no seam of `Play`
+//! ([`crate::Events::send_once`]). The old third case, a dog put down 700 px behind her and retired where it stands
+//! before its route runs out, is `an-event`'s `the_event/unreachable/tests.rs`: the dog she runs from comes to the end
+//! of its route about when it would be retired, so this file holds only that it is over out of her sight.
+
+use super::STEP;
+use super::real_day as rig;
+use crate::Play;
+use base::{Vec2, tuning};
+use facts::{CrowdLanes, EventId, WorldMap};
+use ports::{EventPhase, LiveEvents as _};
+use std::collections::BTreeSet;
+
+const ROW: &str = "loose_dog";
+const CITY: i64 = 4242;
+const RUN_SEED: i64 = 2;
+const QUERY: &str = "day=5&invincible";
+/// How near it comes to count as having reached her, px: her body and its own.
+const REACHED: f64 = 40.0;
+/// Seconds of her walking before it is due, the ones it may take to be there, and the ones after she turns.
+const DUE_AFTER: f64 = 1.0;
+const SEND_WITHIN: f64 = 20.0;
+const AFTER_THE_TURN: f64 = 25.0;
+/// Within how long one she runs from is retired, in seconds.
+const RETIRED_WITHIN: f64 = 7.0;
+
+#[test]
+fn a_dog_she_runs_away_from_is_over_out_of_her_sight() {
+    let seen = meet_and_turn(1.0, true);
+    assert!(
+        seen.over_after < RETIRED_WITHIN,
+        "a dog she runs from is over within {RETIRED_WITHIN} s ({:.1} s)",
+        seen.over_after
+    );
+    assert!(
+        seen.gap > seen.out_of_sight,
+        "and out of sight, nothing it draws on the screen, its lead included ({:.0} px from her, past {:.0} px)",
+        seen.gap,
+        seen.out_of_sight
+    );
+}
+
+#[test]
+fn a_dog_she_stands_for_reaches_her_and_is_over() {
+    reaches_her(0.0);
+}
+
+#[test]
+fn a_dog_she_walks_away_from_reaches_her_and_is_over() {
+    reaches_her(1.0);
+}
+
+fn reaches_her(pace: f64) {
+    let seen = meet_and_turn(pace, false);
+    assert!(
+        seen.over_after < AFTER_THE_TURN,
+        "a dog sent from behind her is over"
+    );
+    assert!(
+        seen.closest < REACHED,
+        "and it reached her ({:.0} px at its nearest)",
+        seen.closest
+    );
+}
+
+/// What came of the dog, from the step she turned round.
+struct Came {
+    /// Seconds from her turn until it was gone, infinite for one that was not.
+    over_after: f64,
+    closest: f64,
+    /// How far from her it was as it vanished.
+    gap: f64,
+    out_of_sight: f64,
+}
+
+/// The nearest point up the street from `start` with walkable ground under the dog's whole line and no body of the day
+/// within two tiles of it: the day's own draw decides what stands on any one stretch of the arterial, so the stretch is
+/// chosen rather than the draw.
+fn on_a_clear_line() -> Vec2 {
+    let play = rig::play(CITY, RUN_SEED, QUERY);
+    let city = play.city().now();
+    let start = CrowdLanes::arterial_sidewalk(city.map);
+    let tile = tuning::TILE_SIZE as f64;
+    let bodies: Vec<Vec2> = play
+        .events()
+        .plans()
+        .plans()
+        .iter()
+        .filter(|plan| plan.is_placed() && plan.obstructs())
+        .map(|plan| plan.placed_at())
+        .collect();
+    (0..64)
+        .map(|step| start + Vec2::UP * (tile * f64::from(step)))
+        .find(|her| {
+            (0..=50).all(|half| {
+                let at = *her + Vec2::DOWN * (tile * 0.5 * f64::from(half));
+                city.is_walkable(city.world_to_tile(at))
+                    && bodies.iter().all(|body| body.distance_to(at) > tile * 2.0)
+            })
+        })
+        .unwrap_or(start)
+}
+
+/// She walks the arterial until the dog is there, turns round and goes at `pace` (0 stands), running if `runs`.
+fn meet_and_turn(pace: f64, runs: bool) -> Came {
+    let at = on_a_clear_line();
+    let mut play = rig::play(CITY, RUN_SEED, &format!("{QUERY}&at={},{}", at.x(), at.y()));
+    let row = rig::row(&play, ROW);
+    rig::send_once(&mut play, &row, DUE_AFTER);
+    let dog = walk_until_it_is_there(&mut play);
+    let mut came = Came {
+        over_after: f64::INFINITY,
+        closest: f64::INFINITY,
+        gap: 0.0,
+        out_of_sight: row.out_of_sight_beyond(),
+    };
+    let mut place = Vec2::ZERO;
+    for number in 0..(AFTER_THE_TURN / STEP).round() as usize {
+        rig::step(&mut play, Vec2::UP * pace, runs);
+        let her = rig::her(&play);
+        let now = play.events().living().now(dog);
+        let Some(now) = now.filter(|now| now.phase != EventPhase::Gone) else {
+            came.over_after = number as f64 * STEP;
+            // Where it was as it vanished, from where she is now.
+            came.gap = place.distance_to(her);
+            break;
+        };
+        place = now.place;
+        came.gap = now.place.distance_to(her);
+        came.closest = came.closest.min(came.gap);
+    }
+    came
+}
+
+/// Walks her down the arterial until the dog appears that the director sent for her.
+fn walk_until_it_is_there(play: &mut Play) -> EventId {
+    let mut known: BTreeSet<EventId> = play.events().living().ids().iter().copied().collect();
+    for _ in 0..(SEND_WITHIN / STEP).round() as usize {
+        rig::step(play, Vec2::DOWN, false);
+        let living = play.events().living();
+        for id in living.ids() {
+            if known.insert(*id) && living.now(*id).is_some_and(|now| now.row.id() == ROW) {
+                return *id;
+            }
+        }
+        assert!(play.end().is_none(), "the day ended before it came");
+    }
+    panic!("the director sent no loose dog down her line in {SEND_WITHIN} s of her walk");
+}
