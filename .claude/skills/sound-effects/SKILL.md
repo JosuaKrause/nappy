@@ -6,7 +6,7 @@ description: Reproducibly author original synthesized sound auditions and their 
 # Original sound-effects authoring
 
 An audition is a reproducible proposal, not runtime approval. Keep its generator, listening files,
-review page and provenance together; do not add it to `project.godot`, `src/` or runtime asset paths
+review page and provenance together; do not add it to `game/` or `assets/`
 until the player separately asks for integration.
 
 ## The recipe is the source
@@ -82,7 +82,3 @@ bit-identical audio without measuring it; standard-library floating-point math c
 Installing an approved sound is a later game change. Audio may reinforce a warning, but the visual
 cue must remain sufficient by itself: a player with sound off must be able to make the same route
 decision.
-
-The release Web engine plays WAV without a profile change, but omits Ogg/Vorbis and MP3 decoders;
-before adding either compressed format, follow
-[Turning a module back on](../../../tools/web-template/README.md#turning-a-module-back-on).
