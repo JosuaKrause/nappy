@@ -26,6 +26,8 @@ mod no_streets;
 mod page;
 mod papered;
 mod people;
+#[cfg(test)]
+mod placements;
 mod play;
 mod run_log;
 mod tasks_ask;
