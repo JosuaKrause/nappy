@@ -1,4 +1,5 @@
 use super::*;
+use crate::sent_home::{CountField, count_fields};
 
 fn fault() -> Fault {
     Fault {
@@ -45,6 +46,35 @@ fn the_pages_own_script_says_the_same_fault_sentences() {
     for word in [FAULT_SENTENCE, NO_START_SENTENCE] {
         assert!(page.contains(&format!("\"{word}\"")), "{word}");
     }
+}
+
+/// What stops the game with no panic is the page's own script's to count: under its name, with the fields every count
+/// of the program has, and only where the game ran.
+#[test]
+fn the_pages_own_script_counts_a_trap_only_where_the_game_ran() {
+    let page = include_str!("../../page/index.html");
+    let (_, over) = page
+        .split_once("const over = (error) => {")
+        .expect("the script stops the page");
+    let (over, _) = over.split_once("\n  };").expect("its end");
+    let (before, ran) = over
+        .split_once("if (runs) {")
+        .expect("what a game that ran does");
+    let (ran, after) = ran.split_once("\n    }\n").expect("its end");
+    let fields: Vec<String> = count_fields("name")
+        .iter()
+        .map(|(key, field)| match field {
+            CountField::Text(text) => format!("{key}: {text}"),
+            CountField::Yes => format!("{key}: true"),
+        })
+        .collect();
+    let counted = format!("window.goatcounter.count({{ {} }});", fields.join(", "));
+    assert!(ran.contains("const name = \"nappy-fault-trap\";"), "{ran}");
+    assert!(ran.contains(&counted), "{counted} in {ran}");
+    assert!(!before.contains("goatcounter") && !after.contains("goatcounter"));
+    assert_eq!(page.matches("goatcounter.count").count(), 1);
+    // A panic has said its sentence before this is asked, and the program has counted it.
+    assert!(before.contains("if (says.dataset.over) return;"));
 }
 
 /// The page's own script is handed the name by the program, since only the program knows whether it is a trial and on

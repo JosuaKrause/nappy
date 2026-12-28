@@ -125,8 +125,19 @@ class Head(unittest.TestCase):
         self.assertEqual(said["og:url"], "https://nappy.josuakrause.com/")
         self.assertEqual(said["twitter:card"], "summary_large_image")
         self.assertIn('<link rel="icon" type="image/png" href="icon.png">', page)
+        self.assertIn('<link rel="apple-touch-icon" href="icon.png">', page)
+        self.assertIn(f'<meta name="description" content="{said["og:description"]}">', page)
         # The root's page is given the forward to /rc/ at the top of its one head (tools/assemble-site.py).
         self.assertEqual(len(re.findall(r"<head(\s[^>]*)?>", page)), 1)
+
+    @unittest.skipUnless((TOOLS.parent / "export_presets.cfg").is_file(), "the old game's page is gone")
+    def test_what_a_search_and_a_pasted_link_read_is_the_old_pages_own(self) -> None:
+        presets = (TOOLS.parent / "export_presets.cfg").read_text()
+        old = dict(re.findall(r"<meta (?:name|property)='([^']+)' content='([^']*)'>", presets))
+        new = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', INDEX.read_text()))
+        del new["viewport"]
+        self.assertIn("description", old)
+        self.assertEqual(new, old)
 
 
 class Laid(unittest.TestCase):
@@ -165,7 +176,9 @@ class Laid(unittest.TestCase):
             sheets = sorted(path.name.split(".")[0] for path in (into / "sheets").iterdir())
             self.assertEqual(sheets, ["letters", "ui"])
             icon = next(into.glob("icon.*.png"))
-            self.assertIn(f'href="{icon.name}"', (into / "index.html").read_text())
+            page = (into / "index.html").read_text()
+            icons = re.findall(r'<link rel="(icon|apple-touch-icon)"[^>]* href="([^"]+)">', page)
+            self.assertEqual(icons, [("icon", icon.name), ("apple-touch-icon", icon.name)])
             self.assertNotIn(page_files.COUNTED, (into / "index.html").read_text())
             beside = next(into.glob("letters-license.*.txt"))
             self.assertEqual(beside.read_text(), (fonts / "OFL.txt").read_text())
