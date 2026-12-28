@@ -1,4 +1,4 @@
-//! The two recorded walks of the old game that are checked in, `game/recordings/steps/small/`, played by the new one and
+//! The recorded walks of the old game that are checked in, `game/recordings/steps/small/`, played by the new one and
 //! laid beside the recording. It stands here since it takes the whole game and the comparer: every part of a day has its
 //! own suite, and this holds that they are all asked, in their order, once.
 //!
@@ -120,4 +120,18 @@ fn the_first_day_is_the_old_games_to_its_last_step() {
 fn the_sixth_day_is_the_old_games_with_its_task_done() {
     let report = played("day-06");
     is_the_same(&report, &[], &[("events", 6, 102), ("baby", 389, 91)]);
+}
+
+/// She is looked into at a hut, reads the mark and warns the neighbor on his way home, who runs from where she stood when
+/// the events looked last: 1,250 steps, the first of his run among them. Left: the hut's orders, which are carried out at
+/// once here and listed by the old recorder, as on the recorded ninth day.
+#[test]
+fn the_tenth_day_is_the_old_games_while_the_neighbor_runs() {
+    let report = played("day-10");
+    let the_hut = [
+        ("given", 148, 2),
+        ("orders to her", 148, 2),
+        ("told", 148, 2),
+    ];
+    is_the_same(&report, &the_hut, &[("events", 6, 93), ("baby", 1116, 1)]);
 }
