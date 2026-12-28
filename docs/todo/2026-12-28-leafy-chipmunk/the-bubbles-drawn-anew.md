@@ -1,7 +1,7 @@
 # The bubbles drawn anew
 
 **What the player gets:** every thought bubble of the tutorial drawn anew, more abstract, the action
-beside the picture, on one sheet that shows old and new. Nothing in the game changes here: the new
+beside the picture, on one sheet. Nothing in the game changes here: the new
 drawings are not stored under the names the game draws from.
 
 **The words it rests on:** the entry's quote (inbox #3053 in mossy-elk).
@@ -25,9 +25,12 @@ The loud things are whichever the day puts ahead of her; `docs/EVENTS.md` lists 
 What the walk-home bubble shows is golden-kestrel's (her thought of home shows a house and an arrow):
 the sheet draws it that way, in the same manner as the rest.
 
-**The sheet.** Old and new beside each other for every line of the table, each at the size a phone
-draws it, sharp and blurred, over the ground and in the cloud as the game lays it. The blurred copy is
-what a picture is judged by: it reads blurred, or it is drawn again.
+**The sheet.** Every new bubble of the table at the size a phone draws it, sharp and blurred, over the
+ground and in the cloud as the game lays it, two drawings where one is not clearly the better. The
+blurred copy is what a picture is judged by: it reads blurred, or it is drawn again. The sheet the
+player sees holds the new drawings alone, since old versions are not to turn up beside new ones
+(inbox #2706 in spry-marten; **orchestrating**, "The page of pictures"); old against new, blurred the
+same way, is for whoever draws and reviews them.
 
 **The rule that outlives this work**, to be written by the pull request that does this item: a small
 picture is judged blurred, at the size of a small screen. **Proposed:** it goes into the **cues** skill,
@@ -49,7 +52,7 @@ for (the pram on the stripes), and each stands beside its thing.
 - Whether the man with the dog reads as the dog alone (the review item olive-yak asks that of today's
   picture).
 
-**Proposed, not asked for:** old and new side by side on one sheet, over the ground as the game lays
-them; the player asked for the blur.
+**Proposed, not asked for:** one sheet for all of them, over the ground as the game lays them; the
+player asked for the blur.
 
 **What is judged:** the sheet, by the player.
