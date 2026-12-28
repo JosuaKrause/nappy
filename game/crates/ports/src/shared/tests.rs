@@ -2069,3 +2069,50 @@ fn a_fire_reaches_from_the_west_end_of_what_burns_to_the_east_end_of_the_last() 
     });
     assert_eq!(nothing, None);
 }
+
+/// Carried over from `tests/test_vehicle_kit.gd`: a door has its pictures wherever it is in view along a street, and
+/// nowhere else. A vehicle lets somebody out where it stands, which is along a street, and a door in the side shows on
+/// either side where both are seen edge on.
+#[test]
+fn a_door_has_its_pictures_where_it_is_in_view() {
+    let mut doors = 0;
+    for vehicle in rows::vehicle_kit::VehicleKit::all() {
+        for way in vehicle.headings() {
+            if !rows::vehicle_kit::STREET_WAYS.contains(&way) {
+                assert!(
+                    vehicle.doors(way).is_empty(),
+                    "{} heading {way} has a door along no street",
+                    vehicle.name()
+                );
+                continue;
+            }
+            let sector = rows::vehicle_kit::EIGHT_WAYS
+                .iter()
+                .position(|&of| of == way)
+                .expect("a way of eight");
+            let heading = Vec2::from_angle(sector as f64 * std::f64::consts::FRAC_PI_4);
+            let mut owed = 0;
+            if let Some(door) = super::VehicleDoor::of(vehicle.look(), heading) {
+                // In the back whoever gets out stands behind the vehicle's middle, in the side beside it.
+                let outs = if door.stands_at(0.0, 0, 1).y() > 0.0 {
+                    vec![heading.orthogonal(), -heading.orthogonal()]
+                } else {
+                    vec![Vec2::DOWN]
+                };
+                for out in outs {
+                    if door.is_in_view(heading, out) {
+                        owed += door.pictures();
+                    }
+                }
+            }
+            assert_eq!(
+                vehicle.doors(way).len(),
+                owed as usize,
+                "{} heading {way}: its pictures of a door",
+                vehicle.name()
+            );
+            doors += owed;
+        }
+    }
+    assert!(doors > 0, "no vehicle has a door to ask about");
+}

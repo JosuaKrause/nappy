@@ -813,11 +813,13 @@ fn a_picture_of(figure: &str) -> String {
 /// cannot bring is never asked for.
 #[test]
 fn the_sheets_of_whom_the_day_can_bring_are_named_while_she_walks() {
-    let after_her = ["policeman", "guard", "robber"];
+    let after_her = ["policeman", "guard", "robber", "policeman-carrying"];
     for (day, brings) in [
-        (1, [false, false, false]),
-        (5, [true, false, false]),
-        (12, [false, true, true]),
+        (1, [false, false, false, false]),
+        (5, [true, false, false, false]),
+        (11, [false, true, true, false]),
+        // Day 12's park is cordoned by the police.
+        (12, [true, true, true, true]),
     ] {
         let (mut page, mut desk) = Desk::walked(&format!("day={day}"), WIDE, false);
         for _ in 0..3 {

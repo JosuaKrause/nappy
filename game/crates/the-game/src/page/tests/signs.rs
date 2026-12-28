@@ -141,3 +141,28 @@ fn the_run_is_taught_as_the_dog_sets_out_after_her() {
     desk.show(&mut page, 0, 0.0, &[key(Key::Right, true)]);
     desk.until(&mut page, 400, is_taught);
 }
+
+/// In the beat on a loss only what did it is lit: the badges, her mark and every other glow come down, and the car that
+/// struck her glows full and white. Carries over `tests/test_loss_focus.gd` on the game.
+#[test]
+fn the_beat_on_a_loss_takes_down_the_badges_her_mark_and_every_glow_but_the_causes() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    let play = play_in(&mut page);
+    crate::people::tests::before_a_car(play, 90.0);
+    let at = play.day().her().now().place;
+    comes(play, "leaf_blower", at + Vec2::new(64.0, 0.0));
+    comes(play, "fire_truck", at + Vec2::new(900.0, 0.0));
+    desk.until(&mut page, 30, |page| play_of(page).rims_now().len() > 1);
+    let alert = |page: &Page| play_of(page).day().her().seen().alert;
+    assert!(distances(&page) > 0 && alert(&page) != ports::Alert::None);
+    desk.until(&mut page, 60, |page| play_of(page).end().is_some());
+    show_for(&mut page, &mut desk, 2);
+    assert_eq!(page.front.stands(), Stands::Nothing, "the beat");
+    assert_eq!((distances(&page), alert(&page)), (0, ports::Alert::None));
+    let rims = play_of(&page).rims_now();
+    let [(cause, glow)] = rims[..] else {
+        panic!("the cause alone: {rims:?}");
+    };
+    assert!(matches!(cause, SourceId::Crowd(_)), "{cause:?}");
+    assert_eq!((glow.color, glow.strength), (base::Color::WHITE, 1.0));
+}

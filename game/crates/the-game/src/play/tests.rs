@@ -6,9 +6,13 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
-mod escape;
+mod a_days_ground;
+mod chases;
+mod cordon;
+pub(crate) mod escape;
 mod mornings;
 mod tasks;
+mod the_same_day_twice;
 mod thoughts;
 pub(crate) mod whole_days;
 

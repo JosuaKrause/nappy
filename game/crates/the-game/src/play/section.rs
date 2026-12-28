@@ -79,6 +79,9 @@ pub(super) fn set_out_in(
         trace: &mut *trace,
     };
     let mut events = Events::begin(parts, Rc::clone(clock), &mut among);
+    // All of it at once: she is behind the black of a door or a screen, and in the building the whole of it is round her.
+    while events.draw_a_few_round_her(&mut among) {}
+    events.stand_round_her(&mut among);
     if section != Section::Building {
         among
             .day
@@ -163,8 +166,6 @@ impl Play {
         (self.day, self.events) = (day, events);
         self.day.covered = covered;
         self.dawned_at = self.day.her.now().place;
-        self.stands_aside = true;
-        self.moved = Moved::default();
         self.halo = ExcitementHalo::default();
         self.loss_behind = None;
         self.lands = None;

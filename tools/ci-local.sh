@@ -199,6 +199,7 @@ gates() {
     step gates "the layers" uv run python tools/check_layers.py
     step gates "the table of the old suites" uv run python tools/suites_table.py --check
     step gates "members only tests read" uv run python tools/check_test_only_members.py --base origin/main
+    step gates "items of game/ only tests name" uv run python tools/lib_game_members.py --base origin/main
     step gates "fields read by another class" uv run python tools/check_field_reads.py --base origin/main
     step gates "the telemetry kinds" uv run python tools/ci_telemetry_kinds.py
     step gates "no handoff file" uv run python tools/ci_no_handoff.py --base origin/main

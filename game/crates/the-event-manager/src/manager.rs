@@ -112,7 +112,25 @@ impl EventManager {
 
     /// A walk begins with her where she stands: its plans are in the day's list already, and the last walk was cleared
     /// ([`EventManager::clear`]). What is round her is in the world when this is through and does not come up before her.
+    ///
+    /// Whoever cannot wait for all of it in one go calls what it is made of: [`EventManager::begin_the_walk`], the ground round
+    /// her drawn a few units at a time, nearest first, as one ask for all of it draws it, then
+    /// [`EventManager::stand_what_is_round_her`].
     pub fn begin_day(
+        &mut self,
+        spec: &rows::DaySpec,
+        planned: PlannedBy,
+        sender: &mut dyn SendsToHer,
+        around: &mut AroundTheEvents<'_>,
+    ) {
+        self.begin_the_walk(spec, planned, sender, around);
+        let round_her = SendAsk::TheGroundRound(around.her.place, self.living.stream_radius());
+        sender.ask(round_her, &mut self.around_her(around));
+        self.stand_what_is_round_her(around);
+    }
+
+    /// The first of [`EventManager::begin_day`]: the walk's plans are its own, and nothing round her is drawn or stands yet.
+    pub fn begin_the_walk(
         &mut self,
         spec: &rows::DaySpec,
         planned: PlannedBy,
@@ -128,11 +146,12 @@ impl EventManager {
         if planned != PlannedBy::Dawn {
             self.living.find_what_repeats(&*around.plans);
         }
+        sender.begin_day(spec, &mut self.around_her(around));
+    }
+
+    /// The last of [`EventManager::begin_day`]: what is planned round her stands in the street.
+    pub fn stand_what_is_round_her(&mut self, around: &mut AroundTheEvents<'_>) {
         let at = around.her.place;
-        let round_her = SendAsk::TheGroundRound(at, self.living.stream_radius());
-        let mut lent = self.around_her(around);
-        sender.begin_day(spec, &mut lent);
-        sender.ask(round_her, &mut lent);
         self.living.stream_around(at, &mut around.on());
     }
 

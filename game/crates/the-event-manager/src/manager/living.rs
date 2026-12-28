@@ -52,6 +52,8 @@ pub struct Living {
     pub(super) broadcast: f64,
     pub(super) streams_by: StreamsBy,
     pelican_bag: MarbleBag<bool>,
+    /// The flag `--pelican`: whatever the bag gives.
+    is_every_rider_the_pelican: bool,
     unseen_pelicans: Vec<EventId>,
     /// Barriers of which a stronger one of the same boundary charges her.
     pub(super) outranked: Vec<EventId>,
@@ -79,6 +81,7 @@ impl Living {
             broadcast: 0.0,
             streams_by: StreamsBy::HowNearSheIs(tuning::EVENT_STREAM_RADIUS),
             pelican_bag: MarbleBag::new(&[], &[false], 0),
+            is_every_rider_the_pelican: false,
             unseen_pelicans: Vec::new(),
             outranked: Vec::new(),
             latches: OrderedMap::new(),
@@ -93,6 +96,12 @@ impl Living {
         let seed = hash_text(&format!("{run_seed}:{PELICAN_STREAM}"));
         self.pelican_bag = MarbleBag::new(&[], &marbles, seed);
         self.pelican_bag.skip(draws);
+    }
+
+    /// Every rider from here on is drawn as the pelican, so that the drawing can be looked at on any day. The bag is drawn
+    /// from all the same.
+    pub fn draw_every_rider_as_the_pelican(&mut self) {
+        self.is_every_rider_the_pelican = true;
     }
 
     /// Makes an event and puts it at the end of the list. The bang of what comes from outside the walls goes off first.
@@ -520,7 +529,8 @@ impl EventsAtHand for Living {
             return false;
         }
         on.told.push(Told::PelicanDrawn);
-        self.pelican_bag.draw().unwrap_or(false)
+        let drew = self.pelican_bag.draw().unwrap_or(false);
+        drew || self.is_every_rider_the_pelican
     }
 
     fn tell(

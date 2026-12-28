@@ -21,8 +21,7 @@ pub struct AroundHer<'a> {
     pub rows: &'a EventCatalogue,
     /// How large everything is drawn, for whether a thing is out of her picture ([`rows::event_boxes`]).
     pub sizes: &'a PictureSizes,
-    /// The day's routes, as questions: what lies ahead of her on them.
-    /// The day's routes, `None` for a walk that grows none: the escape's.
+    /// The day's routes, as questions: what lies ahead of her on them. `None` for a walk that grows none, the escape's.
     pub routes: Option<&'a RouteTree>,
     /// The first day's way with its lessons; `None` on every other day.
     pub first_days_route: Option<&'a TutorialRoute>,
@@ -151,6 +150,9 @@ pub enum SendAsk {
     /// after the day began and before its first step, with the stream radius and twice the draws' reach: what stands round
     /// her door is there as she comes out.
     TheGroundRound(Vec2, f64),
+    /// The next so many units of what [`SendAsk::TheGroundRound`] draws, in its order, for a dawn that is made in pieces.
+    /// [`Sent::Nothing`] once all of them are drawn.
+    AFewOfTheGroundRound(Vec2, f64, u32),
     /// One of these rows waits on her route, `just_ahead` or anywhere on it. Asked as a mark is read. A row that stands at
     /// a front is laid only where the street's judge was handed the day's poster walls; without them it is owed for ever.
     OnHerRoute {

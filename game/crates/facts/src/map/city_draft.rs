@@ -356,14 +356,6 @@ impl CityDraft {
         self.map.lay_fixtures(fixtures);
     }
 
-    /// Lays the edge of every block's open ground (`calm_edge()`). Whatever finishes the map calls it while the map
-    /// shows itself whole, once the streets and the blocks are final: from there no tile's walkability changes, so
-    /// an edge serves every day of the run. The scene recipes' city builder calls it again after it has written a
-    /// stretch's ground.
-    pub fn lay_calm_edges(&mut self) {
-        self.map.work_out_the_blocks();
-    }
-
     /// The day before the first on the ground as it is laid now, with the calm of the blocks once they are painted.
     fn the_ground_as_laid(&self) -> Today {
         let mut today = Today::new(&self.map);

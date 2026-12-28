@@ -2179,3 +2179,20 @@ fn a_man_of_a_row_that_does_not_say_so_stands_with_his_hand_up_among_the_street(
         "{all:?}"
     );
 }
+
+/// Carried from `tests/test_building_rooms.gd`: the flames on the stairs show their own colors, whatever the light of
+/// the stairwell.
+#[test]
+fn the_flames_on_the_stairs_keep_their_color_under_the_red_light() {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let one = EventSeen::of(&EventNow::standing(rows.building_fire(), Vec2::ZERO));
+    let red = Color::new(1.0, 0.5, 0.25);
+    let all = laid_in_light(&FireLook, &one, 1.0, red);
+    let tint = all[0].1.tint;
+    let shown = [tint.r * red.r, tint.g * red.g, tint.b * red.b];
+    assert_eq!(shown, [1.0, 1.0, 1.0]);
+}

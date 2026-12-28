@@ -174,48 +174,52 @@ pub const OFFICER_STOP_SECONDS: f64 = 1.0;
 /// a second answer to "can I outrun this", which is the one question a pursuit is allowed to ask.
 pub const PURSUER_SPEED: f64 = (WALK_SPEED + RUN_SPEED) * 0.5;
 
+/// **The sizes a city is laid out by** are the constants below this one but `TILE_SIZE`: a block's width and depth, a
+/// sidewalk and the road of each direction, the archways, the rows a building needs and a roof's reach. Only this
+/// crate names them, and `CitySizes` alone reads them, so that a run on other sizes meets no reader that still holds
+/// the game's: everything else asks the sizes of the lattice it is handed.
 pub const TILE_SIZE: i64 = 32;
 
 /// A block's width across the screen and its depth up it, in tiles.
-pub const BLOCK_TILES_WIDE: i64 = 10;
+pub(crate) const BLOCK_TILES_WIDE: i64 = 10; // read a lattice's sizes(), CitySizes
 
-pub const BLOCK_TILES_DEEP: i64 = 12;
+pub(crate) const BLOCK_TILES_DEEP: i64 = 12; // read a lattice's sizes(), CitySizes
 
 /// One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk leaves only 2px
 /// of clearance for the rig, which makes walking a street feel like threading a needle.
-pub const SIDEWALK_WIDTH: i64 = 2;
+pub(crate) const SIDEWALK_WIDTH: i64 = 2; // read a lattice's sizes(), CitySizes
 
 /// How wide the road of a street running across the screen is, in tiles.
-pub const ROAD_TILES_ACROSS: i64 = 2;
+pub(crate) const ROAD_TILES_ACROSS: i64 = 2; // read a lattice's sizes(), CitySizes
 
 /// How wide the road of a street running up the screen is, in tiles.
-pub const ROAD_TILES_UP: i64 = 3;
+pub(crate) const ROAD_TILES_UP: i64 = 3; // read a lattice's sizes(), CitySizes
 
 /// The four widths, in px: one sidewalk and the road of a street running across the screen, and of one running
 /// up it.
-pub const SIDEWALK_PX_ACROSS: i64 = 72;
+pub(crate) const SIDEWALK_PX_ACROSS: i64 = 72; // read a lattice's sizes(), CitySizes
 
-pub const ROAD_PX_ACROSS: i64 = 96;
+pub(crate) const ROAD_PX_ACROSS: i64 = 96; // read a lattice's sizes(), CitySizes
 
-pub const SIDEWALK_PX_UP: i64 = 80;
+pub(crate) const SIDEWALK_PX_UP: i64 = 80; // read a lattice's sizes(), CitySizes
 
-pub const ROAD_PX_UP: i64 = 128;
+pub(crate) const ROAD_PX_UP: i64 = 128; // read a lattice's sizes(), CitySizes
 
 /// How many archways each courtyard is cut with, one tile wide each and onto a street of its own, one or two.
 /// With one, a court is a pocket with one door; with two it is a way through the block, in by one street and
 /// out by the one across it (`CityGenerator`).
-pub const COURTYARD_ARCHWAYS: i64 = 1;
+pub(crate) const COURTYARD_ARCHWAYS: i64 = 1; // read a lattice's sizes(), CitySizes
 
 /// **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one a row
 /// of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is one floor
 /// (two rows of wall) and two rows of roof. An even number of two or more.
-pub const MIN_BUILDING_ROWS: i64 = 4;
+pub(crate) const MIN_BUILDING_ROWS: i64 = 4; // read a lattice's sizes(), CitySizes
 
 /// **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
 /// sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it. *(inbox
 /// #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So whatever can hurt her or
 /// warn her at that edge stays recognizable beside the roof.
-pub const ROOF_REACH_PX: i64 = 16;
+pub(crate) const ROOF_REACH_PX: i64 = 16; // read a lattice's sizes(), CitySizes
 
 /// Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a **middle block**,
 /// and the home goes in it. See `CityGenerator::_place_home`.

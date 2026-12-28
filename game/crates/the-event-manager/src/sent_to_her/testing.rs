@@ -5,9 +5,9 @@ use base::{
     Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetId, StreetLattice, Vec2, tuning,
 };
 use facts::{
-    CityDraft, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates, GrownRoutes,
-    LaidLessonWalk, Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch,
-    RouteTree, RunState, Today, TutorialRoute, WalkUnit,
+    CityDraft, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates,
+    GrownRoutes, LaidLessonWalk, Location, LocationKind, Moves, PlanId, ReachabilityGrid,
+    RouteBranch, RouteTree, RunState, Today, TutorialRoute, WalkUnit,
 };
 use ports::{
     AroundHer, DaysPlans, FakeCity, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
@@ -70,6 +70,41 @@ pub(super) fn sidewalk(first: i32) -> Location {
     Location::new(None, 0, tiles, middle, view, true, kind, tiles)
 }
 
+/// The day's routes as a list of tiles each, from the far end of the route to the near one, on `map`.
+pub(super) fn routes_through(map: &CityMap, along: &[Vec<Cell>]) -> RouteTree {
+    let today = Today::new(map);
+    let city = CityNow { map, today: &today };
+    let grid = Rc::new(ReachabilityGrid::build(city, None));
+    let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), map);
+    let mut routes = Vec::new();
+    let mut branches_of_node = OrderedMap::new();
+    for tiles in along {
+        let mut route: Vec<Cell> = tiles
+            .iter()
+            .map(|tile| map.route_cells().cell_of(*tile))
+            .collect();
+        route.dedup();
+        routes.push(route);
+        for tile in tiles {
+            branches_of_node.insert(grid.node_at(*tile), vec![0]);
+        }
+    }
+    let grown = GrownRoutes {
+        branches: vec![RouteBranch {
+            area: Cell::default(),
+            routes,
+        }],
+        parents: OrderedMap::new(),
+        branches_of_node,
+        home_nodes: Vec::new(),
+        home_street: None,
+        streets: Vec::new(),
+        adopted: Vec::new(),
+        end_tiles: base::OrderedSet::new(),
+    };
+    RouteTree::grown(grown, grid, corridor, map)
+}
+
 impl Street {
     /// A road between two sidewalks, her on the upper one at its left end, facing right.
     pub(super) fn new() -> Self {
@@ -85,34 +120,9 @@ impl Street {
         let map = CityDraft::drawn(&lattice, &rows)
             .expect("letters it knows")
             .finish();
-        let today = Today::new(&map);
-        let city = CityNow {
-            map: &map,
-            today: &today,
-        };
-        let grid = Rc::new(ReachabilityGrid::build(city, None));
-        let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), &map);
         // Her one route, from its far end to her: the whole of the sidewalk she is on.
-        let on_it = |x| Cell::new(x, 2);
-        let mut route: Vec<Cell> = (0..80)
-            .rev()
-            .map(|x| map.route_cells().cell_of(on_it(x)))
-            .collect();
-        route.dedup();
-        let grown = GrownRoutes {
-            branches: vec![RouteBranch {
-                area: Cell::default(),
-                routes: vec![route],
-            }],
-            parents: OrderedMap::new(),
-            branches_of_node: (0..80).map(|x| (grid.node_at(on_it(x)), vec![0])).collect(),
-            home_nodes: Vec::new(),
-            home_street: None,
-            streets: Vec::new(),
-            adopted: Vec::new(),
-            end_tiles: base::OrderedSet::new(),
-        };
-        let routes = RouteTree::grown(grown, grid, corridor, &map);
+        let along: Vec<Cell> = (0..80).rev().map(|x| Cell::new(x, 2)).collect();
+        let routes = routes_through(&map, &[along]);
         let her = at(Cell::new(2, 2));
         Self {
             lights: facts::TrafficSignals::new(&map),

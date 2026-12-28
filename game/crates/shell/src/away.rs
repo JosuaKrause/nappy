@@ -1,7 +1,7 @@
 //! How long the page waits for a drawing surface the browser took.
 
 /// What the page says while the surface is gone, so that it never stands still with nothing said.
-pub(crate) const AWAY_SENTENCE: &str = "Waiting for the picture to come back";
+pub(crate) const AWAY_SENTENCE: &str = rows::texts::PICTURE_AWAY;
 /// After this much of it the page gives up: a browser that refuses to give the surface back never says so.
 const GIVES_UP_AFTER_MS: f64 = 5_000.0;
 /// The most one picture adds to the wait. A tab nobody sees asks for no picture, and its time is not waited.
