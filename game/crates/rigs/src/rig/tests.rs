@@ -625,3 +625,158 @@ fn she_runs_along_her_street_and_off_a_street_the_way_that_is_farther() {
     assert_eq!(runs(11, 7, Cell::ZERO), Vec2::UP);
     assert_eq!(runs(12, 12, Cell::ZERO), Vec2::RIGHT);
 }
+
+#[test]
+fn a_door_that_takes_her_in_the_middle_of_it_ends_the_trying() {
+    let mut town = Town::new();
+    let mut walk = on_her_way(&town);
+    while walk.axis() != Vec2::UP {
+        walk.stand(&town, at(4, 2), 1);
+    }
+    town.is_detained = true;
+    walk.stand(&town, at(4, 2), 1);
+    assert_eq!(walk.axis(), Vec2::ZERO);
+    walk.stand(&town, at(4, 2), 400);
+    assert_eq!(walk.axis(), Vec2::ZERO);
+    assert!(walk.said.iter().all(|said| !said.contains("stuck")));
+}
+
+#[test]
+fn after_a_hold_the_looks_for_standing_still_begin_anew() {
+    let mut town = Town::new();
+    let her = at(4, 2);
+    let mut walk = on_her_way(&town);
+    walk.stand(&town, her, 4);
+    town.is_detained = true;
+    walk.stand(&town, her, 8);
+    town.is_detained = false;
+    // One plan as she is let go of, and the first look has nothing to compare with.
+    walk.stand(&town, her, 4);
+    assert_eq!(walk.said.len(), 1, "{:?}", walk.said);
+    walk.stand(&town, her, 4);
+    assert_eq!(walk.said.len(), 2);
+    assert_eq!(
+        walk.axis(),
+        Vec2::RIGHT,
+        "the first stall plans, it does not wait"
+    );
+}
+
+#[test]
+fn put_down_beside_a_door_she_does_not_walk_back_through_it() {
+    let mut town = Town::new();
+    town.lay("checkpoint_hut", at(11, 2), |plan| plan.face(Vec2::RIGHT));
+    let mut walk = Walk::new(&town, &["spawn:square"], at(16, 2));
+    walk.stand(&town, at(16, 2), 2);
+    let goes_through = |walk: &Walk| walk.rig.ways().contains(&at(11, 2));
+    town.is_detained = true;
+    walk.stand(&town, at(13, 2), 2);
+    town.is_detained = false;
+    walk.stand(&town, at(13, 2), 1);
+    assert!(!goes_through(&walk), "{:?}", walk.rig.ways());
+}
+
+#[test]
+fn each_target_has_its_own_holds_of_a_door() {
+    let mut town = Town::new();
+    let hut = town.row("checkpoint_hut");
+    town.stand(&hut, at(6, 2));
+    let mut walk = Walk::new(&town, &["spawn:square", "home"], at(4, 2));
+    walk.stand(&town, at(4, 2), 2);
+    let twice = |walk: &mut Walk, town: &mut Town| {
+        for x in [5, 7] {
+            town.is_detained = true;
+            walk.stand(town, at(x, 2), 1);
+            town.is_detained = false;
+            walk.stand(town, at(x, 2), 1);
+        }
+    };
+    twice(&mut walk, &mut town);
+    walk.stand(&town, at(9, 2), 4);
+    assert!(
+        walk.said
+            .iter()
+            .any(|said| said.contains("reached 'spawn:square'"))
+    );
+    twice(&mut walk, &mut town);
+    assert!(
+        walk.said.iter().all(|said| !said.contains("stuck")),
+        "{:?}",
+        walk.said
+    );
+}
+
+#[test]
+fn ground_covered_in_between_makes_the_next_stall_a_first_one() {
+    let town = Town::new();
+    let mut walk = on_her_way(&town);
+    walk.stand(&town, at(4, 2), 6);
+    assert_eq!(walk.said.len(), 1);
+    walk.stand(&town, at(4, 2) + Vec2::new(12.0, 0.0), 3);
+    assert_eq!((walk.said.len(), walk.axis()), (1, Vec2::RIGHT));
+    walk.stand(&town, at(4, 2) + Vec2::new(12.0, 0.0), 4);
+    assert_eq!(walk.said.len(), 2);
+    assert_ne!(walk.axis(), Vec2::ZERO, "she plans and does not wait");
+}
+
+#[test]
+fn one_pushed_on_while_she_waited_and_standing_there_tries_all_ways() {
+    let town = Town::new();
+    let mut walk = on_her_way(&town);
+    walk.stand(&town, at(4, 2), 10);
+    assert_eq!(walk.axis(), Vec2::ZERO, "she waits");
+    let pushed = at(4, 2) + Vec2::new(20.0, 0.0);
+    while walk.said.len() < 2 {
+        walk.stand(&town, pushed, 1);
+    }
+    walk.stand(&town, pushed, 5);
+    assert_eq!(walk.axis(), Vec2::UP);
+}
+
+#[test]
+fn a_clearance_the_plan_goes_through_is_no_reason_to_plan_again() {
+    let mut town = Town::new();
+    let cart = town.row("food_cart");
+    town.stand(&cart, at(12, 2) + Vec2::new(0.0, 16.0));
+    town.close(&(4..8).map(|y| Cell::new(12, y)).collect::<Vec<_>>());
+    let mut walk = Walk::new(&town, &["home"], at(4, 2));
+    for step in 0..40 {
+        walk.stand(&town, at(4, 2) + Vec2::new(f64::from(step) * 3.0, 0.0), 1);
+    }
+    assert!(!walk.rig.planner.crossed().is_empty());
+    assert!(walk.said.is_empty(), "{:?}", walk.said);
+}
+
+#[test]
+fn the_rounds_of_the_eight_ways_are_counted_anew_once_she_is_free() {
+    let town = Town::new();
+    let mut walk = on_her_way(&town);
+    for x in [0.0, 60.0] {
+        let here = at(4, 2) + Vec2::new(x, 0.0);
+        while walk.axis() != Vec2::UP {
+            walk.stand(&town, here, 1);
+        }
+        walk.stand(&town, here, 2 * 8 * 16);
+        assert!(
+            walk.said.iter().all(|said| !said.contains("stuck")),
+            "{:?}",
+            walk.said
+        );
+        walk.stand(&town, here + Vec2::new(60.0, 0.0), 1);
+        assert_eq!(walk.axis(), Vec2::ZERO);
+    }
+}
+
+#[test]
+fn a_man_who_is_gone_is_not_run_from() {
+    let mut town = Town::new();
+    let mut walk = on_her_way(&town);
+    let man = town.row("robber_giving_chase");
+    let man = town.stand(&man, at(7, 2));
+    town.change(man, |now| {
+        now.is.warning_by_his_hand_alone = true;
+        now.phase = EventPhase::Gone;
+    });
+    walk.stand(&town, at(4, 2), 1);
+    assert!(walk.said.is_empty(), "{:?}", walk.said);
+}

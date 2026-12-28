@@ -140,3 +140,37 @@ fn a_stand_and_a_change_of_pace_stay_abrupt() {
         );
     }
 }
+
+#[test]
+fn a_step_ends_at_its_time_and_the_next_is_timed_from_there() {
+    let pressed = |delta: f64, steps: usize| {
+        let walk = Walk::of("0.5s0.5e0.5w").expect("a script");
+        let mut walker = Walker::new(walk, ground(), false, 30);
+        for _ in 0..steps {
+            walker.advance(delta);
+        }
+        walker.press().axis
+    };
+    assert_eq!(
+        (pressed(0.125, 3), pressed(0.125, 4)),
+        (Vec2::DOWN, Vec2::RIGHT)
+    );
+    // A step late by a quarter of a second takes nothing from the ones after it.
+    assert_eq!(
+        (pressed(0.375, 2), pressed(0.375, 3)),
+        (Vec2::RIGHT, Vec2::LEFT)
+    );
+    assert_eq!(pressed(0.375, 4), Vec2::ZERO);
+}
+
+#[test]
+fn what_is_pressed_for_a_way_on_the_screen_is_read_back_as_that_way() {
+    let short = UnshortenedGround::new(0.5);
+    let way = Vec2::new(0.6, -0.8);
+    let press = Press {
+        axis: short.heading_of_seen(way),
+        runs: true,
+    };
+    let keys = press.keys(&short);
+    assert!(keys.way.distance_to(way) < 1e-6 && keys.runs);
+}

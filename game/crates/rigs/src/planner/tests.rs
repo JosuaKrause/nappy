@@ -567,3 +567,99 @@ fn she_tries_the_way_off_what_caught_her_first_and_into_a_door_last() {
     assert_eq!(off[5], Vec2::RIGHT);
     assert!(off[5..].iter().all(|way| way.x() > 0.0), "{off:?}");
 }
+
+#[test]
+fn where_all_of_it_caught_her_she_takes_the_least_of_it() {
+    let town = Town::new();
+    let mut caught: Vec<Cell> = (2..8).map(|y| cell((12, y))).collect();
+    caught.extend([cell((13, 3)), cell((14, 3))]);
+    let path = tiles(&town, (10, 3), (16, 3), &caught);
+    assert_eq!(
+        path.iter().filter(|tile| caught.contains(tile)).count(),
+        1,
+        "{path:?}"
+    );
+}
+
+#[test]
+fn a_task_beside_a_body_is_walked_to_where_it_is() {
+    let mut town = Town::new();
+    let cart = town.row("food_cart");
+    town.stand(&cart, at(30, 2) + Vec2::new(8.0, 0.0));
+    town.offer(4, false, at(30, 2));
+    assert_eq!(resolve(&town, at(20, 3), "task"), at(30, 2));
+    let owner = facts::BodyOwner::Garbage(1);
+    town.today.obstruct_tiles(owner, &[cell((30, 2))], false);
+    assert_ne!(resolve(&town, at(20, 3), "task"), at(30, 2));
+}
+
+#[test]
+fn a_clearance_that_caught_her_stays_as_dear_as_a_clearance() {
+    let mut town = Town::new();
+    town.lay("food_cart", between_the_lanes(), |_| ());
+    let caught: Vec<Cell> = (2..8).map(|y| cell((12, y))).collect();
+    let path = tiles(&town, (10, 3), (14, 3), &caught);
+    assert_eq!(on_the_road(&path), 3, "{path:?}");
+}
+
+#[test]
+fn a_target_under_a_killers_reach_is_still_come_to_round_the_others() {
+    let mut town = Town::new();
+    let robber = town.row("alley_robbery");
+    // In the wall above the target, his 40 px reach its tile alone.
+    town.stand(&robber, at(14, 2) + Vec2::new(0.0, -54.0));
+    town.stand(&robber, at(9, 3));
+    let path = tiles(&town, (5, 3), (14, 2), &[]);
+    assert_eq!(path.last(), Some(&cell((14, 2))));
+    assert!(
+        !path.contains(&cell((9, 3))) && !path.contains(&cell((9, 2))),
+        "{path:?}"
+    );
+}
+
+#[test]
+fn from_ground_that_is_shut_there_is_still_a_way() {
+    let mut town = Town::new();
+    town.close(&[cell((10, 3))]);
+    assert_eq!(tiles(&town, (10, 3), (14, 3), &[]).len(), 5);
+}
+
+#[test]
+fn a_straight_run_ends_where_it_comes_by_a_body_and_goes_through_no_killers_ground() {
+    let mut town = Town::new();
+    let cart = town.row("food_cart");
+    let run = |town: &Town| {
+        let seen = town.seen(at(1, 11));
+        planner(town, seen.her).plan(&seen, cell((1, 11)), cell((6, 11)), &CellSet::default())
+    };
+    for y in 10..13 {
+        town.stand(&cart, at(4, y) + Vec2::new(8.0, 0.0));
+    }
+    // The carts keep columns 4 and 5 clear; each tile of that is a place of its own.
+    let ways = [(1, 11), (4, 11), (5, 11), (6, 11)].map(cell);
+    assert_eq!(run(&town), ways);
+    let mut town = Town::new();
+    let robber = town.row("alley_robbery");
+    town.stand(&robber, at(4, 11));
+    assert!(run(&town).contains(&cell((4, 11))));
+    assert_eq!(tiles(&Town::new(), (1, 10), (6, 12), &[]).len(), 8);
+}
+
+#[test]
+fn two_huts_side_by_side_leave_each_others_line_open_and_ten_px_round_their_reach() {
+    let mut town = Town::new();
+    hut(&mut town, 12, 3);
+    hut(&mut town, 12, 2);
+    let far = town.seen(at(30, 3));
+    let near = planner(&town, far.her).door_tiles(&far);
+    assert!(!near.has(&cell((10, 3))) && !near.has(&cell((10, 2))));
+    let mut town = Town::new();
+    town.lay(
+        "checkpoint_hut",
+        at(12, 3) + Vec2::new(8.0, 0.0),
+        EventPlan::stand_as_a_door,
+    );
+    let far = town.seen(at(30, 3));
+    // Its middle is 85 px off.
+    assert!(planner(&town, far.her).door_tiles(&far).has(&cell((14, 5))));
+}
