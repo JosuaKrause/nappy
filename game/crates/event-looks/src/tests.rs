@@ -2,10 +2,11 @@
 
 use crate::common::Stage;
 use crate::{DogWalkerLook, FigureLook, FlockLook, PartLayer, RankLook, SpreadLook};
-use base::{CitySizes, Rect, StreetLattice, Vec2};
+use base::{CitySizes, Color, Rect, StreetLattice, Vec2};
 use paint::{DrawList, Drawn, FakePictures, Layer, Look, Overhangs, PictureNow, Pictures, Shape};
 use ports::{Caret, EventNow, EventPhase, EventSeen};
-use rows::{EventCatalogue, event_pictures};
+use rows::event_def::HEAT_HUNTS_LEVEL;
+use rows::{EventCatalogue, EventDef, event_pictures};
 use std::rc::Rc;
 
 pub(crate) fn seen(id: &str) -> EventSeen {
@@ -16,6 +17,14 @@ pub(crate) fn seen(id: &str) -> EventSeen {
     seen.facing = Vec2::RIGHT;
     seen.axis = Vec2::RIGHT;
     seen
+}
+
+/// The row as it is once the streets hunt her, where alone a roadblock's man comes after her.
+pub(crate) fn hunting(id: &str) -> Rc<EventDef> {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id(id).expect("a row");
+    rows.heated(&row, HEAT_HUNTS_LEVEL)
 }
 
 fn table(names: &[&str]) -> FakePictures {
@@ -207,4 +216,48 @@ fn a_long_row_stands_in_slices_at_their_own_feet_round_where_its_body_stands() {
     let down = feet(&SpreadLook, &wall);
     assert!(down.len() > 1);
     assert!(down.windows(2).all(|pair| pair[0] < pair[1]), "{down:?}");
+}
+
+/// The old game raised the node of the event, not the things that stand beside it on nodes of their own.
+#[test]
+fn what_is_written_of_the_event_itself_is_over_the_street_while_he_stands_with_his_hand_up() {
+    let pictures = table(&["man", "post"]);
+    for (row, raises) in [("roadblock", true), ("alley_robbery", false)] {
+        let mut one = seen(row);
+        one.row = hunting(row);
+        one.caret = Some(Caret {
+            is_lethal: false,
+            is_hollow: false,
+            strength: 1.0,
+        });
+        for is_standing in [false, true] {
+            one.is_standing_for_its_notice = is_standing;
+            let mut list = list();
+            let mut stage = Stage::new(&one, 1.0, &pictures, &mut list).expect("in view");
+            stage.stand("man", Vec2::ZERO, None, false, Color::WHITE);
+            stage.add(Shape::Filled(Rect::new(0.0, 0.0, 1.0, 1.0)), Color::WHITE);
+            stage.caret();
+            let of_itself = stage.list.drawn().len();
+            stage.stand_from(
+                Vec2::new(5.0, 5.0),
+                "post",
+                Vec2::ZERO,
+                None,
+                false,
+                Color::WHITE,
+            );
+            let expected = if is_standing && raises {
+                Layer::Warning
+            } else {
+                Layer::Entities
+            };
+            let (itself, beside) = list.drawn().split_at(of_itself);
+            assert!(itself.len() > 2, "{itself:?}");
+            for drawn in itself {
+                assert_eq!(drawn.layer, expected, "{row} {is_standing}: {drawn:?}");
+            }
+            assert_eq!(beside.len(), 1);
+            assert_eq!(beside[0].layer, Layer::Entities);
+        }
+    }
 }

@@ -233,6 +233,16 @@ fn a_crash_is_two_cars_solid_inside_the_street_it_closes() {
         crash.solid_reach() < crash.obstructs_within(),
         "car_accident"
     );
+    // Every planner clears the disc the crash closes and knows nothing of who stands in it, so on either kind of
+    // street nobody looking on may stand outside it.
+    let lattice = game();
+    for runs_up in [false, true] {
+        let closed = crash.body().on_a_street_of(lattice.streets(runs_up));
+        for one in crate::car_crash::people() {
+            let reach = one.middle_on(runs_up).length() + one.shape_on(runs_up).reach();
+            assert!(reach <= closed.obstructs_within(), "{reach}");
+        }
+    }
 }
 
 #[test]

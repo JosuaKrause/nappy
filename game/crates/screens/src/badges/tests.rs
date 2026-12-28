@@ -331,3 +331,21 @@ fn a_badges_disc_is_ringed_in_its_color() {
         }
     }
 }
+
+/// His only warning once he runs is the badge (inbox #788 in minty-lemur), and a badge does not leave before its
+/// thing is seen (minty-dolphin #852): the man on the escape's stairs has one from his warning on, for as long as he is
+/// out of her sight.
+#[test]
+fn the_masked_man_on_the_stairs_is_badged_from_his_warning_until_she_sees_him() {
+    let rows = rows();
+    let man = rows.by_id("masked_pursuer").expect("the man on the stairs");
+    let mut model = BadgeModel::default();
+    let mut up = |live, is_shown| {
+        model.step(Vec2::ZERO, &[subject(&man, live, is_shown)]);
+        model.coming().len()
+    };
+    assert_eq!(up(None, false), 1, "his warning");
+    assert_eq!(up(Some(1), false), 1, "he runs, out of her sight");
+    assert_eq!(up(Some(1), false), 1);
+    assert_eq!(up(Some(1), true), 0, "she sees him");
+}
