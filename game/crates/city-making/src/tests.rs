@@ -1,6 +1,7 @@
 //! Made cities: what holds of every one, whatever was drawn. The answers of the routes and the regions are made up
 //! (`stand_ins.rs`), and `old_game.rs` lays recorded cities beside the old game's.
 
+mod guarantees;
 mod old_game;
 pub(crate) mod stand_ins;
 

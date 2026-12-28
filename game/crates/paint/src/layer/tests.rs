@@ -38,8 +38,10 @@ fn the_layers_keep_their_reasons() {
 
 #[test]
 fn depth_is_the_feet_only_where_things_stand() {
-    assert!(Layer::Entities.is_sorted_by_feet() && Layer::Buildings.is_sorted_by_feet());
-    for layer in [Layer::Ground, Layer::Halo, Layer::Warning, Layer::Overhead] {
+    for layer in [Layer::Entities, Layer::Buildings, Layer::Warning] {
+        assert!(layer.is_sorted_by_feet(), "{layer:?}");
+    }
+    for layer in [Layer::Ground, Layer::Halo, Layer::Overhead] {
         assert!(!layer.is_sorted_by_feet(), "{layer:?}");
     }
 }

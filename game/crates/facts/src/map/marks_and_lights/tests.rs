@@ -259,6 +259,32 @@ fn the_wave_runs_down_the_spine() {
     assert_eq!(next, travel);
 }
 
+/// A car that joins the platoon as a junction turns green and holds the progression speed the way the wave runs meets a
+/// green at every junction it comes to, whenever in the cycle it sets out.
+#[test]
+fn a_car_driven_down_the_green_wave_never_meets_a_red() {
+    let city = streets(3, 2, 0);
+    let apart = city.laid().lattice().across().period_px();
+    let travel = tuning::signal_travel_seconds(apart);
+    let (mut arrivals, mut greens) = (0, 0);
+    for departure in 0..12 {
+        let mut signals = TrafficSignals::new(city.laid());
+        signals.advance(f64::from(departure) / 12.0 * cycle(city.laid()));
+        for _ in 0..=(cycle(city.laid()) / 0.01) as u32 {
+            if signals.green_for(Cell::new(2, 8), true) {
+                break;
+            }
+            signals.advance(0.01);
+        }
+        for hop in 1..=6 {
+            signals.advance(travel);
+            arrivals += 1;
+            greens += u32::from(signals.green_for(Cell::new(2, 8 - hop), true));
+        }
+    }
+    assert_eq!(greens, arrivals, "of {arrivals} arrivals");
+}
+
 #[test]
 fn the_walk_over_the_main_road_is_open_on_the_side_green() {
     let city = streets(3, 2, 0);

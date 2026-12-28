@@ -42,13 +42,18 @@ fn alone(at: Vec2, shape: SolidShape) -> SolidNearHer {
     among(&[(at, EAST, shape)])
 }
 
-/// Which of the things she touched, by their places in the list.
+/// Which of the things she touched, by their places in the list, each once.
 fn touched(slid: &Slid) -> Vec<u32> {
-    let seat = |of: &SolidOf| match of {
-        SolidOf::Event(id) => id.seat,
-        other => panic!("{other:?} is not of this list"),
-    };
-    slid.touched.iter().map(seat).collect()
+    let mut seats = Vec::new();
+    for of in whose(slid) {
+        let SolidOf::Event(id) = of else {
+            panic!("{of:?} is not of this list");
+        };
+        if !seats.contains(&id.seat) {
+            seats.push(id.seat);
+        }
+    }
+    seats
 }
 
 /// A step of her own where she goes along a wall from `degrees` on.

@@ -326,7 +326,14 @@ impl Car {
     }
     /// px it goes before its box, `widths` car's widths across, covers somebody `ahead` px before its middle and `across` px
     /// beside its line, infinite for not within `within`: straight on, or its straight, its arc and the lane it lands in.
-    fn way_to(&self, lane: &LaneNow, ahead: f64, across: f64, within: f64, widths: f64) -> f64 {
+    pub(super) fn way_to(
+        &self,
+        lane: &LaneNow,
+        ahead: f64,
+        across: f64,
+        within: f64,
+        widths: f64,
+    ) -> f64 {
         let car = &self.sizes.streets.car;
         let straight = CarStrike::straight_on_until(car, lane.runs_up, ahead, across, widths);
         let if_within = |way: f64| if way <= within { way } else { f64::INFINITY };
