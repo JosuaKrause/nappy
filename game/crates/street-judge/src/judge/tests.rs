@@ -1,9 +1,11 @@
 //! The room among what is placed, a wall by its beat, and a question taken in steps.
 
+use super::Judge;
 use crate::drawn::{a_street, a_street_with, far_off};
+use crate::rules::{QuietGround, Rule};
 use base::{BlockerRole, Vec2};
 use facts::{EventPlan, WorldMap};
-use ports::RulesAsk;
+use ports::{RoomOnTheStreet, RulesAsk};
 use rows::event_rules::{EVENT_SPACING_SAME, leaves_no_line_along_a_sidewalk};
 
 #[test]
@@ -111,4 +113,24 @@ fn the_plans_round_what_ends_the_day_reach_as_far_as_its_field() {
     let mut walled = deadly.clone();
     walled.give_role(BlockerRole::Wall);
     assert_eq!(judge.round(&walled, &[&far]), Vec::<usize>::new());
+}
+
+/// The ground kept quiet is asked about last and reads no plan: the room is still measured among the plans of this question
+/// and not of the one before.
+#[test]
+fn the_room_is_measured_among_the_plans_asked_whatever_the_last_rule_reads() {
+    let street = a_street();
+    let near = street.plan("busker", street.tile(far_off(), 1, 1));
+    let tile = street.tile(far_off(), 4, 1);
+    let asked = street.plan("busker", tile);
+    let rules: Vec<Box<dyn Rule>> = vec![Box::new(QuietGround(Vec::new()))];
+    let mut judge = Judge::new(None, rules);
+    for (among, room) in [
+        (vec![], f64::INFINITY),
+        (vec![&near], asked.gap_to(&near)),
+        (vec![], f64::INFINITY),
+    ] {
+        let left = judge.room(street.city(), &asked, BlockerRole::Friction, tile, &among);
+        assert_eq!(left.room, room);
+    }
 }

@@ -20,6 +20,10 @@ classes, and change nothing of it.
   drive, the beat's view step by step and the fade's cover. It asks in which order a walk is started too, and plays whole
   short days through the game, step by step, won, lost and begun again. `day-flow/ask.sh --help` says how it is run; its
   small set is `crates/day-flow/tests/old_game/answers/`, and `day-flow/large.sha256` holds the sum of the large one.
+- **`saves-and-counts/`** asks the old save for what it writes of runs some days in and what it reads back out of those
+  texts and of broken ones, and the old page counter which names it sends for what is told to it.
+  `saves-and-counts/ask.sh --help` says how it is run; its small set is `crates/saves-and-counts/src/old_game/`, and
+  `saves-and-counts/large.sha256` holds the sums of the large one.
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
 - **`crowd/`** walks the walkers of a day's crowd and writes each down after every step: his place, his lane, his pace,

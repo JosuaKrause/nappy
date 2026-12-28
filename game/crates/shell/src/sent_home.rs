@@ -3,6 +3,25 @@
 use crate::start_times::StartTimes;
 use ports::{MapDrawing, Page, StartMoment};
 
+/// What one field of a count says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum CountField<'a> {
+    Text(&'a str),
+    Yes,
+}
+
+/// The fields a count goes to GoatCounter with: an event under its name, which counts every time it is sent. The site
+/// keeps sessions for the page's visit, and `no_session` takes the event out of them (docs/TELEMETRY.md, "The page
+/// counts visits"). The browser only puts these into the object it hands the counter.
+pub(crate) fn count_fields(name: &str) -> [(&'static str, CountField<'_>); 4] {
+    [
+        ("path", CountField::Text(name)),
+        ("title", CountField::Text(name)),
+        ("event", CountField::Yes),
+        ("no_session", CountField::Yes),
+    ]
+}
+
 /// The most lines of the log that are held: hours of play, and still little beside one sheet.
 const MOST_LINES: usize = 50_000;
 
@@ -14,6 +33,8 @@ pub struct SentHome {
     lines: Vec<String>,
     pictures: Vec<String>,
     left_out: usize,
+    /// Whether the page's counter had loaded when this picture was asked for.
+    pub(crate) counter_is_there: bool,
     pub(crate) start: StartTimes,
 }
 
@@ -39,6 +60,9 @@ impl SentHome {
 impl Page for SentHome {
     fn count(&mut self, name: &str) {
         self.counts.push(name.to_owned());
+    }
+    fn has_the_counter(&self) -> bool {
+        self.counter_is_there
     }
     fn log(&mut self, line: &str) {
         if self.lines.len() < MOST_LINES {

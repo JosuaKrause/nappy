@@ -850,6 +850,9 @@ pub trait Store {
 pub trait Page {
     /// Sends a count by its name.
     fn count(&mut self, name: &str);
+    /// Whether the page's counter is there to be handed a count. It loads in its own time, so the answer can change from
+    /// one picture to the next.
+    fn has_the_counter(&self) -> bool;
     /// Keeps a line of the run log.
     fn log(&mut self, line: &str);
     /// Asks for the picture on the screen under this name, for the log.
@@ -1044,6 +1047,8 @@ impl Store for FakeStore {
 /// A page that writes down what it is given.
 #[derive(Clone, Debug, Default)]
 pub struct FakePage {
+    /// The counter's script has not loaded.
+    pub counter_is_missing: bool,
     pub counts: Vec<String>,
     pub lines: Vec<String>,
     pub pictures: Vec<String>,
@@ -1054,6 +1059,9 @@ pub struct FakePage {
 impl Page for FakePage {
     fn count(&mut self, name: &str) {
         self.counts.push(name.to_owned());
+    }
+    fn has_the_counter(&self) -> bool {
+        !self.counter_is_missing
     }
     fn log(&mut self, line: &str) {
         self.lines.push(line.to_owned());

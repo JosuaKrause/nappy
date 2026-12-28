@@ -13,7 +13,9 @@ use base::hash::hash_text;
 use base::words::cell_rect;
 use base::{BlockerRole, Cell, CellRect, OrderedMap, OrderedSet, Random, StreetKind};
 use facts::{CityNow, Corridor, EventPlan, Location, LocationKind, WorldMap as _};
-use ports::{BuildAsk, BuildsPlans, GroundForRows, JudgeAsk, PlaceJudge, RoomOnTheStreet};
+use ports::{
+    BuildAsk, BuildsPlans, GroundForRows, JudgeAsk, PlaceJudge, RoomLeft, RoomOnTheStreet,
+};
 use rows::EventDef;
 use rows::event_rules::{clearance_around_her, role_for};
 use std::rc::Rc;
@@ -70,6 +72,14 @@ fn told(plan: &EventPlan) -> Told {
     )
 }
 
+/// What an offer is asked for: a row at a place among these plans.
+type Question = (RowKey, PlaceKey, Vec<Told>);
+
+fn question(row: &Rc<EventDef>, location: &Location, among: &[&EventPlan]) -> Question {
+    let plans = among.iter().map(|plan| told(plan)).collect();
+    (row_key(row), place_key(location), plans)
+}
+
 /// One offer under way: the candidates of the tiles, in order, one tile's judging a step.
 struct Offer {
     row: Rc<EventDef>,
@@ -90,7 +100,7 @@ struct Offer {
 
 /// The offer a piece at a time, kept by what was asked.
 struct UnderWay {
-    asked: (RowKey, PlaceKey, Vec<Told>),
+    asked: Question,
     offer: Offer,
 }
 
@@ -294,7 +304,12 @@ impl Ground {
         let left = self
             .room
             .go_on_with_room(city, candidate, offer.role, *tile, judged)?;
-        let (candidate, _) = offer.candidate.take().expect("asked about above");
+        self.hear(offer, left)
+    }
+
+    /// What the rules left of the candidate they were asked of. The outer answer is given once the offer is over.
+    fn hear(&mut self, offer: &mut Offer, left: RoomLeft) -> Option<Option<EventPlan>> {
+        let (candidate, _) = offer.candidate.take().expect("the rules were asked of it");
         if left.room == f64::NEG_INFINITY {
             if !left.is_the_grounds {
                 offer.ground_alone_refused = false;
@@ -321,6 +336,8 @@ impl Ground {
         plan
     }
 
+    /// The rest of the offer in one go: every rule asked of a candidate at once, since the plans it is judged among are gone through
+    /// anew at each question.
     fn finish(
         &mut self,
         city: CityNow<'_>,
@@ -330,7 +347,12 @@ impl Ground {
         let standing = Rc::clone(&self.standing);
         let judged = judged_with(among, &standing);
         loop {
-            if let Some(answer) = self.advance(city, &mut offer, &judged) {
+            if offer.candidate.is_none() && !self.build_the_next(city, &mut offer) {
+                return self.end(&mut offer, None);
+            }
+            let (candidate, tile) = offer.candidate.as_ref().expect("built above");
+            let left = self.room.room(city, candidate, offer.role, *tile, &judged);
+            if let Some(answer) = self.hear(&mut offer, left) {
                 return answer;
             }
         }
@@ -398,7 +420,11 @@ impl PlaceJudge for Ground {
         location: &Location,
         among: &[&EventPlan],
     ) -> Option<EventPlan> {
-        let offer = self.begin(city, row, location)?;
+        let is_asked = |kept: &mut UnderWay| kept.asked == question(row, location, among);
+        let offer = match self.under_way.take_if(is_asked) {
+            Some(kept) => kept.offer,
+            None => self.begin(city, row, location)?,
+        };
         self.finish(city, offer, among)
     }
 
@@ -409,11 +435,7 @@ impl PlaceJudge for Ground {
         location: &Location,
         among: &[&EventPlan],
     ) -> Option<Option<EventPlan>> {
-        let asked = (
-            row_key(row),
-            place_key(location),
-            among.iter().map(|plan| told(plan)).collect::<Vec<Told>>(),
-        );
+        let asked = question(row, location, among);
         let kept = self.under_way.take().filter(|kept| kept.asked == asked);
         let mut under_way = match kept {
             Some(kept) => kept,
