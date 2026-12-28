@@ -5,6 +5,7 @@ use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
 use facts::CityNow;
 use facts::WorldMap;
+use facts::{mark_reach, mark_rings};
 use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SeenGround, SendAsk, Sent};
 
 /// An alley that leads through the house block in this column of the second row, a tile wide.
@@ -385,7 +386,8 @@ fn a_move_prefers_an_alley_no_earlier_task_used() {
     let mut tasks = begun(&mut stage, 6, &[]);
     let mark = tasks.mark_on_offer().expect("a mark");
     let column = far_from_the_mark(&stage, mark).1;
-    // Beside the middle of the other alley, with both of its ends near enough to take the mark.
+    // Beside the middle of the other alley, with both of its ends near enough to take the mark and out of the notice of
+    // the guard who would wait past it.
     let ends: Vec<Vec2> = tasks
         .marks
         .as_ref()
@@ -395,7 +397,7 @@ fn a_move_prefers_an_alley_no_earlier_task_used() {
         .filter(|tile| tile.x == column)
         .map(|&tile| stage.city.tile_to_world(tile))
         .collect();
-    let her = (ends[0] + ends[1]) * 0.5 + Vec2::new(200.0, 0.0);
+    let her = (ends[0] + ends[1]) * 0.5 + Vec2::new(260.0, 0.0);
     let of_that_alley: Vec<Cell> = tasks.marks.as_ref().expect("marks").tiles().to_vec();
     let nearest = *of_that_alley
         .iter()
@@ -409,7 +411,10 @@ fn a_move_prefers_an_alley_no_earlier_task_used() {
     put(&mut stage, her);
     walk(&mut stage, &mut tasks, 0.5, true);
     let moved = tasks.mark_on_offer().expect("a mark");
-    assert_ne!(stage.city.world_to_tile(moved), nearest);
+    assert_ne!(moved, mark, "it moved");
+    let moved = stage.city.world_to_tile(moved);
+    assert_eq!(moved.x, column);
+    assert_ne!(moved, nearest);
 }
 
 /// A siting that answers whether a drawing is off her view by the view itself.
@@ -929,4 +934,163 @@ fn a_task_with_no_place_has_its_row_on_her_way_all_the_same() {
         .iter()
         .any(|ask| matches!(ask, SendAsk::OnHerRoute { .. }));
     assert!(rigged, "{:?}", stage.sender.asked);
+}
+
+std::thread_local! {
+    /// What the listening rules of this test have been asked, in order. Each test has a thread of its own.
+    static ASKED: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn hears(what: String) {
+    ASKED.with_borrow_mut(|asked| asked.push(what));
+}
+
+/// What has been asked since the last look.
+fn asked() -> Vec<String> {
+    ASKED.with_borrow_mut(std::mem::take)
+}
+
+/// Rules of a task that say which of them the day's step asks and with what, placed as [`Placed`] places, and lost or not
+/// as made.
+struct Listening {
+    lost: bool,
+}
+
+impl Task for Listening {
+    fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
+        hears("place".into());
+        Placed.place(step, mark, lent)
+    }
+    fn is_told_of(&mut self, offer: &OnOffer, _: &mut Lent<'_, '_, '_>) {
+        hears(format!("told of step {}", offer.step.index));
+    }
+    fn step(&mut self, delta: f64, offer: &mut OnOffer, _: &mut Lent<'_, '_, '_>) {
+        hears(format!("step {delta}"));
+        offer.at += Vec2::new(10.0, 0.0);
+    }
+    fn arrow(&self) -> Option<EventId> {
+        hears("arrow".into());
+        None
+    }
+    fn why_lost(&mut self, _: &OnOffer, _: &AroundHer<'_>) -> Option<&'static str> {
+        hears("why lost".into());
+        self.lost.then_some("was lost by its own rules")
+    }
+    fn done(&mut self, _: &OnOffer, _: &mut Lent<'_, '_, '_>) {
+        hears("done".into());
+    }
+    fn after(&mut self, delta: f64, _: &mut Lent<'_, '_, '_>) {
+        hears(format!("after {delta}"));
+    }
+    fn door_crossed(&self, at: Vec2, _: Vec2, _: &AroundHer<'_>) -> Option<Vec2> {
+        hears("door crossed".into());
+        Some(at)
+    }
+}
+
+const LISTENING: &[TaskLine] = &[TaskLine {
+    is_of: |_| true,
+    make: || Box::new(Listening { lost: false }),
+}];
+
+const LOSING: &[TaskLine] = &[TaskLine {
+    is_of: |_| true,
+    make: || Box::new(Listening { lost: true }),
+}];
+
+/// **Every rule of its own that a task has is asked, each at its time**, whichever task hangs in the day's table.
+#[test]
+fn a_task_is_asked_each_rule_of_its_own_at_its_time() {
+    let mut stage = two_alleys();
+    let mut tasks = begun(&mut stage, 6, LISTENING);
+    put(&mut stage, tasks.mark_on_offer().expect("a mark"));
+    touch(&mut stage, &mut tasks);
+    assert_eq!(asked(), ["place", "told of step 2"]);
+    let at = tasks.on_offer().expect("the task").at;
+    walk(&mut stage, &mut tasks, 0.25, true);
+    assert_eq!(asked(), ["why lost", "step 0.25"]);
+    let moved = at + Vec2::new(10.0, 0.0);
+    assert_eq!(
+        tasks.arrow_points_at(&stage.events),
+        Some(moved),
+        "where its step put it"
+    );
+    assert_eq!(asked(), ["arrow"]);
+    put(&mut stage, moved);
+    touch(&mut stage, &mut tasks);
+    assert_eq!(asked(), ["done"]);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(asked(), ["after 0.5", "after 0.5"]);
+    // The door it asks her to cross: her crossing is put to it, and what it answers does the task.
+    let mut tasks = read(&mut stage, 7, LISTENING);
+    asked();
+    stage.lend(|around, _| tasks.crossed_a_door(Vec2::ZERO, Vec2::UP, true, around));
+    touch(&mut stage, &mut tasks);
+    assert_eq!(asked(), ["door crossed", "done"]);
+}
+
+#[test]
+fn a_task_lost_by_its_own_rules_is_failed_for_good_and_still_has_its_after() {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 6, LOSING);
+    asked();
+    stage.told.clear();
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(asked(), ["why lost"]);
+    assert!(tasks.on_offer().is_none());
+    assert_eq!(stage.run.resistance().failed_steps(), [2]);
+    assert_eq!(stage.told, [Told::ResistanceStepFailed(2)]);
+    assert!(stage.said()[0].starts_with("step 2 was lost by its own rules"));
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(asked(), ["after 0.5"]);
+}
+
+/// Day 10's place is the neighbor's, wherever the walk has taken them.
+#[test]
+fn a_place_that_rides_on_a_thing_is_where_the_thing_has_got_to_and_is_touched_there() {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 6, PLACED);
+    let set_out = tasks.on_offer().expect("the task").at;
+    let row = stage.rows.neighbor_heading_home();
+    let rider = stage.events.stand(ports::EventNow::standing(&row, set_out));
+    let off = Vec2::new(0.0, -4.0);
+    if let Today::Open { offer, .. } = &mut tasks.today {
+        offer.rider = Some(rider);
+        offer.off_the_rider = off;
+    }
+    let got_to = set_out + Vec2::new(300.0, 0.0);
+    stage.events.live.get_mut(rider).expect("it walks").place = got_to;
+    put(&mut stage, set_out);
+    touch(&mut stage, &mut tasks);
+    assert!(!stage.run.resistance().has_completed(2), "nobody is there");
+    assert_eq!(tasks.arrow_points_at(&stage.events), Some(got_to + off));
+    put(&mut stage, got_to);
+    touch(&mut stage, &mut tasks);
+    assert!(stage.run.resistance().has_completed(2));
+}
+
+/// The days whose place is looked for in the street draw the ground round her first, as far as they look: a place is
+/// judged by what stands on it, not by what has not drawn yet.
+#[test]
+fn the_ground_round_her_is_drawn_before_the_days_place_is_looked_for() {
+    let near = mark_reach(&lattice());
+    let farthest = mark_rings(&lattice())[2];
+    for (day, looks) in [(6, near), (7, near), (11, near), (13, farthest)] {
+        let mut stage = two_alleys();
+        let mut tasks = begun(&mut stage, day, TASKS);
+        let mark = tasks.mark_on_offer().expect("a mark");
+        put(&mut stage, mark);
+        stage.sender.asked.clear();
+        touch(&mut stage, &mut tasks);
+        let first = stage.sender.asked.first();
+        assert!(
+            matches!(
+                first,
+                Some(SendAsk::TheGroundRound(at, far))
+                    if *at == mark && *far == looks + stage.draw.draw_ahead
+            ),
+            "day {day}: {first:?}"
+        );
+    }
 }

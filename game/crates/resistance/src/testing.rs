@@ -5,7 +5,8 @@
 //! station's door on the second. A test reads what was asked and done off the fakes.
 
 use base::{
-    Cell, CellRect, CitySizes, OrderedMap, OrderedSet, RunTrace, StreetId, StreetLattice, Vec2,
+    BlockerRole, Cell, CellRect, CitySizes, OrderedMap, OrderedSet, RunTrace, StreetId,
+    StreetLattice, StreetSide, Vec2,
 };
 use facts::{
     CityDraft, CityFixtures, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor,
@@ -15,9 +16,9 @@ use facts::{
 use ports::{
     AroundHer, BuildAsk, BuildsPlans, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
     FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet, FakeWays,
-    GroundAndPlans, HerNow, SeenGround, WarningBoard,
+    FrontStop, GroundAndPlans, GroundForRows, GroundWeights, HerNow, SeenGround, WarningBoard,
 };
-use rows::{EventCatalogue, Fixture, PictureSizes, fixture::Kind as FixtureKind};
+use rows::{EventCatalogue, EventDef, Fixture, PictureSizes, fixture::Kind as FixtureKind};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -223,6 +224,48 @@ pub(crate) struct Stage {
     pub park: FakePark,
     /// The siting asked in place of [`Stage::ways`], where a test holds what is asked and by which rule.
     pub siting: Option<Siting>,
+    /// The one row the ground is offered to, where a test holds which row it is asked by.
+    pub offered_to: Option<&'static str>,
+}
+
+/// The stage's ground, offered to one row alone, as the streets name their ground for some rows and none for others.
+struct OfferedTo<'a> {
+    row: &'static str,
+    all: &'a FakeStreet,
+}
+
+impl GroundForRows for OfferedTo<'_> {
+    fn offers_for(&self, row: &Rc<EventDef>, side: Option<StreetSide>) -> &[(Cell, f64)] {
+        if row.id() == self.row {
+            self.all.offers_for(row, side)
+        } else {
+            &[]
+        }
+    }
+    fn offers_for_role(&self, _: &Rc<EventDef>, _: BlockerRole) -> &[(Cell, f64)] {
+        panic!("not asked")
+    }
+    fn fronts_short_of_road(&self, _: &Rc<EventDef>) -> &[Cell] {
+        panic!("not asked")
+    }
+    fn stops_for(&self, _: CityNow<'_>, _: Vec2, _: f64, _: Vec2) -> Vec<FrontStop> {
+        panic!("not asked")
+    }
+    fn mast_sites(&self) -> &[(String, Vec2)] {
+        panic!("not asked")
+    }
+    fn may_hold_a_mast(&self, _: CityNow<'_>, _: Vec2) -> bool {
+        panic!("not asked")
+    }
+    fn posters_go_up_at(&self) -> &[Cell] {
+        panic!("not asked")
+    }
+    fn is_a_wall_by_cost(&self, _: &Rc<EventDef>) -> bool {
+        panic!("not asked")
+    }
+    fn weights(&self) -> GroundWeights {
+        panic!("not asked")
+    }
 }
 
 /// A siting that keeps what it is asked and is asked for nothing else. It allows a start under one rule alone, or,
@@ -496,6 +539,7 @@ impl Stage {
             cordon: KeptCordon::default(),
             park: FakePark::default(),
             siting: None,
+            offered_to: None,
             city,
         }
     }
@@ -510,6 +554,10 @@ impl Stage {
         // The kept walk of the park's ground and the park's people are one fake, lent apart.
         let mut kept = beside_park.clone();
         let mut folk = beside_park;
+        let offered = self.offered_to.map(|row| OfferedTo {
+            row,
+            all: &self.dawn,
+        });
         let mut around = AroundHer {
             her: &self.her,
             rows: &self.rows,
@@ -524,7 +572,10 @@ impl Stage {
                 Some(siting) => siting,
                 None => &self.ways,
             },
-            ground: &self.dawn,
+            ground: match &offered {
+                Some(one) => one,
+                None => &self.dawn,
+            },
             builds: &self.builds,
             legs: &self.legs,
             fronts: &self.fronts,

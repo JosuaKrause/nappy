@@ -53,7 +53,12 @@ fn the_task_rides_on_the_days_own_shell_and_stands_on_the_door_behind_it() {
     assert_eq!(offer.off_the_rider, door - shell_at);
     assert!(offer.rider.is_some(), "the door goes with the shell");
     assert_eq!(stage.events.ids().len(), 1, "no second shell");
-    assert!(stage.events.streamed.contains(&(plan, true)) || !stage.events.spawned.is_empty());
+    assert_eq!(
+        stage.events.streamed,
+        [(plan, true)],
+        "the day's own, streamed"
+    );
+    assert!(stage.events.spawned.is_empty(), "and none made beside it");
     assert!(stage.fronts_do.is_empty(), "nothing burns anew");
 }
 
@@ -72,10 +77,12 @@ fn a_door_with_no_way_in_behind_the_shell_is_the_facade_above_it() {
     );
 }
 
+/// The fronts are asked for by the fire's row: the streets name its ground, and none for the shell's.
 #[test]
 fn a_run_whose_fire_left_no_shell_burns_a_front_for_it() {
     let mut stage = Stage::on(town());
     stage.run.start_run(7);
+    stage.offered_to = Some("burning_building");
     let her = stage.city.world_to_tile(stage.her.place);
     let front = her + Cell::new(3, 0);
     stage.dawn.offers.push((front, 1.0));

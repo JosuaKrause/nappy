@@ -3,8 +3,9 @@
 use super::*;
 use crate::tasks::lending::Bench;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
+use base::tuning;
 use facts::{Location, LocationKind, PlanId};
-use ports::{DaysPlans, EventNow};
+use ports::{DaysPlans, EventNow, LiveEvents};
 use rows::resistance_steps;
 
 fn the_roadblock() -> Step {
@@ -423,4 +424,34 @@ fn a_section_is_not_cleared_of_a_fixed_part_or_of_a_thing_she_can_see() {
     assert!(!may(&mut stage), "she sees it");
     stage.plans.today_mut(id).spend();
     assert!(may(&mut stage), "it is over");
+}
+
+/// A roadblock is a body, touched from any side of it: farther from its middle than a bare place is.
+#[test]
+fn a_second_roadblock_she_touches_at_its_body_is_where_the_task_is_done_instead() {
+    let mut stage = with_roadblocks(&[14, 30]);
+    let mark = stage.her.place;
+    let mut bench = Bench::where_a_way(true);
+    let mut task = Roadblock::default();
+    let mut offer = bench
+        .lend(&mut stage, |lent| task.place(&the_roadblock(), mark, lent))
+        .expect("a roadblock");
+    let second = stage.plans.ids()[1];
+    let there = stage.plans.plan(second).placed_at();
+    let other = stage
+        .lend(|around, _| kept::the_days_own("roadblock", there, around).expect("the day's own"));
+    assert_ne!(offer.rider, Some(other));
+    // Its row as it stands across this street, which reaches less far than the row as it is written.
+    let solid = stage
+        .events
+        .now(other)
+        .expect("it stands")
+        .row
+        .solid_reach();
+    assert!(solid > 1.0, "it has a body");
+    let within = solid + tuning::PLAYER_BODY_RADIUS + crate::tasks::REACH;
+    stage.her.place = there + Vec2::LEFT * (within - 1.0);
+    bench.lend(&mut stage, |lent| task.step(0.1, &mut offer, lent));
+    assert_eq!(offer.rider, Some(other));
+    assert_eq!(offer.at, there);
 }
