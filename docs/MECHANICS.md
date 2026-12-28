@@ -1610,63 +1610,59 @@ own telegraph, which a player has watched and called nonsense. See `docs/playtes
 
 ### A pursuer can be a place before it is a moment
 
-`charging_dog` is a **moment**: the director sites it in front of her and the chase is the whole of
-it. A row that waits for her (`EventDef.waits_for_her()`) is the other shape — a thing that is **somewhere**, that you can see
-and price and route around, and that becomes a chase if you do not. Three states rather than two:
+`charging_dog` is a **moment**: the director sites it in front of her and the chase is the whole of it. A row
+that waits for her (`EventDef::waits_for_her()`) is the other shape — a thing that is **somewhere**, that you
+can see and price and route around, and that becomes a chase if you do not. Three states rather than two:
 
 | | it emits | it can kill | it moves |
 | --- | --- | --- | --- |
 | **waiting** | at full strength | no | no |
-| **warning** (for its `PursuitSpec.warns_for()` while she is inside `EventDef.notice_within()`; out of it first, it waits again) | at full strength | no | the alley robber walks at her at a slow walk of his own (`PursuitSpec.walk_speed()`) and stops where he is if she walks out of his radius; the others stand (`PursuitSpec.stands_for_its_notice()`: the waiting dog, the hunting roadblock's guard) |
+| **warning** (for its `PursuitSpec::warns_for()` while she is inside `EventDef::notice_within()`; out of it first, it waits again) | at full strength | no | the alley robber walks at her at a slow walk of his own (`PursuitSpec::walk_speed()`) and stops where he is if she walks out of his radius; the others stand (`PursuitSpec::stands_for_its_notice()`: the waiting dog, the hunting roadblock's guard) |
 | **chasing** (`duration`) | at full strength | yes | holds, then comes |
 
-Two things are deliberately not the same as an ordinary telegraph. **The warning is one radius
-and a clock inside it** *(inbox #764 in minty-lemur: a warning happens when she comes close; she can turn around;
-inbox #788 in minty-lemur: "We should do one radius and warn inside it for 2s. If the player leaves the radius
-nothing happens and the warning stops. If they stay within the charge starts")*: it starts when she
-comes inside `EventDef.notice_within()` along a clear line and with all of its warning picture in sight (in
-the camera's view, and in the joystick scheme under neither bottom corner its controls cover), not when the
-day put it there; leaving the radius before its `PursuitSpec.warns_for()` has run stops it, and it
-waits again; still inside when it has run, it charges (`EventInstance.warns_by_radius()`). Standing
-in it and running 0.3s after the charge gets away (`docs/EVENTS.md`, "Every charger that does not
-arrive charging warns first"). A guard a task sets
-on her from wherever he stands (`notice_her_at()`) is not on this rule: with all of
-his warning picture in her sight he stands with it up for `Tuning.WARNING_ALONE_MAX` and then
-charges, wholly off the camera's view he is sent at her under a badge of the same second, and
-between the two (under a covered corner, or half past the view's edge) the order waits until he is
-one or the other. And its warning does **not** damp what it is emitting:
-`TELEGRAPH_INTENSITY_FRACTION` means *this has not started yet*, and a man who has been standing in
-that alley since she came round the corner has started. What has not started is the lunge.
+Two things are deliberately not the same as an ordinary telegraph. **The warning is one radius and a clock
+inside it** *(inbox #764 in minty-lemur: a warning happens when she comes close; she can turn around; inbox #788
+in minty-lemur: "We should do one radius and warn inside it for 2s. If the player leaves the radius nothing
+happens and the warning stops. If they stay within the charge starts")*: it starts when she comes inside
+`EventDef::notice_within()` along a clear line and with all of its warning picture in sight (in the camera's
+view, and in the joystick scheme under neither bottom corner its controls cover), not when the day put it there;
+leaving the radius before its `PursuitSpec::warns_for()` has run stops it, and it waits again; still inside when
+it has run, it charges (`warns_by_radius()`). Standing in it and running 0.3s after the charge gets away
+(`docs/EVENTS.md`, "Every charger that does not arrive charging warns first"). A guard a task sets on her from
+wherever he stands (`notice_her_at()`) is not on this rule: with all of his warning picture in her sight he
+stands with it up for `tuning::WARNING_ALONE_MAX` and then charges, wholly off the camera's view he is sent at
+her under a badge of the same second, and between the two (under a covered corner, or half past the view's edge)
+the order waits until he is one or the other. And its warning does **not** damp what it is emitting:
+`TELEGRAPH_INTENSITY_FRACTION` means *this has not started yet*, and a man who has been standing in that alley
+since she came round the corner has started. What has not started is the lunge.
 
-**The second of those flips for a row whose waiting state is the harmless one**, and
-`NoticeSpec.is_quiet()` is where a row says so. `pigeon_flock` waits the same way without
-being a pursuer at all — birds pecking on a pavement, priced and walked around from down the
-street — and there the damping is telling the truth: what is standing there is nearly nothing and
-the event is the flock going up. With the flag, the top two rows of the table above read *at
-`TELEGRAPH_INTENSITY_FRACTION`* instead of *at full strength*.
+**The second of those flips for a row whose waiting state is the harmless one**, and `NoticeSpec::is_quiet()` is
+where a row says so. `pigeon_flock` waits the same way without being a pursuer at all — birds pecking on a
+pavement, priced and walked around from down the street — and there the damping is telling the truth: what is
+standing there is nearly nothing and the event is the flock going up. With the flag, the top two rows of the
+table above read *at `TELEGRAPH_INTENSITY_FRACTION`* instead of *at full strength*.
 
-**And what ends a telegraph is her, wherever a clock cannot know when the thing started.** The
-lunge of a pursuer that comes for her through its telegraph (the day-3 dog) fires when she reaches
-its stand-off rather than when its clock runs out, and a flock's flush fires when she reaches the birds — the flock's spread plus her own body — for the same
-reason: the birds are on the ground for the whole telegraph, so its length is the wait between her
-walking into them and them reacting, and a fixed wait puts them up behind whoever walked in.
-`telegraphs_for()` is then the backstop for a flock she came near and never reached, and the
-geometry `Tuning.validate_event()` checks is untouched either way.
+**And what ends a telegraph is her, wherever a clock cannot know when the thing started.** The lunge of a
+pursuer that comes for her through its telegraph (the day-3 dog) fires when she reaches its stand-off rather
+than when its clock runs out, and a flock's flush fires when she reaches the birds — the flock's spread plus her
+own body — for the same reason: the birds are on the ground for the whole telegraph, so its length is the wait
+between her walking into them and them reacting, and a fixed wait puts them up behind whoever walked in.
+`telegraphs_for()` is then the backstop for a flock she came near and never reached, and the geometry
+`EventDef::validate()` checks is untouched either way.
 
-`validate_pursuit()` gained two clauses for the trigger and a third that was found by measuring
-rather than by thinking. It has to notice her from **outside its own stand-off**, or the notice is
-spent standing still; from **inside its own field**, or it decides about her before she could have
-felt it; and from **inside its break-off** — which is the one that bit. At a trigger of 170 against
-a break-off of 170 the rig strolled away from the robber every time, because she was already
-standing at the distance that means it has lost her.
+`tuning::unfair_in_pursuit()` has two clauses for the trigger and a third that was found by measuring rather
+than by thinking. It has to notice her from **outside its own stand-off**, or the notice is spent standing
+still; from **inside its own field**, or it decides about her before she could have felt it; and from **inside
+its break-off** — which is the one that bit. At a trigger of 170 against a break-off of 170 the rig strolled
+away from the robber every time, because she was already standing at the distance that means it has lost her.
 
 **All three clauses are stated over derived quantities**, which is what lets the robber's trigger
 and field move — as the stand-off changes, the trigger has to stay outside it and the field outside
 the trigger, so *on sight* keeps coming before *he has seen you* — without any clause being
 rewritten.
 
-Against the alley robber, walked on the real instance (`tests/probes/charger_warning.gd` and
-`tests/test_events_pursuit.gd`, her reaction 0.3s):
+Against the alley robber, walked on the real instance (`game/crates/an-event/src/that_chase/tests/walked.rs`,
+her reaction 0.3s):
 
 | she | outcome |
 | --- | --- |
@@ -1679,82 +1675,77 @@ Against the alley robber, walked on the real instance (`tests/probes/charger_war
 
 ### A beat rather than a journey
 
-A route that paces (`RouteSpec.pacing()`) walks and turns round at the ends, for ever. It is the difference between
-a `dog_walker`, which is *going somewhere* and is gone at the end of its route, sent down her
-sidewalk toward her and past her (inbox #1460 in silky-lemur), and a man shouting, who is **at** a place. Without
-it the only way to say the second thing is to make him stationary, and a stationary source on a
-fixed patch is a line you draw once rather than something to time.
+A route that paces (`RouteSpec::pacing()`) walks and turns round at the ends, for ever. It is the difference
+between a `dog_walker`, which is *going somewhere* and is gone at the end of its route, sent down her sidewalk
+toward her and past her (inbox #1460 in silky-lemur), and a man shouting, who is **at** a place. Without it the
+only way to say the second thing is to make him stationary, and a stationary source on a fixed patch is a line
+you draw once rather than something to time.
 
 A paced event never reaches the end of its path, so it never departs and never expires: it is a
 fixture that moves. The price is its body — anything mobile is exempt from "solid things are solid",
 because a moving wall on a two-tile pavement pins her against a building. What stops you walking
 through a man shouting is the meter: intensity 14 over 210px.
 
-**Nothing pursues before `RUN_TAUGHT_DAY` (day 3).** Day 1 says *Tap to walk, double tap to run* (in the joystick scheme, *Tap to walk, hold* + the run
-button's symbol *or double tap to run*, said when the title's choice is made, or when the opening
-shot ends on a first attempt) and
-nothing more; day 3 is when something comes after the pram, and the HUD says *Double tap to run* (in the joystick scheme,
-*Hold* + the run button's symbol *or double tap to run*) —
-naming no key on any device, since the keyboard's own **Shift** works silently like every other key
-this game never puts on screen — on the frame the **first** pursuit of that day telegraphs, rather
-than at dawn — a line of text at dawn is a control list, and the same line over a dog at the pram is
-an instruction.
-`EventDirector` moves that first pursuit to the head of its queue, so the lesson is not left to a
-weight of 1.4. The hint says nothing again for the rest of the run: it is the lesson, not a running
-commentary on the mechanic, so every later pursuit — a second dog the same day, `alley_robbery`
-from day 8 — telegraphs in silence.
+**Nothing pursues before `RUN_TAUGHT_DAY` (day 3).** Day 1 says *Tap to walk, double tap to run* (in the
+joystick scheme, *Tap to walk, hold* + the run button's symbol *or double tap to run*, said when the title's
+choice is made, or when the opening shot ends on a first attempt) and nothing more; day 3 is when something
+comes after the pram, and the HUD says *Double tap to run* (in the joystick scheme, *Hold* + the run button's
+symbol *or double tap to run*) — naming no key on any device, since the keyboard's own **Shift** works silently
+like every other key this game never puts on screen — on the frame the **first** pursuit of that day telegraphs,
+rather than at dawn — a line of text at dawn is a control list, and the same line over a dog at the pram is an
+instruction. The director moves that first pursuit to the head of its queue, so the lesson is not left to a
+weight of 1.4. The hint says nothing again for the rest of the run: it is the lesson, not a running commentary
+on the mechanic, so every later pursuit — a second dog the same day, `alley_robbery` from day 8 — telegraphs in
+silence.
 
 **Day 1 teaches the same way, at its own scale.** The day is named by its spec
-(`DaySpec.walks_the_tutorial()`), its lessons are placed at dawn outside the bags on the way to the
-tutorial park (`DawnTutorial`), the director's handouts are held on that route on her way to the
-park and on her walk home as far as the third lesson's street, but for day one's two dog walkers,
-which that street sends her, and a retried day 1 replays them. **Day 2 walks its route with nothing
-rigged by the director** (its lessons stand at dawn, `docs/EVENTS.md`): the director hands out nothing while she is on the route
-before the park and runs its bag from the park on, and the way-to-park bubble waits for the second
-park to come into view (`TutorialRoute.is_walked_again()`).
-`docs/EVENTS.md`, "The lessons on the tutorial route", has the lessons and their rows.
+(`DaySpec::walks_the_tutorial()`), its lessons are placed at dawn outside the bags on the way to the tutorial
+park (`game/crates/dawn-phases/src/tutorial.rs`), the director's handouts are held on that route on her way to
+the park and on her walk home as far as the third lesson's street, but for day one's two dog walkers, which that
+street sends her, and a retried day 1 replays them. **Day 2 walks its route with nothing rigged by the
+director** (its lessons stand at dawn, `docs/EVENTS.md`): the director hands out nothing while she is on the
+route before the park and runs its bag from the park on, and the way-to-park bubble waits for the second park to
+come into view (`TutorialRoute::is_walked_again()`). `docs/EVENTS.md`, "The lessons on the tutorial route", has
+the lessons and their rows.
 
 ## Tearing a poster down
 
-**She tears a poster down by pushing against its wall**, and there is no button for it. Her
-heading has to point into the postered wall — at least thirty degrees off its line
-(`PosterWalls.PRESS_INTO`), so a diagonal counts — while her feet are at its face
-(`PosterWalls.PRESS_REACH`, a few pixels past where the pram stops her), for 0.4 seconds
-(`PosterWalls.PRESS_TO_TEAR`). Walking past, even drifting into the wall, tears nothing; a push can
-still happen by accident, which is how it is found, and nothing teaches it: tearing is an easter
-egg, taught by no hint, tutorial or prompt anywhere. What is read is her steering rather than
-her velocity, since the wall stops the one and not the other. A diagonal slides her along the wall,
-and **once a push has torn its first sheet, every intact sheet she slides in front of tears at
-once** while it is held: a push held along a papered wall strips it, a door, portico or fire
-escape in the wall included (she is still on the building's front, and the push goes on across the
-gap). Letting go, turning out of the wall or stepping back from its face, or walking off the
-building's front, ends the push, and the next one takes the 0.4 seconds again.
+**She tears a poster down by pushing against its wall**, and there is no button for it. Her heading has to point
+into the postered wall — at least thirty degrees off its line (`PRESS_INTO`,
+`game/crates/the-event-manager/src/manager/posters.rs`), so a diagonal counts — while her feet are at its face
+(`PRESS_REACH`, a few pixels past where the pram stops her), for 0.4 seconds (`PRESS_TO_TEAR`). Walking past,
+even drifting into the wall, tears nothing; a push can still happen by accident, which is how it is found, and
+nothing teaches it: tearing is an easter egg, taught by no hint, tutorial or prompt anywhere. What is read is
+her steering rather than her velocity, since the wall stops the one and not the other. A diagonal slides her
+along the wall, and **once a push has torn its first sheet, every intact sheet she slides in front of tears at
+once** while it is held: a push held along a papered wall strips it, a door, portico or fire escape in the wall
+included (she is still on the building's front, and the push goes on across the gap). Letting go, turning out of
+the wall or stepping back from its face, or walking off the building's front, ends the push, and the next one
+takes the 0.4 seconds again.
 
 The sheet shows one of the three tears and stays torn until a crew, or a dawn, pastes that wall
 again. **A tear costs nothing on the meter and counts for nothing**: it is a gimmick, judged by
 feel.
 
-**What it can do is bring a pursuer on foot, and whether it does is drawn from a marble bag** rather than
-rolled (`MarbleBag`, PLAYTEST-125): each tear draws one marble at random and removes it, and an
-empty bag is filled again with the same set, so over every bag the share is exact where a roll at
-the same odds runs streaks. The run's first bag is a pre-bag of one "no pursuit" marble, so the
-first tear is always safe; every bag after it holds one "pursuit" and nine "no pursuit"
-(`PosterWalls.TEAR_PRE_BAG`, `TEAR_BAG`). The bag draws from a stream of its own off the run's
-seed, and its whole state is how many tears the run has made (`PosterState.tears_made()`), so a save, a
-lost day and a retry all draw the same marbles. **A pursuit marble sends a pursuer on foot at
-once**, a policeman through day 8 and a guardsman from day 9 (`EventManager.send_a_pursuer()`;
-inbox #591: "the pursuer is not a scheduled event. it is instant! policemen get switched to guardman
-on day 9"): the screen-edge badge goes up the moment the marble is drawn, for half a second with
-nothing in the world, and then he is created just off screen already chasing, as a task's robber
-is and under the robber's rules (`SpawnSiting`) — never anywhere on the camera's view, and never
-with a run at her through the region's wall or a district door, so where no start passes those
-nobody comes — with no wait for her to turn from the wall or for a street. Walking does not end his chase within
-`Tuning.PURSUIT_TIME`'s 30s; running shakes him off; **his catch ends the day**
-([merry-stork](playtests/2026-10-10-merry-stork.md): "Ends the day (Recommended)"). The tears' bag
-and the day's event bags never cross: a tear draws no event marble and moves no event's turn, and
-nothing an event does draws a tear's marble ("nothing influences across them"). A pursuit marble
-drawn while he is on his way or after her sends nobody more. The same class is the bag her route's events are
-drawn from (`docs/EVENTS.md`, "What she meets on her route is drawn from a marble bag").
+**What it can do is bring a pursuer on foot, and whether it does is drawn from a marble bag** rather than rolled
+(`MarbleBag`, PLAYTEST-125): each tear draws one marble at random and removes it, and an empty bag is filled
+again with the same set, so over every bag the share is exact where a roll at the same odds runs streaks. The
+run's first bag is a pre-bag of one "no pursuit" marble, so the first tear is always safe; every bag after it
+holds one "pursuit" and nine "no pursuit" (`TEAR_PRE_BAG`, `TEAR_BAG`). The bag draws from a stream of its own
+off the run's seed, and its whole state is how many tears the run has made (`PosterState::tears_made()`), so a
+save, a lost day and a retry all draw the same marbles. **A pursuit marble sends a pursuer on foot at once**, a
+policeman through day 8 and a guardsman from day 9 (`send_a_pursuer()`; inbox #591: "the pursuer is not a
+scheduled event. it is instant! policemen get switched to guardman on day 9"): the screen-edge badge goes up the
+moment the marble is drawn, for half a second with nothing in the world, and then he is created just off screen
+already chasing, as a task's robber is and under the robber's rules (`SpawnSiting`) — never anywhere on the
+camera's view, and never with a run at her through the region's wall or a district door, so where no start
+passes those nobody comes — with no wait for her to turn from the wall or for a street. Walking does not end his
+chase within `tuning::PURSUIT_TIME`'s 30s; running shakes him off; **his catch ends the day**
+([merry-stork](playtests/2026-10-10-merry-stork.md): "Ends the day (Recommended)"). The tears' bag and the day's
+event bags never cross: a tear draws no event marble and moves no event's turn, and nothing an event does draws
+a tear's marble ("nothing influences across them"). A pursuit marble drawn while he is on his way or after her
+sends nobody more. The same class is the bag her route's events are drawn from (`docs/EVENTS.md`, "What she
+meets on her route is drawn from a marble bag").
 
 ## Telegraphing
 
