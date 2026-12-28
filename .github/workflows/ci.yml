@@ -24,6 +24,7 @@
 #               docs/COSTS.md against the code it is generated from.
 #   rust        the new game in Rust, on every run: tools/game.sh check over game/, then tools/test_game.sh, which
 #               puts in one break at a time and has the check name it. Its Rust is restored from a cache.
+#               The check is one leg of a matrix, and the rest runs in a second beside it, not after it.
 #   page        the new game's page, built as the deploy builds it and played in Chrome
 #               (.github/actions/new-page, shared with deploy.yml): how much is downloaded before she can walk,
 #               held to a bound, the title, a day begun by key and by tap, a walk, a pause, no error; that a run
@@ -487,26 +488,45 @@ jobs:
       - name: Cost table is up to date
         run: GODOT="$HOME/godot/godot-bin" ./tools/cost-table.sh --check
 
-  # The new game in Rust, on every run: it takes a few minutes and needs no Godot. tools/game.sh installs its
-  # own pinned Rust where the cache has none; the key is the script that names the version and the lock
-  # file of the crates from outside, which stand beside it.
+  # The new game in Rust, on every run: it needs no Godot. Two legs run side by side, so that neither waits for the
+  # other within one time limit: the check in one, what the check has to catch and the bake without Godot in the other.
+  # `test` needs the job, which fails or is canceled where either leg is. tools/game.sh installs its own pinned Rust
+  # where the cache has none; the key is the script that names the version and the lock file of the crates from outside,
+  # which stand beside it. Both legs read and save the one key: the first to finish saves it, and what a later run
+  # does not find in it, it downloads.
   rust:
+    name: rust (${{ matrix.half }})
     if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      # A red leg says nothing about the other, and both logs are wanted.
+      fail-fast: false
+      matrix:
+        include:
+          # art: the tests of `rows` hold their names against it and against the list of the pages in assets/atlases.
+          # The tests of `houses` lay the houses of the scenes in scene-recipes.
+          - half: check
+            minutes: 30
+            checkout: |
+              art
+              assets/atlases
+              game
+              scene-recipes
+              tools
+          # art is what the bake without Godot paints every drawing of; assets/atlases says on which page.
+          - half: breaks-and-bake
+            minutes: 20
+            checkout: |
+              art
+              assets/atlases
+              game
+              tools
     steps:
       - uses: actions/checkout@v7
         with:
           filter: blob:none
-          # art is what the bake without Godot paints every drawing of; the tests of `rows` hold their names against
-          # it and against the list of the pages in assets/atlases. The tests of `houses` lay the houses of the scenes in
-          # scene-recipes.
-          sparse-checkout: |
-            art
-            assets/atlases
-            game
-            scene-recipes
-            tools
+          sparse-checkout: ${{ matrix.checkout }}
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.3
@@ -520,15 +540,19 @@ jobs:
           key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
 
       - name: Check the new game
+        if: matrix.half == 'check'
         run: ./tools/game.sh check
 
       - name: What the check has to catch, and how Rust is installed
+        if: matrix.half == 'breaks-and-bake'
         run: ./tools/test_game.sh
 
       - name: The bake without Godot, its tests
+        if: matrix.half == 'breaks-and-bake'
         run: ./tools/bake-atlases.sh --test-without-godot
 
       - name: The bake without Godot, and the check of it
+        if: matrix.half == 'breaks-and-bake'
         run: ./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check
 
   # The new game's page, which no other job opens: `rust` checks the code and builds no page. It is built the way the
