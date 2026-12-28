@@ -10,6 +10,8 @@ use ports::{BirdSeen, EventNow};
 use rows::EventCatalogue;
 use std::rc::Rc;
 
+mod men_at_a_row;
+
 /// The rows with nothing of their own in the street.
 const PLAIN: [LookFamily; 1] = [LookFamily::Plain];
 
