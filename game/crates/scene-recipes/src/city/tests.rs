@@ -823,3 +823,21 @@ fn a_closure_whose_axis_is_none_is_told_in_its_place() {
     let city = built(&with(&scene, "city.closures", cut)).expect("a street across the screen");
     assert_eq!(city.map().scene().expect("a scene").closures.len(), 1);
 }
+
+/// The old game answers neither: it goes through the tiles of the one for ever and fills the memory with the other's.
+#[test]
+fn a_file_the_old_game_never_comes_back_from_is_refused() {
+    let package = recipe_of("task-07-package.json");
+    let ground = "[2147483647, 2147483647, 2147483647, 2147483647]";
+    for wide in [ground, "[0, 0, 4097, 1]", "[0, 0, 1, 4097]"] {
+        let open = with(&package, "context.blocks.0.layout.open_rect", wide);
+        assert_eq!(
+            refused(&open),
+            "context.blocks.layout.open_rect: expected rectangle"
+        );
+    }
+    let endless = r#"[[90, -2147483648, 2147483647]]"#;
+    let why = built(&with(&package, "stretch.tiles.road", endless)).expect_err("off the map");
+    let outside = why.iter().filter(|one| one.ends_with("outside the map"));
+    assert_eq!(outside.count(), 100_000);
+}

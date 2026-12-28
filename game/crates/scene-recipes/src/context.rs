@@ -19,6 +19,9 @@ const RECT_LISTS: [&str; 6] = [
     "courtyard_rects",
 ];
 const LAYOUT_RECTS: [&str; 5] = ["open_rect", "playground", "square", "alley", "passage"];
+/// The longest side an open ground may have, in tiles: some twenty maps. The old game goes through its tiles one by one
+/// and never comes back from one of billions, so there is no answer of its to keep, and the file is refused.
+const LONGEST_OPEN_SIDE: i32 = 4096;
 
 /// Every field a saved city has, all of them required.
 fn fields() -> Vec<&'static str> {
@@ -284,7 +287,11 @@ fn steps(steps: &[Json], errors: &mut Vec<String>) {
 
 fn layout(layout: &Json, errors: &mut Vec<String>) {
     for field in LAYOUT_RECTS {
-        if !is_tuple(layout.get(field), 4, true) {
+        let is_endless = || {
+            let size = rect(layout.get(field)).size;
+            field == "open_rect" && (size.x > LONGEST_OPEN_SIDE || size.y > LONGEST_OPEN_SIDE)
+        };
+        if !is_tuple(layout.get(field), 4, true) || is_endless() {
             errors.push(format!("context.blocks.layout.{field}: expected rectangle"));
         }
     }

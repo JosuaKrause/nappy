@@ -57,13 +57,15 @@ pub(crate) fn restore(data: &Json, lattice: &StreetLattice) -> (CityDraft, Vec<C
         facts.block_plans.insert(at, plan(block));
         facts.block_layouts.insert(at, layout(block.get("layout")));
     }
+    // The old game keeps a span as a `Vector4i`, so each of its numbers is one of 32 bits.
+    let part = |span: &Json, at: usize| i64::from(whole_at(Some(span), at) as i32);
     facts.precincts = list(data, "precincts")
         .iter()
         .map(|span| PrecinctSpan {
-            runs_up: whole_at(Some(span), 0) == 1,
-            corridor: whole_at(Some(span), 1),
-            from_block: whole_at(Some(span), 2),
-            to_block: whole_at(Some(span), 3),
+            runs_up: part(span, 0) == 1,
+            corridor: part(span, 1),
+            from_block: part(span, 2),
+            to_block: part(span, 3),
         })
         .collect();
     facts.absent_streets = list(data, "absent_segments")

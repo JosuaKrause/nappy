@@ -50,6 +50,9 @@ fn whole_map(map: &CityMap) -> CellRect {
     CellRect::new(0, 0, size.x, size.y)
 }
 
+/// How many refusals are told before a run of tiles off the map is left off: more than the map has tiles.
+const MOST_TOLD: usize = 100_000;
+
 fn lay_the_ground(
     city: &mut CityDraft,
     stretch: &mut Stretch,
@@ -66,6 +69,10 @@ fn lay_the_ground(
                 let tile = Cell::new(x, y);
                 if !map.has_cell(tile) {
                     errors.push(format!("stretch.tiles: {} outside the map", cell(tile)));
+                    // The file is refused already, and a run of billions would fill the memory with why.
+                    if errors.len() >= MOST_TOLD {
+                        break;
+                    }
                     continue;
                 }
                 if stretch.tiles.has(&tile) {

@@ -34,7 +34,7 @@ fn every_fact_of_a_saved_city_is_read_into_its_own_place() {
         ("square_rects", "[[2, 2, 3, 4]]"),
         ("courtyard_rects", "[[3, 2, 3, 4]]"),
         ("big_buildings", "[[4, 2, 3, 4]]"),
-        ("precincts", "[[1, 4, 2, 5]]"),
+        ("precincts", "[[1, 4, 2, 4294967301]]"),
         ("absent_segments", "[[3, 4, 1]]"),
         (
             "boundary_wall_at_a",
