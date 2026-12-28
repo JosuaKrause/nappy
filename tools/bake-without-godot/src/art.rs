@@ -209,3 +209,28 @@ fn the_pelican_has_no_png() {
         }
     }
 }
+
+/// Carried over from `tests/test_atlas_library.gd`: a PNG stands in for its own SVG and for no other. No two members
+/// share a transfer's path and each keeps its source's own name, state and view included, so a view with no PNG of its
+/// own draws its own SVG and never a neighbour's picture.
+#[test]
+fn every_svg_has_a_transfer_of_its_own_name() {
+    let text = fs::read_to_string(root().join("assets/atlases/membership.json")).expect("the file");
+    let groups = membership::read(&text, false).expect("a membership");
+    let mut claimed = std::collections::BTreeSet::new();
+    for member in groups.values().flat_map(|group| &group.members) {
+        let Some(transfer) = membership::illustrated_path(member) else {
+            continue;
+        };
+        let stem = |path: &str| Path::new(path).file_stem().map(ToOwned::to_owned);
+        assert_eq!(stem(member), stem(&transfer), "{member}");
+        assert!(claimed.insert(transfer.clone()), "two sources at {transfer}");
+    }
+    assert!(claimed.len() > 300, "only {} SVGs", claimed.len());
+    for view in ["thing_side", "thing_side_b", "thing_front_diagonal"] {
+        assert_eq!(
+            membership::illustrated_path(&format!("art/made_up/{view}.svg")),
+            Some(format!("art/illustrated/svg-transfer/made_up/{view}.png"))
+        );
+    }
+}

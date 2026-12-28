@@ -85,6 +85,7 @@ fn the_painter_reads_of_the_compact_table_what_the_whole_one_says() {
     // Read off the same bake, since one of the whole tree is too dear to make twice.
     the_pages_hold_every_member_and_nothing_else(regions);
     no_two_pictures_of_a_page_lie_over_each_other(regions);
+    every_page_is_full_and_near_square_enough(&folder, regions);
 }
 
 /// Carried over from `tests/test_atlas_library.gd`: every member of a page is on it and nothing else is, past what the
@@ -103,6 +104,9 @@ fn the_pages_hold_every_member_and_nothing_else(regions: &serde_json::Map<String
         }
     }
     assert!(listed.len() > 1000, "only {} members", listed.len());
+    // The one picture that is drawn and not read, at the size its shape lays it.
+    let oval = &regions[shadow::NAME];
+    assert_eq!((oval["size"][0].as_i64(), oval["size"][1].as_i64()), (Some(96), Some(96)));
     let strangers: Vec<&String> = regions
         .keys()
         .filter(|name| {
@@ -116,6 +120,39 @@ fn the_pages_hold_every_member_and_nothing_else(regions: &serde_json::Map<String
         })
         .collect();
     assert!(strangers.is_empty(), "no page lists {strangers:?}");
+}
+
+/// Carried over from `tests/test_atlas_library.gd`: the pages the tree bakes to are well packed. A page's pictures and
+/// the px round each cover at least 52 percent of it and 5 more for each e-fold of their number, at most 90, and its
+/// longer side is at most 1.8 times the shorter, or more where one picture fills most of a side.
+fn every_page_is_full_and_near_square_enough(
+    folder: &Path,
+    regions: &serde_json::Map<String, Value>,
+) {
+    let mut pages: BTreeMap<&str, Vec<(u64, u64)>> = BTreeMap::new();
+    for record in regions.values() {
+        let side = |i: usize| record["rect"][i].as_u64().unwrap();
+        let group = record["group"].as_str().unwrap();
+        pages.entry(group).or_default().push((side(2), side(3)));
+    }
+    for (group, sizes) in pages {
+        let png = fs::read(folder.join(format!("{group}.png"))).unwrap();
+        // A PNG's width and height stand in its first chunk, at bytes 16 to 24.
+        let word = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().unwrap());
+        let (wide, high) = (f64::from(word(16)), f64::from(word(20)));
+        let bordered: u64 = sizes.iter().map(|&(w, h)| (w + 2) * (h + 2)).sum();
+        let bordered = f64::from(u32::try_from(bordered).unwrap());
+        let longest = sizes.iter().map(|&(w, h)| w.max(h)).max().unwrap();
+        let longest = f64::from(u32::try_from(longest).unwrap());
+
+        let count = f64::from(u32::try_from(sizes.len()).unwrap());
+        let floor = (52.0 + 5.0 * count.ln()).clamp(35.0, 90.0);
+        let fill = 100.0 * bordered / (wide * high);
+        assert!(fill >= floor, "{group}: {fill:.1} percent filled, under {floor:.1}");
+        let aspect = wide.max(high) / wide.min(high);
+        let ceiling = (1.0 + longest / bordered.sqrt()).max(1.8);
+        assert!(aspect <= ceiling, "{group}: {wide} by {high} px");
+    }
 }
 
 /// Each picture of a page owns itself and the px round it, so no two overlap; but for one that stands under two names,

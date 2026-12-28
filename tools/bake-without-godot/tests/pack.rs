@@ -93,3 +93,35 @@ fn a_group_of_nothing_fits() {
     let layout = pack::plan(&[]);
     assert!(layout.fits && layout.regions.is_empty());
 }
+
+/// Sorted shelves would give one tall picture a row of its own and start every small one below it; the room beside the
+/// tall one is used.
+#[test]
+fn small_pictures_land_beside_a_tall_one() {
+    let mut sizes = vec![Size { w: 40, h: 300 }];
+    sizes.extend([Size { w: 30, h: 30 }; 12]);
+    let layout = pack::plan(&sizes);
+    assert!(layout.fits);
+    let tall = &layout.regions[0];
+    for small in &layout.regions[1..] {
+        assert!(
+            small.x >= tall.x + tall.w && small.y >= tall.y && small.y + small.h <= tall.y + tall.h,
+            "({}, {}) is not beside the tall one",
+            small.x,
+            small.y
+        );
+    }
+}
+
+/// Two big pictures that are smaller side by side than one over the other are placed so, though the page is then wider
+/// than the square root of what it holds.
+#[test]
+fn two_big_pictures_share_a_row() {
+    let mut sizes = vec![Size { w: 150, h: 200 }, Size { w: 100, h: 180 }];
+    sizes.extend([Size { w: 20, h: 20 }; 6]);
+    let layout = pack::plan(&sizes);
+    assert!(layout.fits);
+    assert!(layout.size.h < 380, "as high as the two over each other");
+    let (one, other) = (&layout.regions[0], &layout.regions[1]);
+    assert!(one.x + one.w <= other.x || other.x + other.w <= one.x);
+}
