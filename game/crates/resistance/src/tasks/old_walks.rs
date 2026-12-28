@@ -420,8 +420,7 @@ fn lay_the_sections(stage: &mut Stage, step: &Json, sections: &Json) {
             .expect("the one put across is of the day");
         let plan = stage.plans.plan(id).clone();
         stage.plans.today_mut(id).spend();
-        // It stands with the plan's own row, the one fitted to the street it is across.
-        let live = stage.events.stand(EventNow::standing(plan.row(), rider));
+        let live = stage.events.stand(EventNow::standing(&row, rider));
         stage.events.of_plans.push((facts::PlanId(number), live));
         stage.sender.lays = Some(plan);
         stand_the_bodies(stage);
