@@ -136,7 +136,12 @@ pub(crate) fn city_on(lattice: StreetLattice, more: impl FnOnce(&mut CityDraft))
 
 /// The city with a street tree at the curb of the middle of each of `streets`.
 pub(crate) fn city_with_trees(streets: &[StreetId]) -> City {
-    let bare = city();
+    city_with_trees_on(lattice(), streets)
+}
+
+/// The same on the streets of `lattice`.
+pub(crate) fn city_with_trees_on(lattice: StreetLattice, streets: &[StreetId]) -> City {
+    let bare = city_on(lattice.clone(), |_| {});
     let trees: Vec<Fixture> = streets
         .iter()
         .map(|&street| {
@@ -153,7 +158,7 @@ pub(crate) fn city_with_trees(streets: &[StreetId]) -> City {
         })
         .collect();
     let fixtures = CityFixtures::new(&trees, bare.map.grid());
-    city_with(|draft| draft.lay_fixtures(fixtures))
+    city_on(lattice, |draft| draft.lay_fixtures(fixtures))
 }
 
 impl City {

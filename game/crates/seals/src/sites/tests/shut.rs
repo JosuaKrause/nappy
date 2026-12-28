@@ -6,7 +6,7 @@
 //! How the dawn reads the same bodies is `street-judge`'s (`bands/tests.rs`).
 
 use super::*;
-use crate::drawn::{City, city_on, city_with_trees, key, lattice, rows_on};
+use crate::drawn::{City, city_on, city_with_trees_on, key, lattice, rows_on};
 use crate::pictures::{FALLEN_TREE_SEAL_ID, candidates};
 use base::tuning::PLAYER_BODY_RADIUS;
 use base::{
@@ -276,7 +276,7 @@ fn stood(
     let lattice = streets.city.map().lattice().clone();
     let city = if candidate.id == FALLEN_TREE_SEAL_ID {
         // A felled tree needs a tree to fall from.
-        city_with_trees(&[key(3, 2, runs_up)])
+        city_with_trees_on(lattice, &[key(3, 2, runs_up)])
     } else {
         city_on(lattice, |_| {})
     };
@@ -303,12 +303,6 @@ fn every_soft_seal_shuts_both_sidewalks_and_every_hard_one_its_street_from_house
     let (mut soft, mut hard, mut in_pieces) = (0, 0, 0);
     for streets in spanning() {
         for candidate in candidates().iter().chain([&craters]) {
-            // A felled tree is stood on the game's streets alone, where the city with a tree is drawn.
-            if candidate.id == FALLEN_TREE_SEAL_ID
-                && streets.city.map().lattice().up().sidewalk_px() != 64.0
-            {
-                continue;
-            }
             for runs_up in [true, false] {
                 let (city, segment, bodies) = stood(&streets, candidate, runs_up);
                 if candidate.strength == Strength::Soft {
@@ -331,6 +325,21 @@ fn every_soft_seal_shuts_both_sidewalks_and_every_hard_one_its_street_from_house
                     hard += 1;
                     let strip = widest(&city, &segment, &bodies, whole);
                     assert!(strip < HER_WIDTH, "{} leaves {strip} px", candidate.id);
+                    // And the day's flood goes through it nowhere along the line it stands on.
+                    let line = city.map().grid().tile_at(bodies[0].placed_at());
+                    let blocked = facts::blocked_by(city.now(), &bodies);
+                    for tile in segment.tile_rect().cells() {
+                        let is_on_it = if runs_up {
+                            tile.y == line.y
+                        } else {
+                            tile.x == line.x
+                        };
+                        assert!(
+                            !is_on_it || blocked.has(&tile),
+                            "{}: the flood goes through at {tile:?}",
+                            candidate.id
+                        );
+                    }
                     continue;
                 }
                 // The crash's cars stand on the road, and the gaps its picture shows are open.
