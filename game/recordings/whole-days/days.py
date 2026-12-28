@@ -47,7 +47,8 @@ class Day:
 
 @dataclass(frozen=True)
 class Known:
-    """A difference that is known: from which step on, in how many steps at most, and why. `day` and `group` are patterns."""
+    """A difference that is known: from which step on, in how many steps at most, and why. `day` and `group` are
+    patterns."""
 
     day: str
     group: str
@@ -55,7 +56,7 @@ class Known:
     most: int
     why: str
 
-    def is_of(self, day: str, name: str, group: "Group") -> bool:
+    def is_of(self, day: str, name: str, group: Group) -> bool:
         is_there = fnmatchcase(day, self.day) and fnmatchcase(name, self.group)
         return is_there and group.first >= self.first and group.differ <= self.most
 
