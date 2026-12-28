@@ -8,14 +8,14 @@ use crate::people::tests::before_a_car;
 use saves_and_counts::{Walk, file_text};
 
 /// A browser in which a run was closed, `walk` under way.
-fn closed_with(run: &RunState, walk: Walk) -> Browser {
+pub(super) fn closed_with(run: &RunState, walk: Walk) -> Browser {
     let browser = Browser::default();
     let text = file_text(run, walk, "v1");
     browser.kept.borrow_mut().insert(SAVE.to_owned(), text);
     browser
 }
 
-fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
+pub(super) fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
     let mut run = RunState::new();
     run.start_run(SEED);
     run.header_mut().set_day(day);
@@ -25,7 +25,7 @@ fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
 }
 
 /// The page at its own address, up to its title.
-fn visit(browser: &Browser) -> (Page, Desk) {
+pub(super) fn visit(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     to_the_title(&mut page, &mut desk);
     (page, desk)
@@ -75,7 +75,7 @@ fn loses(page: &mut Page, desk: &mut Desk) {
 }
 
 /// The save as the page would read it, and whether a day is under way in it.
-fn saved(browser: &Browser) -> Option<(RunState, bool)> {
+pub(super) fn saved(browser: &Browser) -> Option<(RunState, bool)> {
     let text = browser.kept.borrow().get(SAVE).cloned()?;
     let mut run = RunState::new();
     let resumed = saves_and_counts::read(&mut run, &text).expect("a save that is read");

@@ -14,7 +14,7 @@ use base::{
     BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
 };
 use day_flow::{
-    DayOver, LossFraming, LossView, Mode, Moment, OpeningShot, RunFlow, SceneNews, StepOut,
+    DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews, StepOut,
     TheLoss, finish_day, what_ended_the_day,
 };
 use facts::{CityMap, CityNow, RunState, WorldMap};
@@ -374,6 +374,9 @@ impl Play {
             indoors,
             blast: BlastLight::default(),
         };
+        if play.flow.opening() == Opening::EscapeHandedOver {
+            play.told.push(Told::EscapeBegun);
+        }
         play.log_the_walk_that_begins();
         play.begin_to_think();
         play.begin_the_night_of_the_bombs();
@@ -643,6 +646,7 @@ impl Play {
         let watched = Watched {
             city: &self.city,
             now: self.city.now(),
+            building: self.indoors.as_ref().and_then(Indoors::walked),
             day: &self.day,
             events: &self.events,
             people: &self.people,
@@ -1036,6 +1040,7 @@ impl Play {
         let of = Watched {
             city: &self.city,
             now: self.city.now(),
+            building: self.indoors.as_ref().and_then(Indoors::walked),
             day: &self.day,
             events: &self.events,
             people: &self.people,

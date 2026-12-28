@@ -540,8 +540,11 @@ impl Page {
                 }
             }
             self.debug.on_record(Ledger::steps_done, lent.clock);
-            if self.front.stands() != Stands::Pause {
-                play.go_through_the_doors(lent.turn.seconds);
+            if self.front.stands() != Stands::Pause
+                && play.go_through_the_doors(lent.turn.seconds)
+            {
+                self.debug.a_walk_begins(play);
+                self.arrival.hold_back();
             }
             play.stock_the_street();
             self.greet_the_day(play, lent);

@@ -383,7 +383,7 @@ impl DebugView {
     /// Writes what is on over the picture that has just been laid, before it is put in its order: what lies in the city,
     /// then what lies over the screen.
     pub fn draw(&mut self, play: &mut Play) {
-        if !play.shows_the_last_picture_of_a_day() {
+        if !play.shows_the_last_picture_of_a_day() && !play.is_indoors() {
             self.draw_in_the_city(play);
         }
         let (list, of, _) = play.under_the_debug_view();

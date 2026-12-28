@@ -100,6 +100,11 @@ pub(crate) fn walk(play: &mut Play, way: Vec2, steps: u32) {
     }
 }
 
+/// The last night's errand has gone through.
+pub(crate) fn do_the_sabotage(play: &mut Play) {
+    play.run.resistance_mut().record_the_sabotage();
+}
+
 /// The baby falls asleep with her at home, and the day is settled.
 pub(crate) fn win(play: &mut Play) {
     let map = &play.city().map;

@@ -213,11 +213,11 @@ impl Play {
     }
 
     /// Once a picture, unless the game is stopped, before it is drawn ([`ports::PicturePart::BuildingsDoors`]): a door under
-    /// her takes her through, and the building's exit into the city.
-    pub fn go_through_the_doors(&mut self, delta: f64) {
+    /// her takes her through, and the building's exit into the city. Answers whether another walk has begun behind it.
+    pub fn go_through_the_doors(&mut self, delta: f64) -> bool {
         let is_stopped = self.pause() == Pause::Still;
         let Some(indoors) = self.indoors.as_mut().filter(|_| !is_stopped) else {
-            return;
+            return false;
         };
         let told_before = self.told.len();
         let her = self.day.her.now();
@@ -234,11 +234,12 @@ impl Play {
                 Told::ReachedTheExit => {
                     self.day.flow.reach_the_exit();
                     self.settle_the_day();
-                    return;
+                    return true;
                 }
                 _ => {}
             }
         }
+        false
     }
 
     /// A section has ended as a day does, and this is what its own rules make of it: a loss costs what they say and is tried

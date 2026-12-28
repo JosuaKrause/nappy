@@ -25,7 +25,9 @@ fn of_the_last_day(tasks: i64) -> RunState {
     let mut run = run_of(4242, &words::run_config(""));
     run.header_mut().set_day(tuning::RUN_LENGTH_DAYS);
     run.resistance_mut().set_progress(tasks);
-    run.resistance_mut().set_sabotage_through(true);
+    if tasks == tuning::RESISTANCE_GOAL {
+        run.resistance_mut().record_the_sabotage();
+    }
     run
 }
 
@@ -153,7 +155,6 @@ fn the_building_is_drawn_and_no_street() {
     go(&mut play, Vec2::ZERO, false);
     let list = picture(&mut play, 1.0);
     let all = names(&play, &list, "");
-    println!("ALL {all:?}");
     assert!(names(&play, &list, "street").is_empty(), "{all:?}");
     assert!(list.now().light.r < 1.0, "it is gloomy");
 }
@@ -166,8 +167,8 @@ fn she_gets_out_of_the_building_and_stands_in_the_dark_city() {
     assert_eq!(written(&mut play), [Some((Walk::Nothing, 1))]);
     continue_on(&mut play);
     assert_eq!(written(&mut play), [Some((Walk::Section, 1))]);
-    let took = walk_out(&mut play, false);
-    println!("TOOK {took:?}");
+    let took = walk_out(&mut play, false).expect("the way out can be walked");
+    assert!(took < play.day.spec.seconds_on_the_clock() / 2.0, "{took}");
     assert_eq!((section(&play), play.flow().mode()), (Section::City, Mode::Brief));
     assert_eq!(play.evening().expect("its brief").title, rows::texts::ESCAPE_CITY);
     assert_eq!(written(&mut play), [Some((Walk::Nothing, 2))]);

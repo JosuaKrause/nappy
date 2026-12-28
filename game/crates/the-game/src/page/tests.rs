@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod day_change;
 mod debug_view;
+mod escape;
 mod kept;
 mod log;
 mod meters;
