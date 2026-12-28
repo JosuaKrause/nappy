@@ -471,6 +471,39 @@ fn the_ground_round_a_place_is_drawn_at_once_and_its_plans_told() {
     assert_eq!(director.ask(ask, &mut street.around()), Sent::Nothing);
 }
 
+/// A dawn asks for a few at a time and has the same street in the end: the same plans in the same order.
+#[test]
+fn a_few_at_a_time_are_what_one_ask_for_all_of_the_ground_draws() {
+    let drawn = |few: Option<u32>| {
+        let mut street = Street::new();
+        let mut director = begun(&mut street, 5);
+        let row = street.row("dog_walker");
+        for along in [70, 60, 64, 62, 66] {
+            let plan = EventPlan::new(&row, at(Cell::new(along, 2)), &[]);
+            a_unit_round_her(&mut street, plan);
+            let unit = street.draw.units.last_mut().expect("one was put there");
+            unit.ground.position = at(Cell::new(along, 2));
+        }
+        let (her, reach) = (street.her.place, 6000.0);
+        let (mut asks, mut placed) = (0, Vec::new());
+        loop {
+            let ask = few.map_or(SendAsk::TheGroundRound(her, reach), |few| {
+                SendAsk::AFewOfTheGroundRound(her, reach, few)
+            });
+            match director.ask(ask, &mut street.around()) {
+                Sent::Placed(plans) => placed.extend(plans),
+                _ => break,
+            }
+            asks += 1;
+        }
+        let at = |id: &facts::PlanId| street.plans.plan(*id).placed_at();
+        (asks, placed.iter().map(at).collect::<Vec<_>>())
+    };
+    let (_, whole) = drawn(None);
+    assert_eq!(whole.len(), 5);
+    assert_eq!(drawn(Some(2)), (3, whole));
+}
+
 #[test]
 fn a_crew_a_unit_draws_as_she_comes_near_is_laid_on_her_way() {
     let mut street = Street::new();

@@ -164,6 +164,26 @@ pub(super) fn draw_round(at: Vec2, reach: f64, around: &mut AroundHer<'_>) -> Op
     (!near.is_empty()).then(|| draw_these(&near, around))
 }
 
+/// The next `few` units of those within `reach`, one at a time: each that touches another of lower rank waits for it, as in
+/// [`draw_round`], so all of them come in that one's order.
+pub(super) fn draw_a_few_round(
+    at: Vec2,
+    reach: f64,
+    few: u32,
+    around: &mut AroundHer<'_>,
+) -> Option<Vec<PlanId>> {
+    let mut all = None;
+    for _ in 0..few {
+        let Some(nearest) = around.draw.undrawn_within(at, reach).first().copied() else {
+            break;
+        };
+        let next = around.draw.next_towards(nearest);
+        let drawn = draw_these(&[next], around);
+        all.get_or_insert_with(Vec::new).extend(drawn);
+    }
+    all
+}
+
 /// Those of `drawn` that are for her walk to place.
 pub(super) fn for_her_walk(drawn: &[PlanId], plans: &dyn DaysPlans) -> Vec<PlanId> {
     let is_for_it = |id: &PlanId| {

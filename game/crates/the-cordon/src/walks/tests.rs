@@ -20,15 +20,11 @@ impl WayFinder for Paths {
     fn passable_at(&self, _: &dyn WorldMap, _: Vec2, _: Mover) -> bool {
         unimplemented!()
     }
-    fn step(&self, _: &dyn WorldMap, from: Vec2, by: Vec2, _: Mover) -> Vec2 {
-        if self.stops.contains(&from) {
-            Vec2::ZERO
-        } else {
-            by
-        }
-    }
-    fn move_to(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover) -> Vec2 {
+    fn step(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover) -> Vec2 {
         unimplemented!()
+    }
+    fn move_to(&self, _: &dyn WorldMap, from: Vec2, to: Vec2, _: Mover) -> Vec2 {
+        if self.stops.contains(&from) { from } else { to }
     }
     fn walk(&self, _: &dyn WorldMap, _: Vec2, _: &[Vec2], _: f64, _: Mover) -> Walked {
         unimplemented!()

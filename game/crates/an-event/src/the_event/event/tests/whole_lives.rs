@@ -2,7 +2,7 @@
 //! needs the core with whatever of the crate's modules its row asks for, which is why they stand together.
 //!
 //! Carries over cases of `tests/test_event_grab.gd`, `test_events_scenery.gd`, `test_events_scheduler.gd`,
-//! `test_seals.gd` and `tests/finale_rig.gd`.
+//! `test_event_phase.gd`, `test_seals.gd` and `tests/finale_rig.gd`.
 
 use super::*;
 use base::{Cell, CellRect};
@@ -86,12 +86,13 @@ fn through_a_flock(offset: f64) -> f64 {
     net_of_a_pass(&mut street, &mut event, from, Vec2::RIGHT, seconds)
 }
 
-/// A loose dog met as it is sent: made just out of her sight with its warning behind it, running down her line.
-fn past_a_loose_dog() -> f64 {
+/// A loose dog met as it is sent: made just out of her sight with its warning behind it, running down her line, her
+/// line `off` px to the side of its own.
+fn past_a_loose_dog(off: f64) -> f64 {
     let mut street = Street::new();
     let row = named(&street, "loose_dog");
     let lead = base::offscreen::min_boundary();
-    let from = here() - Vec2::new(lead, 0.0);
+    let from = here() + Vec2::new(-lead, off);
     street.put_her(from);
     let spawn = Spawn {
         route: vec![here(), here() - Vec2::new(4000.0, 0.0)],
@@ -109,12 +110,53 @@ fn past_a_loose_dog() -> f64 {
     net
 }
 
+/// A row she walks up to, placed at dawn and walking its way, met from 500 px ahead of it with her line `off` px to
+/// the side, its warning long over. Averaged over the beat of its noise, since she may come on it at any moment of it.
+fn past_one_walked_up_to(id: &str, off: f64) -> f64 {
+    const BEATS: u32 = 8;
+    let row = named(&Street::new(), id);
+    let beat = if row.pulses_every() > 0.0 {
+        row.pulses_every()
+    } else {
+        1.0
+    };
+    let mut total = 0.0;
+    for phase in 0..BEATS {
+        let mut street = Street::new();
+        let start = here() - Vec2::new(500.0, 0.0);
+        let spawn = Spawn {
+            route: vec![start, start + Vec2::new(2000.0, 0.0)],
+            ..Spawn::at(&row, start, Vec2::RIGHT)
+        };
+        street.put_her(here() + Vec2::new(0.0, 3000.0));
+        let mut event = street.make_with(&spawn, &crate::EveryAbility);
+        let warm = row.telegraphs_for() + 0.05 + beat * f64::from(phase) / f64::from(BEATS);
+        street.step(&mut event, warm);
+        let from = event.now().place + Vec2::new(500.0, off);
+        total += net_of_a_pass(&mut street, &mut event, from, Vec2::LEFT, 10.0);
+    }
+    total / f64::from(BEATS)
+}
+
+/// Walking past somebody she walks up to is never free on a sidewalk, and the dog off its lead stays dearer than the
+/// dog on one (the player: what matters is walking past them, and the loose one needs to be more intense).
+#[test]
+fn a_whole_pass_costs_something_and_a_loose_dog_costs_more_than_a_dog_walker() {
+    for off in [0.0, 20.0, 40.0] {
+        let walker = past_one_walked_up_to("dog_walker", off);
+        let yeller = past_one_walked_up_to("homeless_yeller", off);
+        let loose = past_a_loose_dog(off);
+        assert!(walker > 0.0 && yeller > 0.0, "{off} px: {walker}, {yeller}");
+        assert!(loose > walker, "{off} px: loose {loose}, walked {walker}");
+    }
+}
+
 /// A flock going up in the pram's face is the louder of the two meetings, and walking round its birds costs far less
 /// than walking through them.
 #[test]
 fn walking_through_a_flock_costs_more_than_passing_a_loose_dog() {
     let through = through_a_flock(0.0);
-    let dog = past_a_loose_dog();
+    let dog = past_a_loose_dog(0.0);
     assert!(through > dog, "through {through}, the dog {dog}");
     let row = Street::new().rows.by_id("pigeon_flock").expect("a row");
     let spread = row.flock().spread();

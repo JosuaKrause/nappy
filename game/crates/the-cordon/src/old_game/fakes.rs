@@ -119,11 +119,15 @@ impl WayFinder for RecordedWays {
     fn passable_at(&self, _: &dyn WorldMap, _: Vec2, _: Mover) -> bool {
         unimplemented!("not asked by the cordon")
     }
-    fn step(&self, _: &dyn WorldMap, from: Vec2, by: Vec2, _: Mover) -> Vec2 {
-        self.0.of(&format!("ns {} {}", v(from), v(by))).place()
-    }
-    fn move_to(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover) -> Vec2 {
+    fn step(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover) -> Vec2 {
         unimplemented!("not asked by the cordon")
+    }
+    /// The old cordon asked its `Navigator.step()`, which answered the part of the step that is taken; here it is asked for
+    /// the place, which is `to` itself where the whole step is.
+    fn move_to(&self, _: &dyn WorldMap, from: Vec2, to: Vec2, _: Mover) -> Vec2 {
+        let by = to - from;
+        let taken = self.0.of(&format!("ns {} {}", v(from), v(by))).place();
+        if taken == by { to } else { from + taken }
     }
     fn walk(
         &self,
