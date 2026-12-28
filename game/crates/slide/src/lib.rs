@@ -24,7 +24,7 @@ mod motion;
 use base::{Vec2, angles};
 use body::Body;
 use motion::{Motion, test_motion};
-use ports::{Slid, Slide, SolidNearHer, SolidOf};
+use ports::{Contact, Slid, Slide, SolidNearHer};
 
 /// How often what is left of a way is laid along what was met (`CharacterBody2D.max_slides`).
 const SLIDES: usize = 4;
@@ -53,14 +53,14 @@ impl Slide for BodySlide {
         let against = by.normalized() * -1.0;
         let mut slid = Slid {
             to: from,
-            touched: Vec::new(),
+            met: Vec::new(),
         };
         let mut left = by;
         for turn in 0..SLIDES {
             let went = test_motion(slid.to, stroller, left, &near, true);
             slid.to += went.travel;
             let Some(hit) = &went.hit else { break };
-            touch(&mut slid.touched, hit.of);
+            slid.met.push(contact(hit));
             if went.remainder.is_zero_approx() {
                 break;
             }
@@ -84,7 +84,7 @@ impl Slide for BodySlide {
         let went = test_motion(from, stroller, by, &Near::of(from, by, solid), false);
         Slid {
             to: from + on_its_line(&went, by),
-            touched: went.hit.iter().map(|hit| hit.of).collect(),
+            met: went.hit.iter().map(contact).collect(),
         }
     }
 }
@@ -102,9 +102,11 @@ fn is_straight_in(normal: Vec2, against: Vec2, along_from: f64) -> bool {
     along_from != 0.0 && normal.dot(against) >= f64::from(least)
 }
 
-fn touch(touched: &mut Vec<SolidOf>, of: SolidOf) {
-    if !touched.contains(&of) {
-        touched.push(of);
+fn contact(hit: &motion::Hit) -> Contact {
+    Contact {
+        of: hit.of,
+        at: hit.at,
+        normal: hit.normal,
     }
 }
 
