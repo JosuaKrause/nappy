@@ -108,7 +108,7 @@ fn one_watch(city: (i64, i64), kind: Kind, her: Vec2, row: &'static str, walk: W
     let mut tally = Tally::default();
     watch(city, &spot, walk, Sends::Once(row), &mut tally);
     assert!(
-        tally.of(&tally.seen_by_row, row) > 0,
+        tally.of(&tally.seen_as_sent, &format!("{kind:?} {row}")) > 0,
         "a {row} was sent and seen: {tally:?}"
     );
     assert!(tally.faults.is_empty(), "{}", tally.faults.join("\n"));
@@ -224,13 +224,13 @@ fn assert_nothing_is_empty(spots: &[Spot], tally: &Tally) {
             }
         }
     }
-    // Past a paved box a car that comes toward her would cross the paving on its first leg, so none may be sent.
-    for kind in kinds
-        .into_iter()
-        .filter(|kind| *kind != Kind::PastAPavedBox)
-    {
-        if tally.of(&tally.seen_by_kind, &format!("{kind:?}")) == 0 {
-            empty.push(format!("nothing seen at a place {kind:?}"));
+    // Every row the old suite walked from a kind of place is sent there and seen.
+    for kind in kinds {
+        let rows: BTreeSet<&str> = watches_of(kind).into_iter().map(|(row, _)| row).collect();
+        for row in rows {
+            if tally.of(&tally.seen_as_sent, &format!("{kind:?} {row}")) == 0 {
+                empty.push(format!("no {row} sent and seen at a place {kind:?}"));
+            }
         }
     }
     for row in CARS {
@@ -260,11 +260,9 @@ fn assert_nothing_is_empty(spots: &[Spot], tally: &Tally) {
 /// What the watches came to.
 #[derive(Debug, Default)]
 struct Tally {
-    seen_by_row: BTreeMap<String, usize>,
-    seen_by_kind: BTreeMap<String, usize>,
+    /// The rows sent for that were in her view, by the kind of place and the row.
+    seen_as_sent: BTreeMap<String, usize>,
     sent_by_axis: BTreeMap<String, usize>,
-    /// What was watched at a place of each kind, per row, and what of it was in her view.
-    sent_and_seen: BTreeMap<String, (usize, usize)>,
     cars_seen: usize,
     long_watched: usize,
     followed: usize,
@@ -288,8 +286,7 @@ impl Tally {
     /// What another city's watches came to, on top.
     fn add(&mut self, other: Self) {
         for (into, from) in [
-            (&mut self.seen_by_row, other.seen_by_row),
-            (&mut self.seen_by_kind, other.seen_by_kind),
+            (&mut self.seen_as_sent, other.seen_as_sent),
             (&mut self.sent_by_axis, other.sent_by_axis),
             (&mut self.corners, other.corners),
             (&mut self.three_legs, other.three_legs),
@@ -298,10 +295,6 @@ impl Tally {
             for (key, count) in from {
                 *into.entry(key).or_insert(0) += count;
             }
-        }
-        for (key, (sent, seen)) in other.sent_and_seen {
-            let into = self.sent_and_seen.entry(key).or_insert((0, 0));
-            *into = (into.0 + sent, into.1 + seen);
         }
         self.cars_seen += other.cars_seen;
         self.long_watched += other.long_watched;
@@ -681,18 +674,13 @@ fn note(
     );
     for one in watched.values() {
         let kind = format!("{:?}", spot.kind);
-        let sent_and_seen = tally
-            .sent_and_seen
-            .entry(format!("{kind} {}", one.row))
-            .or_insert((0, 0));
-        sent_and_seen.0 += 1;
-        sent_and_seen.1 += usize::from(one.seen_for > 0.0);
         if one.is_the_one {
             Tally::count(&mut tally.sent_by_axis, &format!("{} {axis}", one.row));
         }
         if one.seen_for > 0.0 {
-            Tally::count(&mut tally.seen_by_row, &one.row);
-            Tally::count(&mut tally.seen_by_kind, &kind);
+            if one.is_the_one {
+                Tally::count(&mut tally.seen_as_sent, &format!("{kind} {}", one.row));
+            }
             tally.cars_seen += usize::from(one.is_a_car());
             tally.long_watched += usize::from(one.is_a_car() && one.seen_for > LONG_WATCH);
             if dead_end && one.turned_a_corner_live {
