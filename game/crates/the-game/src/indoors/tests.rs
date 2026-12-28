@@ -3,7 +3,6 @@
 
 use super::*;
 use crate::words::run_config;
-use facts::WorldMap as _;
 use paint::{FakePictures, PictureNow};
 use ports::HoldsGround as _;
 
