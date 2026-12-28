@@ -1,7 +1,7 @@
 # Drawing an SVG family and rendering it
 
 Read this before drawing or revising an SVG and before rendering one for review: how a family is
-drawn so its views and states agree, and how a source preview is made with the game's own parser.
+drawn so its views and states agree, and how a source preview is made with the baker's painter.
 
 ## Draw and compare
 
@@ -69,9 +69,12 @@ not this one:
   or attribute it does not know, a color name it does not know, XML that is not well formed), though
   Godot's reader may draw it without what is named. Change the drawing: the new game's bake stops
   on it.
-- **`rgba()`, a hex color with an alpha, `transparent` and `inherit` as a paint are painted black by
-  Godot's reader**, and the preview says so in a `note:` line. Write `none`, or a color with
-  `fill-opacity` or `stroke-opacity`.
+- **A paint Godot's reader does not read, it paints black or not at all, without a word.** It reads a
+  color's name, `#rgb`, `#rrggbb`, `rgb()` of three values with commas, `hsl()` of three values with
+  no unit on the hue, `none`, `currentColor` and `url()`, as far as drawings made for it showed.
+  The preview names any other paint in a `note:` line: `rgba()`, a hex color with an alpha,
+  `transparent`, `inherit`, `rgb()` without commas or with a fourth value, `hsla()` among them. Write
+  `none`, or a color with `fill-opacity` or `stroke-opacity`.
 - **Smoothed edges differ a little, a dash on a curve begins a pixel or so otherwise, and where a
   stroke crosses itself Godot's pixel is the more solid one.** To see the old game's own pixels, bake
   (`tools/bake-atlases.sh`) and read the page.

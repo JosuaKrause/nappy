@@ -28,7 +28,9 @@ background). Two SVGs with one name are refused. It needs cargo, the pinned one 
 A drawing the painter cannot paint (a text, a mask, a filter, an image, an unknown element or
 attribute, XML that is not well formed) fails with its name, though Godot's reader may draw it in the
 old game. Where both paint, their smoothed edges differ a little, and where a stroke crosses itself
-Godot's pixel is the more solid one.
+Godot's pixel is the more solid one. A paint Godot's reader does not read (rgba(), a hex color with
+an alpha, transparent, rgb() without commas, ...), which it paints black or not at all, is named in a
+line beginning `note:`.
 
   --out DIR          where the pictures are written (created if missing)
   --scale N          pixels per asset unit; give it more than once for more scales

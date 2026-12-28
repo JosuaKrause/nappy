@@ -53,10 +53,14 @@ The limit: the pairs are still pictures; nothing was watched moving.
 `preview-ten-drawings.webp` shows ten drawings at scale 4: Godot's reader, the baker's painter and where
 they differ. At scale 4, 17 of 365 drawings have a pixel over 64, on edges, and the largest is 114.
 
-Drawings made to find where the two read a file differently gave these, and nothing else:
+Drawings made to find where the two read a file differently gave these; they are not every form there
+is:
 
-- `rgba()`, a hex color with an alpha, `transparent` and `inherit` as a paint are **painted black by
-  Godot**, silently. No drawing under `art/` writes one. The preview says so for a drawing that does.
+- A paint Godot does not read it **paints black or not at all**, silently: `rgba()`, a hex color with an
+  alpha, `transparent`, `inherit`, `rgb()` without commas, with a fourth value or out of range,
+  `hsla()`, `hsl()` with a unit on the hue or a fourth value. It reads a color's name, `#rgb`,
+  `#rrggbb`, `rgb()` of three values with commas, `hsl()` with no unit on the hue, `none`,
+  `currentColor` and `url()`. No drawing under `art/` writes another. The preview names one that does.
 - Godot draws, and the painter refuses by name: a text (`art/logo.svg` and `art/icon_stroller.svg`,
   which no sheet holds), XML that is not well formed, a missing namespace, a color name or an attribute
   the painter does not know, a shape of no width.

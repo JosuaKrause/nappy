@@ -5,7 +5,7 @@ use std::fs;
 use bake_without_godot::picture::Picture;
 use bake_without_godot::svg::rasterize;
 
-use super::godot::painted_black;
+use super::godot::not_read_by_godot;
 use super::{parse, render};
 
 fn words(line: &str) -> Vec<String> {
@@ -52,24 +52,75 @@ fn a_render_at_one_is_what_is_baked_and_a_scale_grows_the_canvas() {
     fs::remove_dir_all(&folder).unwrap();
 }
 
+/// Each form as drawings made for it showed Godot's reader to take it.
 #[test]
-fn a_paint_godot_paints_black_is_named_once_and_a_known_one_is_not() {
-    let source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"8\">\
+fn a_paint_godot_does_not_read_is_told_from_one_it_does() {
+    let drawing = |paint: &str| {
+        format!("<svg xmlns=\"http://www.w3.org/2000/svg\"><rect fill=\"{paint}\"/></svg>")
+    };
+    for read in [
+        "red",
+        "RED",
+        "cornflowerblue",
+        "none",
+        "currentColor",
+        "url(#g)",
+        "#abc",
+        "#AABBCC",
+        "rgb(1,2,3)",
+        "RGB( 200 , 60 , 40 )",
+        "rgb(80%,20%,20%)",
+        "hsl(10,80%,50%)",
+        "hsl(10 80% 50%)",
+        "hsl(-10,80%,50%)",
+    ] {
+        assert_eq!(
+            not_read_by_godot(&drawing(read)),
+            Vec::<String>::new(),
+            "{read}"
+        );
+    }
+    for unread in [
+        "transparent",
+        "inherit",
+        "#C438",
+        "#c0403080",
+        "rgba(1,2,3,0.5)",
+        "rgb(200 60 40)",
+        "rgb(200,60,40,0.5)",
+        "rgb(200 60 40 / 0.5)",
+        "rgb(300,60,40)",
+        "rgb(80%,20,20)",
+        "hsla(10,80%,50%,0.5)",
+        "hsl(10deg,80%,50%)",
+        "hsl(0.25turn 80% 50%)",
+        "hsl(10,80%,50%,0.5)",
+        "hsl(10,80,50)",
+        "hwb(10 20% 20%)",
+    ] {
+        assert_eq!(
+            not_read_by_godot(&drawing(unread)),
+            [format!("fill: {unread}")],
+            "{unread}"
+        );
+    }
+}
+
+#[test]
+fn a_paint_is_found_wherever_it_is_written_and_named_once() {
+    let source = "<svg xmlns=\"http://www.w3.org/2000/svg\" color=\"#c408\">\
         <!-- transparent in words -->\
         <rect fill=\"transparent\" stroke=\"#123456\"/><rect fill=\"transparent\"/>\
-        <path style=\"stroke: rgba(1,2,3,0.5); fill: #C408\" data-note=\"inherit\"/>\
+        <path style=\"stroke: rgb(1 2 3); fill: red\" data-note=\"inherit\"/>\
         <stop stop-color=\"#c0403080\"/></svg>";
     assert_eq!(
-        painted_black(source),
+        not_read_by_godot(source),
         [
+            "color: #c408",
             "fill: transparent",
-            "stroke: rgba(1,2,3,0.5)",
-            "fill: #C408",
+            "stroke: rgb(1 2 3)",
             "stop-color: #c0403080"
         ]
     );
-    let known = "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect fill=\"#abc\" stroke=\"rgb(1,2,3)\" \
-        color=\"red\"/></svg>";
-    assert_eq!(painted_black(known), Vec::<String>::new());
-    assert_eq!(painted_black("<svg"), Vec::<String>::new());
+    assert_eq!(not_read_by_godot("<svg"), Vec::<String>::new());
 }

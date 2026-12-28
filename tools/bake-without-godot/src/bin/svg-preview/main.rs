@@ -98,10 +98,10 @@ fn main() -> ExitCode {
     for file in &arguments.files {
         // A file that cannot be read is told by the render below.
         let source = std::fs::read_to_string(file).unwrap_or_default();
-        for written in godot::painted_black(&source) {
+        for written in godot::not_read_by_godot(&source) {
             println!(
-                "note: {}: Godot's reader does not know `{written}` and paints black there, so the \
-                 old game shows it otherwise than this picture",
+                "note: {}: Godot's reader does not read `{written}` and paints black there, or \
+                 nothing, so the old game shows it otherwise than this picture",
                 file.display()
             );
         }

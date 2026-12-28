@@ -4,13 +4,17 @@
 The script is copied into a temporary repository with a stand-in `cargo`, whose built program writes a
 page and the manifest the real one writes, and a stand-in Godot that records its launches. Held here:
 the flags mean for that bake what they mean for Godot's, `--check` builds and bakes nothing, and with
-the word `BAKER` turned a plain call takes it and starts no engine.
+`BAKER` naming it a plain call takes it and starts no engine.
+
+**Every case sets the word `BAKER` in its own copy**, so that the tests say the same whichever baker
+the checked-in script names.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -61,9 +65,11 @@ class BakeWithoutGodotTests(unittest.TestCase):
             "bake-atlases.sh",
             "lib_baker_cargo.sh",
             "lib_disk_headroom.sh",
+            "lib_godot_import.sh",
             "lib_platform.sh",
         ):
             shutil.copy2(TOOLS / name, self.root / "tools" / name)
+        self.set_baker("godot")
         (self.root / "tools/game.sh").write_text("RUST=0.0.0\n")
         (self.root / "art/ui/a.svg").write_text("<svg/>")
         (self.root / "assets/atlases/membership.json").write_text(
@@ -102,17 +108,20 @@ class BakeWithoutGodotTests(unittest.TestCase):
         path = self.root / name
         return path.read_text().splitlines() if path.exists() else []
 
-    def turn_the_word(self) -> None:
+    def set_baker(self, word: str) -> None:
         script = self.root / "tools/bake-atlases.sh"
-        text = script.read_text()
-        self.assertEqual(text.count("\nBAKER=godot\n"), 1, "the one line the switch turns")
-        script.write_text(text.replace("\nBAKER=godot\n", "\nBAKER=without-godot\n"))
+        text, found = re.subn(r"(?m)^BAKER=.*$", f"BAKER={word}", script.read_text())
+        self.assertEqual(found, 1, "the one line that says which baker a plain call takes")
+        script.write_text(text)
 
     def test_check_on_a_tree_never_baked_says_so_and_builds_nothing(self) -> None:
         result = self.bake("--without-godot", "--check")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("no bake manifest", result.stderr)
         self.assertIn("run tools/bake-atlases.sh --without-godot", result.stderr)
+        self.assertEqual(self.calls("cargo-calls"), [])
+        self.set_baker("without-godot")
+        self.assertIn("run tools/bake-atlases.sh to rebuild", self.bake("--check").stderr)
         self.assertEqual(self.calls("cargo-calls"), [])
 
     def test_a_bake_is_made_once_and_forced_again(self) -> None:
@@ -154,14 +163,19 @@ class BakeWithoutGodotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("still stale", result.stderr)
 
-    def test_with_the_word_turned_a_plain_call_starts_no_engine(self) -> None:
-        self.turn_the_word()
+    def test_with_the_word_without_godot_a_plain_call_starts_no_engine(self) -> None:
+        self.set_baker("without-godot")
         for flags in ((), ("--check",), ("--force",), ("--svg",)):
             result = self.bake(*flags)
             self.assertEqual(result.returncode, 0, f"{flags}: {result.stdout}{result.stderr}")
         self.assertEqual(len(self.calls("bakes")), 3)
         self.assertEqual(self.calls("godot-calls"), [])
-        self.assertIn("run tools/bake-atlases.sh to rebuild", self.bake("--check").stderr)
+
+    def test_with_the_word_godot_a_plain_call_does_not_take_the_other_bake(self) -> None:
+        self.bake("--force")
+        self.assertEqual(self.calls("bakes"), [])
+        self.assertEqual(self.calls("cargo-calls"), [])
+        self.assertNotEqual(self.calls("godot-calls"), [])
 
 
 if __name__ == "__main__":
