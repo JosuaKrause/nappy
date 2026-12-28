@@ -91,7 +91,17 @@ fn her_way_her_mark_and_the_backdrop_are_to_be_seen() {
     assert!(list.drawn()[0].tint.a >= 0.5, "the backdrop");
     let corners = mark(&list);
     let across = corners[1].distance_to(corners[2]) * ON_A_PHONE;
-    assert!(across >= 6.0, "her mark is {across} px wide on a phone");
+    let back = (corners[1] + corners[2]) * 0.5;
+    let long = corners[0].distance_to(back) * ON_A_PHONE;
+    assert!(across >= 6.0 && long >= 6.0, "her mark: {across} by {long}");
+    let [white, line] = &list.drawn()[list.drawn().len() - 2..] else {
+        unreachable!("two shapes");
+    };
+    assert!(white.tint.a >= 0.5, "her mark");
+    let Shape::Line(_, wide) = line.what else {
+        panic!("the line round her: {line:?}");
+    };
+    assert!(wide * ON_A_PHONE >= 1.0, "the line round her is {wide} px");
 }
 
 #[test]
@@ -301,7 +311,15 @@ fn read_the_words(list: &DrawList) -> Vec<(Swatch, &str, Vec2, f64)> {
             continue;
         };
         let swatch = match before.as_slice() {
-            [square] if matches!(square.what, Shape::Filled(_)) => Swatch::Square(square.tint),
+            [
+                square @ Drawn {
+                    what: Shape::Filled(on),
+                    ..
+                },
+            ] => {
+                assert!(on.size.x() * ON_A_PHONE >= 6.0, "the square of {words}");
+                Swatch::Square(square.tint)
+            }
             [point] => Swatch::Point(point.tint),
             [_, _] => Swatch::Cross,
             other => panic!("before {words}: {other:?}"),
@@ -326,6 +344,7 @@ fn each_line_says_what_its_color_or_shape_means_in_letters_a_phone_reads() {
         .find(|one| matches!(one.what, Shape::Text { .. }))
         .expect("words")
         .tint;
+    assert!(ink.a >= 0.5, "the words");
     let said: Vec<(Swatch, &str)> = lines
         .iter()
         .map(|&(swatch, words, ..)| (swatch, words))
