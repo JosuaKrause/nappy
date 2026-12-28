@@ -1,3 +1,5 @@
+//! Holds too the pixel case of `tests/test_building_rooms.gd`: a grate lies in the basement's picture under every vent.
+
 use super::*;
 use crate::building::Building;
 use base::{CitySizes, GroundRule, StreetLattice, palette};
@@ -6,7 +8,6 @@ use paint::{FakePictures, PictureNow};
 use rows::EventCatalogue;
 use rows::city_kit::drawn_art;
 use std::rc::Rc;
-//! With them the pixel case of `tests/test_building_rooms.gd`: a grate lies in the basement's picture under every vent.
 
 /// Every picture the rooms ask for, each of a size of its own.
 fn pictures() -> FakePictures {
