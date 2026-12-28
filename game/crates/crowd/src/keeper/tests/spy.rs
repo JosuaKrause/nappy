@@ -125,6 +125,9 @@ impl CrowdBody for Spy {
     fn end_the_plan(&mut self) {
         self.say("end_the_plan".into());
     }
+    fn hear_of_the_line(&mut self, _: &Streets<'_>) {
+        self.say("hear_of_the_line".into());
+    }
     fn hear_of_the_cars(&mut self, streets: &Streets<'_>) {
         self.say("hear_of_the_cars".into());
         if let CrowdId::Walker(who) = self.body.now.id

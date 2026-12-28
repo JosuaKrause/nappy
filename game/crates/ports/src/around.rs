@@ -64,8 +64,10 @@ pub trait Fronts {
     fn house_doors(&self) -> &FrontPlaces;
     /// The opening of every way in, for sacks that are put down beside none.
     fn doorways(&self) -> Vec<Rect>;
-    /// The wall where sheets are pasted, before which no heap of sacks lies.
-    fn sheet_ground(&self) -> Vec<Rect>;
+    /// The ground before every place of today whose sheet is whole in `posters`, on which no heap that stops her lies. **Asked
+    /// of the run and not of what hangs**: a house whose wall fell this morning, or stands again, has other places than it was
+    /// pasted by.
+    fn sheet_ground(&self, posters: &facts::PosterState) -> Vec<Rect>;
     /// Of the fronts whose foot is at the height `wall`, the x of the way in nearest `near`, one each: a road that is dug up
     /// keeps a bridge before every one.
     fn ways_in_along(&self, wall: f64, near: f64) -> Vec<f64>;
@@ -987,7 +989,7 @@ impl Fronts for FakeFronts {
     fn doorways(&self) -> Vec<Rect> {
         vec![self.home]
     }
-    fn sheet_ground(&self) -> Vec<Rect> {
+    fn sheet_ground(&self, _posters: &facts::PosterState) -> Vec<Rect> {
         Vec::new()
     }
     fn ways_in_along(&self, wall: f64, _near: f64) -> Vec<f64> {

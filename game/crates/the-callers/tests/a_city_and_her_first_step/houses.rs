@@ -513,7 +513,7 @@ impl Fronts for Houses {
     fn doorways(&self) -> Vec<Rect> {
         Vec::new()
     }
-    fn sheet_ground(&self) -> Vec<Rect> {
+    fn sheet_ground(&self, _: &facts::PosterState) -> Vec<Rect> {
         Vec::new()
     }
     fn ways_in_along(&self, _wall: f64, _near: f64) -> Vec<f64> {

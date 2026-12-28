@@ -5,7 +5,9 @@ use super::*;
 use crate::tests::seen;
 use base::{Color, Rect, Vec2};
 use facts::BodyStance;
-use paint::{DrawList, Drawn, Layer, Look, PictureId, PictureNow, Pictures, Region, Shape, Shine};
+use paint::{
+    DrawList, Drawn, Layer, Look, PartOf, PictureId, PictureNow, Pictures, Region, Shape, Shine,
+};
 use ports::{
     Caret, EventNow, EventPhase, EventSeen, FarGuardSeen, FigurePose, FrontParts, GuardNow,
     ModelledFigure, PostsSeen,
@@ -662,6 +664,43 @@ fn a_roadblocks_men_stand_at_their_own_feet_and_the_one_after_her_is_drawn_once_
         one.phase = EventPhase::BarrierAlone;
         assert_eq!(men(&one).len(), 2);
     }
+}
+
+/// While its men stand at it the whole of a roadblock is one thing; once one is after her it is he, and the barrier with the
+/// other man is the street's again; the one who walks away never was.
+#[test]
+fn the_man_who_set_off_from_a_roadblock_is_what_is_after_her() {
+    let mut one = standing("roadblock");
+    let loud = |one: &EventSeen| {
+        let all = laid(&roadblock(), one);
+        let its = all.iter().filter(|(name, d)| {
+            d.of == PartOf::TheThing && d.layer == Layer::Entities && !name.is_empty()
+        });
+        let (barriers, men): (Vec<_>, Vec<_>) = its.partition(|(name, _)| name.contains("barrier"));
+        [barriers.len(), men.len()]
+    };
+    let far_guard = Some(FarGuardSeen {
+        place: Vec2::new(300.0, 300.0),
+        place_before: Vec2::new(300.0, 300.0),
+        heading: Vec2::RIGHT,
+        travelled: 4.0,
+        way: 0,
+    });
+    one.posts = Some(PostsSeen {
+        chaser_side: 0,
+        posted: vec![-1, 1],
+        far_guard: None,
+    });
+    let [barriers, men] = loud(&one);
+    assert!(barriers > 0 && men == 2);
+    one.posts = Some(PostsSeen {
+        chaser_side: -1,
+        posted: vec![1],
+        far_guard,
+    });
+    assert_eq!(loud(&one), [0, 1]);
+    one.phase = EventPhase::BarrierAlone;
+    assert_eq!(loud(&one), [barriers, 1]);
 }
 
 #[test]
@@ -1327,6 +1366,11 @@ fn a_crash_has_its_cars_steam_and_every_person_on_the_place_it_happened_each_wit
         for person in scene.people() {
             assert_eq!(standing(&person.picture(now)), 1, "and each person once");
         }
+        let loud = all.iter().filter(|(_, d)| {
+            d.of == PartOf::TheThing && matches!(d.layer, Layer::Entities | Layer::Ground)
+        });
+        let loud: Vec<&String> = loud.map(|(name, _)| name).collect();
+        assert_eq!(loud, [&scene.picture()], "the cars alone are what is loud");
         let road = lies(&all, &scene.on_the_road(), Layer::Ground);
         assert_eq!(road.position, one.place - scene.middle_of_the_road());
         let shadow = lies(&all, &scene.shadow(), Layer::Shadows);

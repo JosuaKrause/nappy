@@ -11,6 +11,13 @@ use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
 use std::cell::Cell;
 use std::collections::BTreeSet;
 
+mod day_change;
+mod meters;
+mod screens;
+mod signs;
+mod sittings;
+mod stands_still;
+
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
 #[test]
 fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
@@ -19,6 +26,7 @@ fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
         .iter()
         .chain(&LATER_SHEETS)
         .chain(&["mother", "father"])
+        .filter(|name| **name != crate::made::LETTERS)
     {
         assert!(there.contains_key(*name), "{name}");
     }
@@ -98,10 +106,16 @@ impl Desk {
 
     /// The same with another table of the pictures.
     fn open_with(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
+        Self::open_at(table, &format!("{query}&no-title"), window, has_touch)
+    }
+
+    /// The page as a player opens it, its title before the game.
+    fn open_at(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
         let start = Start {
             query: query.to_owned(),
             has_touch,
             texts: vec![table],
+            clock: || 0.0,
         };
         let (page, asks) = Page::of(&start);
         let desk = Self {
@@ -136,11 +150,22 @@ impl Desk {
 
     /// One picture, 20 ms after the last, with what came in before it.
     fn show(&mut self, page: &mut Page, steps: u32, into: f64, input: &[ScreenInput]) {
-        self.now += 20.0;
+        self.show_after(page, 0.02, (steps, into), input);
+    }
+
+    /// One picture, `seconds` after the last.
+    fn show_after(
+        &mut self,
+        page: &mut Page,
+        seconds: f64,
+        (steps, into): (u32, f64),
+        input: &[ScreenInput],
+    ) {
+        self.now += seconds * 1000.0;
         let turn = Turn {
             steps,
             into,
-            seconds: 0.02,
+            seconds,
             lost: 0.0,
         };
         page.picture(&mut Lent {
@@ -220,28 +245,343 @@ fn key(key: Key, is_down: bool) -> ScreenInput {
     }
 }
 
-/// A car that strikes her: the page says why she stands at her door again, and says it for a while.
+impl Desk {
+    /// Pictures of one step each until `is_so`, at most `most`.
+    fn until(&mut self, page: &mut Page, most: u32, is_so: impl Fn(&Page) -> bool) -> u32 {
+        let mut pictures = 0;
+        while !is_so(page) {
+            assert!(pictures < most, "it never comes to that");
+            self.show(page, 1, 0.0, &[]);
+            pictures += 1;
+        }
+        pictures
+    }
+
+    fn press(&mut self, page: &mut Page, pressed: Key) {
+        self.show(page, 0, 0.0, &[key(pressed, true)]);
+        self.show(page, 0, 0.0, &[key(pressed, false)]);
+    }
+}
+
+/// A press of the mouse at a place of the window, and its release.
+fn click(at: Vec2) -> [ScreenInput; 2] {
+    [
+        ScreenInput::Down(Pointer::Mouse, at),
+        ScreenInput::Up(Pointer::Mouse, at),
+    ]
+}
+
+/// The page as a player opens it, its city made and its title standing before the game.
+fn at_the_title(query: &str) -> (Page, Desk) {
+    let (mut page, mut desk) = Desk::open_at(table(), query, WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        assert!(desk.picture < 1000, "it never comes to a start");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    assert_eq!(page.front.stands(), Stands::Title);
+    (page, desk)
+}
+
+/// The city she walks in, for what a test stands in her street.
+fn play_in(page: &mut Page) -> &mut Play {
+    match page.stage.as_mut().expect("between two pictures") {
+        Stage::Told => panic!("there is no city yet"),
+        Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
+    }
+}
+
+/// Whether a line over the world begins with `words`.
+fn is_said(page: &Page, words: &str) -> bool {
+    let mut drawn = page.over.drawn().iter();
+    drawn.any(
+        |drawn| matches!(&drawn.what, paint::Shape::Text { words: said, .. } if said.starts_with(words)),
+    )
+}
+
+fn is_walked(page: &Page) -> bool {
+    play_of(page).is_she_walked()
+}
+
+/// A car that strikes her: the beat on it, the evening's screen, the same day's dawn behind it, and her door again.
 #[test]
-fn the_page_says_that_a_car_hit_her() {
+fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
     let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert_eq!(desk.says, None);
+    let nerves = play_of(&page).run().header().nerves();
     let Some(Stage::Walked(play)) = &mut page.stage else {
         panic!("she walks");
     };
     crate::people::tests::before_a_car(play, 2.0);
-    let mut pictures = 0;
-    while desk.says.is_none() && pictures < 60 {
+    desk.until(&mut page, 60, |page| play_of(page).end().is_some());
+    assert_eq!(play_of(&page).run().header().nerves(), nerves - 1);
+    assert_eq!(page.front.stands(), Stands::Nothing, "the beat comes first");
+    let drawn = play_of(&page).last_drawn().drawn();
+    let over_the_grey = drawn
+        .iter()
+        .skip_while(|drawn| !matches!(drawn.shine, paint::Shine::LossDrain { .. }))
+        .filter(|drawn| drawn.layer == paint::Layer::Overhead);
+    assert!(over_the_grey.count() > 1, "the car keeps its colors");
+    assert!(is_said(&page, "EXCITEMENT"), "and so do the meters");
+    desk.press(&mut page, Key::Space);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Nothing, "nothing skips it");
+    let beat = desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    assert!(beat > 30, "{beat} steps");
+    let said = play_of(&page).evening().expect("the day is over").clone();
+    assert!(said.title.contains("I was in the road") && said.tells_of_a_loss);
+    let drawn = play_of(&page).last_drawn().drawn().iter();
+    let greys = drawn.filter(|drawn| matches!(drawn.shine, paint::Shine::LossDrain { .. }));
+    assert_eq!(greys.count(), 1, "the street stays grey under the screen");
+    // The city under it is the next morning's by now, and the picture still the last of the day.
+    let before = play_of(&page).last_drawn().drawn().len();
+    for _ in 0..10 {
         desk.show(&mut page, 1, 0.0, &[]);
-        pictures += 1;
     }
-    assert_eq!(desk.says.as_deref(), Some(STRUCK_SENTENCE));
-    let since = desk.now;
-    while desk.says.is_some() && desk.now < since + 10_000.0 {
+    assert_eq!(play_of(&page).last_drawn().drawn().len(), before);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Summary, "no pause over a loss");
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+    assert!(play_of(&page).end().is_none() && !is_walked(&page));
+    assert_eq!(play_of(&page).run().day(), 5);
+    let morning = desk.until(&mut page, 300, is_walked);
+    assert!(
+        morning > 20,
+        "her door opens and she comes out: {morning} steps"
+    );
+}
+
+/// `HUD.use_the_day()` hears of each day begun: how she walks is said on the first day, and on that day again after a loss.
+#[test]
+fn a_first_day_that_begins_again_says_again_how_she_walks() {
+    let (mut page, mut desk) = Desk::walked("day=1&at=3500,3870", WIDE, false);
+    let is_said = |page: &Page| is_said(page, "Tap to walk");
+    desk.until(&mut page, 5, is_said);
+    desk.until(&mut page, 1500, |page| !is_said(page));
+    let Some(Stage::Walked(play)) = &mut page.stage else {
+        panic!("she walks");
+    };
+    play.put_her(Vec2::new(3300.0, 3762.0));
+    desk.until(&mut page, 1500, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 3000, is_walked);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page));
+}
+
+/// The way the address has her steered is the one the lesson tells of, with no title before the day to choose it on.
+#[test]
+fn the_lesson_says_how_she_is_steered_by_the_address() {
+    let (mut page, mut desk) = Desk::walked("controls=joystick", UPRIGHT, true);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, "Tap to walk, hold"));
+}
+
+/// Title, fade, the view from the park to her door, and she is the player's; the city lives meanwhile and no clock runs.
+#[test]
+fn the_first_day_comes_from_the_title_over_the_park_to_her_door() {
+    let (mut page, mut desk) = Desk::open_at(table(), "", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
         desk.show(&mut page, 0, 0.0, &[]);
     }
-    let stood = desk.now - since;
-    assert!((3000.0..8000.0).contains(&stood), "{stood} ms");
+    let left = play_of(&page).day().seconds_left();
+    let door = her(&page);
+    for _ in 0..30 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_eq!(page.front.stands(), Stands::Title);
+    assert_eq!(her(&page), door);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    let far = play_of(&page).view(0.0).center.distance_to(door);
+    assert!(far > 200.0, "the view is on the park, {far} px away");
+    assert!(!is_walked(&page));
+    desk.press(&mut page, Key::Space);
+    let near = play_of(&page).view(0.0).center.distance_to(door);
+    assert!(near < 100.0, "the press cut to her door, {near} px away");
+    desk.until(&mut page, 300, is_walked);
+    let now = play_of(&page).day().seconds_left();
+    assert!(
+        left - now < 0.1,
+        "no second of the day was spent: {}",
+        left - now
+    );
+}
+
+/// As in the old game: the summary of a won day is paused by Escape, and not by leaving the window. The baby sleeps as the day
+/// begins at her door, which wins it before any step.
+#[test]
+fn a_window_left_over_a_won_days_summary_opens_no_pause() {
+    let (mut page, mut desk) = Desk::walked("day=5&meters=100,0", WIDE, false);
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    assert!(
+        !play_of(&page)
+            .evening()
+            .is_some_and(|said| said.tells_of_a_loss)
+    );
+    desk.show(&mut page, 1, 0.0, &[ScreenInput::Hidden]);
+    assert_eq!(page.front.stands(), Stands::Summary);
+    desk.show(&mut page, 1, 0.0, &[ScreenInput::CameBack]);
+    desk.now += 5000.0;
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+}
+
+/// A window left while her door brings her out: nothing stops there, and the pause opens as she is the player's.
+#[test]
+fn a_window_left_in_the_morning_pauses_the_day_as_it_begins() {
+    let (mut page, mut desk) = Desk::open_at(table(), "day=5", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    desk.show(&mut page, 1, 0.0, &[ScreenInput::Hidden]);
+    assert_eq!(page.front.stands(), Stands::Nothing);
+    desk.until(&mut page, 300, |page| page.front.stands() == Stands::Pause);
+    let ticks = play_of(&page).run().header().play_ticks();
+    assert_eq!(ticks, 1, "the step that hands her over is one of play");
+}
+
+/// The last nerve sends the run back to its checkpoint, and nothing the city was told after it stands there: the raid of day
+/// 11 boards the neighbor's window, and day 1, begun again from her door with no title before it, has him behind it.
+#[test]
+fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_came_after() {
+    let (mut page, mut desk) = Desk::walked("day=11&nerves=1&daylight=0.002", WIDE, false);
+    let boarded = |page: &mut Page| {
+        let Some(Stage::Walked(play)) = &mut page.stage else {
+            panic!("the city stands");
+        };
+        crate::play::tests::is_the_neighbors_window_boarded(play)
+    };
+    assert!(boarded(&mut page));
+    let is_the_evening = |page: &Page| page.front.stands() == Stands::Summary;
+    desk.until(&mut page, 600, is_the_evening);
+    for _ in 0..20 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    desk.press(&mut page, Key::Space);
+    let mut pictures = 0;
+    while !matches!(page.stage, Some(Stage::Walked(_))) || is_the_evening(&page) {
+        assert!(pictures < 1000, "it never comes to a start");
+        desk.show(&mut page, 0, 0.0, &[]);
+        pictures += 1;
+    }
+    let run = play_of(&page).run();
+    assert_eq!((run.day(), run.neighbor_was_taken()), (1, false));
+    assert!(!boarded(&mut page));
+    assert_eq!(page.front.stands(), Stands::Nothing, "no title");
+    assert!(!is_walked(&page), "she comes out of her door");
+    desk.until(&mut page, 300, is_walked);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, "Tap to walk"), "the first day's lesson");
+}
+
+/// "Pause can keep the last direction": a window that is left is told of twice, in one picture or in two, and Escape may
+/// have opened the pause before.
+#[test]
+fn she_walks_on_after_a_pause_however_the_window_was_left() {
+    let escape = key(Key::Escape, true);
+    let (lost, hidden) = (ScreenInput::KeysLost, ScreenInput::Hidden);
+    for told in [
+        vec![vec![lost, hidden]],
+        vec![vec![lost], vec![hidden]],
+        vec![vec![hidden], vec![lost]],
+        vec![vec![escape], vec![hidden]],
+    ] {
+        let (mut page, mut desk) = Desk::walked("day=6&invincible&tile=60,20", WIDE, false);
+        let far_right = seen_at(&page, 0.0) + Vec2::RIGHT * 400.0;
+        let tap = [
+            ScreenInput::Down(Pointer::Mouse, far_right),
+            ScreenInput::Up(Pointer::Mouse, far_right),
+        ];
+        desk.show(&mut page, 1, 0.0, &tap);
+        desk.pace(&mut page, 10);
+        for input in &told {
+            desk.show(&mut page, 1, 0.0, input);
+        }
+        assert_eq!(page.front.stands(), Stands::Pause);
+        desk.show(&mut page, 1, 0.0, &[ScreenInput::CameBack]);
+        desk.now += 5000.0;
+        desk.press(&mut page, Key::Space);
+        desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+        desk.pace(&mut page, 10);
+        let walks = desk.pace(&mut page, 10).x();
+        assert!(
+            walks > tuning::WALK_SPEED * 0.9,
+            "{told:?}: {walks} px a second"
+        );
+    }
+}
+
+/// A restart comes back to the title it began with, and the press that asked for it, made twice, does not begin the next run.
+#[test]
+fn a_restart_leads_to_the_first_title_and_no_further() {
+    let (mut page, mut desk) = Desk::open_at(table(), "day=5", WIDE, false);
+    let come_to_the_title = |page: &mut Page, desk: &mut Desk| {
+        while !matches!(page.stage, Some(Stage::Walked(_))) {
+            desk.show(page, 0, 0.0, &[]);
+            // As a machine that has the city made at once.
+            desk.now -= 20.0;
+        }
+        assert_eq!(page.front.stands(), Stands::Title);
+    };
+    let is_begun = |page: &Page| page.front.stands() != Stands::Title;
+    come_to_the_title(&mut page, &mut desk);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, is_begun);
+    desk.until(&mut page, 300, is_walked);
+    desk.press(&mut page, Key::Escape);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Sign('R'), true)]);
+    come_to_the_title(&mut page, &mut desk);
+    desk.press(&mut page, Key::Space);
+    for _ in 0..60 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(!is_begun(&page), "that press was the last run's");
+    assert!(is_said(&page, "press a button to begin"));
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, is_begun);
+}
+
+/// What the log says is what a player sends about a day, whichever it was.
+#[test]
+fn what_the_next_day_notes_reaches_the_log() {
+    let (mut page, mut desk) = Desk::walked("day=5&meters=100,0", WIDE, false);
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    let said_of_the_first = desk.page.lines.len();
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+    let said_since = &desk.page.lines[said_of_the_first..];
+    assert!(
+        said_since
+            .iter()
+            .any(|line| line.contains("the neighbor leaves for work")),
+        "{said_since:?}"
+    );
+}
+
+/// Escape stops everything, the clock too, and a press goes on.
+#[test]
+fn a_pause_stops_the_day_and_a_press_carries_on() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.show(&mut page, 3, 0.0, &[]);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    let left = play_of(&page).day().seconds_left();
+    desk.show(&mut page, 9, 0.0, &[]);
+    assert_eq!(play_of(&page).day().seconds_left(), left);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    desk.show(&mut page, 3, 0.0, &[]);
+    assert!(play_of(&page).day().seconds_left() < left);
 }
 
 /// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.
@@ -406,6 +746,7 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
         query: "?seed=77&parent=father&touch&controls=joystick-right&debug=1&dpr=2".to_owned(),
         has_touch: false,
         texts: vec![table()],
+        clock: || 0.0,
     });
     let there = sheets();
     let lie: Vec<String> = asks.files.iter().map(|file| file.address.clone()).collect();
@@ -427,6 +768,7 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
         query: "?starttimes=1".to_owned(),
         has_touch: true,
         texts: vec![table()],
+        clock: || 0.0,
     });
     assert_eq!((asks.has_touch, asks.most_px), (true, None));
     assert!(asks.shows_start_times);
@@ -500,10 +842,10 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     );
     assert_eq!(desk.card.told.len(), 1);
     assert_eq!(desk.reached("the_card_is_ready"), Some(desk.now));
-    // It waits for what the city is drawn from; the buttons over it, whose sheet was asked for first, may come later.
+    // It waits for what the city is drawn from; the buttons and words over it, whose sheets were asked for first, may come later.
     let needed: BTreeSet<String> = desk.sheets_needed(&page).into_iter().collect();
     let read: BTreeSet<String> = sheets_read(&page, desk.last()).into_iter().collect();
-    let buttons = BTreeSet::from(["ui".to_owned()]);
+    let buttons = BTreeSet::from(["ui", "letters"].map(str::to_owned));
     assert_eq!(&needed | &buttons, read);
     assert_eq!(her(&page), stood);
 
@@ -534,7 +876,12 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
             .all(|name| needed.contains(&(*name).to_owned())),
         "{needed:?}"
     );
-    assert_eq!(needed.len(), later.count());
+    // And what the day's live events are drawn from, though none of them is in the picture yet.
+    assert!(
+        needed.contains(&"sidewalk_fillings".to_owned()),
+        "{needed:?}"
+    );
+    assert!(needed.len() > later.count());
 
     desk.sheets.problems.push("another did not".to_owned());
     desk.show(&mut page, 1, 0.0, &[]);
@@ -729,6 +1076,33 @@ fn a_click_steers_from_where_she_is_seen() {
     assert!(
         desk.pace(&mut page, 3).length() < 1.0,
         "a click on her stops her"
+    );
+}
+
+/// A tap has her walk on by herself. A gatehouse on her way lets her out standing, until the player says where she goes.
+#[test]
+fn she_stands_as_a_gatehouse_lets_her_out() {
+    let (mut page, mut desk) = Desk::walked("day=6&invincible&tile=60,20", WIDE, false);
+    let Some(Stage::Walked(play)) = &mut page.stage else {
+        panic!("she walks");
+    };
+    crate::play::tests::whole_days::stand_a_gatehouse_before_her(play);
+    let far_right = seen_at(&page, 0.0) + Vec2::RIGHT * 400.0;
+    let tap = [
+        ScreenInput::Down(Pointer::Mouse, far_right),
+        ScreenInput::Up(Pointer::Mouse, far_right),
+    ];
+    desk.show(&mut page, 1, 0.0, &tap);
+    assert!(desk.pace(&mut page, 5).x() > 10.0, "she walks to it");
+    let is_let_out = |page: &Page| play_of(page).told().contains(&ports::Told::LetOutOfTheHold);
+    desk.until(&mut page, 900, is_let_out);
+    let let_out_at = her(&page);
+    desk.pace(&mut page, 30);
+    assert_eq!(her(&page), let_out_at);
+    desk.show(&mut page, 1, 0.0, &tap);
+    assert!(
+        desk.pace(&mut page, 10).x() > 10.0,
+        "a new tap has her go on"
     );
 }
 

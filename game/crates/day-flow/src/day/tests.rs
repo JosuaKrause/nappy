@@ -323,7 +323,7 @@ fn a_lost_day_is_held_then_over_with_its_view_kept() {
     day.scenes(3.0, &her, &mut orders, &mut fronts, &mut news);
     assert_eq!(news, [SceneNews::LossShown]);
     assert!(day.loss_marks().is_none() && !day.takes_a_pause());
-    assert_eq!(day.framed().map(|framed| framed.zoom), Some(1.25));
+    assert_eq!(day.framed(1.0).map(|framed| framed.zoom), Some(1.25));
 }
 
 fn waiting_walk() -> StepOut {
@@ -897,17 +897,21 @@ fn a_beat_that_was_shown_is_not_held_again() {
     let city = City::new();
     let mut day = lost(&city);
     day.hold_the_loss(framing(), None, &mut Vec::new());
-    assert_eq!(day.framed(), Some(framing().drawn), "her own view at first");
+    assert_eq!(
+        day.framed(1.0),
+        Some(framing().drawn),
+        "her own view at first"
+    );
     assert_eq!(run_out(&mut day), [SceneNews::LossShown]);
     assert_eq!(
         (result(&day), day.pause()),
         (Some(DayResult::LostTimeout), Pause::Still)
     );
-    let kept = day.framed();
+    let kept = day.framed(1.0);
     let mut orders = Vec::new();
     day.hold_the_loss(framing(), None, &mut orders);
     assert!(orders.is_empty() && day.loss_hold().is_none() && day.loss_marks().is_none());
-    assert_eq!((day.framed(), run_out(&mut day)), (kept, Vec::new()));
+    assert_eq!((day.framed(1.0), run_out(&mut day)), (kept, Vec::new()));
 }
 
 #[test]
@@ -1129,7 +1133,7 @@ fn a_turned_screen_is_framed_again_under_the_beat_and_behind_its_summary() {
         if turn_behind {
             day.screen_turned(0.0, turned);
         }
-        day.framed().expect("the view behind the summary")
+        day.framed(1.0).expect("the view behind the summary")
     };
     let straight = shown(false, false);
     assert_ne!(shown(true, false), straight);
@@ -1140,7 +1144,7 @@ fn a_turned_screen_is_framed_again_under_the_beat_and_behind_its_summary() {
     day.screen_turned(0.0, turned);
     run_out(&mut day);
     day.screen_turned(0.0, below.view_size);
-    assert_eq!(day.framed(), Some(straight));
+    assert_eq!(day.framed(1.0), Some(straight));
 }
 
 #[test]

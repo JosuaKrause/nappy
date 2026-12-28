@@ -15,7 +15,7 @@ use facts::{
 };
 use ports::{
     AllThatLands, Burst, BurstLeft, CrowdBody, CrowdField, CrowdId, CrowdSeen, CrowdView, Gives,
-    HerOnTheStreet, InALane, Landed, LaneBody, LaneBodyNow, LaneKey, LaneNow, Leader,
+    HerOnTheStreet, InALane, KeptBy, Landed, LaneBody, LaneBodyNow, LaneKey, LaneNow, Leader,
     PastHerAnswer, RoadBefore, Seat, SetDown, StandsNow, Streets, TurnNow,
 };
 use std::rc::Rc;
@@ -129,6 +129,8 @@ struct Core {
     asks_to_turn_round: bool,
     asks_to_be_set_down_anew: bool,
     is_held_back: bool,
+    /// Where the last step left it, for one that was moved back since: its picture glides on from there and does not jump.
+    was_moved_back_from: Option<Vec2>,
     /// The last picture did not have it.
     is_unseen: bool,
     is_touched: bool,
@@ -406,6 +408,7 @@ impl LaneBody for Core {
         self.rolled = Some(covered);
     }
     fn is_drawn_from_here(&mut self) {
+        self.was_moved_back_from = None;
         self.seen.place_before = self.lane.place;
         self.seen.covered_last_step = 0.0;
     }
@@ -535,6 +538,7 @@ impl Body {
             asks_to_turn_round: false,
             asks_to_be_set_down_anew: false,
             is_held_back: false,
+            was_moved_back_from: None,
             is_unseen: false,
             is_touched: false,
             excitement: Excitement::new(matches!(id, CrowdId::Car(_))),
@@ -1517,7 +1521,8 @@ impl CrowdBody for Body {
 
     fn step(&mut self, streets: &mut Streets<'_>, delta: f64) {
         self.catch_up();
-        self.core.seen.place_before = self.core.lane.place;
+        let was_at = self.core.was_moved_back_from.take();
+        self.core.seen.place_before = was_at.unwrap_or(self.core.lane.place);
         self.core.turn_back_hold = maxf(0.0, self.core.turn_back_hold - delta);
         let is_over = self.kind.begin_step(&mut self.core, streets, delta);
         self.follow_up(streets);
@@ -1567,6 +1572,12 @@ impl CrowdBody for Body {
         self.kind.hear_of_the_cars(streets);
         self.takes_its_velocity(streets);
     }
+    fn hear_of_the_line(&mut self, streets: &Streets<'_>) {
+        let kept = self.kind.is_kept();
+        if kept.at_a_hut && !kept.inside_a_hut {
+            self.takes_its_velocity(streets);
+        }
+    }
     fn mark(&mut self, city: CityNow<'_>, lands: Option<&AllThatLands>) {
         let shape = self.kind.shape();
         self.core.seen.caret = if self.is_a_car() {
@@ -1588,6 +1599,7 @@ impl CrowdBody for Body {
         let target = self.core.lane.along() - by * self.core.lane.direction;
         let along = self.furthest_back_towards(streets.city, target);
         self.stop_the_plan();
+        self.core.was_moved_back_from = Some(self.core.lane.place);
         self.core.set_along(along, streets.moves);
         self.made_anew(streets);
     }
@@ -1684,6 +1696,9 @@ impl CrowdBody for Body {
     }
     fn is_startled(&self) -> bool {
         self.core.excitement.is_startled()
+    }
+    fn is_kept(&self) -> KeptBy {
+        self.kind.is_kept()
     }
     fn sounds_its_horn_at(&mut self, her: Vec2, seconds: f64) -> bool {
         self.kind.sounds_its_horn_at(&self.core, her, seconds)

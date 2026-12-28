@@ -1,6 +1,6 @@
 //! Her own street door: shut, open, sealed. Replaces `HomeDoor` and `_spawn_home()` of `src/city/city.gd`.
 
-use base::{Rect, Vec2, palette};
+use base::{Rect, Vec2};
 use facts::{CityMap, RunState};
 use paint::{DrawList, Drawn, Layer, Pictures, Shape};
 use rows::city_kit::{self, BAY, Part};
@@ -16,8 +16,6 @@ const LIGHT_OVER_IT: f64 = 7.0;
 pub(crate) struct HomeDoor {
     /// The middle of its foot, at the back of the notch her steps are in.
     foot: Vec2,
-    /// Where the shadow of her two gardens lies, on the ground under whoever walks there; none where she has none.
-    shadow_at: Option<Vec2>,
     is_open: bool,
     is_sealed: bool,
 }
@@ -34,11 +32,8 @@ impl HomeDoor {
         };
         let steps = map.grid().rect_of(map.home_tile_rect());
         let span = crate::put_up::her_door_span(map);
-        let has_gardens = !map.front_yard_lots().is_empty();
         is_shown.then(|| Self {
             foot: Vec2::new((span.x() + span.y()) * 0.5, steps.position.y()),
-            shadow_at: has_gardens
-                .then(|| Vec2::new(steps.center().x() - BAY * 2.5, steps.end().y())),
             is_open: false,
             is_sealed: false,
         })
@@ -76,15 +71,9 @@ impl HomeDoor {
         city_kit::her_door(self.is_open, self.is_sealed, !is_powered)
     }
 
-    /// Two pictures, looked up anew each time: the lamps behind its panes go with the city's.
+    /// Looked up anew each time: the lamps behind its panes go with the city's. **The shadow of her gardens is
+    /// `street-things`'**, with all else that lies flat on the ground: laid here too it would be twice as dark.
     pub(crate) fn draw(&self, pictures: &dyn Pictures, list: &mut DrawList) {
-        if let Some(at) = self.shadow_at {
-            let part = city_kit::her_gardens_shadow();
-            let shadow = laid(&part, at, Layer::GroundMarks, pictures);
-            if let Some(shadow) = shadow {
-                add_if_seen(shadow.tinted(palette::SHADOW), list);
-            }
-        }
         let part = self.part(list.now().is_powered);
         let west = self.foot - Vec2::new(BAY * 0.5, 0.0);
         if let Some(door) = laid(&part, west, Layer::Entities, pictures) {
