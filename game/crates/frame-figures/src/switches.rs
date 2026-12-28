@@ -8,7 +8,7 @@ use crate::Graph;
 use base::words;
 use rows::RunConfig;
 
-/// The seven layers, by the number of their key.
+/// The layers: seven by the number of their key, and the day's map by its own ([`crate::MAP_KEY`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DebugLayer {
     Fields,
@@ -18,6 +18,7 @@ pub enum DebugLayer {
     Routes,
     Graph,
     EventWays,
+    Map,
 }
 
 const LAYERS: [DebugLayer; 7] = [
@@ -34,8 +35,10 @@ const LAYERS: [DebugLayer; 7] = [
 pub struct Switches {
     debug: bool,
     asked: bool,
-    on: [bool; 7],
+    on: [bool; 8],
     in_the_title: bool,
+    /// She is walking, with no title and no screen over the walk.
+    is_walking: bool,
     readout_is_up: bool,
     graph_is_up: bool,
 }
@@ -45,17 +48,19 @@ impl Switches {
     /// under `--spikes`; and whatever `--layers` names, the readout's number not among what it sets.
     pub fn new(config: &RunConfig) -> Self {
         let asked = config.asks_for_the_readout();
-        let mut on = [false; 7];
+        let mut on = [false; 8];
         for (number, is_on) in (1_i64..).zip(&mut on) {
             *is_on = config.layers_override().contains(&number);
         }
         on[DebugLayer::Readout as usize] = !config.asks_for_the_player_view() || asked;
         on[DebugLayer::Graph as usize] |= config.asks_for_spikes();
+        on[DebugLayer::Map as usize] = config.asks_for_the_map();
         let mut switches = Self {
             debug: config.is_debug_build(),
             asked,
             on,
             in_the_title: false,
+            is_walking: false,
             readout_is_up: false,
             graph_is_up: false,
         };
@@ -71,12 +76,14 @@ impl Switches {
         self.gate() && self.on[layer as usize]
     }
 
-    /// Whether the layer is drawn now. The readout and the graph are also taken off the screen by the title and by a
-    /// screen over the walk, their switches left as they are.
+    /// Whether the layer is drawn now. The readout, the graph and the map are also taken off the screen by the title
+    /// and by a screen over the walk, their switches left as they are. **The map is a debug build's alone**: a release
+    /// page asked for its readout has none.
     pub fn shows(&self, layer: DebugLayer) -> bool {
         match layer {
             DebugLayer::Readout => self.readout_is_up,
             DebugLayer::Graph => self.graph_is_up,
+            DebugLayer::Map => self.debug && self.is_walking && self.on[layer as usize],
             _ => self.is_on(layer),
         }
     }
@@ -105,6 +112,23 @@ impl Switches {
         }
     }
 
+    /// The map's key was pressed, no echo of it: it is shown, and taken away again. In a menu it does nothing.
+    pub fn press_the_map(&mut self) {
+        if self.debug && self.is_walking {
+            self.on[DebugLayer::Map as usize] = !self.on[DebugLayer::Map as usize];
+        }
+    }
+
+    /// A tap on the map takes it away, on a phone that has no key.
+    pub fn close_the_map(&mut self) {
+        self.on[DebugLayer::Map as usize] = false;
+    }
+
+    /// Whether the way she walks is kept for the map: in a debug build, shown or not.
+    pub fn keeps_her_way(&self) -> bool {
+        self.debug
+    }
+
     /// The title opens: the readout and the graph speak of a player who is not there, and come off.
     pub fn open_the_title(&mut self) {
         self.in_the_title = true;
@@ -122,14 +146,16 @@ impl Switches {
         self.readout_is_up = self.is_on(DebugLayer::Readout);
     }
 
-    /// A screen over the walk takes the readout and the graph off without changing either one's switch.
+    /// A screen over the walk takes the readout, the graph and the map off without changing any one's switch.
     pub fn hide_for_a_screen(&mut self) {
+        self.is_walking = false;
         self.readout_is_up = false;
         self.graph_is_up = false;
     }
 
-    /// She is walking: the readout and the graph come back as their switches have them.
+    /// She is walking: the readout, the graph and the map come back as their switches have them.
     pub fn show_for_the_walk(&mut self) {
+        self.is_walking = true;
         self.readout_is_up = self.is_on(DebugLayer::Readout);
         self.graph_is_up = self.is_on(DebugLayer::Graph);
     }
