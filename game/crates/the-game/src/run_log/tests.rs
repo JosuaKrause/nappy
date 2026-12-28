@@ -1,7 +1,7 @@
 //! The log over a real play, with every part in its place: that it changes nothing, and that what it is lent is the play's.
 //! What the log makes of it is `the-run-log`'s own suite's.
 
-use crate::play::tests::{play_with, plays, put, told_of_a_bump, walk};
+use crate::play::tests::{excite, play_with, plays, put, tell_the_log, told_of_a_bump, walk};
 use crate::{Play, RunLog};
 use base::Vec2;
 use facts::WorldMap as _;
@@ -68,6 +68,8 @@ fn the_lines_of_a_step_stand_in_the_order_of_its_parts() {
         .tile_rect_to_world(city.map.calm_area_rect(block))
         .center();
     put(&mut play, calm);
+    // What an earlier step told is not taken for this one's.
+    tell_the_log(&mut play, &[const { Told::CityWentQuiet }; 9]);
     let mut lines = Vec::new();
     for step in 0..240 {
         let way = if step % 20 < 10 {
@@ -87,6 +89,64 @@ fn the_lines_of_a_step_stand_in_the_order_of_its_parts() {
         at("  asleep   asleep after"),
     );
     assert!(settled < asleep && asleep < at("thought bubble: head_home"));
+}
+
+/// She walks from her door to the mark: what her meters are fed by, how near she came, and all her time in the streets.
+#[test]
+fn the_log_is_lent_the_crowd_the_mark_and_the_day_from_its_first_moment() {
+    let mut play = play_with(plays(), "day=6&tasks=0");
+    let head = play.take_lines();
+    assert!(head[2].ends_with("length 180.0s"), "{}", head[2]);
+    walk(&mut play, Vec2::DOWN, 30);
+    let mark = play.events().mark_on_offer().expect("the day has one");
+    put(&mut play, mark + Vec2::new(60.0, 0.0));
+    walk(&mut play, Vec2::ZERO, 30);
+    let mut lines = play.take_lines();
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("of the chalk mark at")),
+        "{lines:#?}"
+    );
+    tell_the_log(&mut play, &[Told::CarStruck(22.5)]);
+    walk(&mut play, Vec2::ZERO, 1);
+    // She goes to and fro, and it cries sooner or later.
+    for step in 0..3000 {
+        if play.end().is_some() {
+            break;
+        }
+        if play.day().baby().now().excitement < 95.0 {
+            excite(&mut play);
+        }
+        let way = if step % 20 < 10 {
+            Vec2::LEFT
+        } else {
+            Vec2::RIGHT
+        };
+        walk(&mut play, way, 1);
+    }
+    lines = play.take_lines();
+    let lost = lines
+        .iter()
+        .find(|line| line.contains("  lost     lost_"))
+        .expect("the day is lost");
+    assert!(
+        !lost.contains("crowd 22.5"),
+        "the strike ended nothing: {lost}"
+    );
+    // The window of a street before her door, from the first moment to the last.
+    let share = lines
+        .iter()
+        .find(|line| line.contains("street time"))
+        .expect("said at the end");
+    let numbers: Vec<f64> = share
+        .split(['(', 's', ' '])
+        .filter_map(|word| word.parse().ok())
+        .collect();
+    let [ends, .., on, off, away] = numbers[..] else {
+        panic!("{share}")
+    };
+    assert!((on + off + away - ends).abs() < 0.11, "{share}");
 }
 
 #[test]

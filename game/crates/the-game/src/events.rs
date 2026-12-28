@@ -313,14 +313,19 @@ impl Events {
     }
 
     /// What the resistance's story puts in the street this morning, once the heaps lie and before the ground round her start is
-    /// drawn: her neighbor sets off for work, the raid is planned, and then the day's mark is chalked and guarded.
-    pub(crate) fn the_resistance_begins(&mut self, among: &mut AmongTheOthers<'_>) {
+    /// drawn: her neighbor sets off for work, and the raid is planned.
+    pub(crate) fn the_happenings_begin(&mut self, among: &mut AmongTheOthers<'_>) {
         let day = among.day.spec.day_number();
         self.lent(among, |who, around| {
             who.happen(around, |happenings, around, beside| {
                 happenings.begin_day(day, true, around, beside);
             });
         });
+    }
+
+    /// The day's mark is chalked and guarded, behind the happenings.
+    pub(crate) fn the_tasks_begin(&mut self, among: &mut AmongTheOthers<'_>) {
+        let day = among.day.spec.day_number();
         self.lent(among, |who, around| {
             who.do_a_task(around, |tasks, around, lent| {
                 tasks.begin_day(day, around, lent.confirms);

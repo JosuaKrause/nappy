@@ -328,7 +328,7 @@ impl Play {
         self.told_before
             .extend(self.told.drain(..).skip(self.handed_on));
         self.handed_on = 0;
-        self.log.a_step_begins();
+        self.with_the_log(|log, watched, _, _, _| log.a_step_begins(watched));
         self.carried_out.clear();
         self.moved = Moved::default();
         let mut pause = self.pause();

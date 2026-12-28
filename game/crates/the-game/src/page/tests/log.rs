@@ -34,6 +34,7 @@ fn a_lost_day_stands_above_the_nerve_it_cost_and_the_next_dawn_under_its_own_hea
         desk.show(&mut page, 1, 0.0, &[]);
     }
     let evening_of = desk.page.lines.len();
+    let reason = play_of(&page).evening().expect("it is over").title.clone();
     desk.press(&mut page, Key::Space);
     desk.until(&mut page, 300, is_out);
     let lines = &desk.page.lines;
@@ -42,6 +43,11 @@ fn a_lost_day_stands_above_the_nerve_it_cost_and_the_next_dawn_under_its_own_hea
     let closed = line_with(lines, "  plan     closed: ", first);
     let start = line_with(lines, "  start    doorstep", closed);
     let lost = line_with(lines, "  lost     lost_timeout", start);
+    assert!(
+        lines[lost].contains(&format!(" — {reason} | ")),
+        "{}",
+        lines[lost]
+    );
     let nerve = line_with(lines, "  nerve    spent a nerve on day 5", lost);
     let second = line_with(lines, "day 5  act 2", nerve);
     assert!(nerve < evening_of && second >= evening_of);

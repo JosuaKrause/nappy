@@ -550,3 +550,10 @@ and its answers whole would be some hundred. gzip takes it to a quarter. What is
 to 420 things in a step, up to 22 KB if it were whole, and as a fingerprint it is thirteen bytes; to put the list together
 takes a fifth of the time. The old game plays 12 to 15 steps a second while it writes, so such a day takes seven to nine
 minutes, and twice that since it is played twice.
+
+## The log of a walk
+
+`record.sh FILE NAME --log` writes the lines of the old game's run log beside the walk (`FILE.log.txt`), and `tools/game.sh
+steps play --log FILE` those of the new one. The walks of `small.tsv` have theirs packed in `small/NAME.log.gz`, and the test
+`small_walks` of `runner-and-comparer` holds the new game's to them, line for line, without the kinds the new log leaves out
+and what the old route rig says of itself. A section's head is laid out otherwise than in a real log.

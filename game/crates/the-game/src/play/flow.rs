@@ -646,7 +646,12 @@ pub(super) fn go_on_dawning(
                 told: &mut *told,
                 trace,
             };
-            events.the_resistance_begins(&mut among);
+            events.the_happenings_begin(&mut among);
+            // A window is boarded before the day's mark is chalked.
+            let boards = events.take_what_the_fronts_do();
+            let City { houses, map, .. } = &mut *among.city;
+            houses.carry_out(&boards, map, among.run, among.trace);
+            events.the_tasks_begin(&mut among);
             events.draw_round_her_start(&mut among);
             let fronts = events.take_what_the_fronts_do();
             if events.has_moved_a_heap() {

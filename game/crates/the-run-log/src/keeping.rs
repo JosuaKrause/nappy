@@ -21,14 +21,6 @@ const MOST: usize = 500_000;
 const PART: usize = 8_000;
 /// Which runs are kept, oldest first: a line each of its number, its parts and its characters.
 const INDEX: &str = "nappy-log-index";
-/// How every name of the logs in the store begins.
-const NAMES: &str = "nappy-log-";
-
-/// Whether the store holds a piece of the logs under this name. What becomes of a write of one is nobody's news: the log
-/// that is still in memory is the one that is saved as a file.
-pub fn is_a_name_of_the_log(name: &str) -> bool {
-    name.starts_with(NAMES)
-}
 
 #[derive(Clone, Copy, Debug)]
 struct Run {
@@ -38,7 +30,7 @@ struct Run {
 }
 
 fn key(run: u64, part: usize) -> String {
-    format!("{NAMES}{run}-{part}")
+    format!("nappy-log-{run}-{part}")
 }
 
 /// The most parts a run of this many characters is written in: a part is closed only when the next line would take it

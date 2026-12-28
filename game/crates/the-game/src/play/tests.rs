@@ -66,6 +66,17 @@ pub(crate) fn told_of_a_bump(play: &mut Play) -> Vec<Told> {
     play.told[before..].to_vec()
 }
 
+/// A part of the step under way tells these, and the log hears them.
+pub(crate) fn tell_the_log(play: &mut Play, told: &[Told]) {
+    play.told.extend_from_slice(told);
+    play.with_the_log(|log, watched, _, told, trace| log.hear(watched, told, trace));
+}
+
+/// The baby is as excited as it can be.
+pub(crate) fn excite(play: &mut Play) {
+    play.day.baby.set_meters(0.0, tuning::METER_MAX);
+}
+
 pub(crate) fn walk(play: &mut Play, way: Vec2, steps: u32) {
     for _ in 0..steps {
         play.step(STEP, HerKeys { way, runs: false });

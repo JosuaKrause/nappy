@@ -16,7 +16,6 @@ use saves_and_counts::{
 };
 use screens::{Paper, SaveSign};
 use shell::Settled;
-use the_run_log::is_a_name_of_the_log;
 
 /// One change of the save that is owed, in the order they come up.
 #[derive(Debug)]
@@ -150,7 +149,7 @@ impl KeptRun {
 
     /// What the browser said of the changes since the last picture.
     pub fn settle(&mut self, settled: &[Settled], page: &mut dyn Page) {
-        for one in settled.iter().filter(|one| !is_a_name_of_the_log(&one.key)) {
+        for one in settled {
             let mut told = Vec::new();
             let trace = &mut self.notes;
             let refused = one.refused.as_deref();

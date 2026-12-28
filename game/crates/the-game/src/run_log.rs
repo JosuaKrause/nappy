@@ -27,6 +27,8 @@ pub struct RunLog {
     edge: DangerEdge,
     /// How much of what this step told the observer has heard.
     heard: usize,
+    /// The walk has been looked at since it was planned.
+    has_looked: bool,
 }
 
 /// What of the play a walk is watched with, lent for one call.
@@ -114,12 +116,18 @@ impl RunLog {
         let walk = of.walk(&[]);
         session::day_planned(&mut self.book, &mut self.observer, &walk, closes, false);
         self.edge = DangerEdge::default();
+        self.has_looked = false;
     }
 
-    /// A step begins, and what the last one told is gone.
-    pub(crate) fn a_step_begins(&mut self) {
+    /// A step begins, and what the last one told is gone. **The walk is looked at once before its first step**, as the old
+    /// game's picture before it did: from then on her time on and off the day's routes counts.
+    pub(crate) fn a_step_begins(&mut self, of: Watched<'_>) {
         self.heard = 0;
         self.observer.a_step_begins();
+        if self.is_open() && !self.has_looked && of.day.flow.is_running() {
+            self.has_looked = true;
+            self.observer.step(&mut self.book, &of.walk(&[]), &[], 0.0);
+        }
     }
 
     /// A part of the step is through: what it left on `trace`, then what it told, so that the lines of the parts after it
