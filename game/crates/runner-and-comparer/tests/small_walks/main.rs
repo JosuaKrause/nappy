@@ -9,6 +9,7 @@
 //! old game's bits.** With the page's, as the check runs, the last digits of what some events and the baby are at come out
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
 
+use base::run_trace::is_left_out_of_the_log;
 use runner_and_comparer::{
     Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, group_named,
     play,
@@ -30,24 +31,45 @@ fn small(name: &str) -> PathBuf {
     game.join("recordings/steps/small").join(name)
 }
 
-/// A walk as it was recorded. It lies there packed by gzip, which every machine the check runs on has.
+/// A file as it was recorded. It lies there packed by gzip, which every machine the check runs on has.
 fn recorded(name: &str) -> Vec<u8> {
-    let packed = small(&format!("{name}.walk.gz"));
+    let packed = small(&format!("{name}.gz"));
     let out = Command::new("gzip").arg("-dc").arg(&packed).output();
     let out = out.expect("gzip is there");
     assert!(out.status.success(), "{}", packed.display());
     out.stdout
 }
 
+/// Holds the lines of the walk's log to the old game's, without the kinds that one alone has: those the new log leaves out,
+/// and what its route rig and its scenery drawn late say. The heads are laid out otherwise by the recorder.
+fn the_log_is_the_same(name: &str, new: &[String]) {
+    let old = String::from_utf8(recorded(&format!("{name}.log"))).expect("a text");
+    let said = |line: &str| {
+        let (kind, text) = line.get(8..)?.split_once(' ')?;
+        let is_one = line.get(6..8) == Some("  ") && line[..6].trim().parse::<f64>().is_ok();
+        let is_the_mode = kind == "nerve" && text.contains("normal mode: ");
+        let is_left_out = is_left_out_of_the_log(kind, text.trim_start())
+            || is_the_mode
+            || matches!(kind, "route" | "ahead" | "page");
+        (is_one && !is_left_out).then(|| line.to_owned())
+    };
+    let old: Vec<String> = old.lines().filter_map(said).collect();
+    let new: Vec<String> = new.iter().filter_map(|line| said(line)).collect();
+    assert!(old.len() > 30, "{}", old.len());
+    for (old, new) in old.iter().zip(&new) {
+        assert_eq!(old, new);
+    }
+    assert_eq!(old.len(), new.len());
+}
+
 /// The walk of this name, played and compared in every group that is said.
 fn played(name: &str) -> Report {
-    let old = recorded(name);
+    let old = recorded(&format!("{name}.walk"));
     let mut game = NewGame::default();
-    let sent = std::fs::read_to_string(small(&format!("{name}.sent"))).expect("what was sent");
-    game.takes_what_was_sent(&sent).expect("it is read");
     let mut new = Vec::new();
     let mut walk = WalkReader::open("old", &old[..]).expect("a walk");
     play(&mut walk, &mut game, MovedBy::Places, Vec::new(), &mut new).expect("it is played");
+    the_log_is_the_same(name, &game.log());
     let asked = Asked {
         bounds: Bounds::default(),
         before: 0,
@@ -92,24 +114,10 @@ fn the_first_day_is_the_old_games_to_its_last_step() {
     assert_eq!(events.expect("it is compared").counts_differ, 0);
 }
 
-/// To step 443, but for the thought about the chalk mark, which the resistance's tasks will say. In the next step she completes
-/// the day's task, and what follows of it is theirs.
+/// She reads the mark, goes to the man its note is for, is run after for it, and comes to the park: 525 steps, the task and
+/// all that follows of it among them.
 #[test]
-fn the_sixth_day_is_the_old_games_until_she_does_her_task() {
+fn the_sixth_day_is_the_old_games_with_its_task_done() {
     let report = played("day-06");
-    is_the_same(
-        &report,
-        &[
-            ("told", 87, 12),
-            ("day", 444, 82),
-            ("warnings", 444, 15),
-            ("events", 459, 67),
-            ("walkers", 460, 66),
-            ("baby", 461, 65),
-            ("her", 470, 34),
-            ("orders to her", 470, 25),
-            ("cars", 525, 1),
-        ],
-        &[("events", 6, 102), ("baby", 389, 91)],
-    );
+    is_the_same(&report, &[], &[("events", 6, 102), ("baby", 389, 91)]);
 }

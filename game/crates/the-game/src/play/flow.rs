@@ -336,6 +336,7 @@ impl Play {
             what_ended_the_day(&over, &loss)
         };
         self.loss_behind = behind;
+        self.log.take(&mut self.trace);
         let mut news = Vec::new();
         let end = finish_day(
             &mut self.day.flow,
@@ -352,6 +353,10 @@ impl Play {
         let Some(end) = end else {
             return;
         };
+        let reason = end.loss_reason().to_owned();
+        self.with_the_log(|log, watched, _, told, trace| {
+            log.the_day_ends(watched, told, &reason, trace);
+        });
         self.run
             .facts_mut()
             .set_last_day_seconds(end.lasted_seconds());
@@ -550,6 +555,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
+        self.log_the_walk_that_begins();
         self.begin_to_think();
         self.begin_the_morning(false);
     }
@@ -640,7 +646,12 @@ pub(super) fn go_on_dawning(
                 told: &mut *told,
                 trace,
             };
-            events.happenings_begin(&mut among);
+            events.the_happenings_begin(&mut among);
+            // A window is boarded before the day's mark is chalked.
+            let boards = events.take_what_the_fronts_do();
+            let City { houses, map, .. } = &mut *among.city;
+            houses.carry_out(&boards, map, among.run, among.trace);
+            events.the_tasks_begin(&mut among);
             events.draw_round_her_start(&mut among);
             let fronts = events.take_what_the_fronts_do();
             if events.has_moved_a_heap() {

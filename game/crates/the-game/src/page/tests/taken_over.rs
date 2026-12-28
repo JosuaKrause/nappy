@@ -48,7 +48,7 @@ fn a_run_left_behind_is_there_to_go_on_with() {
         assert!(!asks_for_the_mode(&page));
         assert_eq!(stands(&page), (5, ALL));
         assert_eq!(play_of(&page).city().map.city_seed(), 3_465_896_529);
-        assert!(browser.changes.borrow().is_empty(), "only looked at");
+        assert!(browser.changes_of_the_save().is_empty(), "only looked at");
     }
     let (mut page, mut desk) = visit(&browser);
     walks_out(&mut page, &mut desk);
@@ -110,7 +110,7 @@ fn a_browser_with_no_old_save_to_read_begins_a_new_run() {
         assert_eq!(desk.asked_for, ["save.json"]);
         assert!(asks_for_the_mode(&page));
         assert_eq!(stands(&page), (1, ALL));
-        assert!(browser.changes.borrow().is_empty());
+        assert!(browser.changes_of_the_save().is_empty());
     }
 }
 

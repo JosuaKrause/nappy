@@ -7,7 +7,7 @@ use crate::Made;
 use crate::events::trace_its_rim;
 use base::hash::hash_text;
 use base::screen::{DESIGN_SIZE, ROTATED_SIZE};
-use base::{Cell, Random, Rect, Vec2, tuning};
+use base::{Cell, DrawKind, Random, Rect, Vec2, tuning};
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{CityMap, CityNow, DayStreets, Gates, Moves, TrafficSignals};
 use figures::PanTimetable;
@@ -283,7 +283,12 @@ impl People {
         for seen in self.keeper.seen() {
             let from = list.drawn().len();
             made.crowd.draw(seen, between, &made.pictures, list);
-            trace_its_rim(glows, SourceId::Crowd(seen.id), from, list);
+            trace_its_rim(
+                glows,
+                SourceId::Crowd(seen.id),
+                (from, DrawKind::Crowd),
+                list,
+            );
         }
     }
 

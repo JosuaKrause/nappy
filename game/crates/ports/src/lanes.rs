@@ -201,6 +201,9 @@ pub trait CrowdBody: Gives {
     /// What its picture covers, for whether it is seen whole.
     fn picture_box(&self) -> Rect;
     fn landed(&self) -> Landed;
+    /// The burst it gives out now beside its own noise, a horn or a bump: `None` once that is over. The debug view draws
+    /// how far it reaches.
+    fn burst(&self) -> Option<Burst>;
     fn past_her(&self) -> PastHerAnswer;
     fn road_before_a_figure(&self, moves: &Moves, reach: f64) -> f64;
 
@@ -603,6 +606,9 @@ impl CrowdBody for FakeLaneBody {
     }
     fn landed(&self) -> Landed {
         self.landed
+    }
+    fn burst(&self) -> Option<Burst> {
+        None
     }
     fn past_her(&self) -> PastHerAnswer {
         PastHerAnswer::NOTHING
