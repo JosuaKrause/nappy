@@ -17,6 +17,11 @@ fn stood_on(
     on_city(recipe, &built(recipe).expect("a city"), walls, leave)
 }
 
+fn escape_spec() -> DaySpec {
+    let length = rows::run_config::FINALE_LENGTH_SECONDS;
+    DaySpec::for_section(2, length, "", rows::day_spec::DEFAULT_ESCAPE_BAG)
+}
+
 /// The day of `recipe` on `city`, lent with the ground painted for it to `then`, and the ground after. `walls` takes
 /// posters and no event stands on `leave`.
 pub(super) fn with_day<R>(
@@ -28,7 +33,11 @@ pub(super) fn with_day<R>(
     let (rows, sizes) = (catalogue(), sizes());
     let map = city.map();
     let day = crate::playrules::day_of(object(recipe, "setup"));
-    let spec = DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS);
+    let spec = if recipe.get("kind").and_then(Json::as_str) == Some("escape") {
+        escape_spec()
+    } else {
+        DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS)
+    };
     let mut state = CityState::new();
     state.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
     let mut today = Today::new(map);
@@ -171,7 +180,12 @@ fn a_seal_shuts_its_street_and_is_told_to_the_day() {
     let (set_up, today) = stood_on(&choice, &[], &[]);
     let set_up = set_up.expect("the pair of cafes");
     assert_eq!(set_up.plans.len(), 2);
-    assert!(!today.soft_sealed_tiles().is_empty());
+    let sidewalk = base::StreetLattice::new(&base::CitySizes::of_the_game(), None).sidewalk();
+    assert_eq!(
+        today.soft_sealed_tiles().len() as i64,
+        2 * sidewalk,
+        "both sidewalks are shut to walkers and the road is not"
+    );
     let home = StreetId {
         junction: Cell::new(5, 6),
         runs_up: false,
@@ -608,12 +622,7 @@ fn a_row_across_the_main_road_is_refused_for_a_day_and_not_for_the_escape() {
     let recipe = with(&plain, "setup.events", &events);
     let why = "event roadblock fails ordinary day/ground/route/spacing placement";
     assert!(refused(&recipe).contains(why));
-    let escape = DaySpec::for_section(
-        2,
-        rows::run_config::FINALE_LENGTH_SECONDS,
-        "",
-        rows::day_spec::DEFAULT_ESCAPE_BAG,
-    );
+    let escape = escape_spec();
     let (under_the_escape, _) = with_day(&recipe, &city, (&[], &[]), |day, today, with| {
         let day = SceneDay {
             spec: &escape,
@@ -653,4 +662,111 @@ fn a_fallen_tree_keeps_off_the_main_roads_carriageway() {
         let tiles = plan.shut_ground().tiles_within(map.grid(), 0.0);
         assert!(!map.main_road_has_any_of(&tiles));
     }
+}
+
+#[test]
+fn a_scene_of_the_escape_is_stood_on_its_ways() {
+    let chase = recipe_of("trailer-chase.json");
+    let city = built(&chase).expect("the city of the last night");
+    let (set_up, today) = on_city(&chase, &city, &[], &[]);
+    let set_up = set_up.expect("the guards on the way");
+    let guards = &set_up.events[0];
+    assert!(guards.charges && guards.is_relentless);
+    let rows = catalogue();
+    let field = |row: &rows::EventDef| format!("{:?}", row.field());
+    let plain = rows.by_id("roadblock").expect("the catalogue's");
+    assert_ne!(field(&plain), field(&rows.escape_roadblock()));
+    assert_eq!(
+        field(set_up.plans[0].row()),
+        field(&rows.escape_roadblock()),
+        "the row the walk's bag stands, not the catalogue's"
+    );
+    assert!(
+        today
+            .held_streets()
+            .keys()
+            .iter()
+            .all(|key| !today.held_streets().is_for(*key, HeldFor::Seal)),
+        "none is written down as held"
+    );
+
+    let why = "event guards fails ordinary day/ground/route/spacing placement";
+    let moved = |to: &str| on_city(&with(&chase, "setup.events.0.at", to), &city, &[], &[]).0;
+    for (to, because) in [
+        ("[3377, 768]", "not the middle of a tile"),
+        ("[3376, 2800]", "off the two ways"),
+        ("[3120, 768]", "on top of where she starts"),
+    ] {
+        assert_eq!(moved(to).expect_err(because), [why], "{because}");
+    }
+    let other = with(&chase, "setup.events.0.row", r#""burning_building""#);
+    assert_eq!(
+        on_city(&other, &city, &[], &[])
+            .0
+            .expect_err("not in the bag"),
+        [why]
+    );
+    let one = r#"{"name": "guards", "row": "roadblock", "at": "guards"}"#;
+    let two = format!(
+        r#"[{one}, {}]"#,
+        one.replace("guards\", \"row", "more\", \"row")
+    );
+    let crowded = on_city(&with(&chase, "setup.events", &two), &city, &[], &[]).0;
+    assert!(
+        crowded
+            .expect_err("no room for a second on the same spot")
+            .iter()
+            .any(|said| said.starts_with("event more fails ordinary"))
+    );
+}
+
+/// The middle of a street across the screen that neither way goes along is ground a day would offer a roadblock.
+#[test]
+fn nothing_of_the_escape_stands_off_its_ways() {
+    let chase = recipe_of("trailer-chase.json");
+    let city = built(&chase).expect("the city of the last night");
+    let (tiles, _) = with_day(&chase, &city, (&[], &[]), |_, today, _| {
+        let whole = city.map().whole_city();
+        let now = CityNow { map: &whole, today };
+        let route = escape_building::EscapeRoute::through(now);
+        let streets = whole.street_segments();
+        let off = streets.iter().filter(|street| {
+            street.is_horizontal() && !route.walk().streets.contains(&street.key())
+        });
+        off.map(|street| {
+            let tiles = street.tile_rect();
+            now.tile_to_world(tiles.position + Cell::new(tiles.size.x / 2, tiles.size.y / 2))
+        })
+        .step_by(9)
+        .collect::<Vec<Vec2>>()
+    });
+    assert!(tiles.len() > 3);
+    for at in tiles {
+        let moved = with(
+            &chase,
+            "setup.events.0.at",
+            &format!("[{}, {}]", at.x(), at.y()),
+        );
+        let refused = on_city(&moved, &city, &[], &[]).0;
+        assert_eq!(
+            refused.expect_err("off the two ways"),
+            ["event guards fails ordinary day/ground/route/spacing placement"]
+        );
+    }
+}
+
+#[test]
+fn the_column_stands_where_its_whole_formation_fits_the_lane() {
+    let trucks = with(&recipe_of("trailer-trucks.json"), "setup.posters", "[]");
+    let city = built(&trucks).expect("a city");
+    let set_up = on_city(&trucks, &city, &[], &[]).0.expect("the column");
+    assert_eq!(set_up.column, Some((Vec2::new(2608.0, 1252.0), -1.0)));
+    let south = with(&trucks, "setup.column.direction", r#""south""#);
+    let refused = on_city(&south, &city, &[], &[]).0;
+    assert_eq!(
+        refused.expect_err("the other lane is south's"),
+        ["setup.column.at must fit the actual main-road lane and whole formation"]
+    );
+    let none = with(&recipe_of("trailer-choice.json"), "playback", "{}");
+    assert_eq!(stood(&with(&none, "setup.events", "[]")).column, None);
 }

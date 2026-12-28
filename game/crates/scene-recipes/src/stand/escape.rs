@@ -5,13 +5,20 @@
 use super::Asked;
 use base::{OrderedSet, Random, Vec2};
 use dawn_phases::street_ground;
-use escape_building::EscapeRoute;
+use escape_building::{Chain, EscapeRoute};
 use facts::{CityMap, CityNow, DayWalk, EventPlan, Today, WorldMap};
 use ports::{BuildAsk, BuildsPlans, GroundForRows, MakesTheRules, RulesAsk};
 use rows::EventDef;
 use seals::DayToSeal;
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
+
+/// Each of the ways has to be one that can be walked from end to end.
+fn refuse_broken(chains: &[Chain], errors: &mut Vec<String>) {
+    for _ in chains.iter().filter(|chain| !chain.is_whole) {
+        errors.push("escape route construction could not complete its ordinary chains".to_owned());
+    }
+}
 
 /// The ways through the city, as the escape plans them.
 pub(super) struct Escape {
@@ -29,13 +36,7 @@ impl Escape {
         errors: &mut Vec<String>,
     ) -> Self {
         let route = EscapeRoute::through(CityNow { map: whole, today });
-        for chain in route.chains() {
-            if !chain.is_whole {
-                errors.push(
-                    "escape route construction could not complete its ordinary chains".to_owned(),
-                );
-            }
-        }
+        refuse_broken(route.chains(), errors);
         let walk = DayWalk::Escape(Box::new(route.walk().clone()));
         let nothing = OrderedSet::new();
         let no_alleys = OrderedSet::new();
@@ -100,3 +101,6 @@ impl Escape {
         (room.room != f64::NEG_INFINITY).then_some(plan)
     }
 }
+
+#[cfg(test)]
+mod tests;

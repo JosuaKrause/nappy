@@ -3,6 +3,9 @@
 use super::*;
 use crate::city::tests::{built, recipe_of, with};
 use crate::stand::tests::with_day;
+use base::TileType;
+use facts::Segment;
+use facts::map::held_streets::HeldFor;
 
 #[test]
 fn a_way_that_leaves_the_scene_is_refused() {
@@ -35,4 +38,51 @@ fn a_way_that_leaves_the_scene_is_refused() {
     };
     assert_eq!(goes(at), Vec::<String>::new());
     assert_eq!(goes(far), ["event walker route leaves the authored extent"]);
+}
+
+#[test]
+fn a_mast_keeps_off_a_door_a_closed_street_and_a_held_one() {
+    let plain = with(&recipe_of("task-11-two-masts.json"), "setup.posters", "[]");
+    let city = built(&plain).expect("a city");
+    let map = city.map().whole_city();
+    let rows = crate::tests::catalogue();
+    let row = rows.by_id("loudspeaker").expect("the mast's row");
+    with_day(&plain, &city, (&[], &[]), |_, today, with| {
+        let makes = StreetRules::new(Rc::new(PlacementPictures::new(Rc::new(with.sizes.clone()))));
+        let stands = |today: &facts::Today, at: Vec2| {
+            let now = CityNow { map: &map, today };
+            a_mast(&row, now, at, &[], &makes, 11).is_some()
+        };
+        let now = CityNow { map: &map, today };
+        let on_a_street = |at: Vec2| {
+            let network = map.street_network();
+            network
+                .segment_containing(map.grid().tile_at(at))
+                .map(Segment::key)
+        };
+        let size = map.size_in_tiles();
+        let doors = map.possible_door_points();
+        let by_a_door = base::CellRect::new(0, 0, size.x, size.y)
+            .cells()
+            .filter(|tile| matches!(now.tile_at(*tile), TileType::Sidewalk | TileType::Square))
+            .filter(|tile| !now.is_held_at(*tile) && !map.is_on_home_block(*tile))
+            .map(|tile| now.tile_to_world(tile))
+            .find(|at| {
+                a_mast_may_stand(&row, *at, now, &[Vec2::new(-1.0e7, -1.0e7)])
+                    && !a_mast_may_stand(&row, *at, now, &doors)
+            })
+            .expect("a place only a door rules out");
+        let site = base::CellRect::new(0, 0, size.x, size.y)
+            .cells()
+            .map(|tile| now.tile_to_world(tile))
+            .filter(|at| on_a_street(*at).is_some())
+            .find(|at| stands(today, *at))
+            .expect("a site on a street");
+        assert!(stands(today, site));
+        assert!(!stands(today, by_a_door));
+        let street = on_a_street(site).expect("the site is on a street");
+        let mut held = today.clone();
+        held.hold_segment(street, HeldFor::Seal);
+        assert!(!stands(&held, site));
+    });
 }
