@@ -48,7 +48,8 @@ fn place(play: &Play) -> Vec2 {
 fn dawns_again(play: &mut Play, between: impl FnOnce(&mut RunState)) {
     between(&mut play.run);
     let of_the_city = (&mut play.city, &mut play.people);
-    let days = (&mut play.run, &mut play.trace);
+    let mut told = Vec::new();
+    let days = (&mut play.run, &mut play.trace, &mut told);
     let made_of = (&play.config, &*play.made);
     (play.day, play.events) = dawn_whole(
         of_the_city,

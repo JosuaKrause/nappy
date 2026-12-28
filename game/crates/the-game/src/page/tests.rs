@@ -6,17 +6,21 @@ use super::*;
 use crate::tried::{sheets, table, without};
 use base::Vec2;
 use paint::card::{CardTarget, CardTexture, QUAD_BYTES};
-use ports::{FakePage, FakeStore, Key, Pointer};
-use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
-use std::cell::Cell;
-use std::collections::BTreeSet;
+use ports::{FakePage, Key, Pointer};
+use shell::{
+    Asks, DaySheets, Fault, Figures, Game, Kept, KeptStore, Loading, OldFiles, Surface, Turn,
+};
+use std::cell::{Cell, RefCell};
+use std::collections::{BTreeMap, BTreeSet};
 
 mod day_change;
+mod kept;
 mod meters;
 mod screens;
 mod signs;
 mod sittings;
 mod stands_still;
+mod taken_over;
 
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
 #[test]
@@ -78,9 +82,58 @@ impl Surface for FakeCard {
     }
 }
 
+/// A name in the browser's store and what it was given, `None` for a deletion.
+type Change = (String, Option<String>);
+
+/// What the browser keeps from visit to visit, the same for every window of it.
+#[derive(Clone, Default)]
+struct Browser {
+    kept: Rc<RefCell<BTreeMap<String, String>>>,
+    /// Why it takes nothing.
+    refuses: Rc<RefCell<Option<String>>>,
+    /// Every change it was asked for, by its name, `None` for a deletion.
+    changes: Rc<RefCell<Vec<Change>>>,
+    /// The files of the old game's database, by their names.
+    old_game: Rc<RefCell<BTreeMap<String, String>>>,
+}
+
+impl Browser {
+    fn change(&self, name: &str, to: Option<&str>) -> Result<(), String> {
+        let change = (name.to_owned(), to.map(str::to_owned));
+        self.changes.borrow_mut().push(change);
+        if let Some(why) = self.refuses.borrow().clone() {
+            return Err(why);
+        }
+        let mut kept = self.kept.borrow_mut();
+        match to {
+            Some(text) => kept.insert(name.to_owned(), text.to_owned()),
+            None => kept.remove(name),
+        };
+        Ok(())
+    }
+}
+
+impl Kept for Browser {
+    fn get(&self, name: &str) -> Result<Option<String>, String> {
+        Ok(self.kept.borrow().get(name).cloned())
+    }
+    fn set(&mut self, name: &str, text: &str) -> Result<(), String> {
+        self.change(name, Some(text))
+    }
+    fn remove(&mut self, name: &str) -> Result<(), String> {
+        self.change(name, None)
+    }
+}
+
 /// A browser with nobody before it.
 struct Desk {
     query: String,
+    browser: Browser,
+    store: KeptStore<Browser>,
+    old_files: OldFiles,
+    /// The old game's files the page has asked for, and those of them it has not been handed yet.
+    asked_for: Vec<String>,
+    coming: Vec<String>,
     fit: ScreenFit,
     now: f64,
     picture: u64,
@@ -93,6 +146,16 @@ struct Desk {
     /// The clock goes on by a millisecond at each asking.
     asked: Cell<f64>,
     card: FakeCard,
+}
+
+/// What the page knows before there is a game.
+fn start(table: String, query: &str, has_touch: bool) -> Start {
+    Start {
+        query: query.to_owned(),
+        has_touch,
+        texts: vec![table],
+        clock: || 0.0,
+    }
 }
 
 const WIDE: Vec2 = Vec2::new(1280.0, 720.0);
@@ -111,15 +174,47 @@ impl Desk {
 
     /// The page as a player opens it, its title before the game.
     fn open_at(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
-        let start = Start {
-            query: query.to_owned(),
-            has_touch,
-            texts: vec![table],
-            clock: || 0.0,
-        };
+        Self::open_in(Browser::default(), table, query, window, has_touch)
+    }
+
+    /// The same in a browser that may have kept something.
+    fn open_in(
+        browser: Browser,
+        table: String,
+        query: &str,
+        window: Vec2,
+        has_touch: bool,
+    ) -> (Page, Self) {
+        let start = start(table, query, has_touch);
         let (page, asks) = Page::of(&start);
-        let desk = Self {
-            query: query.to_owned(),
+        (
+            page,
+            Self::around(browser, &start, &asks, window, Page::IS_A_TRIAL),
+        )
+    }
+
+    /// The page as it will stand once the new game has taken the old one's place, in a browser that may have kept
+    /// something.
+    fn open_switched(browser: Browser, query: &str) -> (Page, Self) {
+        let start = start(table(), query, false);
+        let (page, asks) = Page::standing(&start, true);
+        (page, Self::around(browser, &start, &asks, WIDE, false))
+    }
+
+    fn around(
+        browser: Browser,
+        start: &Start,
+        asks: &Asks,
+        window: Vec2,
+        is_a_trial: bool,
+    ) -> Self {
+        Self {
+            query: start.query.clone(),
+            store: KeptStore::new(browser.clone(), is_a_trial),
+            browser,
+            old_files: OldFiles::default(),
+            asked_for: Vec::new(),
+            coming: Vec::new(),
             fit: ScreenFit::of(window, asks.has_touch),
             now: 1000.0,
             picture: 0,
@@ -134,8 +229,7 @@ impl Desk {
                 is_ready: true,
                 told: Vec::new(),
             },
-        };
-        (page, desk)
+        }
     }
 
     /// The same once she walks: every sheet came at once.
@@ -168,6 +262,12 @@ impl Desk {
             seconds,
             lost: 0.0,
         };
+        let settled = self.store.take_settled();
+        // As the browser does: what was asked for in one picture is there in a later one.
+        for name in std::mem::take(&mut self.coming) {
+            let text = self.browser.old_game.borrow().get(&name).cloned();
+            self.old_files.came(name, text.map(String::into_bytes));
+        }
         page.picture(&mut Lent {
             turn: &turn,
             now: &self.now,
@@ -175,11 +275,11 @@ impl Desk {
             input,
             fit: &self.fit,
             query: &self.query,
-            store: &mut FakeStore::default(),
-            settled: &[],
+            store: &mut self.store,
+            settled: &settled,
             fault: &self.fault,
             sheets: &mut self.sheets,
-            old_files: &mut OldFiles::default(),
+            old_files: &mut self.old_files,
             page: &mut self.page,
             loading: &mut self.loading,
             says: &mut self.says,
@@ -190,6 +290,8 @@ impl Desk {
             figures: &mut self.figures,
             surface: &mut self.card,
         });
+        self.coming = self.old_files.take_asked();
+        self.asked_for.extend(self.coming.iter().cloned());
         self.fault = None;
         self.picture += 1;
     }
@@ -222,7 +324,7 @@ impl Desk {
 
 fn play_of(page: &Page) -> &Play {
     match page.stage.as_ref().expect("between two pictures") {
-        Stage::Told => panic!("there is no city yet"),
+        Stage::Asking(_) | Stage::Told => panic!("there is no city yet"),
         Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
@@ -285,7 +387,7 @@ fn at_the_title(query: &str) -> (Page, Desk) {
 /// The city she walks in, for what a test stands in her street.
 fn play_in(page: &mut Page) -> &mut Play {
     match page.stage.as_mut().expect("between two pictures") {
-        Stage::Told => panic!("there is no city yet"),
+        Stage::Asking(_) | Stage::Told => panic!("there is no city yet"),
         Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
@@ -759,9 +861,7 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     assert!(asks.has_touch && asks.shows_figures && !asks.build.is_empty());
     assert!(!asks.shows_start_times);
     assert_eq!(asks.most_px, Some(2.0));
-    assert_eq!((page.seed, page.parent), (77, "father"));
-    let run = page.run.as_ref().expect("no city took it yet");
-    assert_eq!(run.header().run_seed(), 77);
+    assert_eq!(page.seed, 77);
     assert!(page.controls.now().is_a_joystick && !page.controls.now().is_left_handed);
 
     let (page, asks) = Page::of(&Start {
@@ -772,8 +872,13 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     });
     assert_eq!((asks.has_touch, asks.most_px), (true, None));
     assert!(asks.shows_start_times);
+    assert_eq!(page.seed, SEED);
+    // Whose run it is, is known in the first picture.
+    let query = "seed=77&parent=father";
+    let (mut page, mut desk) = Desk::open_at(table(), query, WIDE, false);
+    desk.show(&mut page, 0, 0.0, &[]);
     let run = page.run.as_ref().expect("no city took it yet");
-    assert_eq!(run.header().run_seed(), page.seed);
+    assert_eq!((run.header().run_seed(), page.parent), (77, "father"));
     assert!(!page.controls.now().is_a_joystick);
 }
 

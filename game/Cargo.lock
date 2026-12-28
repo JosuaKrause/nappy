@@ -619,6 +619,7 @@ dependencies = [
  "resistance",
  "routes",
  "rows",
+ "saves-and-counts",
  "screens",
  "seals",
  "shadows",
