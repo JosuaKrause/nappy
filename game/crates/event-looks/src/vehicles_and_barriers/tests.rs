@@ -106,6 +106,16 @@ fn standing(id: &str) -> EventSeen {
     one
 }
 
+/// Turns what stands to run along `way`, and its street with it.
+fn turn_with_its_street(one: &mut EventSeen, way: Vec2) {
+    (one.facing, one.axis) = (way, way);
+    let (row, up) = (&one.row, way.y() != 0.0);
+    let lattice = row.lattice();
+    let on = (Some(lattice.grid()), Some(lattice));
+    let stance = BodyStance::new(row, one.place, up, false, way, on.0, on.1);
+    one.stance = Some(Rc::new(stance));
+}
+
 fn guard(is_warning: bool, inside: bool) -> GuardNow {
     GuardNow {
         is_a_boom: false,
@@ -707,7 +717,7 @@ fn the_man_who_set_off_from_a_roadblock_is_what_is_after_her() {
 fn a_barrier_lies_whole_across_the_screen_and_in_runs_down_it() {
     let mut one = standing("roadblock");
     for (facing, runs) in [(Vec2::RIGHT, false), (Vec2::DOWN, true)] {
-        (one.facing, one.axis) = (facing, facing);
+        turn_with_its_street(&mut one, facing);
         let all = laid(&roadblock(), &one);
         let barrier: Vec<_> = all
             .iter()
@@ -794,7 +804,7 @@ fn standing_at(foot: Vec2) -> Rect {
 fn a_barrier_stays_where_it_stood_however_far_the_man_who_set_off_has_walked() {
     for facing in [Vec2::RIGHT, Vec2::DOWN] {
         let mut one = standing("roadblock");
-        (one.facing, one.axis) = (facing, facing);
+        turn_with_its_street(&mut one, facing);
         one.posts = Some(PostsSeen {
             chaser_side: -1,
             posted: vec![1],
@@ -826,7 +836,7 @@ fn each_posted_man_stands_on_his_side_of_the_barrier_and_looks_out_from_it() {
     let man = ModelledFigure::Policeman;
     for facing in [Vec2::RIGHT, Vec2::DOWN] {
         let mut one = standing("roadblock");
-        (one.facing, one.axis) = (facing, facing);
+        turn_with_its_street(&mut one, facing);
         for side in [-1, 1] {
             one.posts = Some(PostsSeen {
                 chaser_side: 0,
