@@ -46,17 +46,28 @@ pub fn signf(value: f64) -> f64 {
 
 /// The nearest whole number, a half away from zero.
 pub fn roundi(value: f64) -> i64 {
-    value.round() as i64
+    to_whole(value.round())
 }
 
 /// The whole number at or under `value`.
 pub fn floori(value: f64) -> i64 {
-    value.floor() as i64
+    to_whole(value.floor())
 }
 
 /// The whole number at or over `value`.
 pub fn ceili(value: f64) -> i64 {
-    value.ceil() as i64
+    to_whole(value.ceil())
+}
+
+/// `int()`: the number cut toward zero, and the least whole number there is for one no 64 bits hold, a number that is
+/// none among them, as the old game's machine gives it. `as` gives the nearest end instead, and 0.
+pub fn to_whole(value: f64) -> i64 {
+    // From 2 to the 63rd below 0 up to, but not, 2 to the 63rd: what 64 bits hold.
+    if (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&value) {
+        value as i64
+    } else {
+        i64::MIN
+    }
 }
 
 /// What is left of `value` over `by`, with the sign of `value`: C's `fmod`, which Rust's `%` is.

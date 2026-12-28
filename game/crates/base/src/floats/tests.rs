@@ -56,3 +56,13 @@ fn small_numbers_are_held_to_a_tolerance_that_stays() {
     assert!(is_equal_approx(100_000.0, 100_000.9));
     assert!(!is_equal_approx(1.0, 1.00002));
 }
+
+#[test]
+fn a_number_no_64_bits_hold_cuts_to_the_least_whole_number() {
+    let least = i64::MIN;
+    assert_eq!((floori(1e300), floori(-1e300)), (least, least));
+    assert_eq!((ceili(f64::INFINITY), roundi(f64::NAN)), (least, least));
+    assert_eq!(to_whole(9_223_372_036_854_775_808.0), least);
+    assert_eq!(to_whole(-9_223_372_036_854_775_808.0), least);
+    assert_eq!(to_whole(-2.7), -2);
+}

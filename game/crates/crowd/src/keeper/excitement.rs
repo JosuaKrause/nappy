@@ -79,6 +79,10 @@ impl Excitement {
     pub fn is_startled(&self) -> bool {
         self.burst_left > 0.0
     }
+    /// The burst that runs now.
+    pub fn burst(&self) -> Option<Burst> {
+        self.burst.filter(|_| self.is_startled())
+    }
     pub fn burst_left(&self) -> BurstLeft {
         BurstLeft {
             left: self.burst_left,

@@ -56,6 +56,12 @@ pub trait Game {
     /// sheets come again by themselves.
     fn surface_is_new(&mut self) {}
 
+    /// The log as a file, for the page's link that saves it, where the game keeps one of its own: else it is what was told to
+    /// [`ports::Page::log`]. The game says whether the store has more of it.
+    fn log_file(&self, _store: &dyn Store) -> Option<String> {
+        None
+    }
+
     /// The words of a link to a file the game keeps for the player, beside the page's own two, where it keeps one.
     /// Asked once, as the page starts.
     fn file_link(&self) -> Option<&'static str> {
@@ -97,6 +103,9 @@ pub struct Lent<'a> {
     /// The device's clock as it is when it is asked, in milliseconds since the page was opened: for how long something
     /// took, and never for the play.
     pub clock: &'a dyn Fn() -> f64,
+    /// The date and the time where the player is, as a file's name can hold them (`2026-01-31T17-05-09`), for the head of
+    /// a log.
+    pub time_of_day: &'a dyn Fn() -> String,
     pub figures: &'a mut Figures,
     pub surface: &'a mut dyn Surface,
 }

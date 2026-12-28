@@ -32,6 +32,7 @@ pub struct SentHome {
     counts: Vec<String>,
     lines: Vec<String>,
     pictures: Vec<String>,
+    files: Vec<(String, String)>,
     left_out: usize,
     /// Whether the page's counter had loaded when this picture was asked for.
     pub(crate) counter_is_there: bool,
@@ -45,6 +46,10 @@ impl SentHome {
 
     pub(crate) fn take_pictures(&mut self) -> Vec<String> {
         std::mem::take(&mut self.pictures)
+    }
+
+    pub(crate) fn take_files(&mut self) -> Vec<(String, String)> {
+        std::mem::take(&mut self.files)
     }
 
     /// The log as a file.
@@ -73,6 +78,9 @@ impl Page for SentHome {
     }
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
+    }
+    fn keep_the_file(&mut self, name: &str, text: &str) {
+        self.files.push((name.to_owned(), text.to_owned()));
     }
     fn start_comes_to(&mut self, moment: StartMoment) {
         self.start.come_to(moment);
