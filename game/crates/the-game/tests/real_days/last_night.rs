@@ -3,7 +3,7 @@
 //! whole walk and not the few steps a scripted one would take.
 //!
 //! Carried from the old `tests/finale_rig.gd` (`test_finale_a` and `_b`). Without `OLD_SWEEPS=all` the recorded city's
-//! number and two others are asked with the game's bag, and one with the bag that draws twice a street.
+//! number, two others and the player's own seed are asked with the game's bag, and one with the bag that draws twice a street.
 
 use crate::rig;
 use base::floats::{ceili, floori, roundi};
@@ -34,7 +34,13 @@ fn nights() -> Vec<(i64, &'static str)> {
             .flat_map(|bag| seeds.map(|seed| (seed, bag)))
             .collect()
     } else {
-        vec![(4242, "E"), (1, "E"), (31337, "E"), (77, "C")]
+        vec![
+            (4242, "E"),
+            (1, "E"),
+            (31337, "E"),
+            (4216201080, "E"),
+            (77, "C"),
+        ]
     }
 }
 
