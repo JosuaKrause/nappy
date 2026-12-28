@@ -49,7 +49,13 @@ game asks by the plain names. The page takes the old game's flags as words of it
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
-The page is a debug build: the number keys, `M` and `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
+**What the page is built from is handed to the compiler**: the version in `NAPPY_BUILD`, the short commit in
+`NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the
+build. The version stands on the title and heads a log. A page of either channel shows no line that calls it a first
+look, and its links to the figures and the log only under `?debug=1`.
+
+The page is a debug build (from the switch on, every page but a published one): the number keys, `M` and
+`?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
 `?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view"). `?frame-trace=1` keeps the bare
 time between any two pictures while she walks, and the same link saves it in the record's place. `?force=cyclist,5` sends
 that row to her every five seconds, and `?pelican=1` draws every rider as the pelican.

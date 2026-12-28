@@ -374,6 +374,21 @@ never reached it. A missing or failing
 `window.goatcounter` never raises or prints an engine error: the existence check comes first, and
 the call itself sits inside the page's own `try`/`catch`.
 
+**The new game's page (`game/`) counts on the same site, with the same names and paths**, so the numbers go on in one
+line: `VisitCounter` in `saves-and-counts` sends every name above with the same fields, and its own suite holds the
+names to the old game's answers. What differs is where it is switched on and one thing it adds:
+
+- **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`) once
+  the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`). The release candidate's page, one
+  built with no channel and every page before the switch load nothing, so neither their visit nor anything played on
+  them is counted.
+- **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
+  build, which every page is that is not published, and nothing before the switch.
+- **A fault of the game's own is counted**, which the old game does not do: `nappy-fault-<crate>-<file>-<line>` for a
+  panic, named by where it stopped in the source and by nothing of the machine that built the page, and
+  `nappy-fault-trap` for a game that stops with no panic. A page that could not be loaded counts nothing.
+
 ## Where the logs are
 
 ```sh

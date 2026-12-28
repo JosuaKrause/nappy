@@ -44,6 +44,8 @@ const here = `http://127.0.0.1:${server.address().port}`;
 
 const SAVE = 'nappy-rust-trial/save';
 const EARLIER = 'nappy-rust/save';
+// A page built as the release candidate keeps a save of its own, under this name in place of the other.
+const CANDIDATE_SAVE = `${SAVE}-rc`;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let held = 0;
 const holds = (what, is, found = '') => { if (!is) throw new Error(`does not hold: ${what} ${found}`); held += 1; console.log(`  holds: ${what}`); };
@@ -101,7 +103,7 @@ try {
       await wait(250);
     };
     const save = async () => {
-      const text = await ask(`localStorage.getItem(${JSON.stringify(SAVE)})`);
+      const text = await ask(`localStorage.getItem(${JSON.stringify(SAVE)}) ?? localStorage.getItem(${JSON.stringify(CANDIDATE_SAVE)})`);
       return text === null ? null : JSON.parse(text);
     };
     return {
@@ -178,7 +180,7 @@ try {
   // The run's log lies beside the save, in pieces.
   const LOGS = SAVE.replace('save', 'nappy-log-');
   const keys = await one.ask(`JSON.stringify(Object.keys(localStorage).filter((name) => !name.startsWith(${JSON.stringify(LOGS)})).sort())`);
-  holds('nothing but the log is kept under any other name', keys === JSON.stringify([SAVE, EARLIER]), keys);
+  holds('nothing but the log is kept under any other name', [SAVE, CANDIDATE_SAVE].some((name) => keys === JSON.stringify([name, EARLIER])), keys);
   holds('what an earlier try left is as it was', (await one.ask(`localStorage.getItem(${JSON.stringify(EARLIER)})`)) === 'an earlier try');
 
   const { browserContextId } = await call('Target.createBrowserContext');
