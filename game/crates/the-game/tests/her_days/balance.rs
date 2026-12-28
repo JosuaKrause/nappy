@@ -128,7 +128,7 @@ fn every_day_keeps_a_park_quiet_enough_to_settle_in() {
             "day {day} has a park she can settle in, at {park:?}: {:?}",
             play.end()
         );
-        run = play.into_run();
+        run = play.into_run().0;
         run.finish_day(
             base::DayResult::Won,
             None,

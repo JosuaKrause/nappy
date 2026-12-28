@@ -35,6 +35,7 @@ pub fn begin(city_seed: i64, run: RunState, query: &str, made: &Rc<Made>) -> Pla
         opens: Opens::OnHerWalk,
         clock: Rc::new(StandsStill),
         steps_before: 0,
+        log: Default::default(),
     };
     let city = city(city_seed, made);
     Play::begin(plays, run_config(query), Rc::clone(made), run, city, query)
