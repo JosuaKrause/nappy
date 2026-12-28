@@ -6,6 +6,8 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 - a push to a branch and an opened pull request start nothing; a push to main and the label
   `run-tests` run everything; any other label reports no check named `test`
 - `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
+- the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and
+  not a push to main, and the deploy builds and tries it before it keeps it
 - main takes twelve shards at once and is never canceled by a newer commit, a pull request six
 - tools/ci-local.sh has a step for every script CI runs
 - tools/request-ci.sh asks, or leaves alone, as the head stands; tools/land-prs.sh asks by itself;
@@ -148,18 +150,31 @@ NEEDED = tuple(name for name in JOBS if name != "test")
 
 class WhatTestSaysTests(unittest.TestCase):
     def closing(
-        self, asked: str = "true", skips_old_game: str = "false", **results: str
+        self,
+        asked: str = "true",
+        skips_old_game: str = "false",
+        skips_new_page: str = "false",
+        event: str = "pull_request",
+        **results: str,
     ) -> subprocess.CompletedProcess[str]:
         step = JOBS["test"]["steps"][0]
         env = {"PATH": os.environ["PATH"], "ASKED": asked, "SKIPS_OLD_GAME": skips_old_game}
+        env |= {"SKIPS_NEW_PAGE": skips_new_page, "EVENT": event}
         for key, value in step["env"].items():
             job = re.search(r"needs\.([\w-]+)\.result", str(value))
             if job:
                 env[key] = results.get(job[1].replace("-", "_"), "success")
         return subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, text=True, check=False)
 
-    def verdict(self, asked: str = "true", skips_old_game: str = "false", **results: str) -> int:
-        return self.closing(asked, skips_old_game, **results).returncode
+    def verdict(
+        self,
+        asked: str = "true",
+        skips_old_game: str = "false",
+        skips_new_page: str = "false",
+        event: str = "pull_request",
+        **results: str,
+    ) -> int:
+        return self.closing(asked, skips_old_game, skips_new_page, event, **results).returncode
 
     def test_a_run_nobody_asked_for_ends_well_and_says_so(self) -> None:
         skipped = {job.replace("-", "_"): "skipped" for job in NEEDED}
@@ -189,10 +204,59 @@ class WhatTestSaysTests(unittest.TestCase):
         self.assertNotEqual(self.verdict(skips_old_game="true", rust="skipped", **skipped), 0)
         self.assertNotEqual(self.verdict(skips_old_game="true", shards="failure"), 0)
 
+    def test_the_new_games_page_may_be_skipped_where_classify_says_so_and_only_there(self) -> None:
+        self.assertEqual(self.verdict(skips_new_page="true", page="skipped"), 0)
+        self.assertNotEqual(self.verdict(skips_new_page="false", page="skipped"), 0)
+        self.assertNotEqual(self.verdict(skips_old_game="true", page="skipped"), 0)
+        self.assertNotEqual(self.verdict(skips_new_page="true", rust="skipped", page="skipped"), 0)
+        self.assertEqual(JOBS["page"]["if"], "needs.classify.outputs.skips_new_page != 'true'")
+        self.assertEqual(JOBS["classify"]["outputs"]["skips_new_page"], "${{ steps.classify.outputs.skips_new_page }}")
+
+    def test_a_page_that_does_not_pass_holds_a_pull_request_and_not_the_push_the_deploy_waits_for(self) -> None:
+        for result in ("failure", "cancelled", "skipped"):
+            self.assertNotEqual(self.verdict(page=result), 0, result)
+            pushed = self.closing(event="push", page=result)
+            self.assertEqual(pushed.returncode, 0, result)
+            self.assertIn("::warning::page is", pushed.stdout)
+        self.assertNotEqual(self.verdict(event="push", page="failure", shards="failure"), 0)
+
     def test_the_old_games_jobs_are_skipped_by_that_flag_alone(self) -> None:
         for name in ("game", "plan", "shards", "browser"):
             self.assertEqual(JOBS[name]["if"], "needs.classify.outputs.skips_old_game != 'true'", name)
         self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
+
+
+class NewPageTests(unittest.TestCase):
+    """The page of the new game is built and tried by one recipe, in CI and before the deploy keeps it."""
+
+    DEPLOY: dict[str, dict[str, Any]] = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"]
+    ACTION = "./.github/actions/new-page"
+
+    def steps(self, job: dict[str, Any]) -> list[str]:
+        return [str(step.get("uses", "")) for step in job["steps"]]
+
+    def test_ci_and_the_deploy_run_the_same_recipe(self) -> None:
+        self.assertIn(self.ACTION, self.steps(JOBS["page"]))
+        self.assertIn(self.ACTION, self.steps(self.DEPLOY["build-new-game"]))
+
+    def test_the_deploy_keeps_the_page_only_after_it_was_tried(self) -> None:
+        job = self.DEPLOY["build-new-game"]
+        steps = self.steps(job)
+        tried = steps.index(self.ACTION)
+        kept = [n for n, step in enumerate(job["steps"]) if step.get("with", {}).get("name") == "site-new-game"]
+        self.assertEqual(len(kept), 1)
+        self.assertGreater(kept[0], tried)
+        # A step that runs after a failure would keep a page that did not pass.
+        for step in (job["steps"][tried], job["steps"][kept[0]]):
+            self.assertNotIn("if", step)
+            self.assertNotIn("continue-on-error", step)
+        self.assertNotIn("continue-on-error", job)
+
+    def test_the_game_that_is_played_is_published_whatever_the_new_page_came_to(self) -> None:
+        assemble = self.DEPLOY["assemble"]
+        self.assertNotIn("build-new-game.result", assemble["if"])
+        fetch = [step for step in assemble["steps"] if step.get("with", {}).get("name") == "site-new-game"]
+        self.assertEqual(fetch[0]["if"], "needs.build-new-game.result == 'success'")
 
 
 class LocalRunTests(unittest.TestCase):
@@ -232,9 +296,10 @@ class LocalRunTests(unittest.TestCase):
                 continue
             text = "\n".join(str(step.get("run", "")) for step in job["steps"])
             wanted[name] = commands(text)
-        action = (ROOT / ".github/actions/web-browser-check/action.yml").read_text()
-        steps = yaml.safe_load(action)["runs"]["steps"]
-        wanted["browser"] = commands("\n".join(str(step.get("run", "")) for step in steps))
+        for name, recipe in (("browser", "web-browser-check"), ("page", "new-page")):
+            action = (ROOT / ".github" / "actions" / recipe / "action.yml").read_text()
+            steps = yaml.safe_load(action)["runs"]["steps"]
+            wanted[name] |= commands("\n".join(str(step.get("run", "")) for step in steps))
         # What a job repeats of another's: tools/ci-local.sh runs each once.
         repeated = {"game": {"tools/test_cli_help.sh"}, "browser": {"tools/check.sh"}}
         for name, scripts in wanted.items():

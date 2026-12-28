@@ -346,10 +346,11 @@ jobs:
           path: build/web
           if-no-files-found: error
 
-  # The page of the new game in Rust, for rc/next/: beside the game and never in its way. **Nothing waits for its
-  # success**: `assemble` runs whatever it came to and leaves the page out where there is none, so a fault here holds
-  # neither the root nor /rc/ back; its `timeout-minutes` bounds how long they wait for it. It needs no Godot. The
-  # sheets it packed once are kept by their own checksums, since packing all of them takes minutes.
+  # The page of the new game in Rust, for rc/next/: beside the game and never in its way. It is built and played in
+  # Chrome by the recipe ci.yml's `page` job runs (.github/actions/new-page), and **a page that does not start or cannot
+  # be played is not published**: the job fails before the page is kept. **Nothing waits for its success**: `assemble`
+  # runs whatever it came to and leaves the page out where there is none, so a fault here holds neither the root nor
+  # /rc/ back; its `timeout-minutes` bounds how long they wait for it. It needs no Godot.
   build-new-game:
     needs: plan
     runs-on: ubuntu-latest
@@ -364,28 +365,19 @@ jobs:
             /*
             !/docs/evidence/
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+      - name: Build the page of the new game and play it in Chrome
+        uses: ./.github/actions/new-page
         with:
-          enable-cache: true
+          build-name: ${{ needs.plan.outputs.main }}
+          size-may-exceed: 'true'
 
-      - name: Cache Rust and the crates from outside
-        uses: actions/cache@v6
+      - name: Keep what the player would have seen
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
         with:
-          path: ~/.cache/nappy-rust
-          key: nappy-rust-page-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/page-tools.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
-
-      - name: Keep the packed sheets
-        uses: actions/cache@v6
-        with:
-          path: build/page-sheets
-          key: page-sheets-${{ hashFiles('tools/page-files.py', 'tools/bake-without-godot/src/**', 'assets/atlases/membership.json', 'art/**') }}
-          restore-keys: page-sheets-
-
-      - name: Build the page of the new game
-        env:
-          NAPPY_BUILD: ${{ needs.plan.outputs.main }}
-        run: ./tools/game.sh page
+          name: new-game-page-result
+          path: ${{ runner.temp }}/new-page-result
+          if-no-files-found: warn
 
       - name: Keep the page for the site
         uses: actions/upload-artifact@v7

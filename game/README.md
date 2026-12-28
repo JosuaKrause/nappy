@@ -49,8 +49,10 @@ game asks by the plain names. The page takes the old game's flags as words of it
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
 
-`check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
-what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with
+`check` runs no browser. CI's job `page` builds both pages, holds the game's page to what
+`game/crates/the-game/page/try.mjs` says (run it as `look.mjs` above, with `--browser`) and plays the second line; the
+skill **verify** says what that holds and what it does not. wasm-bindgen, which makes the page of what the compiler
+wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with
 `shell::run`: the browser calls a `main` by itself, and so no crate but the shell needs a word of wasm-bindgen's.
 
 It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the

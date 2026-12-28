@@ -71,8 +71,8 @@ alone, and compare check counts only between runs of the same suites.
 
 **A builder verifies on their own machine; GitHub's run of a branch is asked for once the pull request
 is ready to be merged, to see whether something was missed; `main` runs everything at every commit**
-(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `cost-table`,
-`game`, `shards`, `browser`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
+(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `page`,
+`cost-table`, `game`, `shards`, `browser`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
 reviewer reads in place of CI.
 
 **Which of it a builder runs before handing over** goes by how long it takes: everything takes well over
@@ -92,6 +92,8 @@ a quarter of an hour on the machine the builders share (the record snowy-elk has
   trailer's scenes among them, so this run is what holds their checks.
 - **A change to the game in Rust:** `tools/game.sh check`, which the part `rust` runs too, with
   `--only gates,hooks,rust` where the pull request carries more than `game/` ("The game in Rust").
+- **A change to what the new game's page does in a browser** (the shell, the root's page, `index.html`, what the
+  page fetches): `tools/ci-local.sh --only page` too, which needs a Chrome (`--browser PATH`).
 
 A run that came back red at GitHub is reproduced here, by the `REPLAY` line below, not by pushing to ask
 a question.
@@ -128,15 +130,41 @@ the check name it. So a red one is reproduced here with the same command.
   silently on the page, and a fetch, a key, the store and WebGL are only on the page. Equal to the bit
   says nothing about how it feels, nor about the speed on a phone, which is measured in a release
   build on the phone.
+- **The page is built and played by CI's job `page`** (`.github/actions/new-page`, which the deploy runs before it
+  keeps `rc/next/`), since `check` runs no browser: "The new game's page" below says what it holds.
 - **Two pictures are compared only when the browser drew both by software**, since a graphics card's
   pixels differ from the next one's.
 - **A change to a contract is checked over the whole workspace**, `tools/game.sh check` with no name.
+
+## The new game's page
+
+**CI's job `page` builds the page the way the deploy does and plays it in the runner's Chrome.** It runs on every
+push to `main` and on a pull request whose tests were asked for that changes `game/`, `art/`, `assets/` or what the job
+is made of (`tools/ci_classify.py`, `skips_new_page`; a Markdown file counts for nothing). `tools/ci-local.sh --only
+page` runs the same here, and each failure is a sentence that says what a player would see, with pictures kept only then.
+
+**It holds** (`game/crates/the-game/page/try.mjs`): the page starts; what is downloaded before she can walk stays under
+the bound, `MOST_BYTES_UNTIL_SHE_WALKS` in that script, which the pull request that makes the page larger raises and
+says why; no file the page asks for is missing; the title stands; a day is begun by a key and, on a touchscreen, by a
+tap; the street scrolls under her as the arrow keys are held and after a tap on it; Escape and the pause button stop
+the world and both ways of going on start it again; the browser reports no error and the page's log holds no fault.
+Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
+
+**It does not hold:** anything of a day past its first seconds (no loss, no evening, no second day, no saved run),
+sound, how it looks (it tells that the picture moved, stood or dimmed, never what is in it), speed or memory on a
+phone, another browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those
+seconds. Its bound is on bytes and says nothing of how long a phone takes with them.
+
+**On a push to `main` a failure of `page` does not fail `test`**, since the deploy publishes nothing without `test` and
+the game that is played must not wait for the new one: the run is red, `test` warns, and the deploy tries the page
+itself and leaves `rc/next/` out. On a pull request it fails `test`. The deploy only says a page that is over the bound.
 
 ## What `test` means on each kind of pull request
 
 **What a green `test` says depends on the files the pull request changes**, sorted by
 `tools/ci_classify.py` in CI's first job, never by the title. There is none until the tests were asked
-for on the head as it stands:
+for on the head as it stands. The new game's page is built and played on any of these kinds that changes what it is made
+from ("The new game's page"):
 
 - **On a pull request that touches `src/` or `tests/`, or anything that is neither documentation nor
   the game in Rust**: every check ran and passed — the repository's consistency checks, the check of
@@ -212,7 +240,7 @@ Defects found only that way include a `run` entry claiming a six-hundred-pixel e
 and a meter breakdown reading `crowd 0.0, events 0.0` while the meter climbed, because the player
 was doing it to herself with the run button and nothing said so.
 
-**A green suite says nothing about whether the page starts.** The suite and `check.sh` run
+**A green suite says nothing about whether the old game's page starts.** The suite and `check.sh` run
 headless, so they never meet the browser's keyboard events, its IndexedDB save or the Wasm runtime
 the custom template builds. CI's `browser` job exports the release build the way the deploy does
 (`.github/actions/web-browser-check`, which both run) and runs
