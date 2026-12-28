@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "pages": {
+    "dogs_charging": [
+      "art/illustrated/charging-dog/",
+      "art/illustrated/long-shadows/charging-dog_"
+    ],
+    "events_fire": ["art/illustrated/burning-building/"],
+    "men_guards": [
+      "art/illustrated/guard/",
+      "art/illustrated/long-shadows/guard_"
+    ],
+    "men_police": [
+      "art/illustrated/policeman/",
+      "art/illustrated/long-shadows/policeman_"
+    ],
+    "men_robbers": [
+      "art/illustrated/robber/",
+      "art/illustrated/long-shadows/robber_"
+    ]
+  }
+}

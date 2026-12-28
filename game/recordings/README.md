@@ -73,6 +73,8 @@ classes, and change nothing of it.
   `street-judge/` that say what they are asked.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
+- **`sent-to-her/`** asks in what order each day hands her what it owes and how long it waits between two, for the
+  tests of `the-event-manager`.
 - **`dawn-phases/`** runs the phases of a dawn one by one in the dawn recorder's runs (`dawn/`) and writes down what each
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,

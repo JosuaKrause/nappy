@@ -6,6 +6,7 @@ pub mod letters;
 pub mod membership;
 pub mod outlines;
 pub mod pack;
+pub mod page_cuts;
 pub mod picture;
 pub mod shadow;
 pub mod svg;
