@@ -15,9 +15,10 @@ works unchanged wherever it is laid out. All three are what the recipe of their 
 - `main`, the release candidate, under `rc/`;
 - the old game, from the tag `tools/old-game.txt` names, under `old/`.
 
-(`.claude/skills/committing/references/releasing.md`; `tools/release-tags.py site` names the three.) The
-root and the old game share the site's one origin, and so the browser's storage: what the old game saves
-is there at `/old/` whatever the root serves.
+(`.claude/skills/committing/references/releasing.md`; `tools/release-tags.py site` names the three.) All
+of them share the site's one origin, and so the browser's storage. The old game is built as a candidate, so
+it keeps the candidate's save (`save-rc.json`) and never writes over the run a release of the game in Godot
+keeps at the root (`save.json`).
 
 Small pages tie them together, written here rather than in a build, since the release at the root may
 be older than any of them:

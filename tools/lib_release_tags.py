@@ -14,6 +14,7 @@ Two kinds of tag start with `v`:
 the refactor for now, as the comparison to the candidate); at `/rc/`, the build of `main`, named
 by `git describe` against the newest release reachable from it, never against a candidate; and at
 `/old/`, the old game, built from the tag `tools/old-game.txt` names, which need not be a release.
+The release the root served before this one is read from the file's history and kept built.
 """
 
 from __future__ import annotations
@@ -147,6 +148,26 @@ def root_release_at(cwd: Path, commit: str) -> str | None:
     if shown.returncode != 0:
         return None
     return read_root_release(shown.stdout)
+
+
+def root_release_before(cwd: Path, commit: str, release: str) -> str | None:
+    """The release the root served before `release`: the newest one `tools/root-release.txt` names in
+    `commit`'s history that is another and whose tag exists, or None where it never named another."""
+    path = ROOT_RELEASE_FILE.as_posix()
+    log = run_git(["log", "--first-parent", "--format=%H", commit, "--", path], cwd=cwd)
+    if log.returncode != 0:
+        raise TagError(f"git log of {path} failed: {log.stderr.strip()}")
+    for changed in log.stdout.split():
+        try:
+            named = root_release_at(cwd, changed)
+            if named is None or named == release:
+                continue
+            tag_commit(cwd, named)
+        except TagError:
+            # A state of the file that names nothing that can be built is no release to go back to.
+            continue
+        return named
+    return None
 
 
 def describe_past_release(cwd: Path, commit: str) -> str:

@@ -41,12 +41,15 @@ The server sees the browser's user agent and derives a country from the address,
 does. GoatCounter sets no cookie and stores nothing on the device, which is why the page shows no
 consent banner, and a visitor is never followed across days or sites. **A page carrying
 `?debug=1` loads none of it**, so neither its visit nor anything played on it is counted
-(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does the release candidate**, the
-build of `main` served at `/rc/` beside the release at the root
-(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` exports it with
-`CHANNEL=rc`, which takes the `count.js` script off its page, so not even its visit is counted, and
-bakes the channel into the build, so the game's own gate refuses its events as well (below) and the
-candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
+(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does a build made with the channel
+`rc`**: the build of `main` served at `/rc/` beside the release at the root, and the old game in Godot
+served at `/old/` (`.claude/skills/committing/references/releasing.md`). The deploy hands the channel
+to the action that builds each. In the game in Godot `tools/export-web.sh` takes `CHANNEL=rc`, which
+takes the `count.js` script off its page, so not even its visit is counted, and bakes the channel into
+the build, so the game's own gate refuses its events as well (below) and that build served anywhere
+counts nothing. The page of the game in Rust is told the channel as `NAPPY_CHANNEL`, and its gate
+(`game/crates/saves-and-counts/src/gate.rs`) sends nothing on a release candidate.
+`count.js` itself ignores `localhost`,
 private network addresses, `file:`, a page inside a frame, a prerendered page and a browser that
 has opted out through GoatCounter's own `#toggle-goatcounter` (`skipgc` in its local storage), and
 flags a browser driven by WebDriver as a bot, which GoatCounter does not count, so
@@ -355,7 +358,7 @@ through `GoatCounterPlatform.is_on_the_web()`), it is not a debug build
 channel is not the release candidate's (`GoatCounterPlatform.build_channel()`, in the game
 `BuildInfo.exported_channel()`, the channel the export baked, read by
 `BuildInfo.is_the_release_candidate()`: exactly
-`rc`, which the deploy's export of `main` for `/rc/` bakes), the page was not asked for `?debug=1`
+`rc`, which the deploy bakes into the old game it serves at `/old/`), the page was not asked for `?debug=1`
 (`RunConfig.asks_for_the_readout()`, from the run's configuration `main` hands the counter at
 boot — nothing is sent before then), and `window.goatcounter.count` actually exists as a callable —
 `count.js` can fail to load or be blocked by the visitor's own browser, and `?debug=1` already

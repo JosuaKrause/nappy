@@ -162,8 +162,8 @@ tools/check-web-engine.sh --browser /path/to/google-chrome --output /tmp/new-eng
 
 The build, both checks and the export are one composite action in a tag of the game in Godot, its own
 `.github/actions/web-browser-check`. The deploy runs it on that tag's commit, against the very files it
-publishes, where it has no cached build of the tag: for the release at the root and for the old game at
-`/old/`. It restores a template verified before from the cache and compiles one where there is none.
+publishes, where it has no cached build of the tag: for the release at the root, for the one before it
+and for the old game at `/old/`. It restores a template verified before from the cache and compiles one where there is none.
 
 The engine comparison under `docs/evidence/web-package-size-2026-09-30/` records source/toolchain
 provenance, local gzip sizes and browser results. Local gzip bytes are not observed CDN transfer

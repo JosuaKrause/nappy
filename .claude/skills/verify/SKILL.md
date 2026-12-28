@@ -158,7 +158,8 @@ seconds. Its bound is on bytes and says nothing of how long a phone takes with t
 
 **On a push to `main` a failure of `page` does not fail `test`** (the job `test` in `ci.yml`), though the deploy
 builds `/rc/` by the same recipe: the run is red, `test` warns, and the deploy's own build of `main` fails on what
-`page` fails on, so nothing new is published unless that push moved the root. On a pull request it fails `test`.
+`page` fails on, so nothing new is published unless that push moved the root. A push that only moves the root is
+published over a failed `test` (**committing**, `references/releasing.md`). On a pull request `page` fails `test`.
 
 ## What `test` means on each kind of pull request
 

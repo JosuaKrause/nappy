@@ -2,8 +2,9 @@
 # the one line that is neither blank nor a comment. The deploy builds that tag's own commit with
 # that commit's own recipe (.github/workflows/deploy.yml), and /rc/ serves the build of main beside
 # it. A release reaches the root only when a pull request names it here, and going back to an earlier
-# one is naming it here again; tools/release-tags.py root reads it, and refuses a line that is no
-# release or a tag that does not exist.
+# one is naming it here again. A push that changes this file alone is published even where main's
+# tests fail. tools/release-tags.py root reads it, and refuses a line that is no release or a tag that
+# does not exist.
 #
 # v0.29.2 is the release from before the refactor, kept at the root for now as the comparison to
 # the candidate at /rc/ (speckled-elk #1811); the newer v0.29.3 tag stays where it is.

@@ -12,19 +12,24 @@ A release is `vX.Y.Z`; `tools/lib_release_tags.py` holds the grammar, which also
 `tools/release.sh` reads `latest`, `next` and `root`, and `.github/workflows/deploy.yml` reads
 `site`. Every answer is read from the local git repository and those two files alone.
 
-**`site` prints six lines**: `release=` the release `tools/root-release.txt` names, for the root;
-`release_commit=` the full hash of the commit its tag points at, which the deploy builds and keys
-its cached build by; `old=` and `old_commit=` the same two for the tag `tools/old-game.txt` names,
-for `/old/`; `main=` the name of the build of HEAD (or `--main COMMIT`) for `/rc/`,
-`git describe`'s form against the newest release reachable from it, never a candidate; and
-`root_moved=` `true` when that commit names another release than the commit the site was last published
-from did (or that commit had no such file), which is when a failed build of main still publishes the
-root alone. The commit compared against is `--since COMMIT`, which the deploy fills with the commit of
-Pages' last successful deployment, since a push whose deploy failed, was skipped or was replaced by
-a newer push's run published nothing, so a root it moved is still unpublished; with no `--since` it
-is the first parent. **`root`, `old`
-and `site` refuse rather than print an empty or unknown name**: a file that names no tag, or a
-tag that does not exist here, would have a deploy build the wrong tree.
+**`site` prints eight lines**: `release=` the release `tools/root-release.txt` names, for the root;
+`release_commit=` the full hash of the commit its tag points at, which the deploy builds and keys its
+cached build by; `before=` and `before_commit=` the same two for the release the root served before
+this one, as the file's history names it, which the deploy keeps built so that going back is at hand,
+both empty where the file never named another; `old=` and `old_commit=` the same two for the tag
+`tools/old-game.txt` names, for `/old/`, both empty, with a warning on stderr, where the file names no
+tag that exists, so that the old game never stops a deploy; `main=` the name of the build of HEAD (or
+`--main COMMIT`) for `/rc/`, `git describe`'s form against the newest release reachable from it,
+never a candidate; and `root_moved=` `true` when that commit names another release than the commit
+the site was last published from did (or that commit had no such file), which is when a failed build
+of main still publishes the root alone. The commit compared against is `--since COMMIT`, which the
+deploy fills with the commit of Pages' last successful deployment, since a push whose deploy failed,
+was skipped or was replaced by a newer push's run published nothing, so a root it moved is still
+unpublished; with no `--since` it is the first parent.
+
+**The root's release is never guessed**: `root` and `site` refuse a file that names no release, or a
+release whose tag does not exist here, since a deploy would build the wrong tree. `old` refuses the
+old game's file in the same way.
 
 Run through the locked environment: `uv run python tools/release-tags.py <question>`.
 """
@@ -77,12 +82,19 @@ def answer(args: argparse.Namespace, cwd: Path) -> str:
         return f"{old_game(cwd)}\n"
     release = root_release(cwd)
     commit = tags.tag_commit(cwd, release)
-    old = old_game(cwd)
-    old_commit = tags.tag_commit(cwd, old)
+    before = tags.root_release_before(cwd, args.main, release) or ""
+    before_commit = tags.tag_commit(cwd, before) if before else ""
+    try:
+        old = old_game(cwd)
+        old_commit = tags.tag_commit(cwd, old)
+    except tags.TagError as error:
+        print(f"warning: /old/ is left out: {error}", file=sys.stderr)
+        old = old_commit = ""
     main = tags.describe_past_release(cwd, args.main)
     moved = tags.root_release_at(cwd, args.since or f"{args.main}^1") != release
     return (
-        f"release={release}\nrelease_commit={commit}\nold={old}\nold_commit={old_commit}\n"
+        f"release={release}\nrelease_commit={commit}\nbefore={before}\nbefore_commit={before_commit}\n"
+        f"old={old}\nold_commit={old_commit}\n"
         f"main={main}\nroot_moved={'true' if moved else 'false'}\n"
     )
 
@@ -115,7 +127,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     questions.add_parser("old", help="print the tag /old/ is built from, from tools/old-game.txt")
     st = questions.add_parser(
         "site",
-        help="print release=, release_commit=, old=, old_commit=, main= and root_moved=: what a deploy serves",
+        help="print release=, release_commit=, before=, before_commit=, old=, old_commit=, main= and root_moved=",
     )
     st.add_argument(
         "--main", default="HEAD", metavar="COMMIT", help="the commit of main the deploy builds for /rc/ (default: HEAD)"

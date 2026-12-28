@@ -22,6 +22,13 @@ a red or untested commit cannot be pushed, the same read `tools/release.sh` wait
 The deploy's own browser check, on the very files it publishes, is the second look rather than the
 first.
 
+**One push is published over a failed `test`: one that changes only `tools/root-release.txt`** (the
+orchestrator's pick, so that a broken `main` does not keep the root from going back). The release it
+names passed `test` before it could be tagged, and `main`'s own page is tried by the deploy: where it
+does not pass, the root goes out without it and `rc/` forwards to the root. It still waits for
+`main`'s run to end. The plainer alternative is no exception, and a going back that waits until `main`
+is green.
+
 **The release's notes are generated, not written.** A release tag's deploy runs `tools/release-notes.py
 <tag>` — deterministic from git alone, no model and no network call to compute — and publishes its
 Markdown as the tag's GitHub Release (`gh release create --notes-file`, or `gh release edit` when a
@@ -49,21 +56,25 @@ tag** (inbox #1811 in speckled-elk): every push to `main` rebuilds it, and no ca
 The `vX.Y.Z-rc.N` tags cut before stay where they are; every reader of tags reads them through
 `tools/lib_release_tags.py`, so none is taken for a release. **Pages keeps nothing between
 deploys, so every deploy publishes the whole site**: the root's release and the old game, each built
-from its own tag's commit, and `main` under `rc/`, laid out by `tools/assemble-site.py`. The root's
-build and the old game's are cached by tag and commit under one key, so each is built once and reused
-at every push until its file names another tag, and a root that goes back to the old game's tag finds
-it built (the filer's proposal, sunny-hawk; the plainer alternative is rebuilding it each time).
-GitHub drops a cache nothing has read for 7 days, so a release the root left longer ago than that is
-built anew. `tools/release-tags.py site` names them: the release and the old game's tag with their
-commits, and `main` by `git describe` against the newest release reachable from it
+from its own tag's commit, and `main` under `rc/`, laid out by `tools/assemble-site.py`. A tag's build
+is cached by tag and commit, the old game's under a key of its own since its channel is another, so
+each is built once and reused at every push (the filer's proposal, sunny-hawk; the plainer alternative
+is rebuilding it each time). **The release the root served before this one stays built**: every deploy
+reads it from the cache, and builds it where it is gone, as `tools/root-release.txt`'s history names
+it, since GitHub drops a cache nothing has read for 7 days and a going back should not wait for a
+build. A site no push has published for 7 days has lost its caches, and the next deploy builds them
+anew. `tools/release-tags.py site` names the tags: the release, the one before it and the old game's
+with their commits, and `main` by `git describe` against the newest release reachable from it
 (`v0.29.3-27-gab12cd3`), the version its build names itself by. The root page forwards `?rc=1` to
 `rc/`, and `rc/next/` forwards to `rc/`, each with the query kept.
 
 **The candidate counts nothing** (inbox #1777 in tiny-newt) and keeps a save of its own, since the
 root and `/rc/` share one origin (the filer's proposal, lilac-alpaca; `docs/MECHANICS.md`, "Saving
 and resuming"): it is built with the channel `rc`, which the game reads. **The old game at `/old/` is
-built as a release**: it keeps the save the game in Godot keeps at the root, under the same name in
-the same origin's storage.
+built with that channel too** (the orchestrator's pick): it keeps the candidate's save, the
+file the game in Godot names `save-rc`, apart from the file `save` that a release of that game keeps at
+the root, in another format, and it counts nothing. The game in Rust keeps its runs elsewhere in the browser and
+only reads the old game's files.
 
 **A build of `main` that fails never holds the root back**: on a push that moved the root
 (`tools/release-tags.py site`'s `root_moved=`, read against the commit Pages was last successfully
@@ -71,8 +82,8 @@ deployed from, not the push's first parent, since a push whose deploy failed or 
 published nothing), the root is published without it, `rc/` forwarding to the root, and the
 `assemble` job's summary says so, though the run shows `main`'s job red; on any other push the root
 is the one already live, so nothing new is published and the last build of `main` that worked stays
-at `/rc/`. **A build of the old game that fails holds nothing back**: the site is published without
-`/old/`, the summary says so and the old game's job is red.
+at `/rc/`. **The old game holds nothing back**: where its tag is missing or its build fails, the site
+is published without `/old/` and the summary says so.
 
 **Publishing is a separate, deliberate act, and it needs its own go-ahead from the player in the
 current session**; the standing merge permission is not release permission. **Moving the root
