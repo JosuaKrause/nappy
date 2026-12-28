@@ -2,8 +2,8 @@
 
 use super::WalkGround;
 use crate::drawn::{Street, a_street_with, an_escape};
-use base::{Cell, CellRect, GroundShape, TileType, Vec2};
-use facts::{CityDraft, EventPlan, WorldMap};
+use base::{Cell, CellRect, GroundShape, TileType, Vec2, tuning};
+use facts::{BodyStance, CityDraft, EventPlan, WorldMap};
 
 /// The block south of the street the walk goes along, with an alley one tile wide down into it.
 const BLOCK: Cell = Cell::new(7, 7);
@@ -198,4 +198,28 @@ fn a_way_round_is_looked_for_a_step_past_what_the_candidate_takes() {
     let beside = street.city().tile_to_world(at) + Vec2::new(57.0, 157.0);
     let stall = EventPlan::new(&street.row("market_stall"), beside, &[]);
     assert!(ground.accepts(street.city(), &stall));
+}
+
+/// A roadblock keeps her off more than its band: the reach of its guard's catch stands with it, round where the band does,
+/// so that a sidewalk left open past the concrete and not past the man is no sidewalk left open.
+#[test]
+fn a_roadblock_holds_its_guards_catch_with_its_band() {
+    let street = a_street_with(|_| {});
+    let row = street.rows.escape_roadblock();
+    let at = street
+        .city()
+        .tile_to_world(street.tile(crate::drawn::far_off(), 9, 0));
+    let plan = EventPlan::new(&row, at, &[]);
+    let band = BodyStance::of_plan(&street.city(), &plan);
+    let held = super::held_by(street.city(), &plan);
+    let (catch, pieces) = held.split_last().expect("it holds ground");
+    assert_eq!(pieces.len(), band.pieces().len());
+    assert_eq!(catch.center, band.center());
+    let reach = plan.catch_shuts_within();
+    assert!(reach > tuning::PLAYER_BODY_RADIUS);
+    for step in 0..16 {
+        let way = Vec2::new(1.0, 0.0).rotated(f64::from(step) / 16.0 * std::f64::consts::TAU);
+        assert!(catch.stops_her_at(band.center() + way * (reach - 1.0)), "{step}");
+        assert!(!catch.stops_her_at(band.center() + way * (reach + 1.0)), "{step}");
+    }
 }
