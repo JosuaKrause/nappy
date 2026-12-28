@@ -138,6 +138,12 @@ impl Switches {
         self.in_the_title
     }
 
+    /// Whether the keys that keep a picture or a burst of them are answered: in a debug build alone, on every
+    /// screen.
+    pub fn answers_the_capture_keys(&self) -> bool {
+        self.debug
+    }
+
     /// Whether the readout's text is kept up to date: its switch is on, seen or not.
     pub fn writes_the_readout(&self) -> bool {
         self.is_on(DebugLayer::Readout)

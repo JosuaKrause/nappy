@@ -98,3 +98,33 @@ fn a_days_shots_are_six_three_seconds_apart_and_no_name_comes_twice() {
     shots.restart_names();
     assert_eq!(shots.next_name("loss", ""), "001-loss.png");
 }
+
+#[test]
+fn a_pictures_context_says_her_tile_her_meters_and_the_screen() {
+    let said = capture_context(Cell::new(3, -4), Some((12.5, 80.4)), "paused");
+    assert_eq!(said, "(3,-4) | exc 13, sleep 80 | paused");
+    let said = capture_context(Cell::ZERO, None, "");
+    assert_eq!(said, "(0,0) | no baby yet | playing");
+}
+
+#[test]
+fn a_manifest_says_when_each_frame_was_taken_and_what_stood_on_the_screen() {
+    let mut bursts = Bursts::default();
+    let mut trace = RunTrace::new();
+    bursts.start(1_000_000, true, "(3,4) | playing", &mut trace);
+    bursts.picture(1_000_000, &mut trace);
+    bursts.picture(1_250_000, &mut trace);
+    let file = parsed(
+        bursts
+            .cancel(2_000_000, "day ended", &mut trace)
+            .expect("cut"),
+    );
+    let figure = |of: &Json, name: &str| of.get(name).and_then(Json::as_f64).expect("a number");
+    assert_eq!(figure(&file, "schema_version"), 1.0);
+    assert_eq!(figure(&file, "target_fps"), 12.0);
+    assert_eq!(figure(&file, "duration_seconds"), 1.0);
+    let context = file.get("context").and_then(Json::as_str);
+    assert_eq!(context, Some("(3,4) | playing"));
+    let frames = file.get("frames").and_then(Json::as_list).expect("frames");
+    assert_eq!(figure(&frames[1], "elapsed_seconds"), 0.25);
+}

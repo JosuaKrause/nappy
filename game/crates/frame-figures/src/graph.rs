@@ -4,6 +4,7 @@
 //! pictures a second and not against the mean, so a second of slow pictures shows every one as slow. Fed only while
 //! its layer is on and emptied as it goes off.
 
+use crate::{DebugLayer, Switches};
 use base::{Color, Rect, Vec2, palette};
 use paint::{DrawList, Drawn, Layer, Shape};
 
@@ -43,7 +44,12 @@ pub struct Graph {
 }
 
 impl Graph {
-    pub fn push(&mut self, seconds: f64) {
+    /// A picture took `seconds`. Nothing is recorded while the graph is not shown, so that one switched off and on
+    /// again, or behind the title, holds no picture nobody saw.
+    pub fn push(&mut self, seconds: f64, switches: &Switches) {
+        if !switches.shows(DebugLayer::Graph) {
+            return;
+        }
         self.bars.push_back((seconds, PictureClass::of(seconds)));
         if self.bars.len() > GRAPH_PICTURES {
             self.bars.pop_front();

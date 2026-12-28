@@ -117,8 +117,6 @@ impl FrameWatch {
     /// Everything put back for a new day, a rewound one too. What the last second cost stays on the readout.
     pub fn restart(&mut self) {
         self.close_the_second();
-        self.tile = Cell::ZERO;
-        self.events = 0;
     }
 
     fn close_the_second(&mut self) {

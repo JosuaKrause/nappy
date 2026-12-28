@@ -32,9 +32,11 @@ mod readout;
 mod switches;
 mod trace;
 pub mod view;
+#[cfg(test)]
+mod walls;
 mod watch;
 
-pub use burst::{Bursts, Manifest, Shots};
+pub use burst::{Bursts, Manifest, Shots, capture_context};
 pub use graph::{GRAPH_PICTURES, Graph, PictureClass};
 pub use ledger::{CAPACITY, Counter, Ledger, Row, Timed};
 pub use readout::{

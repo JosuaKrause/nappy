@@ -179,3 +179,103 @@ fn the_file_says_the_percentiles_the_means_and_the_causes_apart_by_scenery() {
         Some(10_000.0)
     );
 }
+
+#[test]
+fn what_runs_after_the_parts_of_a_step_is_the_tails_until_the_next_step_or_the_picture() {
+    let mut ledger = ledger(1);
+    ledger.begin_picture(0);
+    ledger.keep_this_picture(true);
+    ledger.physics_step(0);
+    ledger.switch_to(Bucket::PhysicsTail, 10);
+    ledger.physics_step(30);
+    ledger.switch_to(Bucket::PhysicsTail, 35);
+    ledger.steps_done(75);
+    ledger.begin_picture(100);
+    let row = ledger.rows().next().expect("one");
+    assert_eq!(row.spent[Bucket::PhysicsTail as usize], 20 + 40);
+    assert_eq!(row.spent[Bucket::PhysicsRest as usize], 10 + 5);
+    assert_eq!(row.spent.iter().sum::<i64>(), row.length);
+}
+
+#[test]
+fn a_picture_nobody_draws_charges_nothing_to_the_renderer() {
+    let mut ledger = ledger(1);
+    ledger.begin_picture(0);
+    ledger.keep_this_picture(true);
+    ledger.draw(40);
+    ledger.begin_picture(1000);
+    let row = ledger.rows().next().expect("one");
+    assert_eq!(row.spent[Bucket::Render as usize], 0);
+    assert_eq!(row.counter(Counter::Drawn), 0);
+    assert_eq!(row.spent.iter().sum::<i64>(), row.length);
+}
+
+#[test]
+fn every_kind_of_drawing_lands_on_the_counter_of_its_own_name() {
+    let mut ledger = ledger(1);
+    ledger.begin_picture(0);
+    ledger.keep_this_picture(true);
+    let kinds = [
+        (DrawKind::Crowd, Counter::DrawsCrowd),
+        (DrawKind::Events, Counter::DrawsEvents),
+        (DrawKind::Halos, Counter::DrawsHalos),
+        (DrawKind::Scenery, Counter::DrawsScenery),
+        (DrawKind::Badges, Counter::DrawsBadges),
+        (DrawKind::Player, Counter::DrawsPlayer),
+        (DrawKind::Other, Counter::DrawsOther),
+    ];
+    for (many, (kind, _)) in (1..).zip(kinds) {
+        ledger.drew_many(kind, many);
+    }
+    ledger.begin_picture(10);
+    let row = ledger.rows().next().expect("one");
+    for (many, (_, counter)) in (1..).zip(kinds) {
+        assert_eq!(row.counter(counter), many, "{counter:?}");
+    }
+}
+
+#[test]
+fn a_picture_over_its_time_by_the_rigs_cost_alone_is_not_over_it_without() {
+    let mut ledger = ledger(8);
+    let mut at = 0;
+    for (bucket, spent) in [(Bucket::Rig, 30_000), (Bucket::Crowd, 30_000)] {
+        ledger.begin_picture(at);
+        ledger.keep_this_picture(true);
+        ledger.switch_to(bucket, at);
+        ledger.drawn(at + 20_000);
+        at += spent;
+    }
+    ledger.begin_picture(at);
+    let file = Json::parse(&ledger.report(&[])).expect("a file");
+    let summary = file.get("summary").expect("a summary");
+    let figure = |name: &str| summary.get(name).and_then(Json::as_f64).expect("a number");
+    assert_eq!(figure("frames_over_budget"), 2.0);
+    assert_eq!(figure("frames_over_budget_without_rig"), 1.0);
+    assert_eq!(figure("frame_max_ms"), 30.0);
+    assert_eq!(figure("frame_without_rig_max_ms"), 30.0);
+}
+
+#[test]
+fn each_value_of_a_row_stands_under_its_own_name_and_the_next_picture_is_not_kept_unasked() {
+    let mut ledger = ledger(8);
+    ledger.begin_picture(0);
+    ledger.keep_this_picture(true);
+    ledger.add(Counter::SceneryJobs, 3);
+    ledger.drawn(10);
+    ledger.begin_picture(100);
+    // Nothing says to keep this one.
+    ledger.begin_picture(200);
+    assert_eq!(ledger.count(), 1);
+    let file = Json::parse(&ledger.report(&[])).expect("a file");
+    let list = |name: &str| file.get(name).and_then(Json::as_list).expect("a list");
+    let row = list("rows")[0].as_list().expect("a row");
+    let value = |name: &str| {
+        let columns = list("columns").iter();
+        let at = columns
+            .map(Json::as_str)
+            .position(|said| said == Some(name));
+        row[at.expect("a column")].as_f64()
+    };
+    assert_eq!(value("jobs_scenery"), Some(3.0));
+    assert_eq!(value("drawn"), Some(1.0));
+}

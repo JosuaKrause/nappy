@@ -5,7 +5,7 @@
 //! ([`ports::Page::keep_the_picture`]). One sequence at a time; every name is used once, by a number that no new day
 //! resets.
 
-use base::{Json, OrderedMap, RunTrace};
+use base::{Cell, Json, OrderedMap, RunTrace};
 
 const TARGET_FPS: usize = 12;
 /// In seconds. With the rate it is the most frames a sequence has, 36: the one after those would be due at the end.
@@ -133,6 +133,20 @@ impl Bursts {
 pub struct Manifest {
     pub name: String,
     pub text: String,
+}
+
+/// The line of context a picture cannot carry, as the capture keys hand it on: the tile she is on (the first one
+/// outside a city), her meters' levels where there is a baby, and which screen is up (`playing` for none).
+pub fn capture_context(tile: Cell, meters: Option<(f64, f64)>, screen: &str) -> String {
+    let meters = meters.map_or_else(
+        || "no baby yet".to_owned(),
+        |(excitement, sleepiness)| {
+            let (excitement, sleepiness) = (excitement.round(), sleepiness.round());
+            format!("exc {excitement}, sleep {sleepiness}")
+        },
+    );
+    let screen = if screen.is_empty() { "playing" } else { screen };
+    format!("({},{}) | {meters} | {screen}", tile.x, tile.y)
 }
 
 /// The most shots one day may produce, and the least seconds between two of them.

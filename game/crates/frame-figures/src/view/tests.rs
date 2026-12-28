@@ -1,5 +1,6 @@
 use super::*;
-use ports::{CarId, EventNow, FakeEvents};
+use crate::walls::Walls;
+use ports::{Burst, CarId, EventNow, FakeEvents, WalkerId};
 use std::rc::Rc;
 
 fn lines(list: &DrawList) -> Vec<(Vec<Vec2>, Color)> {
@@ -87,14 +88,15 @@ fn an_outline_is_cut_where_the_wall_starts_and_stays_whole_without_one() {
     assert_eq!(runs.len(), 1);
     let ends = [runs[0][0], runs[0][runs[0].len() - 1]];
     assert_eq!(ends, [Vec2::new(11.0, 16.0), Vec2::new(11.0, 0.0)]);
+    // Every piece between the two cuts is on the line.
+    let between = [(8.0, 16.0), (0.0, 16.0), (0.0, 8.0), (0.0, 0.0), (8.0, 0.0)];
+    let between = between.map(|(x, y)| Vec2::new(x, y));
+    assert_eq!(runs[0][1..runs[0].len() - 1], between);
 }
 
 #[test]
 fn a_shadow_is_traced_from_the_list_or_taken_as_it_is_handed() {
-    let pictures = paint::FakePictures(vec![(
-        SHADOW_OVAL_PICTURE.to_owned(),
-        Vec2::new(1.0, 1.0),
-    )]);
+    let pictures = paint::FakePictures(vec![(SHADOW_OVAL_PICTURE.to_owned(), Vec2::new(1.0, 1.0))]);
     let oval = pictures.find(SHADOW_OVAL_PICTURE).expect("the oval");
     let on = Rect::new(10.0, 20.0, 30.0, 8.0);
     let other = paint::PictureId(oval.0 + 1);
@@ -112,8 +114,9 @@ fn a_shadow_is_traced_from_the_list_or_taken_as_it_is_handed() {
     her.body = GroundShape::point(10.0);
     her.stroller = Some(GroundShape::point(6.0));
     let pram = Vec2::new(100.0, 30.0);
-    let one = [0..traced];
-    shadows(&mut list, &one, &[handed], &pictures, &her, pram);
+    let stretch = 0..traced;
+    let stretches = std::slice::from_ref(&stretch);
+    shadows(&mut list, stretches, &[handed], &pictures, &her, pram);
     let ours = lines(&{
         let mut only = DrawList::default();
         for thing in &list.drawn()[from..] {
@@ -132,10 +135,189 @@ fn a_shadow_is_traced_from_the_list_or_taken_as_it_is_handed() {
     assert_eq!(given.len(), 4);
     assert_eq!(given[3], given[0]);
     assert_eq!(hers[0], her.body.shadow_outline(her.place, Vec2::RIGHT)[0]);
-    assert_eq!(prams[0], her.stroller.expect("one").shadow_outline(pram, Vec2::RIGHT)[0]);
+    assert_eq!(
+        prams[0],
+        her.stroller.expect("one").shadow_outline(pram, Vec2::RIGHT)[0]
+    );
     // Carried, the stroller casts none of its own.
     her.is_carrying = true;
     let mut carried = DrawList::default();
     shadows(&mut carried, &[], &[], &pictures, &her, pram);
     assert_eq!(carried.drawn().len(), 1);
+}
+
+/// The first row the catalogue has of a kind.
+fn a_row(is: impl Fn(&rows::EventDef) -> bool) -> Rc<rows::EventDef> {
+    let sizes = base::CitySizes::of_the_game();
+    let lattice = Rc::new(base::StreetLattice::new(&sizes, None));
+    let chargers = rows::EventCatalogue::shipped_charger_timing();
+    let catalogue = rows::EventCatalogue::new(&chargers, &lattice);
+    let found = catalogue.all().iter().find(|row| is(row));
+    Rc::clone(found.expect("such a row"))
+}
+
+fn costly() -> Rc<rows::EventDef> {
+    a_row(|row| !row.ends_the_day() && !row.passes_walls() && row.flock().spread() == 0.0)
+}
+
+/// One event of `row` at `place`, with the birds given.
+fn one_event(row: &Rc<rows::EventDef>, place: Vec2, birds: &[Vec2]) -> FakeEvents {
+    let mut events = FakeEvents::default();
+    let id = events.stand(EventNow::standing(row, place));
+    let mut seen = ports::EventSeen::of(events.now(id).expect("it stands"));
+    seen.flock = birds
+        .iter()
+        .map(|place| ports::BirdSeen {
+            place: *place,
+            ..ports::BirdSeen::default()
+        })
+        .collect();
+    events.seen.push(seen);
+    events
+}
+
+/// The fields' lines with the view around the origin, `reach` to each side.
+fn fields_of(
+    events: &FakeEvents,
+    crowd: &[(&LaneBodyNow, Option<Burst>)],
+    walls: &Walls,
+    reach: f64,
+) -> Vec<(Vec<Vec2>, Color)> {
+    let mut list = DrawList::default();
+    list.begin(paint::PictureNow {
+        view: Rect::new(-reach, -reach, 2.0 * reach, 2.0 * reach),
+        ..paint::PictureNow::default()
+    });
+    fields(&mut list, events, crowd, walls);
+    lines(&list)
+}
+
+fn open() -> Walls {
+    Walls::new(|_, _| false)
+}
+
+#[test]
+fn every_emitter_has_two_levels_red_where_its_event_ends_the_day() {
+    for (row, color) in [
+        (costly(), palette::MARK_COSTLY),
+        (a_row(|row| row.ends_the_day()), palette::MARK_LETHAL),
+    ] {
+        let drawn = fields_of(&one_event(&row, Vec2::ZERO, &[]), &[], &open(), 2000.0);
+        assert_eq!(drawn.len(), 2, "{}", row.id());
+        for (outline, tint) in &drawn {
+            assert_eq!(*tint, color);
+            assert_eq!(outline.first(), outline.last());
+        }
+    }
+}
+
+#[test]
+fn a_flock_has_two_levels_for_each_of_its_birds() {
+    let flock = a_row(|row| row.flock().spread() > 0.0);
+    let birds = [Vec2::new(-10.0, 0.0), Vec2::new(10.0, 0.0), Vec2::ZERO];
+    let drawn = fields_of(&one_event(&flock, Vec2::ZERO, &birds), &[], &open(), 2000.0);
+    assert_eq!(drawn.len(), 6);
+}
+
+#[test]
+fn a_body_of_the_crowd_has_two_levels_and_a_startled_one_four() {
+    let walker = LaneBodyNow::standing(CrowdId::Walker(WalkerId(0)), Vec2::ZERO, Vec2::RIGHT);
+    let car = LaneBodyNow::standing(CrowdId::Car(CarId(0)), Vec2::ZERO, Vec2::RIGHT);
+    let burst = Burst {
+        intensity: 2.0,
+        seconds: 1.0,
+        inner: 50.0,
+        outer: 110.0,
+    };
+    let none = FakeEvents::default();
+    let calm = fields_of(&none, &[(&walker, None), (&car, None)], &open(), 2000.0);
+    assert_eq!(calm.len(), 4);
+    let widest = |drawn: &[(Vec<Vec2>, Color)], at: usize| drawn[at].0[0].length();
+    assert!(widest(&calm, 3) > widest(&calm, 1));
+    let startled = fields_of(&none, &[(&walker, Some(burst))], &open(), 2000.0);
+    let radii: Vec<f64> = (0..startled.len())
+        .map(|at| widest(&startled, at))
+        .collect();
+    assert_eq!(radii.len(), 4);
+    assert_eq!(&radii[2..], [50.0, 110.0]);
+}
+
+#[test]
+fn a_field_a_wall_keeps_whole_is_not_drawn_and_one_that_passes_walls_asks_none() {
+    let shut = Walls::new(|_, _| true);
+    let events = one_event(&costly(), Vec2::ZERO, &[]);
+    assert_eq!(fields_of(&events, &[], &shut, 2000.0), []);
+    let loud = {
+        let mut draft = costly().redraft();
+        draft.field = draft.field.through_walls();
+        draft.build()
+    };
+    let never = Walls::new(|_, _| panic!("no wall is asked"));
+    let drawn = fields_of(&one_event(&loud, Vec2::ZERO, &[]), &[], &never, 2000.0);
+    assert_eq!(drawn.len(), 2);
+}
+
+#[test]
+fn a_field_that_reaches_into_the_view_is_drawn_from_outside_it() {
+    let row = costly();
+    let out = row.heard_within() + 100.0;
+    let near = one_event(&row, Vec2::new(out, 0.0), &[]);
+    assert_eq!(fields_of(&near, &[], &open(), 110.0).len(), 1);
+    let far = one_event(&row, Vec2::new(10.0 * out, 0.0), &[]);
+    let never = Walls::new(|_, _| panic!("no wall is asked"));
+    assert_eq!(fields_of(&far, &[], &never, 110.0), []);
+}
+
+#[test]
+fn each_kind_of_solid_is_one_closed_line() {
+    let solid = |shape| Solid {
+        at: Vec2::new(100.0, 0.0),
+        axis: Vec2::RIGHT,
+        shape,
+        of: ports::SolidOf::City,
+    };
+    let solids = [
+        solid(SolidShape::Disc(5.0)),
+        solid(SolidShape::Capsule(10.0, 3.0)),
+        solid(SolidShape::Outline(vec![
+            Vec2::ZERO,
+            Vec2::new(4.0, 0.0),
+            Vec2::new(0.0, 4.0),
+        ])),
+        solid(SolidShape::Ground(GroundShape::segment(10.0, 3.0))),
+        solid(SolidShape::Ground(GroundShape::point(5.0))),
+        solid(SolidShape::Ground(GroundShape::rect(Vec2::new(4.0, 2.0)))),
+    ];
+    let mut list = DrawList::default();
+    bodies(&mut list, &solids, Vec2::ZERO, None, &[]);
+    let drawn: Vec<Vec<Vec2>> = lines(&list).into_iter().map(|(points, _)| points).collect();
+    // Hers is the last.
+    let [disc, capsule, outline, segment, point, rect, _] = drawn.as_slice() else {
+        panic!("{}", drawn.len());
+    };
+    for line in &drawn {
+        assert!(
+            line[0].distance_to(line[line.len() - 1]) < 0.001,
+            "{line:?}"
+        );
+    }
+    assert_eq!((disc.len(), point.len()), (40, 40));
+    assert_eq!((disc[0].x(), point[0].x()), (105.0, 105.0));
+    assert_eq!((outline.len(), rect.len()), (4, 5));
+    assert_eq!(segment, capsule);
+    assert_eq!(outline[1], Vec2::new(104.0, 0.0));
+}
+
+#[test]
+fn the_stroller_beside_her_has_its_own_circle_and_a_walker_no_strike_box() {
+    let mut walker = LaneBodyNow::standing(CrowdId::Walker(WalkerId(0)), Vec2::ZERO, Vec2::RIGHT);
+    walker.speed = 100.0;
+    let mut list = DrawList::default();
+    let her = Vec2::new(50.0, 0.0);
+    bodies(&mut list, &[], her, Some(Vec2::new(20.0, 0.0)), &[&walker]);
+    let drawn = lines(&list);
+    assert_eq!(drawn.len(), 2);
+    let widest = |line: &[Vec2]| line[0].x();
+    assert_eq!(widest(&drawn[0].0), 50.0 + tuning::PLAYER_BODY_RADIUS);
+    assert_eq!(widest(&drawn[1].0), 70.0 + PRAM_BODY_RADIUS);
 }

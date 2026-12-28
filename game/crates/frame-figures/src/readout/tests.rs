@@ -45,7 +45,11 @@ fn now(events: &FakeEvents) -> ReadoutNow<'_> {
 
 fn said(events: &FakeEvents, query: &str) -> Vec<String> {
     let readout = Readout::new(&config(query), "v1 abc");
-    readout.text(&now(events)).split('\n').map(str::to_owned).collect()
+    readout
+        .text(&now(events))
+        .split('\n')
+        .map(str::to_owned)
+        .collect()
 }
 
 fn has(lines: &[String], line: &str) -> bool {
@@ -59,7 +63,9 @@ fn the_text_is_made_on_the_first_picture_and_then_a_few_times_a_second() {
     let mut up = switches(true);
     up.stand_ready();
     assert!(up.writes_the_readout());
-    let due: Vec<bool> = [0.0, 0.1, 0.1, 0.1, 0.1].map(|delta| readout.is_due(delta, &up)).into();
+    let due: Vec<bool> = [0.0, 0.1, 0.1, 0.1, 0.1]
+        .map(|delta| readout.is_due(delta, &up))
+        .into();
     assert_eq!(due, [true, false, false, true, false]);
     // Off and on again, it is made at once rather than after what was left of the wait.
     up.press(4, &mut graph);
@@ -102,7 +108,11 @@ fn the_column_says_the_run_her_ground_and_what_is_out() {
     ] {
         assert!(has(&lines, line), "{line:?} in {lines:#?}");
     }
-    assert!(!lines.iter().any(|line| line.starts_with("skip") || line.starts_with("set  ")));
+    assert!(
+        !lines
+            .iter()
+            .any(|line| line.starts_with("skip") || line.starts_with("set  "))
+    );
 }
 
 #[test]
@@ -133,7 +143,11 @@ fn a_day_with_a_title_the_building_a_window_and_a_record_are_said_so() {
     ] {
         assert!(has(&lines, line), "{line:?} in {lines:#?}");
     }
-    assert!(!lines.iter().any(|line| line.starts_with("calm") || line.starts_with("crowd")));
+    assert!(
+        !lines
+            .iter()
+            .any(|line| line.starts_with("calm") || line.starts_with("crowd"))
+    );
 }
 
 #[test]
@@ -152,7 +166,13 @@ fn the_nearest_thing_is_the_one_closest_to_her_with_how_loud_it_is() {
     let lattice = Rc::new(base::StreetLattice::new(&sizes, None));
     let chargers = rows::EventCatalogue::shipped_charger_timing();
     let catalogue = rows::EventCatalogue::new(&chargers, &lattice);
-    let row = Rc::clone(&catalogue.all()[0]);
+    let row = Rc::clone(
+        catalogue
+            .all()
+            .iter()
+            .find(|row| row.peak() > 1.0)
+            .expect("a loud one"),
+    );
     let other = Rc::clone(&catalogue.all()[1]);
     let mut events = FakeEvents::default();
     events.stand(EventNow::standing(&other, Vec2::new(400.0, 0.0)));
@@ -200,10 +220,28 @@ fn the_note_stands_at_the_other_corner_in_its_own_letters() {
     let [drawn] = list.drawn() else {
         panic!("one line: {:?}", list.drawn());
     };
-    let Shape::Text { words, at, size, .. } = &drawn.what else {
+    let Shape::Text {
+        words, at, size, ..
+    } = &drawn.what
+    else {
         panic!("{:?}", drawn.what);
     };
     assert_eq!((words.as_str(), *size), ("debug=1", NOTE_SIZE));
     assert_eq!(*at, NOTE_AT + Vec2::new(0.0, 15.0));
     assert_eq!(drawn.tint, NOTE_TEXT);
+}
+
+#[test]
+fn a_run_on_settings_of_its_own_says_them_and_the_pictures_of_the_last_second() {
+    let events = FakeEvents::default();
+    let args = ["--up-the-screen", "0.643", "1"].map(str::to_owned);
+    let asked = RunConfig::parse(&args, "", true, false, None, true);
+    let set = asked.settings_in_words();
+    assert!(!set.is_empty(), "{set:?}");
+    let mut at = now(&events);
+    at.costs.fps = 57;
+    let text = Readout::new(&asked, "v1").text(&at);
+    let lines: Vec<String> = text.split('\n').map(str::to_owned).collect();
+    assert!(has(&lines, &format!("set  {}", set[0])), "{lines:#?}");
+    assert!(has(&lines, "fps             57"), "{lines:#?}");
 }

@@ -33,7 +33,7 @@ fn keys_toggle_in_a_debug_build_alone_and_the_graph_off_is_emptied() {
         debug.press(key, &mut graph);
     }
     assert_eq!(shown(&debug), [Fields, Readout, Bars]);
-    graph.push(0.01);
+    graph.push(0.01, &debug);
     debug.open_the_title();
     assert_eq!(shown(&debug), [Fields]);
     debug.close_the_title();
@@ -70,4 +70,32 @@ fn the_note_stands_only_where_the_readout_was_asked_for() {
     let note = switches("?debug=1", false).mode_note("v1", Some((0.5, 1.2)));
     let said = "DEBUG MODE ON   v1   chargers 0.50s x1.20";
     assert_eq!(note.as_deref(), Some(said));
+}
+
+#[test]
+fn a_release_page_answers_no_capture_key_and_a_debug_build_does_on_every_screen() {
+    assert!(!switches("?debug=1", false).answers_the_capture_keys());
+    let mut debug = switches("", true);
+    debug.open_the_title();
+    assert!(debug.answers_the_capture_keys());
+}
+
+#[test]
+fn the_players_view_starts_without_the_readout_and_spikes_start_the_graph() {
+    let flags = |flag: &str| {
+        let args = [flag.to_owned()];
+        Switches::new(&RunConfig::parse(&args, "", true, false, None, true))
+    };
+    assert_eq!(shown(&flags("--player-view")), []);
+    assert_eq!(shown(&flags("--spikes")), [Readout, Bars]);
+}
+
+#[test]
+fn once_the_title_is_gone_the_graph_answers_its_key_again() {
+    let mut graph = Graph::default();
+    let mut debug = switches("", true);
+    debug.open_the_title();
+    debug.close_the_title();
+    debug.press(6, &mut graph);
+    assert!(debug.shows(Bars));
 }
