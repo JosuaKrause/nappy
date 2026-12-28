@@ -30,16 +30,22 @@ What a crate may use is the compiler's and clippy's to catch, by the lints of ga
   to guard; or on what is lent for one call, a struct whose every field is a borrow and so owns nothing.
   (That such a struct has no closed field beside the open one is clippy's `partial_pub_fields`.)
 
-What one place alone of the game may do, where the compiler cannot say so since another crate has to reach the name
-(`RULES`, each with the way out and the files that may, and why): shutting a street, building a closure, making the
-run's street lattice or the city's sizes, and turning a tile into a place or a place into a tile by a tile's size.
-Code under `#[cfg(test)]` is not read by these. A listed file that no longer does its thing fails too, so that no
-line of the list outlives its reason.
+What one place alone of the game may do, or none, where the compiler cannot say so (`RULES`, each with the way out
+and the files that may, and why): shutting a street, building a closure, making the run's street lattice or the city's
+sizes, turning a tile into a place or a place into a tile by a tile's size, and keeping state in a `static` that can
+be written (a value made once in a `LazyLock` and never written is no state). Code
+under `#[cfg(test)]` is not read by these. A listed file that no longer does its thing fails too, as does one that is
+gone when the whole workspace is checked, so that no line of the list outlives its reason.
 
 It cannot see: a name brought in under another one (`use ... as`), a closure handed to a listed file from elsewhere,
 a tile's size under a name that is neither `TILE`, `A_TILE`, `TILE_SIZE` nor declared from it in the same file, a
-product or quotient cut in two by a `let`, and half a tile or a tile's far edge written as `TILE * 0.5`, which may
-as well be a length.
+tile's number in a variable that is not an `x`, a `y` or a cell (`column as f64 * TILE`), a product or quotient cut in
+two by a `let` or written as a call (`mul_add`), and half a tile or a tile's far edge written as `TILE * 0.5`, which
+may as well be a length.
+
+Nor a static whose writable part stands inside a type of the game's own. It does not hold that one object never
+reads another's fields (inbox #1173 in gray-dolphin): the compiler keeps a private field from other modules only, so a
+`pub(crate)` or `pub(super)` field, and two types in one module, are left to review.
 """
 
 from __future__ import annotations
@@ -431,24 +437,41 @@ def _tile_size(code: str) -> str:
     return rf"(?:(?:base::)?(?:tuning::)?\b(?:{names})\b(?:\s+as\s+\w+)?|(?<![\w.])32\.0\b)"
 
 
+# A coordinate of a cell or a place: `.x` and `.y`, the field and the method.
+COORDINATE = r"\.[xy](?:\(\)|(?!\w))"
+# What may stand between a coordinate and the product or quotient it goes into: a cast, the brackets around it, and a
+# sum that a bracket closes (in `a.y() + n * TILE` the coordinate is not multiplied).
+AS_A_TYPE = r"(?:\s+as\s+\w+)?"
+TO_ITS_FACTOR = rf"{AS_A_TYPE}(?:(?:\s*[+-]\s*[\w.]+(?:\(\))?{AS_A_TYPE})?\s*\))*"
+# A tile's size as a whole number: the number itself, and the constant where nothing makes a float of it.
+WHOLE_NUMBER = r"(?<![\w.])32\b(?![.\w])"
+WHOLE_SIZE = rf"(?:(?:base::)?(?:tuning::)?\bTILE_SIZE\b(?!\s+as\s+f)|{WHOLE_NUMBER})"
+THIRTY_TWO = re.compile(r"(?<![\w.])32\b")
+
+
 def _names_a_size(code: str) -> bool:
     """Whether a tile's size can stand in this file at all, asked before the slow patterns are."""
-    return "TILE" in code or "32.0" in code
+    return "TILE" in code or THIRTY_TWO.search(code) is not None
 
 
 def _divides(code: str) -> Iterator[int]:
-    """Where a place is turned into a tile by a tile's size: divided and floored, a whole division, a remainder."""
+    """Where a place is turned into a tile by a tile's size: a coordinate divided, a quotient floored or made a cell,
+    a whole division, a remainder."""
     if not _names_a_size(code):
         return
     size = _tile_size(code)
     quotient = re.compile(rf"/\s*\(?\s*{size}")
     always = re.compile(
-        rf"\bas\s+i(?:32|64)\)?\s*/\s*{size}|%\s*{size}"
-        rf"|\b(?:div_euclid|rem_euclid|fposmod|posmod|snappedf|snappedi)\s*\([^;{{}}]*?{size}"
+        rf"\bas\s+i(?:32|64)\)?\s*/\s*{size}|%\s*{size}|[/%]\s*\(?\s*{WHOLE_SIZE}"
+        rf"|\b(?:div_euclid|rem_euclid|fposmod|posmod|snappedf|snappedi)\s*\([^;{{}}]*?(?:{size}|{WHOLE_NUMBER})"
     )
-    floored = re.compile(r"\bfloori?\s*\(")
+    # Found at its `/`, where the floored look finds it too, so that one quotient is one line.
+    of_a_coordinate = re.compile(rf"{COORDINATE}{TO_ITS_FACTOR}\s*(/)\s*\(?\s*{size}")
+    floored = re.compile(r"\b(?:floori?|to_cell)\s*\(")
     for match in always.finditer(code):
         yield match.start()
+    for match in of_a_coordinate.finditer(code):
+        yield match.start(1)
     # A statement at a time, so that a chain broken over lines is one.
     for statement in re.finditer(r"[^;{}]+", code):
         if floored.search(statement.group()):
@@ -457,14 +480,15 @@ def _divides(code: str) -> Iterator[int]:
 
 
 def _multiplies(code: str) -> Iterator[int]:
-    """Where a tile's number is turned into a place by a tile's size: a cell's x or y, or a cell, times the size."""
+    """Where a tile's number is turned into a place by a tile's size: a cell's x or y, or a cell, times the size, in
+    either order, through a cast, a `::from(`, a sum and the brackets around them."""
     if not _names_a_size(code):
         return
-    size = _tile_size(code)
-    of_a_tile = r"(?:f64::from\(\s*[\w.]+\.[xy](?:\(\))?\s*\)|\.[xy](?:\(\))?(?:\s+as\s+\w+)?|\bto_vec2\(\))"
+    size = rf"(?:{_tile_size(code)}|{WHOLE_NUMBER})"
+    of_a_tile = rf"(?:{COORDINATE}|\bto_vec2\(\))"
     product = re.compile(
-        rf"{of_a_tile}(?:\s*[+-]\s*[\d.]+\s*\))?\s*\*\s*{size}"
-        rf"|{size}\s*\*\s*(?:f64::from\(\s*[\w.]+\.[xy]\b|[\w.]+\.[xy]\b)"
+        rf"{of_a_tile}{TO_ITS_FACTOR}\s*\*\s*(?:\(\s*)*{size}"
+        rf"|{size}(?:\s*\))?\s*\*\s*(?:\(\s*)*(?:\w+::from\(\s*)?[\w.]*{of_a_tile}"
     )
     for match in product.finditer(code):
         yield match.start()
@@ -486,6 +510,13 @@ class Rule(NamedTuple):
 
 INSIDE = "a building's own cells of 32 px, whatever a tile of the streets measures"
 FAKE = "a fake's answers on a hand-drawn map of 32 px tiles"
+# A `static` that can be written while the game runs, told by its type, and a `thread_local!`, which is made to be.
+# A lifetime ('static) is none of them.
+WRITTEN_STATIC = (
+    r"(?<!')\bstatic\s+(?:mut\s+\w+|\w+\s*:[^=;]*?"
+    r"(?:\bAtomic\w+|\b(?:Mutex|RwLock|OnceLock|Condvar)\b|\b(?:Once|Ref|Unsafe)?Cell<))"
+    r"|\bthread_local\s*!"
+)
 RULES = (
     Rule(
         "shuts a street",
@@ -540,6 +571,16 @@ RULES = (
         {"escape-building/src/rooms.rs": INSIDE, "houses/src/house/dressed.rs": INSIDE},
     ),
     Rule(
+        "keeps state in a static",
+        "hand it in: the root makes what is kept between steps and lends it (a value nobody changes is a `const`, or "
+        "made once in a `LazyLock`)",
+        _matches(WRITTEN_STATIC),
+        {
+            "shell/src/browser.rs": "what the browser's callbacks reach, which nothing can lend them",
+            "rows/src/city_kit/drawn_art.rs": "the tests' reading of the art, which keeps each picture it has decoded",
+        },
+    ),
+    Rule(
         "takes the grid of no map",
         "take the grid of the map this is handed (map.grid()): the even grid is right only where every tile is 32 px",
         _matches(r"\bTileGrid::even\b"),
@@ -553,21 +594,54 @@ RULES = (
 # The attribute of what is compiled for the tests alone, and a module declared by name.
 FOR_TESTS = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:all\s*\(\s*)?test\b")
 MODULE = re.compile(r"\bmod\s+(\w+)\s*;")
+# What starts an item, which ends at its body or at a `;`. Anything else under an attribute is a part of something: a
+# field, a variant, an arm of a `match`, a statement, which ends at a `,` or where what holds it closes.
+ITEM = re.compile(
+    r"\s*(?:pub(?:\s*\([^)]*\))?\s+)?"
+    r"(?:fn|mod|struct|enum|union|impl|trait|use|const|static|type|extern|async|unsafe|let|macro_rules)\b"
+)
+
+
+def item_end(code: str, at: int) -> int:
+    """The last character of the item that starts at `at`."""
+    end = at
+    while end < len(code) and code[end] not in "{;":
+        end = closing(code, end) + 1 if code[end] in "([" else end + 1
+    return closing(code, end) if end < len(code) and code[end] == "{" else end
+
+
+def part_end(code: str, at: int) -> int:
+    """The last character of the field, variant, arm or statement that starts at `at`."""
+    end = at
+    while end < len(code):
+        char = code[end]
+        if char in ",;":
+            return end
+        if char in ")]}":
+            return end - 1
+        if char == "{":
+            end = closing(code, end)
+            after = len(code) - len(code[end + 1 :].lstrip())
+            return after if code[after : after + 1] == "," else end
+        # A `<` that stands against a name opens the arguments of a type; one with a space before it compares.
+        if char in "([" or (char == "<" and (code[end - 1].isalnum() or code[end - 1] in "_:")):
+            end = closing(code, end)
+        end += 1
+    return end
 
 
 def without_tests(code: str) -> tuple[str, list[str]]:
-    """The code, blanked as `code_alone()` blanks it, with every item under `#[cfg(test)]` blanked too, and the names
+    """The code, blanked as `code_alone()` blanks it, with everything under `#[cfg(test)]` blanked too, and the names
     of the modules that stand in files of their own under it."""
     modules = []
     for match in FOR_TESTS.finditer(code):
+        # One inside what is blanked already.
+        if code[match.start()] != "#":
+            continue
         at = closing(code, code.index("[", match.start())) + 1
         while attribute := ATTRIBUTE.match(code, len(code) - len(code[at:].lstrip())):
             at = closing(code, attribute.end() - 1) + 1
-        end = at
-        while end < len(code) and code[end] not in "{;":
-            end = closing(code, end) + 1 if code[end] in "([" else end + 1
-        if end < len(code) and code[end] == "{":
-            end = closing(code, end)
+        end = item_end(code, at) if ITEM.match(code, at) else part_end(code, at)
         if declared := MODULE.search(code, at, end + 1):
             modules.append(declared.group(1))
         code = code[: match.start()] + re.sub(r"[^\n]", " ", code[match.start() : end + 1]) + code[end + 1 :]
@@ -615,6 +689,18 @@ def check_rules(folders: list[Path]) -> list[str]:
     return failures
 
 
+def check_listed(game: Path) -> list[str]:
+    """Each file `RULES` lists that is gone, its crate removed or renamed. Asked of the whole workspace alone, since
+    `check_rules()` sees only what a crate that is there holds."""
+    return [
+        f"crates/{place}: is gone, and was listed as one that {rule.what}; take it out of RULES in "
+        "tools/lib_game_crates.py"
+        for rule in RULES
+        for place in rule.may
+        if not (game / "crates" / place).is_file()
+    ]
+
+
 def check(game: Path, only: str = "") -> list[str]:
     """Every failure of the workspace and its crates, or of one crate beside the workspace's own."""
     folders = sorted(path.parent for path in (game / "crates").glob("*/Cargo.toml"))
@@ -635,8 +721,8 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="tools/lib_game_crates.py",
         description="Fails a crate of game/ that names what it may not, gets round a lint, or does what only a few "
-        "files may (shut a street, make the run's lattice or sizes, reckon by a tile's size); its header has the "
-        "rules.",
+        "files may (shut a street, make the run's lattice or sizes, reckon by a tile's size, keep a static); its "
+        "header has the rules.",
         epilog="example: uv run python tools/lib_game_crates.py walkers",
     )
     parser.add_argument("crate", nargs="?", default="", help="this crate alone (default: all of them)")
@@ -644,6 +730,8 @@ def main(argv: list[str]) -> int:
     if args.crate and not (ROOT / "game" / "crates" / args.crate / "Cargo.toml").is_file():
         parser.error(f"no crate is named {args.crate}")
     failures = check(ROOT / "game", args.crate)
+    if not args.crate:
+        failures += check_listed(ROOT / "game")
     for failure in failures:
         print(f"game/{failure}", file=sys.stderr)
     return 1 if failures else 0

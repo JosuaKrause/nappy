@@ -82,6 +82,14 @@ class TestChurnTests(unittest.TestCase):
         self.assertNotIn(f"{here}/walk.rs", rows)
         self.assertEqual(tool.count_patch("+pub(crate) const fn a() {\n-fn b() {\n")[:2], (1, 1))
 
+    def test_a_rust_test_file_named_for_what_it_tests_is_a_test(self) -> None:
+        here = "game/crates/her/src"
+        self.repo.commit(f"{here}/walk.rs", f"{here}/walk/turn.rs", f"{here}/walk/turn_tests.rs")
+        self.repo.commit(f"{here}/walk/step_tests.rs", text="pub fn a() {\n")
+        rows = self.rows()
+        self.assertEqual(rows[f"{here}/walk/turn_tests.rs"].modules, (f"{here}/walk/turn.rs",))
+        self.assertEqual(rows[f"{here}/walk/step_tests.rs"].modules, (f"{here}/walk.rs",))
+
     def test_a_suite_is_paired_with_the_modules_its_header_names_and_counts_them_together(self) -> None:
         self.repo.commit("src/a/door_planner.gd", "src/b/event_manager.gd", "src/c/other.gd")
         header = (

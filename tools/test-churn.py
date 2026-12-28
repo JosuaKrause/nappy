@@ -5,15 +5,16 @@ The first measure of the test audit (.claude/skills/test-audit/SKILL.md): a coun
 test file and per module over a window, from `git log`, so two runs of the same history agree.
 Every test file gets a count, paired with a module or not.
 
-Which files are tests: tests/test_<x>.gd, tools/test_<x>.py and tools/test_<x>.sh, and in game/ every tests.rs
-and every Rust file under a folder named tests.
+Which files are tests: tests/test_<x>.gd, tools/test_<x>.py and tools/test_<x>.sh, and in game/ every tests.rs,
+every <x>_tests.rs and every Rust file under a folder named tests.
 
 Which modules a test is paired with, by the first rule that finds one:
   name    tests/test_<x>.gd is paired with every src/**/<x>.gd, and a tools test with tools/<x>.py or
           tools/<x>.sh (a _ in <x> also as -); then the same with each word of <x> made singular
           (events_scheduler as event_scheduler). A Rust test is paired with the module it stands beside:
-          x/tests.rs and x/tests/*.rs with x.rs, src/tests.rs with src/lib.rs, and a crate's own tests/ folder
-          with every file of its src/, counted together
+          x/tests.rs and x/tests/*.rs with x.rs, x/y_tests.rs with x/y.rs where there is one and else with x.rs,
+          src/tests.rs with src/lib.rs, and a crate's own tests/ folder with every file of its src/, counted
+          together
   header  the modules the suite's own leading comment names as what it tests (writing-tests asks a
           combined suite to say which and why): a backticked src/ path, a backticked <name>.gd, or a
           backticked class name (EventManager is event_manager.gd). A .gd suite is read from the first
@@ -97,6 +98,7 @@ TEST_PATHS = (
     "tools/test_*.py",
     "tools/test_*.sh",
     "game/crates/*/tests.rs",
+    "game/crates/*_tests.rs",
     "game/crates/*/tests/*.rs",
 )
 
@@ -217,7 +219,9 @@ def tracked(root: Path) -> list[str]:
 def rust_test(f: str) -> bool:
     parts = Path(f).parts
     # game/crates/<crate>/ and then src/ or tests/.
-    return parts[:2] == ("game", "crates") and f.endswith(".rs") and ("tests" in parts[3:-1] or parts[-1] == "tests.rs")
+    if parts[:2] != ("game", "crates") or not f.endswith(".rs"):
+        return False
+    return "tests" in parts[3:-1] or parts[-1] == "tests.rs" or parts[-1].endswith("_tests.rs")
 
 
 def is_test(f: str) -> bool:
@@ -244,6 +248,9 @@ def beside(test: str, files: list[str]) -> tuple[str, ...]:
     under = rest[: rest.index("tests")] if "tests" in rest[:-1] else rest[:-1]
     folder = "/".join((crate, *under))
     names = (f"{folder}/lib.rs",) if under == ("src",) else (f"{folder}.rs", f"{folder}/mod.rs")
+    if rest[-1].endswith("_tests.rs"):
+        own = f"{folder}/{rest[-1].removesuffix('_tests.rs')}.rs"
+        names = (own,) if own in files else names
     return tuple(f for f in files if f in names)
 
 

@@ -404,6 +404,27 @@ class FewFilesTests(WorkspaceCase):
             ("fn a() { tile.to_vec2() * TILE; }", "turns a tile into a place by"),
             ("fn a() { TILE * tile.y as f64; }", "turns a tile into a place by"),
             ("fn a() { TileGrid::even(); }", "takes the grid of no map; take the grid of the map"),
+            # The forms a tile's number and a px are written in by habit: through a cast, a `::from(`, brackets.
+            ("fn a() { (tile.x as f64) * TILE; }", "turns a tile into a place by"),
+            ("fn a() { TILE * (tile.x as f64); }", "turns a tile into a place by"),
+            (f"fn a() {{ {size} as f64 * (f64::from(tile.x) + 0.5); }}", "turns a tile into a place by"),
+            (f"fn a() {{ i64::from(tile.x) * {size}; }}", "turns a tile into a place by"),
+            ("fn a() { (f64::from(tile.x + 1)) * TILE; }", "turns a tile into a place by"),
+            ("fn a() { cell.y * 32; }", "turns a tile into a place by"),
+            (f"fn a() {{ px / {size}; }}", "turns a place into a tile by"),
+            (f"fn a() {{ px % {size}; }}", "turns a place into a tile by"),
+            ("fn a() { px % 32; }", "turns a place into a tile by"),
+            ("fn a() { px / 32; }", "turns a place into a tile by"),
+            ("fn a() { px.div_euclid(32); }", "turns a place into a tile by"),
+            ("fn a() { (at.x() / TILE) as i32; }", "turns a place into a tile by"),
+            ("fn a() { ((at.y() - top) / TILE).ceil(); }", "turns a place into a tile by"),
+            (f"fn a() {{ (at / {size} as f32).to_cell(); }}", "turns a place into a tile by"),
+            # What is written while the game runs.
+            ("pub static SEEN: AtomicU64 = AtomicU64::new(0);", "keeps state in a static"),
+            ("static SEEN: std::sync::Mutex<Vec<u8>> = Mutex::new(Vec::new());", "keeps state in a static"),
+            ("static SEEN: LazyLock<OnceLock<u8>> = LazyLock::new(OnceLock::new);", "keeps state in a static"),
+            ("static mut SEEN: u8 = 0;", "keeps state in a static"),
+            ("thread_local! { static SEEN: Cell<u8> = const { Cell::new(0) }; }", "keeps state in a static"),
         ):
             with self.subTest(text=text):
                 self.source("her", "lib.rs", text)
@@ -417,8 +438,12 @@ class FewFilesTests(WorkspaceCase):
             /// close_streets(), StreetLattice::new and TileGrid::even are words here.
             const TILE: f64 = tuning::TILE_SIZE as f64;
             const REACH: f64 = 3.0 * TILE;
+            static NAMES: &[&str] = &["Cell"];
+            static MADE: LazyLock<Vec<Cell>> = LazyLock::new(Vec::new);
+            static SHARE: f64 = 0.5;
             fn close_streets() -> &'static str { "CitySizes::read(" }
-            fn a(count: f64) { count * TILE; (REACH / TILE).round(); at.x() / 32; (at.x() / 2.0).floor(); }
+            fn a(count: f64) { count * TILE; (REACH / TILE).round(); (at.x() / 2.0).floor(); }
+            fn b() { at.y() + count * TILE; (to.x() - from) / 2.0; roundi(distance / TILE * 1.5); }
             """,
         )
         self.assertEqual(tool.check(self.game), [])
@@ -439,6 +464,32 @@ class FewFilesTests(WorkspaceCase):
         # The same file, built into the game.
         self.source("her", "walk.rs", "mod tests;\n")
         self.assert_fails("crates/her/src/walk/tests.rs:1", "makes the city's sizes")
+
+    def test_a_part_of_something_for_the_tests_alone_hides_nothing_after_it(self) -> None:
+        make = "pub fn sizes() { CitySizes::of_the_game(); }"
+        for text in (
+            "struct Counted { #[cfg(test)] seen: BTreeMap<u32, u32>, at: u8 }\n",
+            "struct Counted {\n    #[cfg(test)]\n    pub(crate) seen: u32\n}\n",
+            "enum Kind { One, #[cfg(test)] Two { at: u8 }, Three }\n",
+            "enum Kind { #[cfg(test)] Two(u8, u8) }\n",
+            "fn a() { Counted { #[cfg(test)] seen: 0, at: 1 }; }\n",
+            "fn a(one: u8) { match one { #[cfg(test)] 0 => {} _ => {} } }\n",
+            "fn a() { #[cfg(test)] self.seen.push((1, 2)); }\n",
+            "fn a(#[cfg(test)] seen: u32) {}\n",
+            # One under another: the second is blanked with the first, and takes no other attribute's place.
+            "#[cfg(test)]\nmod rig { #[cfg(test)] fn b() {} }\nconst A: [u8; 1] = [0];\n",
+        ):
+            with self.subTest(text=text):
+                self.source("her", "lib.rs", f"{text}{make}\n")
+                self.assert_fails("crates/her/src/lib.rs:", "makes the city's sizes")
+
+    def test_a_listed_file_that_is_gone_is_named(self) -> None:
+        failures = tool.check_listed(self.game)
+        self.assertEqual(len(failures), sum(len(rule.may) for rule in tool.RULES))
+        self.assertIn("crates/the-game/src/day.rs: is gone", failures[0])
+        self.source("the-game", "day.rs", "")
+        self.assertEqual(len(tool.check_listed(self.game)), len(failures) - 1)
+        self.assertEqual(tool.check_listed(tool.ROOT / "game"), [])
 
     def test_a_listed_file_does_its_thing_and_one_that_no_longer_does_is_named(self) -> None:
         self.source("the-game", "city.rs", "fn a() { StreetLattice::new(sizes, None); }")
