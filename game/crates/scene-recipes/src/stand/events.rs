@@ -1,6 +1,7 @@
 //! The events a file names, each placed by the rule that places its kind on a day: a loudspeaker mast where the day's
 //! masts may stand, one that is sent to her where the day would send it, any other on ground the day offers its row.
 
+use super::escape::Escape;
 use super::{Asked, NamedEvent, charging_refusal, hold_refusal, relentless_refusal};
 use crate::value::{flag, list, number, object, text};
 use base::floats::maxf;
@@ -21,6 +22,7 @@ pub(super) fn stand(
     asked: &Asked<'_>,
     now: CityNow<'_>,
     (starts_at, region): (Vec2, &RegionPlan),
+    escape: Option<&Escape>,
     plans: &mut Vec<EventPlan>,
     errors: &mut Vec<String>,
 ) -> Vec<NamedEvent> {
@@ -59,6 +61,12 @@ pub(super) fn stand(
         );
         let placed = if row.is_a_mast() {
             a_mast(&row, now, at, plans, &makes, day).ok_or_else(String::new)
+        } else if let Some(escape) = escape {
+            let seed = route_seed(entry);
+            let ground = (&*ground, &makes);
+            escape
+                .places(asked, now, ground, &row, (at, starts_at), seed, plans)
+                .ok_or_else(String::new)
         } else if row.spawn_mode_on(day) != SpawnMode::Map {
             let facing = object(asked.setup, "player").get("facing");
             let heading = heading(facing.and_then(Json::as_str).unwrap_or("south"));
@@ -80,12 +88,11 @@ pub(super) fn stand(
                     ..RulesAsk::default()
                 },
             );
-            let seed = entry.get("route_seed").and_then(number).unwrap_or(1.0);
             let of = RecipeRow {
                 row: &row,
                 day,
                 at,
-                seed: seed as i64,
+                seed: route_seed(entry),
                 already: plans,
                 standing: &[],
                 ground: &*ground,
@@ -129,6 +136,11 @@ pub(super) fn stand(
         plans.push(plan);
     }
     named
+}
+
+/// The seed of the way the event takes, 1 where the file names none.
+fn route_seed(entry: &Json) -> i64 {
+    entry.get("route_seed").and_then(number).unwrap_or(1.0) as i64
 }
 
 /// What the file asks of the event beside standing there, with a refusal of each its row cannot do.

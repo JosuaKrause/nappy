@@ -66,6 +66,14 @@ fn changed(case: &Json, whole: &OrderedMap<String, Json>) -> Json {
     recipe
 }
 
+/// The text of the changed recipe `case` names a file of.
+pub(crate) fn put_down(case: &Json, whole: Json) -> Json {
+    let name = case.get("of").and_then(Json::as_str).expect("a recipe");
+    let mut files = OrderedMap::new();
+    files.insert(name.to_owned(), whole);
+    changed(case, &files)
+}
+
 #[test]
 fn each_changed_recipe_is_refused_in_the_old_words() {
     let game = Game::new();

@@ -1,12 +1,13 @@
 //! What stands in the city of every recipe as its day begins, beside the old game's: the walls, doors and seals the file
-//! picks, its events and its posters, and what of them the day's ground knows.
+//! picks, its events, its posters and the army column's front truck, and what of them the day's ground knows. A few
+//! changed recipes (`stood.cases`) say that what is refused here is refused in the old game's words.
 
-use crate::{Game, Walks, answers, file, written};
+use crate::{Game, RUN_SEED, Walks, answers, file, written};
 use base::{Json, RunTrace, StreetId, Vec2, tuning};
 use closures_and_regions::{DayToPlan, plan_walls_and_doors};
 use facts::map::held_streets::HeldFor;
 use facts::{
-    CityNow, CityState, DawnWishes, DayStreets, DayWalk, EventPlan, FireStreets, Segment, Today,
+    CityNow, CityState, DawnWishes, DayStreets, DayWalk, EventPlan, FireStreets, RunState, Segment, Today,
 };
 use rows::DaySpec;
 use scene_recipes::{Recipe, SceneDay};
@@ -74,14 +75,19 @@ fn plan(of: &EventPlan) -> Json {
     ])
 }
 
-fn stood(game: &Game, name: &str) -> Vec<(&'static str, Json)> {
-    let text_of = file(&format!("scene-recipes/{name}.json"));
+/// The quantities of one scene: the file `name`, or the changed recipe `text_of`.
+fn stood(game: &Game, name: &str, text_of: String) -> Vec<(&'static str, Json)> {
     let recipe = Recipe::read(&game.rows, &Walks, name, Some(&text_of), &[]).expect(name);
     let city = game.loads(name, Some(&text_of), &[]).expect(name);
     let setup = recipe.played().get("setup").expect("a setup");
     let day = setup.get("day").and_then(Json::as_f64).expect("a day") as i64;
     let map = city.map();
-    let spec = DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS);
+    let spec = if recipe.played().get("kind").and_then(Json::as_str) == Some("escape") {
+        let length = rows::run_config::FINALE_LENGTH_SECONDS;
+        DaySpec::for_section(2, length, "", rows::day_spec::DEFAULT_ESCAPE_BAG)
+    } else {
+        DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS)
+    };
     let mut trace = RunTrace::new();
     let mut state = CityState::new();
     state.begin_day(map.plans_by_block(), day, &mut trace);
@@ -119,7 +125,11 @@ fn stood(game: &Game, name: &str) -> Vec<(&'static str, Json)> {
             map.grid().tile_at(Vec2::new(part(0), part(1)))
         })
         .collect();
+    let mut run = RunState::new();
+    run.start_run(RUN_SEED);
+    run.header_mut().set_day(day);
     let scene_day = SceneDay {
+        run: &run,
         spec: &spec,
         streets: &streets,
         leave_alone: &[],
@@ -142,6 +152,7 @@ fn stood(game: &Game, name: &str) -> Vec<(&'static str, Json)> {
             *kind as i64
         ))
     };
+    let column = set_up.as_ref().and_then(|set_up| set_up.column);
     vec![
         ("errors", all(&errors, |why| text(why))),
         ("plans", all(plans, plan)),
@@ -164,6 +175,13 @@ fn stood(game: &Game, name: &str) -> Vec<(&'static str, Json)> {
             }),
         ),
         ("posters", all(posters, sheet)),
+        (
+            "column",
+            column.map_or_else(
+                || Json::List(Vec::new()),
+                |(at, going)| Json::List(vec![place(&at), bits(going)]),
+            ),
+        ),
     ]
 }
 
@@ -178,13 +196,33 @@ fn what_stands_in_each_scene_is_the_old_games() {
         let name = part();
         old.entry(name).or_default().push((part(), part()));
     }
-    assert_eq!(old.len(), 26, "every recipe but the escape's");
+    let cases = file("game/recordings/scene-recipes/stood.cases");
+    let changed: BTreeMap<String, String> = cases
+        .lines()
+        .map(|line| {
+            let case = Json::parse(line).expect("a case");
+            let name = case.get("name").and_then(Json::as_str).expect("a name");
+            let of = case.get("of").and_then(Json::as_str).expect("a file");
+            let whole = Json::parse(&file(&format!("scene-recipes/{of}.json")));
+            let recipe = crate::refusals::put_down(&case, whole.expect("a recipe"));
+            (name.to_owned(), written(&recipe))
+        })
+        .collect();
+    assert_eq!(old.len(), 27 + changed.len(), "every recipe and every changed one");
     let mut different = Vec::new();
     for (name, old) in &old {
-        let new = stood(&game, name);
+        let text_of = changed
+            .get(*name)
+            .cloned()
+            .unwrap_or_else(|| file(&format!("scene-recipes/{name}.json")));
+        let new = stood(&game, name, text_of);
         assert_eq!(new.len(), old.len(), "{name}: as many quantities");
         for ((quantity, new), (old_quantity, old)) in new.iter().zip(old) {
             assert_eq!(quantity, old_quantity, "{name}");
+            // Where the old game refuses, what it had stood by then is the scene's no more.
+            if changed.contains_key(*name) && *quantity != "errors" {
+                continue;
+            }
             let new = written(new);
             if new != **old {
                 different.push(format!("{name} {quantity}\n   old {old}\n   new {new}"));

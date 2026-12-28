@@ -1,0 +1,5 @@
+{"name": "column-off-its-lane", "of": "trailer-trucks", "put": [["setup", "column", "direction", "south"]]}
+{"name": "chase-guard-off-its-tile", "of": "trailer-chase", "put": [["anchors", "guards", {"world": [3377, 768]}]]}
+{"name": "chase-row-outside-the-bag", "of": "trailer-chase", "put": [["setup", "events", 0, "row", "burning_building"]]}
+{"name": "chase-guard-off-the-ways", "of": "trailer-chase", "put": [["anchors", "guards", {"world": [3376, 2800]}]]}
+{"name": "chase-guard-beside-her", "of": "trailer-chase", "put": [["anchors", "guards", {"world": [3120, 768]}]]}

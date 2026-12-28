@@ -56,7 +56,11 @@ fn on_city(
         sizes: &sizes,
         checks: &Checks,
     };
+    let mut run = RunState::new();
+    run.start_run(11);
+    run.header_mut().set_day(day);
     let day = SceneDay {
+        run: &run,
         spec: &spec,
         streets: &streets,
         leave_alone: leave,
@@ -304,11 +308,6 @@ fn what_leaves_the_scene_is_refused() {
         r#"[{"name": "far", "row": "roadblock", "at": [100, 6000]}]"#,
     );
     assert_eq!(refused(&far), "event far is outside authored bounds");
-    let escape = with(&recipe_of("trailer-chase.json"), "setup.day", "14");
-    assert_eq!(
-        refused(&escape),
-        "kind: the escape's city is not planned here"
-    );
 }
 
 /// The street as a file names it.

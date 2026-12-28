@@ -4,8 +4,13 @@
 //! `_install_posters()` of `src/dev/scene_recipe_runtime.gd`.
 //!
 //! The roofs, the crowd's actors, her own place and the baby are handed to `houses`, `crowd` and `her` by whoever begins
-//! the play. The escape's city, the army column and the day's task are not stood here.
+//! the play, and so are the army column's trucks, whose place is checked here. **The day's task is not stood here**: the
+//! old game starts it as the play begins, when her own camera is the one on screen.
 
+//! **A scene of the escape** is stood on the escape's own ways through the city: its seals are drawn along them as the
+//! last night's are, and what they place is not the scene's, only what they leave on the day's ground.
+
+mod escape;
 mod events;
 mod refusals;
 
@@ -19,7 +24,10 @@ use crate::{BuiltWith, Recipe};
 use base::{Cell, CellRect, Json, OrderedSet, Rect, StreetId, Vec2};
 use facts::map::held_streets::HeldFor;
 use facts::plan::barriers::place_hard_on;
-use facts::{CityMap, CityNow, DayStreets, EventPlan, RegionPlan, Segment, Today, WorldMap};
+use facts::{
+    CityMap, CityNow, DayStreets, EventPlan, RegionPlan, RunState, Segment, Today, WorldMap,
+};
+use resistance::ResistanceHappenings;
 use rows::fixture::Kind;
 use rows::{DaySpec, poster_art};
 use seals::SealGround;
@@ -27,7 +35,10 @@ use seals::SealGround;
 /// The day a scene is set up on.
 #[derive(Clone, Copy)]
 pub struct SceneDay<'a> {
+    /// The day's spec, the city section's of the escape for a scene of the escape.
     pub spec: &'a DaySpec,
+    /// The run, on the recipe's seed and day: a scene of the escape draws its seals from the day's stream `finale`.
+    pub run: &'a RunState,
     /// The streets of the day, planned over the whole city: which of them have doors and which carry a route.
     pub streets: &'a DayStreets,
     /// The calm ground she has not used, which no event stands on.
@@ -61,6 +72,9 @@ pub struct SceneSetUp {
     pub events: Vec<NamedEvent>,
     /// The sheets on the walls, each by its tile.
     pub posters: Vec<(Cell, poster_art::Kind)>,
+    /// Where the army column's front truck stands and which way it goes (1 south, -1 north), for the play to bring it
+    /// (`ResistanceHappenings::bring_the_column_at()`), after the day's happenings have begun.
+    pub column: Option<(Vec2, f64)>,
 }
 
 /// What each step of the setting up reads.
@@ -115,8 +129,7 @@ impl Recipe {
     /// Stands what the file asks for on `today`, the ground painted for the scene's day with its closures shut, and writes
     /// there what the seals hold and which pits they empty; or everything that may not stand as it is asked for.
     ///
-    /// **It is asked before anything moves, and once a day.** A scene of the escape is refused, since its city is planned
-    /// by the escape's own routes.
+    /// **It is asked before anything moves, and once a day.**
     pub fn stand(
         &self,
         city: &SceneCity,
@@ -125,11 +138,6 @@ impl Recipe {
         day: SceneDay<'_>,
     ) -> Result<SceneSetUp, Vec<String>> {
         let recipe = self.played();
-        if text(recipe, "kind") == "escape" {
-            return Err(vec![
-                "kind: the escape's city is not planned here".to_owned(),
-            ]);
-        }
         let setup = object(recipe, "setup");
         let asked = Asked {
             setup,
@@ -150,23 +158,30 @@ impl Recipe {
                 .push("setup.player.at must be open ground inside the authored extent".to_owned());
         }
         let region = structures(&asked, now, &mut errors);
+        // The escape's ways are those of the city as it is before anything is stood on them.
+        let escape = (text(recipe, "kind") == "escape")
+            .then(|| escape::Escape::through(&asked, &whole, today, &mut errors));
         let bodies = region.wall_plans().iter().chain(region.door_plans());
         let mut plans: Vec<EventPlan> = bodies
             .filter(|body| asked.holds(body.placed_at()))
             .cloned()
             .collect();
-        plans.extend(authored_seals(&asked, &whole, today, &region, &mut errors));
+        if escape.is_none() {
+            plans.extend(authored_seals(&asked, &whole, today, &region, &mut errors));
+        }
         let home = CellRect::at(whole.home_block_coordinate(), Cell::new(1, 1));
         for segment in whole.street_network().around_blocks(home) {
             today.hold_segment(segment.key(), HeldFor::Home);
         }
         let now = CityNow { map: &whole, today };
-        let events = events::stand(&asked, now, (starts_at, &region), &mut plans, &mut errors);
-        let posters = if errors.is_empty() {
-            posters(&asked, &mut errors)
-        } else {
-            Vec::new()
-        };
+        let ways = escape.as_ref();
+        let stood = (starts_at, &region);
+        let events = events::stand(&asked, now, stood, ways, &mut plans, &mut errors);
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        let column = column(&asked, now, &mut errors);
+        let posters = posters(&asked, &mut errors);
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -176,6 +191,7 @@ impl Recipe {
             plans,
             events,
             posters,
+            column,
         })
     }
 }
@@ -298,6 +314,24 @@ fn authored_seals(
     }
     today.set_seal_tree_pits(&emptied);
     bodies
+}
+
+/// The army column the file asks for, where the whole formation stands in the main road's lane.
+fn column(asked: &Asked<'_>, now: CityNow<'_>, errors: &mut Vec<String>) -> Option<(Vec2, f64)> {
+    let column = asked.setup.get("column")?;
+    let at = asked.position(column.get("at"), errors)?;
+    let going = if text(column, "direction") == "north" {
+        -1.0
+    } else {
+        1.0
+    };
+    if !ResistanceHappenings::column_fits_at(now, at, going) {
+        errors.push(
+            "setup.column.at must fit the actual main-road lane and whole formation".to_owned(),
+        );
+        return None;
+    }
+    Some((at, going))
 }
 
 fn posters(asked: &Asked<'_>, errors: &mut Vec<String>) -> Vec<(Cell, poster_art::Kind)> {

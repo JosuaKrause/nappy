@@ -20,6 +20,9 @@ use std::rc::Rc;
 /// The walk scripts the old game reads no walk out of, among those the recipes and their changes hold.
 const NO_WALKS: [&str; 5] = ["fly", "n", "north,3", "5", "n3q"];
 
+/// The seed the old game's stand-in run is started on, which every recipe's own is.
+const RUN_SEED: i64 = 11;
+
 struct Walks;
 
 impl WalkWords for Walks {
