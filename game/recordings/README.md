@@ -94,6 +94,11 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
+- **`the-cordon/`** closes day 12's park with the old `ParkCordon` in cities with parks of the three sizes, with her in
+  the park, at its edge, walking out in time and outside, and writes down every question the cordon asks of the rest of
+  the game and, after each step, all it is and draws. `the-cordon/ask.sh --help` says how it is run. Its small set stands
+  in `crates/the-cordon/tests/old_game/answers/`, `the-cordon/large.sha256` holds the large set's checksums, and
+  `OLD_GAME_ANSWERS` points the test at it.
 - **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
   walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
   `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in

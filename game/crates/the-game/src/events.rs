@@ -18,7 +18,7 @@ use an_event::{EveryAbility, Kit, WayOn};
 use base::{Cell, CellRect, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
-use facts::{CityNow, DayStreets, EventId, Mover, RegionPlan, RunState, ThroughRoads, Today};
+use facts::{CityNow, DayStreets, EventId, Mover, Moves, RegionPlan, RunState, ThroughRoads, Today};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use park_people::ParkPeople;
@@ -134,8 +134,8 @@ impl WhoSends<'_> {
     }
 }
 
-/// **The cordon of day 12's park and the ground kept for its way round, as long as nobody has written them**
-/// (`the-cordon`): it goes up nowhere. Nothing asks it to before the task of that day can be done.
+/// **The cordon of day 12's park and the ground kept for its way round, as long as `the-cordon` is not wired in
+/// here**: it goes up nowhere. Nothing asks it to before the task of that day can be done.
 #[derive(Default)]
 struct NoCordonYet {
     seen: CordonSeen,
@@ -144,7 +144,7 @@ struct NoCordonYet {
 impl Cordon for NoCordonYet {
     fn go_up(&mut self, _: CityNow<'_>, _: Cell, _: &[Cell]) {}
     fn step(&mut self, _: f64, _: &mut AroundHer<'_>, _: &mut dyn ParkFolk) {}
-    fn come_down(&mut self, _: &mut Today) {}
+    fn come_down(&mut self, _: &mut Today, _: &mut Moves) {}
     fn is_closed(&self) -> bool {
         false
     }

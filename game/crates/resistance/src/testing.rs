@@ -390,7 +390,7 @@ impl ports::Cordon for KeptCordon {
     fn step(&mut self, delta: f64, _: &mut AroundHer<'_>, _: &mut dyn ports::ParkFolk) {
         self.steps.push(delta);
     }
-    fn come_down(&mut self, _: &mut facts::Today) {
+    fn come_down(&mut self, _: &mut facts::Today, _: &mut facts::Moves) {
         self.round = None;
     }
     fn is_closed(&self) -> bool {

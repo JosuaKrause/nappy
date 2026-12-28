@@ -76,7 +76,7 @@ class WhenItRunsTests(unittest.TestCase):
     def test_a_run_says_in_its_title_whether_tests_were_asked_for(self) -> None:
         title = CI["run-name"]
         self.assertEqual(evaluate(title, labeled("run-tests")), "Tests asked for: #42")
-        self.assertNotIn("Tests asked for", evaluate(title, labeled("fable-only")))
+        self.assertNotIn("Tests asked for", evaluate(title, labeled("documentation")))
         self.assertEqual(evaluate(title, PUSH).strip(), "")
         tool = (ROOT / "tools" / "request-ci.sh").read_text()
         self.assertIn('startswith("Tests asked for")', tool)
@@ -113,14 +113,14 @@ class WhenItRunsTests(unittest.TestCase):
         self.assertEqual(self.asked_jobs(labeled("run-tests")), set(JOBS))
 
     def test_another_label_runs_no_job_but_the_last(self) -> None:
-        for name in ("fable-only", "bug", "run-tests-not", ""):
+        for name in ("documentation", "bug", "run-tests-not", ""):
             self.assertEqual(self.asked_jobs(labeled(name)), {"test"}, name)
 
     def test_another_label_never_reports_a_check_named_test(self) -> None:
         name = JOBS["test"]["name"]
         self.assertEqual(evaluate(name, PUSH), "test")
         self.assertEqual(evaluate(name, labeled("run-tests")), "test")
-        self.assertEqual(evaluate(name, labeled("fable-only")), "no tests asked for")
+        self.assertEqual(evaluate(name, labeled("bug")), "no tests asked for")
         # Skipping it instead would be the trap: GitHub counts a skipped required check as passed.
         self.assertEqual(JOBS["test"]["if"], "always()")
         for other, job in JOBS.items():
@@ -132,7 +132,7 @@ class WhenItRunsTests(unittest.TestCase):
         newer = {**PUSH, "sha": "0ther"}
         self.assertNotEqual(evaluate(group, PUSH), evaluate(group, newer))
         self.assertEqual(evaluate(group, labeled("run-tests")), 42)
-        self.assertEqual(evaluate(group, labeled("fable-only")), "no-tests-8")
+        self.assertEqual(evaluate(group, labeled("bug")), "no-tests-8")
 
     def test_main_takes_every_shard_at_once_and_a_pull_request_six(self) -> None:
         strategy = JOBS["shards"]["strategy"]
