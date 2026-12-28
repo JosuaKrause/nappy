@@ -14,7 +14,7 @@ use crate::rig::{Lent, Step};
 use base::{Cell, CitySizes, Color, OrderedMap, StreetLattice, Vec2};
 use facts::{CityMap, CityNow, EventPlan, FireStreets, Gates, Moves, RunState, TrafficSignals};
 use fakes::{RecordedEvents, RecordedPark, RecordedStarts, RecordedWays, Words, f, r, v, way};
-use ports::{Cordon, DaysPlans, FakePlans, HerNow, Told};
+use ports::{Cordon, DaysPlans, FakePlans, HerNow, SolidShape, SolidThings, Told};
 use rows::EventCatalogue;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -306,6 +306,51 @@ fn read(seed: i64, variant: &str, sizes: &str) -> Case {
     }
 }
 
+/// Holds the body of a stretch's tape to the old game's, `B` in its middle and size and `W` in what her own body touches
+/// where the recorder stood her beside the stretch.
+fn holds_the_body(cordon: &ParkCordon, line: &str, at: &str) {
+    let mut words = Words::of(line);
+    let is_a_body = words.next() == "B";
+    let stretch = &cordon.line.stretches[words.whole() as usize];
+    let near = |place: Vec2, reach: f64| {
+        let half = Vec2::new(reach, reach);
+        let mut found = ports::SolidNearHer::new();
+        cordon.solid_within(base::Rect::at(place - half, half * 2.0), &mut found);
+        let boxes = found.into_iter().map(|solid| match solid.shape {
+            SolidShape::Rectangle(half) => (solid.at, half),
+            other => panic!("{at}: {other:?}"),
+        });
+        boxes.collect::<Vec<_>>()
+    };
+    let middle = (stretch.a + stretch.b) * 0.5;
+    if is_a_body {
+        let (place, size) = (words.place(), words.place());
+        assert!(
+            near(middle, 1.0).contains(&(place, size * 0.5)),
+            "{at}: {line}"
+        );
+        return;
+    }
+    // The places of the recorder's `_her_places()`.
+    let touch = base::tuning::PLAYER_BODY_RADIUS + 4.0;
+    let offs = [-touch - 0.5, -touch + 0.5, touch - 0.5, touch + 0.5];
+    let mut places = vec![middle];
+    places.extend(offs.map(|off| middle + stretch.outward.to_vec2() * off));
+    places.extend((0..5).map(|part| stretch.a.lerp(stretch.b, f64::from(part) * 0.25)));
+    for place in places {
+        let radius = base::tuning::PLAYER_BODY_RADIUS;
+        let touches = near(place, radius).iter().any(|&(at, half)| {
+            let off = place - at;
+            let beyond = Vec2::new(
+                (off.x().abs() - half.x()).max(0.0),
+                (off.y().abs() - half.y()).max(0.0),
+            );
+            beyond.length() < radius
+        });
+        assert_eq!(words.whole() == 1, touches, "{at}: {line}: {place:?}");
+    }
+}
+
 /// Runs one case and holds every step to the old game's lines; answers with the number of steps.
 fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
     let label = format!("{seed} {variant}");
@@ -342,6 +387,8 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
         let mut said = Vec::new();
         let mut shut_in = Vec::new();
         let mut sent = Vec::new();
+        let mut bodies = Vec::new();
+        let mut listed = None;
         events.begin_step();
         for line in &block {
             let mut words = Words::of(line);
@@ -362,6 +409,8 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
                 "N" => said.push(line[2..].to_string()),
                 "X" => shut_in.push(line[2..].to_string()),
                 "+" | "-" => drawing.take(line),
+                "B" | "W" => bodies.push(line.as_str()),
+                "C" => listed = Some((words.whole(), words.whole())),
                 "I" => {}
                 _ => {
                     let (key, line) = held_line(line);
@@ -420,6 +469,14 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
             assert!(old.contains_key(key), "{at}: {key} is not of the old game");
         }
         drawing.holds(cordon.seen(), &at);
+        for line in bodies {
+            holds_the_body(&cordon, line, &at);
+        }
+        if let Some((before, after)) = listed {
+            assert_eq!(moves.proposed.size(), before, "{at}: moves");
+            cordon.come_down(&mut city.today, &mut moves);
+            assert_eq!(moves.proposed.size(), after, "{at}: moves once down");
+        }
     }
     steps
 }

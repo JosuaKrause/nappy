@@ -26,6 +26,9 @@ extends RefCounted
 ##   f <n> <stood at> <stands at> <heading> <moving> <way of eight> <covered> <arm> <breathes> <weight> <looks> <blinks>
 ##   P <n> <place> <falls for> <fallen> <from>     a pole
 ##   R <n> <which> <shown> <from> <end> <out> <sunk> <lies> <crossed> <runs> <across>    a ribbon of a taper
+##   B <n> <at> <size>                             the solid body of a stretch's tape, as it goes up
+##   W <n> <yes ...>                               whether her body touches the tape standing at each place beside stretch
+##                                                 <n> that `_her_places` names, asked of the engine as a stretch goes up
 ##   h <n> <at> <up> <gone> <way of eight> <covered>    one of the park's people walking out
 ##   N <text>                                      a line of the run's log
 ##   X <reason>                                    she is shut in
@@ -35,6 +38,8 @@ extends RefCounted
 ##   + q <picture> <part x y w h> <at> <right> <down> <feet>    a part of a picture on a slant
 ##   + da <at> <way> <covered> <coat> <dress> <stands>       a grown-up walking out
 ##   + dc <at> <way> <covered> <coat> <who> <walks>          a child walking out
+## and at the end, once the cordon is taken down:
+##   C <before> <after>                            how many officers stand on the map's list of moves
 ## A number that is not whole is written as its own bits.
 
 const Lines := preload("../park-people/lines.gd")
@@ -314,6 +319,7 @@ func _case(folder: String, seed_value: int, variant: String, delta: float, root:
 			elif before[n] and not _is_out(live):
 				_write("rt %d" % n)
 		_state(cordon, delta, people)
+		_bodies(cordon, city.get_world_2d().direct_space_state)
 		_draw_lines(cordon, people)
 		elapsed += delta
 		if cordon.is_closed():
@@ -328,11 +334,18 @@ func _case(folder: String, seed_value: int, variant: String, delta: float, root:
 		for live in persons:
 			if _is_out(live):
 				live.step(delta)
+				# The events' part gives back the ground of whoever has gone (`EventStreaming.retire_finished()`), or the last
+				# gap waits for good for somebody who is nowhere.
+				if live.is_gone():
+					map.release_obstruction(live.get_instance_id())
 		if cordon.is_closed() and _nothing_walks(cordon):
 			closed_for = AFTER
+	var listed := _listed(cordon._officers)
+	var officers: Array[ParkCordon.Officer] = cordon._officers.duplicate()
+	cordon.clear()
+	_write("C %d %d" % [listed, _listed(officers)])
 	_out.close()
 	_shadow.free()
-	cordon.clear()
 	bus.free()
 	root.remove_child(city)
 	city.free()
@@ -440,6 +453,64 @@ func _state(cordon: ParkCordon, delta: float, people: Array[ParkFigure]) -> void
 		var number := people.find(person.figure)
 		_is("h %d" % number, "h %d %s %d %d %d %s" % [number, Text.v(person.at), int(person.node != null),
 				int(person.gone), way, Text.f(covered)])
+
+
+## The bodies of the stretches taped since the last step, and what they and the last gap are to her.
+func _bodies(cordon: ParkCordon, space: PhysicsDirectSpaceState2D) -> void:
+	var asked: Array[ParkCordon.Stretch] = []
+	for s in cordon._stretches.size():
+		var stretch := cordon._stretches[s]
+		if not stretch.taped or _last.has("B %d" % s):
+			continue
+		var body: StaticBody2D = stretch.node.get_child(0)
+		var shape: CollisionShape2D = body.get_child(0)
+		var box: RectangleShape2D = shape.shape
+		_is("B %d" % s, "B %d %s %s" % [s, Text.v(shape.global_position), Text.v(box.size)])
+		asked.append(stretch)
+	if asked.is_empty():
+		return
+	for stretch in cordon.gap:
+		if not asked.has(stretch):
+			asked.append(stretch)
+	for stretch in asked:
+		var said := PackedStringArray()
+		for at in _her_places(stretch):
+			said.append(str(int(_touches_the_tape(space, at))))
+		_write("W %d %s" % [cordon._stretches.find(stretch), " ".join(said)])
+
+
+## Where she is asked to stand beside a stretch: across the middle of it, on it and half a px short of and past where her
+## body meets the tape's on both sides; and along it, from one end to the other.
+static func _her_places(stretch: ParkCordon.Stretch) -> Array[Vector2]:
+	var middle := (stretch.a + stretch.b) * 0.5
+	var touch := Tuning.PLAYER_BODY_RADIUS + CordonTape.DEPTH * 0.5
+	var places: Array[Vector2] = [middle]
+	for off: float in [-touch - 0.5, -touch + 0.5, touch - 0.5, touch + 0.5]:
+		places.append(middle + Vector2(stretch.outward) * off)
+	for part in 5:
+		places.append(stretch.a.lerp(stretch.b, part * 0.25))
+	return places
+
+
+static func _touches_the_tape(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
+	var round := CircleShape2D.new()
+	round.radius = Tuning.PLAYER_BODY_RADIUS
+	var asked := PhysicsShapeQueryParameters2D.new()
+	asked.shape = round
+	asked.transform = Transform2D(0.0, at)
+	for met: Dictionary in space.intersect_shape(asked, 64):
+		var body: Node = met["collider"]
+		if body.get_parent() is CordonTape:
+			return true
+	return false
+
+
+static func _listed(officers: Array[ParkCordon.Officer]) -> int:
+	var found := 0
+	for officer in officers:
+		if officer.move.is_on_the_list():
+			found += 1
+	return found
 
 
 # ------------------------------------------------------------------- what is drawn ---
