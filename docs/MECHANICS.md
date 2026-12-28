@@ -484,8 +484,9 @@ person, through a car, through a queue at a bus stop, and the only thing that ha
 number moves, then the route is never a decision: every pavement is identical, none of them can
 hurt you, and a day can cross the whole city without meeting anything.
 
-Four mechanisms, all of them in `src/crowd/crowd.gd`, all of them about the *player* — which
-is why they live there rather than in `CrowdAgent`, which has no business knowing she exists.
+Four mechanisms, all of them in the crowd's step (`game/crates/crowd/src/keeper.rs`), all of them about the
+*player* — which is why they live there rather than in a body's own step, which has no business knowing she
+exists.
 
 ### A body is solid
 
@@ -513,25 +514,25 @@ meter, none of which a data-level test can see:
   further along it. She walks at 124 and they walk at 60, so pushing them straight ahead
   separates nobody: it ploughs a wedge of pedestrians down the pavement in front of her, all of
   them permanently in contact and permanently loud.
-- **A contact startles once, not once per frame.** `CrowdAgent.touching` is the hysteresis.
+- **A contact startles once, not once per step.** The walker's touched mark is the hysteresis.
 - **Whoever is bumped walks back to their own line.** The sidestep lasts a couple of seconds, and
   then they steer back and go on their way, in the crowd as much as a figure of an event. The going
   back is what gives the people agency: somebody who stays where she pushed them looks as if they
   had no will of their own (inbox #2740 in amber-marten).
-- **The separation is positional and the deflection is not.** Resolving position means two
-  bodies can never end up inside each other however fast she is going; the velocity kick on
-  top is what makes a crowd somewhere you get pushed around. It is applied with
-  `move_and_collide` rather than folded into `velocity`, because `velocity` is what
-  `is_idle()` and `run_excess_ratio()` answer from and those two questions are about the
-  *player*, not about the crowd.
+- **The separation is positional and the deflection is not.** Resolving position means two bodies can never end
+  up inside each other however fast she is going; the velocity kick on top is what makes a crowd somewhere you
+  get pushed around. It is kept as a push of its own (`HerOrder::Shove`) rather than folded into her velocity,
+  because her velocity is what tells whether she is idle and how much she is running, and those two questions
+  are about the *player*, not about the crowd.
 
 ### The bump is a source, not a write
 
-**Excitement stays a pure query.** A contact does not touch the baby's excitement meter (`Baby.excitement_level()` reads it); it *startles
-the person she walked into*, and the crowd's set (`CrowdSources`) sums that agent like it sums
-every other one. An event's figure who walks is met by the same rule (`Bump`, `EventBump`; [EVENTS.md](EVENTS.md),
-"Solid things are solid") and heard through the events' set. So contacts still compose by plain addition, there is still no ordering to get
-wrong, and `WorldContext.excitement_sources_at` still adds its sets (the events' and, in the city, the crowd's). See the **events** skill.
+**Excitement stays a pure query.** A contact does not touch the baby's excitement meter (`BabyNow::excitement`
+reads it); it *startles the person she walked into*, and the crowd's set
+(`game/crates/crowd/src/keeper/sources.rs`) sums that walker like it sums every other one. An event's figure who
+walks is met by the same rule (`bump_overlap()`; [EVENTS.md](EVENTS.md), "Solid things are solid") and heard
+through the events' set. So contacts still compose by plain addition, there is still no ordering to get wrong,
+and `everything_at()` still adds its sets (the events' and, in the city, the crowd's). See the **events** skill.
 
 ### The crowd gives way to event figures
 
@@ -542,27 +543,24 @@ about them changes for the crowd, but for the fire engine, which is too long to 
 as it can, and it waits behind the cars that are before it in its lane and for a junction to be clear ([EVENTS.md](EVENTS.md)). So every catch, notice and departure is timed as it is with an
 empty street.
 
-- **A walker gives way to every figure under way, and to an object or a vehicle standing still,
-  but may walk through a person or an animal standing still** (inbox #905 in freckled-moose): he walks round a
-  parked van, the patrol car at a light or the fire engine at its fire, and through a street
-  musician, a policeman standing for his notice or a dog waiting or crouched before its charge.
-  Each row says which it is (its body's `is_walked_round()`); a figure counts as under way for a third of a
-  second after it last moved. An object with a solid body, a stall or a café's tables, is walked
-  round by its tiles as well. A person or an animal put on the map who has not yet taken a step, a dog
-  waiting for her or a policeman at his post, is a figure standing still, so he is walked through.
-  A figure set down on other ground by hand, as day 13's guard following her to her roadblock is,
-  has not walked there: a step of more than 32px in a tick (`SeparationPass.PLACEMENT_STEP`; the
+- **A walker gives way to every figure under way, and to an object or a vehicle standing still, but may walk
+  through a person or an animal standing still** (inbox #905 in freckled-moose): he walks round a parked van,
+  the patrol car at a light or the fire engine at its fire, and through a street musician, a policeman standing
+  for his notice or a dog waiting or crouched before its charge. Each row says which it is (its body's
+  `is_walked_round()`); a figure counts as under way for a third of a second after it last moved. An object with
+  a solid body, a stall or a café's tables, is walked round by its tiles as well. A person or an animal put on
+  the map who has not yet taken a step, a dog waiting for her or a policeman at his post, is a figure standing
+  still, so he is walked through. A figure set down on other ground by hand, as day 13's guard following her to
+  her roadblock is, has not walked there: a step of more than 32px in a step of the game (`PLACEMENT_STEP`; the
   fastest figure, the cat, covers 8) is a placement, with no speed and not under way.
-- **He makes way for a figure coming at him as he does for her** (noticed within
-  `Tuning.CROWD_YIELD_DISTANCE`, 96px, a lane over within his own footway), and his step is then
-  moved clear of every figure's body he gives way to, so a figure walking into him pushes him out
-  of its way and he slides round one he walks into. Pushed, he keeps going the way he was pushed
-  for a couple of seconds, as her bump has him do; pushed back along his own line, he steps to the
-  side his footway has room on. Squeezed against a wall he cannot go aside: overtaken, he is moved
-  on and hurries ahead; met head on along his own line by a figure under way, he walks on and the
-  figure brushes past him, the one overlap this leaves; against a standing object or vehicle he
-  waits behind it. He is not startled, so a figure walking through the crowd costs her nothing the
-  crowd did not already cost.
+- **He makes way for a figure coming at him as he does for her** (noticed within `tuning::CROWD_YIELD_DISTANCE`,
+  130px, a lane over within his own footway), and his step is then moved clear of every figure's body he gives
+  way to, so a figure walking into him pushes him out of its way and he slides round one he walks into. Pushed,
+  he keeps going the way he was pushed for a couple of seconds, as her bump has him do; pushed back along his
+  own line, he steps to the side his footway has room on. Squeezed against a wall he cannot go aside: overtaken,
+  he is moved on and hurries ahead; met head on along his own line by a figure under way, he walks on and the
+  figure brushes past him, the one overlap this leaves; against a standing object or vehicle he waits behind it.
+  He is not startled, so a figure walking through the crowd costs her nothing the crowd did not already cost.
 - **A crowd car stands for a figure in its lane ahead, or coming into it within half a second**,
   braking toward a point a few pixels short of its body the way it brakes for a stop line, and its
   step is held short of the body if the brake arrives late. It never swerves and never drives
@@ -585,9 +583,9 @@ empty street.
   to take, is asked through `PassersBy` and answered at once), so a car waiting on a figure is never one the
   figure waits on.
 
-`SeparationPass` (`src/world/`) is the world's half: which movers are given way to and the geometry
-of clearing them. The crowd asks it at each body's own step, between the step's proposal and its
-check (`MoveProposal`).
+`SeparationPass` (`game/crates/facts/src/moves/separation.rs`) is the world's half: which movers are given way
+to and the geometry of clearing them. The crowd asks it at each body's own step, between the step's proposal and
+its check (`MoveProposal`).
 
 ### A car is lethal
 
@@ -603,77 +601,74 @@ over, so a car halted at a zebra is scenery.
 
 ### The traffic fairness contract
 
-A car is not an event: it has no telegraph, it is not in the catalogue, and
-`validate_event()` never sees it. Two things stand in for the telegraph, and
-`tests/test_tuning_fairness.gd`'s traffic check checks the second.
+A car is not an event: it has no telegraph, it is not in the catalogue, and `EventDef::validate()` never sees
+it. Two things stand in for the telegraph, and the traffic check of `game/crates/base/src/tuning/tests.rs`
+checks the second.
 
 1. **The road itself.** The carriageway is painted, permanent and learnable, and the kerb is
    an edge she chooses to step over. Same shape of contract as `alley_robbery`, where the
    alley is the warning.
-2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
-   before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
-   committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
-   sounds where the horn's band in front of the car, twice as wide as the car (30px either side of its line heading
-   across the screen, 46 heading up it), covers her somewhere on that way, so she hears it before she steps into its
-   path, and its strike reaches her where the strike's box, as wide as the car, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
-   on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
-   time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
+2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel before its
+   strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight
+   on, or, committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
+   sounds where the horn's band in front of the car, twice as wide as the car (30px either side of its line
+   heading across the screen, 46 heading up it), covers her somewhere on that way, so she hears it before she
+   steps into its path, and its strike reaches her where the strike's box, as wide as the car, does (`way_to()`,
+   `game/crates/crowd/src/cars/car/her.rs`). The time comes from the width of the road she stands on
+   (`tuning::car_horn_time()`; in a junction box the wider of its two), since it must exceed the time to walk
+   the whole width of the carriageway with the doubled margin every hard fail is owed:
 
    | Road | At least, to be fair | The horn |
    | --- | --- | --- |
    | 96px | `96 × 2 / 124.2 = 1.55 s` | 2.2 s |
    | 128px | 2.06 s | 2.9 s |
 
-   A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
-   toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
-   run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
-   a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
-   up beside her path, a queue car inching into a gap. **And a car nearer her than
-   it would cover speeding up in a horn does not start toward her**: a car that stands does not set off while its way
-   touches her where she is, or where she walks to within 0.6 s, whoever has the right of way and whatever the light
-   shows (`WayPastHer.may_set_off()`), and one that has not come to its own speed since brakes as hard as it can for
-   somebody who comes back into its way. It stands for as long as she is there: it sounds its horn once it has stood a
-   horn's length for her, for as long again, and so on in turns, and drives off once she is out of its way. One whose strike's way does not touch her does not stand for her: a car passing beside
-   her, which may still sound its horn as it passes, or one turning off its line, round or into a side
-   street, short of where she stands on it, which is silent. One whose turn swings its strike over her
-   beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
-   it, its turn already begun included. Every horn is 2.7 walks across the road (`Tuning.CAR_HORN_CROSSINGS`), more than the two it has to be, with 0.11 s
-   over them (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth of a second: the rest is time to notice and to choose, which
-   walking faster does not shorten. The horn is itself a jolt (~8 points), so a near miss costs something even when it
-   stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
-   horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
-   strike and the give-way scan use. `tests/test_tuning_fairness.gd`'s traffic check holds all of it,
-   by formula, by cars driven at her and by standing cars let go in front of her, and
-   `tests/way_table_rig.gd` lets standing cars go straight on and into turns at a table of places beside
-   and in front of her, on each road width in a suite of its own (`tests/test_tuning_fairness_table_64.gd`,
-   `_96.gd` and `_128.gd`).
+   A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off toward her
+   warns her as long before its strike reaches her as one at its speed does. A car too slow to run anybody over
+   and not speeding up times it from its middle instead, so the last of a car's roll to a stand beside her, or a
+   queue standing beside her, sets off no horn, and so does one that slow speeding up beside her path, a queue
+   car inching into a gap. **And a car nearer her than it would cover speeding up in a horn does not start
+   toward her**: a car that stands does not set off while its way touches her where she is, or where she walks
+   to within 0.6 s, whoever has the right of way and whatever the light shows (`WayPastHer::may_set_off()`), and
+   one that has not come to its own speed since brakes as hard as it can for somebody who comes back into its
+   way. It stands for as long as she is there: it sounds its horn once it has stood a horn's length for her, for
+   as long again, and so on in turns, and drives off once she is out of its way. One whose strike's way does not
+   touch her does not stand for her: a car passing beside her, which may still sound its horn as it passes, or
+   one turning off its line, round or into a side street, short of where she stands on it, which is silent. One
+   whose turn swings its strike over her beside its line, or brings it back down the other lane at her, stands
+   and sounds as for her in front of it, its turn already begun included. Every horn is 2.7 walks across the
+   road (`tuning::CAR_HORN_CROSSINGS`), more than the two it has to be, with 0.11 s over them
+   (`tuning::FAIR_TIME_SPARE`), rounded up to a tenth of a second: the rest is time to notice and to choose,
+   which walking faster does not shorten. The horn is itself a jolt (~8 points), so a near miss costs something
+   even when it stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
+   horn its streets have, and half a car (`tuning::car_horn_watch()`) — wider than the 200px the strike and the
+   give-way scan use. `game/crates/base/src/tuning/tests.rs` holds it by formula, and
+   `game/crates/crowd/src/keeper/tests/she.rs` by cars driven at her.
 
 The horn also raises the **exclamation mark over the player**, the load-bearing cue of the visual
 vocabulary. See docs/EVENTS.md.
 
-**A patrol car keeps the same contract.** `police_patrol` is a car (docs/EVENTS.md, "Solid things
-are solid"): a solid body she walks round in every state, which ends the day only in front of its
-nose while it drives its route and she stands on the carriageway. Its warning is the same
-horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
-over her head, and the doubled red caret is over the car while staying put in its lane would end
-the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
-gives way where the crowd's cars do**: it stops short of a zebra she wants to cross at on any street
-but along the main road, and at a red light, and drives on only once she is out of its lane or beyond its
-warning — so the zebra below stays the safe way over with a patrol on the street too.
+**A patrol car keeps the same contract.** `police_patrol` is a car (docs/EVENTS.md, "Solid things are solid"): a
+solid body she walks round in every state, which ends the day only in front of its nose while it drives its
+route and she stands on the carriageway. Its warning is the same horn (`tuning::car_horn_time()`), in seconds of
+its own travel before the strike, said with the same exclamation mark over her head, and the doubled red caret
+is over the car while staying put in its lane would end the day. With her on the sidewalk and her pram over the
+kerb, it stops for her instead. **And it gives way where the crowd's cars do**: it stops short of a zebra she
+wants to cross at on any street but along the main road, and at a red light, and drives on only once she is out
+of its lane or beyond its warning — so the zebra below stays the safe way over with a patrol on the street too.
 
-**On the main road the light is the contract, and with the power out the horn is.** The spine's
-traffic does not give way at a zebra (a car that turns onto it does, below), so what stands between her and a hard fail there is the length
-of the side street's green (`tests/test_tuning_fairness.gd`'s signals check). On the last night, after the blackout, the
-lights are dead: a spine junction is negotiated the way a side street's is, and crossing the spine
-is kept by the same two things every other street's carriageway is — the paint and the horn. The
-horn is the one the spine's own width asks for, in seconds of the car's own travel, so the check
-above is the dark spine's check too. That night's roads are harder
+**On the main road the light is the contract, and with the power out the horn is.** The spine's traffic does not
+give way at a zebra (a car that turns onto it does, below), so what stands between her and a hard fail there is
+the length of the side street's green (`the_side_streets_green_clears_the_main_road`,
+`game/crates/base/src/tuning/tests.rs`). On the last night, after the blackout, the lights are dead: a spine
+junction is negotiated the way a side street's is, and crossing the spine is kept by the same two things every
+other street's carriageway is — the paint and the horn. The horn is the one the spine's own width asks for, in
+seconds of the car's own travel, so the check above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
-Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the
-kerb. A car drives down the middle of its half of the road, 32px from the kerb on a street running up the screen and
-24 on one running across, so its side is 8.8px inside the kerb on the one and 9.1 on the other. `tests/crowd_rig.gd`
-asserts it, because a box that reached the
+Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the kerb. A car
+drives down the middle of its half of the road, 32px from the kerb on a street running up the screen and 24 on
+one running across, so its side is 8.8px inside the kerb on the one and 9.1 on the other. A box that reached the
 pavement would kill people who never stepped off it and would look exactly like a fair death.
 
 **No manoeuvre puts a car's body over a kerb**, an about-face in a street included, and a strike only counts while she is
