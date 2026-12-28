@@ -3,13 +3,18 @@
 //! The city is a street up the screen at the left (a sidewalk at columns 0 and 1, the road at 2 and 3, a sidewalk at 4
 //! and 5), a crossing at row 3, her door at (8,2) and (9,2), a sidewalk at rows 4 and 5 and a park at columns 10 to 13.
 
-use crate::{BadgeSeen, Strands, Walk};
-use base::{BabyState, Cell, CellRect, CitySizes, DayPhase, OrderedMap, StreetLattice, Vec2};
+use crate::{BadgeSeen, Book, Observer, Strands, Walk, session};
+use base::{
+    BabyState, Cell, CellRect, CitySizes, DayPhase, DayResult, OrderedMap, StreetLattice, Vec2,
+};
 use facts::{
     CityDraft, CityMap, CityNow, CityState, DayStreets, DayWalk, EscapeWalk, FireStreets,
     RegionPlan, RoadClosure, Today,
 };
-use ports::{BabyNow, DayNow, DaysPlans, FakeEvents, FakePlans, FakeSources, HerNow, SourceId};
+use ports::{
+    BabyNow, DayNow, DaysPlans, FakeEvents, FakePage, FakePlans, FakeSources, HerNow, SourceId,
+    Told,
+};
 use rows::EventCatalogue;
 use std::rc::Rc;
 
@@ -62,7 +67,7 @@ impl Strands for Routes {
 }
 
 /// All that a walk is lent, each part of it open to the test.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub(crate) struct Rig {
     pub map: CityMap,
     pub today: Today,
@@ -180,5 +185,101 @@ impl Rig {
             badges: &self.badges,
             section: self.section,
         }
+    }
+}
+
+/// A walk under way on the rig: the book, the observer and the page it writes into.
+#[derive(Clone)]
+pub(crate) struct Walking {
+    pub rig: Rig,
+    pub book: Book,
+    pub observer: Observer,
+    pub page: FakePage,
+}
+
+impl Walking {
+    /// A day begun and started, its first lines taken.
+    pub(crate) fn on(rig: Rig) -> Self {
+        let mut book = Book::default();
+        book.open(true, "STAMP", "VERSION", &[]);
+        book.begin_day((1, 1), (7, 8), 180.0, false);
+        let mut walking = Self {
+            rig,
+            book,
+            observer: Observer::new(),
+            page: FakePage::default(),
+        };
+        let now = walking.rig.now();
+        let streets = walking.rig.streets();
+        let walk = walking.rig.walk(&now, &streets);
+        walking.observer.start(&mut walking.book, &walk, false);
+        walking.book.take_lines();
+        walking
+    }
+
+    pub(crate) fn new() -> Self {
+        Self::on(Rig::new())
+    }
+
+    /// One step of `delta` seconds after what the rig now says, with what was told in it.
+    pub(crate) fn step_told(&mut self, delta: f64, told: &[Told]) {
+        self.rig.day.seconds_left -= delta;
+        let now = self.rig.now();
+        let streets = self.rig.streets();
+        let walk = self.rig.walk(&now, &streets);
+        self.observer
+            .step(&mut self.book, &walk, told, delta, &mut self.page);
+    }
+
+    pub(crate) fn step(&mut self, delta: f64) {
+        self.step_told(delta, &[]);
+    }
+
+    /// As many steps of a tenth of a second.
+    pub(crate) fn steps(&mut self, count: u32) {
+        for _ in 0..count {
+            self.step(0.1);
+        }
+    }
+
+    pub(crate) fn end(&mut self, result: DayResult, cause: &str, reason: &str) {
+        let now = self.rig.now();
+        let streets = self.rig.streets();
+        let walk = self.rig.walk(&now, &streets);
+        let how = (result, cause, reason);
+        session::day_ended(
+            &mut self.book,
+            &mut self.observer,
+            &walk,
+            how,
+            &mut self.page,
+        );
+    }
+
+    /// What has been written since the last ask: each line's kind and words.
+    pub(crate) fn said(&mut self) -> Vec<(String, String)> {
+        self.book
+            .take_lines()
+            .iter()
+            .map(|line| split(line))
+            .collect()
+    }
+
+    /// The words of the lines of this kind written since the last ask; the others are dropped.
+    pub(crate) fn words(&mut self, kind: &str) -> Vec<String> {
+        let said = self.said().into_iter();
+        said.filter(|(is, _)| is == kind)
+            .map(|(_, text)| text)
+            .collect()
+    }
+}
+
+/// A line's kind and words; a line with no time has no kind.
+pub(crate) fn split(line: &str) -> (String, String) {
+    match (line.get(8..16), line.get(17..)) {
+        (Some(kind), Some(text)) if line.get(6..8) == Some("  ") => {
+            (kind.trim_end().to_owned(), text.to_owned())
+        }
+        _ => (String::new(), line.to_owned()),
     }
 }

@@ -8,7 +8,7 @@ use base::{OrderedMap, floats};
 use facts::EventId;
 use ports::{EventNow, EventPhase, Page};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Chase {
     since: f64,
     closest: f64,
@@ -19,14 +19,14 @@ struct Chase {
     is_over: bool,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Warning {
     since: f64,
     closest: f64,
     row: &'static str,
 }
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Chases {
     chases: OrderedMap<EventId, Chase>,
     warnings: OrderedMap<EventId, Warning>,

@@ -15,7 +15,7 @@ const CLOSURE_SIGHT: f64 = 200.0;
 const CONTACT_SIGHT: f64 = 130.0;
 
 /// Events whose field reaches her: by number, the distance last written.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Near(OrderedMap<EventId, f64>);
 
 impl Near {
@@ -60,7 +60,7 @@ impl Near {
 }
 
 /// What she saw and where she went. The trail and the met events are for the picture at dusk.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Sights {
     seen_closures: Vec<String>,
     last_closure: Option<(String, f64)>,

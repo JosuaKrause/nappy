@@ -25,6 +25,8 @@ mod observer;
 pub mod session;
 #[cfg(test)]
 mod testing;
+#[cfg(test)]
+mod tests;
 
 pub use book::Book;
 pub use gate::keeps_a_log;

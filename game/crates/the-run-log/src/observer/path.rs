@@ -18,7 +18,7 @@ enum Side {
 }
 
 /// Whether she walks the day's routes.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Corridor {
     side: Option<Side>,
     since: f64,
@@ -125,7 +125,7 @@ impl Corridor {
 }
 
 /// Steps into the road, stretches on it, and calm ground come to and left.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Ground {
     was_calm: bool,
     calm_lot: Cell,

@@ -21,7 +21,7 @@ const BLOCKED_DRIFT: f64 = 6.0;
 const BLOCKED_REPORT_INTERVAL: f64 = 3.0;
 
 /// The mark over her head and the badges at the screen's edge, each written as it ends.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Cues {
     mark: Alert,
     since: f64,
@@ -152,7 +152,7 @@ struct Idle {
     sleepiness: f64,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Run {
     since: f64,
     excitement: f64,
@@ -166,7 +166,7 @@ struct Held {
 }
 
 /// The watches of one state of hers that has a beginning and an end.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Spans {
     was_frozen: bool,
     idle: Option<Idle>,

@@ -140,3 +140,6 @@ pub(crate) fn whole(value: f64) -> String {
 pub(crate) fn tenth(value: f64) -> String {
     words::fixed(value, 1)
 }
+
+#[cfg(test)]
+mod tests;

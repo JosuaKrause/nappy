@@ -2,15 +2,20 @@
 //! `user://telemetry/`.
 //!
 //! **Each run is kept on its own and every line at once**, so that a page that is closed or breaks has lost none. A
-//! run lies in parts of [`PART`] characters, since a line is added by writing its part again and no more. **The old
-//! game deletes nothing; a browser's store is small and holds the save too**, so the logs take [`MOST`] characters at
-//! the most: the oldest run goes first, whole, and a run that alone is longer keeps its beginning and says how many
-//! lines were left out. **A page that can keep nothing** (a store that drops what is written) still has this run's
-//! log in memory, for the link that saves it.
+//! run lies in parts of [`PART`] characters, since a line is added by writing its part again and no more.
+//!
+//! **The old game keeps every run and deletes none**: a folder a run, with no count and no size at which one goes,
+//! until a person removes it. A page cannot have that rule. What it has to keep in is the browser's `localStorage`,
+//! about five million characters for the whole address, which the save of this page and the old game's page share, and
+//! a store that is full refuses the next write whoever makes it, the save's too. So the logs take [`MOST`] characters
+//! at the most: the oldest run goes first, whole, and a run that alone is longer keeps its beginning and says how many
+//! lines were left out. **A page that can keep nothing** (a store that drops what is written) still has this run's log
+//! in memory, for the link that saves it.
 
 use ports::Store;
 
-/// The most characters of log that are kept, about a tenth of what a browser gives a page.
+/// The most characters of log that are kept, about a tenth of what a browser gives an address: hours of walks, and the
+/// rest is left to the saves.
 const MOST: usize = 500_000;
 /// The most of one part; a longer line has a part of its own.
 const PART: usize = 8_000;

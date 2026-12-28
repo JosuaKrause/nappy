@@ -142,7 +142,7 @@ impl<'a> Walk<'a> {
 }
 
 /// Every watch, each with its own state; all of it is of one walk.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct Observer {
     corridor: path::Corridor,
     ground: path::Ground,
@@ -331,3 +331,6 @@ fn won_line(walk: &Walk<'_>) -> String {
     );
     format!("{way}, {left}s to spare | {}", walk.meters())
 }
+
+#[cfg(test)]
+mod tests;
