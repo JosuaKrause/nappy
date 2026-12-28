@@ -11,7 +11,10 @@ const STALL: &str = "market_stall";
 const LOUD: &str = "leaf_blower";
 
 /// What `call` does among all the others.
-fn among<T>(play: &mut Play, call: impl FnOnce(&mut Events, &mut AmongTheOthers<'_>) -> T) -> T {
+pub(crate) fn among<T>(
+    play: &mut Play,
+    call: impl FnOnce(&mut Events, &mut AmongTheOthers<'_>) -> T,
+) -> T {
     let mut answer = None;
     play.with_the_events(|events, among| answer = Some(call(events, among)));
     answer.expect("the day has its events")
@@ -306,7 +309,7 @@ fn a_second_day_starts_clean() {
     assert!(bodies(&play) == bodies(&fresh), "others are out");
 }
 
-fn is_out(play: &Play, row: &str) -> usize {
+pub(crate) fn is_out(play: &Play, row: &str) -> usize {
     let living = play.events().living();
     let rows = living.ids().iter().filter_map(|id| living.now(*id));
     rows.filter(|now| now.row.id() == row).count()

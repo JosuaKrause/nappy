@@ -6,6 +6,7 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod chases;
 mod mornings;
 mod tasks;
 mod thoughts;
