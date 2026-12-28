@@ -412,9 +412,13 @@ fn a_stretch_that_does_not_fit_its_city_is_refused() {
     );
     assert!(house(-1, 0, 4, 4).contains("lot outside the map or empty"));
     assert!(house(0, 0, 4, 4).contains("lot [P: (0, 0), S: (4, 4)] does not front the stretch"));
-    assert!(
-        house(lot[0], lot[1] - 3, lot[2], lot[3] + 6).contains("lot overlaps authored ground at")
+    let inside = format!("[{}, {}, {}]", lot[1] + 1, lot[0] + 1, lot[0] + 1);
+    let there = format!(
+        "lot overlaps authored ground at ({}, {})",
+        lot[0] + 1,
+        lot[1] + 1
     );
+    assert!(twice("road", &inside).contains(&there));
     assert!(edited("stretch.trees", "[[0, 0]]").contains("no street ground at (0, 0)"));
     for (of, what) in [
         ("props", r#"[{"kind": "sack", "at": [1, 1]}]"#),
