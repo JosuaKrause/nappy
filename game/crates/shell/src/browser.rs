@@ -414,7 +414,7 @@ impl Page {
                     &self.figures.text(&self.setup.asks.build),
                 ),
                 "game file" => {
-                    if let Some((name, text)) = self.setup.game.file() {
+                    if let Some((name, text)) = self.setup.game.file(&time_of_day()) {
                         self.save(&name, &text);
                     }
                 }

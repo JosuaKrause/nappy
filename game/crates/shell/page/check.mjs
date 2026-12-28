@@ -189,7 +189,8 @@ const cases = [
     await until('window.nappyPictures > 30', 'some pictures');
     const file = JSON.parse(await saved('game-file'));
     const name = await ask('window.savedName');
-    holds('its text is saved as it is when the link is tapped, under its name', file.steps > 0 && name === 'box-steps.json', [file, name]);
+    const named = /^box-steps-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.json$/.test(name);
+    holds('its text is saved as it is when the link is tapped, under its name with the time of day', file.steps > 0 && named, [file, name]);
   },
   async function an_upright_phone() {
     await send('Emulation.setDeviceMetricsOverride', { width: 400, height: 860, deviceScaleFactor: 2.5, mobile: true });

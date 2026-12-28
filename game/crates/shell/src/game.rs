@@ -60,8 +60,10 @@ pub trait Game {
         None
     }
 
-    /// That file's name and text, asked when the link is tapped.
-    fn file(&mut self) -> Option<(String, String)> {
+    /// That file's name and text, asked when the link is tapped. `time_of_day` is the date and the time where the player
+    /// is, as a file's name can hold them (`2026-01-31T17-05-09`): no part reads a clock, and [`Lent`] tells the root
+    /// only how long the page has been open.
+    fn file(&mut self, _time_of_day: &str) -> Option<(String, String)> {
         None
     }
 }

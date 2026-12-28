@@ -228,9 +228,9 @@ impl Game for OneBox {
         self.has_file.then_some("Save the steps")
     }
 
-    fn file(&mut self) -> Option<(String, String)> {
+    fn file(&mut self, time_of_day: &str) -> Option<(String, String)> {
         let text = format!("{{\"steps\":{}}}", self.steps);
-        Some(("box-steps.json".to_owned(), text))
+        Some((format!("box-steps-{time_of_day}.json"), text))
     }
 
     fn picture(&mut self, lent: &mut Lent<'_>) {
