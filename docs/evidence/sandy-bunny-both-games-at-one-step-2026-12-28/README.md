@@ -2,7 +2,7 @@
 
 **The claim:** `tools/shot.sh --exact` (the old game) and `tools/game.sh shot --png` (the new one) with the same words give the same moment, near enough to the pixel that what is left differs for a reason that can be named. So the two games can be compared picture by picture. **Its limits:** two moments of one city, at three shapes of the screen, and a third moment looked at once. Not every scene or event, which is the comparison this tool is for.
 
-**Where:** commit fbc9111793faca7865e8506e3aa60375a9a37aee, `refs/pull/PULL/head`. Linux; the old game drawn by Godot 4.7 through OpenGL on a graphics card, the new one by headless Chrome on the processor. Made 2026-12-28.
+**Where:** commit fbc9111793faca7865e8506e3aa60375a9a37aee, `refs/pull/3078/head`. Linux; the old game drawn by Godot 4.7 through OpenGL on a graphics card, the new one by headless Chrome on the processor. Made 2026-12-28.
 
 **How:** seed 4242, 60 steps after she can walk (2 s), each command with the other's words. An upright phone is `RESOLUTION=720x1280` and `--touch`, one held across `RESOLUTION=1560x720` and `--touch`, and the desktop's window 1280x720.
 
