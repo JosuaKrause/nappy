@@ -3,11 +3,20 @@
 //! is the way past; and neither guard walks over a house on his way out.
 //!
 //! Carried from the old `tests/finale_rig.gd` and `tests/escape_roadblock_rig.gd`, with everything of the night live: her
-//! own step, the events, what is sent ahead of her and the bombs.
+//! own step, the events, what is sent ahead of her and the bombs. The one case of the corner stands on a drawn map with
+//! the guard alone: the event and its way round the house are the game's, and what they are lent is faked.
 
 use super::*;
-use facts::{BodyStance, EventId};
-use ports::{EventPhase, LiveEvents};
+use an_event::{Event, EveryAbility, compose};
+use base::{Cell, CitySizes, StreetLattice};
+use facts::{BodyStance, CityDraft, CityMap, EventId, Gates, Moves, TrafficSignals, WorldMap};
+use finding_the_way::{ChaseWay, Navigator};
+use ports::{
+    AroundAnEvent, EventPhase, FakeCity, FakeCrowd, FakeEvents, FakeFronts, FakeLegs, FakeMayGoOn,
+    FakePastHer, FakePlans, GroundAndPlans, HerNow, HerOnTheStreet, LampsNow, LiveEvent,
+    LiveEvents, SeenGround, Spawn,
+};
+use rows::{EventCatalogue, PictureSizes};
 
 /// How far past a band a walk goes, and how far short of its notice it begins.
 const BEYOND: f64 = 260.0;
@@ -349,4 +358,199 @@ fn neither_guard_walks_off_over_a_building() {
         walked > 0 && far_walked > 0,
         "{walked} and {far_walked} steps seen"
     );
+}
+
+/// Her street of the drawn corner, in tiles: six wide, running up the screen to the cross street.
+const HER_STREET: (i32, i32, i32, i32) = (10, 8, 6, 40);
+/// How wide the house between her street and the next is, how deep the cross street over both, and how wide the map.
+const HOUSE: i32 = 2;
+const CROSS_STREET: i32 = 6;
+const ACROSS: i32 = 28;
+
+/// **A street that ends at a corner**: her street meets a cross street, which runs on past a house and turns back down
+/// the next street, as wide as hers. All else is house, so the only way on from the end of her street is round it.
+fn corner_map(lattice: &StreetLattice) -> CityMap {
+    let (left, top, wide, deep) = HER_STREET;
+    let next = left + wide + HOUSE;
+    let is_street = |x: i32, y: i32| {
+        let is_in = |from: i32| (from..from + wide).contains(&x);
+        let is_down = (top..top + deep).contains(&y) && (is_in(left) || is_in(next));
+        let is_across = (top - CROSS_STREET..top).contains(&y) && (left..next + wide).contains(&x);
+        is_down || is_across
+    };
+    let rows: Vec<String> = (0..top + deep)
+        .map(|y| {
+            let row = (0..ACROSS).map(|x| if is_street(x, y) { '.' } else { '#' });
+            row.collect()
+        })
+        .collect();
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    CityDraft::drawn(lattice, &rows)
+        .expect("letters it knows")
+        .finish()
+}
+
+/// Whether her body fits there.
+fn fits(ground: &FakeCity, at: Vec2) -> bool {
+    let reach = tuning::PLAYER_BODY_RADIUS - 1.0;
+    let ways = [Vec2::ZERO, Vec2::RIGHT, Vec2::LEFT, Vec2::DOWN, Vec2::UP];
+    ways.into_iter().all(|way| {
+        let tile = ground.world_to_tile(at + way * reach);
+        ground.in_bounds(tile) && ground.is_walkable(tile)
+    })
+}
+
+/// How far her body fits from `at` along `way`, up to `limit`.
+fn open_along(ground: &FakeCity, at: Vec2, way: Vec2, limit: f64) -> f64 {
+    let mut gone = 0.0;
+    while gone < limit && fits(ground, at + way * (gone + 4.0)) {
+        gone += 4.0;
+    }
+    gone
+}
+
+/// The way on where the ground ahead stops her: of the two square to `heading`, the one that is open further.
+fn the_way_round(ground: &FakeCity, at: Vec2, heading: Vec2) -> Vec2 {
+    let side = Vec2::new(-heading.y(), heading.x());
+    let ways = [side, -side].map(|way| (way, open_along(ground, at, way, BEYOND)));
+    let best = if ways[1].1 > ways[0].1 {
+        ways[1]
+    } else {
+        ways[0]
+    };
+    best.0
+}
+
+/// How a walk round the corner went: whether he charged, how many corners she turned and whether he caught her.
+#[derive(Debug, Default)]
+struct RoundTheCorner {
+    charged: bool,
+    turned: u32,
+    caught: bool,
+}
+
+/// She walks up the far side of her street from out of a guard's notice, past his post at `post_row`, turns the corners
+/// round the house once he charges and walks on, until he has her or has given her up.
+fn walk_round_the_corner(post_row: i32) -> RoundTheCorner {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.escape_roadblock();
+    let map = corner_map(&lattice);
+    let (left, _, wide, _) = HER_STREET;
+    let grid = map.grid();
+    let post = grid.middle_of(Cell::new(left + 1, post_row));
+    let lane = grid.middle_of(Cell::new(left + wide - 1, 0)).x();
+    let lights = TrafficSignals::new(&map);
+    let mut ground = FakeCity::new(map);
+    let (mut plans, mut moves, gates) = (FakePlans::default(), Moves::default(), Gates::default());
+    let mut chase = ChaseWay::new();
+    let (mut told, mut to_others, mut orders) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut crowd, mut huts) = (FakeCrowd::default(), FakeCrowd::default());
+    let mut trace = RunTrace::new();
+    let sizes = Rc::new(PictureSizes::default());
+
+    // Twice his notice short of the band, walking up the screen; the house is on her right.
+    let mut at = Vec2::new(lane, post.y() + 2.0 * row.notice_within());
+    let (mut heading, mut is_beside_the_house) = (Vec2::UP, false);
+    let mut her = HerNow::standing(at, heading);
+    let mut event = Event::new(
+        EventId {
+            seat: 0,
+            filling: 1,
+        },
+        &Spawn::at(&row, post, Vec2::DOWN),
+        Some(&her),
+        &mut GroundAndPlans {
+            ground: &mut ground,
+            ways: &Navigator,
+            plans: &mut plans,
+            moves: &mut moves,
+            gates: &gates,
+            told: &mut told,
+        },
+        &sizes,
+        compose(&row, &EveryAbility),
+    );
+    let mut went = RoundTheCorner::default();
+    for _ in 0..1800 {
+        if went.caught || went.charged && !event.now().is.chasing {
+            break;
+        }
+        // Three tiles of open ground on the house's side is a corner, where no doorway is so deep. She turns it round the
+        // house: into the cross street, and where the house ends once more, down the next street.
+        let depth = 3.0 * tuning::TILE_SIZE as f64;
+        let house_side = Vec2::new(-heading.y(), heading.x());
+        let is_open = open_along(&ground, at, house_side, depth) >= depth;
+        if went.charged && went.turned < 2 && is_beside_the_house && is_open {
+            (heading, went.turned) = (house_side, went.turned + 1);
+            is_beside_the_house = false;
+        }
+        is_beside_the_house |= !is_open;
+        if !fits(&ground, at + heading * tuning::WALK_SPEED * STEP) {
+            heading = the_way_round(&ground, at, heading);
+        }
+        let next = at + heading * tuning::WALK_SPEED * STEP;
+        if fits(&ground, next) {
+            at = next;
+        }
+        her = HerNow::standing(at, heading);
+        her.velocity = heading * tuning::WALK_SPEED;
+        event.mind_her(&her);
+        let on_the_street = HerOnTheStreet {
+            ground: her.ground,
+            going: her.velocity,
+            crossings: Vec::new(),
+            horn_seconds: 0.0,
+        };
+        event.step(
+            &mut AroundAnEvent {
+                lands: None,
+                her: Some(&her),
+                on_the_street: &on_the_street,
+                baby: &ports::BabyNow::awake(),
+                rows: &rows,
+                on: GroundAndPlans {
+                    ground: &mut ground,
+                    ways: &Navigator,
+                    plans: &mut plans,
+                    moves: &mut moves,
+                    gates: &gates,
+                    told: &mut told,
+                },
+                others: &FakeEvents::default(),
+                to_others: &mut to_others,
+                view: &SeenGround::around(at),
+                ways: &Navigator,
+                chase: &mut chase,
+                may_go_on: &FakeMayGoOn::default(),
+                legs: &FakeLegs::default(),
+                turns: &FakePastHer::default(),
+                past_her: &FakePastHer::default(),
+                fronts: &FakeFronts::default(),
+                lamps: &LampsNow::default(),
+                placards_point_at: None,
+                lights: &lights,
+                passers_by: &mut crowd,
+                huts: &mut huts,
+                orders: &mut orders,
+                trace: &mut trace,
+            },
+            STEP,
+        );
+        went.charged |= event.now().is.chasing;
+        went.caught = event.ends_her_day_at(&ground, &Navigator, &her);
+    }
+    went
+}
+
+/// **A posted guard follows her round the corner**: walking straight past his post and turning the corners round the house
+/// she walked beside, so that it stands between them, is caught as a straight walk is, with the band one, two and three
+/// tiles short of the cross street.
+#[test]
+fn a_posted_guard_follows_her_round_the_corner() {
+    for post_row in [1, 2, 3].map(|short| HER_STREET.1 + short) {
+        let went = walk_round_the_corner(post_row);
+        assert!(went.charged && went.turned > 0, "{post_row}: {went:?}");
+        assert!(went.caught, "{post_row}: {went:?}");
+    }
 }
