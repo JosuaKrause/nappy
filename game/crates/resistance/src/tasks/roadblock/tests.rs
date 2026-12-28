@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::tasks::lending::Bench;
-use crate::testing::{Stage, across_start, lattice, town, up_start};
+use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use facts::{Location, LocationKind, PlanId};
 use ports::{DaysPlans, EventNow};
 use rows::resistance_steps;
@@ -250,4 +250,141 @@ fn the_guard_is_set_as_the_task_is_told_of_goes_where_the_arrow_points_and_comes
     stage.said();
     bench.lend(&mut stage, |lent| task.done(&offer, lent));
     assert!(stage.said()[0].starts_with("the roadblock is done"));
+}
+
+/// A street with one section twelve tiles east of her and the roadblock that may go across it, and that roadblock's place.
+fn one_section() -> (Stage, Vec2) {
+    let mut stage = with_roadblocks(&[]);
+    let mut siting = crate::testing::Siting::that_allows(ports::StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    stage.view.picture = base::Rect::at(Vec2::new(-900.0, -900.0), Vec2::new(1.0, 1.0));
+    let start = stage.city.world_to_tile(stage.her.place);
+    stage.book.places = vec![(section(&stage, 12), None)];
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let at = stage.city.tile_to_world(start + Cell::new(14, 3));
+    stage.builds.plan = Some(EventPlan::new(&row, at, &[]));
+    (stage, at)
+}
+
+fn takes_the_section(stage: &mut Stage, a_way_stands: bool) -> bool {
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let paths: Paths = stage.reach.paths[0].1.iter().copied().collect();
+    Bench::where_a_way(a_way_stands)
+        .lend(stage, |lent| section_to_swap(&row, &paths, lent))
+        .is_some()
+}
+
+#[test]
+fn a_section_takes_no_roadblock_without_a_way_in_her_picture_or_over_what_stands_for_good_or_is_seen()
+ {
+    let (mut stage, at) = one_section();
+    assert!(takes_the_section(&mut stage, true));
+    assert!(!takes_the_section(&mut stage, false), "no way stands to it");
+    let nowhere = stage.view.clone();
+    stage.view.picture = base::Rect::at(at, Vec2::new(1.0, 1.0));
+    assert!(!takes_the_section(&mut stage, true), "in her picture");
+    stage.view = nowhere;
+    // What the section holds: a fixed part of the city stays, anything else goes unless she sees it.
+    let row = stage.rows.by_id("busker").expect("a row");
+    let there = stage
+        .city
+        .tile_to_world(stage.city.world_to_tile(at) - Cell::new(0, 2));
+    let id = stage.plans.add(EventPlan::new(&row, there, &[]));
+    assert!(takes_the_section(&mut stage, true));
+    stage.plans.plan_mut(id).stand_as_a_seal();
+    assert!(!takes_the_section(&mut stage, true), "a fixed part");
+}
+
+#[test]
+fn no_roadblock_is_put_across_the_main_road() {
+    let (mut stage, _) = one_section();
+    let street = *stage.book.places[0].0.segment().expect("a street");
+    let mut plan = town_with(|draft, _| draft.lay_main_road(3));
+    std::mem::swap(&mut stage.city.map, &mut plan);
+    assert!(
+        takes_the_section(&mut stage, true),
+        "a street across it is none of it"
+    );
+    let network = stage.city.map.street_network();
+    let middle = stage.city.map.lattice().up().middle_px(3);
+    let on_it = Vec2::new(
+        middle,
+        stage
+            .city
+            .tile_to_world(Cell::new(0, across_start(&lattice(), 2) - 4))
+            .y(),
+    );
+    let main = *network
+        .segment_containing(stage.city.world_to_tile(on_it))
+        .expect("the main road");
+    assert!(
+        stage.city.map.is_main_road_segment(&main) && !stage.city.map.is_main_road_segment(&street)
+    );
+    let whole = stage.book.places[0].0.clone();
+    let kind = LocationKind::Section;
+    let view = PlacementView::RouteAdjacent;
+    stage.book.places[0].0 = Location::new(
+        Some(main),
+        0,
+        whole.tiles(),
+        whole.center(),
+        view,
+        true,
+        kind,
+        CellRect::default(),
+    );
+    assert!(!takes_the_section(&mut stage, true));
+}
+
+#[test]
+fn with_no_section_near_the_whole_city_is_looked_over() {
+    let (mut stage, at) = one_section();
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let live = stage.events.stand(EventNow::standing(&row, at));
+    stage.events.of_plans = vec![(PlanId(0), live)];
+    let mut stands = EventPlan::new(&row, at, &[]);
+    stands.face(Vec2::RIGHT);
+    stage.sender.lays = Some(stands);
+    let far = stage.reach.paths[0].1.clone();
+    let whole = stage.city.world_size().length();
+    stage.reach.paths[0].1 = far[..4].to_vec();
+    stage.reach.paths.push((whole, far));
+    assert_eq!(placed(&mut stage).and_then(|offer| offer.rider), Some(live));
+}
+
+#[test]
+fn a_guard_half_in_her_picture_as_she_is_done_comes_once_he_is_off_it() {
+    let mut stage = with_roadblocks(&[14]);
+    let mut siting = crate::testing::Siting::that_allows(ports::StartRule::LegalGround);
+    siting.by_the_view = true;
+    siting.start = Some(ports::Start {
+        at: stage.her.place + Vec2::new(0.0, 500.0),
+        clear: true,
+        beside: false,
+        across: false,
+    });
+    stage.siting = Some(siting);
+    stage.view.picture = base::Rect::at(stage.her.place, Vec2::new(1.0, 1.0));
+    let mark = stage.her.place;
+    let mut bench = Bench::where_a_way(true);
+    let mut task = Roadblock::default();
+    let offer = bench
+        .lend(&mut stage, |lent| task.place(&the_roadblock(), mark, lent))
+        .expect("a roadblock");
+    bench.lend(&mut stage, |lent| task.is_told_of(&offer, lent));
+    let him = stage.events.spawned.last().expect("its guard").0;
+    let robber = stage.events.live.get_mut(him).expect("he stands");
+    robber.is.waiting = true;
+    let feet = robber.place;
+    stage.view.picture = base::Rect::at(feet - Vec2::new(2.0, 4.0), Vec2::new(4.0, 8.0));
+    bench.lend(&mut stage, |lent| task.done(&offer, lent));
+    bench.lend(&mut stage, |lent| task.after(0.1, lent));
+    assert!(stage.warnings.badges().is_empty(), "he waits where he is");
+    stage.view.picture = base::Rect::at(mark, Vec2::new(1.0, 1.0));
+    bench.lend(&mut stage, |lent| task.after(0.1, lent));
+    assert_eq!(stage.warnings.badges().len(), 1);
+    // Once: he is not sent again in the steps after.
+    bench.lend(&mut stage, |lent| task.after(0.1, lent));
+    assert_eq!(stage.warnings.badges().len(), 1);
 }

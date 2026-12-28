@@ -240,3 +240,91 @@ fn he_stands_only_on_open_ground_out_of_her_view_and_notice_with_a_line_to_the_b
             .all(|place| place.distance_to(stage.her.place) > notice)
     );
 }
+
+#[test]
+fn no_place_of_his_is_within_his_catch_of_where_she_touches_the_roadblock_and_a_ring_lies_past_his_band()
+ {
+    let mut stage = Stage::on(town());
+    let roadblock = a_roadblock(&mut stage, 8);
+    stage.her.place = at(&stage, roadblock) - Vec2::new(2000.0, 0.0);
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    let body = at(&stage, roadblock);
+    let solid = stage.rows.by_id("roadblock").expect("a row").solid_reach();
+    let him = stage.rows.task_guard().clone();
+    // She touches it from her body's edge and an arm's length off.
+    let touched_from = solid + base::tuning::PLAYER_BODY_RADIUS + 36.0;
+    let far: Vec<f64> = every_place(&mut stage, roadblock)
+        .iter()
+        .map(|place| place.distance_to(body))
+        .collect();
+    let nearest = far.iter().copied().fold(f64::INFINITY, f64::min);
+    let farthest = far.iter().copied().fold(0.0, f64::max);
+    assert!(nearest >= him.core_within() + touched_from, "{nearest}");
+    assert!(
+        nearest < him.core_within() + touched_from + 48.0,
+        "{nearest}"
+    );
+    let band = him.notice_within() + touched_from;
+    assert!(farthest > band + 64.0, "{farthest} past {band}");
+}
+
+/// Shuts every place on the far side of the roadblock from her.
+fn shut_the_far_side(stage: &mut Stage, roadblock: EventId) {
+    let body = at(stage, roadblock);
+    let approach = stage.her.place - body;
+    let all = every_place(stage, roadblock);
+    let beyond = all
+        .into_iter()
+        .filter(|&place| is_on_the_far_side(place, body, approach));
+    let refused = beyond
+        .map(|place| (StartRule::LegalGround, place))
+        .collect();
+    stage.siting.as_mut().expect("set").refused = refused;
+}
+
+#[test]
+fn with_no_place_beyond_he_is_first_set_on_her_side_and_never_moved_there() {
+    let (mut stage, mut bench, mut guard, _) = guarded();
+    let other = a_roadblock(&mut stage, 60);
+    stage.her.place = at(&stage, other) - Vec2::new(700.0, 0.0);
+    shut_the_far_side(&mut stage, other);
+    stage.events.told.clear();
+    bench.lend(&mut stage, |lent| guard.go_to(Some(other), lent.around));
+    assert!(stage.events.told.is_empty(), "not moved to her side");
+    let mut first = Guard::default();
+    bench.lend(&mut stage, |lent| first.set_over(other, lent));
+    let (_, robber) = stage.events.spawned.last().expect("he is set");
+    assert!(robber.at.x() < at(&stage, other).x(), "on her side");
+    assert!(
+        stage
+            .said()
+            .iter()
+            .any(|line| line.starts_with("no spot on the far side"))
+    );
+}
+
+#[test]
+fn his_moves_are_drawn_from_a_stream_of_their_own_that_the_day_and_the_run_give() {
+    let (mut stage, mut bench, mut guard, _) = guarded();
+    let of_the_day = bench.chance.state();
+    let other = a_roadblock(&mut stage, 60);
+    stage.her.place = at(&stage, other) - Vec2::new(700.0, 0.0);
+    bench.lend(&mut stage, |lent| guard.go_to(Some(other), lent.around));
+    assert_eq!(stage.events.told.len(), 1);
+    assert_eq!(
+        bench.chance.state(),
+        of_the_day,
+        "nothing of the day's is drawn"
+    );
+    let first_of = |seed: i64, day: i64| {
+        let (mut stage, mut bench, mut guard, roadblock) = guarded();
+        bench.chance = Random::new(seed);
+        bench.day = day;
+        bench.lend(&mut stage, |lent| guard.set_over(roadblock, lent));
+        guard.moves.expect("a stream").state()
+    };
+    assert_ne!(first_of(7, 13), first_of(8, 13));
+    assert_ne!(first_of(7, 13), first_of(7, 12));
+}

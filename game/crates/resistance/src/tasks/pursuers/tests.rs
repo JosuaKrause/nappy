@@ -164,3 +164,83 @@ fn the_start_his_badge_pointed_at_is_asked_again_by_each_of_four_rules() {
         assert!(rules.contains(&rule), "{rule:?} of {rules:?}");
     }
 }
+
+/// The bearings of one look for a start, and what he is drawn in.
+fn looked_for(at_a_front_door: bool) -> (Stage, Pursuers, Bench, Vec<Vec<Vec2>>) {
+    let mut stage = on_the_stage(|siting, her| {
+        siting.start = Some(start(her + Vec2::new(0.0, 500.0)));
+    });
+    let (pursuers, bench) = sent(&mut stage, at_a_front_door);
+    let looked = stage
+        .siting
+        .as_ref()
+        .expect("set")
+        .looked_along
+        .borrow()
+        .clone();
+    (stage, pursuers, bench, looked)
+}
+
+#[test]
+fn he_is_looked_for_above_and_below_her_first_and_along_her_street_last() {
+    let (stage, _, _, looked) = looked_for(false);
+    let [along] = &looked[..] else {
+        panic!("one look: {looked:?}");
+    };
+    assert_eq!(along.len(), 2 + DRAWS + 2);
+    let upright = |bearing: &Vec2| bearing.x().abs() < 1e-6;
+    assert!(upright(&along[0]) && upright(&along[1]));
+    assert!(
+        (along[0].y() + along[1].y()).abs() < 1e-6,
+        "one up and one down"
+    );
+    // The drawn ones lie within a sixth of a half turn of upright, on both sides.
+    let drawn = &along[2..2 + DRAWS];
+    assert!(
+        drawn
+            .iter()
+            .all(|bearing| bearing.x().abs() <= CONE.sin() + 1e-6)
+    );
+    assert!(
+        drawn.iter().any(|bearing| bearing.y() > 0.0)
+            && drawn.iter().any(|bearing| bearing.y() < 0.0)
+    );
+    assert!(drawn.iter().any(|bearing| bearing.x().abs() > 0.1));
+    let last = &along[2 + DRAWS..];
+    assert_eq!(last[0], last[1] * -1.0);
+    assert_eq!(last[0].y(), 0.0);
+    let asked = stage.siting.as_ref().expect("set").looked_for.borrow();
+    let row = stage.rows.by_id("robber_giving_chase").expect("a row");
+    let drawing = rows::event_boxes::arriving_footprint_of(&stage.sizes, &row);
+    assert!(drawing.size.x() > 0.0);
+    assert_eq!(
+        asked[0].drawing, drawing,
+        "all he draws is out of her sight"
+    );
+}
+
+#[test]
+fn a_start_that_is_none_any_more_is_looked_for_on_his_badges_bearing_first() {
+    let (mut stage, mut pursuers, mut bench, _) = looked_for(false);
+    let at = stage.her.place + Vec2::new(0.0, 500.0);
+    let siting = stage.siting.as_mut().expect("set");
+    siting.by_the_view = true;
+    siting.refused = vec![(StartRule::OutOfSight, at)];
+    siting.looked_along.borrow_mut().clear();
+    let seconds = stage.warnings.badges()[0].seconds_left;
+    run(
+        &mut stage,
+        &mut pursuers,
+        &mut bench,
+        (seconds / 0.1) as u32 + 2,
+    );
+    let looked = stage
+        .siting
+        .as_ref()
+        .expect("set")
+        .looked_along
+        .borrow()
+        .clone();
+    assert_eq!(looked, [vec![Vec2::DOWN]]);
+    assert_eq!(stage.events.spawned.len(), 1);
+}

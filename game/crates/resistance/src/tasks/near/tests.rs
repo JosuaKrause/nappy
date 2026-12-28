@@ -90,3 +90,34 @@ fn a_stand_in_is_on_open_ground_she_reaches_out_of_her_view_and_in_no_other_plan
     stage.plans.add(there);
     assert_eq!(chosen(&mut stage), Some(farther));
 }
+
+#[test]
+fn a_thing_of_a_task_is_put_down_with_none_of_its_drawing_in_her_picture() {
+    let mut stage = Stage::on(town());
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    let her = stage.city.world_to_tile(stage.her.place);
+    let row = stage.rows.by_id("homeless_yeller").expect("a row");
+    let (near, far) = (her + Cell::new(0, 1), her + Cell::new(0, 9));
+    let at = stage.city.tile_to_world(near);
+    let mut bench = Bench::where_a_way(true);
+    // Three tiles to each side and four up and down: just in and just out.
+    let edges = [
+        (Vec2::LEFT, 96.0),
+        (Vec2::RIGHT, 96.0),
+        (Vec2::UP, 128.0),
+        (Vec2::DOWN, 128.0),
+    ];
+    for (side, edge) in edges {
+        for (off, takes) in [(-1.0, far), (1.0, near)] {
+            let seen = at + side * (edge + off);
+            stage.view.picture = base::Rect::at(seen - Vec2::new(0.5, 0.5), Vec2::new(1.0, 1.0));
+            let mark = stage.her.place;
+            let found = bench.lend(&mut stage, |lent| {
+                nearest_to_the_mark(&[near, far], &row, mark, lent)
+            });
+            assert_eq!(found, Some(takes), "{side:?} {off}");
+        }
+    }
+}

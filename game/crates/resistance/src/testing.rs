@@ -233,6 +233,9 @@ pub(crate) struct Siting {
     /// Where somebody sent after her starts out of her sight, and where across the street; asked by no rule of its own.
     pub start: Option<ports::Start>,
     pub across: Vec2,
+    /// The bearings of each look for a start out of her sight, and what was asked with them.
+    pub looked_along: RefCell<Vec<Vec<Vec2>>>,
+    pub looked_for: RefCell<Vec<ports::StartAsk>>,
     /// A rule that refuses one place, whatever else is answered.
     pub refused: Vec<(ports::StartRule, Vec2)>,
 }
@@ -251,6 +254,8 @@ impl Siting {
             start: None,
             across: Vec2::INF,
             refused: Vec::new(),
+            looked_along: RefCell::default(),
+            looked_for: RefCell::default(),
         }
     }
 }
@@ -302,10 +307,12 @@ impl ports::WhereToStart for Siting {
     fn start_out_of_sight(
         &self,
         _: ports::Sight<'_>,
-        _: &ports::StartAsk,
-        _: &[Vec2],
+        asked: &ports::StartAsk,
+        bearings: &[Vec2],
         _: bool,
     ) -> Option<ports::Start> {
+        self.looked_along.borrow_mut().push(bearings.to_vec());
+        self.looked_for.borrow_mut().push(*asked);
         self.start
     }
     fn across_the_street(&self, _: ports::Sight<'_>, _: &ports::StartAsk) -> Vec2 {

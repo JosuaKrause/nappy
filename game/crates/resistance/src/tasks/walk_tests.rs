@@ -805,3 +805,77 @@ fn whoever_is_sent_after_her_comes_by_his_badge_and_is_owed_until_there_is_a_sta
     warnings_run(&mut stage, &mut tasks, badge + 0.5);
     assert_eq!(stage.events.spawned.len(), before + 1);
 }
+
+#[test]
+fn a_mark_with_any_of_it_in_her_picture_stays_however_far_off_she_is() {
+    // The picture's edge so far from the mark's middle: it is 16 px to each side.
+    for (off, stays) in [(15.0, true), (17.0, false)] {
+        for side in [Vec2::LEFT, Vec2::RIGHT, Vec2::UP, Vec2::DOWN] {
+            let mut stage = two_alleys();
+            stage.siting = Some(by_her_view());
+            let mut tasks = begun(&mut stage, 6, &[]);
+            let mark = tasks.mark_on_offer().expect("a mark");
+            let (her, _) = far_from_the_mark(&stage, mark);
+            assert!(her.distance_to(mark) > 400.0);
+            stage.her.place = her;
+            let guard = tasks.guard_of_the_mark().expect("a guard");
+            stage.events.live.take(guard);
+            stage.view.picture =
+                Rect::at(mark + side * off - Vec2::new(0.5, 0.5), Vec2::new(1.0, 1.0));
+            walk(&mut stage, &mut tasks, 0.5, true);
+            let is_there = tasks.mark_on_offer() == Some(mark);
+            assert_eq!(is_there, stays, "{off} px to {side:?}");
+        }
+    }
+}
+
+#[test]
+fn the_last_nights_door_is_on_the_front_over_its_sidewalk_and_whoever_comes_is_from_across_the_street()
+ {
+    let mut stage = Stage::on(town());
+    stage.run.start_run(7);
+    stage.run.resistance_mut().set_progress(14);
+    let mut tasks = begun(&mut stage, 14, &[]);
+    let offer = tasks.on_offer().expect("the door").clone();
+    let sidewalk = stage.city.map.power_station_door_position();
+    let over = base::frontage::door_over_frontage(&lattice());
+    assert!(over > 0.0);
+    assert_eq!(offer.at, sidewalk + Vec2::UP * over);
+    let mut siting = by_her_view();
+    let across = offer.at + Vec2::new(40.0, 500.0);
+    siting.start = Some(ports::Start {
+        at: offer.at + Vec2::new(-700.0, 0.0),
+        clear: true,
+        beside: true,
+        across: false,
+    });
+    siting.across = across;
+    stage.siting = Some(siting);
+    put(&mut stage, offer.at);
+    touch(&mut stage, &mut tasks);
+    let badges = stage.warnings.badges();
+    assert_eq!(badges.len(), 1);
+    assert_eq!(badges[0].points_at, across);
+}
+
+#[test]
+fn no_task_but_the_last_nights_is_the_sabotage() {
+    for step in resistance_steps::all()
+        .into_iter()
+        .filter(|step| !step.is_pickup)
+    {
+        if step.needs_goal {
+            continue;
+        }
+        let mut stage = two_alleys();
+        let mut tasks = read(&mut stage, step.day, PLACED);
+        put(&mut stage, tasks.on_offer().expect("the task").at);
+        touch(&mut stage, &mut tasks);
+        assert!(stage.run.resistance().has_completed(step.index));
+        assert!(
+            !stage.run.resistance().sabotage_went_through(),
+            "day {}",
+            step.day
+        );
+    }
+}
