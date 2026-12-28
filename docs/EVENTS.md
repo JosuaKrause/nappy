@@ -7,7 +7,7 @@ An **event** is anything in the world that pushes the excitement meter. Events a
 ## Where events are defined
 
 Defs are constructed in code, in `game/crates/rows/src/catalogue_rows.rs`, not kept in data
-files. They are reviewable in a diff, they can be validated on load, and the fairness
+files. They are reviewable in a diff, they can be validated, and the fairness
 contract can be asserted over the whole catalogue in a test. Nothing here needs an editor
 to tune, and a catalogue that lives in one file is easier to balance than forty resources.
 
@@ -1252,7 +1252,7 @@ mechanism.** She is stopped with her centre `solid_reach() + PLAYER_BODY_RADIUS`
 centre of the thing, so on a lethal event a body that reaches the inner radius means the
 kill can *never fire*, however carelessly she walks into it — a difficulty setting nobody chose,
 arriving silently, in the one place the game cannot afford one. `EventDef::validate()` refuses that
-arrangement on load. It is why a lethal row with a body needs an inner radius past its `solid_reach()`
+arrangement. It is why a lethal row with a body needs an inner radius past its `solid_reach()`
 plus her 14px: a man's body reaches 11px, so a man-sized lethal row cored at 22 would hold the pram
 three pixels *outside* the radius that takes the baby.
 
@@ -1489,7 +1489,7 @@ makes sense against one of them asks for it.
 
 **One function says it**: `SidewalkStance::of(row, street, offset)` (`game/crates/rows/src/sidewalk_stance.rs`), for a
 street of any width, with the strip it leaves free on either side. The body that collides (`BodyStance`), the row's
-role (`EventDef::shuts_its_sidewalk()`), the row's own check on load (`SidewalkStance::refusal_of()`, asked by `EventDef::validate()`) and the room
+role (`EventDef::shuts_its_sidewalk()`), the row's own check (`SidewalkStance::refusal_of()`, asked by `EventDef::validate()`) and the room
 kept round her (`EventDef::stands_off_its_tile_by()`) all ask it, and so do the sidewalk lanes the crowd's walkers
 keep off beside a body (`SidewalkStance::lanes_she_cannot_pass()`): a lane whose line lies in a strip under her 28px.
 
@@ -1549,7 +1549,7 @@ rectangle where it will stand, everything else's the disc of `obstructs_within()
 a circle.
 
 **A row that stands still on a sidewalk as an object or a vehicle shuts it, or says that it leaves her a lane**, on
-both kinds of street. `EventDef::validate()` refuses the row in between on load, and with it a vehicle parked along a
+both kinds of street. `EventDef::validate()` refuses the row in between, and with it a vehicle parked along a
 sidewalk that does not stand as `Pavement::Parked`. A person may leave a strip she fits through where what he charges for
 keeps her off it (the man with the leaf blower, whose noise reaches the far lane).
 
@@ -2564,9 +2564,10 @@ Three things about that shape are the design rather than the implementation:
   `event_rules::role_for()` derives a role from the def, so no two placements of one row can
   disagree about what it is. Heat that could be set by hand would be a difficulty dial hidden inside
   the placement code, where nothing could see it.
-- **Every shape is validated on load, not just the cold one.** Progress is a bounded integer, so the
-  set of shapes is finite and `EventCatalogue::all()` runs the fairness contract over all of them. A
-  row that *mutated* mid-run would be checked by `EventDef::validate()` in the shape it booted in —
+- **Every shape is validated, not just the cold one.** Progress is a bounded integer, so the
+  set of shapes is finite and the catalogue's tests (`rows/tests/catalogue_rules.rs`) run the fairness
+  contract over all of them. A
+  row that *mutated* mid-run would be checked by `EventDef::validate()` in the shape it was built in —
   the harmless one — and the contract would simply not be stated about the dangerous one.
 - **The heat is handed to the day, not a global it reads.** What the dawn is planned from (`Given`)
   holds it, so planning a hot day is something a rig can do without a run having happened.
@@ -2930,8 +2931,8 @@ his own chase comes round to her from; and only then the first he may stand on (
 charge her, so he first shows that he is about to** (inbox #764 in minty-lemur): he stands where he got out with
 his hand raised (`PursuitSpec::stands_for_its_notice()`; the guard's, or the policeman's raised palm for the one man who
 is a policeman out of a vehicle) for `tuning::WARNING_ALONE_MAX` (1.0s), the off-screen badge's own heads-up, never lunging
-early, and then chases under the pursuit contract, which `EventCatalogue::all()` validates the copy
-against on load. **Out of a patrol car his catch is a
+early, and then chases under the pursuit contract, which the catalogue's tests
+(`rows/src/event_catalogue/tests.rs`) validate the copy against. **Out of a patrol car his catch is a
 stop, not the end of the day** (`PursuitSpec::stop_excitement()`, "The heat" above): 40 points on her, and
 then he walks back the way he came and gets in at the door he got out of; the amber caret is over him from the moment he is about to stop her, hollow through his raised hand and filled while he runs, with his stop counted whole (`costs_if_it_catches()`). Out of a hunting van, as
 sent by a torn poster, his catch ends the day; a man who gives up walks back to his van the same
@@ -4290,42 +4291,51 @@ watching* rather than just avoiding — a different skill from pure pathing.
 
 ## Adding a new event
 
-Defs live in code, not in `.tres` files — see "Where events are defined".
+Defs live in code, not in data files — see "Where events are defined".
 
-1. Add a `static func _<id>() -> EventDef` in `src/events/data/event_catalogue.gd`, in its act's
-   section, and list it in `_build()`. It starts a draft (`var row := EventDraft::new("<id>")`),
-   writes one statement per ability the row has (`row.look(...)`, `row.body(...)`,
-   `row.field(...)`, `row.warning(...)`, and the row's own settings: `row.from_day()`,
-   `row.ground()`, `row.drawn()`), leaves out every part the row has none of, and returns
-   `row.build()`.
+1. Add a `pub(crate) fn <id>(writing: Writing) -> Rc<EventDef>` in
+   `game/crates/rows/src/catalogue_rows.rs` and list it in `build()` there. It starts a draft
+   (`let mut row = writing.row("<id>");`), writes one statement per ability the row has
+   (`row.look = ...`, `row.body = ...`, `row.field = ...`, `row.warning = ...`, and the row's own
+   settings: `row.first_day = ...`, `row.ground()`, `row.drawn()`), leaves out every part the row
+   has none of, and returns `row.build()`. Two things every row says, and `EventDef::validate()`
+   refuses a row without them: how its body meets a walker and whether it stands for good
+   (`walked_through()`, `walked_round()` or `unmet()`, and `parked()` or `going_on()`, on
+   `row.body`), and its thought (`row.thought = ThoughtSpec::...`, `thought()` above).
 2. Add a row to the catalogue table above. The docs are the design; a def with no row is an
    event nobody decided on.
 3. Decide `spawn_mode` deliberately — `SpawnMode::Map` unless the entire content of the thing is *the moment
    it happens to you* (`SpawnMode::AheadOfPlayer`) or *a road she has to answer with a route decision*
-   (`SpawnMode::TowardPlayer`).
+   (`SpawnMode::TowardPlayer`). `row.sited()` writes it, and a row that says nothing is `SpawnMode::Map`.
 4. If it stands still and is drawn, give it a solid body (`BodySpec::solid()`) of half its silhouette. That
    is a rule rather than a choice; see "Solid things are solid".
-5. **Draw it.** A new `Look`, a new SVG in `art/events/`, its pictures in
-   `EventPictures`, a `_draw_*` in the look that draws its family (`src/events/simulation/views/`, picked by
-   `EventLooks.for_row()`), and a row in `event_pictures::icon_for()` so the screen-edge badge has a
-   silhouette to show. There is no generic look to borrow — that is deliberate, and
-   `tests/test_events_catalogue.gd` fails the build if two rows share a picture. See "The visual
-   vocabulary", point 6.
-6. Run the project. `EventDef::validate()` rejects unfair geometry, a body on something sited
-   ahead of the player, and a lethal radius its own body would hide, all on load.
+5. **Draw it.** A new `Look` (`rows/src/event_def.rs`, with its name and its place in `LOOKS` in
+   `rows/src/picture_sizes.rs`), a new SVG in `art/events/` with its line in
+   `assets/atlases/membership.json`, its pictures in `rows/src/event_pictures.rs`, the table of the
+   pictures' sizes written anew (`python3 game/recordings/rows/picture_sizes.py`), its family in
+   `picture_tables::look_family()`, a drawing in the look that draws that family
+   (`game/crates/event-looks`), and a row in `event_pictures::icon_for()` so the screen-edge badge has a
+   silhouette to show. A row that stands where it is put also says whether somebody is in its picture
+   (`picture-tables/src/placement.rs`, and the lists of the test that asks in
+   `picture-tables/tests/pictures_of_the_catalogue.rs`). There is no generic look to borrow — that is
+   deliberate, and `no_two_rows_look_the_same_and_each_has_a_silhouette_of_its_own` in that test
+   file fails the check if two rows share a picture. See "The visual vocabulary", point 6.
+6. Run `tools/game.sh check`. `rows/tests/catalogue_rules.rs` asks `EventDef::validate()` of every row on
+   every day at every heat, which rejects unfair geometry, a body on something sited ahead of the player,
+   and a lethal radius its own body would hide. Then play it (`tools/game.sh page`).
 7. If it needs behaviour no setting covers, add a **setting of the part that owns the rule**
    (`PursuitSpec`, `VehicleSpec`, `TakeSpec`, `LethalSpec`, `HoldSpec`, `WarningSpec`, ...),
-   with the draft statement that writes it where a row says it, or a new part with its own
-   statement on `EventDraft`, and handle it in the behaviour that owns that rule under
-   `src/events/simulation/behaviours/`, or in a new `EventBehaviour` that `EventBehaviours.compose()` adds
-   for every row whose data asks for it, saving and restoring its own state. The composer hands a
-   behaviour what never changes under it (its settings, the map, the navigator, what it walks as,
-   where she is, the run log its event writes to, the behaviours beside it it works with), and it
-   asks its event what changes through the event's narrow interface, `EventInstance.Figure`, never
-   through its fields. **Key new behaviour on data, not on `look` or `id`**: a picture is for
-   drawing, and a part one row plays elsewhere is an `Role`. Resist a script per event:
-   whether a row pursues (`EventDef::pursues()`), the warning's `holding_still()` and `pavement_side` are all one setting
-   each, and each one is shared or checkable.
+   with the draft's field or statement that writes it where a row says it, or a new part with its own
+   field on `EventDraft`, and handle it in the ability that owns that rule in `game/crates/an-event`,
+   or in a new `Ability` (`ports/src/abilities.rs`, with its `AbilityKind`) that `compose()`
+   (`an-event/src/the_event/compose.rs`) adds for every row whose data asks for it, saving and
+   restoring its own state. `compose()` hands an ability what it takes from the row, which never
+   changes under it; the map, where she is, the ways and what its event writes on are lent to it turn
+   by turn (`AroundAnEvent`), and it asks and changes its event through the event's narrow interface,
+   `EventCore`, never through its fields. **Key new behaviour on data, not on `look` or `id`**: a picture
+   is for drawing, and a part one row plays elsewhere is a `Role`. Resist an ability per event:
+   whether a row pursues (`EventDef::pursues()`), the warning's `holding_still()` and `pavement_side` are
+   all one setting each, and each one is shared or checkable.
 8. A variant of a row (a heated shape, a copy for a later day, the one sent ahead) is a
    redraft: `row.redraft()`, the parts it differs in written over the draft, `build()` again. Nothing
    changes a built row, so a variant is never made by writing a field of the row it came from.
