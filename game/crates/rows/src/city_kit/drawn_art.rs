@@ -44,6 +44,11 @@ impl Picture {
         x >= 0 && y >= 0 && x < self.width && y < self.height
     }
 
+    /// Whether the pixel at (`x`, `y`) is there and its alpha is `least` or more.
+    pub fn shows(&self, x: i64, y: i64, least: u8) -> bool {
+        self.has(x, y) && self.pixel(x, y)[3] >= least
+    }
+
     /// The bytes of the pixel at (`x`, `y`), which has to be in the picture.
     pub fn pixel(&self, x: i64, y: i64) -> [u8; 4] {
         assert!(self.has(x, y), "({x}, {y}) is outside the picture");

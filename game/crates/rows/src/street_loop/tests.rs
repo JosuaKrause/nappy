@@ -1,10 +1,12 @@
-//! Carried over from `tests/test_street_loop.gd`: the round, where the rows stand and how they are cut. What it
-//! reads off the pixels of the fence and of the trestles' legs waits for a part that reads pictures.
+//! Carried over from `tests/test_street_loop.gd`: the round, where the rows stand and how they are cut, with what
+//! the pixels of the fence and of the trestles' legs say of the cuts.
 
 use super::*;
+use crate::city_kit::drawn_art::{self, Picture};
 use crate::event_pictures;
 use crate::test_art;
 use base::{CitySizes, Json, StreetLattice, tuning};
+use std::collections::BTreeMap;
 
 const THINGS: [&str; 2] = ["burst_water_main", "works_fence"];
 
@@ -350,4 +352,143 @@ fn an_ask_hands_out_the_tables_own_row() {
     let row = StreetLoop::of("works_fence");
     let drawn = StreetLoop::drawn_as(event_def::Look::WorksFence).expect("it is drawn so");
     assert!(std::ptr::eq(row, drawn));
+}
+
+/// Whether anything is drawn on `line` within 3 px of the column `outer`, where a foot's end is and the mesh is not.
+fn is_drawn_near(art: &Picture, outer: i64, line: i64) -> bool {
+    (outer - 3..outer + 4).any(|column| art.shows(column, line, 1))
+}
+
+/// A part of a row ends on the line its trestle's outermost leg ends on: the picture's first drawn column is drawn on
+/// the last line of it and not on the line under that; and the parts of a row show all of it.
+#[test]
+fn a_row_that_goes_away_is_cut_where_its_trestles_legs_end() {
+    for is_paved in [false, true] {
+        let a_loop = StreetLoop::of("burst_water_main").on_a_street(false, is_paved);
+        let mut lowest: BTreeMap<&str, i64> = BTreeMap::new();
+        for part in a_loop.parts() {
+            let shown = part.piece().parts()[0];
+            if !shown.has_area() {
+                continue;
+            }
+            let row = part.pictures()[0].as_str();
+            let art = drawn_art::picture(row);
+            let used = art.drawn_rect().expect("a row of trestles");
+            let first = used.position.x() as i64;
+            let under = shown.end().y() as i64;
+            assert!(
+                art.shows(first, under - 1, 1) && !art.shows(first, under, 1),
+                "{row}: a part ends on line {under}, where no leg of a trestle ends"
+            );
+            let end = lowest.entry(row).or_default();
+            *end = (*end).max(under);
+        }
+        for (row, under) in lowest {
+            let used = drawn_art::picture(row).drawn_rect().expect("a row");
+            assert!(
+                under as f64 >= used.end().y(),
+                "{row}: its parts show {under} of {} lines",
+                used.end().y()
+            );
+        }
+    }
+}
+
+fn the_fence(runs_up: bool) -> Vec<Part> {
+    StreetLoop::of("works_fence")
+        .on_a_street(runs_up, true)
+        .parts()
+        .to_vec()
+}
+
+/// The parts of a canvas a part of the fence shows, all of it where it is in one piece.
+fn shown_by(part: &Part, art: &Picture) -> Vec<Rect> {
+    let parts = part.piece().parts().to_vec();
+    if parts[0].has_area() {
+        parts
+    } else {
+        vec![Rect::new(0.0, 0.0, art.width() as f64, art.height() as f64)]
+    }
+}
+
+#[test]
+fn the_fence_shows_every_point_of_its_picture_once() {
+    for runs_up in [false, true] {
+        let parts = the_fence(runs_up);
+        let art = drawn_art::picture(&parts[0].pictures()[0]);
+        let mut wrong = Vec::new();
+        for y in 0..art.height() {
+            for x in 0..art.width() {
+                if !art.shows(x, y, 1) {
+                    continue;
+                }
+                let at = Vec2::new(x as f64, y as f64);
+                let times = parts
+                    .iter()
+                    .flat_map(|part| shown_by(part, &art))
+                    .filter(|shown| shown.has_point(at))
+                    .count();
+                if times != 1 {
+                    wrong.push((x, y, times));
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "runs up {runs_up}: points not in just one part: {wrong:?}"
+        );
+    }
+}
+
+/// **On a street running across the fence goes away from the camera.** Each of its ten feet ends a part, on the line
+/// the foot's outer end ends on: something is drawn there on that line and nothing on the one under it. A sign is one
+/// part, sorted on its last line. What lies on the ground between the two rows is under her from the far wall to the
+/// near one.
+#[test]
+fn the_fences_posts_are_cut_where_they_stand() {
+    let parts = the_fence(false);
+    let art = drawn_art::picture(&parts[0].pictures()[0]);
+    let used = art.drawn_rect().expect("the fence");
+    let (left, right) = (used.position.x() as i64, used.end().x() as i64 - 1);
+    let mut feet = BTreeMap::from([(left, 0), (right, 0)]);
+    let mut signs = 0;
+    for part in &parts {
+        let stands_on = (part.middle().y() + part.piece().foot()) as i64;
+        let bands = shown_by(part, &art);
+        let shown = bands[0];
+        let last = bands
+            .iter()
+            .map(|band| band.end().y())
+            .fold(0.0, base::floats::maxf);
+        if shown.size.x() > art.width() as f64 * 0.5 {
+            assert!(
+                (stands_on as f64) < used.center().y() && last >= used.end().y(),
+                "what lies on the ground is sorted at its far end (line {stands_on})"
+            );
+            continue;
+        }
+        assert_eq!(
+            stands_on, last as i64,
+            "a post or a sign is sorted on its last line"
+        );
+        let (from, to) = (shown.position.x() as i64, shown.end().x() as i64);
+        let outer = feet.keys().copied().find(|&column| column >= from && column < to);
+        match outer {
+            None => signs += 1,
+            Some(outer) => {
+                *feet.entry(outer).or_default() += 1;
+                assert!(
+                    is_drawn_near(&art, outer, stands_on - 1)
+                        && !is_drawn_near(&art, outer, stands_on),
+                    "a post ends where its foot does (line {stands_on})"
+                );
+            }
+        }
+    }
+    assert_eq!(signs, 2, "two signs");
+    assert_eq!(
+        feet.values().copied().collect::<Vec<_>>(),
+        [5, 5],
+        "a row of five feet at either end"
+    );
 }

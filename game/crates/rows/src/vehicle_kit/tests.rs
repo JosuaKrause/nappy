@@ -1,11 +1,12 @@
 //! Carried over from `tests/test_vehicle_kit.gd`: the table against the pictures it names, the membership of the
 //! pages and the numbers the renders wrote beside them. A ground point, a margin and a corner are held twice, so
-//! that neither a number nor a picture moves alone. The box in her view and the doors'
-//! places are other crates'.
+//! that neither a number nor a picture moves alone. With it the one rule of `tests/test_vehicle_footprint.gd` that
+//! reads pictures: the crowd's car is drawn as large as its ground. Which doors show is `ports`'.
 
 use super::*;
+use crate::city_kit::drawn_art;
 use crate::{BodySpec, test_art};
-use base::{Json, Rect};
+use base::{Json, Rect, VehicleFootprint, rolling_wheels, vehicle_footprint};
 use std::collections::BTreeSet;
 
 /// The view a heading is seen in, as `canvas_margins()` is keyed.
@@ -19,12 +20,18 @@ fn view(way: &str) -> &'static str {
     }
 }
 
-/// Every picture a vehicle names, but its wheels.
+/// Every picture a vehicle names, its wheels at each step of their roll with them.
 fn named_by(vehicle: &VehicleKit) -> Vec<String> {
     let mut names = Vec::new();
     for way in vehicle.headings() {
         names.push(vehicle.body(way));
         names.push(vehicle.shadow(way));
+        for step in 0..rolling_wheels::PICTURES {
+            let wheels = vehicle.wheels(way, step as f64 * rolling_wheels::STEP);
+            if !wheels.is_empty() {
+                names.push(wheels);
+            }
+        }
         for overlay in vehicle.doors(way).iter().chain(vehicle.people(way)) {
             names.push(overlay.picture().to_owned());
         }
@@ -79,10 +86,9 @@ fn every_picture_is_there_and_on_the_vehicles_page() {
     }
 }
 
-/// A picture on a vehicle's page that no row names would be loaded with the page and never drawn. A driving one's
-/// wheels are named by the roll, so they are left out.
+/// A picture on a vehicle's page that no row names would be loaded with the page and never drawn.
 #[test]
-fn the_pages_hold_nothing_but_what_rows_name_and_their_wheels() {
+fn the_pages_hold_nothing_but_what_rows_name() {
     let all = VehicleKit::all();
     let named: BTreeSet<String> = all.iter().flat_map(named_by).collect();
     let pages: BTreeSet<&str> = all.iter().map(VehicleKit::page).collect();
@@ -90,10 +96,7 @@ fn the_pages_hold_nothing_but_what_rows_name_and_their_wheels() {
         let members = members_of(page);
         assert!(!members.is_empty());
         for name in members {
-            assert!(
-                named.contains(&name) || name.contains("_wheels"),
-                "{name} is on {page} and no row names it"
-            );
+            assert!(named.contains(&name), "{name} is on {page} and no row names it");
         }
     }
 }
@@ -237,4 +240,48 @@ fn a_vehicle_backed_into_a_house_has_its_nose_at_the_curb_of_that_ground() {
     assert_eq!(van.middle_of_a_backed_in_one(house, "west"), -20.0 + half);
     assert_eq!(van.middle_of_a_backed_in_one(house, "east"), 80.0 - half);
     assert_eq!(van.middle_of_a_backed_in_one(Rect::default(), "east"), 0.0);
+}
+
+/// The box a vehicle is in her view by is its body seen from the side: nearly as long as the side picture, and no
+/// higher than it, the roof the picture shows over the body left out.
+#[test]
+fn the_box_in_her_view_lies_in_the_side_picture() {
+    for vehicle in VehicleKit::all() {
+        let side = if vehicle.headings().contains(&"east") {
+            "east"
+        } else {
+            "west"
+        };
+        let size = test_art::size(&vehicle.body(side));
+        let seen = VehicleFootprint::seen_from_the_side(vehicle.name());
+        assert!(
+            seen.x() <= size.x()
+                && seen.x() >= size.x() * 0.8
+                && seen.y() < size.y()
+                && seen.y() >= size.y() * 0.35,
+            "{} is in her view by {seen:?} and drawn {size:?} from the side",
+            vehicle.name()
+        );
+    }
+}
+
+/// The table's length and width are the model's, so the render of it is as long seen from the side and as wide seen
+/// from the front, give or take the line round it and the pixels its edge falls on.
+#[test]
+fn the_crowds_car_is_drawn_as_large_as_its_ground() {
+    let car = VehicleFootprint::of(vehicle_footprint::CROWD_CAR);
+    for (view, stands) in [
+        ("side", car.half_length(false)),
+        ("front", car.half_width(true)),
+        ("back", car.half_width(true)),
+    ] {
+        let named = format!("illustrated/crowd-car/car_{view}_body");
+        let used = drawn_art::picture(&named).drawn_rect().expect("a car");
+        assert!(
+            (used.size.x() - 2.0 * stands).abs() <= 3.0,
+            "the car seen from the {view} is drawn {} px wide and its ground is {:.1}",
+            used.size.x(),
+            2.0 * stands
+        );
+    }
 }

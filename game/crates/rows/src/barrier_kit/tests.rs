@@ -55,7 +55,7 @@ fn a_piece_down_the_screen_leaves_a_man_his_place() {
                     for x in -7..7 {
                         for y in -5..0 {
                             let (x, y) = pixel_of(feet + Vec2::new(f64::from(x), f64::from(y)));
-                            if art.has(x, y) && art.pixel(x, y)[3] >= SOLID {
+                            if art.shows(x, y, SOLID) {
                                 under.push((x, y));
                             }
                         }
@@ -122,7 +122,7 @@ fn a_boom_that_is_down_leaves_no_gap() {
         let rows: Vec<(i64, i64, i64)> = (0..art.height())
             .filter_map(|y| {
                 let mut across = (mx + BETWEEN_THE_POSTS.0..mx + BETWEEN_THE_POSTS.1)
-                    .filter(|&x| art.has(x, y) && art.pixel(x, y)[3] >= SOLID);
+                    .filter(|&x| art.shows(x, y, SOLID));
                 let first = across.next()?;
                 Some((y, first, across.next_back().unwrap_or(first)))
             })
