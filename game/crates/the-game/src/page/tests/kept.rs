@@ -422,3 +422,143 @@ fn a_save_of_a_day_no_run_has_stops_no_page() {
         walks_out(&mut page, &mut desk);
     }
 }
+
+/// The same as it stands once the new game has taken over and may count.
+fn visit_counted(browser: &Browser) -> (Page, Desk) {
+    let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
+    let config = RunConfig::parse(&[], "", false, false, None, false);
+    let gate = Gate::of(true, &config, &BUILD, true);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
+    to_the_title(&mut page, &mut desk);
+    (page, desk)
+}
+
+/// What is told between two steps is counted as well as what a step tells, in its order and once.
+#[test]
+fn a_run_is_counted_from_its_title_to_the_next_day() {
+    let (mut page, mut desk) = visit_counted(&Browser::default());
+    desk.show(&mut page, 1, 0.0, &click(Vec2::new(240.0, 480.0)));
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+    let counts = [
+        "nappy-run-fresh",
+        "nappy-day-1-began",
+        "nappy-controls-joystick",
+        "nappy-mode-normal",
+    ];
+    assert_eq!(desk.page.counts, counts);
+
+    let browser = closed_with(&a_run(5, 2, false), Walk::Nothing);
+    let (mut page, mut desk) = visit_counted(&browser);
+    for _ in 0..2 {
+        walks_out(&mut page, &mut desk);
+        loses(&mut page, &mut desk);
+    }
+    walks_out(&mut page, &mut desk);
+    let is_of_the_run = |name: &&String| {
+        ["began", "lost", "checkpoint-1", "run-", "controls"]
+            .iter()
+            .any(|word| name.contains(word))
+    };
+    let counts: Vec<&String> = desk.page.counts.iter().filter(is_of_the_run).collect();
+    let counted = [
+        "nappy-run-resumed-day-5",
+        "nappy-day-5-began",
+        "nappy-controls-keys",
+        "nappy-day-5-lost-hard-fail-car",
+        "nappy-day-5-began",
+        "nappy-day-5-lost-hard-fail-car",
+        "nappy-checkpoint-1-from-day-5",
+        "nappy-day-1-began",
+    ];
+    assert_eq!(counts, counted);
+}
+
+/// The first day shows the park behind its first screen too, and no other day does.
+#[test]
+fn a_saved_first_day_still_shows_the_way_to_the_park() {
+    for (day, shows_the_park) in [(1, true), (2, false)] {
+        let (mut page, mut desk) = visit(&closed_with(&a_run(day, 3, false), Walk::Nothing));
+        desk.press(&mut page, Key::Space);
+        desk.press(&mut page, Key::Space);
+        let play = play_of(&page);
+        let door = play.city().map.stepping_out_position();
+        let away = play.view(1.0).center.distance_to(door);
+        assert_eq!(away > 500.0, shows_the_park, "day {day}: {away}");
+    }
+}
+
+/// She is taken inside to come out of her door, and nobody on the street is put elsewhere for it.
+#[test]
+fn nobody_on_the_street_jumps_as_her_door_opens() {
+    let (mut page, mut desk) = visit(&closed_with(&a_run(5, 2, false), Walk::Nothing));
+    desk.press(&mut page, Key::Space);
+    let places = |page: &Page| -> Vec<Vec2> {
+        let crowd = play_of(page).people().crowd().everybody();
+        crowd.map(|body| body.now().place).collect()
+    };
+    // Whoever has come too far from her is set down elsewhere, out of sight, in any step; most of them in the first ones.
+    let mut put_elsewhere = |desk: &mut Desk, input: &[ScreenInput]| {
+        let before = places(&page);
+        desk.show(&mut page, 1, 0.0, input);
+        let both = before.iter().zip(places(&page));
+        both.filter(|(before, after)| before.distance_to(*after) > 30.0)
+            .count()
+    };
+    for _ in 0..30 {
+        put_elsewhere(&mut desk, &[]);
+    }
+    assert_eq!(put_elsewhere(&mut desk, &[]), 0);
+    assert_eq!(put_elsewhere(&mut desk, &[key(Key::Space, true)]), 0);
+    assert_eq!(page.front.stands(), Stands::Nothing);
+}
+
+/// The last step of a day is played like every other one.
+#[test]
+fn the_time_a_run_was_played_is_kept_to_the_step() {
+    let browser = closed_with(&a_run(5, 3, false), Walk::Nothing);
+    let (mut page, mut desk) = visit(&browser);
+    desk.press(&mut page, Key::Space);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 300, is_walked);
+    before_a_car(play_in(&mut page), 2.0);
+    let before = play_of(&page).run().header().play_ticks();
+    let steps = desk.until(&mut page, 300, |page| play_of(page).end().is_some());
+    let (run, _) = saved(&browser).expect("the run goes on");
+    assert!(before > 0);
+    assert_eq!(run.header().play_ticks(), before + i64::from(steps));
+}
+
+/// The city is the run's own and not the address's.
+#[test]
+fn a_saved_run_goes_on_in_its_own_city() {
+    let mut run = RunState::new();
+    run.start_run(77);
+    run.header_mut().set_day(3);
+    let (mut page, mut desk) = visit(&closed_with(&run, Walk::Day));
+    assert_eq!(play_of(&page).city().map.city_seed(), 77);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, rows::texts::TITLE_MODE_NORMAL));
+    let names = |page: &Page| {
+        let drawn = play_of(page).last_drawn().drawn().last().cloned();
+        match drawn.expect("a picture").what {
+            paint::Shape::Picture { picture, .. } => {
+                play_of(page).pictures().name(picture).to_owned()
+            }
+            _ => String::new(),
+        }
+    };
+    assert_eq!(names(&page), "ui/save", "what it cost was written");
+    for _ in 0..200 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_ne!(names(&page), "ui/save", "it goes again");
+}
+
+#[test]
+fn hard_mode_asked_for_by_the_address_is_checked_on_the_title() {
+    let query = "hard";
+    let (mut page, mut desk) = Desk::open_in(Browser::default(), table(), query, WIDE, false);
+    to_the_title(&mut page, &mut desk);
+    desk.press(&mut page, Key::Space);
+    assert!(play_of(&page).run().in_hard_mode());
+}

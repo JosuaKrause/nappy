@@ -37,6 +37,7 @@ The game in a browser, and the shell tried out alone:
 ```sh
 tools/game.sh page                                                 # into game/target/page/game
 node game/crates/the-game/page/look.mjs --browser /path/to/chrome --slow --picture door.png  # walks, a still, the start's seconds
+node game/crates/the-game/page/kept.mjs --browser /path/to/chrome  # closes it and opens it again: the run is kept
 tools/game.sh page one_box                                         # into game/target/page/one_box
 node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it and says what does not hold
 ```
@@ -48,6 +49,8 @@ game asks by the plain names. The page takes the old game's flags as words of it
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
+**A run is kept at the plain address alone**: any word behind the `?` makes it a day tried out, which neither reads nor writes the
+save.
 
 `check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
 what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with

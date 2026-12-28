@@ -33,6 +33,8 @@ classes, and change nothing of it.
   script by which the old game writes one ([steps/README.md](steps/README.md)).
 - **`sittings/`** plays the old game from its title on, by what a table says is pressed in which picture, and writes a line
   for each picture: the screen, the view, her, the day and who is out. The root's page is pressed the same and held to it.
+  A sitting with a run in the table's last column is played with a save, which may be there before, and the page may be
+  closed and opened again in it: each change of the save and each name that is counted are written down too (`.kept.gz`).
 - **`event-looks/`** has the old looks of events draw, for a stand-in of the event, each in its states, the ways of eight
   and several moments: of people and animals, walking through steps what they keep between frames too, and of vehicles,
   barriers, wreckage, what fills a street and fire. `event-looks/ask.sh --help`
