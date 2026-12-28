@@ -1,5 +1,6 @@
 //! The three dogs: who is drawn before whom, the leads from hand to collar and along the ground, when a dog barks, and
-//! the one that sits, stands up and runs at her.
+//! the one that sits, stands up and runs at her. With them `tests/test_leash.gd`: the places a lead ends at are on the
+//! figures' own pictures.
 
 use super::{ChargingDogLook, DogWalkerLook, LooseDogLook};
 use crate::people_and_animals::leash;
@@ -7,7 +8,9 @@ use crate::people_and_animals::testing::{Shot, near, place, seen, standing_at};
 use base::{Color, Vec2};
 use paint::Layer;
 use ports::{EventPhase, EventSeen, FigurePose, ModelledFigure};
+use rows::city_kit::drawn_art::{self, SOLID};
 use rows::event_pictures;
+use std::collections::BTreeSet;
 
 /// The share of its loudest at which a dog barks, and one at which it does not.
 const BARKING: f64 = 0.93;
@@ -415,5 +418,81 @@ fn a_dragged_lead_closes_in_on_the_way_the_dog_ran_toward_its_end() {
         let lies = leads(&loose(cycle * share)).0;
         let end = lies[lies.len() - 12];
         assert!((end.y() - place().y()).abs() < 0.5, "{share}: {end:?}");
+    }
+}
+
+/// How far from the nearest drawn pixel of the figure an end of a lead may lie, in px.
+const TOUCHES: f64 = 1.0;
+
+/// How far `at`, on the picture turned round where `is_mirrored`, is from the nearest pixel drawn in `art` within 4 px.
+fn from_the_figure(art: &drawn_art::Picture, is_mirrored: bool, at: Vec2) -> f64 {
+    let (ax, ay) = (at.x() as i64, at.y() as i64);
+    let mut nearest = f64::INFINITY;
+    for x in ax - 4..ax + 5 {
+        for y in ay - 4..ay + 5 {
+            let shown_at = if is_mirrored {
+                art.width() - 1 - x
+            } else {
+                x
+            };
+            if art.shows(shown_at, y, SOLID) {
+                let middle = Vec2::new(x as f64 + 0.5, y as f64 + 0.5);
+                nearest = base::floats::minf(nearest, at.distance_to(middle));
+            }
+        }
+    }
+    nearest
+}
+
+/// A lead that ends in the air beside a hand is what this fails on; how it hangs is judged by eye. Every picture of
+/// every way the lead is drawn with is asked, by the place the look has for its end.
+#[test]
+fn a_lead_meets_the_hand_and_the_collar_in_every_picture() {
+    use FigurePose::{Running, RunningBarking, Walking, WalkingBarking};
+    let ends = [
+        (ModelledFigure::DogWalker, &[Walking][..], &leash::HAND, 0.0),
+        (
+            ModelledFigure::WalkedDog,
+            &[Walking, WalkingBarking][..],
+            &leash::WALKED_COLLAR,
+            0.0,
+        ),
+        (
+            ModelledFigure::LooseDog,
+            &[Running, RunningBarking][..],
+            &leash::LOOSE_COLLAR,
+            leash::RUNNING_BOB,
+        ),
+    ];
+    for (figure, poses, table, bobs) in ends {
+        let mut asked = 0;
+        let mut astray = Vec::new();
+        for &pose in poses {
+            for way in 0..8 {
+                let mut seen = BTreeSet::new();
+                for tenth in 0..1000 {
+                    let named = figure.picture(pose, way, f64::from(tenth) * 0.1, None);
+                    if !seen.insert(named.clone()) {
+                        continue;
+                    }
+                    let art = drawn_art::picture(&named);
+                    asked += 1;
+                    let stands = Vec2::new(art.width() as f64 * 0.5, art.height() as f64)
+                        - figure.foot();
+                    let at = stands + leash::point(table, way);
+                    let far = from_the_figure(&art, figure.is_mirrored(pose, way), at);
+                    if far > TOUCHES + bobs {
+                        astray.push(format!("{named} going {way}: {far:.2} px"));
+                    }
+                }
+            }
+        }
+        assert!(asked > 100, "{figure:?}: only {asked} pictures to ask");
+        assert!(
+            astray.is_empty(),
+            "{figure:?}: the lead ends in the air in {} of {asked} pictures: {:?}",
+            astray.len(),
+            &astray[..astray.len().min(5)]
+        );
     }
 }
