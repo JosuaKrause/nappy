@@ -134,3 +134,24 @@ fn every_named_bag_is_a_whole_bag_with_a_count_of_marbles_a_street() {
     );
     assert!(twice.marbles_a_street() > shipped.marbles_a_street());
 }
+
+/// Carried from `tests/finale_rig.gd`: the player's order of how many of each there are, "trucks > explosions > vans >
+/// barriers > empty" (the empty ones are asked above, of the bag that is played).
+#[test]
+fn every_named_bag_holds_more_trucks_than_explosions_than_vans_than_roadblocks() {
+    for &(name, _) in ESCAPE_BAGS {
+        let bag = section(Section::City, name).walk_bag();
+        let of = |marble| *bag.get(&marble).expect("every bag has each row");
+        let counts = [
+            "military_convoy",
+            "finale_explosion",
+            "abduction",
+            "roadblock",
+        ]
+        .map(of);
+        assert!(
+            counts.windows(2).all(|pair| pair[0] > pair[1]),
+            "bag {name}: {counts:?}"
+        );
+    }
+}

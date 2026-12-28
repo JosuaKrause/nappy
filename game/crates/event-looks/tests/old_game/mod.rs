@@ -45,7 +45,7 @@ pub fn fields(line: &str) -> BTreeMap<&str, &str> {
 }
 
 /// One thing laid, in the old game or the new. `layer` is `S` for a shadow, `G` on the road, `E` among the things of
-/// the street, `O` there in its own color and `N` there with colors by number.
+/// the street, `O` there in its own color, `N` there with colors by number and `W` over them while a man warns.
 #[derive(Clone, Debug)]
 pub struct Laid {
     pub layer: char,
@@ -159,6 +159,7 @@ pub fn new_laid(drawn: &Drawn, pictures: &dyn Pictures) -> Laid {
         (Layer::Entities, Shine::InItsOwnColor) => 'O',
         (Layer::Entities, Shine::ByNumber(_)) => 'N',
         (Layer::Entities, Shine::Plain) => 'E',
+        (Layer::Warning, Shine::Plain) => 'W',
         other => panic!("a layer no case reaches: {other:?}"),
     };
     Laid {
@@ -191,6 +192,7 @@ pub fn in_order(mut laid: Vec<Laid>) -> Vec<Laid> {
     let rank = |layer: char| match layer {
         'S' => 0,
         'G' => 1,
+        'W' => 3,
         _ => 2,
     };
     laid.sort_by(|a, b| {
