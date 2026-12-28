@@ -28,7 +28,7 @@ const GRASS_NAMES: [&str; 2] = ["tiles/grass", "tiles/forest"];
 const ROUTE_KERB_TINT_ALPHA: f64 = 0.45;
 
 /// Which layers the grass is put together from.
-const RECIPE: &str = "assets/ground_layers.json";
+pub(crate) const RECIPE: &str = "assets/ground_layers.json";
 /// Where those layers are on the page, by their file's name.
 const LAYERS: &str = "tiles/layers/";
 /// A tile of ground, in px.

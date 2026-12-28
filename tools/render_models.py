@@ -1187,7 +1187,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "burning-building",
-        "the smoke along a burning building's wall (Blender simulates it, Godot draws its still parts)",
+        "the smoke along a burning building's wall (Blender simulates it, the SVG preview draws its still parts)",
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
             _fire("pixels.py", "--seen", "{work}/fire-seen", *_out("fire-simulated")),

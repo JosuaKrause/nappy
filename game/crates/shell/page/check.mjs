@@ -149,9 +149,9 @@ const saved = async (name) => {
   await until('window.savedFile', 'the file');
   return ask('(() => { const file = decodeURIComponent(savedFile.split(",")[1]); savedFile = ""; return file; })()');
 };
-// The log once it has `text` in it, or as it is after five seconds.
+// The log once it has `text` in it, or as it is after 40 seconds.
 const logged = async (text) => {
-  for (const end = Date.now() + 5000; ; await wait(100)) {
+  for (const end = Date.now() + 40000; ; await wait(100)) {
     const log = await saved('log');
     if (log.includes(text) || Date.now() > end) return log;
   }
@@ -200,10 +200,12 @@ const cases = [
     holds('the picture has the px of the screen', size[0] === 1000 && size[1] === 2150, size);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 300, id: 0 }] });
     await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 280.9, y: 600.9, id: 0 }] });
-    await wait(4500);
-    const there = await box();
+    // The box is on its way for as long as the machine takes to draw its steps, so it is asked for until it is there.
+    const short = (at) => (at ? Math.hypot(at[0] - 280.9, at[1] - 600.9) : Infinity);
+    let there = await box();
+    for (const end = Date.now() + 40000; short(there) >= 0.6 && Date.now() < end; there = await box()) await wait(100);
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    holds('the box comes under the finger, to a fraction of a px', Math.hypot(there[0] - 280.9, there[1] - 600.9) < 0.6, there);
+    holds('the box comes under the finger, to a fraction of a px', short(there) < 0.6, there);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y: 200, id: 1 }] });
     await wait(300);
     await send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });

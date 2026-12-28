@@ -1,12 +1,12 @@
 extends SceneTree
-## Renders SVG files with the runtime SVG parser at each requested scale, one PNG per scale.
-## Invoked only by tools/svg-preview.sh, which validates its arguments first and runs this in a
-## scratch project with no game autoloads.
+## Renders SVG files with the engine's SVG parser at each requested scale, one PNG per scale, run by
+## hand with `--script` in a scratch project with no game autoloads. No tool runs it:
+## tools/svg-preview.sh draws with the painter of the bake without Godot.
 
 const USAGE := """usage: Godot --headless --path <scratch-project> --script tools/svg_preview_render.gd -- OUTDIR SCALES FILE...
 
 Writes OUTDIR/<name>@<scale>x.png for each FILE (an SVG) and each scale in SCALES (comma
-separated). Normally invoked by tools/svg-preview.sh.
+separated).
 """
 
 func _init() -> void:

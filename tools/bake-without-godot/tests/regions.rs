@@ -180,7 +180,12 @@ fn a_bake_that_fails_as_the_pages_take_their_names_leaves_no_table() {
     .unwrap();
     let into = root.join("out");
     bake(&root, &into, false).unwrap();
-    let tables = ["regions.json", "pictures.txt", "roof_outlines.json"];
+    let tables = [
+        "regions.json",
+        "pictures.txt",
+        "roof_outlines.json",
+        "bake_manifest.json",
+    ];
     for table in tables {
         assert!(into.join(table).exists(), "{table}");
     }
