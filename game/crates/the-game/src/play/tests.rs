@@ -14,6 +14,7 @@ mod mornings;
 mod roadblocks;
 mod tasks;
 mod the_same_day_twice;
+mod the_building;
 mod thoughts;
 pub(crate) mod whole_days;
 

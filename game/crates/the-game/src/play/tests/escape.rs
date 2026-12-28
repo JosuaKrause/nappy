@@ -8,7 +8,7 @@ use her::press_for;
 use saves_and_counts::Walk;
 
 /// A section the address asks for, behind its brief.
-fn escape(query: &str) -> Play {
+pub(super) fn escape(query: &str) -> Play {
     let run = run_of(4242, &words::run_config(query));
     play_that(Opens::AtItsBrief, run, query)
 }
@@ -31,26 +31,26 @@ fn of_the_last_day(tasks: i64) -> RunState {
     run
 }
 
-fn continue_on(play: &mut Play) -> day_flow::Step {
+pub(super) fn continue_on(play: &mut Play) -> day_flow::Step {
     let mode = play.flow().mode().number();
     play.go_on_from(mode)
 }
 
-fn section(play: &Play) -> Section {
+pub(super) fn section(play: &Play) -> Section {
     play.day.spec.section_kind()
 }
 
-fn at(play: &Play) -> Vec2 {
+pub(super) fn at(play: &Play) -> Vec2 {
     play.day.her.now().place
 }
 
-fn building(play: &Play) -> &Building {
+pub(super) fn building(play: &Play) -> &Building {
     let indoors = play.indoors.as_ref().and_then(Indoors::walked);
     indoors.expect("she is in the building")
 }
 
 /// A step and its picture, as the page takes them.
-fn go(play: &mut Play, way: Vec2, runs: bool) {
+pub(super) fn go(play: &mut Play, way: Vec2, runs: bool) {
     play.step(STEP, HerKeys { way, runs });
     play.go_through_the_doors(STEP);
     play.see_what_lands();
@@ -67,12 +67,12 @@ fn written(play: &mut Play) -> Vec<Option<(Walk, i64)>> {
 
 /// She takes the building's way out from where she stands up to the city's brief, running where `runs`. Answers how many
 /// seconds it took, or how she was lost.
-fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
+pub(super) fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
     walk_the_legs(play, runs, usize::MAX)
 }
 
 /// The first `legs` of it, each up to the picture in which its door puts her down.
-fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
+pub(super) fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
     let here = building(play).clone();
     let fire = play.city().rows.building_fire().id();
     let plans = play.events().plans().plans();
