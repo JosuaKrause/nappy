@@ -904,6 +904,23 @@ fn who_is_placed_elsewhere_keeps_no_step_of_his_plan_in_his_picture() {
     assert!(travelled.abs() < 1.5 * PACE * STEP, "{travelled}");
 }
 
+/// A car too near the one ahead is moved back before its step. Its picture glides on from where the last step left it, and
+/// does not jump back first.
+#[test]
+fn who_is_moved_back_in_a_queue_is_drawn_from_where_the_last_step_left_it() {
+    let mut street = Street::new();
+    let mut body = street.walker(60.0, true);
+    street.goes_for(&mut body, STEP);
+    let was = body.seen().place;
+    street.with(|streets| body.nudge_back(streets, 6.0));
+    assert!(body.lane().place.distance_to(was) > 5.0);
+    street.goes_for(&mut body, STEP);
+    assert_eq!(body.seen().place_before, was);
+    let was = body.seen().place;
+    street.goes_for(&mut body, STEP);
+    assert_eq!(body.seen().place_before, was);
+}
+
 /// A standing thing pushes him aside, and there is no ground beside it: he stays before it and is not pressed into it.
 #[test]
 fn he_is_held_before_a_standing_thing_where_no_ground_is_beside_it() {

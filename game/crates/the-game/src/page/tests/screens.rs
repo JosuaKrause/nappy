@@ -96,6 +96,24 @@ fn a_cut_to_her_door_gives_everybody_a_new_place() {
     );
 }
 
+/// The opening view over, the crowd is hers: wherever she goes, the people of the street she left come round her again.
+#[test]
+fn after_the_view_the_walkers_come_with_her() {
+    let (mut page, mut desk) = at_the_title("");
+    leave_the_title(&mut page, &mut desk);
+    desk.until(&mut page, 900, is_walked);
+    play_in(&mut page).put_her(Vec2::new(1952.0, 1952.0));
+    for _ in 0..100 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let at = her(&page);
+    let left_behind = walkers(&page);
+    let left_behind = left_behind
+        .iter()
+        .filter(|(_, place)| place.distance_to(at) > 2000.0);
+    assert_eq!(left_behind.count(), 0);
+}
+
 /// Walking by the stick with a finger on the ring, she walks on by the same way once the pause is closed.
 #[test]
 fn a_pause_with_the_stick_gives_her_her_way_back() {
@@ -156,4 +174,46 @@ fn the_pause_is_black_behind_over_the_evening_and_not_over_her_walk() {
     desk.press(&mut page, Key::Escape);
     assert_eq!(page.front.stands(), Stands::Pause);
     assert_eq!(last_veil(&page), 1.0);
+}
+
+/// Over the title there is nothing to pause: Escape leaves it as it is.
+#[test]
+fn escape_opens_no_pause_over_the_title() {
+    let (mut page, mut desk) = at_the_title("day=5");
+    desk.press(&mut page, Key::Escape);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(page.front.stands(), Stands::Title);
+}
+
+#[test]
+fn the_pause_says_where_the_run_stands() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.press(&mut page, Key::Escape);
+    let mut said = page
+        .over
+        .drawn()
+        .iter()
+        .filter_map(|drawn| match &drawn.what {
+            paint::Shape::Text { words, .. } => Some(words.as_str()),
+            _ => None,
+        });
+    assert!(said.any(|words| words.contains("Day 5 ")));
+}
+
+/// What no sheet has is named once in the log a player sends, not in every picture that would draw it.
+#[test]
+fn a_picture_no_sheet_has_is_named_once() {
+    let is_lost = |line: &str| line.contains("/park_lamp");
+    let (mut page, mut desk) = Desk::open_with(without(is_lost), "", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        assert!(desk.picture < 1000, "it never comes to a start");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    for _ in 0..10 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let lines = desk.page.lines.iter();
+    let named: Vec<&String> = lines.filter(|line| line.contains("park_lamp")).collect();
+    let once: BTreeSet<&&String> = named.iter().collect();
+    assert!(!named.is_empty() && once.len() == named.len(), "{named:?}");
 }

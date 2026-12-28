@@ -52,3 +52,43 @@ fn the_meters_fade_in_again_on_the_day_after() {
     desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
     come_in_after_the_door(&mut page, &mut desk);
 }
+
+/// What the clock over her walk says, its one line with a colon.
+fn the_clock(page: &Page) -> String {
+    let clock = page
+        .over
+        .drawn()
+        .iter()
+        .find_map(|drawn| match &drawn.what {
+            paint::Shape::Text { words, .. } if words.contains(':') => Some(words.clone()),
+            _ => None,
+        });
+    clock.expect("the clock is drawn")
+}
+
+#[test]
+fn the_clock_over_her_walk_counts_down() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.show(&mut page, 1, 0.0, &[]);
+    let whole = the_clock(&page);
+    for _ in 0..90 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_ne!(the_clock(&page), whole);
+}
+
+/// A line that teaches her something is not used up behind the pause.
+#[test]
+fn a_lesson_waits_behind_the_pause() {
+    let (mut page, mut desk) = Desk::walked("day=1&at=3500,3870", WIDE, false);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, "Tap to walk"));
+    desk.press(&mut page, Key::Escape);
+    for _ in 0..600 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, "Tap to walk"));
+}
