@@ -724,7 +724,7 @@ rather than three that drift apart — `calm_may_lie_here()` (`game/crates/city-
   the ring is **40 of the lattice's 121 blocks**.
 - **Never in either block column beside the main road.** Worth only **eight** blocks on top of the
   ring, because the spine runs down the middle where the home clearance has already taken a 5×5
-  out — so this one is justified on design rather than on density. `decay_multiplier` is 0.35 on
+  out — so this one is justified on design rather than on density. the ground's decay is 0.02× on
   the spine, so a park you can hear the main road from is not calm ground; and if calm never sits
   beside it, **crossing it always leads somewhere worth crossing for**, which is what makes it a
   soft block rather than a wall. It is the expendable clause by the player's own words — *"the not
@@ -2593,14 +2593,14 @@ in one place instead of leaving the scheduler to rescue each day.
 | `BURNT_OUT` | no | A built block that burned and stayed burnt. |
 
 **A quiet square has a statue or a fountain at its centre** (minty-hedgehog 11). The generator
-raises one on every quiet square (`CityGenerator._raise_the_monument()`), its footing the middle two
-by two tiles of the lot (`CityGenerator.MONUMENT_FOOTING_TILES`), whose shared corner is the lot's
+raises one on every quiet square (`draw_the_monument()`, `game/crates/city-making/src/blocks.rs`), its footing the
+middle two by two tiles of the lot (`MONUMENT_FOOTING_TILES`), whose shared corner is the lot's
 centre on every lot a square has; which of the two is rolled from the city's seed on a stream of its
 own, so a square keeps its monument every run of the seed. **Its footing is solid and she walks round
-it**: the map records the footing's tiles with the precincts' posts (`CityMap.index_posts()`), so
+it**: the map records the footing's tiles with the precincts' posts (`CityDraft::index_posts()`), so
 every reader that asks where she or a pursuer can stand or step, every flood and the spoilers a dawn
-stands in a used calm area (`DawnSpoilers`) see them as blocked, and the prop stands a body on them, the base's own ground circle of
-`Prop.MONUMENT_FOOTING_RADIUS` (26px), which covers the middle of each of the four tiles. What stands
+stands in a used calm area (`game/crates/dawn-phases/src/spoilers.rs`) see them as blocked, and the monument stands a body on them, the base's own ground circle of
+`picture_names::MONUMENT_FOOTING_RADIUS` (26px), which covers the middle of each of the four tiles. What stands
 above the base is drawn over her as she passes behind it: the prop sorts against her at the footing's
 centre. **It is checked before it is accepted**: a footing that would touch the lot's edge ring, where
 every way in arrives, or split the rest of the square into pieces is not raised. No route a day needs
@@ -2613,24 +2613,24 @@ through a requisition and the two drawings (the builder's picks), all open to th
 A step is taken when its **cause** fires: `SCHEDULED` (the day arrived — requisitions and
 boardings), `FIRE` (something burned there), `MILITARY` (the army came down this street), or
 `TAKEN` (she reached the swing in day 12's park, whose arc alone carries this cause).
-The event causes come from scars: `EventManager` funnels every scar through one place, so a
+The event causes come from scars: the event manager (`game/crates/the-event-manager`) funnels every scar through one place, so a
 fire cannot leave a shell without the block being given the chance to move. A cause that
 arrives at a block whose arc is not waiting for it does nothing at all, which is what keeps
 the city coherent — a fire in a park leaves a burnt shell and does not turn the park into a
 burnt-out block.
 
 **The one building the fire actually touched is shown burnt regardless of its block's own
-purpose or arc.** `CityFronts.mark_the_burnt_frontage()` reads the `burnt_shell` scar's position, finds
-the single `Building` whose facade it stands against, and sets that one building's own
-`Building.Condition` to `BURNT` — the look `BURNT_OUT` gives every building of a block (windows
+purpose or arc.** `show_the_burnt()` (`game/crates/houses/src/houses.rs`) reads the `burnt_shell` scar's position, finds
+the single house whose facade it stands against, and sets that one house's own
+condition to burnt — the look `BURNT_OUT` gives every building of a block (windows
 black and broken under soot, the door boarded, the parapet charred, the wall drained to ash),
 here for one frontage a scar names rather than for a block purpose an arc reached. It runs at
 every dawn, after the block dressing, so the building is burnt from the morning after the fire
 for the rest of the run. Day 8's task calls it once more, live, on a run with no such scar: the
 task records one at a front the fire could have caught on and has that building burnt there and
-then (`ResistanceDirector._burn_a_front_for_the_task()`), so the building it sends her to is
-burnt. `burning_building` only ever catches on a wall `building.gd` actually
-draws (`EventDef.Pavement.AT_THE_FRONT`, the frontage lane of a north sidewalk, and only where the
+then (`game/crates/resistance/src/tasks/burnt_door.rs`), so the building it sends her to is
+burnt. `burning_building` only ever catches on a wall a house actually
+draws (the row asks for `AT_THE_FRONT`, the frontage lane of a north sidewalk, and only where the
 tile behind it is on the map), so there is always a real facade behind the scar to burn. Never the
 power station's: its facade is drawn whole whatever its condition says, and its transformer yard
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). It burns on a
@@ -2654,10 +2654,10 @@ step's own day or cause — a requisition scheduled for day 13 comes a day early
 requisitioned park are the same walkable ground, so neither half moves a walkable tile.
 
 **Two once-only happenings take a step early, and neither waits for the next morning.**
-`CityState.advance_now()` takes the step a block's arc is waiting on today, and only if it becomes
+`CityState::advance_now()` takes the step a block's arc is waiting on today, and only if it becomes
 the purpose asked for — when moves, never what. Day 11's market is a commercial block whose arc is
 waiting to board up, boarded ahead of her and out of her sight, its buildings shuttered there and
-then (`CityFronts.present_block()`), except a building day 3's fire burned, which stays burnt. Day 12's park is taken the instant she reaches its swing, and the
+then (`FrontOrder::PresentBlock`), except a building day 3's fire burned, which stays burnt. Day 12's park is taken the instant she reaches its swing, and the
 police cordon it off (`ParkCordon`): its ground stays grass, and its edge is taped a stretch at a
 time from the side opposite the last gap until only that gap is open. The gap is checked before it
 is accepted, as a closure is: of the edges whose outside ground still reaches home with the park
@@ -2685,13 +2685,12 @@ The `CityMap` is not immutable for the run, and the rule that replaces immutabil
 > planned for it.
 
 The half that is absolute is that **no purpose change may move a walkable tile**.
-`tests/test_blocks.gd` pushes every block to the end of its arc across two dozen seeds and
-asserts the walkable set is identical tile for tile. Nothing here can seal a street, open a
+Every block pushed to the end of its arc leaves the walkable set identical tile for tile. Nothing here can seal a street, open a
 shortcut or invalidate a route the player learned on day 1. Per-day **closures** are the
 one deliberate exception, and they are per-day, sealed at both ends and validated against
 the route invariant before they are accepted — see "Road closures" above.
 
-`CityGenerator.validation_problems()` also guarantees that at least `MIN_CALM_BLOCKS_AT_END` blocks
+`validation_problems()` also guarantees that at least `MIN_CALM_BLOCKS_AT_END` blocks
 stay calm for the whole run. A day can only be won on calm ground, so an arc set that requisitions
 everything makes an unwinnable run rather than a hard one.
 
@@ -2701,7 +2700,7 @@ everything makes an unwinnable run rather than a hard one.
 - `BlockLayout` — the carves (open rect, playground, square, alley, courtyard archways).
   Also fixed, which is why repainting a block on day 12 re-rolls nothing: the same court is
   a court on day 1 and churned mud on day 12, in the same place and the same size.
-- `CityState` — run-scoped, held by the run's `AttemptSpendState` (`run.attempt_spend().block_arcs()`). Only records how far along each arc the run has
+- `CityState` — run-scoped, held by the run's `AttemptSpendState` (`block_arcs()`). Only records how far along each arc the run has
   got. A day is therefore reconstructible from a seed, a day number and the causes fired.
 
 ## The city degrades
@@ -2716,7 +2715,7 @@ costs** — not a tile's type, not its cost, not the crowd's lanes — it is pre
 a closure is silent and a scar is a mark rather than an obstruction. One exception is stated below
 rather than smuggled in.
 
-- **Cracked ground.** `GroundTiles` gives a plain road, sidewalk or alley tile a crack level —
+- **Cracked ground.** `cracked()` (`game/crates/city-dressing/src/ground.rs`) gives a plain road, sidewalk or alley tile a crack level —
   hairline, cracked, or broken, two patterns each — from a fixed per-tile roll compared against
   the curve: a tile that has already crossed its own roll stays cracked, and the level worsens as
   the curve pushes further past it, so the same tile shows the same crack on the same day every
@@ -2728,7 +2727,8 @@ rather than smuggled in.
   from the curve and a seeded roll, on pavements, alleys and
   squares, and at a curb or a wall's foot what the wind drifts together. Never on the road's own lanes and never inside a calm area, which falls out of the
   eligible ground rather than needing its own check: neither is either. They carry no body, no
-  field and no y-sort — `CityDecals` draws them flat, between the ground and the buildings, so they
+  field and no place in the order of what stands by its feet — they are laid flat
+  (`game/crates/street-things/src/litter.rs`), between the ground and the buildings, so they
   lie under everything the way a kerb or a centre line does, and she walks over them.
 - **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts from the day
   after, the day of the first chalk mark, a few at first and all of them a day later — the city's services failing in the back streets before they fail on the
@@ -2744,7 +2744,7 @@ rather than smuggled in.
   and a small heap have no body, and she walks over them; the large heap, as high as her shoulder, stops her**, on the ground
   its sacks and chair cover and on to the wall (`GarbageSacks.Placed.body()`), and it is on the map's record of solid bodies
   like whatever the day stands, so the crowd, whoever chases her, the red arrow and a task's place go by it. So more keeps it
-  off a place (`TakenGround.lets_a_body_stand()`): the way past it, from its front to the curb and two tiles past either end,
+  off a place (`TakenGround::lets_a_body_stand()`): the way past it, from its front to the curb and two tiles past either end,
   is free of whoever stands there, nobody's beat goes over it, a fixture leaves the way it leaves past any body of the day,
   and no sheet she can tear hangs behind it. It looks for a place further along its wall than a sack does, and is a small
   heap where it finds none. While the day runs none comes to stand anywhere, and one in the way of what is put down is a small
@@ -2842,7 +2842,7 @@ is loud, and the reason a park is quiet.
   can and its bench being one thing to walk round; a lamp stops nobody. The fountain runs while it is near the view
   (`FountainWater`). **A park's lamps are lit by the street lamps' own switch** (`StreetLamps`, "A street lamp stands at one
   corner" below): from half the day's light on, softly, with the same light on the ground, round the foot, and dark with the
-  power off. **Whoever chases her comes round a fountain, a statue and a slide** (`City._record_the_monuments()` puts them on the map's
+  power off. **Whoever chases her comes round a fountain, a statue and a slide** (`record_the_monuments()` puts them on the map's
   record of solid bodies once the day is planned), and one who waits across from her does not see her past it, as past those of a
   quiet square; over a bench, a can, a bed and a tree's trunk he runs, and between the legs of the swings.
 - **A park's tree stops her at its trunk and nowhere else** (inbox #2846 in gentle-sparrow): its body is an oval as large as
@@ -2881,31 +2881,30 @@ is loud, and the reason a park is quiet.
   of a box nowhere near anything she can see, and the three holes in the boundary are exactly where
   that is not true. **The two ends of a journey answer differently, on purpose.** A car on the
   spine heading north goes out of existence once its whole body is inside the tunnel's dark
-  (`CarStrategy.TUNNEL_ROOM`), heading south it stays on the deck (`CarStrategy.BRIDGE_RUN`), and
-  everybody else keeps a tile — `LaneStrategy.has_left_the_map()` — because a departure happens
+  (`TUNNEL_ROOM`, `game/crates/crowd/src/cars/car/entry.rs`), heading south it stays on the deck (`BRIDGE_RUN`), and
+  everybody else keeps a tile — `has_left_the_map()` — because a departure happens
   off-screen almost always, and a tile of slack there is never seen. A fresh arrival is not: it can be the
   very first frame on screen, at the plain boundary itself, if she is standing there. So
-  `LaneStrategy.entry_room()` grants an ordinary walker or car **no** room past the true edge at all —
+  `entry_room()` grants an ordinary walker or car **no** room past the true edge at all —
   only a car on the spine keeps room, and it is put out of sight: in the tunnel's dark and under
-  its roof, or on the deck beyond the camera's reach (`CarStrategy.hide_the_spine_entry()`) — and the roll that picks where a recycle lands is
+  its roof, or on the deck beyond the camera's reach (`hidden_entry()`) — and the roll that picks where a recycle lands is
   kept inside that room from the start rather than rolled the full entry band and rejected
   afterwards, so nobody appears standing on the mountain, the forest or the water and walks in.
   **No room past the edge is not the same guarantee as room for the picture on the near side of
   it.** A centre sitting exactly on the line is legal by that check alone while the drawn body still
   reaches past it — a walker's own picture rises the whole of its height to the north of its centre
-  and a striding shoe at most to the south. `CrowdAgent._entry_picture_clearance` (the crowd member's answer to `LaneMover`'s, from its look's
+  and a striding shoe at most to the south. `picture_reach()` (from the look's
   `entry_clearance()`) says how far this kind's own picture reaches past its coordinate (a car's from the
-  real texture sizes and its look's anchor arithmetic, a walker's as `WalkerLook.HEIGHT` and
-  `WalkerLook.HALF_WIDTH`),
-  and `_entry_band_fits`, the final placement clamp, and the morning's own `setup()` all ask for that
+  real picture sizes and its look's anchor arithmetic, a walker's as its `HEIGHT` and
+  `HALF_WIDTH` in `game/crates/crowd/src/walkers/walker.rs`),
+  and `has_room_for_its_picture()`, the final placement clamp, and the morning's own placing all ask for that
   much room before accepting a spot, wherever `entry_room()` grants nothing past the edge.
   **And the same room is what lets a car arrive by the tunnel or the bridge.** The crowd's box is
   clamped to the map, so beside the tunnel the band a southbound spine car enters through is the
-  stretch past the north edge, and `LaneMover._entry_band_fits` accepts a band that reaches that
+  stretch past the north edge, and `has_room_for_its_picture()` accepts a band that reaches that
   far only for the agent `entry_room()` already grants it. Refusing it for everybody would make the
-  traffic through both holes one-way — cars that only ever leave — and `tests/crowd_rig.gd` stands
-  at each end and counts spine cars out of bounds by which way they point, and at each plain edge
-  and asserts nobody else is ever out of bounds there at all.
+  traffic through both holes one-way — cars that only ever leave. Standing at each end, spine cars are
+  out of bounds only by the way they point, and at each plain edge nobody else is ever out of bounds at all.
 
 - **And nobody walks into a cul-de-sac's wall.** The crowd is the one thing that travels the
   lattice without asking `blocked_segments()`, and it does not need to — a dead end is a street
@@ -2915,33 +2914,33 @@ is loud, and the reason a park is quiet.
   it, so an agent entering the street from the junction beside the wall never sees it. Walking the
   tiles is also *cheaper* than the probe, because an agent covers a tile in about twenty frames.
   Measured with the probe: **eight agents inside a wall at once, and something in one on 87% of
-  frames**; zero now, and `tests/crowd_rig.gd` stands the field at a dead end so it can see it at
+  frames**; zero now, and a field stood at a dead end shows it at
   all.
 
-- **And the same predicate covers a hard seal, a region wall and a soft seal.** `CityMap.
-  held_streets()` (the day's no-catalogue-row ground, and why each segment is held) and `CityMap.soft_sealed_tiles()` (a soft seal's
+- **And the same predicate covers a hard seal, a region wall and a soft seal.** `Today::held_streets()`
+  (the day's no-catalogue-row ground, and why each segment is held) and `Today::soft_sealed_tiles()` (a soft seal's
   own pavement tiles, kept apart because its carriageway is not held) are what each kind's
-  `cannot_go_on()` (`CarStrategy`, `WalkerStrategy`) asks alongside a closure: a hard seal or a
+  `cannot_go_on()` asks alongside a closure: a hard seal or a
   wall shuts the whole street to both walkers and cars, a soft seal shuts only the pavements so a car still crosses it, and a region
   door is carved out of the held check for everybody the door means to let through — a car brakes
   and queues for the gate the way it does at a light, and so does a walker unless its own answer at
   a door is to turn back, in which case it gets no carve-out and the door reads to it exactly like
   the wall either side of it. A walker that does cross is held at the gatehouse on its own sidewalk,
-  which is `Crowd._hold_walkers_at_doors()` and `WalkerDoorHold` rather than anything the tile map
+  which is `hold_walkers_at_doors()` (`game/crates/crowd/src/keeper.rs`) and the door holds rather than anything the tile map
   says: the gatehouse's own ground point, one body inside at a time, and the line waiting behind it.
 
 - **And an about-face commits to its new heading for a stride.** The decision to turn round is
   re-taken from scratch on the very next frame, so a body with a seal at each end of the ground it
   is on would otherwise reverse on *every* frame — at sixty frames a second that is not pacing, it
   is a body facing two ways at once. A stride is each kind's own: a walker's is
-  about 35px (`WalkerStrategy.STRIDE`), and a car's is its own length, so the commitment is about half a
+  about 35px (`STRIDE`, `walkers/walker.rs`), and a car's is its own length, so the commitment is about half a
   second on foot and a third of one on the road. While it is being walked off the agent keeps going
   the way it turned, and the step that would carry it into the seal is refused the way any illegal
   step is.
 
 - **And no car is put somewhere it could never leave.** A junction whose every arm is held for
   the day is a **pocket**: carriageway with no street out of it. `CrowdPockets` floods the
-  carriageway once per day from the same `CityMap.held_streets()` the crowd already reads, and labels every
+  carriageway once per day from the same `Today::held_streets()` the crowd already reads, and labels every
   connected piece that reaches at most one junction. A car's placement — the morning's and every
   recycle after it — refuses a spot inside one the way it refuses a spot with no room, because a
   car cannot turn round against a barrier and one stopped nose-on holds its queue. **A walker has
@@ -2956,10 +2955,10 @@ is loud, and the reason a park is quiet.
   `OUT_OF_SIGHT` and half a car's length from the camera, which is *nothing vanishes while you are looking at it* again. In
   view it stands exactly where the seal caught it — no step, no steering, no turn — so a sealed
   crossing holds a car or two standing rather than shunting between its seals. The distance
-  is measured from `CrowdField.centre_point()`, which is the player, and the field's own edge is
+  is measured from `CrowdField::center()`, which is the player, and the field's own edge is
   twice as far out — so this and the recycle of a car a body is put down on near her (day 13's
   swapped roadblock, an added mast, a place put on her route, a siting moved;
-  `Crowd.recycle_cars_on()`, docs/MECHANICS.md) are the only recycles that can happen somewhere she
+  `recycle_cars_on()`, docs/MECHANICS.md) are the only recycles that can happen somewhere she
   could have been standing. A unit's draw lands out by the field's edge and asks `OUT_OF_SIGHT` all
   the same.
 
