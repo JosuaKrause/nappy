@@ -48,7 +48,7 @@ fn place(play: &Play) -> Vec2 {
 }
 
 /// Another dawn of the run in the same city, once `between` has happened to the run.
-fn dawns_again(play: &mut Play, between: impl FnOnce(&mut RunState)) {
+pub(crate) fn dawns_again(play: &mut Play, between: impl FnOnce(&mut RunState)) {
     between(&mut play.run);
     let of_the_city = (&mut play.city, &mut play.people);
     let mut told = Vec::new();
