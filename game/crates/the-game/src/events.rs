@@ -453,12 +453,12 @@ impl Events {
     }
 
     /// Where the red arrow ends.
-    pub(crate) fn arrow_points_at(&self) -> Option<Vec2> {
+    pub fn arrow_points_at(&self) -> Option<Vec2> {
         self.tasks.arrow_points_at(self.living())
     }
 
     /// The day's step of the resistance.
-    pub(crate) fn tasks(&self) -> &ResistanceTasks {
+    pub fn tasks(&self) -> &ResistanceTasks {
         &self.tasks
     }
 

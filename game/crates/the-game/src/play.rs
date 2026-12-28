@@ -904,7 +904,7 @@ impl Play {
     }
 
     /// What the crowd takes for seen: the picture of the camera as it was noted last.
-    fn crowd_view(&self) -> CrowdView {
+    pub fn crowd_view(&self) -> CrowdView {
         seen_from(self.looks_at())
     }
 

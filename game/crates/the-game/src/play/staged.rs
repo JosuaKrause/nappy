@@ -4,10 +4,12 @@
 //! **The root names no scene**: it is handed one. The order is the old game's `SceneRecipeRuntime._install()` in
 //! `src/dev/scene_recipe_runtime.gd`, behind `City.start_recipe_day()`.
 
+use super::section::first_section;
 use super::{Opens, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY};
 use crate::city::shades_of;
 use crate::dawn::Planned;
 use crate::day::{PaintedDay, WalkToBegin, clear_the_ground, paint_the_day, show_what_is_shut};
+use crate::escape;
 use crate::events::AmongTheOthers;
 use crate::people::{Streets, seen_from};
 use crate::{City, Day, Events, Made, People};
@@ -16,16 +18,17 @@ use closures_and_regions::{DayToPlan, plan_walls_and_doors};
 use crowd::DayOfTheCrowd;
 use dawn_draws::DawnDraws;
 use facts::{
-    CalmAreas, CityNow, DayEvents, DayPlan, DayStreets, DayWalk, EventId, EventPlan, FallPlaces,
-    FireStreets, PlanId, RegionPlan, RunState, Today, WorldMap as _,
+    CalmAreas, CityMap, CityNow, DayEvents, DayPlan, DayStreets, DayWalk, EventId, EventPlan,
+    FallPlaces, FireStreets, PlanId, RegionPlan, RunState, Today, WorldMap as _,
 };
 use park_people::ParkPeople;
 use picture_tables::PlacementPictures;
 use ports::{
     CrowdId, DawnsDraw, DrawnStreet, EventPhase, EventWord, EventsAtHand as _, Fronts as _,
     GroundAndPlans, HerOrders, LessonRoutes as _, LiveEvents as _, MakesTheDraw as _,
-    MakesTheRules as _, PlaceBook, Readiness, UnitId,
+    MakesTheRules as _, PlaceBook, Readiness, RouteBag, UnitId,
 };
+use resistance::PinnedTask;
 use routes::{LaidWalks, routes_for_day};
 use rows::day_spec::Section;
 use rows::{DaySpec, RunConfig};
@@ -83,6 +86,10 @@ pub struct Staged {
     pub is_dark: bool,
     pub sleep: f64,
     pub excitement: f64,
+    /// What her route is owed; with `None` she is sent nothing.
+    pub route_bag: Option<RouteBag>,
+    /// The day's task, `None` for a scene without one.
+    pub task: Option<PinnedTask>,
 }
 
 /// Whoever reads a scene's file.
@@ -138,7 +145,9 @@ impl Play {
         let mut told = vec![ports::Told::DayStarted];
 
         let of_the_run = (&mut run, &config, &*made);
-        let (planned, staged) = plan_the_scene(&mut city, of_the_run, stages, &mut trace)?;
+        // A day is planned over the whole city, and what she walks in is the piece of it the scene shows.
+        let whole = Rc::new(city.map.whole_city());
+        let (planned, staged) = plan_the_scene(&mut city, &whole, of_the_run, stages, &mut trace)?;
         let mut day = planned;
         people.clear_for_the_day(staged.region.gates().clone());
         let parts = day.planned.parts.take();
@@ -146,6 +155,7 @@ impl Play {
         let mut orders = HerOrders::new();
         let mut errors = Vec::new();
         let mut named = Vec::new();
+        let scene = std::mem::replace(&mut city.map, Rc::clone(&whole));
         let mut among = AmongTheOthers {
             city: &mut city,
             building: None,
@@ -162,7 +172,17 @@ impl Play {
         let mut events = Events::begin(parts, Rc::clone(&plays.clock), &mut among);
         while events.draw_a_few_round_her(&mut among) {}
         events.stand_round_her(&mut among);
+        let plans = events.plans().plans();
+        among.day.lay(among.city, among.run, &made, plans);
+        among.city.map = scene;
+        // Nobody sits or plays in the parks of a scene.
+        among.city.park_people = ParkPeople::new(&made.pictures);
+        among.city.things.seat(&[]);
+
         events.send_her_nothing();
+        if let Some(bag) = &staged.route_bag {
+            events.owe_her_a_route(bag.clone(), &mut among);
+        }
         for event in &staged.events {
             let plan = PlanId(u32::try_from(event.at).expect("a scene has few plans"));
             let Some(id) = events.living().of_plan(plan) else {
@@ -185,10 +205,6 @@ impl Play {
         if !errors.is_empty() {
             return Err(errors);
         }
-        day.lay(&mut city, &run, &made, events.plans().plans());
-        // Nobody sits or plays in the parks of a scene.
-        city.park_people = ParkPeople::new(&made.pictures);
-        city.things.seat(&[]);
 
         let who = (&mut people, &mut city);
         put_the_crowd_down(who, (&day, &run), &staged, &mut named)?;
@@ -226,14 +242,37 @@ impl Play {
             run.posters_mut().paste(*tile, *kind, false, 1);
         }
         let of_the_run = (run, trace, told);
-        let play = Self::of_a_day(
+        let mut play = Self::of_a_day(
             plays,
             (config, made),
             of_the_run,
             (city, people, None),
             (day, events),
         );
+        if let Some(task) = staged.task {
+            play.begin_the_task(task)?;
+        }
         Ok(SceneBegins { play, named })
+    }
+
+    /// The day's task as a scene pins it. **It is planned over the whole city**, as a day's is: whether a mark can be
+    /// reached from home is asked of the city and not of the stretch, which ends on the way there. The last night's task
+    /// is offered only to whoever has met the goal, so such a scene has met it.
+    fn begin_the_task(&mut self, pinned: PinnedTask) -> Result<(), Vec<String>> {
+        if self.run.is_final_day() {
+            let goal = tuning::RESISTANCE_GOAL;
+            self.run.resistance_mut().set_progress(goal);
+        }
+        let whole = Rc::new(self.city.map.whole_city());
+        let scene = std::mem::replace(&mut self.city.map, whole);
+        let mut refused = Vec::new();
+        self.with_the_events(|events, among| refused = events.the_task_begins(pinned, among));
+        self.city.map = scene;
+        if refused.is_empty() {
+            Ok(())
+        } else {
+            Err(refused)
+        }
     }
 }
 
@@ -268,27 +307,31 @@ impl Play {
     }
 }
 
-/// The day's ground and streets, what the scene stands on them, and she where it has her start.
-///
-/// **Its streets are planned over the whole city**, as the day's would be, and what is shut is what the scene closes.
-fn plan_the_scene(
+/// What a scene is stood on: its walk's spec and its streets, with what is shut shut.
+struct Ground {
+    spec: DaySpec,
+    streets: DayStreets,
+    /// The parks' fountains, by their feet.
+    fountains: Vec<Vec2>,
+}
+
+/// The ground of the run's day. **Its streets are planned over the `whole` city**, as the day's would be, and what is shut is
+/// what the scene closes.
+fn ground_of_the_day(
     city: &mut City,
+    whole: &CityMap,
     (run, config, made): (&mut RunState, &RunConfig, &Made),
     stages: &dyn Stages,
     trace: &mut RunTrace,
-) -> Result<(Day, Staged), Vec<String>> {
+) -> Ground {
     let PaintedDay {
         spec,
         spent,
         fountains,
     } = paint_the_day(city, run, config, made, trace);
-    if spec.section_kind() != Section::None {
-        return Err(vec!["a scene of the escape has no walk here".to_owned()]);
-    }
-    let whole = city.map.whole_city();
     let rows = Rc::clone(&city.rows);
     let now = CityNow {
-        map: &whole,
+        map: whole,
         today: &city.today,
     };
     let walks = LaidWalks::on(now);
@@ -301,7 +344,7 @@ fn plan_the_scene(
     };
     let region = plan_walls_and_doors(asked, &rows, now, Some(city.houses.house_doors()));
     let closures = city.map.scene().map(|scene| scene.closures.clone());
-    let mut streets = DayStreets::new(
+    let streets = DayStreets::new(
         now,
         DayWalk::Routes(Box::new(tree)),
         lesson.cloned(),
@@ -317,6 +360,51 @@ fn plan_the_scene(
     let shown = (&spec, Some(&streets), config.asks_for_the_blackout());
     show_what_is_shut(city, shown, run, made, trace);
     clear_the_ground(city);
+    Ground {
+        spec,
+        streets,
+        fountains,
+    }
+}
+
+/// The ground of the escape's section in the city, which shuts no street. The seals along its ways are the file's reader's.
+fn ground_of_the_escape(
+    city: &mut City,
+    (run, config, made): (&mut RunState, &RunConfig, &Made),
+    trace: &mut RunTrace,
+) -> Ground {
+    run.facts_mut().set_escape_section(Section::City as i64);
+    let (spec, _, streets) = escape::ground_of_the_city(city, run, config, made, trace);
+    Ground {
+        spec,
+        streets,
+        fountains: Vec::new(),
+    }
+}
+
+/// The scene's ground and streets, what it stands on them, and she where it has her start.
+fn plan_the_scene(
+    city: &mut City,
+    whole: &CityMap,
+    (run, config, made): (&mut RunState, &RunConfig, &Made),
+    stages: &dyn Stages,
+    trace: &mut RunTrace,
+) -> Result<(Day, Staged), Vec<String>> {
+    let is_the_escape = match first_section(config, run) {
+        Section::None => false,
+        Section::City => true,
+        Section::Building => return Err(vec!["a scene stands in a city".to_owned()]),
+    };
+    let ground = if is_the_escape {
+        ground_of_the_escape(city, (run, config, made), trace)
+    } else {
+        ground_of_the_day(city, whole, (run, config, made), stages, trace)
+    };
+    let Ground {
+        spec,
+        mut streets,
+        fountains,
+    } = ground;
     city.show_the_fallen(&FallPlaces::default(), run, trace);
 
     let mut errors = Vec::new();
@@ -333,7 +421,7 @@ fn plan_the_scene(
         city.shades = shades_of(&city.houses, &city.map, made);
     }
     let whole_now = CityNow {
-        map: &whole,
+        map: whole,
         today: &city.today,
     };
     let calm = CalmAreas::of(whole_now, &run.settled_this_act(), spec.day_number(), &[]);
@@ -349,7 +437,7 @@ fn plan_the_scene(
         },
     )?;
     let whole_now = CityNow {
-        map: &whole,
+        map: whole,
         today: &city.today,
     };
     streets.replace_region_plan(whole_now, staged.region.clone());
@@ -363,14 +451,15 @@ fn plan_the_scene(
         Box::new(NoUnits) as Box<dyn DawnsDraw>,
     );
     let doors = staged.region.door_plans().iter();
+    let doors = doors.map(EventPlan::placed_at).collect();
+    let plans = staged.plans.clone();
     let planned = Planned {
-        plan: DayPlan::new(
-            staged.plans.clone(),
-            staged.region.gates().clone(),
-            doors.map(EventPlan::placed_at).collect(),
-            calm,
-            Vec::new(),
-        ),
+        plan: if is_the_escape {
+            DayPlan::of_the_escape(plans, calm, Vec::new())
+        } else {
+            let gates = staged.region.gates().clone();
+            DayPlan::new(plans, gates, doors, calm, Vec::new())
+        },
         parts: Some(parts),
     };
     let begins = (staged.starts_at, staged.facing);
@@ -385,7 +474,7 @@ fn put_the_crowd_down(
     staged: &Staged,
     named: &mut Vec<(String, OnAScene)>,
 ) -> Result<(), Vec<String>> {
-    let number = day.spec.day_number();
+    let number = run.day();
     let asked = staged.crowd;
     let crowd = DayOfTheCrowd {
         day: number,

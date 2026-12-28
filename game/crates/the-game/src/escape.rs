@@ -92,6 +92,30 @@ pub(crate) fn day_in_the_building(
     )
 }
 
+/// The ground of the section in the city, with nothing shut on it, and the two ways through it: what a played night and a
+/// staged scene of one begin with.
+pub(crate) fn ground_of_the_city(
+    city: &mut City,
+    run: &mut RunState,
+    config: &RunConfig,
+    made: &Made,
+    trace: &mut RunTrace,
+) -> (DaySpec, EscapeRoute, DayStreets) {
+    let mut spec = spec_of(Section::City, config);
+    let (lengthwise, across) = (city.map.lattice().up(), city.map.lattice().across());
+    spec.use_exits(
+        &EscapeRoute::thresholds(&city.map),
+        lengthwise.road_px(),
+        across.frontage_tile_px(),
+    );
+    paint_the_ground(city, run, None, made, trace);
+    show_what_is_shut(city, (&spec, None, false), run, made, trace);
+    clear_the_ground(city);
+    let route = EscapeRoute::through(city.now());
+    let streets = streets_of(city.now(), route.walk().clone());
+    (spec, route, streets)
+}
+
 /// The section in the city: its blocks as the last day left them, no route, closure or wall of a region, nobody out, and the
 /// seals and the events of the escape's own bag round the two ways.
 ///
@@ -104,14 +128,8 @@ pub(crate) fn day_in_the_city(
     made: &Made,
     trace: &mut RunTrace,
 ) -> Day {
-    let mut spec = spec_of(Section::City, config);
     let day = run.day();
-    paint_the_ground(city, run, None, made, trace);
-    show_what_is_shut(city, (&spec, None, false), run, made, trace);
-    clear_the_ground(city);
-
-    let route = EscapeRoute::through(city.now());
-    let streets = streets_of(city.now(), route.walk().clone());
+    let (spec, route, streets) = ground_of_the_city(city, run, config, made, trace);
     let (skip_streets, skip_alleys) = (OrderedSet::<StreetId>::new(), OrderedSet::new());
     let mut falls = city.houses.falls(CityNow {
         map: &city.map,
@@ -159,12 +177,6 @@ pub(crate) fn day_in_the_city(
     trace.note(
         "plan",
         format!("finale: {}", route.summary(planned.plan().plans().len())),
-    );
-    let (lengthwise, across) = (city.map.lattice().up(), city.map.lattice().across());
-    spec.use_exits(
-        &EscapeRoute::thresholds(&city.map),
-        lengthwise.road_px(),
-        across.frontage_tile_px(),
     );
     let at = EscapeRoute::side_door(&city.map);
     WalkToBegin::new(spec, streets, planned, Vec::new()).put_her_down(

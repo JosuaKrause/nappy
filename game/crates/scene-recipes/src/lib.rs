@@ -16,7 +16,7 @@ mod walk;
 mod words;
 
 pub use city::{BuiltWith, SceneCity};
-pub use play::{Observed, Playing, ScriptedWalks, Verdict};
+pub use play::{Observed, Playing, ScriptedWalks, SeenToJump, Verdict, WaitsInTheVoid};
 pub use stand::{
     NamedEvent, SceneDay, SceneSetUp, charging_refusal, hold_refusal, relentless_refusal,
 };

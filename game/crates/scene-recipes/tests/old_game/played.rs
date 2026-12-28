@@ -1,20 +1,13 @@
-//! Every scene the new game can play, played to its end beside the old game: the verdict and its exit code, each
+//! Every scene, played to its end beside the old game: the verdict and its exit code, each
 //! observation on its tick with where she was, and her walk.
 
 use crate::{Checks, answers, file};
-use base::{Json, RunTrace, StreetLattice};
+use base::{RunTrace, StreetLattice};
 use rows::{EventCatalogue, RunConfig};
 use scene_recipes::{BuiltWith, Playing, Recipe, ScriptedWalks};
 use std::fmt::Write as _;
 use std::rc::Rc;
 use the_game::{Made, Opens, Plays, RunLog, StandsStill, run_config};
-
-/// The scenes with a task or a bag for her route, and the one of the escape, which wait for their doors in the root.
-fn has_a_door(recipe: &Json) -> bool {
-    let setup = recipe.get("setup").expect("a setup");
-    let is_an_escape = recipe.get("kind").and_then(Json::as_str) == Some("escape");
-    setup.get("task").is_none() && setup.get("route_bag").is_none() && !is_an_escape
-}
 
 /// A place as its two numbers' bits.
 fn place(at: base::Vec2) -> String {
@@ -81,10 +74,6 @@ fn every_scene_plays_as_the_old_game_plays_it() {
     for scene in theirs.split("== ").skip(1) {
         let (name, _) = scene.split_once('\n').expect("a scene has lines");
         let text = file(&format!("scene-recipes/{name}.json"));
-        let recipe = Json::parse(&text).expect(name);
-        if !has_a_door(&recipe) {
-            continue;
-        }
         let ours = played(name, &text, &made, &config);
         // The small set holds every so many ticks of her walk, so what it lacks is passed over.
         let mut lines = ours.lines();

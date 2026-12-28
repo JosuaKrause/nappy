@@ -582,6 +582,15 @@ impl SendsToHer for Director {
             }
             SendAsk::InASection(section, plan) => self.take_a_section(section, *plan, around),
             SendAsk::WhatSheNeverMet(at) => self.light_what_she_never_met(at, around),
+            SendAsk::ARouteFrom(bag) => {
+                let heat = around.run.resistance().progress();
+                self.queue.start_a_scenes_route(&bag, heat, around.rows);
+                if self.queue.owed() > 0 {
+                    Sent::Owed
+                } else {
+                    Sent::Nothing
+                }
+            }
             SendAsk::Force(row, every) => {
                 self.queue.force(&row, every);
                 Sent::Owed

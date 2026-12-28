@@ -5,6 +5,11 @@
 //! observation of tick `n` looks at the world as that tick has left it; tick 0 is the scene as it stands. The first
 //! observation that is not met ends the play, as the old game's did.
 
+mod stretch_watch;
+mod task_names;
+
+pub use stretch_watch::{SeenToJump, WaitsInTheVoid};
+
 use crate::crowd_watch::{Counted, CrowdWatch};
 use crate::stand::Placed;
 use crate::value::{flag, list, number, object, text};
@@ -12,10 +17,13 @@ use crate::{BuiltWith, Recipe, SceneCity, SceneDay, WalkWords};
 use base::screen::DESIGN_SIZE;
 use base::{Cell, CellRect, Json, OrderedMap, Rect, Vec2, tuning};
 use facts::{EventId, Today};
-use ports::{Crowd as _, CrowdId, EventNow, EventPhase, LiveEvents as _};
+use ports::{Crowd as _, CrowdId, EventNow, EventPhase, LiveEvents as _, RouteBag};
+use resistance::PinnedTask;
 use rigs::script::{Plan, parse};
 use rows::RunConfig;
 use std::rc::Rc;
+use stretch_watch::{PICTURE_REACH, StretchWatch};
+use task_names::{Goes, Offered, TaskNames, Thing};
 use the_game::{
     Actor, City, CrowdOfAScene, Made, OnAScene, Play, Plays, SceneDawn, Staged, StagedEvent,
     Stages, run_of,
@@ -73,13 +81,23 @@ pub struct Verdict {
     pub tick: i64,
     pub observed: Vec<Observed>,
     /// Why it stopped where nothing it asked for was missing.
-    pub stopped_by: Option<&'static str>,
+    pub stopped_by: Option<String>,
+    /// Who waited for her where the scene has no ground.
+    pub in_the_void: Vec<WaitsInTheVoid>,
+    /// Who of the crowd came or went where she could see it.
+    pub seen_to_jump: Vec<SeenToJump>,
 }
 
 impl Verdict {
     /// What the program that played it ends with: 0 for a scene that came to its end, 1 for every other.
     pub fn exit_code(&self) -> i32 {
         i32::from(!self.is_whole)
+    }
+
+    /// Whether the scene is as it is meant to be: it came to its end, and nothing in it gave away that it is a piece of a
+    /// city.
+    pub fn passes(&self) -> bool {
+        self.is_whole && self.in_the_void.is_empty() && self.seen_to_jump.is_empty()
     }
 }
 
@@ -145,6 +163,7 @@ impl Stages for Stood<'_> {
             charges: event.charges,
         });
         let posters = stood.posters.into_iter();
+        let task = self.task()?;
         Ok(Staged {
             starts_at: stood.starts_at,
             facing: way(facing.unwrap_or("south")),
@@ -162,6 +181,8 @@ impl Stages for Stood<'_> {
             actors,
             signal_time: number_of(setup, "signal_time", 0.0),
             is_dark: flag(object(setup, "progression"), "blackout"),
+            route_bag: self.route_bag(),
+            task,
             sleep: number_of(player, "sleep", 0.0),
             excitement: number_of(player, "excitement", 0.0),
         })
@@ -169,6 +190,47 @@ impl Stages for Stood<'_> {
 }
 
 impl Stood<'_> {
+    /// The day's task as the file pins it, `None` where it asks for none.
+    fn task(&self) -> Result<Option<PinnedTask>, Vec<String>> {
+        let setup = object(self.recipe.played(), "setup");
+        let Some(task) = setup.get("task") else {
+            return Ok(None);
+        };
+        let places = Placed::of(self.city);
+        let mut errors = Vec::new();
+        let mut pinned = |what: &str| {
+            let at = task.get(what)?;
+            places.position(Some(at), &mut errors)
+        };
+        let task = PinnedTask {
+            mark: pinned("mark"),
+            neighbor: pinned("neighbor"),
+        };
+        if errors.is_empty() {
+            Ok(Some(task))
+        } else {
+            Err(errors)
+        }
+    }
+
+    /// What her route is owed, `None` where the file owes it nothing. Every row it names is one of the catalogue: the
+    /// reading has refused the others.
+    fn route_bag(&self) -> Option<RouteBag> {
+        let bag = object(self.recipe.played(), "setup").get("route_bag")?;
+        let rows = |of: &str| -> Vec<_> {
+            let named = list(bag, of).iter().filter_map(Json::as_str);
+            named.filter_map(|id| self.with.rows.by_id(id)).collect()
+        };
+        let (marbles, before) = (rows("marbles"), rows("pre_bag"));
+        let all = (marbles.len() + before.len()) as f64;
+        Some(RouteBag {
+            owed: number_of(bag, "owed", all) as u32,
+            first_after: bag.get("first_after").and_then(number),
+            marbles,
+            before,
+        })
+    }
+
     /// Whoever the file names on the street. One at a place that is none ends them, one off the scene is left out, and both
     /// are told.
     fn actors(&self, listed: &[Json]) -> Result<Vec<Actor>, Vec<String>> {
@@ -209,6 +271,8 @@ enum Whom {
     Her,
     Event(EventId),
     Crowd(CrowdId),
+    /// The chalk mark, or the task it names.
+    Of(Thing),
 }
 
 /// A scene under way.
@@ -217,6 +281,9 @@ pub struct Playing<'a> {
     city: &'a SceneCity,
     play: Play,
     named: Vec<(String, OnAScene)>,
+    /// `None` in a scene without a task.
+    task: Option<TaskNames>,
+    stretch: StretchWatch,
     held: Vec<EventId>,
     relentless: Vec<EventId>,
     plan: Plan,
@@ -245,13 +312,6 @@ impl<'a> Playing<'a> {
     ) -> Result<Self, Vec<String>> {
         let played = recipe.played();
         let (setup, playback) = (object(played, "setup"), object(played, "playback"));
-        for not_yet in ["task", "route_bag"] {
-            if setup.get(not_yet).is_some() {
-                return Err(vec![format!(
-                    "setup.{not_yet}: the new game has no door for it yet"
-                )]);
-            }
-        }
         let config = config.with_recipe(Some(played));
         // The file's own seed: the city's may be a later one, of a city that was made anew until it held what is asked of it.
         let run = run_of(config.seed_override(), &config);
@@ -285,6 +345,8 @@ impl<'a> Playing<'a> {
             relentless,
             named,
             play,
+            task: setup.get("task").map(|_| TaskNames::default()),
+            stretch: StretchWatch::default(),
             plan: Plan::new(&steps, TICKS_PER_SECOND, flag(playback, "smooth"), ground),
             tick: 0,
             last_tick: (seconds * TICKS_PER_SECOND as f64).round() as i64,
@@ -334,15 +396,16 @@ impl<'a> Playing<'a> {
             self.play.step(delta, keys);
             self.lead_those_in_hand(delta);
             if self.play.end().is_some() {
-                self.end(
-                    false,
-                    Some("gameplay paused before the authored action completed"),
-                );
+                let why = "gameplay paused before the authored action completed";
+                self.end(false, Some(why.to_owned()));
             } else {
                 self.tick += 1;
                 self.observe();
-                if self.ended.is_none() && self.tick >= self.last_tick {
-                    self.end(true, None);
+                if self.ended.is_none() {
+                    self.watch_the_stretch();
+                    if self.tick >= self.last_tick {
+                        self.end(true, None);
+                    }
                 }
             }
         }
@@ -376,13 +439,55 @@ impl<'a> Playing<'a> {
         }
     }
 
-    fn end(&mut self, is_whole: bool, stopped_by: Option<&'static str>) {
+    fn end(&mut self, is_whole: bool, stopped_by: Option<String>) {
         self.ended = Some(Verdict {
             is_whole,
             tick: self.tick,
             observed: self.observed.clone(),
             stopped_by,
+            in_the_void: self.stretch.waits().to_vec(),
+            seen_to_jump: self.stretch.jumps().to_vec(),
         });
+    }
+
+    /// Finds the mark and the task as this tick has left them, and ends the play where the mark she read leads nowhere.
+    fn name_the_task(&mut self) {
+        let Some(names) = &mut self.task else {
+            return;
+        };
+        let tasks = self.play.events().tasks();
+        let is_open = tasks.contact_stands_at().is_some();
+        let offered = tasks.on_offer().map(|offer| Offered {
+            at: offer.at,
+            is_a_mark: offer.step.is_pickup,
+            is_open,
+            rider: offer.rider,
+        });
+        if names.name(tasks.read_mark(), offered) == Goes::Nowhere {
+            let mut why = tasks.refusals().to_vec();
+            why.push("setup.task: the mark's task has nowhere to go in this scene".to_owned());
+            self.end(false, Some(why.join("; ")));
+        }
+    }
+
+    /// What a stretch may not show, looked at on every tick of one.
+    fn watch_the_stretch(&mut self) {
+        let map = self.city.map();
+        if !map.has_stretch() {
+            return;
+        }
+        let living = self.play.events().living();
+        for event in living.ids().iter().filter_map(|id| living.now(*id)) {
+            let tile = map.grid().tile_at(event.place);
+            self.stretch.see(self.tick, event, tile, map.is_void(tile));
+        }
+        let view = self.play.crowd_view();
+        let her = self.play.day().her().now().place;
+        let is_unseen = |at: Vec2| view.is_beyond(at, PICTURE_REACH, her);
+        for body in self.play.people().crowd().bodies() {
+            self.stretch
+                .follow(self.tick, (body.id, body.place), is_unseen);
+        }
     }
 
     /// How many px of the screen one of the city is.
@@ -423,6 +528,17 @@ impl<'a> Playing<'a> {
             });
             return first.copied().map(Whom::Event);
         }
+        if let Some(names) = &self.task {
+            match subject {
+                "mark" => return names.mark().map(Whom::Of),
+                "task" => return names.task().map(Whom::Of),
+                "rider" => {
+                    let rider = names.rider().filter(|id| self.event(*id).is_some());
+                    return rider.map(Whom::Event);
+                }
+                _ => {}
+            }
+        }
         let (_, who) = self.named.iter().find(|(name, _)| name == subject)?;
         match who {
             OnAScene::Event(id) => self.event(*id).map(|_| Whom::Event(*id)),
@@ -433,6 +549,7 @@ impl<'a> Playing<'a> {
     fn place_of(&self, whom: Whom) -> Option<Vec2> {
         match whom {
             Whom::Her => Some(self.play.day().her().now().place),
+            Whom::Of(thing) => Some(thing.at),
             Whom::Event(id) => self.event(id).map(|now| now.place),
             Whom::Crowd(id) => {
                 let bodies = self.play.people().crowd().bodies();
@@ -446,6 +563,10 @@ impl<'a> Playing<'a> {
 
     /// Looks at everything this tick is asked about.
     fn observe(&mut self) {
+        self.name_the_task();
+        if self.ended.is_some() {
+            return;
+        }
         let asked = list(object(self.recipe.played(), "playback"), "observations");
         for check in asked {
             let subject = text(check, "subject").to_owned();
@@ -484,7 +605,7 @@ impl<'a> Playing<'a> {
     fn note_where_they_are(&mut self, asked: &[Json]) {
         let names = self.named.iter().map(|(name, _)| name.clone());
         let rows = asked.iter().map(|check| text(check, "subject").to_owned());
-        let names = names.chain(["player".to_owned()]);
+        let names = names.chain(["player", "mark", "task", "rider"].map(str::to_owned));
         for name in names
             .chain(rows.filter(|name| name.starts_with(ROW)))
             .collect::<Vec<_>>()
@@ -555,7 +676,7 @@ impl<'a> Playing<'a> {
                 Whom::Event(id) => self
                     .event(id)
                     .is_some_and(|now| now.row.pursues() && now.is.past_its_warning),
-                Whom::Her | Whom::Crowd(_) => false,
+                Whom::Her | Whom::Crowd(_) | Whom::Of(_) => false,
             },
             "near_player" => at.distance_to(her.place) <= distance,
             "near" => to_target().is_some_and(|there| there <= distance),
@@ -565,7 +686,14 @@ impl<'a> Playing<'a> {
                 let half = check.get("half").map_or(Vec2::ZERO, crate::city::place);
                 !self.picture().intersects(Rect::at(at - half, half * 2.0))
             }
-            // The words of a task, which no scene that is played here has.
+            "offered" => matches!(whom, Whom::Of(thing) if thing.is_open),
+            "done" => matches!(whom, Whom::Of(thing) if !thing.is_open),
+            "arrowed" => {
+                let arrow = self.play.events().arrow_points_at();
+                arrow.is_some_and(|end| end.is_equal_approx(at))
+            }
+            "unarrowed" => self.play.events().arrow_points_at().is_none(),
+            // The reading refuses every other word.
             _ => false,
         }
     }
@@ -582,11 +710,8 @@ impl<'a> Playing<'a> {
     fn she_sees(&self, whom: Whom) -> bool {
         let half = Vec2::new(HALF_A_TILE, HALF_A_TILE);
         let drawn = match whom {
-            Whom::Event(id) => self.event(id).map(|now| Rect {
-                position: now.drawn.position + now.place,
-                size: now.drawn.size,
-            }),
-            Whom::Her | Whom::Crowd(_) => {
+            Whom::Event(id) => self.event(id).map(|now| now.drawn),
+            Whom::Her | Whom::Crowd(_) | Whom::Of(_) => {
                 let at = self.place_of(whom);
                 at.map(|at| Rect::at(at - half, half * 2.0))
             }
