@@ -4,17 +4,22 @@
 //! `tools/compare-placement-rows.py` compares two trees by. Replaces `tests/probes/placement_rows.gd`,
 //! `placement_probe_day.gd` and `placement_roles.gd`.
 //!
-//! **Each day is planned as the game plans it**, and then every unit still undrawn is drawn, as the walk would draw
-//! them one by one, so that the whole city's day is counted. The cities are [`BASE`] and on in steps of [`STEP`] and
-//! the run's seed is [`RUN_SEED`], the old probe's, at no progress of the resistance.
+//! **Each day is planned as the game plans it**, and then every unit still undrawn is drawn as the walk draws one she
+//! comes near ([`DawnsDraw::draw`], nearest the city's corner first), so that the whole city's day is counted. The
+//! cities are [`BASE`] and on in steps of [`STEP`] and the run's seed is [`RUN_SEED`], the old probe's, at no progress
+//! of the resistance.
 
+use crate::ground::GroundNow;
 use crate::{City, Day, Made, run_of, words};
-use base::{Cell, RunTrace, TileType};
-use facts::{CityNow, Corridor, EventPlan, PlanId, WorldMap};
+use base::{Cell, RunTrace, TileType, Vec2};
+use facts::{CityNow, Corridor, EventPlan, Moves, WorldMap};
+use finding_the_way::Navigator;
+use ports::{DaysPlans, GroundAndPlans};
 use rows::event_def::SpawnMode;
 use rows::placement_density::PlacementView;
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use the_event_manager::WalkPlans;
 
 pub(crate) const BASE: i64 = 90210;
 pub(crate) const STEP: i64 = 31;
@@ -45,17 +50,38 @@ impl DayCount {
         let mut today = Day::plan(&mut city, &mut run, &config, made, None, &mut trace);
         let parts = today.planned.parts.take().expect("nothing lives yet");
         let (events, mut book, _, mut draw) = parts;
-        let mut plans: Vec<EventPlan> = events.placements().to_vec();
-        // A walk drawn before she sets off has its units among the dawn's own.
-        if !today.spec.draws_before_she_sets_off() {
-            let among: Vec<&EventPlan> = events.placements().iter().collect();
-            let first = PlanId(u32::try_from(among.len()).expect("a day holds hundreds of plans"));
-            let drawn = draw.draw_them_all(city.now(), &among, first, book.as_mut());
-            self.drawn += drawn.len() as u32;
-            plans.extend(drawn);
+        // The day's list as the walk has it: the draw lays what it draws on it. A walk drawn before she sets off has
+        // every unit among the dawn's rows already.
+        let mut walks = WalkPlans::of_the_dawn(today.planned.plan().plans());
+        let (mut moves, mut told) = (Moves::default(), Vec::new());
+        let (mut cars_leave, mut heaps_moved) = (Vec::new(), false);
+        let mut drawn = Vec::new();
+        for unit in draw.undrawn_within(Vec2::ZERO, f64::INFINITY) {
+            let mut ground = GroundNow {
+                map: &city.map,
+                today: &mut city.today,
+                dressing: &mut city.dressing,
+                cars_leave: &mut cars_leave,
+                heaps_moved: &mut heaps_moved,
+            };
+            let mut on = GroundAndPlans {
+                ground: &mut ground,
+                ways: &Navigator,
+                plans: &mut walks,
+                moves: &mut moves,
+                gates: today.planned.plan().gates(),
+                told: &mut told,
+            };
+            drawn.extend(draw.draw(unit, &mut on, book.as_mut()));
         }
+        self.drawn += drawn.len() as u32;
+        let plans: Vec<&EventPlan> = events
+            .placements()
+            .iter()
+            .chain(drawn.iter().map(|id| walks.plan(*id)))
+            .collect();
         let corridor = today.streets.walk().corridor().expect("a day has routes");
-        for plan in &plans {
+        for plan in plans {
             let mode = plan.spawn_mode_on(day);
             let is_a_moment = matches!(mode, SpawnMode::AheadOfPlayer | SpawnMode::TowardPlayer)
                 // A row the director sends ahead of her is a moment where the dawn left it unplaced.
