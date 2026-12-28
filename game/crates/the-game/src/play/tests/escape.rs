@@ -68,6 +68,11 @@ fn written(play: &mut Play) -> Vec<Option<(Walk, i64)>> {
 /// She takes the building's way out from where she stands up to the city's brief, running where `runs`. Answers how many
 /// seconds it took, or how she was lost.
 fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
+    walk_the_legs(play, runs, usize::MAX)
+}
+
+/// The first `legs` of it, each up to the picture in which its door puts her down.
+fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
     let here = building(play).clone();
     let fire = play.city().rows.building_fire().id();
     let plans = play.events().plans().plans();
@@ -75,7 +80,11 @@ fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
     let mut shut = OrderedSet::new();
     shut.insert(here.world_to_tile(fire.expect("the stairs burn").placed_at()));
     let mut took = 0.0;
-    for leg in here.way_out(here.world_to_tile(at(play)), &shut) {
+    for leg in here
+        .way_out(here.world_to_tile(at(play)), &shut)
+        .into_iter()
+        .take(legs)
+    {
         let mut next = 1;
         for step in 0.. {
             assert!(
@@ -358,4 +367,249 @@ fn a_run_saved_in_the_escape_waits_behind_the_title() {
         (play.flow().mode(), section(&play)),
         (Mode::Brief, Section::City)
     );
+}
+
+/// The view is held to the building's own bounds, whatever she does at its rim.
+#[test]
+fn the_view_stays_inside_the_building() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let bounds = building(&play).camera_bounds();
+    for corner in [bounds.position, bounds.end()] {
+        put(&mut play, corner);
+        go(&mut play, Vec2::ZERO, false);
+        assert!(bounds.grow(0.5).encloses(play.day.view().picture()));
+    }
+}
+
+/// An explosion in the streets lights the night over them and shakes her view, and the light runs down again.
+#[test]
+fn a_bomb_in_the_streets_lights_the_night() {
+    let mut play = run_in(Section::City, |_| {});
+    continue_on(&mut play);
+    let dark = picture(&mut play, 1.0).now().light;
+    let bomb = |play: &Play| {
+        play.told().iter().find_map(|told| match told {
+            Told::EventActivated(id, "finale_explosion") => Some(*id),
+            _ => None,
+        })
+    };
+    for step in 0.. {
+        assert!(step < 1800, "no bomb in a minute");
+        walk(&mut play, Vec2::ZERO, 1);
+        if bomb(&play).is_some() {
+            break;
+        }
+    }
+    let (mut brightest, mut shaken) = (dark, false);
+    for _ in 0..30 {
+        let before = play.her_view(1.0);
+        walk(&mut play, Vec2::ZERO, 1);
+        let light = picture(&mut play, 1.0).now().light;
+        brightest = if light.r > brightest.r {
+            light
+        } else {
+            brightest
+        };
+        shaken |= play.her_view(1.0) != before;
+    }
+    assert!(brightest.r > dark.r + 0.05, "{brightest:?} over {dark:?}");
+    assert!(shaken, "she feels it");
+    let mut night = play.blast.clone();
+    let is_dark_again = (0..90).any(|_| {
+        night.step(STEP);
+        night.light() <= 0.0
+    });
+    assert!(is_dark_again);
+}
+
+/// The same bombs' light on every try: far flashes come by the run's own draws.
+#[test]
+fn the_far_flashes_of_the_streets_are_the_runs_own() {
+    let lights = || {
+        let mut play = run_in(Section::City, |_| {});
+        continue_on(&mut play);
+        let mut lights = Vec::new();
+        for _ in 0..900 {
+            play.blast.step(STEP);
+            lights.push(play.blast.light());
+        }
+        lights
+    };
+    let first = lights();
+    assert!(
+        first.iter().any(|light| *light > 0.0),
+        "the night has far flashes"
+    );
+    assert_eq!(lights(), first);
+}
+
+/// A bang outside is seen in the building's windows in the step it is told in.
+#[test]
+fn a_bang_outside_is_seen_in_the_windows() {
+    let mut play = escape("start-escape=lobby");
+    continue_on(&mut play);
+    go(&mut play, Vec2::ZERO, false);
+    let dark = picture(&mut play, 1.0).now().light;
+    play.told.clear();
+    play.told.push(Told::BangOutside);
+    play.light_what_went_off(0);
+    assert_ne!(picture(&mut play, 1.0).now().light, dark);
+}
+
+/// Everything in the building lives from the first step on, wherever in it she is.
+#[test]
+fn the_steam_of_the_basement_goes_while_she_is_at_her_door() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let mut steams = 0;
+    for _ in 0..90 {
+        go(&mut play, Vec2::ZERO, false);
+        let is_steam = |told: &&Told| matches!(told, Told::EventActivated(_, "basement_steam"));
+        steams += play.told().iter().filter(is_steam).count();
+    }
+    assert!(steams > 0);
+}
+
+/// The basement gives nothing back and the lobby does.
+#[test]
+fn the_baby_feels_the_floor_of_the_building() {
+    let after = |part: &str| {
+        let mut play = escape(&format!("start-escape={part}"));
+        continue_on(&mut play);
+        play.day.baby.set_meters(tuning::METER_MAX, 40.0);
+        for _ in 0..15 {
+            go(&mut play, Vec2::LEFT, false);
+        }
+        play.day.baby.now().excitement
+    };
+    assert!(after("basement") >= 40.0);
+    assert!(after("lobby") < 39.0, "{}", after("lobby"));
+}
+
+/// Near the fire its light lies on her, and nowhere else.
+#[test]
+fn the_fire_shines_on_her() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let row = play.city().rows.building_fire().id();
+    let plans = play.events().plans().plans();
+    let fire = plans.iter().find(|plan| plan.row_id() == row);
+    let fire = fire.expect("the stairs burn").placed_at();
+    let tint = |play: &mut Play| {
+        let list = picture(play, 1.0);
+        let pictures = &play.made.pictures;
+        let mut hers = list.drawn().iter().filter(|drawn| match drawn.what {
+            Shape::Picture { picture, .. } | Shape::Part { picture, .. } => {
+                pictures.name(picture).contains("carrying")
+            }
+            _ => false,
+        });
+        hers.next().expect("she is drawn").tint
+    };
+    let far = tint(&mut play);
+    put(&mut play, fire + Vec2::new(0.0, 40.0));
+    let near = tint(&mut play);
+    assert_ne!((near.r, near.g, near.b), (far.r, far.g, far.b));
+}
+
+/// The last night has begun where the last day hands over to it, and not where a page comes back to it.
+#[test]
+fn the_escape_is_told_to_have_begun_once() {
+    let begun = |opens| {
+        let mut run = of_the_last_day(tuning::RESISTANCE_GOAL);
+        run.facts_mut().set_escape_section(Section::Building as i64);
+        let mut play = play_that(opens, run, "");
+        let told = play.take_what_was_told();
+        told.iter()
+            .filter(|told| **told == Told::EscapeBegun)
+            .count()
+    };
+    assert_eq!((begun(Opens::AtItsBrief), begun(Opens::AtTheTitle)), (1, 0));
+}
+
+/// What the controls cover of the picture is told to a section that begins in the game that runs.
+#[test]
+fn the_city_knows_what_the_controls_cover() {
+    let mut play = run_in(Section::City, |_| {});
+    let corners = [
+        Rect::new(0.0, 500.0, 200.0, 220.0),
+        Rect::new(1080.0, 500.0, 200.0, 220.0),
+    ];
+    play.cover(&corners);
+    play.begin_the_section(Section::City);
+    assert_eq!(play.day.covered, Some(corners));
+}
+
+/// A door puts her down behind it at once and holds her there while the black goes, and with the man after her it takes her
+/// back as soon as she turns to it.
+#[test]
+fn a_door_holds_her_and_takes_her_back_from_the_man() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    walk_the_legs(&mut play, false, 3).expect("nobody has caught her yet");
+    let behind = at(&play);
+    assert!(play.day.her.now().hold.detained_for > 0.0);
+    assert_eq!(
+        play.her_view(0.0),
+        play.her_view(1.0),
+        "a cut, and no slide"
+    );
+    assert!(play.events.living().is_chased(play.day.her.now()));
+    while play.day.her.now().hold.detained_for > 0.0 {
+        go(&mut play, Vec2::ZERO, false);
+    }
+    for _ in 0..30 {
+        go(&mut play, Vec2::UP, true);
+        if at(&play).distance_to(behind) > 64.0 {
+            return;
+        }
+    }
+    panic!("the door lets her stand before him at {:?}", at(&play));
+}
+
+/// A baby that wakes in the escape and sleeps again owes her no way home, and what it walks over is no street of a day.
+#[test]
+fn nothing_of_a_walk_home_is_owed_in_the_streets() {
+    let mut play = run_in(Section::City, |_| {});
+    continue_on(&mut play);
+    let owed = play.events().owed();
+    let nearly_asleep = tuning::METER_MAX - 0.5;
+    let too_loud = tuning::EXCITEMENT_WAKE_THRESHOLD + 5.0;
+    play.day.baby.set_meters(nearly_asleep, too_loud);
+    walk(&mut play, Vec2::LEFT, 1);
+    assert_eq!(play.day.baby.now().state, BabyState::Awake);
+    play.day.baby.set_meters(nearly_asleep, 0.0);
+    let mut slept = false;
+    for _ in 0..90 {
+        walk(&mut play, Vec2::LEFT, 1);
+        slept |= play.told().contains(&Told::ReturnBegan);
+        assert!(!play.told().contains(&Told::RoadEntered));
+    }
+    assert!(slept, "it goes to sleep again");
+    assert!(
+        play.events().owed() <= owed,
+        "no patrol is owed on a way home"
+    );
+}
+
+/// Each section stands in the log under its own words.
+#[test]
+fn the_log_names_each_section() {
+    for (section, title, start) in [
+        (
+            Section::Building,
+            rows::texts::ESCAPE_BUILDING,
+            "entered the building",
+        ),
+        (Section::City, rows::texts::ESCAPE_CITY, "entered the city"),
+    ] {
+        let lines = run_in(section, |_| {}).take_lines();
+        assert!(lines.iter().any(|line| line.contains(title)), "{lines:?}");
+        assert!(lines.iter().any(|line| line.contains(start)), "{lines:?}");
+        assert!(
+            !lines.iter().any(|line| line.contains("city seed")),
+            "{lines:?}"
+        );
+    }
 }

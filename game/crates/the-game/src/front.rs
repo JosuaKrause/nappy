@@ -196,7 +196,7 @@ impl Front {
         self.shows_the_meters(play) || !is_out && play.end().is_some_and(is_won)
     }
 
-    fn hud_now<'a>(&self, play: &'a Play) -> HudNow<'a> {
+    pub(crate) fn hud_now<'a>(&self, play: &'a Play) -> HudNow<'a> {
         let day = play.day();
         let clock = day.flow().clock();
         let is_going_home = day.phase() == base::DayPhase::Returning;

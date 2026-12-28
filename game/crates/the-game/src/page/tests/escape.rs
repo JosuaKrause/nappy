@@ -74,8 +74,21 @@ fn from_the_last_day_to_the_last_screen() {
     go_on(&mut page, &mut desk);
     until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_CITY);
     go_on(&mut page, &mut desk);
+    // Its clock is read to the hundredth and goes on between two steps, and no arrow points home.
+    let mut clock_at = |into| {
+        desk.show(&mut page, 0, into, &[]);
+        let clock = |drawn: &paint::Drawn| match &drawn.what {
+            paint::Shape::Text { words, .. } if words.contains(':') => Some(words.clone()),
+            _ => None,
+        };
+        page.over.drawn().iter().find_map(clock)
+    };
+    assert_ne!(clock_at(0.0), clock_at(0.9));
+    assert_eq!(page.front.hud_now(play_of(&page)).home, None);
     let out = EscapeRoute::thresholds(&play_of(&page).city().map)[&CityExit::Bridge];
     crate::play::tests::put(play_in(&mut page), out);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(play_of(&page).end().is_some() && !page.front.shows_the_badges(play_of(&page)));
     until_it_says(&mut page, &mut desk, rows::texts::FINALE_TITLE);
     assert!(
         saved(&browser).is_none(),
