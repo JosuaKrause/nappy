@@ -1,6 +1,6 @@
 //! Where the engine stops for a front whose own road is cut short.
 
-use super::stops_for;
+use super::{CLEAR, stops_for};
 use crate::drawn::{FAR_OFF, Street, a_street_with, far_off, key};
 use base::TileType;
 use base::Vec2;
@@ -130,4 +130,66 @@ fn a_fire_abreast_of_a_junction_is_met_from_whichever_block_is_nearer() {
         let at = stops[0].0[0].at.x();
         assert_eq!(at < burning.x(), is_west_of_it, "{at} {}", burning.x());
     }
+}
+
+/// Carried from `tests/test_roads_to_a_front.gd`: a front on a street of road is come to from either way, in the lane
+/// the engine drives in, none of it over the curb, before the middle of what burns and with none of it over a
+/// crosswalk, and it can stop as far short of there as its road runs.
+#[test]
+fn the_engine_stops_in_its_lane_before_the_fire_and_clear_of_the_crosswalks() {
+    let street = a_street_with(|_| {});
+    let city = street.city();
+    let lattice = city.map.lattice();
+    let (mut moved, mut asked) = (0, 0);
+    for runs_up in [false, true] {
+        let (road, crossing) = (lattice.streets(runs_up), lattice.cross_streets(runs_up));
+        let engine = base::VehicleFootprint::of("fire_truck");
+        let half = engine.half_length(runs_up);
+        let (from, to) = (crossing.end_px(3), crossing.start_px(4));
+        let sidewalk = road.middle_px(7) - road.road_px() * 0.5 - 1.0;
+        let point = |beside: f64, along: f64| super::on_the_line(runs_up, beside, along);
+        for burning in [from, from + 32.0, (from + to) * 0.5, to - 32.0, to] {
+            for tile_at in [from + 1.0, to - 1.0] {
+                let stops = stops_for(
+                    city,
+                    point(sidewalk, tile_at),
+                    0.0,
+                    point(sidewalk, burning),
+                );
+                assert_eq!(stops.len(), 1, "{stops:?}");
+                assert_eq!(stops[0].0.len(), 2, "{stops:?}");
+                for stop in &stops[0].0 {
+                    let along = |at: Vec2| if runs_up { at.y() } else { at.x() };
+                    let into = if runs_up { stop.at.x() } else { stop.at.y() };
+                    let into = road.into_px(into);
+                    let onward = stop.out.x() + stop.out.y();
+                    let lane = road
+                        .lane(facts::CrowdLanes::road_lane(road, -onward))
+                        .expect("a lane of the road");
+                    let side = engine.half_width(runs_up);
+                    assert!(lane.holds(into), "{stop:?}");
+                    assert!(
+                        lane.band().x() <= into - side && into + side <= lane.band().y(),
+                        "over the curb: {stop:?}"
+                    );
+                    let here = along(stop.at);
+                    let further = along(stop.furthest);
+                    for place in [here, further] {
+                        assert!(place - half >= from && place + half <= to, "{stop:?}");
+                    }
+                    let is_there = (here - burning).abs() < 0.01;
+                    assert!(
+                        is_there
+                            || (here - half - from).abs() <= CLEAR + 0.01
+                            || (here + half - to).abs() <= CLEAR + 0.01,
+                        "{burning}: {stop:?}"
+                    );
+                    assert!((here - further) * onward >= 0.0, "{stop:?}");
+                    moved += u32::from(!is_there);
+                    asked += 1;
+                }
+            }
+        }
+    }
+    assert_eq!((moved, asked), (32, 40));
 }

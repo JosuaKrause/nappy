@@ -24,3 +24,6 @@ pub use placement::PlacementPictures;
 pub use pursuer::pursuer_pose;
 pub use sheets::{SceneryLayer, can_paint_faded, scenery_layers};
 pub use thought::thought_picture_of;
+
+#[cfg(test)]
+mod tests;

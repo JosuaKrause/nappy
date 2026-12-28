@@ -7,7 +7,9 @@
 use super::{Opens, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY};
 use crate::city::shades_of;
 use crate::dawn::Planned;
-use crate::day::{WalkToBegin, paint_the_ground, shut_what_is_closed};
+use crate::day::{
+    PaintedDay, WalkToBegin, clear_the_ground, paint_the_day, show_what_is_shut,
+};
 use crate::events::AmongTheOthers;
 use crate::people::{Streets, seen_from};
 use crate::{City, Day, Events, Made, People};
@@ -148,6 +150,7 @@ impl Play {
         let mut named = Vec::new();
         let mut among = AmongTheOthers {
             city: &mut city,
+            building: None,
             day: &mut day,
             run: &mut run,
             people: &mut people,
@@ -159,6 +162,8 @@ impl Play {
             trace: &mut trace,
         };
         let mut events = Events::begin(parts, Rc::clone(&plays.clock), &mut among);
+        while events.draw_a_few_round_her(&mut among) {}
+        events.stand_round_her(&mut among);
         events.send_her_nothing();
         for event in &staged.events {
             let plan = PlanId(u32::try_from(event.at).expect("a scene has few plans"));
@@ -202,6 +207,7 @@ impl Play {
         if let Some(column) = staged.column {
             let mut among = AmongTheOthers {
                 city: &mut city,
+                building: None,
                 day: &mut day,
                 run: &mut run,
                 people: &mut people,
@@ -226,8 +232,7 @@ impl Play {
             plays,
             (config, made),
             of_the_run,
-            city,
-            people,
+            (city, people, None),
             (day, events),
         );
         Ok(SceneBegins { play, named })
@@ -274,7 +279,11 @@ fn plan_the_scene(
     stages: &dyn Stages,
     trace: &mut RunTrace,
 ) -> Result<(Day, Staged), Vec<String>> {
-    let (spec, spent, fountains) = paint_the_ground(city, run, (config, made), trace);
+    let PaintedDay {
+        spec,
+        spent,
+        fountains,
+    } = paint_the_day(city, run, config, made, trace);
     if spec.section_kind() != Section::None {
         return Err(vec!["a scene of the escape has no walk here".to_owned()]);
     }
@@ -307,7 +316,9 @@ fn plan_the_scene(
         // Its sheets are the file's own.
         run.posters_mut().mark_pasted_through(spec.day_number());
     }
-    shut_what_is_closed(city, &spec, &streets, (run, config, made), trace);
+    let shown = (&spec, Some(&streets), config.asks_for_the_blackout());
+    show_what_is_shut(city, shown, run, made, trace);
+    clear_the_ground(city);
     city.show_the_fallen(&FallPlaces::default(), run, trace);
 
     let mut errors = Vec::new();

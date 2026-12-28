@@ -19,6 +19,8 @@ mod sent_home;
 mod sheets;
 mod silence;
 mod start_times;
+#[cfg(test)]
+mod tests;
 mod trouble;
 
 pub use browser::{Card, run};

@@ -7,9 +7,11 @@ use crate::people::People;
 use crate::{City, Day};
 use base::RunTrace;
 use base::tuning::act_for_day;
+use escape_building::Building;
 use facts::{CityNow, RunState};
 use ports::{Page, Told};
 use rows::RunConfig;
+use rows::day_spec::Section;
 use screens::DangerEdge;
 use the_run_log::{BadgeSeen, Book, Observer, Walk, session};
 
@@ -36,6 +38,8 @@ pub struct RunLog {
 pub(crate) struct Watched<'a> {
     pub city: &'a City,
     pub now: CityNow<'a>,
+    /// The escape's building while she walks in it, where nothing is asked about streets.
+    pub building: Option<&'a Building>,
     pub day: &'a Day,
     pub events: &'a Events,
     pub people: &'a People,
@@ -46,21 +50,29 @@ impl Watched<'_> {
     fn walk<'a>(&'a self, badges: &'a [BadgeSeen]) -> Walk<'a> {
         let day = self.day;
         let number = u32::try_from(day.spec.day_number()).unwrap_or(0);
+        let is_in_the_city = self.building.is_none();
         Walk {
             day: day.flow.now(number),
             her: day.her.now(),
             baby: day.baby.now(),
-            world: &self.now,
-            city: Some(self.now),
-            streets: Some(&day.streets),
+            world: match self.building {
+                Some(building) => building,
+                None => &self.now,
+            },
+            city: is_in_the_city.then_some(self.now),
+            streets: is_in_the_city.then_some(&day.streets),
             routes: day.streets.routes().map(|routes| routes as _),
             events: Some((self.events.living(), self.events.living())),
-            crowd: Some(self.people.sources()),
+            crowd: is_in_the_city.then(|| self.people.sources()),
             plans: Some(self.events.plans()),
             arcs: self.run.attempt_spend().block_arcs(),
             contact: self.events.tasks().contact_stands_at(),
             badges,
-            section: "",
+            section: match day.spec.section_kind() {
+                Section::None => "",
+                Section::Building => "the building",
+                Section::City => "the city",
+            },
         }
     }
 }
@@ -113,12 +125,22 @@ impl RunLog {
             return;
         }
         let day = of.day.spec.day_number();
-        let heading = session::Heading::Day {
-            day,
-            act: act_for_day(day),
-            run_seed: of.run.header().run_seed(),
-            city_seed: of.city.map.city_seed(),
-            length: config.day_length_for(day),
+        let run_seed = of.run.header().run_seed();
+        let heading = if of.day.spec.section_kind() == Section::None {
+            session::Heading::Day {
+                day,
+                act: act_for_day(day),
+                run_seed,
+                city_seed: of.city.map.city_seed(),
+                length: config.day_length_for(day),
+            }
+        } else {
+            session::Heading::Section {
+                day,
+                title: of.day.spec.title(),
+                run_seed,
+                length: of.day.spec.seconds_on_the_clock(),
+            }
         };
         session::world_stands(&mut self.book, heading, config.is_invincible());
         self.take(trace);

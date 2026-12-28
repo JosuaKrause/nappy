@@ -1,5 +1,6 @@
 //! One city with all that stands in it, made once from its map.
 
+use crate::cordon::CordonedPark;
 use crate::papered::Papered;
 use crate::tasks_ask::TasksAsk;
 use crate::{EdgeWalls, Made};
@@ -52,6 +53,8 @@ pub struct City {
     /// What of the city's edge hangs over the street.
     pub(crate) overhangs: Overhangs,
     pub(crate) tasks_ask: TasksAsk,
+    /// Day 12's park as the police close it.
+    pub(crate) cordon: CordonedPark,
 }
 
 /// What the maker asks of a half-made city, by the parts that know it.
@@ -158,6 +161,7 @@ impl City {
                 areas: made.edge.overhangs(&edge, &made.pictures),
             },
             tasks_ask: TasksAsk::new(),
+            cordon: CordonedPark::default(),
             dressing,
             walls: EdgeWalls::round(&map),
             today,
