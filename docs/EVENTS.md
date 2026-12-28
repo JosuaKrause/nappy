@@ -996,20 +996,20 @@ roadblock, a protest rank — reduces to a segment (a capsule) of a fixed 24px r
 (`ground_shape::BAND_RADIUS`), so a band-shaped picture stands on a band-shaped body rather than the
 disc every shape used to collide as; a narrower row, or a point-drawn one, stays a plain circle.
 The width it is drawn is the whole of it either way — the number is half the silhouette, not a
-balance value — and `SpreadLook._draw_spread` draws a blocking object at exactly the width its
+balance value — and `SpreadLook` (`event-looks/src/people_and_animals/spread.rs`) draws a blocking object at exactly the width its
 shape reaches, for the same reason in the other direction: a body that disagrees with the picture
 is a lie about where she can walk, whichever way it lies. On the screen a spread is drawn in
-slices, one per segment, each a node standing at its own feet along the row's solid footprint
-(`SpreadLook.Slice`, `DrawLayer.slice_feet()`), so a spread running away from the camera sorts
-slice by slice against her; the shadow goes down with the first slice, and the slices stand ahead of the instance in the tree, so its caret is
+slices, one per segment, each drawn at its own feet along the row's solid footprint
+(`slice_feet()`, `paint/src/looks.rs`), so a spread running away from the camera sorts
+slice by slice against her; the shadow goes down with the first slice, and its caret is
 drawn over its own picture. The protest's
 rank and the firefight are drawn the same way, one slice a figure at its own feet, the protest's back rank up the screen
 of its front one.
 
 **A row may be solid in parts, and one is.** `BodySpec::in_pieces()` declares a list of pieces — each an
 ground of its own on each kind of street (`BodyPiece`) — and a live event puts
-down one collision shape (its body, `EventBody`), one shadow patch (its look) and one entry in the
-per-tile solid record (`EventSpawner.footprint_of()`) per piece.
+down one solid shape (`the-event-manager/src/manager/solid.rs`), one shadow patch (its look) and one entry in the
+per-tile solid record (`obstruct_with()`, `ports/src/live_events.rs`) per piece.
 Every other row declares none, which means one piece at the origin carrying `shape`: exactly the
 single body they always had. **The pieces live inside `shape` and never past it**, which
 `EventDef::validate()` refuses, and that is what keeps every planner reading one disc:
@@ -1030,19 +1030,18 @@ What stands in the gaps instead is a field — `event_catalogue::CAR_ACCIDENT_IN
 at the full rate and the shoulder outside it is short. **It is the one seal that emits at all**, and
 it is the one place `docs/CITY.md`'s *a closure is silent* does not hold; squeezing past costs more
 than half the meter, and the same on every street, since she walks across the band and not along it;
-`tests/test_seals.gd` walks both rather than asserting the number.
+the same on every street.
 
 **A body is solid to everything that moves as well as to her, and both come from one layout.**
 A `BodyStance` (`BodyStance::of()` for a body built at a point, `of_plan()` for a planned one) is how
 a body stands on its street, derived once, and lays its pieces out (`pieces()` where it stands,
 `pieces_at()` round another point: one `StandingPiece` per `BodySpec::pieces()` entry, which is one
 piece carrying `shape` for every row but the crash, at the place and along the axis the instance
-itself draws them). The row's solid footprint (`EventFootprints.solid_footprint_of()`, a
-`Footprint`) is built from the stance's `pieces_at()` and builds the instance's physics body
-(`Footprint.body()`), and `EventSpawner.footprint_of()` rasterises the stance's `pieces()` at
-the placement into `CityMap.obstructed_tiles` (`StandingPiece::tiles()`), so the body that stops her and
-the record that stops everything else cannot disagree. The walk's ground (`WalkGround.solids_of()`)
-and the developer's route rig ask the same `pieces()`. The walkers and the cars read that record — a walker steps
+itself draws them). What stops her is each of those pieces
+(`the-event-manager/src/manager/solid.rs`), and `obstruct_with()` rasterises the stance's `pieces()` at
+the placement into `WorldMap::obstructed_tiles()` (`StandingPiece::tiles()`), so the body that stops her and
+the record that stops everything else cannot disagree. The walk's ground (`WalkGround`,
+`street-judge/src/walk_ground.rs`) and the developer's route rig (`game/crates/rigs`) ask the same `pieces()`. The walkers and the cars read that record — a walker steps
 into the other lane of its footway to get past a café and a car turns at the last junction rather
 than driving through a stall — and so does every event figure that moves, through the navigator
 it moves by (see "Every mover is stopped by what stops her" below). It is taken from the day's **plan** rather than from the live
@@ -1059,22 +1058,22 @@ are in the record like any other, because they are what a walker walks up to; a 
 junction earlier by the segment being held. See docs/MECHANICS.md, "The crowd goes round a seal".
 
 **Every mover is stopped by what stops her.** A figure walks, runs or drives only through the
-`Navigator` it is handed (`src/world/navigator.gd`), which asks the map's one blocked record through
+`Navigator` it is handed (`game/crates/finding-the-way/src/navigator.rs`), which asks the map's one blocked record through
 the figure's own `Mover`: a figure on foot is stopped by a building, a precinct's post, a closure, a
-soft seal and a stationary body (`CityMap.passable()`), a car that drives by all but the soft seal,
+soft seal and a stationary body (`WorldMap::passable()`), a car that drives by all but the soft seal,
 which takes only the pavement. Every step is swept, so a long frame cannot carry anything through a
 wall a tile thick, and keeps the figure's body clear of what it walks toward. So a cat's crossing,
 a bike or a dog coming down her line and a car sent at her are cut, before they are accepted, to
 the ground they can run on (`Navigator::trim()`), and a crossing never starts or ends inside a lot; a
 route a solid was put across since ends where the solid stands, and the figure leaves from there; a
 departure that meets a solid ahead leaves by a way out of her sight (`Navigator::way_out()`): at once
-where no step is left to it, and after `Navigator.LOOKS_ROUND_AFTER` where it only slides along the
-solid without making ground (`Navigator.makes_ground()`, a quarter of its step), as at a wall met
+where no step is left to it, and after `ways::LOOKS_ROUND_AFTER` where it only slides along the
+solid without making ground (`crowd_lanes::makes_ground()`, a quarter of its step), as at a wall met
 nearly square-on; a man walking back to his vehicle goes round what was put across his trail
 (`Navigator::path()`); and a pursuer's notice, lunge and catch are along a line a figure on foot
-could walk (`CityMap.clear_line()`), which sees out of a band he stands in and never hides her behind
+could walk (`WorldMap::clear_line()`), which sees out of a band he stands in and never hides her behind
 the tile she stands on. One exception: the flock's birds, since they fly (their flock's own ground
-point leaves as everything does). Day 12's cordon officers and escorts (`ParkCordon`) walk through
+point leaves as everything does). Day 12's cordon officers and escorts (`game/crates/the-cordon`) walk through
 the navigator too, and their walks are laid round the day's bodies before they set off
 (`Navigator::path()`), since the close is timed and each taper paced over the walk he will take: a
 way round a body is part of the walk the deadline is solved over, not a delay added to it. Where a
@@ -1086,11 +1085,9 @@ about to tape, as for her and the park's people. A taper's round ends outside th
 officer whose walk cannot be laid again for half a second walks the rest of it straight, which the
 run log notes.
 
-**The catalogue is not the only thing carrying this datum.** A building's collision is a rectangle
-built from `shape.collision_shape()` on `GroundShape::rect(footprint * 0.5)` — `src/city/building.gd`
-— the one caller of `GroundShape`'s rectangle kind, since nothing else has a footprint that is not
-already a point or a band; and the crowd's walkers and cars each carry a ground shape of their own
-(`CrowdAgent.shape()`) read for the room they take beside others, and not for the long shadow rendered from
+**The catalogue is not the only thing carrying this datum.** The crowd's walkers and cars each carry
+a ground shape of their own
+(`game/crates/crowd`) read for the room they take beside others, and not for the long shadow rendered from
 their models (docs/GRAPHICS.md, "The long shadows"), though neither has a body — a car's lethality is the
 front half of the ground it stands on (`VehicleFootprint::front_covers()`), which `will_be_lethal()` reads apart
 from its noise, on the player's own *"lethal != noise"*.
@@ -1100,14 +1097,14 @@ from its noise, on the player's own *"lethal != noise"*.
 - **Anything mobile**, but a car. A moving wall on a two-tile pavement pins her against a
   building, which is a different game from being priced out of a street. **Whoever walks and is no
   danger to touch is bumped into instead**, as a walker of the crowd is (`BodySpec::walked_into()`,
-  `EventBump`; inbox #2669 in fluffy-panda): the neighbor, the man who shouts, the dog walker, the
+  `the_event/bump.rs`; inbox #2669 in fluffy-panda): the neighbor, the man who shouts, the dog walker, the
   schoolchildren, the robber and the policeman who run past, the talking mother once she has talked,
   and the unmarked van's man who is after a passer-by. The two are moved apart, and one contact
   startles once, at the crowd's cost ("The bump is a source, not a write" in
   [MECHANICS.md](MECHANICS.md)). **He steps aside no further than a walker of the crowd does**
   (`tuning::BUMP_STEP_ASIDE`) and never onto more of a road than his way is on, so never off the
   curb, the children behind going after him. He walks back to his way at the crowd's pace
-  (`LaneMover.STEER_SPEED`), never in one tick, and where the ground beside his way ends, at a corner,
+  (`crowd_numbers::STEER_SPEED`), never in one tick, and where the ground beside his way ends, at a corner,
   a curb or a wall, his way waits while he does. At the bound, or once he has had to come back, he is
   moved no more until she is clear of him: only she is pushed, as where he has no ground to step
   onto, so nobody is ever held against a wall. An animal that runs is run past, and whoever ends the
@@ -1133,13 +1130,13 @@ body from the instance's first frame is the honest picture and she can never be 
 on a timer is the opposite, and the ground it closes is ground she may be walking down when it
 fires; a body that appears around her is not something a telegraph can be an answer to, however long
 the telegraph is. So the notice runs with no body and the body goes down at the end of it, and
-the live event's body (`EventBody.come_down_clear_of_her()`) withholds it for as long as she is
+the live event's core (`Core::come_down_clear_of_her()`) withholds it for as long as she is
 inside the footprint — **a vent never turns on with her in it**. It is a precondition rather than a repair,
 nothing is placed and then moved, and it fails in the safe direction, since withholding obstruction
 can only leave more ground reachable. She pays the field the whole time, so standing in a vent to
 hold it open is the most expensive way through it rather than a way past it. **A planner's own
 per-tile record does not know about this and cannot**: the record is rasterised from the *plan*,
-before any instance exists, so such a row reads as solid to the crowd and to route-clearing for the
+before any event exists, so such a row reads as solid to the crowd and to route-clearing for the
 whole of its life. `basement_steam` is placed indoors, where there is no lattice to clear.
 
 **A car is solid and never drives into her.** *(azure-koala, inbox #601: "police cars don't have a
@@ -1149,15 +1146,15 @@ down the road, the raid's pacing at her door, the investigating one at heat — 
 `VehicleSpec`, as the fire engine and the unmarked van do (below), which makes them the only bodies that move.
 **The patrol car's body is the ground its model stands on at its real size**: its entry in the one table of the vehicles'
 sizes (`VehicleFootprint`, 85.5 by 41.8px of ground, which the screen shows shorter up it than across it), centred on the node
-and lying along the car's heading, turning as it turns (`VehicleSpec::on_the_ground_of()`, `EventInstance.solid_axis()`). Its picture and its long shadow
+and lying along the car's heading, turning as it turns (`VehicleSpec::on_the_ground_of()`). Its picture and its long shadow
 ([GRAPHICS.md](GRAPHICS.md), "The modelled police car") are laid by the same shape: the picture
 is drawn over it — the bottom of each view on the body's southern edge, the crowd car's own
-registration (`EventLook.body_anchor()`) — so where she is stopped is where the car is
+registration (`Stage::body_anchor()`) — so where she is stopped is where the car is
 drawn. She walks round it whether it drives or stands.
 
 **It answers the pin the mobile exemption exists for, by never moving into her.** Each step, as
-every event's is (`EventInstance.step()`), is proposed, checked and then committed, and a car's is
-checked by its own checks, which take it back (`EventCarDriving.check()`): whatever part of it would
+every event's is (`Event`, `an-event/src/the_event/event.rs`), is proposed, checked and then committed, and a car's is
+checked by its own checks, which take it back (`CarDriving::check()`, `that_drive_or_leave/car_driving.rs`): whatever part of it would
 bring the body into contact with her or her pram — a step along its route, a turn onto a new
 heading, its departure — is taken back, with the end of its route it would have reached there, and
 the car stands where it was until she moves: it stops for her rather than
@@ -1173,19 +1170,19 @@ warning — the raid's pacing car reversing at the end of its beat with her stan
 refused the same way, and the car stands. **It never stands for good for somebody who only stands at the curb**: for her at
 the very edge, whom it would touch on its lane's line, it keeps over toward the middle inside its own lane (the fire truck, which
 nearly fills its lane, over the middle too, by what a car in the other lane leaves), and goes by at the
-crowd's crawl (30px/s) where she could step into its side, then comes back to its line and its speed (`EventCarBerth`). With her
+crowd's crawl (30px/s) where she could step into its side, then comes back to its line and its speed (`that_drive_or_leave/car_berth.rs`). With her
 stroller out over the road in its way it waits. **It gives way where the crowd's cars do**: short of a
 zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where
-`Crowd._give_way_at_junctions()` stops the crowd's cars (`EventCarDriving._room_to_its_line()`,
+`Keeper::give_way_at_junctions()` stops the crowd's cars (`CarDriving::room_to_its_line()`,
 asking the same `GiveWay` rules the crowd's cars do).
 For a zebra on the far side of a junction it holds at the junction's entry line, where a red light
-stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). That is decided before its nose reaches the box, from `tuning::CAR_JUNCTION_SIGHT`
+stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `Car::road_before_a_figure()`). That is decided before its nose reaches the box, from `tuning::CAR_JUNCTION_SIGHT`
 (200px) short of it, with her wanting to cross at either tile of that zebra — within
-`GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of it and half a street across from the car's lane — however
+`crowd_numbers::CAR_ZEBRA_WAIT_RADIUS` along of it and half a street across from the car's lane — however
 far that is in a straight line; only a car whose nose is already in the box, committed, stands
 short of the zebra's paint instead. **And the investigating car never stops in a box**: one that
 notices her with any part of its body on a junction's tiles drives on until it is clear of the box,
-and stops there (`EventInvestigation._stands_in_a_junction()`).
+and stops there (`stands_in_a_junction()`, `that_chase/investigation.rs`).
 **A car leaving does not vanish beside her**: an investigating car that stopped for her, once its
 man is back in, drives on along its route the way it was going — standing first while she is in its
 way, never turning round on the spot — and leaves where its route ends, as any patrol does; any car
@@ -1196,9 +1193,9 @@ nothing of it — it drives down a carriageway she walks round it on, and the cr
 
 **It is lethal only in front of it while it drives.** A strike area ahead of its nose — across no
 wider than the body and her together, the ground the body sweeps, and reaching
-`EventCarDriving.PATROL_STRIKE_LEAD` (0.1s) of its travel past the point it would touch her or her pram —
+`car_driving::STRIKE_LEAD` (0.1s) of its travel past the point it would touch her or her pram —
 ends the day while the car drives its route and she stands on the carriageway
-(`EventInstance.is_lethal_at()`). Nothing behind it, nothing beside it, nothing while it stands — for her or otherwise —
+(`CarDriving::strikes()`, asked through `LiveEvent::ends_her_day_at()`). Nothing behind it, nothing beside it, nothing while it stands — for her or otherwise —
 is leaving, or stands for the man it let out: the heated copy that has noticed her stops on its
 road rather than striking her. The strike reaches past the touch on purpose, because the car never
 moves its body into her: a car driving its nose into her on the carriageway does not stand for her
@@ -1208,10 +1205,10 @@ a crowd car's** ("The traffic fairness contract" in `docs/MECHANICS.md`): the pa
 she chooses to step onto — with her on the sidewalk and her pram poking over the kerb, the car
 stops for her — and the warning of a horn before the strike, in seconds of its own travel and
 as long as the road she stands on asks for (`tuning::car_horn_time()`; 2.2s on a road of 96px, 2.9s on one of 128),
-the exclamation mark over her head (`EventCarDriving.closes_on()`), which is longer than walking off
-the carriageway with the doubled margin, which `tests/test_tuning_fairness.gd`'s traffic check holds — the
+the exclamation mark over her head (`CarDriving::closes_on()`), which is longer than walking off
+the carriageway with the doubled margin, which `base/src/tuning/tests.rs` holds — the
 warning is stated in seconds of the car's own travel, so no row's numbers can break it. The doubled red caret is over the car whenever staying put in its lane
-would end the day (`EventExcitement.will_be_lethal()`). The car does not end the day (`ends_the_day()` is false): what that decides —
+would end the day (`ExcitementSource::will_be_lethal()`). The car does not end the day (`ends_the_day()` is false): what that decides —
 a route wall, a field kept clear, the doubled telegraph margin — is about a place that ends the day,
 and this is a car on a road. A loss to it names `police_patrol` as its cause.
 
@@ -1235,7 +1232,7 @@ width plus the picture — is nearer her than its warning reaches her (1.7s of i
 touch, which counts its body and hers), so with her in its lane there it waits, created standing
 like any car, until she is out of its way; it then drives on to its stop before the fire, in the lane it comes down.
 **Nothing of it reaches past where it stops**: its warning, its strike, its doubled caret and its standing
-for her end at the touch it would make parked there (`EventCarDriving.route_left()`), so in its lane
+for her end at the touch it would make parked there (`CarDriving::route_left()`), so in its lane
 beyond where its parked nose would touch her she gets no mark, is never
 struck by an engine that parks short of her, and does not hold it off screen; nearer than that it
 waits for her or strikes as any car does.
@@ -1264,7 +1261,7 @@ from it.** The inference only holds while the body and the thing that kills are 
 a pursuer's never are: it comes to her, and every one of them either drops its body the frame it
 starts hunting or — with `PursuitSpec::leaves_its_body_standing()`, which only `roadblock` sets — walks out of a
 body it leaves standing where it was built. Either way the kill fires from ground the body does not
-cover. That pairing is what `tests/test_heat.gd` holds, so the exemption cannot quietly become a
+cover. That pairing is what `an-event/src/that_chase/tests/walked.rs` holds, so the exemption cannot quietly become a
 loophole for a pursuer that kept its body and carried it along.
 
 ### Checkpoints
@@ -1273,9 +1270,9 @@ A region door is solid, like anything else that stands still — `checkpoint_hut
 `checkpoint_gate` at 32px — but it is not a closure. **The lawful way
 through is an inspection at a gatehouse, and the toll is the same both ways.** She walks up to a
 gatehouse, is held for `event_catalogue::CHECKPOINT_DETAIN_SECONDS`, and comes out the other side of the
-crossing, on the same pavement lane she went in on: `EventManager` reflects her release position
+crossing, on the same pavement lane she went in on: `Doors` (`the-event-manager/src/manager/doors.rs`) reflects her release position
 through the crossing's own cross-street line, sets her down just clear of the body by
-`CheckpointController.CHECKPOINT_RELEASE_MARGIN`, and teleports her there — see `Stroller.teleport_to()`. Walking
+`doors::RELEASE_MARGIN`, and puts her there (`Doors::let_her_out()`). Walking
 round a gatehouse into its own solid body does not open it; the lawful way through is the conversation.
 Both rows set `detains_again()`, so the same body detains her again on the next approach, from either
 side — unlike `chatting_mother`, who is spent after her one conversation.
