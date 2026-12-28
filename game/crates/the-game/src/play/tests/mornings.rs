@@ -41,16 +41,25 @@ fn the_way_to_the_park_is_shown_behind_the_title_alone() {
     let mut play = behind_the_title("daylight=0.002");
     assert!(play.leave_the_title());
     while !play.advance_the_fade(STEP) {}
-    let (mut shown_for, mut glides) = (0, 0);
+    let (mut shown_for, mut glides, mut glides_at_the_loss) = (0, 0, 0);
     while !play.is_the_evening_due() {
         shown_for += u32::from(play.day().flow().shot().is_some());
         let seen = [0.0, 0.5, 1.0].map(|between| play.view(between).center);
         assert!(seen[1].distance_to(seen[0].lerp(seen[2], 0.5)) < 0.01);
-        glides += u32::from(play.day().flow().shot().is_some() && seen[0] != seen[2]);
+        let is_gliding = u32::from(seen[0] != seen[2]);
+        if play.day().flow().shot().is_some() {
+            glides += is_gliding;
+        } else if play.end().is_some() {
+            glides_at_the_loss += is_gliding;
+        }
         play.step(STEP, HerKeys::default());
     }
     assert!(shown_for > 60, "{shown_for} steps");
-    assert!(glides > 60, "{glides} steps of the way are drawn between");
+    let both = (glides, glides_at_the_loss);
+    assert!(
+        glides > 60 && glides_at_the_loss > 5,
+        "{both:?} are drawn between two steps"
+    );
     let step = play.go_on_from(play.flow().mode().number());
     assert_eq!((step, play.run().day()), (day_flow::Step::NextDay, 1));
     let door = play.city().map.stepping_out_position();

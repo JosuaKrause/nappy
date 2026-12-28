@@ -76,6 +76,8 @@ fn a_picture_between_two_steps_shows_the_middle_gliding() {
     let seen = [0.0, 0.5, 1.0].map(|between| hold.drawn_from(between));
     assert_eq!(seen.map(|view| view.center.x()), [0.0, 25.0, 50.0]);
     assert_eq!(seen.map(|view| view.zoom), [1.25; 3]);
+    hold.step(0.1, &mut Vec::new());
+    assert_eq!(hold.drawn_from(0.0), hold.view(), "it stands");
     hold.turn(0.0, framing.view_size);
     assert_eq!(hold.drawn_from(0.0), hold.view(), "a turn is a cut");
 }

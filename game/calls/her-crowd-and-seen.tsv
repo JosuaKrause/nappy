@@ -1283,8 +1283,8 @@ an-event	Bump	overlap	calls	1	src/events/simulation/behaviours/event_bump.gd:112
 crowd	Bump	overlap	calls	1	src/crowd/crowd.gd:1616	ports::bump_overlap
 an-event	Bump	startle_left	calls	1	src/events/simulation/behaviours/event_bump.gd:158	ports::startle_left
 crowd	Bump	startle_left	calls	2	src/crowd/crowd_excitement.gd:214	ports::startle_left
-day-flow	CameraFocus	new	makes	1	src/day/opening_shot.gd:164	away: the root hands the crowd the shot's view, OpeningShot::looks_at
-day-flow	CameraFocus	where	calls	1	src/day/opening_shot.gd:337	away: the root hands the crowd the shot's view, OpeningShot::looks_at
+day-flow	CameraFocus	new	makes	1	src/day/opening_shot.gd:164	away: the root hands the crowd the shot's view, OpeningShot::drawn_from
+day-flow	CameraFocus	where	calls	1	src/day/opening_shot.gd:337	away: the root hands the crowd the shot's view, OpeningShot::drawn_from
 day-flow	CameraView	shown_by	calls	1	src/run/day_director.gd:564	away: the root hands city-dressing what her camera shows
 figures	CameraWay	ends_at	calls	1	src/crowd/pan_timetable.gd:95	ports::CameraWay::ends_at
 figures	CameraWay	lets_a_car_drive	calls	1	src/crowd/pan_timetable.gd:181	ports::CameraWay::lets_a_car_drive
