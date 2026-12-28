@@ -32,6 +32,7 @@ use ports::{
 use resistance::{
     BesideHer, ForTheTask, ResistanceHappenings, ResistanceTasks, ResistanceWarnings,
 };
+use rows::{EventCatalogue, RunConfig};
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
 use the_event_manager::{AroundTheEvents, Director, EventManager, Living, PlannedBy, WalkPlans};
@@ -61,6 +62,8 @@ pub struct Events {
     heaps_moved: bool,
     /// Her walk's plans are at hand and who sends more of them knows the day.
     has_begun: bool,
+    /// The row the address forces, asked for before her walk begins.
+    forced: Option<SendAsk>,
 }
 
 /// What of the rest a call of the events reads and what of it they change. Lent for that call.
@@ -241,6 +244,7 @@ impl Events {
             cars_leave: Vec::new(),
             heaps_moved: false,
             has_begun: false,
+            forced: None,
         };
         events.lent(among, |WhoSends { manager, .. }, around| {
             manager.living().write_the_bodies(&mut around.on());
@@ -250,18 +254,45 @@ impl Events {
         events
     }
 
+    /// What the address tries of the day's events: one row sent to her every so many seconds, and every rider the pelican.
+    pub(crate) fn try_out(
+        &mut self,
+        config: &RunConfig,
+        rows: &EventCatalogue,
+        trace: &mut RunTrace,
+    ) {
+        if config.draws_cyclists_as_the_pelican() {
+            self.manager.living_mut().draw_every_rider_as_the_pelican();
+        }
+        let name = config.forced_row();
+        if name.is_empty() {
+            return;
+        }
+        match rows.by_id(name) {
+            Some(row) => self.forced = Some(SendAsk::Force(row, config.forced_interval())),
+            None => trace.note(
+                "plan",
+                format!("--force names no event in the catalogue: '{name}'"),
+            ),
+        }
+    }
+
     /// The next few of the units that stand round her as the day begins, for a piece of the dawn, behind a first piece in which her
     /// walk begins. Answers whether more are to come.
     pub(crate) fn draw_a_few_round_her(&mut self, among: &mut AmongTheOthers<'_>) -> bool {
         if !self.has_begun {
             self.has_begun = true;
-            let spec = among.day.spec.clone();
+            let (spec, forced) = (among.day.spec.clone(), self.forced.take());
             self.lent(
                 among,
                 |WhoSends {
                      manager, sender, ..
                  },
                  around| {
+                    if let Some(row) = forced {
+                        let (living, warnings) = manager.at_hand();
+                        sender.ask(row, &mut around.around_her(living, warnings));
+                    }
                     manager.begin_the_walk(&spec, PlannedBy::Dawn, sender, around);
                 },
             );

@@ -642,7 +642,8 @@ pub(super) fn go_on_dawning(
                 told: &mut *told,
                 trace,
             };
-            let events = Events::begin(parts, Rc::clone(clock), &mut among);
+            let mut events = Events::begin(parts, Rc::clone(clock), &mut among);
+            events.try_out(config, &among.city.rows, among.trace);
             Dawning::Draws(Box::new((*day, events)))
         }
         Dawning::Draws(mut both) => {

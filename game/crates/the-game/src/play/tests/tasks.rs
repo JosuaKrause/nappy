@@ -257,3 +257,95 @@ fn a_door_crossed_under_its_boom_does_the_task_and_sends_nobody_else() {
     assert!(says(&lines, "nobody else is sent"), "{lines:#?}");
     assert!(!says(&lines, "task handed over"), "{lines:#?}");
 }
+
+/// The next day behind the evening's screen, or the same one again.
+fn goes_on(play: &mut Play) {
+    while play.dawn_behind_the_evening() {}
+    play.go_on_from(play.flow().mode().number());
+}
+
+/// What was done for the resistance on a day that is lost was done for nothing: the mark waits again as it did that morning.
+#[test]
+fn a_nerve_lost_at_a_task_takes_the_days_work_with_it() {
+    let (mut play, _) = at_the_mark("day=6", Vec2::new(20.0, 0.0));
+    let (before, nerves) = (
+        play.run().resistance().progress(),
+        play.run().header().nerves(),
+    );
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(play.events().arrow_points_at().is_some());
+    let place = play.day().her().now().place;
+    let robber = whole_days::comes(&mut play, "alley_robbery", place);
+    for _ in 0..600 {
+        if play.end().is_some() {
+            break;
+        }
+        let at = play.events().living().now(robber).map(|now| now.place);
+        put(&mut play, at.unwrap_or(place));
+        walk(&mut play, Vec2::ZERO, 1);
+    }
+    assert!(play.evening().expect("he catches her").tells_of_a_loss);
+    goes_on(&mut play);
+    let header = play.run().header();
+    assert_eq!((header.day(), header.nerves()), (6, nerves - 1));
+    assert_eq!(play.run().resistance().progress(), before);
+    assert!(play.events().mark_on_offer().is_some());
+    assert_eq!(play.events().arrow_points_at(), None);
+    assert_eq!(play.events().marks().read, None);
+}
+
+/// The neighbor is home, and taken, before she has warned them: the task is missed, nothing points at it any more, and the day
+/// goes on and can be won. The next day has a mark all the same.
+#[test]
+fn a_task_missed_costs_the_task_and_not_the_day() {
+    let (mut play, _) = at_the_mark("day=10&tasks=4&invincible=1", Vec2::new(20.0, 0.0));
+    walk(&mut play, Vec2::ZERO, 1);
+    let read = play.run().resistance().progress();
+    assert!(play.events().arrow_points_at().is_some());
+    let mut steps = 0;
+    while !told(&play, |told| matches!(told, Told::ResistanceStepFailed(_))) {
+        walk(&mut play, Vec2::ZERO, 1);
+        steps += 1;
+        assert!(steps < 6000, "they never come home");
+    }
+    assert_eq!(play.events().arrow_points_at(), None);
+    assert_eq!(play.run().resistance().progress(), read);
+    assert!(play.end().is_none());
+    win(&mut play);
+    goes_on(&mut play);
+    assert_eq!(play.run().day(), 11);
+    assert!(play.events().mark_on_offer().is_some());
+}
+
+/// Every rider that is out within half a minute of the day `query` asks for, and how many of them are the pelican.
+fn riders(query: &str) -> [usize; 2] {
+    let mut play = play(query);
+    let mut met = std::collections::BTreeMap::new();
+    for _ in 0..900 {
+        walk(&mut play, Vec2::DOWN, 1);
+        let living = play.events().living();
+        for id in living.ids() {
+            let now = living.now(*id).expect("it lives");
+            if now.row.id() == "cyclist" {
+                met.insert(format!("{id:?}"), now.is.drawn_as_the_pelican);
+            }
+        }
+    }
+    [met.len(), met.values().filter(|is| **is).count()]
+}
+
+/// `?force=` sends its row again and again whatever the day has, and an unknown name is said in the log. `?pelican=1` draws every
+/// rider as the pelican, whatever the bag gives.
+#[test]
+fn a_row_the_address_forces_comes_and_an_unknown_one_is_named() {
+    let [plain, _] = riders("day=5&invincible=1");
+    let [forced, pelicans] = riders("day=5&force=cyclist,5&invincible=1");
+    assert!(forced > plain + 1, "{forced} of {plain}");
+    assert!(pelicans < forced);
+    let [all, pelicans] = riders("day=5&force=cyclist,5&pelican=1&invincible=1");
+    assert_eq!((all, pelicans), (forced, forced));
+    let mut play = play("day=5&force=nobody");
+    let lines = play.take_lines();
+    let said = "--force names no event";
+    assert!(lines.iter().any(|line| line.contains(said)));
+}

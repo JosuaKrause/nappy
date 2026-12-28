@@ -772,6 +772,11 @@ impl Play {
         (self.run, self.log)
     }
 
+    /// Whether this run writes its log.
+    pub(crate) fn keeps_a_log(&self) -> bool {
+        self.log.is_open()
+    }
+
     /// The log of this run, for what the page alone knows.
     pub fn log_mut(&mut self) -> &mut RunLog {
         &mut self.log
