@@ -2371,26 +2371,24 @@ stands still around her, the baby's meters with it. No walkable ground is added.
 
 ## Nerves
 
-The run-level health bar. Starts at 5. Every lost day costs one, and in a normal run a day she
-**wins** gives one back, up to the same five (`RunCalendar.regain_a_nerve_for_a_won_day()`) — so a bad
-single day is recoverable rather than a tight spot carried all the way to day 14. **A hard run's won
-day gives nothing back**: it starts with five and only loses them. **What 0 does is the run's
-mode**, chosen on the title as a new game begins (see "Two modes" below): a normal run goes back to
-its latest checkpoint with five, and a hard run ends with the bad ending.
+The run-level health bar. Starts at 5. Every lost day costs one, and in a normal run a day she **wins** gives
+one back, up to the same five (`RunCalendar::regain_a_nerve_for_a_won_day()`) — so a bad single day is
+recoverable rather than a tight spot carried all the way to day 14. **A hard run's won day gives nothing back**:
+it starts with five and only loses them. **What 0 does is the run's mode**, chosen on the title as a new game
+begins (see "Two modes" below): a normal run goes back to its latest checkpoint with five, and a hard run ends
+with the bad ending.
 
-**A normal run's escape gives none back**, on either of its two sections or on walking out at the
-end, and so does a hard run's (see "The escape, which is the run's ending"): the run's last
-`finish_day()` call, as she gets out of the city, skips the gain in both because the section's
-`DaySpec` says a win gives none back. Day 14 itself still gives a
-normal run one back — it is an ordinary day, so its own win reaches the gain directly from `main`'s
-hand-over to the escape rather than waiting for `finish_day()`, which by then is deciding the
-escape's ending instead of day 14's.
+**A normal run's escape gives none back**, on either of its two sections or on walking out at the end, and so
+does a hard run's (see "The escape, which is the run's ending"): the run's last `finish_day()` call, as she gets
+out of the city, skips the gain in both because the section's `DaySpec` says a win gives none back. Day 14
+itself still gives a normal run one back — it is an ordinary day, so its own win reaches the gain directly from
+the hand-over to the escape rather than waiting for `finish_day()`, which by then is deciding the escape's
+ending instead of day 14's.
 
-**Drawn as stars everywhere they show, never as a digit or a word for the count** — the HUD's
-debug header, the day brief, a section's brief, the day summary and the pause screen all read the
-count through `Texts.nerve_stars()` (`src/ui/texts.gd`), a star per nerve and `-` for
-none, so a sixth screen that shows nerves has one function to match rather than a number to
-invent.
+**Drawn as stars everywhere they show, never as a digit or a word for the count** — the HUD's debug header, the
+day brief, a section's brief, the day summary and the pause screen all read the count through
+`texts::nerve_stars()` (`game/crates/rows/src/texts.rs`), a star per nerve and `-` for none, so a sixth screen
+that shows nerves has one function to match rather than a number to invent.
 
 **Five is a number to be measured, not derived**, and nobody has played a run against it: the run
 log's `nerve` entries are what say where they went. What makes it hard to reason about from first
@@ -2415,262 +2413,227 @@ Three consequences, all of them chosen:
   then: *"if the player does something differently different things might happen. if the player
   were to do exactly the same everything would behave exactly the same. beats are marbles, yes"*
   (inbox #1521 in [breezy-magpie](playtests/2026-11-17-breezy-magpie.md)).
-- **What a lost attempt spent is given back.** *"a retry always rolls new -- nothing that happened
-  on the day that got retried can influence the next repeat -- that has been a long standing
-  rule"*, and *"it is the same day exactly how the player encountered it the first time this run.
-  exact same state at the beginning of the day. nothing else"*. A retried day is the state the run
-  was in that morning: where she settled, everything the resistance did, and everything the attempt
-  did to the city — the one-shots it consumed, the scars it left and the block arcs it advanced.
-  Only a day she **wins** keeps any of it. See `RunCalendar.finish_day()`.
+- **What a lost attempt spent is given back.** *"a retry always rolls new -- nothing that happened on the day
+  that got retried can influence the next repeat -- that has been a long standing rule"*, and *"it is the same
+  day exactly how the player encountered it the first time this run. exact same state at the beginning of the
+  day. nothing else"*. A retried day is the state the run was in that morning: where she settled, everything the
+  resistance did, and everything the attempt did to the city — the one-shots it consumed, the scars it left and
+  the block arcs it advanced. Only a day she **wins** keeps any of it. See `RunCalendar::finish_day()`.
 
-**A lost day gives the resistance back.** *"a task is only complete if it is done on the day that
-won"*: a mark touched, the task it unlocked, a contact lost to its deadline, a package picked up
-and the day-14 sabotage are all undone when the day is lost — a task is one day, so both halves of
-it are the same attempt's to lose. `RunCalendar.begin_day()` photographs the five fields that say
-what the resistance has done — the completed steps, the failed ones, the progress count, the
-package and the sabotage — and the loss restores them before the retry, so the retry starts at the
-same mark again, in the same place, from the same seed. A won day commits the photograph.
+**A lost day gives the resistance back.** *"a task is only complete if it is done on the day that won"*: a mark
+touched, the task it unlocked, a contact lost to its deadline, a package picked up and the day-14 sabotage are
+all undone when the day is lost — a task is one day, so both halves of it are the same attempt's to lose.
+`RunCalendar::begin_day()` photographs the five fields that say what the resistance has done — the completed
+steps, the failed ones, the progress count, the package and the sabotage — and the loss restores them before the
+retry, so the retry starts at the same mark again, in the same place, from the same seed. A won day commits the
+photograph.
 
-**And gives the day's fire back with it.** Three more fields are photographed beside those five and
-restored the same way: `consumed_one_shots`, `scars` and the whole of `CityState`. So a day 3 lost
-after the fire burned owes a fire again — sited from whatever walk the retry takes, which is why a
-player who lost walking east and retries walking west meets it on another street — and leaves no
-shell standing in the meantime. The city photograph is taken **before** the dawn arc roll, since
-`RunCalendar.begin_day()` runs ahead of `CityState.begin_day()`, so the retry's own dawn makes that
-roll again from the same seed and the same day rather than inheriting it. **The once-only
-happenings of days 10 to 12 come back the same way**, since each is kept in one of those fields: the
-block day 11 boarded up and the park day 12 took are arc steps in `CityState`, and whether day 10's
-neighbor was taken is read off the completed steps (`run.neighbor_was_taken()`). Day 13's column
-leaves nothing to keep. A retry of any of those days meets its happening again.
+**And gives the day's fire back with it.** Three more fields are photographed beside those five and restored the
+same way: `consumed_one_shots`, `scars` and the whole of `CityState`. So a day 3 lost after the fire burned owes
+a fire again — sited from whatever walk the retry takes, which is why a player who lost walking east and retries
+walking west meets it on another street — and leaves no shell standing in the meantime. The city photograph is
+taken **before** the dawn arc roll, since `RunCalendar::begin_day()` runs ahead of `CityState::begin_day()`, so
+the retry's own dawn makes that roll again from the same seed and the same day rather than inheriting it. **The
+once-only happenings of days 10 to 12 come back the same way**, since each is kept in one of those fields: the
+block day 11 boarded up and the park day 12 took are arc steps in `CityState`, and whether day 10's neighbor was
+taken is read off the completed steps (`run.neighbor_was_taken()`). Day 13's column leaves nothing to keep. A
+retry of any of those days meets its happening again.
 - **The run cannot end by running out of days while nerves remain.** The run length is a promise
   rather than a budget. In a hard run the bad ending is the only way to lose; a normal run cannot
   lose at all, only go back to a checkpoint.
 
 ### Two modes
 
-**A new game offers a Hard Mode checkbox on the title, and the run keeps the answer.**
-*(gentle-osprey, the player: "a "Hard Mode" checkbox on the title screen (if new game) that decides
-whether checkpoints are available".)* It shows only when the title begins a new game — never in
-front of a resumed save, whose run already has its mode. There the checkbox's place holds the
-mode's name instead, "Normal" or "Hard Mode". The box opens unchecked every time, and is never
-remembered between sittings. A touch or a click on its box or label, or anywhere within the larger of
-5% beyond them (the margin every button catches by) and 28 design px (`TitleScreen._hard_mode_target()`),
-or `H` on a keyboard, flips it and never starts the run:
-the run still begins only from the title's three controls buttons or a key, so the box can be set
-first (`TitleScreen`). The mode is `RunCalendar.in_hard_mode()`, fixed for the run and carried in the save.
-**Nothing during play shows it** and nothing about the city, the events or a day's difficulty reads
-it: *"hard mode doesn't affect gameplay -- only restart pacing"*. **Gameplay is anything that
-happens during a day** *(dotted-hawk, the player: "by gameplay I mean -- enemies are not harder. or
-excitement or sleepiness doesn't move in on different values", "or distribution of events doesn't
-change", "anything that happens *during* a day is gameplay")*: how hard the enemies are, the values
-excitement and sleepiness move by, and the distribution of events. Hard Mode changes none of it;
-nerves, which decide only when a run ends, are restart pacing, and that is where it differs.
+**A new game offers a Hard Mode checkbox on the title, and the run keeps the answer.** *(gentle-osprey, the
+player: "a "Hard Mode" checkbox on the title screen (if new game) that decides whether checkpoints are
+available".)* It shows only when the title begins a new game — never in front of a resumed save, whose run
+already has its mode. There the checkbox's place holds the mode's name instead, "Normal" or "Hard Mode". The box
+opens unchecked every time, and is never remembered between sittings. A touch or a click on its box or label, or
+anywhere within the larger of 5% beyond them (the margin every button catches by) and 28 design px
+(`check_catch()`, `game/crates/screens/src/title.rs`), or `H` on a keyboard, flips it and never starts the run:
+the run still begins only from the title's three controls buttons or a key, so the box can be set first
+(`Title`). The mode is `RunCalendar::in_hard_mode()`, fixed for the run and carried in the save. **Nothing
+during play shows it** and nothing about the city, the events or a day's difficulty reads it: *"hard mode
+doesn't affect gameplay -- only restart pacing"*. **Gameplay is anything that happens during a day**
+*(dotted-hawk, the player: "by gameplay I mean -- enemies are not harder. or excitement or sleepiness doesn't
+move in on different values", "or distribution of events doesn't change", "anything that happens *during* a day
+is gameplay")*: how hard the enemies are, the values excitement and sleepiness move by, and the distribution of
+events. Hard Mode changes none of it; nerves, which decide only when a run ends, are restart pacing, and that is
+where it differs.
 
-- **Normal mode has checkpoints and never reaches the bad ending.** The checkpoints are days 4, 8 and
-  12, the first days of acts II, III and IV (`Tuning.ACT_START_DAYS`), and day 1 is checkpoint zero.
-  Spending the last nerve sends the run back to the latest checkpoint it has begun, with five
-  nerves, in the same city.
+- **Normal mode has checkpoints and never reaches the bad ending.** The checkpoints are days 4, 8 and 12, the
+  first days of acts II, III and IV (`tuning::ACT_START_DAYS`), and day 1 is checkpoint zero. Spending the last
+  nerve sends the run back to the latest checkpoint it has begun, with five nerves, in the same city.
 - **Hard mode has none.** Its last nerve ends the run with the bad ending, on the `GAME OVER` screen,
   and its escape spends nerves as well.
 
-**A checkpoint is the exact state of the run at that day's dawn.** *(gentle-osprey, the player:
-"store the exact state at the checkpoint -- continuing should not have anything that happened after
-the checkpoint".)* It is the whole run as the save carries it, apart from the play time — the resistance's steps and progress,
-the scars and the spent one-shots, every block's arc, the posters, where she settled each day, the
-fenced park and the alleys a mark has used — kept by `RunCalendar.begin_day()` the
-first time a checkpoint day is begun, before anything of that day can have happened, and given back
-whole when a normal run spends its last nerve, with five nerves instead of whatever that dawn had. A
-retry of a checkpoint day, or a run sent back to one, keeps the checkpoint it has; only the next
-checkpoint day replaces it. Day 1 is not stored: the run's own seed rebuilds that dawn exactly. **The
-run's play time is the one thing that does not go back**: going back to a checkpoint, day 1's
-included, keeps the time played, since the game sent her back and she did not start over; only a new
-game from the title starts it at zero (inbox #920 in plaid-penguin).
+**A checkpoint is the exact state of the run at that day's dawn.** *(gentle-osprey, the player: "store the exact
+state at the checkpoint -- continuing should not have anything that happened after the checkpoint".)* It is the
+whole run as the save carries it, apart from the play time — the resistance's steps and progress, the scars and
+the spent one-shots, every block's arc, the posters, where she settled each day, the fenced park and the alleys
+a mark has used — kept by `RunCalendar::begin_day()` the first time a checkpoint day is begun, before anything
+of that day can have happened, and given back whole when a normal run spends its last nerve, with five nerves
+instead of whatever that dawn had. A retry of a checkpoint day, or a run sent back to one, keeps the checkpoint
+it has; only the next checkpoint day replaces it. Day 1 is not stored: the run's own seed rebuilds that dawn
+exactly. **The run's play time is the one thing that does not go back**: going back to a checkpoint, day 1's
+included, keeps the time played, since the game sent her back and she did not start over; only a new game from
+the title starts it at zero (inbox #920 in plaid-penguin).
 
 **A checkpoint cannot strand the good ending any more than the run already had.** Tasks belong to
 their days and a checkpoint restores exactly what the run had done by that dawn, so a run that
 neglected act II's tasks comes back to checkpoint 8 with the same tasks behind it and act III's still
 ahead; winning day 14 still gives the neutral ending.
 
-**Out of nerves, a normal run's screen is the lost-day screen**, not an ending: it says where she
-goes back to — *"Your nerves gave out. Back to day 8."* — with five stars and the ordinary continue,
-which carries on into that dawn. **The continue reloads the scene** and opens straight on the
-checkpoint's day, with no title and no brief, on the run read back the way a load reads it
-(`main._carry_the_run_into_the_next_boot()`, `GameSave.load_in_memory()`): the world is rebuilt
-from nothing, so it cannot keep anything a later day put on it — day 11's boarded window over the
-neighbor's flat is drawn on her building for the rest of the run, and no dawn takes it down. The `GAME OVER` screen, which has no continue
-([PLAYTEST-28](playtests/PLAYTEST-28.md), finding 4: *"the game over screen cannot have a continue
-button"*), is a hard run's alone. **The held restart starts from scratch in both modes**, never from
-a checkpoint ([PLAYTEST-143](playtests/PLAYTEST-143.md): *"restart button restarts the game from
-scratch"*), and goes back to the title, where the checkbox shows again.
+**Out of nerves, a normal run's screen is the lost-day screen**, not an ending: it says where she goes back to —
+*"Your nerves gave out. Back to day 8."* — with five stars and the ordinary continue, which carries on into that
+dawn. **The continue starts the world anew** and opens straight on the checkpoint's day, with no title and no
+brief, on the run read back the way a load reads it (`GameSave::load_in_memory()`,
+`game/crates/saves-and-counts`): the world is rebuilt from nothing, so it cannot keep anything a later day put
+on it — day 11's boarded window over the neighbor's flat is drawn on her building for the rest of the run, and
+no dawn takes it down. The `GAME OVER` screen, which has no continue ([PLAYTEST-28](playtests/PLAYTEST-28.md),
+finding 4: *"the game over screen cannot have a continue button"*), is a hard run's alone. **The held restart
+starts from scratch in both modes**, never from a checkpoint ([PLAYTEST-143](playtests/PLAYTEST-143.md):
+*"restart button restarts the game from scratch"*), and goes back to the title, where the checkbox shows again.
 
 ## Saving and resuming
 
-The run is saved implicitly — there is no save button, no slot and no menu — at exactly two
-moments, each saying which one it is. `GameSave` is the one place every read and write of it
-happens, gated behind `GameSave._uses_save()` so a dev flag, a headless run, the test runner and
-`tools/check.sh`'s own boot never touch it: the main checkout and any worktree not made by
-`tools/agent-setup.sh` use the player's `user://` (an agent's worktree has a folder of its own), and none
-of those runs may land in or overwrite what may be the player's own day 9.
-A run carrying any dev flag already falls outside the gate by being one; `--no-save` is what a
-flagless `tools/run.sh` session asks for the same thing with.
+The run is saved implicitly — there is no save button, no slot and no menu — at exactly two moments, each saying
+which one it is. `GameSave` (`game/crates/saves-and-counts`) is the one place every read and write of it
+happens, gated behind `uses_save()` so a run without a window, a debug build's run carrying a dev flag or
+`--no-save`, and a page whose address used a flag of the release-safe bundle never touch it: none of those runs
+may land in or overwrite what may be the player's own day 9. A debug build's run carrying any dev flag already
+falls outside the gate by being one; `--no-save` is what a flagless one asks for the same thing with.
 
-**The release candidate keeps a save of its own.** The candidate (the build of `main`, served at
-the site's `/rc/` beside the release at the root) shares the release's `user://`, which on the web
-is one IndexedDB for the whole site, so `GameSave.player_path()` gives it a file of its own,
-`user://save-rc.json` beside the release's `user://save.json`: trying a new feature never
-overwrites the day a player reached on the release, and a save a newer build wrote never reaches
-the release's resume. A person who tries the candidate starts it from day 1, and the next build of
-`main` resumes the last one's day. Which build is the candidate is read from the channel an export
-baked (`BuildInfo.exported_channel()`, `rc` for the deploy's export of `main`), never from a
+**The release candidate keeps a save of its own.** The candidate (the build of `main`, served at the site's
+`/rc/` beside the release at the root) shares the release's `localStorage`, which is one for the whole site, so
+`key_of()` (`game/crates/saves-and-counts/src/keeper.rs`) gives it a key of its own, `save-rc` beside the
+release's `save`: trying a new feature never overwrites the day a player reached on the release, and a save a
+newer build wrote never reaches the release's resume. A person who tries the candidate starts it from day 1, and
+the next build of `main` resumes the last one's day. Which build is the candidate is read from the channel it
+was built with (`BuildInfo::is_the_release_candidate()`, `rc` for the deploy's build of `main`), never from a
 version or from `git describe`, so a developer's checkout keeps the release's save.
 
-**Written `day_under_way: false` the instant a resumed run's own retry exists but has not yet been
-handed to the player, when opening the save charged a nerve** — `main._write_dawn_for_a_resumed_run()`,
-called right after `main._start()` (its `DayDirector`) builds the retry, before the title, or the title and then
-the day brief, is ever shown — **and written `day_under_way: true` the instant she actually starts
-playing a day**: continuing from the title on a fresh run, from the day brief a resumed one opens
-on, or from the previous day's own end-of-day message straight into the next day, which has no gate
-at all between the two. **On day 1 that is the end of the opening shot**, which stands between the
-title (or the resumed day's brief) and her first step, a fresh start's and a resumed one's alike. Opening a save whose day was under way costs a nerve and gives the day
-back, and *"either it saves with one less nerve and a cleared "during active game" flag. or you
-defer saving to the actual day start"* is why that charge is written at once, with no day under
-way: a kill at any instant then finds exactly what is on screen, never a free retry of a day that
-was started and never a second charge for one abandoned day. **A save written between days charges
-nothing when it is opened, so opening it writes nothing**: the file already says `day_under_way:
-false`, which is all a rewrite would record, and the next write is the `true` one when the day is
-started. **A fresh run writes nothing at boot at all** — merely opening the game to look at the
-title is not playing it, and there is no earlier charge on disk to protect — so the first write a
-fresh run or a held restart's next run ever makes is the `true` one, the instant its own title is
-actually dismissed (on day 1, when the opening shot ends); a save never appears just from looking at the title screen. When the charge
-ends the run the save is deleted and nothing is written. The end of a day writes the same
-`false` that a charged opening does, at the moment the day ends rather than at a dawn nothing
-stands behind: as its end-of-day message comes up on a won day or a day run out by its clock, and
-in the frame of the loss on a day lost to the baby crying or to a hard fail, before the beat that
-shows its cause (see "A lost day shows what caused it"), so closing the game inside that beat
-takes nothing back. Nothing else writes: losing focus, a phone sending the game to the background,
-closing the window and quitting all still do what they always have — the game still pauses on focus
-loss (M161), the run log still closes — but none of them changes what a save holds, since a save is
-the run and the day, never the moment inside one (PLAYTEST-82).
+**Written `day_under_way: false` the instant a resumed run's own retry exists but has not yet been handed to the
+player, when opening the save charged a nerve** — `take_up()` (`game/crates/saves-and-counts/src/resume.rs`)
+charges it, and the dawn is written once the retry is built, before the title, or the title and then the day
+brief, is ever shown — **and written `day_under_way: true` the instant she actually starts playing a day**:
+continuing from the title on a fresh run, from the day brief a resumed one opens on, or from the previous day's
+own end-of-day message straight into the next day, which has no gate at all between the two. **On day 1 that is
+the end of the opening shot**, which stands between the title (or the resumed day's brief) and her first step, a
+fresh start's and a resumed one's alike. Opening a save whose day was under way costs a nerve and gives the day
+back, and *"either it saves with one less nerve and a cleared "during active game" flag. or you defer saving to
+the actual day start"* is why that charge is written at once, with no day under way: a kill at any instant then
+finds exactly what is on screen, never a free retry of a day that was started and never a second charge for one
+abandoned day. **A save written between days charges nothing when it is opened, so opening it writes nothing**:
+the file already says `day_under_way: false`, which is all a rewrite would record, and the next write is the
+`true` one when the day is started. **A fresh run writes nothing at boot at all** — merely opening the game to
+look at the title is not playing it, and there is no earlier charge on disk to protect — so the first write a
+fresh run or a held restart's next run ever makes is the `true` one, the instant its own title is actually
+dismissed (on day 1, when the opening shot ends); a save never appears just from looking at the title screen.
+When the charge ends the run the save is deleted and nothing is written. The end of a day writes the same
+`false` that a charged opening does, at the moment the day ends rather than at a dawn nothing stands behind: as
+its end-of-day message comes up on a won day or a day run out by its clock, and in the frame of the loss on a
+day lost to the baby crying or to a hard fail, before the beat that shows its cause (see "A lost day shows what
+caused it"), so closing the game inside that beat takes nothing back. Nothing else writes: losing focus, a phone
+sending the game to the background, closing the window and quitting all still do what they always have — the
+game still pauses on focus loss (M161), the run log still closes — but none of them changes what a save holds,
+since a save is the run and the day, never the moment inside one (PLAYTEST-82).
 
-**A save holds the run, never the moment inside a day.** The run's registered parts (`run.run_parts()`; `run.run_parts().run_data()["state"]` is the ones in the snapshot) — the seed,
-the day, nerves, resistance progress, scars, consumed one-shot events, the block arcs the run's own
-history has moved, where she settled each day and the run's clock — plus the facts that ride beside
-it: whether a day was under way when the file was written, which section of the escape it is in, if
-any (see "The escape, which is the run's ending"), which alley tiles the resistance has already used
-for a completed mark, so a mark on a later day does not reuse one it does not have to, the posters
-and the fenced park, **the run's mode, and its latest checkpoint** (see "Two modes"). A save written
-before there were two modes loads as a normal run, and one written before there were checkpoints
-goes back to day 1 of its own city when its nerves run out; neither changes
-`GameSave.FORMAT_VERSION`. Her position and heading, the meter and the sleepiness, the day's own
-clock, every event instance and the crowd are not saved; the city and each day's plan need none of this either, since both are functions of the seed
-and the day. Recording the moment itself would have to carry the crowd, every event instance and
-the random state, with every later change to any of them owing the save format its compatibility —
-the largest option, for a requirement (quitting is never an escape) a lost-day penalty already
-satisfies at dawn instead.
+**A save holds the run, never the moment inside a day.** The run's parts (`RunState::run_data()`; the ones under
+its `"state"` are those in the snapshot) — the seed, the day, nerves, resistance progress, scars, consumed
+one-shot events, the block arcs the run's own history has moved, where she settled each day and the run's clock
+— plus the facts that ride beside it: whether a day was under way when the file was written, which section of
+the escape it is in, if any (see "The escape, which is the run's ending"), which alley tiles the resistance has
+already used for a completed mark, so a mark on a later day does not reuse one it does not have to, the posters
+and the fenced park, **the run's mode, and its latest checkpoint** (see "Two modes"). A save written before
+there were two modes loads as a normal run, and one written before there were checkpoints goes back to day 1 of
+its own city when its nerves run out; neither changes `FORMAT_VERSION`. Her position and heading, the meter and
+the sleepiness, the day's own clock, every event instance and the crowd are not saved; the city and each day's
+plan need none of this either, since both are functions of the seed and the day. Recording the moment itself
+would have to carry the crowd, every event instance and the random state, with every later change to any of them
+owing the save format its compatibility — the largest option, for a requirement (quitting is never an escape) a
+lost-day penalty already satisfies at dawn instead.
 
-**Opening a game whose save says a day was under way loses that day**, through the same code path
-an ordinary lost day takes: one nerve, the resistance given back, the same day again, the last
-nerve doing exactly what it does there — a hard run ends, a normal one goes back to its
-checkpoint. **The title comes up on every boot of a day that has
-a save to come back to**, with the street outside her own front door running behind it exactly as
-it does for a fresh run. Pressing start with a save on disk brings up the day brief instead of
-starting the day outright — the screen `DaySummary` draws between days, carrying the day, the
-nerves and the morning's own line for the calendar day, plus the line that a day was lost to
-leaving it when the load itself charged the nerve above. Continuing from the day brief is the
-moment the day actually starts, and the moment the first of the two writes above says so. If the
-load spends a hard run's last nerve, the day brief never shows at all — the ending does, the same
-screen and the same continue any other run-ending reaches. If it spends a normal run's, the day brief
-shows the checkpoint's day, with five stars and the line *"Left before the day ended. That was the
-last nerve — back to day 8."* A save written once a day has already
-ended at its own summary, or at a day brief before it is ever continued past, costs nothing:
-opening it again finds the same nerve count and shows the same screen, and pressing on from there
-is what actually spends anything.
+**Opening a game whose save says a day was under way loses that day**, through the same code path an ordinary
+lost day takes: one nerve, the resistance given back, the same day again, the last nerve doing exactly what it
+does there — a hard run ends, a normal one goes back to its checkpoint. **The title comes up on every boot of a
+day that has a save to come back to**, with the street outside her own front door running behind it exactly as
+it does for a fresh run. Pressing start with a save on disk brings up the day brief instead of starting the day
+outright — the summary screen (`game/crates/screens/src/summary.rs`) draws between days, carrying the day, the
+nerves and the morning's own line for the calendar day, plus the line that a day was lost to leaving it when the
+load itself charged the nerve above. Continuing from the day brief is the moment the day actually starts, and
+the moment the first of the two writes above says so. If the load spends a hard run's last nerve, the day brief
+never shows at all — the ending does, the same screen and the same continue any other run-ending reaches. If it
+spends a normal run's, the day brief shows the checkpoint's day, with five stars and the line *"Left before the
+day ended. That was the last nerve — back to day 8."* A save written once a day has already ended at its own
+summary, or at a day brief before it is ever continued past, costs nothing: opening it again finds the same
+nerve count and shows the same screen, and pressing on from there is what actually spends anything.
 
-**A save written inside the escape comes up the same way.** The escape's own boot always knows
-which section a save named — `run.facts().escape_section()`, restored before the section is built, is
-what decides whether the building or the city is built at all, not only where she stands inside
-it — and a save closed mid-city-section reopens in the city rather than being rebuilt underneath
-her from the hallway. What is asked first is whether this boot is **reading that section off a
-file** rather than carrying it forward from a won day 14 handed over earlier in the same process:
-the two reach the same boot with the same non-empty `escape_section`, and the only thing that
-tells them apart is whether the value was already on the run its sitting carried before the save
-was read or only arrived from the file — see `RunFlow.Opening.ESCAPE_RESUMED`, set in `main._ready()`. A genuine resume
-answers the
-title first, the same screen a resumed day answers first — paused rather than run behind, since
-the section it stands in front of has no city day's worth of scenery to keep moving for its own
-sake — and pressing start raises that section's own brief over the world already built behind it
-rather than reloading anything; the handover reload from a won day 14 answers `false` and opens
-straight on the brief, since nothing about walking into the escape she just earned should feel
-like reopening a save.
+**A save written inside the escape comes up the same way.** The escape's own boot always knows which section a
+save named — `run.facts().escape_section()`, restored before the section is built, is what decides whether the
+building or the city is built at all, not only where she stands inside it — and a save closed mid-city-section
+reopens in the city rather than being rebuilt underneath her from the hallway. What is asked first is whether
+this boot is **reading that section off a file** rather than carrying it forward from a won day 14 handed over
+earlier in the same process: the two reach the same boot with the same non-empty `escape_section`, and the only
+thing that tells them apart is whether the value was already on the run its sitting carried before the save was
+read or only arrived from the file — see `Opening::EscapeResumed` (`game/crates/day-flow/src/flow.rs`). A
+genuine resume answers the title first, the same screen a resumed day answers first — paused rather than run
+behind, since the section it stands in front of has no city day's worth of scenery to keep moving for its own
+sake — and pressing start raises that section's own brief over the world already built behind it rather than
+building anything anew; the handover from a won day 14 (`Opening::EscapeHandedOver`) opens straight on the
+brief, since nothing about walking into the escape she just earned should feel like reopening a save.
 
-**A save a newer build cannot read is dropped for a fresh title screen, never half-loaded.**
-`GameSave.FORMAT_VERSION` is what a build compares — an ordinary release never bumps it, so a
-newer build still finds an older one's save, and only a change to the shape a save carries, or to
-the city a seed generates (a save names the blocks, tiles and arcs of its seed's city), drops one. The build that wrote a save is recorded alongside it for a person to read, never compared
-against; releasing a newer build must not by itself throw an old save away.
+**A save a newer build cannot read is dropped for a fresh title screen, never half-loaded.** `FORMAT_VERSION` is
+what a build compares — an ordinary release never bumps it, so a newer build still finds an older one's save,
+and only a change to the shape a save carries, or to the city a seed generates (a save names the blocks, tiles
+and arcs of its seed's city), drops one. The build that wrote a save is recorded alongside it for a person to
+read, never compared against; releasing a newer build must not by itself throw an old save away.
 
 **The held restart clears the save.** Both the pause screen and the day summary offer it, and
 starting over is what it has always meant — no new control is drawn for clearing it
 ([PLAYTEST-80](playtests/PLAYTEST-80.md) asked for none), but the deletion shows the save symbol
 below like any other change in the save state.
 
-A small symbol appears in a corner at each change in the save state, on whatever screen is up —
-twice in an ordinary day: once when it starts, once when the day ends, which is as the day brief or
-the end-of-day message comes up for the next one, or, on a day lost to the baby crying or to a
-hard fail, as the beat that shows the loss's cause begins, the symbol showing over the frozen
-frame. It names no key and is not a danger cue; it is the only thing that ever
-tells the player a save changed at all, since saving itself is otherwise silent. **Every change
-shows it from the moment the change starts, fully shown for at least one second, counted from when
-it appears, and for as long as any change is still unanswered; it then fades over 1.5s, with no
-hold after the answer** *(cozy-pelican: "we should show it until it is fully confirmed saved", and
-"okay always show it. but show it for at least a second")*. **Deleting the save file is a change
-too** *("show deleting the save file with a save symbol as well. every change in the save state
-needs to show the symbol")*: a run's end deletes it (`RunCalendar._end_run()`: a day that ends a
-hard run, the charge a reopened hard run's save pays when it was the last nerve, a hard run's last
-nerve lost in the escape, and the escape walked out), and
-so does the held restart, and each shows the symbol with the same timings and the same strike. On
-the web a deletion is kept only once IndexedDB has dropped the file, so `GameSave.clear()` runs the
-same copy a write does, with its retry and its timeout: the engine copies a removal on its own too,
-a frame later, but tells nobody how it went, and the symbol needs an answer to wait for. The held
-restart reloads the scene, and so does the hand-over from a won day 14 to the escape; before either
-reload the symbol, when it is up, is handed to the sitting `main` keeps at the scene tree's root, so it stays up through the
-reload and settles on the freshly booted title or escape with its minimums running. A restart with no save left to
-delete — the run had already ended and deleted it — changes nothing, so it shows nothing. **`GameSave`
-announces every write and deletion itself, on `EventBus`, and the symbol is the one thing that
-listens**, so the browser's answer to a save still unanswered reaches it even after a scene reload
-has freed the part of the game that saved — an end-of-day save retried while the restart is held,
-day 14's own save at the hand-over to the escape — and the symbol fades once every change is
-answered. Each write and each deletion carries its own id, on its announcement and on its answer,
-so an answer settles the change it belongs to and no other: a change announced before a reload, to
-a symbol that did not live through it, settles nothing on the one that replaced it. A save beginning while the symbol fades or is gone
-brings it back to full and restarts the second; one beginning while it is fully shown does not
-restart it, though the symbol still waits for that save's answer. Off the web the file closing is
-the confirmation. On the web the file is only in the page's memory until the browser copies it into IndexedDB, the one copy
-a reload finds, so `GameSave` starts that copy itself and waits for IndexedDB's own answer; a
-second save while one is still unanswered keeps the symbol fully shown until both are answered,
-whichever of them is still out. A copy that fails
-is tried once more after dropping every database connection the page holds, since a connection
-the browser has dropped (iOS Safari does, from a page left in the background) is otherwise never
-reopened and every later copy fails until a reload. A copy that has not answered after
-`GameSave.FLUSH_TIMEOUT_SECONDS` of drawn frames counts as failed, so the symbol cannot stay up for
-good; a frame adds at most a quarter second to that wait, so a tab hidden for an hour and brought
-back does not fail a copy the browser had no chance to answer.
+A small symbol appears in a corner at each change in the save state, on whatever screen is up — twice in an
+ordinary day: once when it starts, once when the day ends, which is as the day brief or the end-of-day message
+comes up for the next one, or, on a day lost to the baby crying or to a hard fail, as the beat that shows the
+loss's cause begins, the symbol showing over the frozen frame. It names no key and is not a danger cue; it is
+the only thing that ever tells the player a save changed at all, since saving itself is otherwise silent.
+**Every change shows it from the moment the change starts, fully shown for at least one second, counted from
+when it appears, and for as long as any change is still unanswered; it then fades over 1.5s, with no hold after
+the answer** *(cozy-pelican: "we should show it until it is fully confirmed saved", and "okay always show it.
+but show it for at least a second")*. **Deleting the save file is a change too** *("show deleting the save file
+with a save symbol as well. every change in the save state needs to show the symbol")*: a run's end deletes it
+(`RunCalendar::end_run()`: a day that ends a hard run, the charge a reopened hard run's save pays when it was
+the last nerve, a hard run's last nerve lost in the escape, and the escape walked out), and so does the held
+restart, and each shows the symbol with the same timings and the same strike. A deletion is answered like a
+write (`GameSave::clear()`). The held restart starts the world anew, and so does the hand-over from a won day 14
+to the escape; the symbol (`SaveSign`, `game/crates/screens/src/save_sign.rs`) lives as long as the sitting,
+over every new start, so it stays up through either and settles on the freshly booted title or escape with its
+minimums running. A restart with no save left to delete — the run had already ended and deleted it — changes
+nothing, so it shows nothing. **`GameSave` tells of every write and deletion itself (`Told::SaveWritten`,
+`Told::SaveDeleted` and their answers), and the symbol is what listens**, so an answer reaches it even after a
+new start has dropped the part of the game that saved — an end-of-day save while the restart is held, day 14's
+own save at the hand-over to the escape — and the symbol fades once every change is answered. Each write and
+each deletion carries its own id, on its announcement and on its answer, so an answer settles the change it
+belongs to and no other: a change announced before a reload, to a symbol that did not live through it, settles
+nothing on the one that replaced it. A save beginning while the symbol fades or is gone brings it back to full
+and restarts the second; one beginning while it is fully shown does not restart it, though the symbol still
+waits for that save's answer. The browser's `localStorage` answers each change as it is made, kept or refused
+(`game/crates/shell/src/kept.rs`); a second save while one is still unanswered keeps the symbol fully shown
+until both are answered, whichever of them is still out.
 
-**When a save cannot be kept, the symbol shows with a strike through it** *("if saving is
-unavailable it should show up with a strike through")*, fully shown for at least ten seconds
-counted from the moment it became struck, however fast the failure came back, and then faded the
-same way *("if it fails it show for at least 10s")*: a flush that times out after five seconds
-shows the struck picture until fifteen. **Only the newest save decides the picture**
-*(golden-otter: "if a new save succeeds it doesn't really matter if an old save failed. only the
-latest save action matters")*: the save or deletion started last strikes it when it is not kept,
-at once even while an older one is still out, and clears the strike when it is kept, even with an
-earlier failure's ten seconds unspent, after which the plain symbol owes only its second. An older
-save's answer decides nothing, in whichever order it arrives: an older failure answered after the
-newest was kept strikes nothing, and an older success answered after the newest failed clears
-nothing. Every failure of the newest save restarts its ten seconds, and a new save still
-unanswered does not hide a failure already known. A save is not kept when the file
-could not be written, the copy failed on its retry or never answered, or the browser refused the
-page storage at boot (`OS.is_userfs_persistent()` false, asked at every save), in which case the
-game plays on from memory and nothing survives a reload. A run `GameSave._uses_save()` refuses on
-purpose — a dev flag, a headless run, a web page that used a debug parameter — is not a save that
-failed, and draws nothing at all.
+**When a save cannot be kept, the symbol shows with a strike through it** *("if saving is unavailable it should
+show up with a strike through")*, fully shown for at least ten seconds counted from the moment it became struck,
+however fast the failure came back, and then faded the same way *("if it fails it show for at least 10s")*.
+**Only the newest save decides the picture** *(golden-otter: "if a new save succeeds it doesn't really matter if
+an old save failed. only the latest save action matters")*: the save or deletion started last strikes it when it
+is not kept, at once even while an older one is still out, and clears the strike when it is kept, even with an
+earlier failure's ten seconds unspent, after which the plain symbol owes only its second. An older save's answer
+decides nothing, in whichever order it arrives: an older failure answered after the newest was kept strikes
+nothing, and an older success answered after the newest failed clears nothing. Every failure of the newest save
+restarts its ten seconds, and a new save still unanswered does not hide a failure already known. A save is not
+kept when the browser refuses it (its store is full or not allowed, or the browser lets a page keep nothing), in
+which case the game plays on from memory and nothing survives a reload. A run `uses_save()` refuses on purpose —
+a dev flag, a run without a window, a web page that used a debug parameter — is not a save that failed, and
+draws nothing at all.
