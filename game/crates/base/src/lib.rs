@@ -37,6 +37,7 @@ mod game_enums;
 pub mod ground_rule;
 pub mod ground_shape;
 pub mod hash;
+pub mod held_way;
 pub mod her_ground;
 pub mod her_numbers;
 mod json;

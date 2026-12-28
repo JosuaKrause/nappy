@@ -16,9 +16,6 @@ pub(crate) enum Action {
 /// The four that move her, in the order the old code asks a key for them.
 pub(crate) const WAYS: [Action; 4] = [Action::Left, Action::Right, Action::Up, Action::Down];
 
-/// Below this a way is none: the average of what the project's file says for the four, each 0.2.
-const NO_WAY: f32 = 0.2;
-
 impl Action {
     /// The keys that hold it: the arrow, then the letter.
     fn keys(self) -> [Option<Key>; 2] {
@@ -101,22 +98,10 @@ impl Held {
         holds.ours.map_or(by_key, |ours| ours.max(by_key))
     }
 
-    /// The way that is held, no longer than 1: `Input.get_vector()` of the four.
+    /// The way that is held, no longer than 1 (`base::held_way`).
     pub fn way(&self) -> Vec2 {
-        let way = Vec2 {
-            x: self.strength(Action::Right) - self.strength(Action::Left),
-            y: self.strength(Action::Down) - self.strength(Action::Up),
-        };
-        let length = way.length();
-        if length <= f64::from(NO_WAY) {
-            Vec2::ZERO
-        } else if length > 1.0 {
-            way / length
-        } else {
-            // Each number in 32 bits, as the engine has them.
-            let length = length as f32;
-            way * f64::from((length - NO_WAY) / (1.0 - NO_WAY) / length)
-        }
+        let ways = [Action::Left, Action::Right, Action::Up, Action::Down];
+        base::held_way::held_way(ways.map(|way| self.strength(way)))
     }
 }
 

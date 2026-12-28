@@ -140,7 +140,7 @@ impl Her {
         let travel = world.ground_rule().travel();
         let before = self.begin_the_step(delta);
         let (steering, top_speed) = self.steered(delta, keys, world);
-        self.now.velocity = eased(travel, self.now.velocity, steering, top_speed, delta);
+        self.now.velocity = travel.eased(self.now.velocity, steering, top_speed, delta);
         if steering != Vec2::ZERO {
             self.now.facing = turned(self.now.facing, steering.normalized(), delta);
         }
@@ -482,16 +482,6 @@ impl TakesHerPlace for Her {
 /// The seconds of a step before the first one has said how long it is.
 fn a_step() -> f64 {
     1.0 / 30.0
-}
-
-/// Her velocity as seen, one step on from `from`: toward `heading` at `speed` px of ground a second, or toward standing. She
-/// goes the way she is steered on the screen, and speeds up and slows over the ground, so up the screen she is seen to go
-/// slower and takes as long to get there.
-fn eased(travel: &UnshortenedGround, from: Vec2, heading: Vec2, speed: f64, delta: f64) -> Vec2 {
-    let going = travel.of_seen(from);
-    let speed = if heading == Vec2::ZERO { 0.0 } else { speed };
-    let wanted = travel.of_seen(travel.step(heading, speed));
-    travel.seen(going.move_toward(wanted, tuning::quickness(going, wanted) * delta))
 }
 
 /// She and the stroller turn toward `target` by as much as a step lets them.
