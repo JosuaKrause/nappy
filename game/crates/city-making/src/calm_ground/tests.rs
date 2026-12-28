@@ -1,9 +1,31 @@
 use super::*;
 use crate::tests::stand_ins::{roads_of, sizes_named};
+use base::CitySizes;
 use facts::CityDraft;
 
 fn block(x: i32, y: i32) -> CellRect {
     CellRect::new(x, y, 1, 1)
+}
+
+/// The shortest day there can be, on the game's own streets: the least walk to calm ground in a straight line, the calm
+/// stretch from what that walk banked, and the walk home. It stays near the minute the day is aimed at, so that dusk is a
+/// grace and not the opponent: a floor under half a minute would be a day over before it starts.
+#[test]
+fn the_shortest_day_there_can_be_is_near_a_minute_and_leaves_dusk_far_off() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let (up, across) = (lattice.up(), lattice.across());
+    let tile = (up.period_px() + across.period_px()) / (up.period() + across.period()) as f64;
+    let leg = least_walk_to_calm(&lattice) as f64 * tile / tuning::WALK_SPEED;
+    let banked = tuning::SLEEPINESS_GAIN_WALKING * leg;
+    let zone = tuning::CALM_ZONE_BLOCKS * tuning::CALM_ZONE_BLOCKS;
+    let stretch = (tuning::METER_MAX - banked) / tuning::sleepiness_gain_calm(zone as f64);
+    let shortest = leg + stretch + leg;
+    assert!(shortest > 30.0, "{shortest} s is no walk at all");
+    assert!(shortest < 90.0, "{shortest} s is far past the minute");
+    for day in 1..=tuning::RUN_LENGTH_DAYS {
+        let whole = tuning::day_length(day);
+        assert!(shortest < whole * 0.6, "day {day}: {shortest} s of {whole}");
+    }
 }
 
 /// Periods of 19 and 14 on blocks of eight: 36 tiles, so three blocks clear it across and four down.
