@@ -4,6 +4,9 @@
 //! It only reads the play, so a day is the same with everything on and without. **Off, a picture asks the switches and nothing
 //! else**, and a step keeps her way for the map alone: one distance compared.
 
+mod frame_trace;
+
+use self::frame_trace::KeptTrace;
 use crate::front::{Stands, paper};
 use crate::{City, Play};
 use base::{Bucket, Cell, DrawKind, FrameTiming, Json, NoFrameTiming, RunTrace};
@@ -61,6 +64,7 @@ pub(crate) struct DebugView {
     watch: FrameWatch,
     /// The record of every picture, where the address asks for one.
     record: Option<Ledger>,
+    trace: Option<KeptTrace>,
     bursts: Bursts,
     shots: Shots,
     build: String,
@@ -118,6 +122,7 @@ impl DebugView {
             record: config
                 .asks_for_a_frame_record()
                 .then(|| Ledger::new(CAPACITY, DISPLAY_BUDGET)),
+            trace: config.asks_for_a_frame_trace().then(KeptTrace::default),
             bursts: Bursts::default(),
             shots: Shots::default(),
             build: build.to_owned(),
@@ -243,6 +248,9 @@ impl DebugView {
     /// Which screen stands over the walk now: the readout, the graph and the map come and go with it. Asked in each picture,
     /// and only a change does anything, so that a key pressed behind a screen holds.
     pub fn follow_the_screens(&mut self, stands: Stands, play: &Play) {
+        if let Some(trace) = &mut self.trace {
+            trace.cover(stands != Stands::Nothing);
+        }
         let is_walked = matches!(play.day().flow().moment(), Moment::Walking(_))
             && play.flow().mode() == Mode::Walking;
         if self.stood.replace((stands, is_walked)) == Some((stands, is_walked)) {
@@ -349,6 +357,13 @@ impl DebugView {
             }
             keep_the_manifest(manifest, page);
             play.log_mut().take(&mut trace);
+        }
+        if let Some(trace) = &mut self.trace {
+            let shown = [
+                self.switches.writes_the_readout(),
+                self.switches.shows(DebugLayer::Graph),
+            ];
+            trace.presented(microseconds(took.now), took.calls, shown, play);
         }
         let longest_step_ms = std::mem::take(&mut self.longest_step_ms);
         if self.switches.writes_the_readout() {
@@ -536,21 +551,26 @@ impl DebugView {
     }
 
     pub fn keeps_a_record(&self) -> bool {
-        self.record.is_some()
+        self.record.is_some() || self.trace.is_some()
     }
 
-    /// The record as a file. The picture in which it is made is not kept: making it is the slowest thing in it.
+    /// The record as a file, or the trace where one is kept: the page has one link for the two. The picture in which it is made is not kept: making it is the slowest thing in it.
     pub fn file(&mut self, seed: i64, time_of_day: &str) -> Option<(String, String)> {
-        let record = self.record.as_mut()?;
         let (width, height) = self.drawn;
         let text = |words: &str| Json::Text(words.to_owned());
-        let file = record.report(&[
+        let about = [
             ("build", text(&self.build)),
             ("run_seed", Json::Whole(seed)),
             ("drawn_width", Json::Whole(width)),
             ("drawn_height", Json::Whole(height)),
             ("saved_at", text(time_of_day)),
-        ]);
+        ];
+        if let Some(trace) = &self.trace {
+            let name = format!("nappy-frame-trace-seed{seed}-{time_of_day}.json");
+            return Some((name, trace.file(&about)));
+        }
+        let record = self.record.as_mut()?;
+        let file = record.report(&about);
         record.keep_this_picture(false);
         Some((format!("nappy-frames-seed{seed}-{time_of_day}.json"), file))
     }

@@ -1,6 +1,7 @@
 //! The game as it is played: a run, its city, the day, and **the order of a step**.
 
-use crate::day::DayInTheMaking;
+use crate::cordon;
+use crate::day::{DayInTheMaking, StreetsInTheMaking};
 use crate::evening::day_over;
 use crate::events::AmongTheOthers;
 use crate::indoors::Indoors;
@@ -96,6 +97,7 @@ struct Moved {
     camera: bool,
     events: bool,
     crowd: bool,
+    cordon: bool,
 }
 
 impl Moved {
@@ -105,8 +107,8 @@ impl Moved {
             StepPart::CameraDrawnTo => self.camera = true,
             StepPart::Events => self.events = true,
             StepPart::Crowd => self.crowd = true,
+            StepPart::Resistance => self.cordon = true,
             StepPart::Header
-            | StepPart::Resistance
             | StepPart::CarsMakeWay
             | StepPart::Day
             | StepPart::LedByAScene
@@ -256,10 +258,20 @@ fn world_of<'a>(indoors: &'a Option<Indoors>, city: &'a CityNow<'_>) -> &'a dyn 
 
 /// How far a dawn is. **It is made in pieces**, so that no picture waits for the whole of it.
 enum Dawning {
+    /// Its ground is painted, and its streets are being laid.
+    Painted(Box<StreetsInTheMaking>),
     /// Its streets stand, and its events are being placed.
     Begun(Box<DayInTheMaking>),
     Planned(Box<Day>),
+    /// Her walk's events have begun, and what stands round her is being drawn.
+    Draws(Box<(Day, Events)>),
     Happens(Box<(Day, Events)>),
+    /// The ground is laid, and what lies there and the parks' people are put up.
+    Heaped(Box<(Day, Events)>),
+    /// They stand, and the resistance's day begins.
+    Peopled(Box<(Day, Events)>),
+    /// What she comes to in her first steps is being drawn.
+    DrawsAhead(Box<(Day, Events)>),
     Laid(Box<(Day, Events)>),
     Done(Box<(Day, Events)>),
 }
@@ -514,8 +526,13 @@ impl Play {
                 match self.indoors.as_ref().and_then(Indoors::walked) {
                     Some(building) => building.solid_within(near, &mut self.solid),
                     None => {
-                        let owners: [&dyn SolidThings; 4] =
-                            [&city.houses, &city.walls, &city.things, &city.dressing];
+                        let owners: [&dyn SolidThings; 5] = [
+                            &city.houses,
+                            &city.walls,
+                            &city.things,
+                            &city.dressing,
+                            &city.cordon,
+                        ];
                         for owner in owners {
                             owner.solid_within(near, &mut self.solid);
                         }
@@ -830,6 +847,11 @@ impl Play {
         (self.run, self.log)
     }
 
+    /// Whether this run writes its log.
+    pub(crate) fn keeps_a_log(&self) -> bool {
+        self.log.is_open()
+    }
+
     /// The log of this run, for what the page alone knows.
     pub fn log_mut(&mut self) -> &mut RunLog {
         &mut self.log
@@ -968,6 +990,12 @@ impl Play {
         if !self.config.leaves_out_the_crowd() {
             self.people.draw(of_the_crowd, &glows, made, list);
         }
+        cordon::draw(
+            &city.cordon,
+            drawn_at(self.moved.cordon, between),
+            made,
+            list,
+        );
         self.cast = [
             of_the_street,
             of_the_day.clone(),
@@ -1121,8 +1149,9 @@ impl Play {
         });
         let pictures = &self.made.pictures;
         self.events.draw(1.0, &[], pictures, &mut self.ahead);
-        if let Some(indoors) = self.indoors.as_ref().filter(|here| here.walked().is_some()) {
-            indoors.draw(&mut self.ahead);
+        match self.indoors.as_ref().filter(|here| here.walked().is_some()) {
+            Some(indoors) => indoors.draw(&mut self.ahead),
+            None => cordon::draw(&self.city.cordon, 1.0, &self.made, &mut self.ahead),
         }
         self.ahead.sheets(pictures)
     }

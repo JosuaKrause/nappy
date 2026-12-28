@@ -7,6 +7,7 @@
 mod chalk_marks;
 mod city;
 mod comers;
+mod cordon;
 mod dawn;
 mod day;
 mod debug_view;

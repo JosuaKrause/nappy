@@ -200,7 +200,10 @@ impl CordonLook {
         };
         let (mut him, mut arm, mut arm_names) = (Vec::new(), Vec::new(), Vec::new());
         for side in SIDES {
-            for way in WAYS {
+            for (number, way) in WAYS.into_iter().enumerate() {
+                // **One with the poles turns by quarters** and is drawn in no slanting way, so none has a picture of one.
+                let is_drawn = number % 2 == 0;
+                let mut find = |name: &str| is_drawn.then(|| find(name)).flatten();
                 for frame in 0..=STANDING {
                     let name = format!(
                         "illustrated/policeman-carrying/{side}_{way}_{}",

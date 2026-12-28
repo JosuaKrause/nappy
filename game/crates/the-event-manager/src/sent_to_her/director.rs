@@ -562,6 +562,15 @@ impl SendsToHer for Director {
             SendAsk::TheGroundRound(at, reach) => self
                 .draw_round(at, reach, around)
                 .map_or(Sent::Nothing, Sent::Placed),
+            SendAsk::AFewOfTheGroundRound(at, reach, few) => {
+                match units_ahead::draw_a_few_round(at, reach, few, around) {
+                    Some(drawn) => {
+                        self.owe_those_for_her_walk(&drawn, around);
+                        Sent::Placed(drawn)
+                    }
+                    None => Sent::Nothing,
+                }
+            }
             SendAsk::OnHerRoute {
                 rows,
                 size,

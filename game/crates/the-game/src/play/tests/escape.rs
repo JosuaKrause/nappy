@@ -707,7 +707,8 @@ fn the_escape_on_demand_ends_no_run() {
     put(&mut play, threshold);
     walk(&mut play, Vec2::ZERO, 1);
     assert_eq!(play.flow().mode(), Mode::Epilogue);
-    assert_eq!(play.run().header().ending(), Ending::None);
+    let header = play.run().header();
+    assert_eq!((header.ending(), header.day()), (Ending::None, 1));
 }
 
 /// The log knows no street while she is in the building, though it lies on the same places as the city's.
@@ -724,4 +725,19 @@ fn the_log_says_the_buildings_floor_and_no_street() {
     let stood = lines.iter().find(|line| line.contains("stood still"));
     let stood = stood.unwrap_or_else(|| panic!("{lines:?}"));
     assert!(stood.contains("the building's floor"), "{stood}");
+}
+
+/// What is planned for the streets round her stands there before she sets out, behind the brief, and no street near her waits
+/// for its draw.
+#[test]
+fn what_is_round_her_stands_there_behind_the_brief() {
+    let play = run_in(Section::City, |_| {});
+    let (her, living) = (at(&play), play.events().living());
+    let reach = living.stream_radius();
+    let plans = play.events().plans().plans().iter();
+    let near = plans.filter(|plan| plan.placed_at().distance_to(her) < reach / 2.0);
+    let near = near.count();
+    assert!(near > 3, "{near} round her");
+    assert!(living.ids().len() >= near, "{near} are planned there");
+    assert_eq!(play.events().undrawn_within(her, reach), 0);
 }

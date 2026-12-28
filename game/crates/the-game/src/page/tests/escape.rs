@@ -209,7 +209,7 @@ fn the_pause_shuts_the_doors_and_the_meters_come_in_behind_the_last() {
     desk.press(&mut page, Key::Escape);
     assert_eq!(page.front.stands(), Stands::Pause);
     crate::play::tests::put(play_in(&mut page), exit);
-    for _ in 0..10 {
+    for _ in 0..60 {
         desk.show(&mut page, 1, 0.0, &[]);
     }
     assert_eq!(section(&page), Section::Building, "the game is stopped");
