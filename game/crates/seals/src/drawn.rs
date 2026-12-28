@@ -24,9 +24,14 @@ pub(crate) fn lattice() -> StreetLattice {
 }
 
 pub(crate) fn rows() -> EventCatalogue {
+    rows_on(&lattice())
+}
+
+/// The rows as `lattice` builds them.
+pub(crate) fn rows_on(lattice: &StreetLattice) -> EventCatalogue {
     EventCatalogue::new(
         &EventCatalogue::shipped_charger_timing(),
-        &Rc::new(lattice()),
+        &Rc::new(lattice.clone()),
     )
 }
 
@@ -94,7 +99,11 @@ pub(crate) fn city() -> City {
 }
 
 pub(crate) fn city_with(more: impl FnOnce(&mut CityDraft)) -> City {
-    let lattice = lattice();
+    city_on(lattice(), more)
+}
+
+/// The same city on the streets of `lattice`.
+pub(crate) fn city_on(lattice: StreetLattice, more: impl FnOnce(&mut CityDraft)) -> City {
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
         let offsets = lattice.offsets_at(tile);
@@ -127,7 +136,12 @@ pub(crate) fn city_with(more: impl FnOnce(&mut CityDraft)) -> City {
 
 /// The city with a street tree at the curb of the middle of each of `streets`.
 pub(crate) fn city_with_trees(streets: &[StreetId]) -> City {
-    let bare = city();
+    city_with_trees_on(lattice(), streets)
+}
+
+/// The same on the streets of `lattice`.
+pub(crate) fn city_with_trees_on(lattice: StreetLattice, streets: &[StreetId]) -> City {
+    let bare = city_on(lattice.clone(), |_| {});
     let trees: Vec<Fixture> = streets
         .iter()
         .map(|&street| {
@@ -144,7 +158,7 @@ pub(crate) fn city_with_trees(streets: &[StreetId]) -> City {
         })
         .collect();
     let fixtures = CityFixtures::new(&trees, bare.map.grid());
-    city_with(|draft| draft.lay_fixtures(fixtures))
+    city_on(lattice, |draft| draft.lay_fixtures(fixtures))
 }
 
 impl City {

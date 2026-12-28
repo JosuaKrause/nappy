@@ -1,5 +1,5 @@
 use super::*;
-use base::{CitySizes, Json, OrderedMap, StreetLattice};
+use base::{Cell, CitySizes, Json, OrderedMap, StreetId, StreetLattice};
 use facts::CityMap;
 use facts::map::city_draft::CityDraft;
 
@@ -152,4 +152,41 @@ fn a_recorded_city_keeps_what_the_atoms_promise() {
             area.block
         );
     }
+}
+
+/// The car-free streets are walked whole: no wall or door of the split ever stands across one.
+#[test]
+fn a_precinct_street_is_never_on_the_border_of_the_regions() {
+    let mut asked = 0;
+    for seed in [4242, 4245] {
+        let (_, mut draft) = recorded(seed, false);
+        assign_regions(&mut draft, &mut Random::new(5));
+        let city = draft.so_far();
+        for span in city.map.precinct_stretches() {
+            for along in span.from_block..=span.to_block {
+                let (x, y) = if span.runs_up {
+                    (span.corridor, along)
+                } else {
+                    (along, span.corridor)
+                };
+                let key = StreetId {
+                    junction: Cell::new(x as i32, y as i32),
+                    runs_up: span.runs_up,
+                };
+                let Some(street) = city.map.street_network().by_key(key) else {
+                    continue;
+                };
+                if !city.map.has_street(key) {
+                    continue;
+                }
+                asked += 1;
+                assert_eq!(
+                    region_at(city, street.a()),
+                    region_at(city, street.b()),
+                    "{seed}: {key:?}"
+                );
+            }
+        }
+    }
+    assert!(asked > 0);
 }
