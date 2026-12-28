@@ -713,11 +713,11 @@ fn a_scene_of_the_escape_is_stood_on_its_ways() {
     for (to, because) in [
         ("[3377, 768]", "not the middle of a tile"),
         ("[3376, 2800]", "off the two ways"),
-        ("[3120, 768]", "on top of where she starts"),
+        ("[3344, 768]", "too near where she starts"),
     ] {
         assert_eq!(moved(to).expect_err(because), [why], "{because}");
     }
-    let other = with(&chase, "setup.events.0.row", r#""burning_building""#);
+    let other = with(&chase, "setup.events.0.row", r#""police_patrol""#);
     assert_eq!(
         on_city(&other, &city, &[], &[])
             .0
