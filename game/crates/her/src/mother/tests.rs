@@ -551,3 +551,14 @@ fn a_walk_put_where_another_went_is_that_walk_in_all_but_how_far_she_got_under_a
         "a recording has her place after the push, so it counts into how far she got"
     );
 }
+
+/// Down from her door she ends on the very line of the sidewalk, and nothing else of her changes.
+#[test]
+fn stood_level_with_a_place_she_goes_and_looks_as_before() {
+    let mut her = made(false);
+    let before = free(&mut her, keys(EAST), 10);
+    her.stand_level_with(HOME.y() + 3.5);
+    let now = her.now();
+    assert_eq!(now.place, Vec2::new(before.place.x(), HOME.y() + 3.5));
+    assert_eq!((now.velocity, now.facing), (before.velocity, before.facing));
+}

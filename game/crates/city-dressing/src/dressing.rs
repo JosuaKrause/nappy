@@ -7,7 +7,9 @@ use crate::taken::{AsWalked, Asked, AtDawn, TakenGround};
 use crate::{ground, litter};
 use base::{Cell, Rect, Vec2};
 use facts::{BodyOwner, ChalkMarks, CityMap, CityNow, EventPlan, Today, WorldMap};
-use ports::{DaysPlans, TagNow, WhatComesToStand};
+use ports::{
+    DaysPlans, Solid, SolidNearHer, SolidOf, SolidShape, SolidThings, TagNow, WhatComesToStand,
+};
 use std::rc::Rc;
 
 /// The day's sacks and litter, and the run's tags.
@@ -210,6 +212,30 @@ impl Garbage {
         } else if placed.stops_her() {
             let tiles = placed.tiles_under(map.grid());
             today.obstruct_tiles(BodyOwner::Garbage(at as u32), &tiles, true);
+        }
+    }
+}
+
+/// What of the day's garbage stops her: the large heaps alone, each as the rectangles of its sacks and its chair drawn
+/// out to the wall it leans on. One that stands where an authored scene shows nothing stops nobody. Replaces the body
+/// of `Prop._add_the_heap()`.
+impl SolidThings for Dressing {
+    fn solid_within(&self, within: Rect, out: &mut SolidNearHer) {
+        let Some(garbage) = &self.garbage else {
+            return;
+        };
+        let shown = garbage
+            .sacks
+            .heaps()
+            .filter(|(at, _)| !garbage.unseen.contains(at));
+        for (_, heap) in shown {
+            let near = heap.solid().filter(|rect| rect.intersects(within));
+            out.extend(near.map(|rect| Solid {
+                at: rect.center(),
+                axis: Vec2::RIGHT,
+                shape: SolidShape::Rectangle(rect.size * 0.5),
+                of: SolidOf::StreetThing,
+            }));
         }
     }
 }

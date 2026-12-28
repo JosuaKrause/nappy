@@ -1,14 +1,14 @@
 //! The command `tools/game.sh steps`.
 
-use runner_and_comparer::cli;
+use runner_and_comparer::{NewGame, cli};
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let words: Vec<String> = std::env::args().skip(1).collect();
-    // No game yet: the root hands itself in here once it plays a day.
+    let mut game = NewGame::default();
     match cli::run(
         &words,
-        None,
+        Some(&mut game),
         &mut std::io::stdout().lock(),
         &mut std::io::stderr().lock(),
     ) {

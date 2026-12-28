@@ -45,6 +45,15 @@ pub(crate) struct Asked<'a> {
     pub settings: &'a Settings,
 }
 
+/// How much of a question to the judge is asked at once: the answer is the same.
+#[derive(Clone, Copy)]
+enum HowFar {
+    /// For a draw worked on ahead, which may stop after it.
+    OneStep,
+    /// For a draw that is needed now: a question in steps has the judge go through the plans at each of them.
+    ToTheAnswer,
+}
+
 /// What one row of a layout takes of its unit, where it stands and its event.
 #[derive(Clone)]
 struct Placing {
@@ -167,17 +176,21 @@ impl Job {
         if self.finished.is_some() {
             return;
         }
+        self.step(on, HowFar::OneStep);
+    }
+
+    fn step(&mut self, on: &mut Asked<'_>, how_far: HowFar) {
         self.go_on(on);
         if self.finished.is_some() {
             return;
         }
-        self.ask(on);
+        self.ask(on, how_far);
         self.go_on(on);
     }
 
     pub(crate) fn finish(&mut self, on: &mut Asked<'_>) {
         while self.finished.is_none() {
-            self.advance(on);
+            self.step(on, HowFar::ToTheAnswer);
         }
     }
 
@@ -391,19 +404,24 @@ impl Job {
         self.layout = Some(layout);
     }
 
-    /// One step of the question to the judge that is ready.
-    fn ask(&mut self, on: &mut Asked<'_>) {
+    /// The question to the judge that is ready.
+    fn ask(&mut self, on: &mut Asked<'_>, how_far: HowFar) {
         let Some(layout) = &mut self.layout else {
             return;
         };
         let row = Rc::clone(&layout.rows[layout.at]);
         let (_, id) = layout.ranked[layout.rank];
         let judged: Vec<&EventPlan> = layout.judged.iter().map(AsRef::as_ref).collect();
-        let Some(answer) = on
-            .judge
-            .go_on_with_offer(on.city, &row, location(on.book, id), &judged)
-        else {
-            return;
+        let place = location(on.book, id);
+        let answer = match how_far {
+            HowFar::OneStep => {
+                let answer = on.judge.go_on_with_offer(on.city, &row, place, &judged);
+                let Some(answer) = answer else {
+                    return;
+                };
+                answer
+            }
+            HowFar::ToTheAnswer => on.judge.offer(on.city, &row, place, &judged),
         };
         match answer {
             Some(plan) => self.laid_here(on, plan),

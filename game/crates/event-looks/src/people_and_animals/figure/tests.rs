@@ -7,7 +7,7 @@ use crate::people_and_animals::testing::{
     Every, Picture, Shot, list, near, place, seen, size, standing_at,
 };
 use base::{Color, Rect, Vec2, palette};
-use paint::Look;
+use paint::{Drawn, Look, PartOf};
 use ports::{EventSeen, FigurePose, ModelledFigure};
 use rows::event_pictures;
 use std::cell::RefCell;
@@ -451,6 +451,9 @@ fn the_policeman_runs_his_reach_behind_the_robber_and_the_nearer_of_the_two_is_d
     let shot = drawn(&chase);
     let (the_robber, the_policeman) = his(0);
     assert_eq!(shot.names(), [the_policeman.clone(), the_robber.clone()]);
+    assert_eq!(shot.loud(), [the_robber], "the policeman costs her nothing");
+    let is_his = |line: &&Drawn| line.of == PartOf::ItsCompany;
+    assert_eq!(shot.lines.iter().filter(is_his).count(), 1);
     let foot = place() + Vec2::new(-back, 0.0) + policeman.off_his_ground(running, 0, 100.0 - back);
     assert!(near(
         shot.pictures()[0].on.position,

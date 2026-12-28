@@ -74,6 +74,8 @@ pub struct LossHold {
     from: LossView,
     to: LossView,
     now: LossView,
+    /// Its middle a step ago.
+    was_at: Vec2,
     elapsed: f64,
 }
 
@@ -87,6 +89,7 @@ impl LossHold {
             framing,
             from,
             now: from,
+            was_at: from.center,
             elapsed: 0.0,
         }
     }
@@ -103,6 +106,7 @@ impl LossHold {
             return false;
         }
         self.elapsed += delta;
+        self.was_at = self.now.center;
         let share = self.eased();
         self.now = LossView {
             center: self.from.center.lerp(self.to.center, share),
@@ -118,6 +122,14 @@ impl LossHold {
     /// The view the beat holds.
     pub fn view(&self) -> LossView {
         self.now
+    }
+
+    /// The view of the picture `between` the last two steps. Its middle glides there; its zoom is the last step's.
+    pub fn drawn_from(&self, between: f64) -> LossView {
+        LossView {
+            center: self.was_at.lerp(self.now.center, between),
+            zoom: self.now.zoom,
+        }
     }
 
     /// The flash's opacity now, 0 once it has faded.
@@ -154,6 +166,7 @@ impl LossHold {
             center: self.from.center.lerp(self.to.center, share),
             zoom: f64::from(lerpf(self.from.zoom, self.to.zoom, share) as f32),
         };
+        self.was_at = self.now.center;
     }
 
     /// While it runs: the grey and the vignette over the world's `view`, and the flash over the whole `screen`. The

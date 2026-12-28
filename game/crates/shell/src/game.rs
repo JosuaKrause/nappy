@@ -1,11 +1,11 @@
 //! What the page and the game say to each other.
 
-use crate::{DaySheets, Fault, Figures, Loading, OldFiles, Settled, SheetFile, Turn};
+use crate::{Clock, DaySheets, Fault, Figures, Loading, OldFiles, Settled, SheetFile, Turn};
 use paint::card::CardWork;
 use ports::{Page, ScreenFit, ScreenInput, Store};
 
 /// What the page knows before there is a game.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Start {
     /// What stands behind `?` in the page's address.
     pub query: String,
@@ -13,6 +13,8 @@ pub struct Start {
     pub has_touch: bool,
     /// The files [`crate::run`] was asked for, in their order.
     pub texts: Vec<String>,
+    /// The device's clock, for whoever keeps one beyond a picture ([`Lent::clock`] is the same one).
+    pub clock: Clock,
 }
 
 /// What the root makes of it.

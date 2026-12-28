@@ -80,6 +80,18 @@ fn labels(model: &Summary, paper: &Paper) -> Vec<Label> {
     labels
 }
 
+/// The title of the screen, which is the loss's sentence, and where it begins.
+fn reason_and_its_top(model: &Summary, paper: &Paper) -> Option<(Label, f64)> {
+    let mut labels = labels(model, paper);
+    let mut top = column_top(&labels);
+    let has_a_heading = !model.heading.is_empty();
+    if has_a_heading {
+        top += line_height(HEADING_SIZE) + GAP;
+    }
+    let number = usize::from(has_a_heading);
+    (number < labels.len()).then(|| (labels.swap_remove(number), top))
+}
+
 /// Where the column begins: it stands in the middle of the screen with the buttons under it.
 fn column_top(labels: &[Label]) -> f64 {
     let whole = labels.iter().map(Label::height).sum::<f64>()
@@ -181,16 +193,15 @@ impl SummaryScreen {
         self.buttons.draw(offers, paper, list);
     }
 
+    /// The row of the layout the loss's sentence ends at, which who is framed alone is kept below.
+    pub fn reason_ends_at(model: &Summary, paper: &Paper) -> f64 {
+        reason_and_its_top(model, paper).map_or(0.0, |(title, top)| top + title.height())
+    }
+
     /// The loss's sentence while the beat before the screen runs, where the screen will show it, so that the
     /// words do not move when it comes up.
     pub fn draw_the_reason(model: &Summary, paper: &Paper, list: &mut DrawList) {
-        let labels = labels(model, paper);
-        let mut top = column_top(&labels);
-        if !model.heading.is_empty() {
-            top += line_height(HEADING_SIZE) + GAP;
-        }
-        let number = usize::from(!model.heading.is_empty());
-        if let Some(title) = labels.get(number) {
+        if let Some((title, top)) = reason_and_its_top(model, paper) {
             let style = Style::plain(TITLE_SIZE, TITLE).outlined(REASON_OUTLINE, 1.0);
             let middle = screen::DESIGN_SIZE.x() / 2.0;
             centered(list, paper, &title.words, middle, top, style);

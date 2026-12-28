@@ -173,11 +173,10 @@ pub(super) fn mean_at(event: &Reading<'_>, at: Vec2) -> f64 {
 
 /// What reaches `at` in `after` seconds, or now for none. **The two differ in more than the place**: what lies ahead goes
 /// by where it is on its way to and by its noise once it has begun, and leaves out whom she startled.
+/// **A barrier another outranks says here what it would give all the same**, since the strongest is found by asking each: one
+/// that answered nothing for being outranked could never become the strongest when she comes to it.
 pub(super) fn gives_at(event: &Reading<'_>, world: &dyn WorldMap, at: Vec2, after: f64) -> f64 {
     let core = event.core();
-    if core.is_outranked {
-        return 0.0;
-    }
     let is_now = after <= 0.0;
     let velocity = if is_now {
         core.velocity()
