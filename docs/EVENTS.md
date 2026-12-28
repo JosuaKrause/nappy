@@ -2733,8 +2733,8 @@ counted over the draw locations open to it, at the full share of the walls, to t
 view and ground with fewer than a hundred events in the sample takes its rate over every act. The
 rows that tree's draw placed and the director now sends ahead of her (the dog walker, the police
 patrol, the military convoy) are counted too, so that the city keeps about one event per block:
-their share of a cell goes to the rows a unit still draws. Then one probe run
-(`tests/probes/placement_cells.gd`): a view whose events per hundred draw locations came out more
+their share of a cell goes to the rows a unit still draws. Then one probe run:
+a view whose events per hundred draw locations came out more
 than a tenth off the seed's had each of its cells scaled by its own ratio, at most fifty (a bag at
 least half empty, so a refused street musician does not hand a park to the rows rare there), and
 a row whose share of a ground's events, read against every row the seed counts, was off by more
