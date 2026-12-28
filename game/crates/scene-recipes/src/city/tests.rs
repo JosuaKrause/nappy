@@ -489,6 +489,13 @@ fn a_scene_closes_the_streets_the_day_could_close() {
         late,
         ["closure.progression: rubble is not available on day 1"]
     );
+    let trees = |street: &facts::Segment| closed(street.key(), "fallen_tree").ok();
+    let fallen = streets.iter().find_map(trees).expect("a street with trees");
+    let [pit] = fallen.emptied_pits() else {
+        panic!("one tree fell");
+    };
+    let stood = map.fixtures().of_kind(Kind::StreetTree);
+    assert!(stood.iter().any(|tree| tree.tile() == *pit));
     let home = StreetId {
         junction: Cell::new(5, 6),
         runs_up: false,
@@ -501,4 +508,218 @@ fn a_scene_closes_the_streets_the_day_could_close() {
         r#"[{"segment": [5, 6, 4], "kind": "crash"}]"#,
     );
     assert_eq!(refused(&nowhere), "closure.ineligible: (5, 6, 4)");
+}
+
+fn pins_of(purpose: &str, blocks: &[&str]) -> Json {
+    let lot = |at: &&str| format!(r#"{{"blocks": [{at}], "purpose": "{purpose}"}}"#);
+    let lots: Vec<String> = blocks.iter().map(lot).collect();
+    with(&plain(), "city.lots", &format!("[{}]", lots.join(", ")))
+}
+
+#[test]
+fn each_kind_of_calm_ground_has_its_own_most() {
+    let why = "lot.count: exceeds an ordinary calm-lot quota";
+    let courts = ["1, 1, 1, 1", "3, 1, 1, 1", "5, 1, 1, 1", "7, 1, 1, 1"];
+    assert_eq!(refused(&pins_of("courtyard", &courts)), why);
+    assert_eq!(
+        refused(&pins_of("courtyard", &["1, 1, 2, 2", "5, 1, 2, 2"])),
+        why
+    );
+    assert_eq!(
+        refused(&pins_of(
+            "park",
+            &["1, 1, 2, 1", "4, 1, 2, 1", "7, 1, 2, 1"]
+        )),
+        why
+    );
+}
+
+#[test]
+fn a_moved_tree_stands_on_no_other_and_moves_once() {
+    let city = built(&plain()).expect("a plain scene");
+    let map = city.map();
+    let clear = rows::tree_pictures::widest_reach(&sizes()) * 2.0;
+    let trees = map.fixtures().of_kind(Kind::StreetTree);
+    let middle = |tile: Cell| map.grid().middle_of(tile);
+    let (from, near) = trees
+        .iter()
+        .flat_map(|tree| trees.iter().map(move |other| (tree.tile(), other.tile())))
+        .find(|(tree, other)| tree != other)
+        .expect("two trees");
+    assert!(middle(from).distance_to(middle(near)) >= clear);
+    let entry = |to: Cell| {
+        format!(
+            r#"{{"from": [{}, {}], "to": [{}, {}]}}"#,
+            from.x, from.y, to.x, to.y
+        )
+    };
+    let moved = |entries: &[String]| {
+        refused(&with(
+            &plain(),
+            "city.tree_moves",
+            &format!("[{}]", entries.join(", ")),
+        ))
+    };
+    assert!(moved(&[entry(near)]).contains("tree_moves.to: overlaps an existing street tree"));
+    let twice = moved(&[entry(near), entry(near)]);
+    assert!(twice.contains("tree_moves: duplicate source or destination"));
+}
+
+#[test]
+fn what_a_scene_closes_and_moves_lies_in_its_window() {
+    let hall = with(&recipe_of("power-station-hall.json"), "setup.day", "1");
+    let city = built(&hall).expect("the station's hall");
+    let map = city.map().whole_city();
+    let refused_as =
+        |path: &str, pin: String, why: &str| refused(&with(&hall, path, &pin)).contains(why);
+    let streets = map.street_segments();
+    assert!(streets.iter().any(|street| {
+        let (at, axis) = (street.a(), i32::from(!street.is_horizontal()));
+        let pin = format!(
+            r#"[{{"segment": [{}, {}, {axis}], "kind": "roadworks"}}]"#,
+            at.x, at.y
+        );
+        refused_as("city.closures", pin, "extent.closure: ")
+    }));
+    let trees = map.fixtures().of_kind(Kind::StreetTree);
+    assert!(trees.iter().any(|tree| {
+        let (tile, runs_up) = (tree.tile(), tree.street().runs_up);
+        [-1, 1].into_iter().any(|side| {
+            let curbs = map.lattice().streets(runs_up).curb_lanes();
+            let over = side * (curbs[1] - curbs[0]) as i32;
+            let to = tile
+                + if runs_up {
+                    Cell::new(over, 0)
+                } else {
+                    Cell::new(0, over)
+                };
+            let pin = format!(
+                r#"[{{"from": [{}, {}], "to": [{}, {}]}}]"#,
+                tile.x, tile.y, to.x, to.y
+            );
+            refused_as("city.tree_moves", pin, "extent.tree_moves: ")
+        })
+    }));
+}
+
+#[test]
+fn a_layout_is_its_own_seeds_and_belongs_to_a_lot() {
+    let lots = |context: &str, seed: &str| {
+        let pinned = pins_of("residential", &["5, 5, 1, 1"]);
+        let pinned = with(&pinned, "city.context_seed", context);
+        let layout = format!(r#"[{{"block": [5, 5], "seed": {seed}}}]"#);
+        let city = built(&with(&pinned, "city.layouts", &layout)).expect("a pinned lot");
+        let block = city.map().lot_rect(Cell::new(5, 5));
+        let lots = city.map().building_lots().iter().copied();
+        lots.filter(|lot| block.encloses(*lot)).collect::<Vec<_>>()
+    };
+    let first = lots("1917503", "123");
+    assert!(!first.is_empty());
+    assert_eq!(first, lots("61400", "123"), "another city, the same block");
+    // A block of shops has its open corner by a draw of the layout's own.
+    let shops = |seed: i64| {
+        let layout = format!(r#"[{{"block": [2, 2], "seed": {seed}}}]"#);
+        let pinned = pins_of("commercial", &["2, 2, 1, 1"]);
+        let city = built(&with(&pinned, "city.layouts", &layout)).expect("a block of shops");
+        let block = city.map().layout_of(Cell::new(2, 2)).expect("its holes");
+        block.square_rect()
+    };
+    let first = shops(1);
+    assert!((2..12).any(|seed| shops(seed) != first));
+
+    let city = built(&plain()).expect("a plain scene");
+    let zone = city.map().zone_footprint(city.map().zone_anchors()[0]);
+    let inside = zone.end() - Cell::new(1, 1);
+    let layout = format!(r#"[{{"block": [{}, {}], "seed": 1}}]"#, inside.x, inside.y);
+    let why = refused(&with(&plain(), "city.layouts", &layout));
+    assert_eq!(
+        why,
+        "layout.unused: requested layout belongs to an absorbed or replaced lot"
+    );
+}
+
+#[test]
+fn a_dead_ends_wall_stands_at_the_named_end() {
+    let hall = recipe_of("power-station-hall.json");
+    let pin = &hall
+        .get("city")
+        .and_then(|city| city.get("dead_ends"))
+        .and_then(Json::as_list)
+        .expect("a pin")[0];
+    let street = crate::context::street_id(pin.get("segment")).expect("a street");
+    let city = built(&hall).expect("the station's hall");
+    let ground = *city
+        .map()
+        .streets_built_over()
+        .get(&street)
+        .expect("its wall");
+    let whole = city
+        .map()
+        .street_network()
+        .by_key(street)
+        .expect("a street")
+        .tile_rect();
+    let is_at_a = ground.position == whole.position;
+    assert_eq!(is_at_a, pin.get("end").and_then(Json::as_str) == Some("a"));
+}
+
+#[test]
+fn a_stretch_keeps_its_yards_its_trees_and_its_closures() {
+    let recipe = recipe_of("task-07-package.json");
+    let first = &list(object(&recipe, "stretch"), "buildings")[0];
+    let lot = first.get("lot").expect("a lot").write("", false);
+    let [x, y, ..] = rect_of(first.get("lot"));
+    let yard = with(&recipe, "context.front_yard_rects", &format!("[{lot}]"));
+    let open = with(
+        &yard,
+        &format!("context.tiles.{}", y + 1),
+        r#"[["sidewalk", 194]]"#,
+    );
+    let city = built(&open).expect("a yard");
+    let rect = crate::schema::rect(first.get("lot"));
+    assert!(
+        !city.map().building_lots().contains(&rect),
+        "a yard is no house"
+    );
+    let whole = city.map().whole_city();
+    assert_eq!(whole.laid_tile(Cell::new(x + 1, y + 1)), TileType::Building);
+
+    let stretch = city.map().stretch().expect("a stretch");
+    let network = city.map().street_network();
+    let is_street = |tile: &&Cell| network.segment_containing(**tile).is_some();
+    let tile = *stretch
+        .tiles
+        .keys()
+        .find(is_street)
+        .expect("a tile of a street");
+    let tree = format!("[[{}, {}]]", tile.x, tile.y);
+    let saved = with(&recipe, "context.trees", &tree);
+    let trees = |recipe: &Json| {
+        built(recipe)
+            .expect("a scene")
+            .map()
+            .scene()
+            .expect("one")
+            .trees
+            .clone()
+    };
+    assert!(
+        trees(&saved).is_empty(),
+        "the file's own list says what stands on the stretch"
+    );
+    assert_eq!(trees(&with(&saved, "stretch.trees", &tree)), [tile]);
+    let twice = format!("[[{}, {}], [{}, {}]]", tile.x, tile.y, tile.x, tile.y);
+    assert!(refused(&with(&recipe, "stretch.trees", &twice)).contains("duplicate tree"));
+
+    let streets = city.map().street_segments();
+    let closed = streets.iter().find_map(|street| {
+        let (at, axis) = (street.a(), i32::from(!street.is_horizontal()));
+        let pin = format!(
+            r#"[{{"segment": [{}, {}, {axis}], "kind": "roadworks"}}]"#,
+            at.x, at.y
+        );
+        built(&with(&recipe, "city.closures", &pin)).ok()
+    });
+    let closed = closed.expect("the day may close a street");
+    assert_eq!(closed.map().scene().expect("a scene").closures.len(), 1);
 }

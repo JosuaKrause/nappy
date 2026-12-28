@@ -14,10 +14,19 @@ fn stood_on(
     walls: &[Cell],
     leave: &[Rect],
 ) -> (Result<SceneSetUp, Vec<String>>, Today) {
+    on_city(recipe, &built(recipe).expect("a city"), walls, leave)
+}
+
+/// The same on a city that is built already, which what a file stands does not change.
+fn on_city(
+    recipe: &Json,
+    city: &SceneCity,
+    walls: &[Cell],
+    leave: &[Rect],
+) -> (Result<SceneSetUp, Vec<String>>, Today) {
     let (rows, sizes) = (catalogue(), sizes());
     let read = Recipe::read(&rows, &AnyWalk, "a", Some(&recipe.write("", false)), &[]);
     let read = read.expect("a recipe that reads");
-    let city = built(recipe).expect("a city");
     let map = city.map();
     let day = crate::playrules::day_of(object(recipe, "setup"));
     let spec = DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS);
@@ -53,7 +62,7 @@ fn stood_on(
         leave_alone: leave,
         poster_walls: walls,
     };
-    (read.stand(&city, &mut today, with, day), today)
+    (read.stand(city, &mut today, with, day), today)
 }
 
 fn stood(recipe: &Json) -> SceneSetUp {
@@ -300,4 +309,124 @@ fn what_leaves_the_scene_is_refused() {
         refused(&escape),
         "kind: the escape's city is not planned here"
     );
+}
+
+/// The street as a file names it.
+fn named(street: &Segment) -> String {
+    let at = street.a();
+    format!(
+        "[{}, {}, {}]",
+        at.x,
+        at.y,
+        i32::from(!street.is_horizontal())
+    )
+}
+
+#[test]
+fn a_fallen_tree_needs_a_tree_and_leaves_its_pit_empty() {
+    let choice = with(&recipe_of("trailer-choice.json"), "playback", "{}");
+    let choice = with(&choice, "setup.events", "[]");
+    let choice = with(&choice, "setup.seals.0.candidate", r#""fallen_tree_seal""#);
+    let city = built(&choice).expect("a city");
+    let lined = city.map().fixtures().streets_with(Kind::StreetTree);
+    let (with_trees, bare): (Vec<Segment>, Vec<Segment>) = city
+        .map()
+        .street_segments()
+        .into_iter()
+        .partition(|street| lined.has(&street.key()));
+    let on = |street: &Segment| {
+        on_city(
+            &with(&choice, "setup.seals.0.segment", &named(street)),
+            &city,
+            &[],
+            &[],
+        )
+    };
+    let emptied = with_trees.iter().find_map(|street| {
+        let (set_up, today) = on(street);
+        set_up.ok()?;
+        let trees = city.map().fixtures().of_kind(Kind::StreetTree);
+        let empty = |tree: &&&rows::fixture::Fixture| today.is_tree_pit_emptied(tree.tile());
+        Some(trees.iter().filter(empty).count())
+    });
+    assert_eq!(emptied, Some(1));
+    let why = "setup.seals: candidate is unavailable on this day or street";
+    let is_refused = |street: &Segment| on(street).0.is_err_and(|errors| errors == [why]);
+    assert!(bare.iter().any(is_refused));
+}
+
+#[test]
+fn no_barrier_stands_on_her_routes() {
+    let trucks = with(&recipe_of("trailer-trucks.json"), "setup.posters", "[]");
+    let city = built(&trucks).expect("a city");
+    let why = "setup.barriers: production barriers require an off-route street on an eligible day";
+    let on = |street: &Segment| {
+        let recipe = with(&trucks, "setup.barriers.0.segment", &named(street));
+        on_city(&recipe, &city, &[], &[])
+            .0
+            .err()
+            .unwrap_or_default()
+            .join("; ")
+    };
+    assert!(
+        city.map()
+            .street_segments()
+            .iter()
+            .any(|street| on(street) == why)
+    );
+}
+
+#[test]
+fn an_event_is_the_row_the_file_asks_for() {
+    let title = recipe_of("trailer-title.json");
+    let walked = |seed: Option<i64>| {
+        let recipe = seed.map_or(title.clone(), |seed| {
+            with(&title, "setup.events.0.route_seed", &seed.to_string())
+        });
+        stood(&recipe).plans[0].walks().to_vec()
+    };
+    assert_eq!(stood(&title).plans[0].arrives_aged(), 1.4);
+    assert_eq!(walked(None), walked(Some(1)));
+    assert!(
+        (2..9).any(|seed| walked(Some(seed)) != walked(None)),
+        "its way is drawn from the seed"
+    );
+    let car = recipe_of("patrol-car-stops.json");
+    let row = |recipe: &Json| format!("{:?}", stood(recipe).plans[0].row());
+    assert_ne!(row(&car), row(&with(&car, "setup.events.0.heat", "0")));
+}
+
+#[test]
+fn an_event_keeps_off_the_scenes_door_and_a_mast_off_another() {
+    let gate = with(&recipe_of("trailer-gatehouse.json"), "playback", "{}");
+    let open = with(&gate, "setup.gates", "[]");
+    let city = built(&gate).expect("a city");
+    let map = city.map();
+    let street = map
+        .street_network()
+        .by_key(key(&json(r#"{"segment": [7, 6, 0]}"#)).expect("a key"));
+    let near = street
+        .expect("a street")
+        .tile_rect()
+        .cells()
+        .step_by(3)
+        .find_map(|tile| {
+            let at = map.grid().middle_of(tile);
+            let events = format!(
+                r#"[{{"name": "near", "row": "homeless_yeller", "at": [{}, {}]}}]"#,
+                at.x(),
+                at.y()
+            );
+            on_city(&with(&open, "setup.events", &events), &city, &[], &[])
+                .0
+                .ok()
+                .map(|_| events)
+        });
+    let near = near.expect("the street takes one while it has no door");
+    assert!(refused(&with(&gate, "setup.events", &near)).contains("the day's rules refuse"));
+
+    let masts = with(&recipe_of("task-11-two-masts.json"), "setup.posters", "[]");
+    let same = with(&masts, "setup.events.1.at", "[4316, 3104]");
+    let why = "event north_mast fails ordinary day/ground/route/spacing placement";
+    assert_eq!(refused(&same), why);
 }
