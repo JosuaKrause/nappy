@@ -1,15 +1,14 @@
 # Scene recipes
 
-Saved JSON recipes describe exact development scenes. `SceneRecipe.load_file()` returns data
-and diagnostics without engine errors for malformed input. `RecipeCityBuilder.build()` returns
-the map, resolved world anchors, diagnostics and a construction manifest. The runtime validates
-`setup` and `playback` separately before starting gameplay; construction acceptance alone does
-not certify events, actors or a promised playback moment.
+Saved JSON recipes describe exact development scenes. The crate `scene-recipes`
+(`game/crates/scene-recipes/`) reads and plays them. `Recipe::read` answers with the recipe or with
+everything that is wrong with it, and `SceneCity::build` with the city and its resolved world
+anchors, or with why it cannot be built. `setup` and `playback` are checked separately before
+anything is built; construction acceptance alone does not certify events, actors or a promised
+playback moment.
 
-The `scene-recipes/` directory is local development input. Its `.gdignore` keeps the JSON files
-available to the scene tools through `FileAccess` while excluding them from Godot's imported
-resource set, and the Web export excludes the directory explicitly. `tools/audit-pck.sh --fatal`
-checks the built package itself and fails if any development recipe path is present.
+The `scene-recipes/` directory is local development input. The page is served none of it: only what
+`tools/page-files.py` lays beside the program.
 
 Validity means the explicit checks already performed by city construction pass. The builder
 reuses those checks; it does not prove that some ordinary seed produces an arbitrary complete
@@ -19,29 +18,22 @@ The checked-in `scene-recipes/power-station-hall.json` and `power-station-yard.j
 an actual dead-end wall adjoining the station. The first lets the hall cover its facade; the
 second keeps the facade beside the fenced yard. Both pass the production placement checks.
 
-## Running and photographing a scene
+## Running a scene
 
-`tools/run.sh --recipe scene-recipes/trailer-choice.json` starts normal interactive play.
-Add `--recipe-mode scripted` to replay the recipe's movement and camera. Both start from the
-same setup; free play keeps physical input, the ordinary camera and no recipe deadline. Recipes
-disable saves. Day results apply normally; continuing the summary reloads the saved setup,
-including its authored day. Escape retry restores that setup too.
+`tools/game.sh scenes [NAME ...]` plays every file of `scene-recipes/`, or those named, in the game
+without a screen: each scene's own walk is pressed, and what its file asks for is looked at on the
+ticks it names. A scene that fails does not stop the run, and the failed ones are named at its end
+with a status of 1; a word the command does not know ends it with 2 before anything is played. The
+crate's tests play every scene of the repository to its end too (`tools/game.sh test scene-recipes`),
+so a change that moves where anything is at a given moment fails them.
 
-`tools/scene-recipes.sh` runs every scene's scripted assertions headlessly and retains logs and
-JSON manifests. Repeated `--recipe FILE` selects a subset; `--output DIR` chooses their folder.
-A scene that fails does not stop the run, and the failed ones are named at its end. It is run by hand:
-no suite and no CI job plays a full or bounded scene to its end (the stretch scenes are played by
-`tests/test_scene_recipe_stretch_crowd.gd`), so a change that moves where anything is at a given
-moment owes this run.
-`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.webp`) and at its
-`playback.capture_at` time. This is elapsed
-simulation time after the full world and movement start: events, traffic, animation and the
-camera advance together during this pre-roll. It is adjustable independently for every scene.
-The default is 0.5 seconds. A still shows composition; the headless observations check action.
+A scene is played by its script alone: it is not walked by hand, and no picture, recording or
+manifest is taken of it. The run is on the file's own `seed`, and it stops with the day's end.
 
-The trailer shot list's existing `in` is a separate adjustable recording cut-in: the recording
-simulates from setup, then trims the picture and audio to that time. `capture_at` chooses a
-screenshot moment, not a recording duration or a reset of the movement clock.
+`playback.capture_at` names the moment of a scene a still of it would be taken at, 0.5 seconds by
+default and set for each scene on its own; events, traffic, animation and the camera advance together
+up to it. No trailer is recorded from the game.
+
 A trailer scene walks through an excluded lead-in, so its first retained frame is already moving
 with a settled camera; its observations check what the cut shows, at the ticks it shows it. When
 a trailer scene is re-staged, its observations are rewritten to the new staging, rather than the
@@ -60,10 +52,10 @@ initial `excitement` and `sleep`), `background.crowd`, `signal_time`,
 `gates`, `barriers`, the day-13 `column` formation, and the day's resistance `task`.
 `tutorial_complete: true` starts after the ordinary control lessons, clearing those prompts
 while retaining gameplay warnings. Trailer scenes use this state so the lesson text does not
-cover their subjects. Free play uses the same authored teaching state.
+cover their subjects.
 Positions name an anchor or give `[world_x,world_y]`. Background activity defaults off.
 Only explicit selections install events. The normal event scheduler does not fill authored
-scenes, in either free or scripted mode, and the director hands out nothing unless the recipe
+scenes, and the director hands out nothing unless the recipe
 rigs a route bag (`setup.route_bag`, below). `background.events: true` is rejected;
 an omitted or false value selects no automatic events. Pedestrians and cars keep their normal
 simulation independently of event selection. Unselected seals and region bodies remain absent.
@@ -81,11 +73,11 @@ so their exterior does not acquire context-city actors or collisions.
 
 `route_bag: {"marbles": [...], "pre_bag": [...], "owed": n, "first_after": seconds}` is what she
 meets on her route, by the director's own rules from a bag the recipe rigs
-(`EventDirector.start_recipe_route()`): `marbles` fills the ordinary bag, `pre_bag` is drawn from
+(`the-event-manager`'s queue): `marbles` fills the ordinary bag, `pre_bag` is drawn from
 first, `owed` is how many events her route is owed (both bags' marbles by default) and
 `first_after` the seconds of walking before the first is due (the ordinary 11–26s roll by
 default). Every marble names a row the director sites that day (`AHEAD_OF_PLAYER` or
-`TOWARD_PLAYER`, or a row it sends ahead of her, `EventDef.is_sent_ahead()`: the dog walker, the
+`TOWARD_PLAYER`, or a row it sends ahead of her, `EventDef::is_sent_ahead()`: the dog walker, the
 police patrol and the military convoy, each sent as the director sends it); the pacing after the first, where each is sited, the region doors' clear ground,
 a row's `max_per_day` over the ordinary bag's rows and a rig a task asks for later are all the
 game's own. A route bag also switches on the rest of what the director does while she walks, as in
@@ -93,13 +85,13 @@ a played day: a place a marble puts on her route is sited on her way, and on day
 baby sleeps and the walk home begins, the act III and IV return patrols are owed.
 
 An event gives `name`, catalogue `row`, `at`, optional `route_seed`, `path`, `age`, `hold`, `charging` and
-`heat`. `heat` (an integer from 0 to `Tuning.RESISTANCE_GOAL`) installs the row in the shape a
-played day's dawn puts it in at that resistance progress (`EventCatalogue.heated()`): the
+`heat`. `heat` (an integer from 0 to `tuning::RESISTANCE_GOAL`) installs the row in the shape a
+played day's dawn puts it in at that resistance progress (`EventCatalogue::heated()`): the
 investigating patrol car, the hunting roadblock and the hunting vans, which no authored day
 otherwise reaches. The ordinary scheduler's ground, route, spacing, protected-door and corridor
 checks accept its site, checked against that shape. An authored path must equal that production route. A `loudspeaker` row is a mast, a
 scripted row no roll places, so it is accepted instead by the checks the day's masts pass
-(`DawnMasts`): day 5 or later; a sidewalk or square tile a mast site would be
+(`dawn-phases`): day 5 or later; a sidewalk or square tile a mast site would be
 offered (off the home street, its field off a calm interior and off every place a region door
 could stand); not closed, not on a held street, not on the home block; its field clear of the day's
 own doors; and clear of what is placed before it. The calm she has not used, which a mast queued for
@@ -107,7 +99,7 @@ day 11's task also respects, is not asked. It gives
 an optional `mast_id`, the identity day 11's task, its red arrow and the last night's blackout
 find a mast by (a string no other mast of the scene shares; `mast_id` on any other row is
 refused), and a mast without one is named as a mast added for day 11 is, from its foot
-(`DawnMasts.added_mast_id()`). `hold: true` keeps the event for the whole scene, for a recording that must not lose it: it is
+(`rows::event_rules::added_mast_id()`). `hold: true` keeps the event for the whole scene, for a recording that must not lose it: it is
 never streamed out, and once it is leaving (a charging dog that gave up because she ran) the
 recipe walks it on, away from her at the row's own departure speed and gait, instead of the
 game's removal, which takes it out once it is 420px from her or 6 seconds into leaving, inside
@@ -116,7 +108,7 @@ pursue, drives, lets men out, parks, hands on, or a guard leaves his barrier) th
 naming the event, the row and its own reason, and the scene fails if a held event is later sent along a set
 path. The game's despawn rules are unchanged; a held event is simply
 never removed, and `trailer-dog.json` holds its dog. `charging: true` starts a pursuer that waits for her already set on her, its notice spent, the way the guard a task sends is: it charges from the first frame instead of warning until she
-walks into its radius, and still gives up when she has run from it for `Tuning.PURSUIT_SHAKEN_OFF`. Of the catalogue only the hunting roadblock guard of the escape and the alley robber wait for her (the charging dog has no radius and charges from its first frame, so it needs no option); any row that does not wait, or sets off beside her, fails the recipe with its reason. `relentless: true` keeps a pursuer from giving up because she ran: the runtime has the pursuer forget its running clock every tick (`EventInstance.forget_her_run()`), so a charging guard keeps coming however long she runs, for a shot that holds the chase for longer than the 0.35s a run takes to shake him off; the game's rule is unchanged. A row that does not pursue her fails the recipe with its reason. Director pursuers use the real
+walks into its radius, and still gives up when she has run from it for `tuning::PURSUIT_SHAKEN_OFF`. Of the catalogue only the hunting roadblock guard of the escape and the alley robber wait for her (the charging dog has no radius and charges from its first frame, so it needs no option); any row that does not wait, or sets off beside her, fails the recipe with its reason. `relentless: true` keeps a pursuer from giving up because she ran: the play has the pursuer forget how far she ran every tick, so a charging guard keeps coming however long she runs, for a shot that holds the chase for longer than the 0.35s a run takes to shake him off; the game's rule is unchanged. A row that does not pursue her fails the recipe with its reason. Director pursuers use the real
 ahead-of-player siting. `age` may advance through the initial warning only; active movement is
 simulated. Actors give `name`, `kind` (`walker` or `car`), `at`, cardinal `direction` and optional
 `speed`; production lane, ground, speed and car-gap checks apply.
@@ -132,8 +124,8 @@ included, is refused, never
 moved. Days 6 to 13 take `mark`; day 14's task, the power station's front door, has no mark and
 takes `task: {}`, and the scene starts with the resistance goal met, since the last night is
 offered only then. `neighbor` pins day 10's neighbor's start to a sidewalk tile the day's own draw
-could choose (about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` of their walk from home, and
-`ResistanceDirector.NEIGHBOR_CLEAR_OF_HER`, 400px, or more from her and out of her view where she
+could choose (about 55 seconds of their walk from home, and
+400px or more from her and out of her view where she
 reads the mark, which the draw runs when she does); it is the one target drawn
 from the whole city rather than placed near the mark or standing in a fixed place. Everything the
 task brings comes with it: the target and any event it is or rides on, the guard robber at the
@@ -143,60 +135,58 @@ out, and day 12's park still closes once its swing is reached. The task's observ
 `mark` (named from the start), and, once she has read the mark, `task` (its contact, where the red
 arrow ends) and `rider` for a task riding a body: the man shouting, the van, the burnt shell, the
 neighbor and a roadblock. An observation of `task` or `rider` belongs after the walk has reached the
-mark, so one before it finds nothing and fails; the manifest's `task` records the tick she read the
-mark (`read_tick`), where the target was put and where the arrow points. A task the director has
-nowhere to place, once she has read the mark, prints the director's reasons and fails the setup: a
-scripted scene stops there, and free play goes on with no task on offer. A placed task can still
+mark, so one before it finds nothing and fails. A task the director has
+nowhere to place, once she has read the mark, ends the play, which says why. A placed task can still
 expire as on a played day — day 10's neighbor home before she reaches them, a rider gone, a
-deadline — and then the manifest's `task` records the tick (`expired_tick`), `task` names nothing
-from then on, and an observation that still asks about it fails.
+deadline — and then `task` names nothing from then on, and an observation that still asks about it
+fails.
 
 `column: {"at":[1904,2064],"direction":"north"}` starts the real three-truck army formation
 in its actual main-road lane. Its ordinary formation spacing and rear-truck stopping logic
-come from `ResistanceHappenings`; unrelated catalogue spacing does not apply to that formation.
+come from the day's happenings (`resistance`); unrelated catalogue spacing does not apply to that formation.
 Its observation names are `truck_1`, `truck_2` and `truck_3`. It requires a full day-13 city.
 Only the real happening installs the trucks. Their count stays outside the catalogue budget,
 as it does in ordinary play.
 
 `seals: [{"segment":[5,4,0],"candidate":"cafe_pair"}]` selects an existing production
 seal picture and its exact street. The street and the picture are held to the questions the
-day's own seal pass asks (`SealPlanner.may_seal()`: off the walk, not the home street, not the
-main road; `SealPlanner.offers()`: the picture's day, and a fallen tree only on a street with
-trees), and the seal is sited through the pass's own entry (`SealPlanner.seal_street()`), so it
+day's own seal pass asks (`seals::may_seal()`: off the walk, not the home street, not the
+main road; `seals::offers()`: the picture's day, and a fallen tree only on a street with
+trees), and the seal is sited through the pass's own entry (`seals::seal_street()`), so it
 stands where a played day would stand the same picture, both sides of a soft pair included, with
 both its sidewalks shut to walkers. There is no automatic seal fill or thinning of these
 explicitly selected pairs. `gates: [{"segment":[5,5,0]}]` selects an existing checkpoint from the
 context's eligible region doors and stands it through the day's own entry
-(`RegionPlanner.stand_door()`): its two gatehouses and shared traffic-operated boom where the
+(`closures-and-regions`): its two gatehouses and shared traffic-operated boom where the
 day's door stands them. A horizontal street uses the standard vertical gate. `barriers: [{"segment":[3,5,0],"end":"b"}]` places the
 existing roadblock band at that mouth of an off-route street, on an eligible later day.
 These fields place production components; they introduce no new scenery or event types.
 
 `posters` gives exact existing wall cells, each with `at` and a day-eligible `kind` (`leader`,
-`rules`, `curfew`, `uniform`, `wanted`). The runtime uses production wall eligibility and
-`PosterState.paste`; duplicate cells, non-wall ground and kinds unavailable that day fail.
-`kind: "escape"`, day 14 and `progression.escape_part: "city"` use the actual escape controller,
-carrying pose, two escape routes and heated guard variants. Generated finale seals are not
+`rules`, `curfew`, `uniform`, `wanted`). Production wall eligibility and the run's own pasting
+apply; duplicate cells, non-wall ground and kinds unavailable that day fail.
+`kind: "escape"`, day 14 and `progression.escape_part: "city"` use the last night's own ways
+through the city, the carrying pose, two escape routes and heated guard variants. Generated finale seals are not
 installed: the recipe selects its own events. `progression.blackout` turns
 off the street signals and the street lamps, glass and light on the ground alike. Supported escape pins are trucks, abduction, roadblocks and explosions.
 
-`playback` accepts a timed `walk` script (the same syntax as `--walk`), `smooth` (true: the
-script's turns sweep gradually and still end exactly where the abrupt walk does, the same as
-`--smooth-walk`; `WalkPlan` in `src/dev/walk_plan.gd` says how), `duration` in seconds,
+`playback` accepts a timed `walk` script (the script form of the `--walk` flag), `smooth` (true: the
+script's turns sweep gradually and still end exactly where the abrupt walk does; `rigs` reads the
+script and says how), `duration` in seconds,
 `capture_at`, optional `camera` (`zoom`, `zoom_out`, `zoom_delay`, `landscape_margin`, and
 `fixed`, which holds a scripted scene on its starting view, and optional `fixed_offset: [x,y]`,
 which shifts that held view in world pixels), `settled_camera` (true: the camera starts settled on her with its look-ahead,
 which the trailer needs before its moving lead-in; all cameras start at the placed player,
 and this option additionally initializes the directional look-ahead), `caption`,
 `title` and `observations`. `landscape_margin` grows only the zoom-out's final framing around the
-finite map. In a full-city scene, exterior ground remains unwalkable and loads only when the camera
-can see it. Each observation has a named `subject` and `condition`, and a physics `tick` at which it
+finite map. In a full-city scene, exterior ground remains unwalkable. The zoom that widens, the
+caption and the title are not drawn. Each observation has a named `subject` and `condition`, and a physics `tick` at which it
 is asked, all but `crowd`, which is watched over the whole play. The conditions:
 `visible`, `moving`, `running`, `carrying`, `asleep` or `awake` (the baby's own state, which draws the
 pram's zzz), `pursuing`, `near` or `beyond` with `at` and
 `distance` (at most or at least that far), or `near_player` with `distance` (the subject is at most
 that far from her), `off_screen` (no part of a box three tiles either side
-and four up and down, `ResistanceDirector.TASK_HALF_EXTENT`, is in the picture), `clear_of_both_views` with `half` (`[half width, half height]` in px: no part
+and four up and down, is in the picture), `clear_of_both_views` with `half` (`[half width, half height]` in px: no part
 of that box round the subject is in the world the camera shows, 640x360 at the game's zoom, which
 is the world in both presentations, since a portrait touch screen shows the same box turned a
 quarter), and for `mark` or
@@ -209,12 +199,8 @@ least one of the two above zero) and no `tick`, and holds when on some tick of t
 that many walkers move in the picture at once, and on some tick at least that many cars ("A crowd
 observation" below). A `subject` of `row:<catalogue id>` names the first live instance of that row,
 for what an event summons rather than what the recipe placed.
-The manifest records the engine's physics rate (30 Hz in this project); render FPS does not
-change that clock. Failed observations and interrupted gameplay exit unsuccessfully.
-`--recipe-validate` builds and checks the initial live setup, then exits;
-`--recipe-manifest FILE` retains initial actors, context, classification and observation results;
-`--recipe-draft FILE` plays a scripted recipe on its whole city and writes the stretch it walked as
-a recipe (`tools/scene-draft.sh`, "The task scenes" below).
+A tick is a step of the game, 30 a second. A failed observation ends the play, and the command
+exits unsuccessfully.
 
 ### A crowd observation
 
@@ -223,17 +209,13 @@ a recipe (`tools/scene-draft.sh`, "The task scenes" below).
 ```
 
 **The crowd is met within the play, never on a named tick.** Where the camera, her pace or a car's
-wait puts somebody at any one moment is not what a scene holds, so the runtime counts who moves in
+wait puts somebody at any one moment is not what a scene holds, so the play counts who moves in
 the picture on every tick of the walk, from the first the crowd has stepped, and answers on the last
 one. The walkers asked for must be there at once, and so must the cars, but the walkers' tick need
 not be the cars'. It fails for a scene with no crowd, one whose crowd stands still, one whose crowd
-never comes into the picture and one that never has the asked number of a kind there at once. Its
-record in the manifest is `crowd`: `ticks_watched`; under `walkers` and `cars` each `asked`, `ticks`
-(on how many that number moved at once), `first_tick` of them, `most` on one tick, `most_tick`,
-`held` (the most the crowd held) and `shown` (the most in the picture, moving or not); and `said`,
-the same in one sentence, which tells a crowd that held none from one that never came into the
-picture and from one that only stood there. A capture, which stops at its moment, ends before the
-answer and records none.
+never comes into the picture and one that never has the asked number of a kind there at once. What it
+says of a failure, in one sentence, tells a crowd that held none from one that never came into the
+picture and from one that only stood there.
 
 ## The task scenes
 
@@ -263,7 +245,7 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
 | `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles (whole floors of two, a front yard's one) and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
-| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`); a sack leans on the wall behind its tile, as `GarbageSacks` has it |
+| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`); a sack leans on the wall behind its tile |
 | `stretch.litter` | `{kind, at}`: each piece of litter (`newspaper`, `papers`, `cup`, `can`, `bottle`, `bag`, `pizza_box`, `apple`, `drift_across`, `drift_up`) |
 | `stretch.cracks` | `[x, y, level, pattern]`: each cracked tile, level 0 (hairline) to 2 (broken); a tile not listed is whole |
 | `setup.posters` | the sheets on the walls fronting it; a stretch pastes no dawn of its own |
@@ -297,21 +279,15 @@ wall: a walker turns round at it, a car turns off before it or waits there until
 A street that ends at a building is a wall and nobody enters there, and nor does anybody at a
 junction's own arm into the void.
 
-**A draft comes from a seed and a route.** `tools/scene-draft.sh --recipe FILE (--output FILE |
---in-place)` plays the recipe's own walk once on its whole construction city and writes everything
-above: the stretch she walked, the buildings fronting it with their district, variant, height and
-condition, its street trees, the props, litter and cracks on it as the day has them, the day's
-posters on those walls, the walkers and cars a morning's crowd stands on it — each placed again as
-the scene places it, and no car in her view at the start — and the day's ordinary route bag. The
-draft is checked with `--recipe-validate` and is the author's to edit. Drafting a stretch recipe
-again keeps its route bag, which is the author's rigging, and writes the rest afresh.
+**A stretch is written by hand.** Its tiles, buildings, trees, props, litter and cracks, the posters
+on its walls, its walkers and cars and its route bag are the author's to edit.
 
 One scene per day whose task names a target, days 6 to 14, puts that target at the least distance
 the task allows from where she reads the mark, which also tests that it is put out of her view
 *(the player, inbox #502: "in the scene we can use the minimum distance which in turn also serves
 as test whether it will be properly off screen")*. Days 6, 7, 8 and 11 leave the placement to
 the director, which puts the target where a path from her first reaches the 784px circle round her
-(`MarkReach.near()`), on the stretch, out of her view. A scene plans no day of its
+(`facts::mark_reach()`), on the stretch, out of her view. A scene plans no day of its
 own, so day 13's scene authors the roadblock its task finds, on a street beside her route; day 13's roadblock is the
 nearest the scene placed that her paths reach within that circle or up to a block and a street further
 out (1,408px). A scene's walk has no day's locations, so its task never swaps one across a section, as
@@ -320,7 +296,7 @@ there for a run with no day-3 fire, its door a tile or two behind the shell. The
 place is fixed — day 9's district door, day 12's swing and day 14's station door — have no such
 rule, so their scenes put the mark or her start just past that same circle. Day 10's neighbor
 starts at their own least distance, 400px from her, and out of her view. Days 6 to 13 start her a walk from the mark,
-207px to 224px (6 tiles along a street, outside the 150px `ResistanceDirector.SEEN_DISTANCE` in which
+207px to 224px (6 tiles along a street, outside the 150px in which
 she notices a mark) and with a clear way to it; the mark is unread and no task is on offer until
 her walk touches it *(the player, inbox #555: "make them not start *on* the mark", answered
 "Unread, walk to it")*. The mark stands one tile into its alley, so her walk turns into the alley
@@ -336,8 +312,8 @@ the picture at some time in the play (`crowd`). The cat is due 3s into the walk,
 the district door's clear ground refuses every siting on the street down to the door, so she walks
 a block east along the cross street first and the cat is due 6s in, and at the station door's
 corner, where she walks a few steps west and back before the corner's question and the cat is due
-half a second in. `tests/test_scene_recipe_stretch_crowd.gd` plays every stretch scene to its end
-and holds every observation, and that nothing in the crowd appears or vanishes in her view.
+half a second in. A stretch scene fails where anything in its crowd appears or vanishes in her view,
+or where somebody waits on ground it leaves out.
 
 | Recipe | Day and target | She starts | The target, as the scene asserts it |
 |---|---|---|---|
@@ -357,16 +333,13 @@ and holds every observation, and that nothing in the crowd appears or vanishes i
 Every scene in this table but `fire-truck.json`, which is built on the whole context city with no
 background crowd and only `burning_building` named, is a stretch.
 
-Play one with `tools/run.sh --recipe scene-recipes/task-07-package.json` and walk to the target,
-following the red arrow where there is one; the summary after a won day reloads the scene. Each
-scene's headless assertion, in `tools/scene-recipes.sh`, checks at the first tick that the mark is
-unread, no arrow is drawn and she stands outside the mark's notice, walks the recorded route to the
-mark and checks that reading it completed the mark and offered the task, the arrow ends on the target,
-the target is out of her view and at its stated distance, then walks on and
-checks that reaching the target completed the task. The mark's robber stands where the day puts him and the walks keep out of his notice; once a
-target is done, the robber or guard the task sends comes from off screen as in a played day and
-catches her a little after the scene's last assertion; add `--invincible` to play on without a robber
-ending it. Days 10 and 13 send nobody after the target: the neighbor's task has no pursuer, and the
+Play one with `tools/game.sh scenes task-07-package`. Each scene's observations check at the first
+tick that the mark is unread, no arrow is drawn and she stands outside the mark's notice, walk the
+recorded route to the mark and check that reading it completed the mark and offered the task, the
+arrow ends on the target, the target is out of her view and at its stated distance, then walk on and
+check that reaching the target completed the task. The mark's robber stands where the day puts him and the walks keep out of his notice; once a
+target is done, the robber or guard the task sends comes from off screen as in a played day, and the
+scene ends before he catches her. Days 10 and 13 send nobody after the target: the neighbor's task has no pursuer, and the
 roadblock keeps its own guard waiting in its band instead. Day 9 and the station door's corner
 send the robber like any other target *(the player, inbox #650: "yes include his approach
 street.")*: the stretch has the street a sent robber starts on (the station door's corner lists it
@@ -375,7 +348,7 @@ walk drafts), and an observation checks that he pursues her and closes on her af
 is done. Day 9's scene walks along the hut's sidewalk and is let through after the inspection, since
 walking under a raised boom sends the door's guard and no robber ("Checkpoints" in
 `docs/EVENTS.md`). Its door stands on the main road because a main-road door stands on every day the
-region wall does, whatever the day's routes (`RegionPlanner.plan_day()`), while a door off the main
+region wall does, whatever the day's routes (`closures-and-regions`), while a door off the main
 road stands only on a boundary street a route uses, so a scene on one loses its door whenever the
 route tree moves. At a door on a building's front — day 8's
 burnt building and day 14's station — the robber usually comes from across the street, out of view,
@@ -383,7 +356,7 @@ and by the rule every other target uses, usually from beside her along her own s
 no start across it has a way to her.
 
 `station-door-corner.json` is for the question whether the station's door is touched from the far
-outer corners of the two sidewalk tiles in front of it (`Building.door_reach()`, 50.6px,
+outer corners of the two sidewalk tiles in front of it (`base::frontage::door_reach()`, 50.6px,
 against the corners' 61.1px): she starts on the west corner, where the door is not touched, walks a
 few steps west and back to the corner, where it is still not touched, and one step east touches
 it. No guard waits at the station's door; touching it sends the robber, from across the
@@ -392,7 +365,7 @@ street, as above.
 east of the fire, so that its lot, its rise and its smoke are out of her view, in either
 presentation, at the first frame *(the player, inbox #557: "the
 fire truck scene starts too close to the start -- the building is already on screen")*: once she has seen
-the fire, its own `aftermath.calls_in()` calls the `fire_truck` in from off screen exactly as a played
+the fire, its row's own `calls_in` calls the `fire_truck` in from off screen exactly as a played
 day does, and the engine comes along the street from the west and parks before the fire for the
 rest of the day, in the lane it comes down, here the far one from the fire.
 The scripted walk stands after seeing the fire until the engine drives into view, then retreats
@@ -410,9 +383,8 @@ are errors, never nearest-position substitutions.
 
 For the whole-city view, `background.crowd_scope: "city"` populates production walkers and cars
 across the full map at the ordinary crowd field's area density. It requires `crowd: true` and
-full extent; the default `"player"` keeps the ordinary moving field. Recipe manifests report
-initial, final and captured population and moving-car counts in each city quadrant. This is an
-authored presentation choice for the bustling-city scene; ordinary game density is unchanged.
+full extent; the default `"player"` keeps the ordinary moving field. This is an authored
+presentation choice for the bustling-city scene; ordinary game density is unchanged.
 
 `seed` belongs to the runtime and background activity. For full and bounded scenes, the required `city.context_seed` fixes
 the independent construction witness. The generator makes exactly one attempt with that
@@ -429,7 +401,7 @@ keeps its existing sequence and retry behavior.
 | `city.layouts` | `[{block:[x,y],seed:integer}]` supplies a block builder's own deterministic layout stream; absorbed or replaced pins fail. |
 | `city.dead_ends` | `[{segment:[x,y,axis],end:"a"}]` pins an eligible segment and its wall end; `b` chooses the other end. The ordinary generator fills remaining quota. |
 | `city.power_station` | `{blocks:[x,y,2,1],door_block:[x,y]}` pins the horizontal landmark and its ordinary eligible door. Industrial ranking, reference-tree exclusion, calm reachability and region separation still apply. |
-| `city.closures` | `[{segment:[x,y,axis],kind:"roadworks"}]` authors the day's closures; other kinds are `fallen_tree`, `crash`, `cordon`, `rubble`, `crane`. An explicit `setup.day` supplies eligibility context. A `crane` is refused (`closure.crane`) on a street that cannot take one (`RoadClosure.takes_a_crane()`: east-west, with room for all of it and building lots behind it), as a `fallen_tree` is on a street with no tree. |
+| `city.closures` | `[{segment:[x,y,axis],kind:"roadworks"}]` authors the day's closures; other kinds are `fallen_tree`, `crash`, `cordon`, `rubble`, `crane`. An explicit `setup.day` supplies eligibility context. A `crane` is refused (`closure.crane`) on a street that cannot take one (`RoadClosure::takes_a_crane()`: east-west, with room for all of it and building lots behind it), as a `fallen_tree` is on a street with no tree. |
 | `city.tree_moves` | `[{from:[tile_x,tile_y],to:[tile_x,tile_y]}]` moves an existing street tree and its pit to the opposite curb of the same street. Sources must exist and destinations must be open, clear of the home door and other tree footprints. |
 
 A segment is keyed by its lower-numbered junction and axis (0 horizontal, 1 vertical).
@@ -452,14 +424,14 @@ only its authored closures, leaving activity installation to the recipe runtime.
 
 Every anchor must lie inside the declared extent; in a stretch, on one of its tiles or on a
 building it lists (`power_station_door` stands on the station's facade). Runtime placements may refer to the resolved
-name. The manifest records the actual points, inputs, validation checks and bounds.
+name.
 
 `extent: {"scope":"full"}` constructs and presents the complete city and requires its full
 generator guarantees. `{"scope":"stretch"}` presents only the recipe's `stretch`, over its saved
 `context` restored as it is: a stretch runs no construction ("The task scenes" above). `{"scope":"bounded","bounds":[x,y,width,height]}` presents only that
 tile rectangle. Bounds cannot cut a building footprint. The explicit full construction
-witness supplies the global dependencies used by the existing station and closure checks;
-the manifest distinguishes this witness from the bounded authored scene. Construction and
+witness supplies the global dependencies used by the existing station and closure checks.
+Construction and
 route checks run before the exterior projection is enabled.
 
 Outside bounded scenes, plain alley texture is walkable experimental ground. No city boundary
@@ -468,20 +440,12 @@ the extent are omitted. This exterior is neither a generated street nor evidence
 route guarantee. The data retains its context for dependent validation, while gameplay queries
 outside the authored bounds see only the fallback surface.
 
-A scripted scene's city is built frame-locked (`City.schedule_scenery()` is handed the lock, from the run's
-configuration, `RunConfig.plays_the_recipe_scripted()`). Scenery preparation
-then completes the camera's whole loading area synchronously and ignores the ordinary CPU
-preparation budget, including during a zoom. Free play leaves ordinary streaming enabled.
-This removes wall-clock load from scenery readiness; it does not promise frame equality
-across engines, renderers, assets or game revisions.
-
 ## Deliberate fixtures
 
 Normal recipes accept no waived checks. A fixture must name each exact expected
 `city.guarantee:<diagnostic>` string. Every undeclared violation and every declared violation
 that does not occur fails. Syntax errors, unsupported fields, broken references, illegal
-placement pins and closure refusals cannot be waived. The fixture classification remains in
-the manifest even when its expected diagnostics match; it never becomes normal gameplay.
+placement pins and closure refusals cannot be waived. A fixture never becomes normal gameplay.
 Only generator guarantee diagnostics are fixture-capable in this schema.
 
 `setup.roof_fixtures` replaces the fixtures on individually named production roofs. Each entry
@@ -502,9 +466,7 @@ authored layout. Power-station fixtures retain their specialized production layo
 Escape recipes reject ordinary `seals`, `gates`, `barriers` and `city.closures`; their supported
 explicit objects are the finale `events`. Bounded recipes require every selected structure's
 whole street segment inside the authored extent, so a gate or barrier is never installed only
-in part. Capture collection retains relevant PNGs, manifests and compact logs without copying
-the telemetry run's additional maps or automatic stills.
+in part.
 
-Run `tools/test.sh scene_recipe` for construction, parser rejection, ordinary eligibility,
-independent seeds, actual City roof coverage and bounded fallback checks. Use the runtime's
-focused suite for argument rejection, input, save isolation and observation failure behavior.
+`tools/game.sh test scene-recipes` runs the crate's tests: reading and refusing a file, building its
+city, standing what is in it, and every scene of the repository played to its end.
