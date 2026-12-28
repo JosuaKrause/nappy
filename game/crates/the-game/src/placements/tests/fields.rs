@@ -54,6 +54,9 @@ fn a_mast_that_waits_is_offered_no_tile_inside_a_lethal_events_field() {
             None => {}
         }
     }
-    assert!(refused > 0, "the lorry's field had ground a mast would take");
+    assert!(
+        refused > 0,
+        "the lorry's field had ground a mast would take"
+    );
     assert!(taken > 0, "and clear of it there is room");
 }

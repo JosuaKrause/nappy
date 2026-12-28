@@ -29,7 +29,13 @@ struct Sidewalk {
 
 /// The street of the city nearest the middle of its list that runs this way, with the tile `row` is put on in each of
 /// its two sidewalks and that sidewalk.
-fn placed(play: &Play, row: &Rc<EventDef>, runs_up: bool, high: bool, shift: i32) -> (EventPlan, Sidewalk) {
+fn placed(
+    play: &Play,
+    row: &Rc<EventDef>,
+    runs_up: bool,
+    high: bool,
+    shift: i32,
+) -> (EventPlan, Sidewalk) {
     let now = play.city().now();
     let map = now.map;
     let segments = map.street_network().segments();
@@ -186,5 +192,8 @@ fn every_body_that_stands_on_a_sidewalk_and_leaves_no_lane_stops_her_on_every_li
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
-    assert!(shut > 20 && open > 4, "there were bodies to walk at: {shut} shut, {open} open");
+    assert!(
+        shut > 20 && open > 4,
+        "there were bodies to walk at: {shut} shut, {open} open"
+    );
 }
