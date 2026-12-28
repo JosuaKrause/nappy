@@ -12,7 +12,7 @@ use crate::names::Names;
 use crate::sent_home::{CountField, count_fields};
 use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
-use crate::trouble::FAULT_NAME;
+use crate::trouble::fault_name;
 use crate::{
     DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE,
     OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
@@ -77,14 +77,20 @@ struct Page {
 /// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
 /// from its `main`. Every address is a file's plain name, and `index.html` says where it lies ([`Names`]). `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
 /// noise's address relative to the page; the browser begins with it while the files come. `ahead` are the addresses of
-/// sheets the game is sure to ask for, which the browser begins to fetch before all else.
+/// sheets the game is sure to ask for, which the browser begins to fetch before all else. `is_a_trial` chooses the names
+/// everything is kept under ([`KeptStore`], a fault's too).
 pub fn run(
+    is_a_trial: bool,
     files: &[&'static str],
     ahead: &[String],
     card: impl FnOnce(&str) -> CardSetup,
     make: impl FnOnce(&Start) -> Setup + 'static,
 ) {
     let window = web_sys::window().expect("the game runs in a page");
+    let fault_at = fault_name(is_a_trial);
+    // For the page's own script, which keeps a fault that the program cannot.
+    let _ = Reflect::set(&window, &"nappyFaultName".into(), &fault_at.as_str().into());
+    FAULT_AT.with(|name| name.replace(fault_at));
     say_a_fault_when_one_comes();
     let mut figures = Figures::default();
     figures.reach("the_program_runs", clock(&window));
@@ -114,7 +120,7 @@ pub fn run(
     let lie = files.iter().map(|file| drawn.names.of(file).to_owned());
     let lie: Vec<String> = lie.collect();
     promise::fetch_texts(&window, files, &lie, move |texts| {
-        begin(&on, texts, drawn, figures, make)
+        begin(&on, is_a_trial, texts, drawn, figures, make)
     });
 }
 
@@ -130,6 +136,7 @@ struct Drawn {
 
 fn begin(
     window: &Window,
+    is_a_trial: bool,
     texts: Vec<String>,
     drawn: Drawn,
     mut figures: Figures,
@@ -154,10 +161,11 @@ fn begin(
     BUILD.with(|name| name.replace(setup.asks.build.clone()));
     let heard = listen::listen(window, &document, &canvas);
     let mut storage = Storage::new(window);
-    let fault = storage.get(FAULT_NAME).ok().flatten();
+    let fault_at = FAULT_AT.with(|name| name.borrow().clone());
+    let fault = storage.get(&fault_at).ok().flatten();
     if fault.is_some() {
         // One that cannot be taken away would be told again at the next start; nothing worse.
-        let _ = storage.remove(FAULT_NAME);
+        let _ = storage.remove(&fault_at);
     }
     let mut files = setup.asks.files.clone();
     let noise = (!noise.is_empty()).then(|| {
@@ -190,7 +198,7 @@ fn begin(
         pace: Pace::default(),
         away: Away::default(),
         picture: 0,
-        store: KeptStore::new(storage),
+        store: KeptStore::new(storage, is_a_trial),
         fault: fault.as_deref().map(Fault::read),
         sheets,
         names,
@@ -611,6 +619,8 @@ fn show_the_games_link(document: &Document, heard: &Rc<RefCell<Heard>>, words: &
 thread_local! {
     /// The build, for a fault that comes when nobody can be asked any more.
     static BUILD: RefCell<String> = const { RefCell::new(String::new()) };
+    /// The name a fault is kept under, for one that comes when nobody can be asked any more.
+    static FAULT_AT: RefCell<String> = const { RefCell::new(String::new()) };
     static HAS_BROKEN: Cell<bool> = const { Cell::new(false) };
     /// A picture was made: from then on there is a day to begin again.
     static HAS_BEGUN: Cell<bool> = const { Cell::new(false) };
@@ -643,7 +653,8 @@ fn stop_with(fault: &Fault) {
     let Some(window) = web_sys::window() else {
         return;
     };
-    let _ = Storage::new(&window).set(FAULT_NAME, &fault.text());
+    let fault_at = FAULT_AT.with(|name| name.borrow().clone());
+    let _ = Storage::new(&window).set(&fault_at, &fault.text());
     count(&window, &format!("fault/{}", fault.place));
     let says = window
         .document()

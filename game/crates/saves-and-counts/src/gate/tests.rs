@@ -41,13 +41,6 @@ fn the_new_game_counts_nothing_before_it_takes_the_old_ones_place() {
 }
 
 #[test]
-fn the_old_games_save_is_left_alone_before_the_new_one_takes_its_place() {
-    for channel in [BuildInfo::RELEASE, BuildInfo::RELEASE_CANDIDATE] {
-        assert_eq!(old_file_to_ask_for(&build(channel)), None);
-    }
-}
-
-#[test]
 fn what_is_asked_before_the_counter_loads_goes_out_after_in_order_with_the_next() {
     let mut outbox = Outbox::default();
     let mut page = FakePage {

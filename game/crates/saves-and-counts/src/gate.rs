@@ -11,17 +11,6 @@ use base::BuildInfo;
 use ports::Page;
 use rows::RunConfig;
 
-/// Whether a page with no save of its own asks for the old game's. **Not before the switch**: until then the new game keeps
-/// its own save beside it, and the old one is neither offered nor read into a run. It is nobody's to write, move or delete
-/// at any time. The switch sets this, and has to see to it that a run which ended under the new name does not come back
-/// from the old one.
-const THE_OLD_SAVE_IS_TAKEN_UP: bool = false;
-
-/// The old game's file to ask the shell for, `None` as long as its save is left alone.
-pub fn old_file_to_ask_for(build: &BuildInfo) -> Option<&'static str> {
-    THE_OLD_SAVE_IS_TAKEN_UP.then(|| crate::name_of_the_old_file(build))
-}
-
 /// Whether this page may ever send a count. None of its parts changes while the page is open.
 #[derive(Clone, Copy, Debug)]
 pub struct Gate {
@@ -29,7 +18,7 @@ pub struct Gate {
 }
 
 impl Gate {
-    /// The gate of the page this build runs in. `has_taken_over` is [`THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web` is false
+    /// The gate of the page this build runs in. `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web` is false
     /// where the game runs outside a browser.
     pub fn of(has_taken_over: bool, config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {

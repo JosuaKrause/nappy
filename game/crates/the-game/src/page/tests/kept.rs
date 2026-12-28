@@ -36,12 +36,12 @@ fn visit_with(browser: &Browser, query: &str) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), query, WIDE, false);
     let config = run_config("");
     let gate = Gate::of(THE_NEW_GAME_HAS_TAKEN_OVER, &config, &BUILD, true);
-    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
     to_the_title(&mut page, &mut desk);
     (page, desk)
 }
 
-fn to_the_title(page: &mut Page, desk: &mut Desk) {
+pub(super) fn to_the_title(page: &mut Page, desk: &mut Desk) {
     let is_there = |page: &Page| {
         matches!(page.stage, Some(Stage::Walked(_))) && page.front.stands() == Stands::Title
     };
@@ -55,7 +55,7 @@ fn to_the_title(page: &mut Page, desk: &mut Desk) {
 }
 
 /// Presses until she is the player's.
-fn walks_out(page: &mut Page, desk: &mut Desk) {
+pub(super) fn walks_out(page: &mut Page, desk: &mut Desk) {
     for _ in 0..200 {
         if matches!(page.stage, Some(Stage::Walked(_))) && is_walked(page) {
             return;
@@ -82,19 +82,19 @@ fn saved(browser: &Browser) -> Option<(RunState, bool)> {
     Some((run, resumed.day_under_way))
 }
 
-fn stands(page: &Page) -> (i64, i64) {
+pub(super) fn stands(page: &Page) -> (i64, i64) {
     let header = play_of(page).run().header();
     (header.day(), header.nerves())
 }
 
 /// Whether the title asks for a new run's mode, as it does where there is nothing to go on with. Over a hard run that goes on
 /// it names the mode in the same words.
-fn asks_for_the_mode(page: &Page) -> bool {
+pub(super) fn asks_for_the_mode(page: &Page) -> bool {
     is_said(page, rows::texts::TITLE_HARD_MODE)
 }
 
 /// The nerves of a run that has lost none.
-const ALL: i64 = tuning::STARTING_NERVES;
+pub(super) const ALL: i64 = tuning::STARTING_NERVES;
 
 const COST_A_NERVE: &str = "Left before the day ended. That cost a nerve";
 const COST_THE_LAST: &str = "Left before the day ended. That was the last nerve";
@@ -128,6 +128,11 @@ fn a_new_run_is_kept_from_the_moment_she_is_out() {
     desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(page.front.stands(), Stands::Summary);
     assert!(is_said(&page, COST_A_NERVE));
+    for _ in 0..3 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let (_, is_under_way) = saved(&browser).expect("the run goes on");
+    assert!(!is_under_way, "closed on the first screen it costs nothing");
     walks_out(&mut page, &mut desk);
     assert_eq!(stands(&page), (1, ALL - 1));
     assert!(saved(&browser).expect("she walks").1);
@@ -179,6 +184,26 @@ fn a_page_closed_on_the_evenings_screen_goes_on_with_the_day_it_named() {
     assert!(saved(&browser).expect("she walks").1);
 }
 
+/// A won day is settled as much as a lost one: closed on its evening, the next day is there, at no cost.
+#[test]
+fn a_won_day_in_the_middle_of_a_run_is_kept() {
+    // The baby sleeps as she steps out, and she is home.
+    let browser = closed_with(&a_run(5, 2, false), Walk::Nothing);
+    let (mut page, mut desk) = visit_with(&browser, "meters=100,0");
+    desk.press(&mut page, Key::Space);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    let (run, is_under_way) = saved(&browser).expect("the run goes on");
+    assert!(!is_under_way);
+    let won = stands(&page);
+    assert_eq!((run.day(), run.header().nerves()), won);
+    assert_eq!(won.0, 6);
+    let (page, _) = visit(&browser);
+    assert_eq!(stands(&page), won);
+}
+
 /// The last nerve of a normal run, spent on the way and spent by a closed page.
 #[test]
 fn the_last_nerve_goes_back_to_the_checkpoint_and_the_run_goes_on_from_there() {
@@ -207,6 +232,20 @@ fn the_last_nerve_goes_back_to_the_checkpoint_and_the_run_goes_on_from_there() {
     desk.show(&mut page, 1, 0.0, &[]);
     assert!(is_said(&page, COST_THE_LAST));
     assert!(is_said(&page, "Day 4"));
+}
+
+/// The dawn a load owes is written once: the city made anew for a checkpoint owes none.
+#[test]
+fn a_run_sent_back_to_its_checkpoint_writes_each_change_once() {
+    let browser = closed_with(&a_run(5, 2, false), Walk::Day);
+    let (mut page, mut desk) = visit(&browser);
+    walks_out(&mut page, &mut desk);
+    browser.changes.borrow_mut().clear();
+    loses(&mut page, &mut desk);
+    walks_out(&mut page, &mut desk);
+    assert_eq!(stands(&page), (1, ALL));
+    // The dusk that sent her back, and the day she walks out into.
+    assert_eq!(browser.changes_of_the_save().len(), 2);
 }
 
 /// The load itself ends a hard run: its ending stands behind the title, nothing is left to go on with, and what follows it is
@@ -326,6 +365,10 @@ fn a_browser_that_refuses_to_keep_anything_costs_no_play() {
 #[test]
 fn a_whole_run_touches_nothing_but_its_own_save_and_counts_nothing() {
     let browser = Browser::default();
+    browser
+        .old_game
+        .borrow_mut()
+        .insert("save.json".to_owned(), "the old game's".to_owned());
     let old = [
         "save",
         "save.json",
@@ -357,8 +400,7 @@ fn a_whole_run_touches_nothing_but_its_own_save_and_counts_nothing() {
     for name in old {
         assert_eq!(browser.kept.borrow()[name], "the old game's");
     }
-    let asked = format!("{:?}", desk.old_files);
-    assert_eq!(asked, format!("{:?}", OldFiles::default()));
+    assert!(desk.asked_for.is_empty());
     assert!(desk.page.counts.is_empty());
 }
 
@@ -428,7 +470,7 @@ fn visit_counted(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     let config = RunConfig::parse(&[], "", false, false, None, false);
     let gate = Gate::of(true, &config, &BUILD, true);
-    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
     to_the_title(&mut page, &mut desk);
     (page, desk)
 }
