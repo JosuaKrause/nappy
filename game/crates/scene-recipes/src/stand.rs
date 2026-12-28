@@ -338,7 +338,9 @@ fn posters(asked: &Asked<'_>, errors: &mut Vec<String>) -> Vec<(Cell, poster_art
     let mut hung: Vec<(Cell, poster_art::Kind)> = Vec::new();
     let grid = asked.city.map().grid();
     for entry in list(asked.setup, "posters") {
-        let Some(at) = asked.position(entry.get("at"), errors) else {
+        // Anything refused, a sheet before this one or the column, ends the posters.
+        let at = asked.position(entry.get("at"), errors);
+        let (Some(at), true) = (at, errors.is_empty()) else {
             return hung;
         };
         let tile = grid.tile_at(at);

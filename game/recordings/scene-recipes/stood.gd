@@ -51,6 +51,9 @@ func _of(rows: EventCatalogue, built: Dictionary, setup: Dictionary, day: int, i
 	var made := SceneWorld.over(map, day, spec)
 	var fronts := {}
 	for entry: Dictionary in setup.get("posters", []):
+		# A sheet at a named place is one of the files' none; a changed recipe's names nothing.
+		if not entry["at"] is Array:
+			continue
 		var at: Array = entry["at"]
 		fronts[map.world_to_tile(Vector2(_number(at[0]), _number(at[1])))] = true
 	made.posters.fronts_are(fronts)

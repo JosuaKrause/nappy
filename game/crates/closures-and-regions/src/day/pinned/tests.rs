@@ -16,7 +16,11 @@ fn pinned(city: &City, room: i64, pins: &[(StreetId, ClosureKind)]) -> PinnedClo
         spec: &spec,
         tree: &tree,
     };
-    pin(day, city.now(), &RegionPlan::new(), pins)
+    let pins: Vec<_> = pins
+        .iter()
+        .map(|&(street, kind)| (Some(street), kind))
+        .collect();
+    pin(day, city.now(), &RegionPlan::new(), &pins)
 }
 
 #[test]
@@ -60,6 +64,27 @@ fn each_rule_of_the_day_refuses_what_breaks_it() {
         [NotClosed::CutsHerOff(free)],
         "no park is left to reach"
     );
+}
+
+#[test]
+fn a_pin_that_names_no_street_is_told_in_its_place_and_counts_among_the_day_s() {
+    let city = city();
+    let number = (1..=14)
+        .find(|day| counts::count_on(*day, city.map.city_seed()) >= 1)
+        .expect("a day closes a street");
+    let spec = DaySpec::for_day(number, DAY_LENGTH_SECONDS);
+    let tree = tree_along(&city, &[key(2, 5, false)]);
+    let day = DayToPlan {
+        spec: &spec,
+        tree: &tree,
+    };
+    let none = (None, ClosureKind::Roadworks);
+    let found = pin(day, city.now(), &RegionPlan::new(), &[none]);
+    assert_eq!(found.refused, [NotClosed::NoStreet(0)]);
+    let room = counts::count_on(number, city.map.city_seed()) as usize;
+    let pins = vec![none; room + 1];
+    let found = pin(day, city.now(), &RegionPlan::new(), &pins);
+    assert_eq!(found.refused, [NotClosed::TooMany]);
 }
 
 #[test]

@@ -87,7 +87,7 @@ pub fn pin_closures(
     day: DayToPlan<'_>,
     city: CityNow<'_>,
     region: &RegionPlan,
-    pins: &[(StreetId, ClosureKind)],
+    pins: &[(Option<StreetId>, ClosureKind)],
 ) -> PinnedClosures {
     pinned::pin(day, city, region, pins)
 }

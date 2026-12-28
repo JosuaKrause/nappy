@@ -1,7 +1,7 @@
 //! A recipe's values as the old game read them: what counts as a whole number or a pair, how a value is written into a
 //! message, and the refusal of a field nobody asked for.
 
-use base::{Json, words};
+use base::{Json, floats, words};
 
 /// An empty object, what an absent section reads as.
 pub(crate) const NOTHING: &[Json] = &[];
@@ -33,13 +33,18 @@ pub(crate) fn is_tuple(value: Option<&Json>, count: usize, integral: bool) -> bo
         })
 }
 
+/// `int()` of the number under a value, `otherwise` where there is none.
+pub(crate) fn int_or(value: Option<&Json>, otherwise: i64) -> i64 {
+    value.and_then(number).map_or(otherwise, floats::to_whole)
+}
+
 /// The whole number at `index` of a list that was checked to hold one; 0 past its end, as the old reading gave.
 pub(crate) fn whole_at(value: Option<&Json>, index: usize) -> i64 {
     value
         .and_then(Json::as_list)
         .and_then(|list| list.get(index))
         .and_then(number)
-        .map_or(0, |number| number as i64)
+        .map_or(0, floats::to_whole)
 }
 
 /// The list under `key`, empty where there is none.
@@ -58,6 +63,19 @@ pub(crate) fn object<'a>(from: &'a Json, key: &str) -> &'a Json {
 /// The text under `key`, empty where there is none.
 pub(crate) fn text<'a>(from: &'a Json, key: &str) -> &'a str {
     from.get(key).and_then(Json::as_str).unwrap_or("")
+}
+
+/// Whether the field under `key` counts as yes where the old game asks only that: a number that is not 0 and a text, a
+/// list or an object that holds something count as `true` does.
+pub(crate) fn counts_as_yes(from: &Json, key: &str) -> bool {
+    match from.get(key) {
+        None | Some(Json::Null) => false,
+        Some(Json::Bool(flag)) => *flag,
+        Some(Json::Text(text)) => !text.is_empty(),
+        Some(Json::List(list)) => !list.is_empty(),
+        Some(Json::Record(record)) => !record.is_empty(),
+        Some(other) => number(other).is_some_and(|number| number != 0.0),
+    }
 }
 
 /// The flag under `key`, `false` where there is none.

@@ -14,6 +14,8 @@ use rows::fixture::Kind as FixtureKind;
 pub enum NotClosed {
     /// More streets than the day closes; none of them is looked at.
     TooMany,
+    /// The pin at this place of the list names no street.
+    NoStreet(usize),
     /// No street the day may close: the home's, a way into calm ground, one of its routes', a region's boundary, the main
     /// road, or one the city has not.
     NotOffered(StreetId),
@@ -40,7 +42,7 @@ pub(super) fn pin(
     day: DayToPlan<'_>,
     city: CityNow<'_>,
     region: &RegionPlan,
-    pins: &[(StreetId, ClosureKind)],
+    pins: &[(Option<StreetId>, ClosureKind)],
 ) -> PinnedClosures {
     let mut pinned = PinnedClosures::default();
     let number = day.spec.day_number();
@@ -61,7 +63,11 @@ pub(super) fn pin(
     let places = places_to_reach_today(city, number, Some(region));
     let mut shut: OrderedSet<StreetId> = OrderedSet::new();
     let mut emptied = Vec::new();
-    for &(key, kind) in pins {
+    for (at, &(key, kind)) in pins.iter().enumerate() {
+        let Some(key) = key else {
+            pinned.refused.push(NotClosed::NoStreet(at));
+            continue;
+        };
         let segment = city.map.street_network().by_key(key);
         let (Some(segment), true) = (segment, offered.contains(&key)) else {
             pinned.refused.push(NotClosed::NotOffered(key));

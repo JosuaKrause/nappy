@@ -46,7 +46,8 @@ fn fields() -> Vec<&'static str> {
 
 /// The street of a checked `[x, y, axis]`, axis 0 across the screen and 1 up it; `None` for any other axis.
 pub(crate) fn street_id(value: Option<&Json>) -> Option<StreetId> {
-    let axis = whole_at(value, 2);
+    // As a `Vector3i` holds it, which the old game makes of the three.
+    let axis = whole_at(value, 2) as i32;
     let junction = Cell::new(whole_at(value, 0) as i32, whole_at(value, 1) as i32);
     [0, 1].contains(&axis).then_some(StreetId {
         junction,
@@ -138,7 +139,7 @@ fn rects(data: &Json, lattice: &StreetLattice, errors: &mut Vec<String>) {
         errors.push("context.size: must fit the street lattice".to_owned());
     }
     let home = pair(data.get("home_block"));
-    let main_road = data.get("main_road").and_then(number).unwrap_or(0.0) as i64;
+    let main_road = int_or(data.get("main_road"), 0);
     let is_a_block = home.x >= 0 && home.y >= 0 && home.x < CITY_BLOCKS.x && home.y < CITY_BLOCKS.y;
     if !is_a_block || main_road < 0 || main_road > i64::from(CITY_BLOCKS.x) {
         errors.push("context: home block or main road outside the lattice".to_owned());
@@ -200,7 +201,7 @@ fn regions(data: &Json, errors: &mut Vec<String>) {
                 errors.push(format!("context.{field}: expected integers"));
                 continue;
             }
-            let region = number(value).unwrap_or(0.0) as i64;
+            let region = int_or(Some(value), 0);
             let is_wrong = if field == "region_of_junction" {
                 !(-1..REGION_COUNT).contains(&region)
             } else {
@@ -320,7 +321,7 @@ fn tiles(data: &Json, lattice: &StreetLattice, errors: &mut Vec<String>) {
         errors.push("context.tiles: missing rows".to_owned());
     }
     for row in rows {
-        let mut width = 0;
+        let mut width: i64 = 0;
         let Some(runs) = row.as_list() else {
             errors.push("context.tiles: expected rows of [type, length] runs".to_owned());
             continue;
@@ -331,11 +332,11 @@ fn tiles(data: &Json, lattice: &StreetLattice, errors: &mut Vec<String>) {
                 continue;
             };
             let kind = written(parts.first()).to_lowercase();
-            let length = parts.get(1).and_then(number).unwrap_or(0.0) as i64;
+            let length = int_or(parts.get(1), 0);
             if tile_type(&kind).is_none() || !is_integer(parts.get(1)) || length <= 0 {
                 errors.push("context.tiles: unknown type or nonpositive length".to_owned());
             } else {
-                width += length;
+                width = width.wrapping_add(length);
             }
         }
         if width != i64::from(size.x) {

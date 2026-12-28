@@ -120,8 +120,9 @@ fn stood(game: &Game, name: &str, text_of: String) -> Vec<(&'static str, Json)> 
         .unwrap_or_default();
     let walls: Vec<base::Cell> = listed
         .iter()
-        .map(|entry| {
-            let at = entry.get("at").and_then(Json::as_list).expect("a place");
+        // A sheet at a named place is one of the files' none; a changed recipe's names nothing.
+        .filter_map(|entry| entry.get("at").and_then(Json::as_list))
+        .map(|at| {
             let part = |index: usize| at[index].as_f64().expect("a number");
             map.grid().tile_at(Vec2::new(part(0), part(1)))
         })
@@ -222,10 +223,13 @@ fn what_stands_in_each_scene_is_the_old_games() {
             .unwrap_or_else(|| file(&format!("scene-recipes/{name}.json")));
         let new = stood(&game, name, text_of);
         assert_eq!(new.len(), old.len(), "{name}: as many quantities");
+        let is_refused = old
+            .iter()
+            .any(|(quantity, text)| *quantity == "errors" && *text != "[]");
         for ((quantity, new), (old_quantity, old)) in new.iter().zip(old) {
             assert_eq!(quantity, old_quantity, "{name}");
             // Where the old game refuses, what it had stood by then is the scene's no more.
-            if changed.contains_key(*name) && *quantity != "errors" {
+            if is_refused && *quantity != "errors" {
                 continue;
             }
             let new = written(new);

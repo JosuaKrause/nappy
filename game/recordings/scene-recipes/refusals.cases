@@ -679,3 +679,129 @@
 {"of": "small", "args": ["--smooth-walk"]}
 {"of": "task-07-package", "put": [["stretch", 3]], "args": ["--recipe-draft", "--recipe-mode", "scripted"]}
 {"of": "task-07-package", "put": [["setup", "posters", 3], ["setup", "day", 99]], "args": ["--recipe-draft", "--recipe-mode", "scripted"]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [2147483640, 2147483640, 100, 100]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [5, 5, 2147483647, 2147483647]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [1e+300, 0, 10, 10]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 1e+300, 10]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [4294967301, 5, 100, 100]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [-2147483647, -2147483647, 2147483647, 2147483647]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [2147483647, 0, 1, 1]}]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [2147483647, 1, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 2147483647, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 2147483647, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1, 2147483647], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [2147483640, 0, 2147483640, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [4294967297, 1, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1e+300, 1, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 2, 2147483647], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [2147483640, 1, 100, 1], "purpose": "park"}, {"blocks": [1, 1, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [2147483647, 1, 2, 1], "door_block": [3, 3]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [3, 3, 2, 1], "door_block": [2147483647, 2147483647]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [3, 3, 2, 1], "door_block": [1e+300, 1]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [1, 2147483647, 2, 1], "door_block": [3, 3]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [2147483646, 2147483646, 2, 1], "door_block": [3, 3]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [4294967299, 3, 2, 1], "door_block": [3, 3]}]]}
+{"of": "small", "put": [["city", "precincts", [[0, 2147483647, 0, 4], [1, 3, 0, 4]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 9, 2147483647, 2147483647], [1, 3, 0, 4]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 9, -2147483647, 4], [1, 3, 0, 4]]]]}
+{"of": "small", "put": [["anchors", "a", {"world": [1e+308, 1e+308]}]]}
+{"of": "small", "put": [["anchors", "a", {"world": [-1e+308, 0]}]]}
+{"of": "small", "put": [["anchors", "a", {"world": [1000000000000.0, 0]}]]}
+{"of": "small", "put": [["anchors", "a", {"tile": [2147483647, 2147483647]}]]}
+{"of": "small", "put": [["anchors", "a", {"tile": [1e+300, 1e+300]}]]}
+{"of": "small", "put": [["anchors", "a", {"tile": [-2147483647, 0]}]]}
+{"of": "small", "put": [["anchors", "a", {"junction": [2147483647, 0], "side": "northwest"}]]}
+{"of": "small", "put": [["anchors", "a", {"junction": [1e+300, 1], "side": "southeast"}]]}
+{"of": "small", "put": [["anchors", "a", {"junction": [134217728, 134217728], "side": "southeast"}]]}
+{"of": "small", "put": [["city", "tree_moves", [{"from": [2147483647, 2147483647], "to": [1e+300, 0]}]]]}
+{"of": "small", "put": [["city", "layouts", [{"block": [2147483647, 0], "seed": 1e+300}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"segment": [2147483647, 0, 0], "end": "a"}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"segment": [1e+300, 0, 0], "end": "a"}]]]}
+{"of": "small", "put": [["city", "closures", [{"segment": [2147483647, 2147483647, 0], "kind": "roadworks"}]]]}
+{"of": "small", "put": [["city", "main_road", 1e+300]]}
+{"of": "small", "put": [["city", "context_seed", 1e+300]]}
+{"of": "small", "put": [["seed", 1e+300]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "lot", [2147483647, 0, 2, 9]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "lot", [0, 2147483647, 2, 9]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "lot", [0, 0, 2147483647, 9]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "lot", [109, 72, 3, 2147483647]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "lot", [2147483647, 2147483647, 2147483647, 2147483647]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "lot", [4294967405, 72, 3, 6]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "height", 1e+300]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 0, "variant", 1e+300]]}
+{"of": "task-07-package", "put": [["stretch", "trees", [[2147483647, 0]]]]}
+{"of": "task-07-package", "put": [["stretch", "trees", [[1e+300, 1e+300]]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [1e+300, -1e+300]}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [1000000000000.0, 1000000000000.0]}]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [{"kind": "cup", "at": [-1e+300, 1e+300]}]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[2147483647, 0, 0, 0]]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[113, 78, 2, 1e+300]]]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", "alley", [[2147483647, 2147483646, 2147483647]]]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", "alley", [[0, 2147483646, 2147483647]]]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", "alley", [[4294967374, 112, 113]]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [2147483647, 0, 2, 3]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [96, 105, 2147483647, 3]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [2147483647, 2147483647, 2147483647, 2147483647]]]}
+{"of": "task-07-package", "put": [["context", "power_station", [2147483647, 0, 2, 1]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door", [0, 2147483647, 2, 1]]]}
+{"of": "task-07-package", "put": [["context", "building_rects", [[2147483647, 0, 2, 9]]]]}
+{"of": "task-07-package", "put": [["context", "building_rects", [[0, 0, 2147483647, 2147483647]]]]}
+{"of": "task-07-package", "put": [["context", "zones", [[2147483647, 0, 2, 2]]]]}
+{"of": "task-07-package", "put": [["context", "zones", [[1, 1, 2147483647, 2147483647]]]]}
+{"of": "task-07-package", "put": [["context", "precincts", [[1e+300, 2147483647, 2147483647, 2147483647]]]]}
+{"of": "task-07-package", "put": [["context", "precincts", [[0, 2147483647, 0, 2147483647]]]]}
+{"of": "task-07-package", "put": [["context", "absent_segments", [[2147483647, 0, 0]]]]}
+{"of": "task-07-package", "put": [["context", "trees", [[2147483647, 0]]]]}
+{"of": "task-07-package", "put": [["context", "home_block", [2147483647, 0]]]}
+{"of": "task-07-package", "put": [["context", "main_road", 1e+300]]}
+{"of": "task-07-package", "put": [["context", "seed", 1e+300]]}
+{"of": "task-07-package", "put": [["context", "size", [2147483647, 204]]]}
+{"of": "task-07-package", "put": [["context", "size", [4294967490, 204]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door_key", [2147483647, 2147483647, 2147483647]]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", [1e+300]]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", [1e+300]]]}
+{"of": "task-07-package", "put": [["context", "built_over", [{"segment": [2147483647, 0, 0], "rect": [0, 0, 1, 1]}]]]}
+{"of": "task-07-package", "put": [["context", "built_over", [{"segment": [1, 1, 0], "rect": [2147483647, 2147483647, 2147483647, 2147483647]}]]]}
+{"of": "task-07-package", "put": [["context", "boundary_wall_at_a", [{"segment": [2147483647, 2147483647, 0], "at_a": true}]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "at", [2147483647, 0]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "forced_open_on", 1e+300]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [["residential", 1e+300, "scheduled"]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["sidewalk", 1e+300]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["sidewalk", 2147483647], ["sidewalk", 2147483647], ["sidewalk", 196]]]]}
+{"of": "small", "put": [["setup", {"roof_fixtures": [{"lot": [2147483647, 0, 1, 1], "fixtures": [{"cell": [1e+300, 0], "kind": "vent"}]}]}]]}
+{"of": "small", "put": [["setup", {"seals": [{"segment": [2147483647, 0, 0], "candidate": "burnt_cars"}]}]]}
+{"of": "small", "put": [["setup", {"day": 1e+300}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": 1, "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": "yes", "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": "", "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": 0, "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": 0.5, "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": [], "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": [1], "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": {}, "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": {"a": 1}, "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": null, "uniform_walkers": true}}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": 1, "crowd_scope": "city"}}]]}
+{"of": "power-station-yard", "put": [["setup", "background", {"crowd": 1}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": "yes", "crowd_scope": "city"}}]]}
+{"of": "power-station-yard", "put": [["setup", "background", {"crowd": "yes"}]]}
+{"of": "small", "put": [["setup", {"background": {"crowd": 0, "crowd_scope": "city"}}]]}
+{"of": "power-station-yard", "put": [["setup", "background", {"crowd": 0}]]}
+{"of": "small", "put": [["playback", {"camera": {"fixed": 1, "fixed_offset": [1, 2]}}]]}
+{"of": "small", "put": [["playback", {"camera": {"fixed": "yes", "fixed_offset": [1, 2]}}]]}
+{"of": "small", "put": [["playback", {"camera": {"fixed": "", "fixed_offset": [1, 2]}}]]}
+{"of": "small", "put": [["playback", {"camera": {"fixed": 0, "fixed_offset": [1, 2]}}]]}
+{"of": "small", "put": [["playback", {"camera": {"fixed": [1], "fixed_offset": [1, 2]}}]]}
+{"of": "small", "put": [["playback", {"camera": {"fixed": null, "fixed_offset": [1, 2]}}]]}
+{"of": "small", "put": [["name", "\u00a0"]]}
+{"of": "small", "put": [["name", "\u0001"]]}
+{"of": "small", "put": [["name", " \t\n "]]}
+{"of": "small", "put": [["name", "\u2003"]]}
+{"of": "small", "put": [["name", " a "]]}
+{"of": "small", "put": [["setup", {"day": 9}], ["city", "closures", [{"segment": [1, 1, 2], "kind": "roadworks"}, {"segment": [5, 5, 0], "kind": "roadworks"}]]]}
+{"of": "small", "put": [["setup", {"day": 9}], ["city", "closures", [{"segment": [5, 5, 0], "kind": "roadworks"}, {"segment": [1, 1, 2], "kind": "roadworks"}]]]}
+{"of": "small", "put": [["setup", {"day": 9}], ["city", "closures", [{"segment": [99, 1, 0], "kind": "roadworks"}, {"segment": [1, 1, 2], "kind": "roadworks"}]]]}
+{"of": "small", "put": [["setup", {"day": 9}], ["city", "closures", [{"segment": [1, 1, 2], "kind": "roadworks"}, {"segment": [0, 1, 0], "kind": "roadworks"}, {"segment": [1, 1, 0], "kind": "roadworks"}, {"segment": [2, 1, 0], "kind": "roadworks"}, {"segment": [3, 1, 0], "kind": "roadworks"}, {"segment": [4, 1, 0], "kind": "roadworks"}, {"segment": [5, 1, 0], "kind": "roadworks"}, {"segment": [6, 1, 0], "kind": "roadworks"}, {"segment": [7, 1, 0], "kind": "roadworks"}]]]}
+{"of": "small", "put": [["setup", {"day": 9}], ["city", "closures", [{"segment": [1, 1, 4294967296], "kind": "roadworks"}]]]}
+{"of": "task-07-package", "put": [["city", "closures", [{"segment": [5, 5, 0], "kind": "roadworks"}]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", 1, 103], ["city", "closures", [{"segment": [5, 5, 0], "kind": "roadworks"}, {"segment": [2, 2, 2], "kind": "roadworks"}]]]}

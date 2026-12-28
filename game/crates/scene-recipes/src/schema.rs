@@ -34,21 +34,11 @@ pub(crate) fn rect(value: Option<&Json>) -> CellRect {
 }
 
 pub(crate) fn lies_within(inner: CellRect, outer: Cell) -> bool {
-    inner.position.x >= 0
-        && inner.position.y >= 0
-        && inner.position.x + inner.size.x <= outer.x
-        && inner.position.y + inner.size.y <= outer.y
+    CellRect::at(Cell::ZERO, outer).encloses(inner)
 }
 
 pub(crate) fn has_area(rect: CellRect) -> bool {
     rect.size.x > 0 && rect.size.y > 0
-}
-
-fn overlaps(a: CellRect, b: CellRect) -> bool {
-    a.position.x < b.position.x + b.size.x
-        && b.position.x < a.position.x + a.size.x
-        && a.position.y < b.position.y + b.size.y
-        && b.position.y < a.position.y + a.size.y
 }
 
 /// What is wrong with the construction schema of `data`. What is wrong with its top is told alone, since nothing below
@@ -72,7 +62,11 @@ fn top(data: &Json) -> Vec<String> {
     if !is_integer(data.get("version")) || data.get("version").and_then(number) != Some(1.0) {
         errors.push("recipe.version: expected 1".to_owned());
     }
-    if text(data, "name").trim().is_empty() {
+    // As the old `strip_edges()`, which takes off what is a space or less and no other white space.
+    if text(data, "name")
+        .trim_matches(|letter| letter <= ' ')
+        .is_empty()
+    {
         errors.push("recipe.name: expected a nonempty string".to_owned());
     }
     if !is_integer(data.get("seed")) {
@@ -196,7 +190,7 @@ fn city(city: &Json, errors: &mut Vec<String>) {
         errors.push("city.context_seed: explicit construction context is required".to_owned());
     }
     if let Some(road) = city.get("main_road") {
-        let corridor = number(road).map_or(0, |number| number as i64);
+        let corridor = int_or(Some(road), 0);
         if !is_integer(Some(road)) || corridor < 3 || corridor > i64::from(CITY_BLOCKS.x) - 3 {
             errors.push("city.main_road: spine requires three corridors of clearance".to_owned());
         }
@@ -238,7 +232,7 @@ fn lots(city: &Json, errors: &mut Vec<String>) {
             }
         }
         for other in &footprints {
-            if overlaps(footprint, *other) {
+            if footprint.intersects(*other) {
                 errors.push("city.lots: overlapping pins".to_owned());
             }
         }
@@ -273,7 +267,7 @@ fn precincts(city: &Json, errors: &mut Vec<String>) {
             || corridor > along(1 - axis)
             || start < 0
             || end >= along(axis)
-            || end - start + 1 != PRECINCT_BLOCKS
+            || end.wrapping_sub(start).wrapping_add(1) != PRECINCT_BLOCKS
         {
             errors.push("city.precincts: invalid precinct span".to_owned());
         }
@@ -350,10 +344,10 @@ fn power_station(city: &Json, errors: &mut Vec<String>) {
         return;
     }
     let blocks = rect(station.get("blocks"));
-    let is_interior = blocks.position.x >= 1
-        && blocks.position.y >= 1
-        && blocks.position.x + blocks.size.x < CITY_BLOCKS.x
-        && blocks.position.y + blocks.size.y < CITY_BLOCKS.y;
+    // The number as it is written is asked first, and then the rect it makes.
+    let starts = |part| whole_at(station.get("blocks"), part) >= 1;
+    let inside = CellRect::at(Cell::ONE, CITY_BLOCKS - Cell::new(2, 2));
+    let is_interior = starts(0) && starts(1) && inside.encloses(blocks);
     if blocks.size != Cell::new(2, 1) || !is_interior {
         errors.push("city.power_station: requires two horizontal interior blocks".to_owned());
     }
@@ -458,7 +452,7 @@ fn pieces(stretch: &Json, errors: &mut Vec<String>) {
         }
         let fields = ["lot", "district", "variant", "height", "condition"];
         unsupported(building, &fields, "stretch.buildings", errors);
-        let height = building.get("height").and_then(number).unwrap_or(0.0) as i64;
+        let height = int_or(building.get("height"), 0);
         if !is_tuple(building.get("lot"), 4, true)
             || purpose(text(building, "district")).is_none()
             || !is_integer(building.get("variant"))

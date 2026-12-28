@@ -119,11 +119,12 @@ fn closures(
         tree: &tree,
     };
     let region = closures_and_regions::plan_walls_and_doors(asked, with.rows, now, None);
-    let named: Vec<(StreetId, ClosureKind)> = pins
+    // The schema held each pin to a word of a closure; an axis that is neither of the two names no street.
+    let named: Vec<(Option<StreetId>, ClosureKind)> = pins
         .iter()
         .filter_map(|pin| {
             let street = crate::context::street_id(pin.get("segment"));
-            Some((street?, words::closure_word(text(pin, "kind"))?))
+            Some((street, words::closure_word(text(pin, "kind"))?))
         })
         .collect();
     let PinnedClosures {
@@ -131,23 +132,18 @@ fn closures(
         emptied,
         refused,
     } = pin_closures(asked, now, &region, &named);
-    errors.extend(refused.iter().map(|why| not_closed(*why, day)));
-    // An axis that is neither of the two names no street that could be asked about.
-    if !refused.contains(&NotClosed::TooMany) {
-        for pin in pins {
-            let segment = pin.get("segment");
-            if crate::context::street_id(segment).is_none() {
-                let [x, y, axis] = [0, 1, 2].map(|part| whole_at(segment, part));
-                errors.push(format!("closure.ineligible: ({x}, {y}, {axis})"));
-            }
-        }
-    }
+    errors.extend(refused.iter().map(|why| not_closed(*why, pins, day)));
     (closed, emptied)
 }
 
-fn not_closed(why: NotClosed, day: i64) -> String {
+fn not_closed(why: NotClosed, pins: &[Json], day: i64) -> String {
     let street = |key: StreetId| base::words::street(key);
     match why {
+        NotClosed::NoStreet(at) => {
+            let segment = pins.get(at).and_then(|pin| pin.get("segment"));
+            let [x, y, axis] = [0, 1, 2].map(|part| whole_at(segment, part) as i32);
+            format!("closure.ineligible: ({x}, {y}, {axis})")
+        }
         NotClosed::TooMany => "closure.count: exceeds the ordinary day's closure budget".to_owned(),
         NotClosed::NotOffered(key) => format!("closure.ineligible: {}", street(key)),
         NotClosed::NotYet(kind) => {
@@ -182,10 +178,10 @@ fn anchor_at(map: &CityMap, anchor: &Json) -> Vec2 {
         let side = text(anchor, "side");
         let mut tile = corner.position;
         if side.ends_with("east") {
-            tile.x = corner.end().x - 1;
+            tile.x = corner.end().x.wrapping_sub(1);
         }
         if side.starts_with("south") {
-            tile.y = corner.end().y - 1;
+            tile.y = corner.end().y.wrapping_sub(1);
         }
         tile
     };

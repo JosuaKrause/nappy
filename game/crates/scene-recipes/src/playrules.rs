@@ -46,7 +46,7 @@ const A_FRAME: f64 = 1.0 / 60.0;
 
 /// Which day the setup is on: 1 where it says none.
 pub(crate) fn day_of(setup: &Json) -> i64 {
-    setup.get("day").and_then(number).unwrap_or(1.0) as i64
+    int_or(setup.get("day"), 1)
 }
 
 fn extent_scope(recipe: &Json) -> &str {
@@ -204,7 +204,7 @@ fn background(recipe: &Json, background: &Json, errors: &mut Vec<String>) {
         false,
         errors,
     );
-    let crowd = flag(background, "crowd");
+    let crowd = counts_as_yes(background, "crowd");
     if (background.get("walker_multiplier").is_some()
         || background.get("uniform_walkers").is_some())
         && !crowd
@@ -668,7 +668,7 @@ fn walk_and_camera(walks: &dyn WalkWords, playback: &Json, errors: &mut Vec<Stri
         errors.push("playback.camera.fixed must be boolean".to_owned());
     }
     if camera.get("fixed_offset").is_some()
-        && (!flag(camera, "fixed") || !is_tuple(camera.get("fixed_offset"), 2, false))
+        && (!counts_as_yes(camera, "fixed") || !is_tuple(camera.get("fixed_offset"), 2, false))
     {
         errors
             .push("playback.camera.fixed_offset requires fixed true and [x,y] numbers".to_owned());

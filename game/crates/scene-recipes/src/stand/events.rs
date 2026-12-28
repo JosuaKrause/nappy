@@ -3,8 +3,8 @@
 
 use super::escape::Escape;
 use super::{Asked, NamedEvent, charging_refusal, hold_refusal, relentless_refusal};
-use crate::value::{flag, list, number, object, text};
-use base::floats::maxf;
+use crate::value::{flag, int_or, list, number, object, text};
+use base::floats::{maxf, to_whole};
 use base::{Json, Random, TileType, Vec2, offscreen, tuning};
 use dawn_draws::DawnDraws;
 use dawn_phases::{RecipeRow, recipe_placement};
@@ -44,7 +44,9 @@ pub(super) fn stand(
     let mut named = Vec::new();
     for entry in list(asked.setup, "events") {
         let name = text(entry, "name");
-        let Some(at) = asked.position(entry.get("at"), errors) else {
+        // The first event after anything was refused, here or before, ends the loop.
+        let at = asked.position(entry.get("at"), errors);
+        let (Some(at), true) = (at, errors.is_empty()) else {
             break;
         };
         if !asked.holds(at) {
@@ -57,7 +59,7 @@ pub(super) fn stand(
         let heat = entry.get("heat").and_then(number);
         let row = heat.map_or_else(
             || Rc::clone(&row),
-            |heat| asked.with.rows.heated(&row, heat as i64),
+            |heat| asked.with.rows.heated(&row, to_whole(heat)),
         );
         let placed = if row.is_a_mast() {
             a_mast(&row, now, at, plans, &makes, day).ok_or_else(String::new)
@@ -140,7 +142,7 @@ pub(super) fn stand(
 
 /// The seed of the way the event takes, 1 where the file names none.
 fn route_seed(entry: &Json) -> i64 {
-    entry.get("route_seed").and_then(number).unwrap_or(1.0) as i64
+    int_or(entry.get("route_seed"), 1)
 }
 
 /// What the file asks of the event beside standing there, with a refusal of each its row cannot do.
@@ -174,11 +176,13 @@ fn asked_of_it(
 /// The way the file expects it to take is the one it takes, and the scene shows all of it.
 fn its_way(asked: &Asked<'_>, entry: &Json, plan: &EventPlan, errors: &mut Vec<String>) {
     let name = text(entry, "name");
-    let expected: Vec<Vec2> = list(entry, "path")
+    // A point that names no place is told, and leaves the way another one than the file's.
+    let expected: Vec<Option<Vec2>> = list(entry, "path")
         .iter()
-        .filter_map(|point| asked.position(Some(point), errors))
+        .map(|point| asked.position(Some(point), errors))
         .collect();
-    if !expected.is_empty() && expected != plan.walks() {
+    let walked = plan.walks().iter().copied().map(Some);
+    if !expected.is_empty() && !expected.iter().copied().eq(walked) {
         errors.push(format!(
             "event {name}.path is not its production route for route_seed"
         ));

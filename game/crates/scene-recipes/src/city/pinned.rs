@@ -4,7 +4,7 @@
 use super::{BuiltWith, SceneCity, anchor_at, closures, fixtures_on};
 use crate::context::{is_a_street, pair, street_id};
 use crate::schema::rect;
-use crate::value::{list, number, object, text, whole_at};
+use crate::value::{int_or, list, object, text, whole_at};
 use crate::words;
 use base::tuning::{self, CITY_BLOCKS};
 use base::words::{cell, cell_rect};
@@ -73,7 +73,7 @@ fn refused(errors: &mut Vec<String>) -> Result<(), Vec<String>> {
 }
 
 fn whole(from: &Json, key: &str) -> i64 {
-    from.get(key).and_then(number).unwrap_or(0.0) as i64
+    int_or(from.get(key), 0)
 }
 
 fn pins_of(asked: &Json) -> CityPins {
@@ -196,8 +196,9 @@ fn move_trees(
             ));
             continue;
         };
-        let off = destination - door;
-        let is_at_the_door = off.x.abs().max(off.y.abs()) <= 1;
+        // Reckoned in 64 bits, as the old game's distance in tiles is.
+        let off = |to: i32, from: i32| (i64::from(to) - i64::from(from)).abs();
+        let is_at_the_door = off(destination.x, door.x).max(off(destination.y, door.y)) <= 1;
         if destination != across_the_street(map, source, *street)
             || !city.so_far().is_open(destination)
             || is_at_the_door

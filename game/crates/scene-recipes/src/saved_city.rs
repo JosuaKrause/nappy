@@ -3,7 +3,7 @@
 
 use crate::context::{pair, street_id};
 use crate::schema::rect;
-use crate::value::{list, number, text, whole_at};
+use crate::value::{int_or, list, text, whole_at};
 use crate::words;
 use base::{Cell, CellRect, Json, StreetId, StreetLattice, TileType};
 use facts::map::blocks::PlanStep;
@@ -11,7 +11,7 @@ use facts::map::city_map::PowerStation;
 use facts::{BlockLayout, BlockPlan, CityDraft, CityFacts, PrecinctSpan};
 
 fn whole(value: Option<&Json>) -> i64 {
-    value.and_then(number).unwrap_or(0.0) as i64
+    int_or(value, 0)
 }
 
 fn rects(data: &Json, field: &str) -> Vec<CellRect> {

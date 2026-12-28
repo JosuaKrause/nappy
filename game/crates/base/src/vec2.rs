@@ -416,7 +416,8 @@ impl DivAssign<f64> for Vec2 {
 /// A tile, a block, a junction or a step between them: Godot's `Vector2i`, two whole numbers of 32 bits.
 ///
 /// The order is Godot's (`x` first, then `y`), so a sorted list of cells and a `BTreeMap` of them run as the old
-/// game's do.
+/// game's do. **Their sums, differences and products wrap**, as `Vector2i`'s do: a scene written by hand may put any
+/// number into one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Cell {
     pub x: i32,
@@ -492,8 +493,8 @@ impl Add for Cell {
     type Output = Self;
     fn add(self, other: Self) -> Self {
         Self {
-            x: self.x + other.x,
-            y: self.y + other.y,
+            x: self.x.wrapping_add(other.x),
+            y: self.y.wrapping_add(other.y),
         }
     }
 }
@@ -502,8 +503,8 @@ impl Sub for Cell {
     type Output = Self;
     fn sub(self, other: Self) -> Self {
         Self {
-            x: self.x - other.x,
-            y: self.y - other.y,
+            x: self.x.wrapping_sub(other.x),
+            y: self.y.wrapping_sub(other.y),
         }
     }
 }
@@ -512,8 +513,8 @@ impl Neg for Cell {
     type Output = Self;
     fn neg(self) -> Self {
         Self {
-            x: -self.x,
-            y: -self.y,
+            x: self.x.wrapping_neg(),
+            y: self.y.wrapping_neg(),
         }
     }
 }
@@ -523,8 +524,8 @@ impl Mul for Cell {
     type Output = Self;
     fn mul(self, other: Self) -> Self {
         Self {
-            x: self.x * other.x,
-            y: self.y * other.y,
+            x: self.x.wrapping_mul(other.x),
+            y: self.y.wrapping_mul(other.y),
         }
     }
 }
@@ -533,8 +534,8 @@ impl Mul<i32> for Cell {
     type Output = Self;
     fn mul(self, by: i32) -> Self {
         Self {
-            x: self.x * by,
-            y: self.y * by,
+            x: self.x.wrapping_mul(by),
+            y: self.y.wrapping_mul(by),
         }
     }
 }
