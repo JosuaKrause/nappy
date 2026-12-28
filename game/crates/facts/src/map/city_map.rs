@@ -871,7 +871,7 @@ impl CityMap {
     }
 
     /// The edge of the calm area `block` anchors (`CalmEdge`): the ground that touches it, its ways in and where a
-    /// route to it ends. The one laid when the map was finished (`lay_calm_edges()`), handed to whoever asks; on a
+    /// route to it ends. The one laid when the map was finished (`CityDraft::finish()`), handed to whoever asks; on a
     /// map still being built, or while it shows a part of itself (a recipe's window, a stretch), whose ground is
     /// not the whole map's, the edge as the ground shown stands now.
     pub fn calm_edge(&self, block: Cell) -> Option<&CalmEdge> {

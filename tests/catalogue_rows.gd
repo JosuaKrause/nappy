@@ -5,8 +5,8 @@ extends RefCounted
 ## over every day a run has plus day 0, the day nobody plays, where the scripted rows
 ## (`barricade`, `door_guard`) stand. A suite that holds a fairness contract to every row loops
 ## `every()`, so it walks the same rows the game can roll or script, once each, the cold row
-## itself. `tools/cost_table.gd`, run by `tools/cost-table.sh --check` in CI, fails on a row of
-## the catalogue available on none of those days, so no row drops out of the sweeps unseen. The
+## itself. A row available on none of those days would drop out of the sweeps unseen; the table
+## of what each event costs refuses such a row of the game in Rust (`tools/cost-table.sh`). The
 ## order is the days' order (first availability, then catalogue order within a day), not the
 ## catalogue's. A helper, not a suite: the runner loads only `test_*.gd`.
 

@@ -30,9 +30,32 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
 tools/game.sh check            # format, names, clippy, all tests
 tools/game.sh check crowd      # the same for one crate
 tools/game.sh test crowd       # its tests alone
+tools/cost-table.sh --check    # docs/COSTS.md, what each event costs, held to the rows (crate rigs)
+tools/game.sh placements       # how many of each row each day places over 18 cities; takes minutes
 ```
 
-The game in a browser, and the shell tried out alone:
+The game played and photographed:
+
+```sh
+tools/game.sh serve --open                                  # builds what is stale, serves it, opens the browser
+tools/game.sh serve --day 6 --seed 4711 --invincible        # the old game's flags, as words of the address
+tools/game.sh shot door.webp 4 --seed 4242 --walk 2s3e      # one still from a headless Chrome
+```
+
+`serve` and `shot` build the page where its code or pictures have changed (`--no-build` takes it as it is), serve a
+copy of it to this machine alone. `--help` of each lists the flags
+it takes; one the page does not act on yet is refused.
+
+**What a Mac needs for them**, beside git:
+
+- uv: `brew install uv`
+- Node: `brew install node` (22 or later for `shot`)
+- Apple's command line tools, for their linker: `xcode-select --install`
+- for `shot` alone, Chrome: `brew install --cask google-chrome`
+
+The first start needs the network: it fetches Rust, its crates and Python, about 1 GB on disk.
+
+The page's own scripts, and the shell tried out alone:
 
 ```sh
 tools/game.sh page                                                 # into game/target/page/game
@@ -83,11 +106,23 @@ machine's own Rust or Cargo takes part. What it holds a crate to:
 | a `pub` field beside a closed one | nowhere | clippy |
 | a `pub` field on a struct that does not derive `Clone` | one whose every field is a borrow | `tools/lib_game_crates.py` |
 | an `allow` of one of clippy's rules above | nowhere | the compiler; in `shell` `tools/lib_game_crates.py` |
+| a read of a size the city is laid out by (a block, a sidewalk, a road, `tuning`'s): ask `lattice.sizes()` | `base`, where `CitySizes` reads them | the compiler: the constants are `pub(crate)` |
+| shutting a street, or building a closure: ask the closure planner | the files of `RULES` | `tools/lib_game_crates.py` |
+| a street lattice or the city's sizes made anew: take the lattice handed in | the root and the run's configuration | `tools/lib_game_crates.py` |
+| a place turned into a tile, or a tile into a place, by a tile's size, and the grid of no map: ask `map.grid()` | the files of `RULES` | `tools/lib_game_crates.py` |
+| a `static` that is written while the game runs, or a `thread_local!`: hand it in | the files of `RULES` | `tools/lib_game_crates.py` |
+| a `pub` item that nothing outside tests names: delete it | the lines of `tools/game_test_only_members.txt` | `tools/lib_game_members.py` |
+
+The rows of `RULES`, from the closures to the statics, stand at the end of `tools/lib_game_crates.py`: each names the
+files that may, with why, a listed file that no longer does its thing or is gone fails too, and code under
+`#[cfg(test)]` is not read.
 
 A lint, a table of a manifest or a file that a crate needs and the check does not know is added to the lists at the top
 of `tools/lib_game_crates.py`, in the pull request that needs it.
 
-**Not held**, since the checks are there against a slip and not against somebody who wants to get past them: a `pub`
+**Not held**: that one object never reads another's fields, where the fields are `pub(crate)` or the two types share a
+module (review holds it), and a length asked of the map's ground rule. Nor, since the checks are there against a slip
+and not against somebody who wants to get past them: a `pub`
 that a macro is handed (`$v:vis`), a file read while a test runs, and which zero comes back from `max`, `min` and
 `clamp` for `0.0` and `-0.0`, which Rust does not promise and a comparison to the bit may meet.
 
