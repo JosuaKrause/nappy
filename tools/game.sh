@@ -34,7 +34,8 @@ source "$root/tools/lib_platform.sh"
 
 usage() {
     cat <<'USAGE'
-usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | page [TRIAL]
+usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | costs FILE [--check] |
+                     placements [CITIES] | page [TRIAL]
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
@@ -45,6 +46,12 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
   steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
                      program of the crate runner-and-comparer, which `steps --help` has say what it takes.
+  costs FILE         What each row of the events costs, as the game in Rust prices it, written to FILE; with
+                     --check held to it. The program `cost-table` of the crate rigs, which has say what it takes;
+                     tools/cost-table.sh runs it for docs/COSTS.md.
+  placements [CITIES]
+                     How many of each row each day places, over CITIES cities (default 18), by view and by kind of
+                     ground, printed for tools/compare-placement-rows.py. Takes minutes.
   page               The game for the browser, into game/target/page/game: the root's own page
                      (game/crates/the-game/src/main.rs). It fails while there is none.
   serve ...          The page built where it is stale, served to this machine alone: play it (serve --help).
@@ -59,6 +66,7 @@ bounds how many compilers run side by side.
 
   tools/game.sh check
   tools/game.sh test crowd
+  tools/game.sh placements > main.log
   tools/game.sh page one_box
 USAGE
 }
@@ -103,6 +111,12 @@ NEEDS
         [[ "$name" != -* ]] || refuse "unknown flag: $name" ;;
     steps)
         [[ $# -ge 2 ]] || refuse "steps needs a command (tools/game.sh steps --help)" ;;
+    costs)
+        [[ $# -ge 2 ]] || refuse "costs needs a file (tools/cost-table.sh is the command for docs/COSTS.md)" ;;
+    placements)
+        [[ $# -le 2 ]] || refuse "placements takes a number of cities at most"
+        cities="${2-18}"
+        [[ "$cities" =~ ^[1-9][0-9]{0,3}$ ]] || refuse "placements: not a number of cities: $cities" ;;
     page)
         [[ $# -le 2 ]] || refuse "page takes one try-out page at most"
         trial="${2:-}"
@@ -233,6 +247,20 @@ if [[ "$1" == steps ]]; then
     rust build --quiet --locked --release --package runner-and-comparer --features base/old-game-angles || exit 2
     cd "$from" || exit 2
     exec "$root/game/target/release/runner-and-comparer" "$@"
+fi
+
+if [[ "$1" == costs ]]; then
+    shift
+    # Its own words are refused by the program, which holds the one list of them, before it writes a file.
+    rust build --quiet --locked --package rigs --bin cost-table || exit 2
+    cd "$from" || exit 2
+    exec "$root/game/target/debug/cost-table" "$@"
+fi
+
+# A measurement and no test of the game: it is left out of every run of the tests but this one, which builds it for speed.
+if [[ "$1" == placements ]]; then
+    PLACEMENT_CITIES="$cities" exec "$installed/bin/cargo" test --manifest-path "$manifest" --locked --release \
+        --package the-game --lib placements::tests::what_each_day_places -- --exact --ignored --nocapture
 fi
 
 # The tool that makes a page of what the compiler wrote, installed as Rust is: held to its checksum, under another name

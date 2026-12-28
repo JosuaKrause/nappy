@@ -30,6 +30,8 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
 tools/game.sh check            # format, names, clippy, all tests
 tools/game.sh check crowd      # the same for one crate
 tools/game.sh test crowd       # its tests alone
+tools/cost-table.sh --check    # docs/COSTS.md, what each event costs, held to the rows (crate rigs)
+tools/game.sh placements       # how many of each row each day places over 18 cities; takes minutes
 ```
 
 The game played and photographed:

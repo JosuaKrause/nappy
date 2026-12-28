@@ -2,7 +2,11 @@
 //!
 //! [`script`] is what `--walk` asks for, pressed for its times, [`planner`] finds the way to calm ground and home as the
 //! old rig did and [`rig`] walks it. Both say what is held as a [`Press`], which whoever runs the game turns into her keys.
+//!
+//! [`cost_table`] is another kind of rig: she walks past one event of each row of the catalogue, and what that lands is
+//! `docs/COSTS.md`.
 
+pub mod cost_table;
 #[cfg(test)]
 mod drawn;
 mod keys;

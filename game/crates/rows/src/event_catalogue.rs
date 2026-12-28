@@ -439,9 +439,9 @@ impl EventCatalogue {
         tuning::RESISTANCE_GOAL + 1
     }
 
-    /// Every row, built once, in catalogue order: what `tools/cost_table.gd` walks, its table's
-    /// fixed row order being this one. The game asks per day (`available_on()`, `of_kind()`, `by_id()`), and so
-    /// does a suite (`CatalogueRows::every()`).
+    /// Every row, built once, in catalogue order: what the table of what each event costs walks
+    /// (`rigs::cost_table`), its fixed row order being this one. The game asks per day (`available_on()`,
+    /// `of_kind()`, `by_id()`), and so does a suite (`CatalogueRows::every()`).
     pub fn all(&self) -> &[Rc<EventDef>] {
         &self.all
     }

@@ -20,8 +20,8 @@
 #               rather than inside it: it is a long step of the repository's consistency,
 #               and a job of its own keeps it from setting the run's length.
 #               Needs nothing but bash and a throwaway repository.
-#   cost-table  cost-table.sh --check, the one consistency check that needs Godot, on every run:
-#               docs/COSTS.md against the code it is generated from.
+#   cost-table  cost-table.sh --check, on every run: docs/COSTS.md against the rows and the live events of the game in
+#               Rust, which it is generated from. Needs no Godot; its Rust is restored from `rust`'s cache.
 #   rust        the new game in Rust, on every run: tools/game.sh check over game/, then tools/test_game.sh, which
 #               puts in one break at a time and has the check name it. Its Rust is restored from a cache.
 #               The check is one leg of a matrix, and the rest runs in a second beside it, not after it.
@@ -68,8 +68,8 @@
 # that run the Python tooling, and in `browser` for the template compiler and in `game`, for the
 # trailer check of test_cli_help.sh; ffmpeg in `gates` and `game`, a pinned static build restored
 # from a cache keyed on its name (downloaded on a miss, .github/actions/setup-ffmpeg);
-# Godot is downloaded (or restored from cache) in `cost-table`, `game`, `shards` and `browser`,
-# since each boots the engine; `page` needs no Godot.
+# Godot is downloaded (or restored from cache) in `game`, `shards` and `browser`, since each boots
+# the engine; `cost-table` and `page` need none.
 name: ci
 
 # A pull request's run says in its title whether its tests were asked for: tools/request-ci.sh tells by
@@ -448,9 +448,8 @@ jobs:
       - name: Check the rule-loading hooks
         run: ./tools/test_rules_hooks.sh
 
-  # The one check of the repository's consistency that needs the engine, so it runs on every run
-  # with a Godot of its own, beside `gates` rather than after it. cost-table.sh bakes the atlases
-  # and runs the import pass itself, the same preamble tools/test.sh runs on a fresh shard.
+  # A check of the repository's consistency that compiles, so it runs on every run beside `gates` rather than after it.
+  # tools/game.sh installs its own pinned Rust where the cache has none.
   cost-table:
     if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
@@ -465,28 +464,19 @@ jobs:
             /*
             !/docs/evidence/
 
-      - name: Cache Godot
-        id: godot-cache
-        uses: actions/cache@v6
+      # The Rust the job `rust` keeps, never saved from here: a build of this one crate would leave most of the crates
+      # from outside out of the cache.
+      - name: Restore Rust and the crates from outside
+        uses: actions/cache/restore@v6
         with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+          path: ~/.cache/nappy-rust
+          key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
 
-      - name: Download Godot
-        if: steps.godot-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -sSL -o ~/godot/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q ~/godot/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot-bin
-          chmod +x ~/godot/godot-bin
-
-      # docs/COSTS.md is generated from the same EventDef/EventInstance/Tuning code the game
-      # charges with -- a balance change that moved a row or a decay constant without
-      # regenerating the table fails here, and the output names every row and column that moved.
+      # docs/COSTS.md is generated from the rows, constants and live events the game charges with -- a balance change
+      # that moved a row or a decay constant without regenerating the table fails here, and the output names every row
+      # and column that moved.
       - name: Cost table is up to date
-        run: GODOT="$HOME/godot/godot-bin" ./tools/cost-table.sh --check
+        run: ./tools/cost-table.sh --check
 
   # The new game in Rust, on every run: it needs no Godot. Two legs run side by side, so that neither waits for the
   # other within one time limit: the check in one, what the check has to catch and the bake without Godot in the other.
