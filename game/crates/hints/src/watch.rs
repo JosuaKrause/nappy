@@ -4,7 +4,7 @@
 //! `src/simulation_builder.gd` listed.
 
 use crate::{
-    Around, HintKind,
+    Around,
     frame::HintFrame,
     nearest_crossing::NearestCrossing,
     pictures::{Picture, picture_of},

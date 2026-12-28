@@ -1,6 +1,7 @@
 //! The watch's own rules, on watchers that answer what a test sets and record what they are told.
 
 use super::*;
+use crate::HintKind;
 use crate::testing::Ground;
 use base::{Cell, Vec2};
 use rows::{picture_names, tree_pictures};
