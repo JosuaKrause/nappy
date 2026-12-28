@@ -160,10 +160,18 @@ impl Front {
         }
     }
 
-    /// The meters, the badges and her words stand from the moment she is the player's to the day's end.
+    /// The meters and her words stand from the moment she is the player's to the day's end.
     fn shows_the_meters(&self, play: &Play) -> bool {
         play.flow().mode() != Mode::Title
             && matches!(play.day().flow().moment(), Moment::Walking(_))
+    }
+
+    /// The badges stand as long, and behind a won day's screen as they stood when she came home; a loss takes them down.
+    pub(crate) fn shows_the_badges(&self, play: &Play) -> bool {
+        self.shows_the_meters(play)
+            || play
+                .end()
+                .is_some_and(|end| end.result == base::DayResult::Won)
     }
 
     fn hud_now<'a>(&self, play: &'a Play) -> HudNow<'a> {
@@ -208,7 +216,7 @@ impl Front {
             camera: camera_of(play, between),
             ..self.hud_now(play)
         };
-        if self.shows_the_meters(play) {
+        if self.shows_the_badges(play) {
             self.edge.draw(now.camera, fit, &paper, list);
         }
         // The meters keep their colors over a loss and lie under the evening's screen.

@@ -1,6 +1,8 @@
 //! The beginning of a day as the root joins it: her door, and what stands before her walk.
 
 use super::*;
+use facts::WorldMap;
+use ports::Crowd;
 
 fn is_her_door_open(play: &mut Play) -> bool {
     let list = picture(play, 1.0);
@@ -39,12 +41,16 @@ fn the_way_to_the_park_is_shown_behind_the_title_alone() {
     let mut play = behind_the_title("daylight=0.002");
     assert!(play.leave_the_title());
     while !play.advance_the_fade(STEP) {}
-    let mut shown_for = 0;
+    let (mut shown_for, mut glides) = (0, 0);
     while !play.is_the_evening_due() {
         shown_for += u32::from(play.day().flow().shot().is_some());
+        let seen = [0.0, 0.5, 1.0].map(|between| play.view(between).center);
+        assert!(seen[1].distance_to(seen[0].lerp(seen[2], 0.5)) < 0.01);
+        glides += u32::from(play.day().flow().shot().is_some() && seen[0] != seen[2]);
         play.step(STEP, HerKeys::default());
     }
     assert!(shown_for > 60, "{shown_for} steps");
+    assert!(glides > 60, "{glides} steps of the way are drawn between");
     let step = play.go_on_from(play.flow().mode().number());
     assert_eq!((step, play.run().day()), (day_flow::Step::NextDay, 1));
     let door = play.city().map.stepping_out_position();
@@ -86,4 +92,41 @@ fn the_cars_of_the_first_day_drive_behind_the_title_and_stay_away_from_her_walk(
     assert_eq!(driving(&play), 0);
     play.go_on_from(play.flow().mode().number());
     assert_eq!(cars(&play), 0, "begun again");
+}
+
+/// The sidewalk below her door is anybody's behind the title, kept free of them from when her door is to open, and theirs again
+/// once she is off it: a day with a lesson begins on it, and any other above it.
+#[test]
+fn nobody_walks_where_she_comes_out_until_she_is_off_it() {
+    for (query, stands_on_it) in [("day=1", true), ("day=5", false)] {
+        let mut play = behind_the_title(query);
+        let ground = play.city().map.doorstep_tiles();
+        let grid = play.city().map.grid().clone();
+        let is_kept = |play: &Play| {
+            let now = play.city().now();
+            ground.iter().all(|tile| now.is_obstructed(*tile))
+        };
+        assert!(!is_kept(&play), "{query}: behind the title");
+        if play.leave_the_title() {
+            while !play.advance_the_fade(STEP) {}
+        }
+        assert!(is_kept(&play), "{query}: her door is to open");
+        play.press();
+        play.press();
+        while !play.is_she_walked() {
+            play.step(STEP, HerKeys::default());
+        }
+        walk(&mut play, Vec2::ZERO, 60);
+        assert_eq!(is_kept(&play), stands_on_it, "{query}: she stands there");
+        if stands_on_it {
+            let out = play.people().crowd().bodies();
+            assert!(
+                out.iter()
+                    .all(|body| !ground.contains(&grid.tile_at(body.place)))
+            );
+        }
+        play.put_her(play.day().her().now().place + Vec2::new(200.0, 0.0));
+        walk(&mut play, Vec2::ZERO, 1);
+        assert!(!is_kept(&play), "{query}: she is gone");
+    }
 }

@@ -15,7 +15,8 @@ use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPla
 use rows::RunConfig;
 use std::rc::Rc;
 use the_game::{
-    City, Made, Opens, Placed, Play, Plays, Sent, Shown, StandsStill, run_config, run_of,
+    City, Made, Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, Sent, Shown, StandsStill,
+    run_config, run_of,
 };
 
 use Value::{F32, F64, I32, U8, U32};
@@ -24,9 +25,6 @@ const UNSAID: [&str; 3] = ["ground written", "draws", "answers"];
 
 /// How far past the picture what is drawn is said: a tile.
 const PAST_THE_PICTURE: f64 = 32.0;
-
-/// The old game's city takes two steps before a day begun by its dev flags is put down in it. The crowd counts them.
-const OLD_STEPS_BEFORE_A_DAY: u32 = 2;
 
 /// The dev flags of a recorded walk that the new game reads, each as the old one does.
 const READ: [&str; 21] = [
@@ -219,7 +217,7 @@ impl Game for NewGame {
         let plays = Plays {
             opens: Opens::OnHerWalk,
             clock: Rc::new(StandsStill),
-            steps_before: OLD_STEPS_BEFORE_A_DAY,
+            steps_before: STEPS_BEFORE_THE_FIRST_DAY,
         };
         self.shown = Some(Shown::new(&config, &made));
         let mut play = Play::begin(plays, config, made, run, city, &query);

@@ -96,7 +96,10 @@ impl Play {
                     .open_with_a_shot(walk, &line, to, picture, her, &mut news);
                 self.show_the_way(&line);
             }
-            None => self.day.flow.open_the_door(walk, &mut fronts),
+            None => {
+                self.keep_the_crowd_off_her_doorstep();
+                self.day.flow.open_the_door(walk, &mut fronts);
+            }
         }
         self.tell_the_fronts(&fronts);
         self.hear_the_scenes(news);
@@ -109,9 +112,15 @@ impl Play {
             return;
         };
         self.with_the_events(|events, among| events.show_along(line, &camera, among));
+        self.keep_the_crowd_off_her_doorstep();
         self.with_the_people(|people, streets, looks_at| {
             people.go_along(streets, looks_at, &camera);
         });
+    }
+
+    /// Nobody walks where she comes out. Asked as a morning begins and not at dawn: behind the title they still cross it.
+    fn keep_the_crowd_off_her_doorstep(&mut self) {
+        self.day.hold_the_doorstep(&mut self.city);
     }
 
     /// Lends the people the streets and the middle of the picture.
@@ -223,10 +232,11 @@ impl Play {
     }
 
     /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
-    /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would.
+    /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would. The first day walked has
+    /// them and no other after it.
     pub(super) fn set_the_meters_asked_for(&mut self) {
         let asked = self.config.meters_override();
-        if asked.x() < 0.0 {
+        if asked.x() < 0.0 || std::mem::replace(&mut self.has_set_the_meters, true) {
             return;
         }
         self.day.baby.set_meters(asked.x(), asked.y());
@@ -263,10 +273,10 @@ impl Play {
 
     /// The view of the picture `between` two steps, with its zoom.
     pub(crate) fn view(&self, between: f64) -> LossView {
-        let framed = self.day.flow.framed();
+        let framed = self.day.flow.framed(between);
         framed.unwrap_or(LossView {
             center: match self.day.flow.shot() {
-                Some(_) => self.looks_at(),
+                Some(shot) => shot.drawn_from(between),
                 None => self.day.her.camera().drawn_from(between),
             },
             zoom: HER_ZOOM,
@@ -522,8 +532,7 @@ pub(super) fn first_light(
     Dawning::Begun(Box::new(day))
 }
 
-/// The next piece: what is placed on the day, in many, and she, `at` for another place than her door; the live events round her, what lies on the ground and gives way to them, then who else is out, and the
-/// ground before her door kept free of those.
+/// The next piece: what is placed on the day, in many, and she, `at` for another place than her door; the live events round her, what lies on the ground and gives way to them, then who else is out.
 pub(super) fn go_on_dawning(
     dawning: Dawning,
     (city, people): (&mut City, &mut People),
@@ -604,7 +613,6 @@ pub(super) fn go_on_dawning(
             let keeps_cars = opens == Opens::AtTheTitle;
             let of_the_day = (&day.streets, &day.spec, keeps_cars);
             people.begin_the_day(streets, of_the_day, begins, &mut draws);
-            day.hold_the_doorstep(city);
             Dawning::Done(both)
         }
         Dawning::Done(both) => Dawning::Done(both),

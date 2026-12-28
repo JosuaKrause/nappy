@@ -96,8 +96,6 @@ fn the_people_of_a_day_are_drawn_from_that_days_own_stream() {
     // The same crowd made by hand among the same day's events, handed the run's stream of day 5.
     let made = Rc::clone(&played.made);
     let Play { city, day, run, .. } = &mut played;
-    // The people came before her doorstep was kept free of them.
-    city.today.release_obstruction(facts::BodyOwner::Doorstep);
     let mut people = People::of(&city.map, &made);
     people.clear_for_the_day(day.planned.plan().gates().clone());
     let streets = Streets {

@@ -68,6 +68,9 @@ pub struct Placed {
     pub camera_margin: f64,
 }
 
+/// How many steps a city stands before its first day is put down in it, as the old game's does: the crowd and the scenery
+/// count them.
+pub const STEPS_BEFORE_THE_FIRST_DAY: u32 = 2;
 /// How long a step of the city is, in seconds, for what is said before the first one.
 const A_STEP: f64 = 1.0 / 30.0;
 
@@ -119,6 +122,8 @@ pub struct Play {
     dawning: Option<Dawning>,
     /// She is the player's from this step on: told once, for the page.
     has_begun: bool,
+    /// The word `meters` was carried out.
+    has_set_the_meters: bool,
     /// What ended the day, for the beat that follows in the same step.
     loss_behind: Option<day_flow::Behind>,
     halo: screens::ExcitementHalo,
@@ -217,6 +222,7 @@ impl Play {
             evening: None,
             dawning: None,
             has_begun: false,
+            has_set_the_meters: false,
             loss_behind: None,
             halo: screens::ExcitementHalo::default(),
             hints: HintWatch::new(),
@@ -312,7 +318,7 @@ impl Play {
         delta: f64,
         (keys, at): (HerKeys, Option<&Placed>),
     ) {
-        let (view, looks_at) = (self.crowd_view(), self.looks_at());
+        let view = self.crowd_view();
         let city = &mut self.city;
         let now = CityNow {
             map: &city.map,
@@ -362,7 +368,9 @@ impl Play {
                 let her = self.day.her.now();
                 let camera = self.day.flow.way_of_the_shot(her);
                 let shot = camera.as_ref().map(|camera| camera as &dyn CameraWay);
-                let focus = if shot.is_some() { looks_at } else { her.place };
+                // The crowd goes with what the last picture showed, which is never farther than the step before.
+                let shot_now = self.day.flow.shot();
+                let focus = shot_now.map_or(her.place, |shot| shot.drawn_from(0.0));
                 let her = self.has_been_met.then_some(her);
                 self.people
                     .step(streets, (her, focus, shot), seen, delta, says);

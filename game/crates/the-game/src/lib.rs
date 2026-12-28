@@ -32,7 +32,7 @@ pub use front::Shown;
 pub use made::Made;
 pub use page::{FILES, Page};
 pub use people::{Counted, People};
-pub use play::{Opens, Placed, Play, Plays, run_of};
+pub use play::{Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, run_of};
 pub use stands_in::Sent;
 pub use tried::table as table_of_the_checkout;
 pub use words::run_config;

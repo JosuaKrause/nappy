@@ -12,6 +12,10 @@ use std::process::Command;
 /// its middle hangs on where the words over it end.
 const A_MIDDLE: f64 = 0.25;
 
+/// How far apart where she stands and how she is turned may be: a last digit, since the page turns by its own angles and not
+/// by those of the machine the old game ran on.
+const A_TURN: f64 = 1e-6;
+
 /// The lines of a sitting. They lie packed by gzip, which every machine the check runs on has.
 fn recorded(name: &str) -> Vec<String> {
     let game = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
@@ -60,6 +64,7 @@ fn pressed(word: &str) -> ScreenInput {
         let at = Vec2::new(x, y);
         return match what {
             "Down" => ScreenInput::Down(Pointer::Mouse, at),
+            "Move" => ScreenInput::Moved(Pointer::Mouse, at),
             _ => ScreenInput::Up(Pointer::Mouse, at),
         };
     }
@@ -138,7 +143,6 @@ fn said(page: &Page) -> Vec<String> {
     } else {
         !her.hold.is_hidden
     };
-    let shows_the_edge = is_said(page, "EXCITEMENT") && play.end().is_none();
     vec![
         match page.front.stands() {
             Stands::Title => "title",
@@ -164,20 +168,32 @@ fn said(page: &Page) -> Vec<String> {
         many(&walkers),
         many(&cars),
         many(&events),
-        u8::from(shows_the_edge).to_string(),
+        u8::from(page.front.shows_the_badges(play)).to_string(),
         play.rims_now().len().to_string(),
         format!("{:.4}", page.arrival.share()),
+        match page.controls.now() {
+            now if !now.is_a_joystick => "tap",
+            now if now.is_left_handed => "left",
+            _ => "right",
+        }
+        .to_owned(),
     ]
 }
 
-const COLUMNS: [&str; 16] = [
+const COLUMNS: [&str; 17] = [
     "screen", "mode", "day", "nerves", "hard", "her", "is there", "view", "left", "baby",
-    "walkers", "cars", "events", "edge", "glowing", "meters",
+    "walkers", "cars", "events", "edge", "glowing", "meters", "steers",
 ];
 
 /// Columns in which one game may be a picture behind the other: the engine draws a camera that leaves her where it stood a
 /// picture ago, and the step that hands her over is this game's first of the day, where the old one had one of its own.
 const A_PICTURE_APART: [&str; 4] = ["view", "mode", "edge", "meters"];
+
+/// The step she comes to rest in before her door: the old game puts her there and hands her over at the end of a step and this
+/// one as the next begins, so that she stands under two px too low in one picture before she turns.
+const AT_REST: &str = "her";
+/// Behind the evening's screen the people of the day that comes are out already, where nobody sees them.
+const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
 
 /// A column that is not the same to the end: the first picture in which it may differ, and in how many it may at most.
 type Differs = (&'static str, usize, usize);
@@ -227,27 +243,72 @@ fn differing(name: &str, but_for: &[Differs]) -> Vec<String> {
 }
 
 fn is_the_same(column: &str, old: &str, new: &str) -> bool {
-    if column != "view" {
-        return old == new;
-    }
-    let numbers =
-        |said: &str| -> Vec<f64> { said.split(',').filter_map(|one| one.parse().ok()).collect() };
+    let (numbers, apart): (fn(&str) -> Vec<f64>, f64) = match column {
+        "view" => (
+            |said| said.split(',').filter_map(|one| one.parse().ok()).collect(),
+            A_MIDDLE,
+        ),
+        "her" => (of_bits, A_TURN),
+        _ => return old == new,
+    };
     let (old, new) = (numbers(old), numbers(new));
-    old.len() == 3
+    old.len() == new.len()
+        && old.len() >= 3
         && old
             .iter()
             .zip(&new)
-            .all(|(old, new)| (old - new).abs() <= A_MIDDLE)
+            .all(|(old, new)| (old - new).abs() <= apart)
+}
+
+/// The numbers whose bits a line has.
+fn of_bits(said: &str) -> Vec<f64> {
+    let halves = said.as_bytes().chunks(16);
+    let number = |half: &[u8]| {
+        let half = std::str::from_utf8(half).ok()?;
+        let bits = u64::from_str_radix(half, 16).ok()?;
+        Some(f64::from_bits(bits.swap_bytes()))
+    };
+    halves.filter_map(number).collect()
 }
 
 /// The stick at the title in hard mode, the view on the park to its end, her door, a pause, dusk, the evening's screen, and
 /// the same day from her door.
-///
-/// **Known and not mended:** somebody who walks by her door behind the title steps round a thing there in the old game alone;
-/// and those who come into the streets as the view goes by come a step sooner here, which stays theirs until the next day.
 #[test]
 fn a_lost_first_day_is_the_old_games_from_the_title_to_the_same_day_again() {
-    let but_for = [("her", 537, 1), ("walkers", 33, 710), ("cars", 41, 256)];
+    let [walkers, cars] = OUT_BEHIND_THE_EVENING;
+    // The last car, far off, is parked as she is handed over, which is a picture later here.
+    let but_for = [(AT_REST, 537, 1), (walkers, 785, 76), (cars, 541, 1)];
     let found = differing("lost", &but_for);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// A press cuts the view to her door and a second one brings her out, steered by the stick on the right: the knob drawn aside
+/// and drawn elsewhere, let go, and the other half's disc while she walks by a key.
+#[test]
+fn a_walk_by_the_right_stick_is_the_old_games_from_the_title_on() {
+    let found = differing("right", &[]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The same steered by the tap: a press beside her, a doubled one, one on herself, and the pause by its button.
+#[test]
+fn a_walk_by_taps_is_the_old_games_from_the_title_on() {
+    let found = differing("tap", &[]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The baby falls asleep on the way, she comes home, and the evening leads to day 2, whose morning she walks into.
+#[test]
+fn a_won_day_leads_into_the_next_as_the_old_games_does() {
+    let [walkers, cars] = OUT_BEHIND_THE_EVENING;
+    // The word `meters` in the address is carried out as she sets out here, and was as the city stood.
+    let asked_for = ("baby", 0, 61);
+    let but_for = [
+        asked_for,
+        (AT_REST, 347, 1),
+        (walkers, 235, 56),
+        (cars, 235, 56),
+    ];
+    let found = differing("won", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }

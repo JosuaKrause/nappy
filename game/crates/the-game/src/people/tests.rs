@@ -4,7 +4,6 @@ use super::*;
 use crate::tried::{read, table};
 use crate::{City, Play, run_config, run_of};
 use base::{Color, DrawKind};
-use facts::WorldMap;
 use paint::{Layer, Pictures, Shape};
 use ports::{HerKeys, LaneBodyNow};
 
@@ -277,29 +276,4 @@ fn a_car_that_comes_at_her_has_its_red_caret() {
     play.draw(1.0);
     stand(&mut play, 1);
     assert!(caret(&play).is_some_and(|caret| caret.is_lethal));
-}
-
-/// The ground before her door is kept free until she has walked off it, and is given back then.
-#[test]
-fn nobody_walks_over_her_doorstep_while_she_stands_on_it() {
-    let at = play("").city().map.doorstep_world_position();
-    let mut play = play(&format!("at={},{}", at.x(), at.y()));
-    let tiles = play.city().map.doorstep_tiles();
-    let is_free = |play: &Play| {
-        let now = play.city().now();
-
-        tiles.iter().all(|tile| !now.is_obstructed(*tile))
-    };
-    stand(&mut play, 60);
-    assert!(!is_free(&play));
-    let grid = play.city().map.grid().clone();
-    assert!(
-        bodies(&play)
-            .iter()
-            .filter(|body| !is_a_car(body))
-            .all(|body| !tiles.contains(&grid.tile_at(body.place)))
-    );
-    play.put_her(play.day().her().now().place + Vec2::new(200.0, 0.0));
-    stand(&mut play, 1);
-    assert!(is_free(&play));
 }

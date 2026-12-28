@@ -1,6 +1,7 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
 use crate::front::{Front, Laid, Stands, lay_the_picture};
+use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
 use crate::{City, Made, Opens, Play, Plays, comers, run_config, run_of};
 use base::screen::DESIGN_SIZE;
 use base::{Rect, RunTrace, tuning};
@@ -250,7 +251,7 @@ impl Page {
                 let plays = Plays {
                     opens,
                     clock: Rc::clone(&self.clock),
-                    steps_before: 0,
+                    steps_before: STEPS_BEFORE_THE_FIRST_DAY,
                 };
                 let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
                 match opens {

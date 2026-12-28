@@ -5,8 +5,10 @@ extends Node
 ## it sets in the environment:
 ##
 ## - `SITTING_OUT`: the file. `SITTING_PICTURES`: how many pictures.
-## - `SITTING_INPUT`: what is pressed, `PICTURE:WORD` with a space between. A word is `Tap@X@Y` or `Down@X@Y` and `Up@X@Y` in
-##   px of the window, a key's name for a press and its release a picture later, or `+Key` and `-Key` for one of the two.
+## - `SITTING_INPUT`: what is pressed, `PICTURE:WORD` with a space between. A word is `Tap@X@Y` or `Down@X@Y`, `Move@X@Y` and `Up@X@Y`
+##   in px of the window, a key's name for a press and its release a picture later, or `+Key` and `-Key` for one of the two.
+## - `SITTING_WHOLE`: the crowd and the events are written quantity by quantity instead of as a print of them, to look into
+##   a picture in which the two games differ.
 ##
 ## It only reads, but for the machine's clocks, which stand still as in a recorded walk. A picture is one step here, so what
 ## is written is what the game has come to when it draws.
@@ -90,7 +92,18 @@ func _node_came(node: Node) -> void:
 	_state.node_came(node)
 
 
+func _controls() -> TouchControls:
+	return _main.get("_touch_controls") as TouchControls
+
+
 func _press(word: String) -> void:
+	if word.begins_with("Move@"):
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = Vector2(word.get_slice("@", 1).to_float(), word.get_slice("@", 2).to_float())
+		motion.global_position = motion.position
+		Input.parse_input_event(motion)
+		return
 	if word.begins_with("Down@") or word.begins_with("Up@"):
 		var press := InputEventMouseButton.new()
 		press.button_index = MOUSE_BUTTON_LEFT
@@ -110,8 +123,11 @@ func _press(word: String) -> void:
 func _end_the_picture() -> void:
 	if _state.day() == null or _state.crowd() == null or not (_main.get("_title") as TitleScreen).is_node_ready():
 		return
-	if _picture == 0 and not (_main.get("_title") as TitleScreen).is_open():
-		return
+	if _picture == 0:
+		if not (_main.get("_title") as TitleScreen).is_open():
+			return
+		# Two presses are one doubled by the pictures between them and not by how fast this machine is.
+		_controls().use_clock(func() -> float: return _picture / 30.0)
 	var words := _input.get(_picture, PackedStringArray()) as PackedStringArray
 	_file.store_line("\t".join(PackedStringArray(_say() + [" ".join(words) if not words.is_empty() else "-"])))
 	for word in words:
@@ -146,10 +162,22 @@ static func _bits(values: Array) -> String:
 ## How many there are, and a print of the quantities `of` each.
 static func _many(all: Array, each: int, of: Array[int]) -> String:
 	var values := []
+	if not OS.get_environment("SITTING_WHOLE").is_empty():
+		var things := PackedStringArray()
+		for thing in range(0, all.size(), each):
+			things.append(" ".join(of.map(func(quantity: int) -> String: return str(all[thing + quantity]))))
+		return ";".join(things)
 	for thing in range(0, all.size(), each):
 		for quantity in of:
 			values.append(all[thing + quantity])
 	return "%d:%d" % [floori(float(all.size()) / each), _bits(values).hash()]
+
+
+## What she is steered by.
+func _steers() -> String:
+	if _controls().controls_mode() == ControlsMode.Mode.TAP:
+		return "tap"
+	return "left" if _controls().get("_steering_focus") == TouchControls.FOCUS_LEFT else "right"
 
 
 func _say() -> Array:
@@ -174,4 +202,4 @@ func _say() -> Array:
 			_bits([_state.day().seconds_left()]), _bits(_state.say_baby().slice(0, 2)),
 			_many(_state.say_walkers(), 7, [0, 1, 2, 3]), _many(_state.say_cars(), 10, [0, 1, 2, 3, 4]), _many(_state.say_events(), 12, [0, 1, 2, 6]),
 			str(int(edge.visible)), str(glowing),
-			"%.4f" % ((_main.get("_hud") as Node).call("whole") as CanvasItem).modulate.a]
+			"%.4f" % ((_main.get("_hud") as Node).call("whole") as CanvasItem).modulate.a, _steers()]
