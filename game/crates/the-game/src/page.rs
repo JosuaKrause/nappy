@@ -21,7 +21,8 @@ use std::rc::Rc;
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
 pub const FILES: [&str; 1] = ["pictures.txt"];
-/// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it.
+/// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it. The
+/// switch draws one, among its other steps: docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md.
 const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it

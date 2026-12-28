@@ -6,6 +6,15 @@
 
 **What it is:** `/rc/` becomes the new game, then `/` with a release. The old save is read once. The documents land that no longer name the old game's files. Then `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own.
 
+**What the switch turns in the code**, all of it here and nowhere else. Until it does, the new page is a trial: it counts nothing, keeps everything under names of its own and leaves the old game's save alone.
+
+- **`THE_NEW_GAME_HAS_TAKEN_OVER`** (`game/crates/saves-and-counts/src/gate.rs`) is set. It opens the counts' gate, gives the page the released game's names in the browser in place of the trial's (`names_begin_with()`, `game/crates/shell/src/kept.rs`), so that nothing a trial kept is read, and has a page with no run of its own take up the old game's save. A run that ended does not come back out of that save: with its first write or deletion the page leaves a mark beside its own save and asks for the old file no more. The rules that hold the trial then fail by name and go or are turned, and `game/crates/the-game/page/kept.mjs` names the trial's save.
+- **`BUILD`** (`game/crates/the-game/src/page.rs`) names the build. Its channel says which save the release candidate keeps and which of the old game's files it takes up, and shuts the counts' gate for a candidate.
+- **`run_config()`** (`game/crates/the-game/src/words.rs`) reads every address as a debug build's, which takes every flag and never counts. The released page takes the flags the old one takes.
+- **`SEED`** (`game/crates/the-game/src/page.rs`) gives every new run the city 4242. A player's new run draws its own.
+- **The counter's script** is not loaded by `game/crates/shell/page/index.html`. Without it every name waits and none is sent.
+- **The line under the picture** in the same `index.html` calls the page a first look at the new game.
+
 **What has to be there before Godot leaves:** the bake of the drawn pictures without it, each sheet laid beside Godot's last; the tools; the documents.
 
 **Right after it, the pull requests that waited** ("need to update the PRs later for after the migration", inbox #2897 in calm-ibis), each brought up to date for the new game:

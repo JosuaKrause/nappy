@@ -40,7 +40,7 @@ fn released_save(browser: &Browser) -> Option<(RunState, bool)> {
 }
 
 #[test]
-fn the_old_games_run_is_there_to_go_on_with() {
+fn a_run_left_behind_is_there_to_go_on_with() {
     let browser = of_the_old_game(BETWEEN_DAYS);
     for _ in 0..2 {
         let (page, desk) = visit(&browser);
@@ -64,7 +64,7 @@ fn the_old_games_run_is_there_to_go_on_with() {
 
 /// The nerve is charged once, however often the page is closed before she walks again.
 #[test]
-fn a_day_the_old_game_was_closed_in_costs_one_nerve() {
+fn a_day_closed_before_the_switch_costs_one_nerve() {
     let browser = of_the_old_game(DAY_UNDER_WAY);
     for _ in 0..2 {
         let (page, _) = visit(&browser);
