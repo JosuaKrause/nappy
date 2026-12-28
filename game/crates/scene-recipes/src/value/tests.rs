@@ -45,3 +45,23 @@ fn a_bound_is_met_at_its_ends_and_refused_past_them() {
     );
     assert_eq!(said("true", false), ["a must be numeric"]);
 }
+
+#[test]
+fn what_counts_as_yes_is_what_the_old_game_takes_for_it() {
+    let yes = |value: &str| counts_as_yes(&json(&format!(r#"{{"a": {value}}}"#)), "a");
+    for value in ["true", "1", "0.5", r#""x""#, "[0]", r#"{"b": 0}"#] {
+        assert!(yes(value), "{value}");
+    }
+    for value in ["false", "0", r#""""#, "[]", "{}", "null"] {
+        assert!(!yes(value), "{value}");
+    }
+    assert!(!counts_as_yes(&json("{}"), "a"));
+}
+
+#[test]
+fn a_number_is_cut_as_the_old_int_cut_it() {
+    let int = |value: &str| int_or(Some(&json(value)), 7);
+    assert_eq!((int("2.7"), int("-2.7")), (2, -2));
+    assert_eq!((int("1e300"), int("-1e300")), (i64::MIN, i64::MIN));
+    assert_eq!((int(r#""2""#), int_or(None, 7)), (7, 7));
+}

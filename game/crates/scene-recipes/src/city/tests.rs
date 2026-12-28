@@ -414,6 +414,10 @@ fn a_stretch_that_does_not_fit_its_city_is_refused() {
         house(lot[0], lot[1] + lot[3] - 1, lot[2], 1)
             .contains("is 1 rows deep, a building needs 4")
     );
+    assert!(
+        house(lot[0], lot[1] + lot[3] - 3, lot[2], 3)
+            .contains("is 3 rows deep, a building needs 4")
+    );
     assert!(house(-1, 0, 4, 4).contains("lot outside the map or empty"));
     assert!(house(0, 0, 4, 4).contains("lot [P: (0, 0), S: (4, 4)] does not front the stretch"));
     let inside = format!("[{}, {}, {}]", lot[1] + 1, lot[0] + 1, lot[0] + 1);
@@ -726,4 +730,93 @@ fn a_stretch_keeps_its_yards_its_trees_and_its_closures() {
     });
     let closed = closed.expect("the day may close a street");
     assert_eq!(closed.map().scene().expect("a scene").closures.len(), 1);
+}
+
+#[test]
+fn a_fallen_tree_across_a_stretchs_street_leaves_its_pit_empty() {
+    let recipe = recipe_of("task-07-package.json");
+    let city = built(&recipe).expect("the stretch");
+    let pits = city.map().street_segments().iter().find_map(|street| {
+        let (at, axis) = (street.a(), i32::from(!street.is_horizontal()));
+        let pin = format!(
+            r#"[{{"segment": [{}, {}, {axis}], "kind": "fallen_tree"}}]"#,
+            at.x, at.y
+        );
+        let shut = built(&with(&recipe, "city.closures", &pin)).ok()?;
+        Some(shut.emptied_pits().len())
+    });
+    assert_eq!(pits, Some(1));
+}
+
+/// A file written by hand may say any number: the old game's rects and cells are 32 bits and their sums wrap, and a
+/// number no 64 bits hold cuts to 0 there. None of it stops the program.
+#[test]
+fn numbers_no_city_holds_are_answered_as_the_old_game_answered_them() {
+    let bounded = |bounds: &str| {
+        let extent = format!(r#"{{"scope": "bounded", "bounds": {bounds}}}"#);
+        refused(&with(&plain(), "extent", &extent))
+    };
+    let outside = "anchor.extent: start lies outside the authored bounds";
+    assert_eq!(bounded("[2147483640, 2147483640, 100, 100]"), outside);
+    assert_eq!(bounded("[5, 5, 2147483647, 2147483647]"), outside);
+    let lots = r#"[{"blocks": [2147483647, 1, 1, 1], "purpose": "park"}]"#;
+    assert_eq!(
+        refused(&with(&plain(), "city.lots", lots)),
+        "lot.replaced: requested purpose or footprint did not survive construction"
+    );
+    for station in [
+        r#"{"blocks": [2147483647, 1, 2, 1], "door_block": [3, 3]}"#,
+        r#"{"blocks": [3, 3, 2, 1], "door_block": [2147483647, 2147483647]}"#,
+    ] {
+        let why = refused(&with(&plain(), "city.power_station", station));
+        assert_eq!(why, "power_station.ineligible");
+    }
+    // A number that is written under 1 starts no station, though the cell it cuts to lies inside.
+    let under = r#"{"blocks": [-4294967293, 3, 2, 1], "door_block": [3, 3]}"#;
+    assert_eq!(
+        refused(&with(&plain(), "city.power_station", under)),
+        "city.power_station: requires two horizontal interior blocks"
+    );
+    let anchored = |anchor: &str| built(&with(&plain(), "anchors.a", anchor));
+    for held in [
+        r#"{"world": [1e308, 1e308]}"#,
+        r#"{"tile": [1e300, 1e300]}"#,
+        r#"{"junction": [1e300, 1], "side": "southeast"}"#,
+    ] {
+        assert!(anchored(held).is_ok(), "{held}");
+    }
+    for far in [
+        r#"{"world": [1e12, 0]}"#,
+        r#"{"tile": [2147483647, 2147483647]}"#,
+        r#"{"junction": [134217728, 134217728], "side": "southeast"}"#,
+    ] {
+        let why = anchored(far).expect_err(far);
+        assert_eq!(why, ["anchor.extent: a lies outside the authored bounds"]);
+    }
+    let spans = "[[0, 9, 9e18, -9e18], [1, 3, 0, 4]]";
+    let why = refused(&with(&plain(), "city.precincts", spans));
+    assert!(
+        why.starts_with("city.precincts: invalid precinct span"),
+        "{why}"
+    );
+    let package = recipe_of("task-07-package.json");
+    let runs = r#"[["sidewalk", 9e18], ["sidewalk", 9e18]]"#;
+    let why = refused(&with(&package, "context.tiles.0", runs));
+    assert_eq!(why, "context.tiles: row does not cover the map");
+    let house = with(&package, "stretch.buildings.0.lot", "[2147483647, 0, 2, 9]");
+    assert!(refused(&house).contains("does not front the stretch"));
+}
+
+#[test]
+fn a_closure_whose_axis_is_none_is_told_in_its_place() {
+    let pins = r#"[{"segment": [1, 1, 2], "kind": "roadworks"}, {"segment": [99, 1, 0], "kind": "roadworks"}]"#;
+    let scene = with(&with(&plain(), "setup.day", "9"), "city.closures", pins);
+    assert_eq!(
+        refused(&scene),
+        "closure.ineligible: (1, 1, 2); closure.ineligible: (99, 1, 0)"
+    );
+    // The axis is a `Vector3i`'s, so a number that cuts to 0 is 0.
+    let cut = r#"[{"segment": [99, 1, 4294967296], "kind": "roadworks"}]"#;
+    let scene = with(&scene, "city.closures", cut);
+    assert_eq!(refused(&scene), "closure.ineligible: (99, 1, 0)");
 }

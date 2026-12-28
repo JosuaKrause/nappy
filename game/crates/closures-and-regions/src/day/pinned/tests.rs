@@ -116,3 +116,43 @@ fn a_second_closure_is_judged_with_the_first_one_shut() {
     assert_eq!(found.refused, [NotClosed::CutsHerOff(east)]);
     assert_eq!(found.closed.len(), 1);
 }
+
+/// Day 9 needs a door off her home block: a street shut that cuts her off from one is refused, though the calm is left.
+#[test]
+fn the_doors_of_the_region_are_places_the_day_has_to_reach() {
+    // Houses across the whole city south of her but for one street, which leads to a door and to no park.
+    let city = city_with(&[PARKS[0], PARKS[1]], |draft| {
+        let lattice = crate::drawn::lattice();
+        let row = lattice.block_rect(Cell::new(0, 7));
+        let width = lattice.map_tiles().x;
+        draft.fill_rect(
+            CellRect::new(0, row.position.y, width, row.size.y),
+            TileType::Building,
+        );
+        let from = lattice.block_rect(Cell::new(3, 7)).end().x;
+        let to = lattice.block_rect(Cell::new(4, 7)).position.x;
+        draft.fill_rect(
+            CellRect::new(from, row.position.y, to - from, row.size.y),
+            TileType::Sidewalk,
+        );
+        draft.lay_fixtures(CityFixtures::none());
+    });
+    let way = key(4, 7, true);
+    let network = city.map.street_network();
+    let door = network
+        .by_key(key(4, 9, false))
+        .expect("a street of the south");
+    let mut region = RegionPlan::new();
+    region.add_door(*door);
+    let spec = DaySpec::for_day(9, DAY_LENGTH_SECONDS);
+    let tree = tree_along(&city, &[key(2, 5, false)]);
+    let day = DayToPlan {
+        spec: &spec,
+        tree: &tree,
+    };
+    let pins = [(Some(way), ClosureKind::Roadworks)];
+    let without = pin(day, city.now(), &RegionPlan::new(), &pins);
+    assert_eq!(without.refused, []);
+    let with = pin(day, city.now(), &region, &pins);
+    assert_eq!(with.refused, [NotClosed::CutsHerOff(way)]);
+}

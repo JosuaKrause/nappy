@@ -535,3 +535,23 @@ fn a_rigged_bag_holds_rows_the_director_sites() {
         refused(&bag(value), expected);
     }
 }
+
+/// The old game asks `crowd` and `fixed` only whether they count as yes, after it refused them as no flag.
+#[test]
+fn a_flag_written_as_something_else_still_counts_where_the_old_game_only_asked_it() {
+    let crowd = r#"{"background": {"crowd": 1, "uniform_walkers": true}}"#;
+    assert_eq!(
+        said(crowd, "{}"),
+        ["setup.background.crowd must be boolean"]
+    );
+    let none = r#"{"background": {"crowd": 0, "uniform_walkers": true}}"#;
+    assert_eq!(
+        said(none, "{}"),
+        [
+            "setup.background.crowd must be boolean",
+            "setup.background: walker controls require crowd"
+        ]
+    );
+    let fixed = r#"{"camera": {"fixed": 1, "fixed_offset": [1, 2]}}"#;
+    assert_eq!(said("{}", fixed), ["playback.camera.fixed must be boolean"]);
+}

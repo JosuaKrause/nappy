@@ -145,3 +145,6 @@ pub(crate) fn poster(word: &str) -> Option<(poster_art::Kind, i64)> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests;

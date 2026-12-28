@@ -6,7 +6,13 @@ use crate::city::tests::{Checks, built, json, recipe_of, sizes, with};
 use crate::tests::{AnyWalk, catalogue};
 use base::{RunTrace, TileType, tuning};
 use closures_and_regions::{DayToPlan, plan_walls_and_doors};
+use dawn_draws::DawnDraws;
+use dawn_phases::{RecipeRow, recipe_placement};
 use facts::{CityState, DawnWishes, DayWalk, FireStreets};
+use picture_tables::PlacementPictures;
+use ports::{MakesTheDraw, MakesTheRules, RulesAsk};
+use std::rc::Rc;
+use street_judge::PlanBuilder;
 
 /// `recipe` stood on its own day, with the held ground after it. `walls` takes posters.
 fn stood_on(
@@ -769,4 +775,179 @@ fn the_column_stands_where_its_whole_formation_fits_the_lane() {
     );
     let none = with(&recipe_of("trailer-choice.json"), "playback", "{}");
     assert_eq!(stood(&with(&none, "setup.events", "[]")).column, None);
+}
+
+#[test]
+fn each_named_event_points_at_its_own_body() {
+    let masts = with(&recipe_of("task-11-two-masts.json"), "setup.posters", "[]");
+    let set_up = stood(&masts);
+    let of = |name: &str| {
+        let named = set_up.events.iter().find(|one| one.name == name);
+        set_up.plans[named.expect("named").at].placed_at()
+    };
+    assert_eq!(of("south_mast"), Vec2::new(4316.0, 3104.0));
+    assert_eq!(of("north_mast"), Vec2::new(4592.0, 2682.0));
+}
+
+/// The old game ends its events at the first one after anything was refused, and its posters likewise.
+#[test]
+fn what_is_wrong_first_is_told_and_no_event_or_sheet_after_it() {
+    let event = "event south_mast fails ordinary day/ground/route/spacing placement";
+    let player = "setup.player.at must be open ground inside the authored extent";
+    let poster = "poster must name a distinct production wall cell inside the scene";
+    let column = "setup.column.at must fit the actual main-road lane and whole formation";
+
+    let masts = with(&recipe_of("task-11-two-masts.json"), "setup.posters", "[]");
+    let off = with(&masts, "setup.events.0.at", "[4317, 3104]");
+    let both = with(&off, "setup.events.1.at", "[4593, 2682]");
+    assert_eq!(refused(&both), event);
+    assert_eq!(refused(&with(&both, "setup.player.at", "[0, 0]")), player);
+
+    let package = recipe_of("task-07-package.json");
+    let first = with(&package, "setup.posters.0.at", "[3473, 3138]");
+    let posters = with(&first, "setup.posters.1.at", "[3537, 3138]");
+    let walls = [Cell::new(96, 90), Cell::new(98, 90)];
+    let why = stood_on(&posters, &walls, &[]).0.expect_err("two posters");
+    assert_eq!(why, [poster]);
+
+    let trucks = with(
+        &recipe_of("trailer-trucks.json"),
+        "setup.column.direction",
+        r#""south""#,
+    );
+    let trucks = with(&trucks, "setup.posters.0.at", "[2193, 1266]");
+    assert_eq!(refused(&trucks), column);
+}
+
+#[test]
+fn a_way_through_a_place_that_is_not_there_is_not_the_rows_own() {
+    let fire = with(&recipe_of("fire-truck.json"), "playback", "{}");
+    for path in [r#"["nowhere"]"#, r#"["fire", "nowhere"]"#] {
+        let why = stood_on(&with(&fire, "setup.events.0.path", path), &[], &[]).0;
+        assert_eq!(
+            why.expect_err("no such place"),
+            [
+                "unresolved anchor: nowhere",
+                "event fire.path is not its production route for route_seed"
+            ]
+        );
+    }
+}
+
+/// A saved home may stand off every street: the old game then holds no street for her.
+#[test]
+fn a_stretch_whose_doorstep_is_on_no_street_is_stood() {
+    let roadblock = recipe_of("task-13-roadblock.json");
+    for (path, value) in [
+        ("context.home_rect.1", "103"),
+        ("context.home_rect", "[0, 0, 0, 0]"),
+    ] {
+        let walls = [Cell::new(96, 90), Cell::new(98, 90)];
+        let moved = with(&with(&roadblock, path, value), "setup.posters", "[]");
+        let set_up = stood_on(&moved, &walls, &[]).0.expect("it stands");
+        assert_eq!(set_up.events.len(), 1, "{path} {value}");
+    }
+}
+
+/// The age is how far into its warning it comes, and no further.
+#[test]
+fn an_event_comes_no_older_than_its_warning() {
+    let shouting = recipe_of("walk-into-people.json");
+    let warned = stood(&shouting).plans[0].telegraphs_for();
+    let aged = |age: f64| with(&shouting, "setup.events.0.age", &base::words::float(age));
+    assert_eq!(stood(&aged(warned)).plans[0].arrives_aged(), warned);
+    assert_eq!(
+        refused(&aged(warned + 0.5)),
+        "event shouting.age cannot skip active simulation; use playback warmup"
+    );
+}
+
+#[test]
+fn nothing_of_a_day_that_keeps_her_street_clear_stands_on_it() {
+    let shouting = with(&recipe_of("walk-into-people.json"), "playback", "{}");
+    let city = built(&shouting).expect("a city");
+    let rows = catalogue();
+    let row = rows.by_id("homeless_yeller").expect("the row");
+    let map = city.map().whole_city();
+    let (at, _) = with_day(&shouting, &city, (&[], &[]), |day, today, with| {
+        let makes = street_judge::StreetRules::new(Rc::new(PlacementPictures::new(Rc::new(
+            with.sizes.clone(),
+        ))));
+        let now = CityNow { map: &map, today };
+        let walk = day.streets.walk();
+        let ground = makes.ground(now, walk.corridor(), false);
+        let book = DawnDraws.book(now, walk);
+        let home = map.home_street().tile_rect();
+        let starts = city.anchors().get(&"start".to_owned()).copied();
+        ground
+            .offers_for(&row, None)
+            .iter()
+            .filter(|(tile, _)| home.has_cell(*tile))
+            .map(|(tile, _)| now.tile_to_world(*tile))
+            .find(|at| {
+                let mut rules = makes.room(now, &RulesAsk::default());
+                let of = RecipeRow {
+                    row: &row,
+                    day: 5,
+                    at: *at,
+                    seed: 1,
+                    already: &[],
+                    standing: &[],
+                    ground: &*ground,
+                    builds: &PlanBuilder,
+                    book: &*book,
+                };
+                Some(*at) != starts && recipe_placement(&of, now, &mut *rules).is_ok()
+            })
+            .expect("a tile of her street that would take him")
+    });
+    let moved = with(
+        &shouting,
+        "setup.events.0.at",
+        &format!("[{}, {}]", at.x(), at.y()),
+    );
+    assert!(refused(&moved).contains("event shouting fails ordinary"));
+}
+
+/// Nobody of a scene stands where a parked vehicle is drawn over him, though their bodies keep apart.
+#[test]
+fn nobody_stands_behind_a_parked_vehicle_of_the_scene() {
+    let plain = with(&recipe_of("walk-into-people.json"), "playback", "{}");
+    let city = built(&plain).expect("a city");
+    let entry = |name: &str, row: &str, at: &str| {
+        format!(r#"{{"name": "{name}", "row": "{row}", "at": {at}}}"#)
+    };
+    let lorry = entry("lorry", "reversing_lorry", "[2700, 384]");
+    let man = entry("man", "market_stall", "[2660, 320]");
+    let why = |events: &[&String]| {
+        let events = events.iter().map(|one| one.as_str()).collect::<Vec<_>>();
+        let recipe = with(&plain, "setup.events", &format!("[{}]", events.join(", ")));
+        events_on(&recipe, &city, &RegionPlan::new())
+    };
+    assert_eq!(why(&[&lorry]), Vec::<String>::new());
+    assert_eq!(why(&[&man]), Vec::<String>::new());
+    assert_eq!(
+        why(&[&lorry, &man]),
+        [
+            "event man fails ordinary day/ground/route/spacing placement: the day's rules refuse \
+          market_stall on tile (73, 8)"
+        ]
+    );
+}
+
+#[test]
+fn a_way_of_the_escape_is_drawn_from_the_events_seed() {
+    let chase = with(&recipe_of("trailer-chase.json"), "playback", "{}");
+    let city = built(&chase).expect("the city of the last night");
+    let walked = |seed: i64| {
+        let event = format!(
+            r#"[{{"name": "trucks", "row": "military_convoy", "at": [2416, 96], "route_seed": {seed}}}]"#
+        );
+        let set_up = on_city(&with(&chase, "setup.events", &event), &city, &[], &[]).0;
+        set_up.expect("trucks on a way").plans[0].walks().to_vec()
+    };
+    assert!(
+        (2..5).any(|seed| walked(seed) != walked(1)),
+        "the way follows the seed"
+    );
 }

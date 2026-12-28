@@ -413,3 +413,11 @@ fn a_stretch_s_pieces_are_held() {
         ["stretch.tiles.road: a run is [y, x_from, x_to] with x_from <= x_to"]
     );
 }
+
+/// As the old `strip_edges()`: what is a space or less is taken off a name, and no other white space.
+#[test]
+fn a_name_of_nothing_but_spaces_is_no_name() {
+    let empty = "recipe.name: expected a nonempty string";
+    refused(r#"{"name": " \t\n\u0001 "}"#, empty);
+    assert!(with(r#"{"name": "\u00a0"}"#).is_empty());
+}

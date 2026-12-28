@@ -80,9 +80,42 @@ fn a_mast_keeps_off_a_door_a_closed_street_and_a_held_one() {
             .expect("a site on a street");
         assert!(stands(today, site));
         assert!(!stands(today, by_a_door));
+        let is_on_a_square = |at: &Vec2| now.tile_at(map.grid().tile_at(*at)) == TileType::Square;
+        assert!(
+            base::CellRect::new(0, 0, size.x, size.y)
+                .cells()
+                .map(|tile| now.tile_to_world(tile))
+                .filter(is_on_a_square)
+                .any(|at| stands(today, at)),
+            "a mast may stand on a square"
+        );
         let street = on_a_street(site).expect("the site is on a street");
         let mut held = today.clone();
         held.hold_segment(street, HeldFor::Seal);
         assert!(!stands(&held, site));
     });
+}
+
+/// The way a file names no facing for is south, and each word of the four is a way of its own.
+#[test]
+fn each_word_of_a_facing_is_its_way() {
+    let ways = ["north", "east", "south", "west", "up"].map(heading);
+    assert_eq!(
+        ways,
+        [Vec2::UP, Vec2::RIGHT, Vec2::DOWN, Vec2::LEFT, Vec2::DOWN]
+    );
+}
+
+/// A file that names no seed for an event's way gets the old game's 1, not 0.
+#[test]
+fn an_event_without_a_seed_takes_the_old_games() {
+    let seed = |text: &str| route_seed(&Json::parse(text).expect("JSON"));
+    assert_eq!(
+        (
+            seed("{}"),
+            seed(r#"{"route_seed": 0}"#),
+            seed(r#"{"route_seed": 9}"#)
+        ),
+        (1, 0, 9)
+    );
 }
