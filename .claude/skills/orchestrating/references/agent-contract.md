@@ -37,22 +37,18 @@ wrong way, as a fork; and, as that skill proposes (plush-kestrel), which layer t
 
 **"A pull request that changes code" is three tests, each by the paths it changes:**
 
-- **Under `src/`, `tests/`, `tools/` or `game/`: it answers the architecture questions**
+- **Under `tools/` or `game/`: it answers the architecture questions**
   (`../../pr-review/references/architecture-questions.md`), in the report and in the PR description
   under `## Architecture questions`, one numbered answer per question, or the one line that file
   gives for a change that adds no piece and no dependency. CI fails a description without them
   (`tools/ci_pr_questions.py`); run it on a draft with `--description-file` before opening the PR.
-- **Under `src/` or `tests/`: it resolves a queue item and files a record**, or its description
+- **Under `game/`: it resolves a queue item and files a record**, or its description
   says `No queue item: <reason>` (`tools/ci_code_pr_queue.py`). Both files are the orchestrator's
   to write ("Scope"), so say in the report which item the work finishes.
 - **Anything CI does not call docs-only: it goes out as the coder identity** ("Identity"). Docs-only
-  is every file Markdown or under `docs/`, none under `src/` or `tests/`, none of
-  `docs/TELEMETRY.md` or `docs/COSTS.md`, and no `.gdignore`
+  is every file Markdown or under `docs/`, and none of
+  `docs/TELEMETRY.md` or `docs/COSTS.md`
   (`tools/ci_classify.py` prints which a branch is).
-
-Run `uv run python tools/check_layers.py` before pushing a change under `src/`: CI fails a new
-break of the layer map, and a listed break your change fixed until its line is deleted from
-`tools/layer_map.py`.
 
 ## Git
 
@@ -78,7 +74,7 @@ push a tag.
 whose message is its title and description, so nothing may live only in a commit message. A defect
 a review or CI finds in your pull request is fixed on its branch, never in a second pull request
 (woolly-finch 20), and after the fix the description is updated to say what the pull request now
-carries. Never commit `.godot/`. A read (`git status`, `gh pr view`) runs unwrapped. The
+carries. A read (`git status`, `gh pr view`) runs unwrapped. The
 attribution trailer your own instructions ask for is added as always.
 
 ## Identity
@@ -125,7 +121,7 @@ nor a brief grants it on its own. The same holds for `/code-review`'s many-agent
 
 **An agent may start helper agents with the Agent tool, without its brief naming them, inside
 these limits** (the orchestrator's pick on the player's go-ahead, open to their overturn; inbox #2128
-in coral-beaver). They keep the orchestrator's plan true when an agent delegates: each agent's one Godot run at a time
+in coral-beaver). They keep the orchestrator's plan true when an agent delegates: each agent's one run of the game at a time
 ("Machine"), the model table, the grading, the worktree fences and one fresh
 builder per pull request (inbox #2106 in azure-stork).
 
@@ -135,7 +131,7 @@ builder per pull request (inbox #2106 in azure-stork).
   per kind of task; a review helper takes the review row of the pull request it reviews (the table has
   the rows: Opus for a play-changing, design or drawing pull request, a change to what a rule says
   and what was built from a design; Sonnet for a queue update, a skill's wording alone or a small delta).
-- **A helper that runs the game counts as its parent's own run**: each agent holds one Godot run at a
+- **A helper that runs the game counts as its parent's own run**: each agent holds one run of the game at a
   time ("Machine"), and a parent and its helpers share that one, so the parent waits for a helper's
   run as for its own.
 - **A helper edits no file the pull request carries**, since a helper that did would be a second
@@ -147,8 +143,8 @@ builder per pull request (inbox #2106 in azure-stork).
 - **The parent's brief rules apply to the helper**, and the parent's brief to it says that it is a
   helper of the named parent and carries these limits so it can follow them: it starts no agent and no
   Workflow, writes only its own folder, makes no commit, push or GitHub write, and runs no game unless
-  the parent counts the run. It also passes on the parent's fences (the files it may read, headless
-  first, no editor), and no GitHub role, since a helper writes nothing there.
+  the parent counts the run. It also passes on the parent's fences (the files it may read, no window
+  on the player's screen), and no GitHub role, since a helper writes nothing there.
 - **The parent names each helper in its report** (agent id, model, task), so the orchestrator grades it
   with `tools/agent-stats.py` and the cost is counted.
 
@@ -160,35 +156,20 @@ own, otherwise report the sentence and its replacement.
 Run these before committing; each catches a different class of bug:
 
 ```sh
-./tools/check.sh              # imports, boots the project, fails on any script error
-./tools/test.sh crowd events  # just the suites your change touches, by name
+tools/game.sh check crowd     # each crate your change touches: format, what it may name, clippy, its tests
 ./tools/lint.sh               # the governed docs, if you touched one; a hit is fixed, never allowed away
 ./tools/pycheck.sh            # ruff, mypy and the unit tests, if you touched tools/*.py
-./tools/telemetry.sh          # what the last run actually did, in order
 ```
 
-**A change under `game/`, the game in Rust, has one command of its own**, `tools/game.sh check <crate>`, and needs
-none of these but `tools/lint.sh` for a doc (**verify**, "The commands").
-
-`tools/test.sh` refuses a full run (the sharded default, `--serial` or `--record-costs`) while
-another test run is going on the machine, so a refusal is waited out, never worked
-around.
-
 **Before you hand back, run what CI will run, as far as verify asks of your change** ("What runs
-where"): `tools/ci-local.sh --only gates,hooks,cost-table,game --pr <n>` once the pull request is open,
-and the suites your change touches and their neighbors by name, where `PARTIAL RUN` is expected; all of
-`tools/ci-local.sh` where the change reaches what every suite loads (the runner and its rigs, an
-autoload, `Tuning`, the city's generation, `project.godot`) or the brief says so; `--only gates,hooks`
-where nothing the game loads changed, with `cost-table` or `game` where the script changed is one they
-run. The description names that run, its outcome and what
-it says it did not run.
+where", which names the parts of `tools/ci-local.sh` each kind of change owes), with `--pr <n>` once
+the pull request is open. The description names that run, its outcome and what it says it did not run.
 
 **No push starts a run at GitHub, so there is none to wait for**: push, open the pull request, hand back
 (snowy-elk). The orchestrator asks for the tests when it lands the pull request. If they come back red,
-reproduce the failing suites here (the `REPLAY` line in a failed shard's log runs its suites in the
-order they ran) and fix them.
-A test's time (a suite's duration, a timed case's bound) is read from CI's run, so a report does not
-list a local miss of one as a failure (inbox #1307 in grassy-trout). A green suite says nothing about whether a run
+reproduce the failing check here with the same command and fix it.
+A test's time is read from CI's run, so a report does not
+list a local miss of one as a failure (inbox #1307 in grassy-trout). A green check says nothing about whether a run
 behaves or a picture looks right: **verify** says what each check cannot see, and is read whole
 before a capture, an experiment or a new test.
 
@@ -201,10 +182,9 @@ tick does: each turn you end while waiting notifies the orchestrating session an
 the player's screen, so a wait that wakes every minute floods both with nothing to say. Batch
 what you can into one command, so one wait gives one notification.
 
-**Headless first.** Any game run carries a dev flag or `--no-save`, since worktrees share the
-player's save. **No agent opens the Godot editor** (inbox #1203 in gentle-owl, inbox #1242 in gentle-owl), a Godot MCP tool
-that launches it included; the game's own windows follow the rules here, and each one opens on the
-player's own screen. At most one or two `tools/shot.sh` captures at the end for evidence; the brief
+**No window on the player's screen.** An agent plays the game in a headless Chrome (`tools/game.sh
+shot` and the page's scripts), which reaches nobody's save, and runs `tools/game.sh serve` without
+`--open` (**verify**). At most one or two `tools/game.sh shot` captures at the end for evidence; the brief
 says whether a still or a burst, and whether `--invincible` may be used. The player's CLI cannot
 show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named and in a
 format and size as **session-captures** says (a picture made for the page of pictures alone goes on
@@ -214,9 +194,9 @@ review.
 
 ## Machine
 
-Keep engine runs short and sequential: several agents share the machine. **Disk**: a tool that
-writes a build, an export or a capture checks free space for its own call and refuses or warns
-(`tools/lib_disk_headroom.sh`). **Before a build, export or capture batch of several calls, check
+Keep runs of the game short and sequential: several agents share the machine. **Disk**: a tool that
+writes a build or a capture checks free space for its own call and refuses or warns
+(`tools/lib_disk_headroom.sh`). **Before a build or capture batch of several calls, check
 headroom for the whole batch yourself**, as "Disk" in `worktrees-and-disk.md` beside this file
 says; an unknown peak or too little room means measure or reduce the batch before starting. A
 low-disk warning means stop, start no new batch, and report it (quiet-yak #496). Never search with an
@@ -259,7 +239,7 @@ that did not happen.
 - **The order for finishing an item the brief names** ("Read first": record, `Items:` line, read, delete) is
   the orchestrator's way past the hook's refusal of a line that names no file, open to the player's overturn.
 - **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,
-  the one Godot run, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
+  the one run of the game, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
   allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican), open to the player's overturn. That the structure is the
   orchestrator's, that no Workflow starts unless its brief names it, and the sentence in **orchestrating**
   and in **pr-review** that carry it are the same proposal. The Workflow's opt-in is the harness's

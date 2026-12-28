@@ -7,7 +7,7 @@ description: How implementation work is delegated to sub-agents — delegating i
 
 The rules the orchestrating session must not miss, one line each; the sections below hold the detail.
 
-- **Delegating is the default.** Code under `src/`, `tests/` or `game/` is an agent's unless the design is
+- **Delegating is the default.** Code under `game/` is an agent's unless the design is
   still moving or the change is one sentence in one file with no test.
 - **A design question that blocks goes to the player first**, before any agent.
 - **A structural design for an open work item is made by two planners, one Opus and one Sonnet**,
@@ -27,8 +27,6 @@ The rules the orchestrating session must not miss, one line each; the sections b
   hook, a general project script or anything else of that kind is started, reviewed and merged
   ahead of everything else but a queue update (inbox #1305 in grassy-trout); a wait the player set on an entry
   holds until they move it.
-- **The old game stands still in how it plays until the game in Rust takes its place**, and a wave of
-  builders starts only if it fits into what is left of the week ("The move to Rust").
 - **The queue is read from `origin/main`, after a fetch, before a brief is written.**
 - **The model is the table's.**
 - **A choice about how the work is done that nothing decides is drawn by lot, never picked by taste**
@@ -287,7 +285,7 @@ game plays, not what the player has decided, and not where one way is unsafe.
 
 ## Delegating is the default, and implementing by hand is the decision
 
-**Before writing code in `src/`, `tests/` or `game/`, the question is not "can I do this" but "is this
+**Before writing code in `game/`, the question is not "can I do this" but "is this
 specified enough to hand over".** If it is, hand it over.
 
 The three cases where the orchestrating session implements directly, and they are narrow:
@@ -334,33 +332,6 @@ a brief names the layer its work belongs to. The orchestrator reads **designing-
 writing a brief for code work, and **writing-tests** before one that writes or changes tests (the
 invoke table in `CLAUDE.md`).
 
-## The move to Rust
-
-**The whole game is written again in Rust, in `game/`, and nothing new comes into how the old one
-plays until the new one takes its place** (inbox #2897 in calm-ibis): the new game is checked
-against the old one, and a change to the old one starts that check again and is built twice.
-
-- **What is still changed there**, in `src/`, `tests/` and `scenes/`: a pull request that was nearly
-  ready when the player decided; a bad fault, mended in both games and followed by the recordings it
-  moves; and what the move itself needs and that changes nothing in how it plays, such as the line
-  with the seconds of the start and the recorder. No path is locked: what counts is how it plays.
-- **Every other pull request open then stays open** and is brought up to date for the game in Rust
-  after the switch (inbox #2897 in calm-ibis). None is closed for the move, and none is worked on
-  for the old game.
-- **What goes on**: models, renders, pictures that keep their name, sounds to listen to, plans, the
-  inbox and the queue. They reach players with the new game.
-- **A wish or a fault about how the game plays is filed for the game in Rust**, and its entry waits
-  for the switch. A fault found while a part is carried over is carried over too and filed the same
-  way.
-- **A brief for `game/` names the part, the contracts it is handed and the recording it is held
-  to**, and **rust** among the skills. A part's builder changes no contract: the contracts' keeper
-  does.
-
-**Near the weekly limit nothing is left half done.** A wave of parts starts only when what its parts
-cost, by the figures of those already built, fits into what is left of the week. When the limit
-comes near, no new part is started, every builder brings its piece to a pushed commit and a written
-report from which a fresh builder can go on, and an open rollup is finished.
-
 ## The task description is the contract
 
 A vague prompt returns work that cannot be merged.
@@ -375,21 +346,25 @@ B3", "slice 4" or "2a/4". A number is a lookup the reader performs.
 goes under the header. **The shared half of a brief is a file, not a paste**:
 `references/agent-contract.md` holds what does not change from one task to the next (the read-first
 order, git and commit cadence, the identity, the scope fence over the queue and the archive, the
-verification gate, headless first, forks, the report). **A brief carries what the contract cannot
-know**: its task, its own read-first items, the layer its work belongs to, for work under `src/`,
-`tests/`, `tools/` or `game/` the ask for the architecture questions' answers, **the GitHub role the agent
+verification gate, no window on the player's screen, forks, the report). **A brief carries what the contract cannot
+know**: its task, its own read-first items, the layer its work belongs to, for work under
+`tools/` or `game/` the ask for the architecture questions' answers, **the GitHub role the agent
 acts as** (always, since an agent with no role named has nothing to check `status` against; which
 role is **committing**'s), its fence, whether the evidence is a still or a burst, whether the
-capture may be invincible, whether the change owes the whole local run, and a paragraph on the other live
+capture may be invincible, which parts of the local run the change owes, and a paragraph on the other live
 agents and the files they own. **Every brief, a review, measure or design brief included, carries the
 agent contract's rule on Workflows and helper agents** ("Scope" there): no Workflow unless the brief
 names one, with where the player's opt-in is recorded, and helpers only in the structure that
 section gives, which the contract states in full and this skill does not restate. A brief may narrow
-it, to no helpers at all. The orchestrator counts a helper's game run as its parent's one Godot run
+it, to no helpers at all. The orchestrator counts a helper's game run as its parent's one run of the game
 at a time ("Machine" there), and a helper edits no file the pull request carries, so one fresh builder
 per pull request holds. `references/writing-a-brief.md` says what each of those must say
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
+
+**A brief for `game/` names the part, the contracts it is handed and the recording it is held to**, where
+there is one, and **rust** among the skills. A part's builder changes no contract: the contracts' keeper
+does.
 
 **A brief names its work items on a line of its own** (inbox #2788 in olive-lemur):
 `Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md`. `.claude/hooks/project-rules.sh` refuses
@@ -447,7 +422,7 @@ A review agent's scratch checkout is `tools/agent-setup.sh --detach <ref> <name>
 (quiet-yak #496): the orchestrator starts no new agent or worktree until the space is sorted out by
 **session-cleanup**'s storage steps. `references/worktrees-and-disk.md` holds how the worktree is
 made, the disk check and what an agent does on a warning: read it before making a worktree by any
-other route, before a batch of several checkouts, imports, builds or captures (each tool checks
+other route, before a batch of several checkouts, builds or captures (each tool checks
 only its own call, so the batch as a whole is checked by whoever starts it), and on any disk
 warning.
 
@@ -456,8 +431,8 @@ When the machine is sluggish, with swap nearly full or a high load, the orchestr
 player what uses the memory (which processes, the agents' game runs among them) and keeps the work
 moving: it pauses or stops no running agent, and holds back no startable work, because of it. What
 bounds the load is the orchestrator's own plan of how many agents run the game at once, each agent
-running one Godot at a time (the agent contract's "Machine": keep engine runs short and
-sequential). Only the disk reserve's rule above stops new work: a full disk stops a tool, a slow
+holding one run of the game at a time (the agent contract's "Machine": keep runs of the game short
+and sequential). Only the disk reserve's rule above stops new work: a full disk stops a tool, a slow
 machine only costs time.
 
 **One repo takes several agents at once when each works in its own worktree.** What makes it safe
@@ -470,7 +445,8 @@ before spawning:
 - **A shared file gets line-level ownership or a sequence.** Tell each agent exactly which
   lines or blocks are its own; when that carve-up cannot be stated, run those milestones
   sequentially instead.
-- **Overlapping the event catalogue, `tuning.gd` or a shared test file means sequential.** Those
+- **Overlapping the event catalogue (`game/crates/rows/src/event_catalogue.rs`), the tuning numbers
+  (`game/crates/base/src/tuning.rs`) or a shared test file means sequential.** Those
   are the repo's convergence points; two agents adding rows or checks to the same file will not
   auto-merge.
 - **Merging follows committing** ("Merging": the gates, the auto-merge flow and the wait that
@@ -694,7 +670,7 @@ to the player's correction:
   words are that the orchestrator does not need to pause things (inbox #2131 in calm-magpie). The
   orchestrator's readings, open to the player's overturn: that the rule covers stopping a running
   agent too, not only a pause, and holding back startable work; that the orchestrator's plan of how
-  many agents run the game at once, each running one Godot at a time, is what bounds the load; and
+  many agents run the game at once, each with one run of it at a time, is what bounds the load; and
   that the orchestrator tells the player what uses the memory rather than saying nothing.
 
 - **What happens where the records and playtests say nothing about a thing a refactor found**
@@ -835,8 +811,3 @@ to the player's correction:
   the orchestrator keeps"): the orchestrator's answer to the player's question whether it is
   relevant at all (inbox #1303 in grassy-trout). A resume cannot change an agent's model, so the words decide only
   that the new model's agent is briefed afresh and is not handed the old one's context.
-- **What "The move to Rust" adds to the player's words** (inbox #2897 in calm-ibis): theirs are the move,
-  that the old game stands still but for bad faults, that models and pictures go on, and that open pull
-  requests may wait until after it. The planners': that what the move itself needs still goes into the old
-  game, what a wave is measured by, what happens near the weekly limit, and that a fault found on the way is
-  carried over.

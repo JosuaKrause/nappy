@@ -6,7 +6,7 @@ main checkout, why a branch never starts from a docs branch, and the disk check 
 **orchestrating** keeps the rules (a sparse worktree from `tools/agent-setup.sh`, a spawn from the
 main checkout, a session that never moves its own workspace while a sub-agent runs, and a low-disk
 warning stops new work); read this before making a worktree by any other route, before writing on
-a branch that a worktree holds, before a checkout, import, build or capture batch, and on any disk
+a branch that a worktree holds, before a checkout, build or capture batch, and on any disk
 warning.
 
 ## The worktree
@@ -46,41 +46,6 @@ checkout leaves out.** It makes a full checkout, since `.claude/settings.json` s
 `worktree.sparsePaths` (which can only include whole folders) nor a `WorktreeCreate` hook. Each
 such spawn leaves a `worktree-agent-*` branch pointing at the worktree's base, which
 `tools/prune-merged.sh` deletes once its worktree is gone, keeping a live agent's.
-
-## An agent's user:// folder
-
-**Every worktree made by `tools/agent-setup.sh`, a `--detach` review checkout included, has its own
-`user://` folder**, so a headless test, rig, shot or probe run from it never writes into the
-player's (logs, telemetry, `user://save.json`). The tool writes a git-ignored `override.cfg` into the
-worktree's root, which Godot reads over `project.godot`: `application/config/use_custom_user_dir`
-on and `custom_user_dir_name` `Nappy-agent-<worktree name>`. Godot puts that folder directly under
-the platform's user-data base (`~/Library/Application Support/` on macOS, `$XDG_DATA_HOME` or
-`~/.local/share/` elsewhere), beside the player's `Godot/app_userdata/Nappy/`, not inside it.
-`tools/telemetry.sh` and `tools/stats.sh` read the folder of the checkout they belong to, so in a
-worktree they show that agent's runs and in the main checkout the player's.
-
-The folder goes with the worktree: `tools/agent-setup.sh --remove` and `tools/prune-merged.sh`
-delete it after the worktree, and only a folder named `Nappy-agent-<words>`. A worktree made
-before the file existed gets it with `tools/agent-setup.sh --user-dir <name>`; a run already going
-keeps the folder it started with. `tools/measure-ground-frames.sh`, which makes a tree of its own,
-copies the caller's `override.cfg` into it.
-
-**Three things stay the player's.** The editor's `.recovery_mode_lock` is created in the player's
-`Godot/app_userdata/Nappy/` while an import runs and deleted on exit, which `override.cfg` does not
-reach, so an import can remove the lock of the player's open editor. On macOS only an import that does
-not go through `godot_import` (`tools/lib_godot_import.sh`, which every tool's import pass uses and which
-runs Godot with a scratch `HOME`, so the lock lands in a folder removed afterwards) does it, such as a
-bare `godot --headless --import` typed by hand; on Linux `godot_import` sets only `XDG_CONFIG_HOME`, so
-every import does. The folder is named by the worktree's name alone, so two local clones of this
-repository that each have a worktree of the same name (a review checkout called `review-1981`, say)
-share `Nappy-agent-<name>`, and retiring one deletes the other's folder: give such worktrees
-different names. And the editor, when it
-saves project settings in a worktree (opened by hand, or rewriting `project.godot` on its own),
-copies the two `override.cfg` keys into `project.godot`; that change is never committed, and
-`tools/lint.sh` fails a `project.godot` that sets `use_custom_user_dir` or `custom_user_dir_name`,
-since the player's own game would then write to an agent's folder and `tools/prune-merged.sh` would
-delete it. A probe of a scratch project gives it a main scene, since Godot shows a "no main scene"
-alert window on macOS even under `--headless`.
 
 ## The session stays in the main checkout
 
@@ -131,12 +96,12 @@ looking.
 
 ## Disk
 
-Before checkout, import, build or capture batches, check free space on the destination volume
+Before checkout, build or capture batches, check free space on the destination volume
 against the estimated peak working set plus explicit headroom (`tools/lib_disk_headroom.sh` holds
 the measured estimates, worktrees' included, and the tools that write a batch source it and refuse
 or warn by themselves); an unknown peak or inadequate room means measure or reduce the batch before
 starting. **A tool checks its own call only**: a batch made of several calls (twenty captures in a
-loop, a build and then an export) is checked as a whole, before its first call, by the orchestrator
+loop, a build and then its captures) is checked as a whole, before its first call, by the orchestrator
 or the agent that starts it.
 
 **A low-disk warning from a tool, or a check that leaves less than the reserve, stops new work**
