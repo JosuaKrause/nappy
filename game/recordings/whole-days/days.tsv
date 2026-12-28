@@ -1,0 +1,32 @@
+# The whole days both games are laid beside each other in, each from her door to the park and home where the day lets her.
+# days.py records them of the old game, plays them in the new one and compares them; README.md says what is held.
+# how: the old game's dev flags. `--tasks N`: the first N tasks are done as the day begins, so that the day's own is on offer.
+walk	city	how
+4242-day-01	4242	--seed 4242 --day 1 --route calm,home --invincible
+4242-day-02	4242	--seed 4242 --day 2 --route calm,home --invincible
+4242-day-03	4242	--seed 4242 --day 3 --route calm,home --invincible
+4242-day-04	4242	--seed 4242 --day 4 --route calm,home --invincible
+4242-day-05	4242	--seed 4242 --day 5 --route calm,home --invincible
+4242-day-06	4242	--seed 4242 --day 6 --route mark,task,calm,home --invincible
+4242-day-07	4242	--seed 4242 --day 7 --tasks 1 --route mark,task,calm,home --invincible
+4242-day-08	4242	--seed 4242 --day 8 --tasks 2 --route mark,task,calm,home --invincible
+4242-day-09	4242	--seed 4242 --day 9 --tasks 3 --route mark,task,calm,home --invincible
+4242-day-10	4242	--seed 4242 --day 10 --tasks 4 --route mark,task,calm,home --invincible
+4242-day-11	4242	--seed 4242 --day 11 --tasks 5 --route mark,task,calm,home --invincible
+4242-day-12	4242	--seed 4242 --day 12 --tasks 6 --route mark,task,calm,home --invincible
+4242-day-13	4242	--seed 4242 --day 13 --tasks 7 --route mark,task,calm,home --invincible
+4242-day-14	4242	--seed 4242 --day 14 --tasks 5 --route mark,task,calm,home --invincible
+11-day-01	11	--seed 11 --day 1 --route calm,home --invincible
+11-day-02	11	--seed 11 --day 2 --route calm,home --invincible
+11-day-03	11	--seed 11 --day 3 --route calm,home --invincible
+11-day-04	11	--seed 11 --day 4 --route calm,home --invincible
+11-day-05	11	--seed 11 --day 5 --route calm,home --invincible
+11-day-06	11	--seed 11 --day 6 --route mark,task,calm,home --invincible
+11-day-07	11	--seed 11 --day 7 --tasks 1 --route mark,task,calm,home --invincible
+11-day-08	11	--seed 11 --day 8 --tasks 2 --route mark,task,calm,home --invincible
+11-day-09	11	--seed 11 --day 9 --tasks 3 --route mark,task,calm,home --invincible
+11-day-10	11	--seed 11 --day 10 --tasks 4 --route mark,task,calm,home --invincible
+11-day-11	11	--seed 11 --day 11 --tasks 5 --route mark,task,calm,home --invincible
+11-day-12	11	--seed 11 --day 12 --tasks 6 --route mark,task,calm,home --invincible
+11-day-13	11	--seed 11 --day 13 --tasks 7 --route mark,task,calm,home --invincible
+11-day-14	11	--seed 11 --day 14 --tasks 5 --route mark,task,calm,home --invincible

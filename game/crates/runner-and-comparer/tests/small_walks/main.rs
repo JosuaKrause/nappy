@@ -9,10 +9,9 @@
 //! old game's bits.** With the page's, as the check runs, the last digits of what some events and the baby are at come out
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
 
-use base::run_trace::is_left_out_of_the_log;
 use runner_and_comparer::{
-    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, group_named,
-    play,
+    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare,
+    compare_logs, group_named, play,
 };
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -40,26 +39,12 @@ fn recorded(name: &str) -> Vec<u8> {
     out.stdout
 }
 
-/// Holds the lines of the walk's log to the old game's, without the kinds that one alone has: those the new log leaves out,
-/// and what its route rig and its scenery drawn late say. The heads are laid out otherwise by the recorder.
+/// Holds the lines of the walk's log to the old game's, without the kinds that one alone has.
 fn the_log_is_the_same(name: &str, new: &[String]) {
     let old = String::from_utf8(recorded(&format!("{name}.log"))).expect("a text");
-    let said = |line: &str| {
-        let (kind, text) = line.get(8..)?.split_once(' ')?;
-        let is_one = line.get(6..8) == Some("  ") && line[..6].trim().parse::<f64>().is_ok();
-        let is_the_mode = kind == "nerve" && text.contains("normal mode: ");
-        let is_left_out = is_left_out_of_the_log(kind, text.trim_start())
-            || is_the_mode
-            || matches!(kind, "route" | "ahead" | "page");
-        (is_one && !is_left_out).then(|| line.to_owned())
-    };
-    let old: Vec<String> = old.lines().filter_map(said).collect();
-    let new: Vec<String> = new.iter().filter_map(|line| said(line)).collect();
-    assert!(old.len() > 30, "{}", old.len());
-    for (old, new) in old.iter().zip(&new) {
-        assert_eq!(old, new);
-    }
-    assert_eq!(old.len(), new.len());
+    let report = compare_logs(&old, &new.join("\n"));
+    assert!(report.is_the_same(), "{report}");
+    assert!(report.both > 30, "{}", report.both);
 }
 
 /// The walk of this name, played and compared in every group that is said.

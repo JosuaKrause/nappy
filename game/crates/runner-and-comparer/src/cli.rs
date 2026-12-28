@@ -5,6 +5,7 @@ use crate::compare::{Asked, Verdict, compare};
 use crate::fault::Fault;
 use crate::groups::{GROUPS, group_named, head_lines};
 use crate::head::MovedBy;
+use crate::logs::{compare_logs, lines_of_both};
 use crate::reader::WalkReader;
 use crate::recorded::TABLE;
 use crate::runner::{Game, play};
@@ -13,8 +14,8 @@ use std::io::{BufReader, BufWriter, Write};
 use std::ops::RangeInclusive;
 
 const USAGE: &str = "\
-usage: tools/game.sh steps [--help|-h] compare LEFT RIGHT [FLAG...] | play WALK OUT [FLAG...] | groups |
-       answers
+usage: tools/game.sh steps [--help|-h] compare LEFT RIGHT [FLAG...] | play WALK OUT [FLAG...] |
+       logs OLD NEW | groups | answers
 
 Says at which step, in which thing and in which number two recorded walks first differ, and plays one again with the
 new game. What a recorded walk holds is in game/recordings/steps/README.md.
@@ -29,6 +30,7 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
     --log FILE         Writes the lines of the run's log to FILE, as record.sh --log writes the old game's.
+  logs OLD NEW         Compares two logs of one walk, line by line, without the kinds of line one game alone writes.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
   answers              Prints the table of the questions that are written down, as game/recordings/steps/answers.tsv has
                        it.
@@ -111,6 +113,7 @@ fn answer(
         ["groups", stray, ..] => Err(Refusal::Words(format!("groups takes nothing: {stray}"))),
         ["compare", ref rest @ ..] => compare_files(rest, out),
         ["play", ref rest @ ..] => play_file(rest, game, out),
+        ["logs", ref rest @ ..] => compare_two_logs(rest, out),
         [other, ..] => Err(Refusal::Words(format!("unknown command: {other}"))),
         [] => Err(Refusal::Words("nothing to do".to_string())),
     }
@@ -270,6 +273,20 @@ fn play_file(
         walk.head().steps
     )?;
     Ok(SAME)
+}
+
+fn compare_two_logs(words: &[&str], out: &mut dyn Write) -> Result<u8, Refusal> {
+    let [old, new] = take("logs", words, &[], &[])?.files;
+    let read = |name: &str| std::fs::read_to_string(name).map_err(|error| in_file(name, error));
+    let (old_log, new_log) = (read(old)?, read(new)?);
+    for (name, log) in [(old, &old_log), (new, &new_log)] {
+        if lines_of_both(log).is_empty() {
+            return Err(Fault::new("no line of it is one of a run's log").of_file(name).into());
+        }
+    }
+    let report = compare_logs(&old_log, &new_log);
+    write!(out, "{report}")?;
+    Ok(if report.is_the_same() { SAME } else { DIFFERS })
 }
 
 fn open(name: &str) -> Result<WalkReader<BufReader<File>>, Fault> {
