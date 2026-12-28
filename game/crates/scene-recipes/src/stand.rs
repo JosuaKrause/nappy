@@ -52,7 +52,7 @@ pub struct SceneDay<'a> {
 pub struct NamedEvent {
     pub name: String,
     pub at: usize,
-    /// It waits for her where it stands, however far she is.
+    /// It is there for the whole scene: it is never streamed out, and once it leaves it is walked on.
     pub is_held: bool,
     /// It comes for her from the first step, with no warning.
     pub charges: bool,

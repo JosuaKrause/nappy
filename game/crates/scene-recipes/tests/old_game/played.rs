@@ -438,3 +438,46 @@ fn a_stretch_has_no_sheets_but_those_of_its_file() {
         assert_eq!(sheets.iter().count(), 2);
     });
 }
+
+#[test]
+fn whoever_was_never_in_the_picture_has_not_appeared() {
+    // The picture of this scene is 914 px wide: the fixed camera stands so far to the side of her that she is
+    // wholly inside it at one place and wholly beyond its edge at the other.
+    let appeared = |beside: i64| {
+        let camera = format!(
+            r#""camera":{{"zoom":0.7,"fixed":true,"fixed_offset":[{beside},0]}},"observations":[{{"tick":2,"subject":"player","condition":"appeared"}}]"#
+        );
+        let mut answer = None;
+        with_changed(
+            "power-station-hall",
+            &[(r#""camera":{"zoom":0.7}"#, &camera)],
+            |playing| answer = Some(playing.to_the_end().exit_code()),
+        );
+        answer.expect("it was played")
+    };
+    assert_eq!(appeared(420), 0);
+    assert_eq!(appeared(500), 1);
+}
+
+/// The crowd has had no step on tick 0, so every body's velocity is its pace there, whether or not it will move.
+#[test]
+fn the_crowd_is_watched_from_the_first_tick_it_has_stepped_on() {
+    let asked = r#"{"subject":"player","condition":"crowd","walkers":1},
+      {"tick":11,"subject":"player","condition":"moving"},"#;
+    with_changed(
+        "trailer-dog",
+        &[(
+            r#"{"tick":11,"subject":"player","condition":"moving"},"#,
+            asked,
+        )],
+        |playing| {
+            let verdict = playing.to_the_end();
+            let mut observed = verdict.observed.iter();
+            let crowd = observed.find(|seen| seen.condition == "crowd");
+            let said = crowd.and_then(|seen| seen.said.as_deref());
+            let said = said.expect("what the watch met");
+            // The scene's 3.71 s are 111 ticks, and the one it begins on is not among them.
+            assert!(said.starts_with("over 111 ticks, "), "{said}");
+        },
+    );
+}

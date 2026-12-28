@@ -64,6 +64,8 @@ pub struct CrowdOfAScene {
 pub struct StagedEvent {
     pub name: String,
     pub at: usize,
+    /// It stays in the world for the whole scene, however far she goes from it.
+    pub is_held: bool,
     pub charges: bool,
 }
 
@@ -197,6 +199,9 @@ impl Play {
                 continue;
             };
             named.push((event.name.clone(), OnAScene::Event(id)));
+            if event.is_held {
+                events.keep_in_the_world(plan);
+            }
             if event.charges {
                 let word = EventWord::NoticeHer {
                     her: staged.starts_at,

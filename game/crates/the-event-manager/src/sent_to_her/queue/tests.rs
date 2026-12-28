@@ -412,6 +412,17 @@ fn a_row_of_a_scenes_own_bag_comes_no_oftener_than_a_day_has_it() {
 }
 
 #[test]
+fn what_comes_before_a_scenes_bag_is_not_held_to_the_number_a_day_has_of_it() {
+    let rows = catalogue();
+    let often = rows.by_id("street_chase").expect("a row").most_in_a_day();
+    let asked = u32::try_from(often + 3).expect("few");
+    let before = vec!["street_chase"; asked as usize];
+    let bag = a_bag(&["loose_dog"], &before, asked, None);
+    let sent = next_ones(&mut of_a_scene(&bag, &rows), before.len(), &rows);
+    assert_eq!(sent, before);
+}
+
+#[test]
 fn a_scenes_way_home_is_owed_its_patrols_and_a_task_rigs_its_bag() {
     let rows = catalogue();
     let mut queue = begun(9, &owed(&[], &rows), &rows);

@@ -4,14 +4,19 @@
 
 use super::{AmongTheOthers, Events};
 use base::Vec2;
-use facts::EventId;
-use ports::{EventWord, EventsAtHand as _, RouteBag, SendAsk, SendsToHer as _};
+use facts::{EventId, PlanId};
+use ports::{DaysPlans as _, EventWord, EventsAtHand as _, RouteBag, SendAsk, SendsToHer as _};
 use resistance::PinnedTask;
 
 impl Events {
     /// Nothing is sent to her: what stands in a scene is what its file names.
     pub(crate) fn send_her_nothing(&mut self) {
         self.sends_on_her_way = false;
+    }
+
+    /// What stands for the plan `id` is never streamed out, however far she goes from it.
+    pub(crate) fn keep_in_the_world(&mut self, id: PlanId) {
+        self.plans.today_mut(id).keep_in_the_world();
     }
 
     /// Her route holds what `bag` holds, and from here on she is sent that and what follows of it as on a day.

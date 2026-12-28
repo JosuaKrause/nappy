@@ -8,8 +8,8 @@ use ports::{Solid, SolidNearHer, SolidOf, SolidShape, SolidThings};
 
 const THICK: f64 = 64.0;
 
-/// The four walls round one city; those round the ground a scene shows of it, where it shows a stretch; none round another
-/// scene, whose own edges are the city's.
+/// The four walls round one city, a scene's too that shows the whole of it; those round the ground a scene shows where it
+/// shows a stretch; none where it shows a window of its city (`CityDraft`'s `has_exterior`), past which the city goes on.
 #[derive(Clone, Debug, Default)]
 pub struct EdgeWalls(Vec<Rect>);
 
@@ -23,7 +23,7 @@ impl EdgeWalls {
             let strips = strips.into_iter();
             return Self(strips.map(|tiles| map.grid().rect_of(tiles)).collect());
         }
-        if map.scene().is_some() {
+        if map.scene().is_some_and(|scene| scene.has_exterior) {
             return Self::default();
         }
         Self::round_ground(map.grid().start_of(map.size_in_tiles()))

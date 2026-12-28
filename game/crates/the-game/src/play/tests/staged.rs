@@ -1,12 +1,17 @@
 //! A scene stood by hand on the recorded city: what the root makes of each thing whoever reads a file says stands. The files
 //! themselves are played in `scene-recipes`.
 
+use super::whole_days::among;
 use super::*;
-use crate::play::staged::{CrowdOfAScene, SceneBegins, SceneDawn, Staged, Stages};
+use crate::play::staged::{CrowdOfAScene, SceneBegins, SceneDawn, Staged, StagedEvent, Stages};
 use base::{Cell, CellRect};
 use facts::map::marks_and_lights::TrafficSignals;
 use facts::ways::road_closure::ClosureKind;
-use facts::{AuthoredScene, CityDraft, RegionPlan, RoadClosure, Stretch, Today};
+use facts::{
+    AuthoredScene, CityDraft, CrowdLanes, EventPlan, PlanId, RegionPlan, RoadClosure, Stretch,
+    Today,
+};
+use ports::{EventsAtHand as _, RouteBag};
 
 /// What stands, the same whatever it is asked over.
 struct ByHand {
@@ -209,4 +214,101 @@ fn the_crowd_of_a_stretch_goes_round_in_the_stretch() {
     let away: Vec<Vec2> = bodies.iter().map(|body| body.place).collect();
     let away: Vec<_> = away.iter().filter(|at| !shown.has_point(**at)).collect();
     assert!(away.is_empty(), "{away:?} of {}", bodies.len());
+}
+
+/// How many walls stand just past the west edge of the city.
+fn walls_past_the_edge(scene: &Play) -> usize {
+    let map = &scene.city.map;
+    let end = map.grid().start_of(map.size_in_tiles());
+    let mut solid = Vec::new();
+    let past = Rect::at(Vec2::new(-4.0, end.y() * 0.5), Vec2::ZERO).grow(2.0);
+    scene.city.walls.solid_within(past, &mut solid);
+    solid.len()
+}
+
+#[test]
+fn a_scene_of_the_whole_city_ends_in_the_worlds_walls_and_one_of_a_window_in_none() {
+    let walls = |has_exterior: bool| {
+        let shows = move |draft: &mut CityDraft| {
+            draft.lay_a_scene(AuthoredScene {
+                window: CellRect::at(Cell::ZERO, draft.laid().size_in_tiles()),
+                has_exterior,
+                ..AuthoredScene::default()
+            });
+        };
+        walls_past_the_edge(&stood("day=1", shows, |_, _| {}))
+    };
+    assert_eq!(walls(false), 1);
+    assert_eq!(walls(true), 0);
+}
+
+#[test]
+fn an_event_a_scene_holds_stays_however_far_she_goes_and_any_other_is_streamed_out() {
+    let is_there_once_she_is_far = |is_held: bool| {
+        let mut scene = stood("day=1", as_it_is, |city, scene| {
+            let row = city.rows.by_id("market_stall").expect("a row of the table");
+            let at = scene.staged.starts_at + Vec2::new(100.0, 0.0);
+            scene.staged.plans = vec![EventPlan::new(&row, at, &[])];
+            scene.staged.events = vec![StagedEvent {
+                name: "stall".to_owned(),
+                at: 0,
+                is_held,
+                charges: false,
+            }];
+        });
+        let far = scene.day.her.now().place + Vec2::new(2500.0, 0.0);
+        scene.put_her(far);
+        walk(&mut scene, Vec2::ZERO, 60);
+        scene.events().living().of_plan(PlanId(0)).is_some()
+    };
+    assert!(is_there_once_she_is_far(true));
+    assert!(!is_there_once_she_is_far(false));
+}
+
+/// A scene on the day of `query` whose file owes her route one thing, or nothing at all. She starts on the arterial's
+/// sidewalk, which has room for something to come at her as she walks down it.
+fn owing(query: &str, has_a_bag: bool) -> Play {
+    stood(query, as_it_is, |city, scene| {
+        scene.staged.starts_at = CrowdLanes::arterial_sidewalk(&city.map);
+        let row = city.rows.by_id("cyclist").expect("a row of the table");
+        scene.staged.route_bag = has_a_bag.then(|| RouteBag {
+            marbles: vec![row],
+            before: Vec::new(),
+            owed: 1,
+            first_after: Some(1000.0),
+        });
+    })
+}
+
+#[test]
+fn a_scene_without_a_bag_is_sent_nothing_on_her_walk() {
+    let is_sent = |has_a_bag: bool| {
+        let mut scene = owing("day=1", has_a_bag);
+        let row = scene
+            .city
+            .rows
+            .by_id("cyclist")
+            .expect("a row of the table");
+        among(&mut scene, |events, among| {
+            events.send_once(&row, 0.5, among)
+        });
+        walk(&mut scene, Vec2::DOWN, 90);
+        let living = scene.events().living();
+        let mut there = living.ids().iter().filter_map(|id| living.now(*id));
+        there.any(|now| now.row.id() == "cyclist")
+    };
+    assert!(is_sent(true));
+    assert!(!is_sent(false));
+}
+
+#[test]
+fn a_scene_without_a_bag_is_owed_no_patrols_on_the_way_home() {
+    let patrols = |has_a_bag: bool| {
+        let mut scene = owing("day=8", has_a_bag);
+        let before = scene.events().owed();
+        among(&mut scene, |events, among| events.owe_the_return(among));
+        scene.events().owed() - before
+    };
+    assert!(patrols(true) > 0);
+    assert_eq!(patrols(false), 0);
 }

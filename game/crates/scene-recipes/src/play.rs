@@ -160,6 +160,7 @@ impl Stages for Stood<'_> {
         let events = stood.events.into_iter().map(|event| StagedEvent {
             name: event.name,
             at: event.at,
+            is_held: event.is_held,
             charges: event.charges,
         });
         let posters = stood.posters.into_iter();
