@@ -84,7 +84,12 @@ impl TileGrid {
     }
 
     /// The tile a place is in.
+    ///
+    /// **It is asked about a finite place.** "Nowhere" is `Vec2::INF` in many parts, and the numbers make tile (0, 0)
+    /// of it without a word, as the old game's do: a question about no place is a fault of whoever asks, and stops a
+    /// test here.
     pub fn tile_at(&self, place: Vec2) -> Cell {
+        debug_assert!(place.is_finite(), "a tile is asked of no place: {place:?}");
         if self.side.x > 0.0 {
             return Cell::new(
                 floats::floori(place.x() / self.side.x()) as i32,

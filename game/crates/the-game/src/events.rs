@@ -679,6 +679,32 @@ impl Events {
         });
     }
 
+    /// The director sends this row once, after `after` seconds of her walk, and nothing else of its own: the word
+    /// `force` ([`SendAsk::Force`]), with the day's beginning told to it once more, since it takes the word before a day,
+    /// and the word once more with a wait that never ends.
+    #[cfg(test)]
+    pub(crate) fn send_once(
+        &mut self,
+        row: &Rc<rows::EventDef>,
+        after: f64,
+        among: &mut AmongTheOthers<'_>,
+    ) {
+        let spec = among.day.spec.clone();
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                let (living, warnings) = manager.at_hand();
+                let mut lent = around.around_her(living, warnings);
+                sender.ask(SendAsk::Force(Rc::clone(row), after), &mut lent);
+                sender.begin_day(&spec, &mut lent);
+                sender.ask(SendAsk::Force(Rc::clone(row), f64::MAX), &mut lent);
+            },
+        );
+    }
+
     /// What the walk's judge offers of `row` on `tile`, in the place of the day that holds it.
     #[cfg(test)]
     pub(crate) fn offered_on(

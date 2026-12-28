@@ -1,0 +1,1053 @@
+fire-truck	seed	1917501
+fire-truck	size	[194,204]
+fire-truck	tiles	79154 2445770059
+fire-truck	main_road	4
+fire-truck	home_block	[5,5]
+fire-truck	home_rect	[96,106,2,2]
+fire-truck	power_station	[4,8,2,1]
+fire-truck	power_station_door_street	[4,9,0]
+fire-truck	power_station_door	[79,162,2,1]
+fire-truck	block_plans	14600 1176779926
+fire-truck	block_layouts	17696 3047794377
+fire-truck	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+fire-truck	precincts	[[0,11,5,7],[1,10,8,10]]
+fire-truck	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+fire-truck	built_over	304 2760439642
+fire-truck	big_buildings	[[4,8,2,1]]
+fire-truck	building_lots	2111 3679073063
+fire-truck	front_yards	[[92,106,4,2],[98,106,4,2]]
+fire-truck	alleys	253 130367835
+fire-truck	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+fire-truck	courtyards	[[26,28,4,4],[151,52,12,14]]
+fire-truck	region_of_junction	290 3358351235
+fire-truck	region_has_calm	[true,true,true,true]
+fire-truck	boundary_wall_at_a	487 3174800318
+fire-truck	fixtures	86457 3551826166
+fire-truck	posts	251 2478933237
+fire-truck	diagnostics	[]
+fire-truck	window	null
+fire-truck	shown	79154 2445770059
+fire-truck	whole	79154 2445770059
+fire-truck	stretch	[]
+fire-truck	cracks	[]
+fire-truck	buildings	[]
+fire-truck	props	[]
+fire-truck	litter	[]
+fire-truck	closures	[]
+fire-truck	trees	[]
+fire-truck	anchors	[["fire",["40a6a00000000000","40ad640000000000"]],["parked",["40a6800000000000","40ae600000000000"]],["start",["40aa800000000000","40ad640000000000"]]]
+fire-truck	violations	[]
+patrol-car-stops	seed	1917501
+patrol-car-stops	size	[194,204]
+patrol-car-stops	tiles	79154 2445770059
+patrol-car-stops	main_road	4
+patrol-car-stops	home_block	[5,5]
+patrol-car-stops	home_rect	[96,106,2,2]
+patrol-car-stops	power_station	[4,8,2,1]
+patrol-car-stops	power_station_door_street	[4,9,0]
+patrol-car-stops	power_station_door	[79,162,2,1]
+patrol-car-stops	block_plans	14600 1176779926
+patrol-car-stops	block_layouts	17696 3047794377
+patrol-car-stops	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+patrol-car-stops	precincts	[[0,11,5,7],[1,10,8,10]]
+patrol-car-stops	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+patrol-car-stops	built_over	304 2760439642
+patrol-car-stops	big_buildings	[[4,8,2,1]]
+patrol-car-stops	building_lots	2111 3679073063
+patrol-car-stops	front_yards	[[92,106,4,2],[98,106,4,2]]
+patrol-car-stops	alleys	253 130367835
+patrol-car-stops	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+patrol-car-stops	courtyards	[[26,28,4,4],[151,52,12,14]]
+patrol-car-stops	region_of_junction	290 3358351235
+patrol-car-stops	region_has_calm	[true,true,true,true]
+patrol-car-stops	boundary_wall_at_a	487 3174800318
+patrol-car-stops	fixtures	86457 3551826166
+patrol-car-stops	posts	251 2478933237
+patrol-car-stops	diagnostics	[]
+patrol-car-stops	window	null
+patrol-car-stops	shown	79154 2445770059
+patrol-car-stops	whole	79154 2445770059
+patrol-car-stops	stretch	[]
+patrol-car-stops	cracks	[]
+patrol-car-stops	buildings	[]
+patrol-car-stops	props	[]
+patrol-car-stops	litter	[]
+patrol-car-stops	closures	[]
+patrol-car-stops	trees	[]
+patrol-car-stops	anchors	[["car",["40a88c0000000000","40adac0000000000"]],["start",["40ab400000000000","40adac0000000000"]]]
+patrol-car-stops	violations	[]
+power-station-hall	seed	1917503
+power-station-hall	size	[194,204]
+power-station-hall	tiles	79154 3729182922
+power-station-hall	main_road	3
+power-station-hall	home_block	[5,5]
+power-station-hall	home_rect	[96,106,2,2]
+power-station-hall	power_station	[8,1,2,1]
+power-station-hall	power_station_door_street	[8,2,0]
+power-station-hall	power_station_door	[147,36,2,1]
+power-station-hall	block_plans	14370 933969523
+power-station-hall	block_layouts	17734 60955044
+power-station-hall	zones	[[[8,2],[8,2,2,2]],[[8,8],[8,8,2,2]]]
+power-station-hall	precincts	[[0,11,8,10],[0,8,5,7]]
+power-station-hall	absent_streets	[[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,9,0],[9,9,0],[9,8,1],[9,9,1],[8,1,0],[2,2,1],[8,0,1],[5,11,0],[0,6,0],[2,8,0],[10,4,1],[6,0,0],[9,1,1]]
+power-station-hall	built_over	309 2558109932
+power-station-hall	big_buildings	[[8,1,2,1]]
+power-station-hall	building_lots	2345 2614698406
+power-station-hall	front_yards	[[92,106,4,2],[98,106,4,2]]
+power-station-hall	alleys	379 3511821344
+power-station-hall	squares	[[47,14,4,4],[58,60,4,4],[75,78,4,4],[126,78,4,4],[13,122,4,4],[109,132,4,4],[7,194,4,4],[75,186,4,4]]
+power-station-hall	courtyards	[[26,64,4,4],[161,118,4,4],[150,154,12,14],[27,172,4,4]]
+power-station-hall	region_of_junction	290 1999991631
+power-station-hall	region_has_calm	[true,true,true,true]
+power-station-hall	boundary_wall_at_a	562 685881534
+power-station-hall	fixtures	86078 3504596195
+power-station-hall	posts	[[141,200],[141,201],[188,200],[188,201],[90,146],[90,147],[137,146],[137,147],[96,29],[97,29],[96,30],[97,30],[113,173],[114,173],[113,174],[114,174]]
+power-station-hall	diagnostics	[]
+power-station-hall	window	[136,0,41,72]
+power-station-hall	shown	79154 1463524125
+power-station-hall	whole	79154 3729182922
+power-station-hall	stretch	[]
+power-station-hall	cracks	[]
+power-station-hall	buildings	[]
+power-station-hall	props	[]
+power-station-hall	litter	[]
+power-station-hall	closures	[]
+power-station-hall	trees	[]
+power-station-hall	anchors	[["start",["40b40c0000000000","4089500000000000"]],["door",["40b4c00000000000","4093c80000000000"]]]
+power-station-hall	violations	[]
+power-station-yard	seed	1917503
+power-station-yard	size	[194,204]
+power-station-yard	tiles	79154 1767610058
+power-station-yard	main_road	3
+power-station-yard	home_block	[5,5]
+power-station-yard	home_rect	[96,106,2,2]
+power-station-yard	power_station	[8,1,2,1]
+power-station-yard	power_station_door_street	[8,2,0]
+power-station-yard	power_station_door	[147,36,2,1]
+power-station-yard	block_plans	14370 933969523
+power-station-yard	block_layouts	17734 60955044
+power-station-yard	zones	[[[8,2],[8,2,2,2]],[[8,8],[8,8,2,2]]]
+power-station-yard	precincts	[[0,11,8,10],[0,8,5,7]]
+power-station-yard	absent_streets	[[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,9,0],[9,9,0],[9,8,1],[9,9,1],[9,1,0],[2,2,1],[8,0,1],[5,11,0],[0,6,0],[2,8,0],[10,4,1],[6,0,0],[9,1,1]]
+power-station-yard	built_over	309 1310748268
+power-station-yard	big_buildings	[[8,1,2,1]]
+power-station-yard	building_lots	2345 2559395173
+power-station-yard	front_yards	[[92,106,4,2],[98,106,4,2]]
+power-station-yard	alleys	379 3511821344
+power-station-yard	squares	[[47,14,4,4],[58,60,4,4],[75,78,4,4],[126,78,4,4],[13,122,4,4],[109,132,4,4],[7,194,4,4],[75,186,4,4]]
+power-station-yard	courtyards	[[26,64,4,4],[161,118,4,4],[150,154,12,14],[27,172,4,4]]
+power-station-yard	region_of_junction	290 1999991631
+power-station-yard	region_has_calm	[true,true,true,true]
+power-station-yard	boundary_wall_at_a	562 685881534
+power-station-yard	fixtures	86077 2346750816
+power-station-yard	posts	[[141,200],[141,201],[188,200],[188,201],[90,146],[90,147],[137,146],[137,147],[96,29],[97,29],[96,30],[97,30],[113,173],[114,173],[113,174],[114,174]]
+power-station-yard	diagnostics	[]
+power-station-yard	window	[136,0,41,72]
+power-station-yard	shown	79154 3796918557
+power-station-yard	whole	79154 1767610058
+power-station-yard	stretch	[]
+power-station-yard	cracks	[]
+power-station-yard	buildings	[]
+power-station-yard	props	[]
+power-station-yard	litter	[]
+power-station-yard	closures	[]
+power-station-yard	trees	[]
+power-station-yard	anchors	[["start",["40b66c0000000000","4089500000000000"]],["door",["40b4c00000000000","4093c80000000000"]]]
+power-station-yard	violations	[]
+station-door-corner	seed	1917501
+station-door-corner	size	[194,204]
+station-door-corner	tiles	79154 3718291534
+station-door-corner	main_road	4
+station-door-corner	home_block	[5,5]
+station-door-corner	home_rect	[96,105,2,3]
+station-door-corner	power_station	[8,1,2,1]
+station-door-corner	power_station_door_street	[8,2,0]
+station-door-corner	power_station_door	[147,36,2,1]
+station-door-corner	block_plans	14488 2474503789
+station-door-corner	block_layouts	17668 4155311098
+station-door-corner	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+station-door-corner	precincts	[[0,11,5,7],[1,10,8,10]]
+station-door-corner	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+station-door-corner	built_over	304 3385440640
+station-door-corner	big_buildings	[[8,1,2,1]]
+station-door-corner	building_lots	2098 2167098847
+station-door-corner	front_yards	[[92,105,4,3],[98,105,4,3]]
+station-door-corner	alleys	253 4048572781
+station-door-corner	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+station-door-corner	courtyards	[[27,28,4,4],[153,49,12,11]]
+station-door-corner	region_of_junction	290 2625533301
+station-door-corner	region_has_calm	[true,true,true,true]
+station-door-corner	boundary_wall_at_a	551 358508718
+station-door-corner	fixtures	10218 797032334
+station-door-corner	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+station-door-corner	diagnostics	[]
+station-door-corner	window	null
+station-door-corner	shown	79154 3939105913
+station-door-corner	whole	79154 3718291534
+station-door-corner	stretch	2431 4451818
+station-door-corner	cracks	1650 2597807221
+station-door-corner	buildings	452 1986908723
+station-door-corner	props	641 2591563562
+station-door-corner	litter	353 1173408955
+station-door-corner	closures	[]
+station-door-corner	trees	244 329586729
+station-door-corner	anchors	[["corner",["40b4a00000000000","4094100000000000"]],["door",["40b4c00000000000","4093400000000000"]]]
+station-door-corner	violations	[]
+task-06-note	seed	1917501
+task-06-note	size	[194,204]
+task-06-note	tiles	79154 2877836670
+task-06-note	main_road	4
+task-06-note	home_block	[5,5]
+task-06-note	home_rect	[96,105,2,3]
+task-06-note	power_station	[8,1,2,1]
+task-06-note	power_station_door_street	[8,2,0]
+task-06-note	power_station_door	[147,36,2,1]
+task-06-note	block_plans	14488 2474503789
+task-06-note	block_layouts	17668 4155311098
+task-06-note	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-06-note	precincts	[[0,11,5,7],[1,10,8,10]]
+task-06-note	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-06-note	built_over	304 3385440640
+task-06-note	big_buildings	[[8,1,2,1]]
+task-06-note	building_lots	2098 1686308735
+task-06-note	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-06-note	alleys	253 4048572781
+task-06-note	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-06-note	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-06-note	region_of_junction	290 2625533301
+task-06-note	region_has_calm	[true,true,true,true]
+task-06-note	boundary_wall_at_a	551 358508718
+task-06-note	fixtures	10218 797032334
+task-06-note	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-06-note	diagnostics	[]
+task-06-note	window	null
+task-06-note	shown	79154 4050574355
+task-06-note	whole	79154 2877836670
+task-06-note	stretch	2953 543520061
+task-06-note	cracks	426 2176302446
+task-06-note	buildings	504 4151577961
+task-06-note	props	[]
+task-06-note	litter	[]
+task-06-note	closures	[]
+task-06-note	trees	244 329586729
+task-06-note	anchors	[["mark",["40afa00000000000","40a8000000000000"]],["start",["40adf40000000000","40a8840000000000"]]]
+task-06-note	violations	[]
+task-07-package	seed	1917501
+task-07-package	size	[194,204]
+task-07-package	tiles	79154 2877836670
+task-07-package	main_road	4
+task-07-package	home_block	[5,5]
+task-07-package	home_rect	[96,105,2,3]
+task-07-package	power_station	[8,1,2,1]
+task-07-package	power_station_door_street	[8,2,0]
+task-07-package	power_station_door	[147,36,2,1]
+task-07-package	block_plans	14488 2474503789
+task-07-package	block_layouts	17668 4155311098
+task-07-package	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-07-package	precincts	[[0,11,5,7],[1,10,8,10]]
+task-07-package	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-07-package	built_over	304 3385440640
+task-07-package	big_buildings	[[8,1,2,1]]
+task-07-package	building_lots	2098 1991645567
+task-07-package	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-07-package	alleys	253 4048572781
+task-07-package	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-07-package	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-07-package	region_of_junction	290 2625533301
+task-07-package	region_has_calm	[true,true,true,true]
+task-07-package	boundary_wall_at_a	551 358508718
+task-07-package	fixtures	10218 797032334
+task-07-package	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-07-package	diagnostics	[]
+task-07-package	window	null
+task-07-package	shown	79154 1632814724
+task-07-package	whole	79154 2877836670
+task-07-package	stretch	1522 2587083984
+task-07-package	cracks	316 1163126665
+task-07-package	buildings	446 3805626617
+task-07-package	props	211 3722796717
+task-07-package	litter	[["apple",["40a9d5a3e0000000","40aa2bd700000000"]]]
+task-07-package	closures	[]
+task-07-package	trees	244 329586729
+task-07-package	anchors	[["mark",["40afa00000000000","40a8000000000000"]],["start",["40adf40000000000","40a8840000000000"]]]
+task-07-package	violations	[]
+task-08-burnt-shell	seed	1917501
+task-08-burnt-shell	size	[194,204]
+task-08-burnt-shell	tiles	79154 2877836670
+task-08-burnt-shell	main_road	4
+task-08-burnt-shell	home_block	[5,5]
+task-08-burnt-shell	home_rect	[96,105,2,3]
+task-08-burnt-shell	power_station	[8,1,2,1]
+task-08-burnt-shell	power_station_door_street	[8,2,0]
+task-08-burnt-shell	power_station_door	[147,36,2,1]
+task-08-burnt-shell	block_plans	14488 2474503789
+task-08-burnt-shell	block_layouts	17668 4155311098
+task-08-burnt-shell	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-08-burnt-shell	precincts	[[0,11,5,7],[1,10,8,10]]
+task-08-burnt-shell	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-08-burnt-shell	built_over	304 3385440640
+task-08-burnt-shell	big_buildings	[[8,1,2,1]]
+task-08-burnt-shell	building_lots	2098 1708358687
+task-08-burnt-shell	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-08-burnt-shell	alleys	253 4048572781
+task-08-burnt-shell	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-08-burnt-shell	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-08-burnt-shell	region_of_junction	290 2625533301
+task-08-burnt-shell	region_has_calm	[true,true,true,true]
+task-08-burnt-shell	boundary_wall_at_a	551 358508718
+task-08-burnt-shell	fixtures	10218 797032334
+task-08-burnt-shell	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-08-burnt-shell	diagnostics	[]
+task-08-burnt-shell	window	null
+task-08-burnt-shell	shown	79154 2925357291
+task-08-burnt-shell	whole	79154 2877836670
+task-08-burnt-shell	stretch	2647 2064164977
+task-08-burnt-shell	cracks	752 1111895788
+task-08-burnt-shell	buildings	556 154948971
+task-08-burnt-shell	props	[["SACK",["40ab200000000000","40a3920000000000"],0,"3ff0000000000000"]]
+task-08-burnt-shell	litter	[["newspaper",["40acf2b340000000","40a3973860000000"]],["can",["40a98f99a0000000","40a3eb3d80000000"]],["bag",["40ae8aa3e0000000","40a3e0a3e0000000"]]]
+task-08-burnt-shell	closures	[]
+task-08-burnt-shell	trees	244 329586729
+task-08-burnt-shell	anchors	[["mark",["40afa00000000000","40a8000000000000"]],["start",["40adf40000000000","40a8840000000000"]]]
+task-08-burnt-shell	violations	[]
+task-09-crossing	seed	258
+task-09-crossing	size	[194,204]
+task-09-crossing	tiles	79154 3097680086
+task-09-crossing	main_road	8
+task-09-crossing	home_block	[5,5]
+task-09-crossing	home_rect	[96,105,2,3]
+task-09-crossing	power_station	[8,1,2,1]
+task-09-crossing	power_station_door_street	[8,2,0]
+task-09-crossing	power_station_door	[147,36,2,1]
+task-09-crossing	block_plans	14535 2374415825
+task-09-crossing	block_layouts	17722 702484653
+task-09-crossing	zones	[[[1,7],[1,7,2,2]],[[5,1],[5,1,2,2]]]
+task-09-crossing	precincts	[[0,11,7,9],[1,10,4,6]]
+task-09-crossing	absent_streets	[[1,8,0],[2,8,0],[2,7,1],[2,8,1],[5,2,0],[6,2,0],[6,1,1],[6,2,1],[0,4,1],[0,8,1],[3,10,1],[11,7,1],[4,1,1],[2,6,1],[9,1,1]]
+task-09-crossing	built_over	258 723899569
+task-09-crossing	big_buildings	[[1,6,2,1],[8,1,2,1]]
+task-09-crossing	building_lots	2203 3137032279
+task-09-crossing	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-09-crossing	alleys	346 2220059173
+task-09-crossing	squares	[[131,49,5,5],[7,96,5,5],[58,103,5,5],[109,121,5,5],[58,132,5,5],[165,150,5,5],[182,150,5,5],[12,193,5,5]]
+task-09-crossing	courtyards	[[104,36,12,13],[163,100,4,4],[163,136,4,4]]
+task-09-crossing	region_of_junction	291 3655177286
+task-09-crossing	region_has_calm	[true,false,true,true]
+task-09-crossing	boundary_wall_at_a	613 1076886436
+task-09-crossing	fixtures	9503 3970449812
+task-09-crossing	posts	[[124,200],[124,201],[171,200],[171,201],[172,76],[173,76],[174,76],[172,127],[173,127],[174,127],[113,156],[114,156],[113,157],[114,157]]
+task-09-crossing	diagnostics	[]
+task-09-crossing	window	null
+task-09-crossing	shown	79154 3793483329
+task-09-crossing	whole	79154 3097680086
+task-09-crossing	stretch	7191 3737359576
+task-09-crossing	cracks	2041 168205640
+task-09-crossing	buildings	959 1362787232
+task-09-crossing	props	1216 3103617069
+task-09-crossing	litter	301 221420243
+task-09-crossing	closures	[]
+task-09-crossing	trees	237 1889433076
+task-09-crossing	anchors	[["mark",["40b2700000000000","40a0e00000000000"]],["start",["40b1ac0000000000","40a05c0000000000"]]]
+task-09-crossing	violations	[]
+task-10-neighbor	seed	1917501
+task-10-neighbor	size	[194,204]
+task-10-neighbor	tiles	79154 397103024
+task-10-neighbor	main_road	4
+task-10-neighbor	home_block	[5,5]
+task-10-neighbor	home_rect	[96,105,2,3]
+task-10-neighbor	power_station	[8,1,2,1]
+task-10-neighbor	power_station_door_street	[8,2,0]
+task-10-neighbor	power_station_door	[147,36,2,1]
+task-10-neighbor	block_plans	14488 2474503789
+task-10-neighbor	block_layouts	17668 4155311098
+task-10-neighbor	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-10-neighbor	precincts	[[0,11,5,7],[1,10,8,10]]
+task-10-neighbor	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-10-neighbor	built_over	304 3385440640
+task-10-neighbor	big_buildings	[[8,1,2,1]]
+task-10-neighbor	building_lots	2112 1467454314
+task-10-neighbor	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-10-neighbor	alleys	253 4048572781
+task-10-neighbor	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-10-neighbor	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-10-neighbor	region_of_junction	290 2625533301
+task-10-neighbor	region_has_calm	[true,true,true,true]
+task-10-neighbor	boundary_wall_at_a	551 358508718
+task-10-neighbor	fixtures	10218 797032334
+task-10-neighbor	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-10-neighbor	diagnostics	[]
+task-10-neighbor	window	null
+task-10-neighbor	shown	79154 1896708345
+task-10-neighbor	whole	79154 397103024
+task-10-neighbor	stretch	3781 31075055
+task-10-neighbor	cracks	1242 397805415
+task-10-neighbor	buildings	620 2026802281
+task-10-neighbor	props	491 2458895596
+task-10-neighbor	litter	343 2670806550
+task-10-neighbor	closures	[]
+task-10-neighbor	trees	244 329586729
+task-10-neighbor	anchors	[["mark",["40a6a00000000000","40b7100000000000"]],["neighbor",["40a5180000000000","40b5800000000000"]],["start",["40a8380000000000","40b6ce0000000000"]]]
+task-10-neighbor	violations	[]
+task-11-mast	seed	1917501
+task-11-mast	size	[194,204]
+task-11-mast	tiles	79154 1280076398
+task-11-mast	main_road	4
+task-11-mast	home_block	[5,5]
+task-11-mast	home_rect	[96,105,2,3]
+task-11-mast	power_station	[8,1,2,1]
+task-11-mast	power_station_door_street	[8,2,0]
+task-11-mast	power_station_door	[147,36,2,1]
+task-11-mast	block_plans	14488 2474503789
+task-11-mast	block_layouts	17668 4155311098
+task-11-mast	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-11-mast	precincts	[[0,11,5,7],[1,10,8,10]]
+task-11-mast	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-11-mast	built_over	304 3385440640
+task-11-mast	big_buildings	[[8,1,2,1]]
+task-11-mast	building_lots	2098 999234559
+task-11-mast	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-11-mast	alleys	253 4048572781
+task-11-mast	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-11-mast	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-11-mast	region_of_junction	290 2625533301
+task-11-mast	region_has_calm	[true,true,true,true]
+task-11-mast	boundary_wall_at_a	551 358508718
+task-11-mast	fixtures	10218 797032334
+task-11-mast	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-11-mast	diagnostics	[]
+task-11-mast	window	null
+task-11-mast	shown	79154 584665124
+task-11-mast	whole	79154 1280076398
+task-11-mast	stretch	6348 3735643260
+task-11-mast	cracks	2543 2529385679
+task-11-mast	buildings	1070 2801257374
+task-11-mast	props	566 2161474101
+task-11-mast	litter	457 3324340346
+task-11-mast	closures	[]
+task-11-mast	trees	244 329586729
+task-11-mast	anchors	[["mark",["40afa00000000000","40a8000000000000"]],["start",["40adf40000000000","40a8840000000000"]]]
+task-11-mast	violations	[]
+task-11-two-masts	seed	1917501
+task-11-two-masts	size	[194,204]
+task-11-two-masts	tiles	79154 1280076398
+task-11-two-masts	main_road	4
+task-11-two-masts	home_block	[5,5]
+task-11-two-masts	home_rect	[96,105,2,3]
+task-11-two-masts	power_station	[8,1,2,1]
+task-11-two-masts	power_station_door_street	[8,2,0]
+task-11-two-masts	power_station_door	[147,36,2,1]
+task-11-two-masts	block_plans	14488 2474503789
+task-11-two-masts	block_layouts	17668 4155311098
+task-11-two-masts	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-11-two-masts	precincts	[[0,11,5,7],[1,10,8,10]]
+task-11-two-masts	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-11-two-masts	built_over	304 3385440640
+task-11-two-masts	big_buildings	[[8,1,2,1]]
+task-11-two-masts	building_lots	2098 999234559
+task-11-two-masts	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-11-two-masts	alleys	253 4048572781
+task-11-two-masts	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-11-two-masts	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-11-two-masts	region_of_junction	290 2625533301
+task-11-two-masts	region_has_calm	[true,true,true,true]
+task-11-two-masts	boundary_wall_at_a	551 358508718
+task-11-two-masts	fixtures	10218 797032334
+task-11-two-masts	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-11-two-masts	diagnostics	[]
+task-11-two-masts	window	null
+task-11-two-masts	shown	79154 584665124
+task-11-two-masts	whole	79154 1280076398
+task-11-two-masts	stretch	6348 3735643260
+task-11-two-masts	cracks	2543 2529385679
+task-11-two-masts	buildings	1070 2801257374
+task-11-two-masts	props	566 2161474101
+task-11-two-masts	litter	457 3324340346
+task-11-two-masts	closures	[]
+task-11-two-masts	trees	244 329586729
+task-11-two-masts	anchors	210 814391251
+task-11-two-masts	violations	[]
+task-12-swing	seed	1917501
+task-12-swing	size	[194,204]
+task-12-swing	tiles	79154 3718291534
+task-12-swing	main_road	4
+task-12-swing	home_block	[5,5]
+task-12-swing	home_rect	[96,105,2,3]
+task-12-swing	power_station	[8,1,2,1]
+task-12-swing	power_station_door_street	[8,2,0]
+task-12-swing	power_station_door	[147,36,2,1]
+task-12-swing	block_plans	14488 2474503789
+task-12-swing	block_layouts	17668 4155311098
+task-12-swing	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-12-swing	precincts	[[0,11,5,7],[1,10,8,10]]
+task-12-swing	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-12-swing	built_over	304 3385440640
+task-12-swing	big_buildings	[[8,1,2,1]]
+task-12-swing	building_lots	2098 735648607
+task-12-swing	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-12-swing	alleys	253 4048572781
+task-12-swing	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-12-swing	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-12-swing	region_of_junction	290 2625533301
+task-12-swing	region_has_calm	[true,true,true,true]
+task-12-swing	boundary_wall_at_a	551 358508718
+task-12-swing	fixtures	10218 2231467854
+task-12-swing	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-12-swing	diagnostics	[]
+task-12-swing	window	null
+task-12-swing	shown	79154 1656611141
+task-12-swing	whole	79154 3718291534
+task-12-swing	stretch	2818 992190292
+task-12-swing	cracks	1446 2864204273
+task-12-swing	buildings	450 286919258
+task-12-swing	props	589 3421900769
+task-12-swing	litter	253 3661587878
+task-12-swing	closures	[]
+task-12-swing	trees	244 606235049
+task-12-swing	anchors	[["mark",["40a1a00000000000","40b3500000000000"]],["start",["40a3280000000000","40b3920000000000"]]]
+task-12-swing	violations	[]
+task-13-roadblock	seed	1917501
+task-13-roadblock	size	[194,204]
+task-13-roadblock	tiles	79154 3718291534
+task-13-roadblock	main_road	4
+task-13-roadblock	home_block	[5,5]
+task-13-roadblock	home_rect	[96,105,2,3]
+task-13-roadblock	power_station	[8,1,2,1]
+task-13-roadblock	power_station_door_street	[8,2,0]
+task-13-roadblock	power_station_door	[147,36,2,1]
+task-13-roadblock	block_plans	14488 2474503789
+task-13-roadblock	block_layouts	17668 4155311098
+task-13-roadblock	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-13-roadblock	precincts	[[0,11,5,7],[1,10,8,10]]
+task-13-roadblock	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-13-roadblock	built_over	304 3385440640
+task-13-roadblock	big_buildings	[[8,1,2,1]]
+task-13-roadblock	building_lots	2098 1708358687
+task-13-roadblock	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-13-roadblock	alleys	253 4048572781
+task-13-roadblock	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-13-roadblock	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-13-roadblock	region_of_junction	290 2625533301
+task-13-roadblock	region_has_calm	[true,true,true,true]
+task-13-roadblock	boundary_wall_at_a	551 358508718
+task-13-roadblock	fixtures	10218 797032334
+task-13-roadblock	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-13-roadblock	diagnostics	[]
+task-13-roadblock	window	null
+task-13-roadblock	shown	79154 3669016877
+task-13-roadblock	whole	79154 3718291534
+task-13-roadblock	stretch	2665 4123983408
+task-13-roadblock	cracks	2215 1520603154
+task-13-roadblock	buildings	558 1325912429
+task-13-roadblock	props	1066 679144787
+task-13-roadblock	litter	367 124002114
+task-13-roadblock	closures	[]
+task-13-roadblock	trees	244 329586729
+task-13-roadblock	anchors	[["mark",["40afa00000000000","40a8000000000000"]],["start",["40adf40000000000","40a8840000000000"]]]
+task-13-roadblock	violations	[]
+task-14-last-night	seed	1917501
+task-14-last-night	size	[194,204]
+task-14-last-night	tiles	79154 3718291534
+task-14-last-night	main_road	4
+task-14-last-night	home_block	[5,5]
+task-14-last-night	home_rect	[96,105,2,3]
+task-14-last-night	power_station	[8,1,2,1]
+task-14-last-night	power_station_door_street	[8,2,0]
+task-14-last-night	power_station_door	[147,36,2,1]
+task-14-last-night	block_plans	14488 2474503789
+task-14-last-night	block_layouts	17668 4155311098
+task-14-last-night	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+task-14-last-night	precincts	[[0,11,5,7],[1,10,8,10]]
+task-14-last-night	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[8,1,0],[9,8,0],[5,7,1],[5,10,1],[0,4,1],[0,2,0],[6,4,0],[6,5,0],[9,1,1]]
+task-14-last-night	built_over	304 3385440640
+task-14-last-night	big_buildings	[[8,1,2,1]]
+task-14-last-night	building_lots	2098 1620586751
+task-14-last-night	front_yards	[[92,105,4,3],[98,105,4,3]]
+task-14-last-night	alleys	253 4048572781
+task-14-last-night	squares	[[92,6,5,5],[165,31,5,5],[7,78,5,5],[109,103,5,5],[80,121,5,5],[63,157,5,5],[97,193,5,5],[182,186,5,5]]
+task-14-last-night	courtyards	[[27,28,4,4],[153,49,12,11]]
+task-14-last-night	region_of_junction	290 2625533301
+task-14-last-night	region_has_calm	[true,true,true,true]
+task-14-last-night	boundary_wall_at_a	551 358508718
+task-14-last-night	fixtures	10218 797032334
+task-14-last-night	posts	[[90,200],[90,201],[137,200],[137,201],[172,148],[173,148],[174,148],[172,199],[173,199],[174,199]]
+task-14-last-night	diagnostics	[]
+task-14-last-night	window	null
+task-14-last-night	shown	79154 4051900249
+task-14-last-night	whole	79154 3718291534
+task-14-last-night	stretch	2215 1729389166
+task-14-last-night	cracks	1582 4016172551
+task-14-last-night	buildings	397 2461466321
+task-14-last-night	props	646 1437359117
+task-14-last-night	litter	197 1142248802
+task-14-last-night	closures	[]
+task-14-last-night	trees	244 329586729
+task-14-last-night	anchors	[["start",["40b1ac0000000000","4093c80000000000"]]]
+task-14-last-night	violations	[]
+tear-slide	seed	1917501
+tear-slide	size	[194,204]
+tear-slide	tiles	79154 2445770059
+tear-slide	main_road	4
+tear-slide	home_block	[5,5]
+tear-slide	home_rect	[96,106,2,2]
+tear-slide	power_station	[4,8,2,1]
+tear-slide	power_station_door_street	[4,9,0]
+tear-slide	power_station_door	[79,162,2,1]
+tear-slide	block_plans	14600 1176779926
+tear-slide	block_layouts	17696 3047794377
+tear-slide	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+tear-slide	precincts	[[0,11,5,7],[1,10,8,10]]
+tear-slide	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+tear-slide	built_over	304 2760439642
+tear-slide	big_buildings	[[4,8,2,1]]
+tear-slide	building_lots	2111 3679073063
+tear-slide	front_yards	[[92,106,4,2],[98,106,4,2]]
+tear-slide	alleys	253 130367835
+tear-slide	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+tear-slide	courtyards	[[26,28,4,4],[151,52,12,14]]
+tear-slide	region_of_junction	290 3358351235
+tear-slide	region_has_calm	[true,true,true,true]
+tear-slide	boundary_wall_at_a	487 3174800318
+tear-slide	fixtures	86457 3551826166
+tear-slide	posts	251 2478933237
+tear-slide	diagnostics	[]
+tear-slide	window	null
+tear-slide	shown	79154 2445770059
+tear-slide	whole	79154 2445770059
+tear-slide	stretch	[]
+tear-slide	cracks	[]
+tear-slide	buildings	[]
+tear-slide	props	[]
+tear-slide	litter	[]
+tear-slide	closures	[]
+tear-slide	trees	[]
+tear-slide	anchors	[["start",["40a1880000000000","40a8918000000000"]]]
+tear-slide	violations	[]
+trailer-birds	seed	1917501
+trailer-birds	size	[194,204]
+trailer-birds	tiles	79154 2643362194
+trailer-birds	main_road	4
+trailer-birds	home_block	[5,5]
+trailer-birds	home_rect	[96,106,2,2]
+trailer-birds	power_station	[4,9,2,1]
+trailer-birds	power_station_door_street	[5,10,0]
+trailer-birds	power_station_door	[96,180,2,1]
+trailer-birds	block_plans	14769 1928426861
+trailer-birds	block_layouts	17711 2831405059
+trailer-birds	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-birds	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-birds	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[4,10,0],[0,8,0],[11,2,1],[5,1,0],[4,3,0],[6,2,0],[5,5,1],[5,9,1]]
+trailer-birds	built_over	281 49248156
+trailer-birds	big_buildings	[[4,9,2,1]]
+trailer-birds	building_lots	2153 2327372391
+trailer-birds	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-birds	alleys	255 3281744350
+trailer-birds	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[115,104,4,4],[81,122,4,4],[64,158,4,4],[98,186,4,4],[177,186,4,4]]
+trailer-birds	courtyards	[[26,28,4,4],[144,54,12,14],[161,100,4,4]]
+trailer-birds	region_of_junction	291 180828644
+trailer-birds	region_has_calm	[true,true,true,true]
+trailer-birds	boundary_wall_at_a	471 1991490732
+trailer-birds	fixtures	87910 155361004
+trailer-birds	posts	211 3665603743
+trailer-birds	diagnostics	[]
+trailer-birds	window	null
+trailer-birds	shown	79154 2643362194
+trailer-birds	whole	79154 2643362194
+trailer-birds	stretch	[]
+trailer-birds	cracks	[]
+trailer-birds	buildings	[]
+trailer-birds	props	[]
+trailer-birds	litter	[]
+trailer-birds	closures	[]
+trailer-birds	trees	[]
+trailer-birds	anchors	[["start",["40b03c0000000000","409d880000000000"]],["birds",["40ae980000000000","409d880000000000"]]]
+trailer-birds	violations	[]
+trailer-chase	seed	1917501
+trailer-chase	size	[194,204]
+trailer-chase	tiles	79154 2445770059
+trailer-chase	main_road	4
+trailer-chase	home_block	[5,5]
+trailer-chase	home_rect	[96,106,2,2]
+trailer-chase	power_station	[4,8,2,1]
+trailer-chase	power_station_door_street	[4,9,0]
+trailer-chase	power_station_door	[79,162,2,1]
+trailer-chase	block_plans	14600 1176779926
+trailer-chase	block_layouts	17696 3047794377
+trailer-chase	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-chase	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-chase	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-chase	built_over	304 2760439642
+trailer-chase	big_buildings	[[4,8,2,1]]
+trailer-chase	building_lots	2111 3679073063
+trailer-chase	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-chase	alleys	253 130367835
+trailer-chase	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-chase	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-chase	region_of_junction	290 3358351235
+trailer-chase	region_has_calm	[true,true,true,true]
+trailer-chase	boundary_wall_at_a	487 3174800318
+trailer-chase	fixtures	86457 3551826166
+trailer-chase	posts	251 2478933237
+trailer-chase	diagnostics	[]
+trailer-chase	window	null
+trailer-chase	shown	79154 2445770059
+trailer-chase	whole	79154 2445770059
+trailer-chase	stretch	[]
+trailer-chase	cracks	[]
+trailer-chase	buildings	[]
+trailer-chase	props	[]
+trailer-chase	litter	[]
+trailer-chase	closures	[]
+trailer-chase	trees	[]
+trailer-chase	anchors	[["start",["40a8400000000000","4088000000000000"]],["guards",["40aa600000000000","4088000000000000"]]]
+trailer-chase	violations	[]
+trailer-choice	seed	1917501
+trailer-choice	size	[194,204]
+trailer-choice	tiles	79154 896406347
+trailer-choice	main_road	4
+trailer-choice	home_block	[5,5]
+trailer-choice	home_rect	[96,106,2,2]
+trailer-choice	power_station	[4,8,2,1]
+trailer-choice	power_station_door_street	[4,9,0]
+trailer-choice	power_station_door	[79,162,2,1]
+trailer-choice	block_plans	14600 1176779926
+trailer-choice	block_layouts	17696 3047794377
+trailer-choice	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-choice	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-choice	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[11,1,1],[9,9,0],[5,8,1]]
+trailer-choice	built_over	306 1124846559
+trailer-choice	big_buildings	[[4,8,2,1]]
+trailer-choice	building_lots	2113 1641839842
+trailer-choice	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-choice	alleys	253 130367835
+trailer-choice	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-choice	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-choice	region_of_junction	290 4284217922
+trailer-choice	region_has_calm	[true,true,true,true]
+trailer-choice	boundary_wall_at_a	581 1235311364
+trailer-choice	fixtures	86822 3209406593
+trailer-choice	posts	251 2478933237
+trailer-choice	diagnostics	[]
+trailer-choice	window	null
+trailer-choice	shown	79154 896406347
+trailer-choice	whole	79154 896406347
+trailer-choice	stretch	[]
+trailer-choice	cracks	[]
+trailer-choice	buildings	[]
+trailer-choice	props	[]
+trailer-choice	litter	[]
+trailer-choice	closures	[]
+trailer-choice	trees	[]
+trailer-choice	anchors	[["start",["40a4d70000000000","40a9d40000000000"]],["blower",["40a6a00000000000","40a9d40000000000"]]]
+trailer-choice	violations	[]
+trailer-city	seed	1917501
+trailer-city	size	[194,204]
+trailer-city	tiles	79154 2445770059
+trailer-city	main_road	4
+trailer-city	home_block	[5,5]
+trailer-city	home_rect	[96,106,2,2]
+trailer-city	power_station	[4,8,2,1]
+trailer-city	power_station_door_street	[4,9,0]
+trailer-city	power_station_door	[79,162,2,1]
+trailer-city	block_plans	14600 1176779926
+trailer-city	block_layouts	17696 3047794377
+trailer-city	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-city	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-city	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-city	built_over	304 2760439642
+trailer-city	big_buildings	[[4,8,2,1]]
+trailer-city	building_lots	2111 3679073063
+trailer-city	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-city	alleys	253 130367835
+trailer-city	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-city	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-city	region_of_junction	290 3358351235
+trailer-city	region_has_calm	[true,true,true,true]
+trailer-city	boundary_wall_at_a	487 3174800318
+trailer-city	fixtures	86457 3551826166
+trailer-city	posts	251 2478933237
+trailer-city	diagnostics	[]
+trailer-city	window	null
+trailer-city	shown	79154 2445770059
+trailer-city	whole	79154 2445770059
+trailer-city	stretch	[]
+trailer-city	cracks	[]
+trailer-city	buildings	[]
+trailer-city	props	[]
+trailer-city	litter	[]
+trailer-city	closures	[]
+trailer-city	trees	[]
+trailer-city	anchors	[["start",["40ab400000000000","40ad640000000000"]]]
+trailer-city	violations	[]
+trailer-dog	seed	1917501
+trailer-dog	size	[194,204]
+trailer-dog	tiles	79154 2445770059
+trailer-dog	main_road	4
+trailer-dog	home_block	[5,5]
+trailer-dog	home_rect	[96,106,2,2]
+trailer-dog	power_station	[4,8,2,1]
+trailer-dog	power_station_door_street	[4,9,0]
+trailer-dog	power_station_door	[79,162,2,1]
+trailer-dog	block_plans	14600 1176779926
+trailer-dog	block_layouts	17696 3047794377
+trailer-dog	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-dog	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-dog	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-dog	built_over	304 2760439642
+trailer-dog	big_buildings	[[4,8,2,1]]
+trailer-dog	building_lots	2111 3679073063
+trailer-dog	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-dog	alleys	253 130367835
+trailer-dog	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-dog	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-dog	region_of_junction	290 3358351235
+trailer-dog	region_has_calm	[true,true,true,true]
+trailer-dog	boundary_wall_at_a	487 3174800318
+trailer-dog	fixtures	86457 3551826166
+trailer-dog	posts	251 2478933237
+trailer-dog	diagnostics	[]
+trailer-dog	window	null
+trailer-dog	shown	79154 2445770059
+trailer-dog	whole	79154 2445770059
+trailer-dog	stretch	[]
+trailer-dog	cracks	[]
+trailer-dog	buildings	[]
+trailer-dog	props	[]
+trailer-dog	litter	[]
+trailer-dog	closures	[]
+trailer-dog	trees	[]
+trailer-dog	anchors	[["start",["40a0800000000000","40a9d40000000000"]],["dog",["40a42bb340000000","40a9d40000000000"]]]
+trailer-dog	violations	[]
+trailer-gatehouse	seed	1917501
+trailer-gatehouse	size	[194,204]
+trailer-gatehouse	tiles	79154 2445770059
+trailer-gatehouse	main_road	4
+trailer-gatehouse	home_block	[5,5]
+trailer-gatehouse	home_rect	[96,106,2,2]
+trailer-gatehouse	power_station	[4,8,2,1]
+trailer-gatehouse	power_station_door_street	[4,9,0]
+trailer-gatehouse	power_station_door	[79,162,2,1]
+trailer-gatehouse	block_plans	14600 1176779926
+trailer-gatehouse	block_layouts	17696 3047794377
+trailer-gatehouse	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-gatehouse	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-gatehouse	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-gatehouse	built_over	304 2760439642
+trailer-gatehouse	big_buildings	[[4,8,2,1]]
+trailer-gatehouse	building_lots	2111 3679073063
+trailer-gatehouse	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-gatehouse	alleys	253 130367835
+trailer-gatehouse	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-gatehouse	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-gatehouse	region_of_junction	290 3358351235
+trailer-gatehouse	region_has_calm	[true,true,true,true]
+trailer-gatehouse	boundary_wall_at_a	487 3174800318
+trailer-gatehouse	fixtures	86457 3551826166
+trailer-gatehouse	posts	251 2478933237
+trailer-gatehouse	diagnostics	[]
+trailer-gatehouse	window	null
+trailer-gatehouse	shown	79154 2445770059
+trailer-gatehouse	whole	79154 2445770059
+trailer-gatehouse	stretch	[]
+trailer-gatehouse	cracks	[]
+trailer-gatehouse	buildings	[]
+trailer-gatehouse	props	[]
+trailer-gatehouse	litter	[]
+trailer-gatehouse	closures	[]
+trailer-gatehouse	trees	[]
+trailer-gatehouse	anchors	[["start",["40b0b20000000000","40ad880000000000"]],["gate",["40b1d00000000000","40ad880000000000"]]]
+trailer-gatehouse	violations	[]
+trailer-park-circle	seed	1917525
+trailer-park-circle	size	[194,204]
+trailer-park-circle	tiles	79154 376824128
+trailer-park-circle	main_road	8
+trailer-park-circle	home_block	[5,5]
+trailer-park-circle	home_rect	[96,106,2,2]
+trailer-park-circle	power_station	[8,8,2,1]
+trailer-park-circle	power_station_door_street	[8,9,0]
+trailer-park-circle	power_station_door	[147,162,2,1]
+trailer-park-circle	block_plans	14298 1938540213
+trailer-park-circle	block_layouts	17527 1795756301
+trailer-park-circle	zones	[[[1,3],[1,3,2,2]],[[2,8],[2,8,1,2]],[[5,1],[5,1,2,2]]]
+trailer-park-circle	precincts	[[0,11,3,5],[1,4,6,8]]
+trailer-park-circle	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[2,9,0],[5,2,0],[6,2,0],[6,1,1],[6,2,1],[1,7,0],[11,0,1],[0,8,0],[1,7,1],[9,3,0],[9,8,1]]
+trailer-park-circle	built_over	237 4059079222
+trailer-park-circle	big_buildings	[[9,2,1,2],[8,8,2,1]]
+trailer-park-circle	building_lots	2017 3410216722
+trailer-park-circle	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-park-circle	alleys	247 1840516506
+trailer-park-circle	squares	[[30,14,4,4],[143,14,4,4],[64,86,4,4],[13,104,4,4],[177,140,4,4],[177,150,4,4],[109,194,4,4],[160,186,4,4]]
+trailer-park-circle	courtyards	[[97,30,12,14],[162,28,4,4]]
+trailer-park-circle	region_of_junction	290 2301701930
+trailer-park-circle	region_has_calm	[true,true,true,true]
+trailer-park-circle	boundary_wall_at_a	490 3052180187
+trailer-park-circle	fixtures	87270 2481211609
+trailer-park-circle	posts	197 4274467571
+trailer-park-circle	diagnostics	[]
+trailer-park-circle	window	[24,67,27,23]
+trailer-park-circle	shown	79154 3460179127
+trailer-park-circle	whole	79154 376824128
+trailer-park-circle	stretch	[]
+trailer-park-circle	cracks	[]
+trailer-park-circle	buildings	[]
+trailer-park-circle	props	[]
+trailer-park-circle	litter	[]
+trailer-park-circle	closures	[]
+trailer-park-circle	trees	[]
+trailer-park-circle	anchors	[["start",["4090f00000000000","40a5400000000000"]]]
+trailer-park-circle	violations	[]
+trailer-title	seed	1917501
+trailer-title	size	[194,204]
+trailer-title	tiles	79154 2445770059
+trailer-title	main_road	4
+trailer-title	home_block	[5,5]
+trailer-title	home_rect	[96,106,2,2]
+trailer-title	power_station	[4,8,2,1]
+trailer-title	power_station_door_street	[4,9,0]
+trailer-title	power_station_door	[79,162,2,1]
+trailer-title	block_plans	14600 1176779926
+trailer-title	block_layouts	17696 3047794377
+trailer-title	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-title	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-title	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-title	built_over	304 2760439642
+trailer-title	big_buildings	[[4,8,2,1]]
+trailer-title	building_lots	2111 3679073063
+trailer-title	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-title	alleys	253 130367835
+trailer-title	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-title	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-title	region_of_junction	290 3358351235
+trailer-title	region_has_calm	[true,true,true,true]
+trailer-title	boundary_wall_at_a	487 3174800318
+trailer-title	fixtures	86457 3551826166
+trailer-title	posts	251 2478933237
+trailer-title	diagnostics	[]
+trailer-title	window	null
+trailer-title	shown	79154 2445770059
+trailer-title	whole	79154 2445770059
+trailer-title	stretch	[]
+trailer-title	cracks	[]
+trailer-title	buildings	[]
+trailer-title	props	[]
+trailer-title	litter	[]
+trailer-title	closures	[]
+trailer-title	trees	[]
+trailer-title	anchors	[["start",["409bc00000000000","40a2a00000000000"]]]
+trailer-title	violations	[]
+trailer-trucks	seed	1917501
+trailer-trucks	size	[194,204]
+trailer-trucks	tiles	79154 2445770059
+trailer-trucks	main_road	4
+trailer-trucks	home_block	[5,5]
+trailer-trucks	home_rect	[96,106,2,2]
+trailer-trucks	power_station	[4,8,2,1]
+trailer-trucks	power_station_door_street	[4,9,0]
+trailer-trucks	power_station_door	[79,162,2,1]
+trailer-trucks	block_plans	14600 1176779926
+trailer-trucks	block_layouts	17696 3047794377
+trailer-trucks	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-trucks	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-trucks	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-trucks	built_over	304 2760439642
+trailer-trucks	big_buildings	[[4,8,2,1]]
+trailer-trucks	building_lots	2111 3679073063
+trailer-trucks	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-trucks	alleys	253 130367835
+trailer-trucks	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-trucks	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-trucks	region_of_junction	290 3358351235
+trailer-trucks	region_has_calm	[true,true,true,true]
+trailer-trucks	boundary_wall_at_a	487 3174800318
+trailer-trucks	fixtures	86457 3551826166
+trailer-trucks	posts	251 2478933237
+trailer-trucks	diagnostics	[]
+trailer-trucks	window	null
+trailer-trucks	shown	79154 2445770059
+trailer-trucks	whole	79154 2445770059
+trailer-trucks	stretch	[]
+trailer-trucks	cracks	[]
+trailer-trucks	buildings	[]
+trailer-trucks	props	[]
+trailer-trucks	litter	[]
+trailer-trucks	closures	[]
+trailer-trucks	trees	[]
+trailer-trucks	anchors	[["start",["40a3500000000000","4091080000000000"]]]
+trailer-trucks	violations	[]
+trailer-walk	seed	1917501
+trailer-walk	size	[194,204]
+trailer-walk	tiles	79154 2445770059
+trailer-walk	main_road	4
+trailer-walk	home_block	[5,5]
+trailer-walk	home_rect	[96,106,2,2]
+trailer-walk	power_station	[4,8,2,1]
+trailer-walk	power_station_door_street	[4,9,0]
+trailer-walk	power_station_door	[79,162,2,1]
+trailer-walk	block_plans	14600 1176779926
+trailer-walk	block_layouts	17696 3047794377
+trailer-walk	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+trailer-walk	precincts	[[0,11,5,7],[1,10,8,10]]
+trailer-walk	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+trailer-walk	built_over	304 2760439642
+trailer-walk	big_buildings	[[4,8,2,1]]
+trailer-walk	building_lots	2111 3679073063
+trailer-walk	front_yards	[[92,106,4,2],[98,106,4,2]]
+trailer-walk	alleys	253 130367835
+trailer-walk	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+trailer-walk	courtyards	[[26,28,4,4],[151,52,12,14]]
+trailer-walk	region_of_junction	290 3358351235
+trailer-walk	region_has_calm	[true,true,true,true]
+trailer-walk	boundary_wall_at_a	487 3174800318
+trailer-walk	fixtures	86457 3551826166
+trailer-walk	posts	251 2478933237
+trailer-walk	diagnostics	[]
+trailer-walk	window	null
+trailer-walk	shown	79154 2445770059
+trailer-walk	whole	79154 2445770059
+trailer-walk	stretch	[]
+trailer-walk	cracks	[]
+trailer-walk	buildings	[]
+trailer-walk	props	[]
+trailer-walk	litter	[]
+trailer-walk	closures	[]
+trailer-walk	trees	[]
+trailer-walk	anchors	[["start",["40ab400000000000","40ad640000000000"]]]
+trailer-walk	violations	[]
+walk-into-people	seed	1917501
+walk-into-people	size	[194,204]
+walk-into-people	tiles	79154 2445770059
+walk-into-people	main_road	4
+walk-into-people	home_block	[5,5]
+walk-into-people	home_rect	[96,106,2,2]
+walk-into-people	power_station	[4,8,2,1]
+walk-into-people	power_station_door_street	[4,9,0]
+walk-into-people	power_station_door	[79,162,2,1]
+walk-into-people	block_plans	14600 1176779926
+walk-into-people	block_layouts	17696 3047794377
+walk-into-people	zones	[[[1,3],[1,3,2,2]],[[8,2],[8,2,2,2]]]
+walk-into-people	precincts	[[0,11,5,7],[1,10,8,10]]
+walk-into-people	absent_streets	[[1,4,0],[2,4,0],[2,3,1],[2,4,1],[8,3,0],[9,3,0],[9,2,1],[9,3,1],[5,9,0],[3,4,0],[5,9,1],[0,6,0],[0,5,1],[5,7,1],[4,4,0],[11,1,1],[5,8,1]]
+walk-into-people	built_over	304 2760439642
+walk-into-people	big_buildings	[[4,8,2,1]]
+walk-into-people	building_lots	2111 3679073063
+walk-into-people	front_yards	[[92,106,4,2],[98,106,4,2]]
+walk-into-people	alleys	253 130367835
+walk-into-people	squares	[[92,6,4,4],[166,32,4,4],[7,78,4,4],[109,104,4,4],[81,122,4,4],[64,158,4,4],[98,194,4,4],[183,186,4,4]]
+walk-into-people	courtyards	[[26,28,4,4],[151,52,12,14]]
+walk-into-people	region_of_junction	290 3358351235
+walk-into-people	region_has_calm	[true,true,true,true]
+walk-into-people	boundary_wall_at_a	487 3174800318
+walk-into-people	fixtures	86457 3551826166
+walk-into-people	posts	251 2478933237
+walk-into-people	diagnostics	[]
+walk-into-people	window	null
+walk-into-people	shown	79154 2445770059
+walk-into-people	whole	79154 2445770059
+walk-into-people	stretch	[]
+walk-into-people	cracks	[]
+walk-into-people	buildings	[]
+walk-into-people	props	[]
+walk-into-people	litter	[]
+walk-into-people	closures	[]
+walk-into-people	trees	[]
+walk-into-people	anchors	[["start",["40a0800000000000","40a9d40000000000"]],["shouting",["40a2a00000000000","40a9d40000000000"]]]
+walk-into-people	violations	[]

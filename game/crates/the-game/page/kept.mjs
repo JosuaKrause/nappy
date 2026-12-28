@@ -165,6 +165,7 @@ try {
   await one.visit();
   await one.picture('3-opened-again');
   const again = await one.save();
+  holds('closed in the middle of the day the run is still there', again !== null);
   holds('closed in the middle of the day it costs one nerve', again.state.nerves === first.state.nerves - 1 && !again.day_under_way, JSON.stringify(again.state.nerves));
   await one.visit();
   holds('and opened once more at its title it costs none', (await one.save()).state.nerves === again.state.nerves);
@@ -219,6 +220,6 @@ try {
   chrome.kill();
   await new Promise((done) => { if (chrome.exitCode !== null || chrome.signalCode) done(); else chrome.once('exit', done); });
   server.close();
-  await rm(profile, { recursive: true, force: true });
+  await rm(profile, { recursive: true, force: true, maxRetries: 5 });
 }
 process.exit(failed ? 1 : 0);

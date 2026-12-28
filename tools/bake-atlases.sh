@@ -5,19 +5,22 @@
 #   tools/bake-atlases.sh --check    # say whether a bake is needed; bake nothing; exit 1 if it is
 #   tools/bake-atlases.sh --force    # bake regardless
 #   tools/bake-atlases.sh --svg      # the custom local SVG bake -- never the release
-#   tools/bake-atlases.sh --without-godot   # the same pages by the Rust program, into build/
+#   tools/bake-atlases.sh --without-godot   # the same, by the Rust program, into build/
 #   tools/bake-atlases.sh --test-without-godot  # that program's own tests
 #
-# **--without-godot starts no engine** and leaves assets/atlases/baked/ alone: the program in
-# tools/bake-without-godot/ (a Cargo workspace of its own, run on our machines only) reads the same
-# membership file and writes the pages and regions.json into build/bake-without-godot/, every time.
-# It writes no bake manifest and no .import sidecar. tools/compare-bakes.py lays its pictures beside
+# **Two programs bake, and `BAKER` below says which a plain call takes**: `godot`, the engine
+# running tools/bake_atlases.gd into assets/atlases/baked/, whose pages the old game draws from; or
+# `without-godot`, the program in tools/bake-without-godot/ (a Cargo workspace of its own, run on our
+# machines only) into build/bake-without-godot/, whose pages the new game's page is packed from.
+# --without-godot takes the second whatever the word says. Every flag means the same for both.
+#
+# The second reads the same membership file and writes the same pages and regions.json, with its own
+# bake_manifest.json and no .import sidecar. tools/compare-bakes.py lays its pictures beside
 # Godot's. Past Godot's pictures it puts on the ground's page those the old game puts together as it
 # starts: the grass with its clumps, the curbs in the route's yellow, the mountain above its foot.
 # Beside regions.json it writes pictures.txt, the compact table the new game reads, and
 # roof_outlines.json, which game/recordings/rows/picture_sizes.py puts into the new game's sizes file.
-# It is built and tested with the pinned Rust tools/game.sh installs (its version is read from there),
-# and with the machine's `cargo` where that is not there.
+# It is built and tested with the pinned Rust tools/game.sh installs (tools/lib_baker_cargo.sh).
 #
 # tools/check.sh, tools/test.sh, tools/run.sh and tools/export-web.sh all call this before they
 # import, so a checkout whose art has changed bakes on the way into whatever was actually asked
@@ -42,6 +45,11 @@
 # the pack. Reporting it here is what makes every tool that calls this rebake, and the bake is
 # what deletes it.
 #
+# The bake without Godot writes a manifest of the same form (tools/bake-without-godot/src/manifest.rs),
+# so the one check reads both. Its inputs add what decides its pictures: its own sources, the two
+# contracts of the game it composes with, the font and the recipe of the grass. A leftover page is
+# not looked for there: nothing imports the folder, and the page is packed from its table.
+#
 # A mode mismatch is staleness like any other: a tree baked with --svg is stale for a default
 # bake and the other way round, so the release build can never pick up a local SVG bake.
 #
@@ -51,7 +59,7 @@
 # leaves this tree up to date. The ground is the group that needs it: a default bake composes 46
 # of its tiles out of layers, so those tiles' whole pictures are on an --svg page only.
 #
-# **The bake starts from a class cache that is built and current.** This runs Godot with --script,
+# **Godot's bake starts from a class cache that is built and current.** This runs Godot with --script,
 # which loads every autoload first whatever the script references. A class_name the cache at
 # .godot/global_script_class_cache.cfg does not hold resolves nowhere, so the scripts that name it
 # fail to parse and the engine prints a cascade of ERROR: and SCRIPT ERROR: lines. With no cache at
@@ -72,18 +80,23 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
 GODOT="$(platform_godot)"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MANIFEST="$PROJECT_DIR/assets/atlases/baked/bake_manifest.json"
+# Which program a plain call bakes with: `godot` or `without-godot` (the header). **When the new game
+# takes the old one's place this word turns** (docs/todo/2026-12-25-sandy-bunny/).
+BAKER=godot
 # shellcheck source=tools/lib_disk_headroom.sh
 source "$PROJECT_DIR/tools/lib_disk_headroom.sh"
+# shellcheck source=tools/lib_baker_cargo.sh
+source "$PROJECT_DIR/tools/lib_baker_cargo.sh"
 
 usage() {
     cat <<'EOF'
-usage: tools/bake-atlases.sh [--help|-h] [--svg] [--check|--force|--without-godot]
+usage: tools/bake-atlases.sh [--help|-h] [--without-godot] [--svg] [--check|--force]
        tools/bake-atlases.sh --test-without-godot
 
-Bakes assets/atlases/baked/ -- one PNG page per group in assets/atlases/membership.json, plus
+Bakes the atlas pages -- one PNG page per group in assets/atlases/membership.json, plus
 regions.json and bake_manifest.json -- when the tree has moved since the last bake. With no
-flags it compares the recorded source hashes and prints one line saying whether it baked.
+flags it compares the recorded source hashes and prints one line saying whether it baked. A plain
+call bakes with Godot into assets/atlases/baked/.
 
   --svg     bake every paired picture from its authored SVG raster, ignoring its illustrated
             PNG; a family that exists only as PNG (the roof equipment) is baked from it. The custom
@@ -91,19 +104,20 @@ flags it compares the recorded source hashes and prints one line saying whether 
             counts as stale for every tool that wants a release build. A group's page also
             holds what its mode draws: "members" is what both bake, "members_png" and
             "members_svg" what only that one does, and only that one's are read and hashed.
-  --check   report whether a bake is needed and exit non-zero if it is; bake nothing. A page
-            left behind by a group that no longer exists counts as needing one, and the bake
-            is what removes it.
+  --check   report whether a bake is needed and exit non-zero if it is; bake nothing. For Godot's
+            bake a page left behind by a group that no longer exists counts as needing one, and
+            the bake is what removes it.
   --force   bake whether or not anything changed.
   --without-godot
             bake with the Rust program in tools/bake-without-godot/ instead of Godot, into
-            build/bake-without-godot/ (assets/atlases/baked/ is not touched), every time it is
-            asked. It takes --svg, not --check. It needs cargo: the pinned one in
-            NAPPY_RUST_TOOLS (default ~/.cache/nappy-rust), else the one on PATH. There the
-            ground's page also holds the pictures the old game puts together as it starts (the
-            grass with its clumps, the curbs in the route's yellow, the mountain above its foot),
-            and beside regions.json stand pictures.txt, the compact table the new game reads, and
-            roof_outlines.json, the outlines of what stands on a roof.
+            build/bake-without-godot/ (assets/atlases/baked/ is not touched); --svg, --check and
+            --force mean for that folder what they mean for Godot's. It needs cargo to bake, the
+            pinned one in NAPPY_RUST_TOOLS (default ~/.cache/nappy-rust), else the one on PATH,
+            and only python3 to check. There the ground's page also holds the pictures the old
+            game puts together as it starts (the grass with its clumps, the curbs in the route's
+            yellow, the mountain above its foot), and beside regions.json stand pictures.txt, the
+            compact table the new game reads, and roof_outlines.json, the outlines of what stands
+            on a roof.
   --test-without-godot
             run that program's tests, one of which paints every drawing under art/; bake nothing.
             It takes no other flag, and needs cargo as --without-godot does.
@@ -112,6 +126,7 @@ flags it compares the recorded source hashes and prints one line saying whether 
   tools/bake-atlases.sh --check
   GODOT=/path/to/Godot tools/bake-atlases.sh --svg
   tools/bake-atlases.sh --without-godot
+  tools/bake-atlases.sh --without-godot --check
   tools/bake-atlases.sh --test-without-godot
 EOF
 }
@@ -119,7 +134,7 @@ EOF
 mode="png"
 check_only=0
 force=0
-without_godot=0
+baker="$BAKER"
 test_without_godot=0
 
 for arg in "$@"; do
@@ -133,7 +148,7 @@ for arg in "$@"; do
         --svg)   mode="svg" ;;
         --check) check_only=1 ;;
         --force) force=1 ;;
-        --without-godot) without_godot=1 ;;
+        --without-godot) baker=without-godot ;;
         --test-without-godot) test_without_godot=1 ;;
         *)
             echo "tools/bake-atlases.sh: unknown argument '$arg'" >&2
@@ -151,13 +166,6 @@ if [[ $check_only -eq 1 && $force -eq 1 ]]; then
     exit 2
 fi
 
-if [[ $without_godot -eq 1 && $check_only -eq 1 ]]; then
-    echo "tools/bake-atlases.sh: --check asks about Godot's bake, not about --without-godot's" >&2
-    echo >&2
-    usage >&2
-    exit 2
-fi
-
 if [[ $test_without_godot -eq 1 && $# -ne 1 ]]; then
     echo "tools/bake-atlases.sh: --test-without-godot takes no other flag" >&2
     echo >&2
@@ -165,42 +173,21 @@ if [[ $test_without_godot -eq 1 && $# -ne 1 ]]; then
     exit 2
 fi
 
-# The other baker. It has no staleness question: it takes seconds and always bakes.
-if [[ $without_godot -eq 1 || $test_without_godot -eq 1 ]]; then
-    crate="$PROJECT_DIR/tools/bake-without-godot"
-    into="$PROJECT_DIR/build/bake-without-godot"
-    # The version tools/game.sh pins, installed by it into a folder every checkout shares.
-    version="$(sed -n 's/^RUST=//p' "$PROJECT_DIR/tools/game.sh")"
-    tools="${NAPPY_RUST_TOOLS:-${XDG_CACHE_HOME:-$HOME/.cache}/nappy-rust}"
-    pinned=""
-    for candidate in "$tools"/rust-"$version"-*/bin; do
-        [[ -x "$candidate/cargo" ]] && pinned="$candidate"
-    done
-    if [[ -n "$pinned" ]]; then
-        export PATH="$pinned:$PATH" CARGO_HOME="$tools/cargo"
-        unset RUSTC RUSTC_WRAPPER RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTUP_TOOLCHAIN
-    elif ! command -v cargo >/dev/null 2>&1; then
-        echo "tools/bake-atlases.sh: the bake without Godot needs cargo (Rust $version), and there is none" >&2
-        echo "  under $tools nor on PATH; tools/game.sh installs the pinned one" >&2
-        exit 127
-    fi
-    headroom_preflight tools/bake-atlases.sh "$crate/target" "" bake-without-godot || exit 1
-    if [[ $test_without_godot -eq 1 ]]; then
-        cargo test --quiet --release --locked --manifest-path "$crate/Cargo.toml"
-        exit
-    fi
-    # Godot scans every folder of the project that does not say otherwise, and these pages are not its.
-    mkdir -p "$PROJECT_DIR/build" && : >"$PROJECT_DIR/build/.gdignore" || exit 1
-    cargo build --quiet --release --locked --manifest-path "$crate/Cargo.toml" || exit 1
-    bake_args=(--root "$PROJECT_DIR" --into "$into")
-    if [[ "$mode" == "svg" ]]; then
-        bake_args+=(--svg)
-    fi
-    "${CARGO_TARGET_DIR:-$crate/target}/release/bake-without-godot" "${bake_args[@]}" || exit 1
-    # No edit hook sees a picture being written, so the tool that writes one names its rules.
-    echo "The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md" >&2
-    exit 0
+if [[ $test_without_godot -eq 1 ]]; then
+    baker_cargo tools/bake-atlases.sh "$PROJECT_DIR" || exit $?
+    cargo test --quiet --release --locked --manifest-path "$PROJECT_DIR/tools/bake-without-godot/Cargo.toml"
+    exit
 fi
+
+# Where the pages go, and the words that tell the two bakes apart in what this prints.
+if [[ "$baker" == without-godot ]]; then
+    BAKED="$PROJECT_DIR/build/bake-without-godot"
+    in_mode="$mode mode, without Godot"
+else
+    BAKED="$PROJECT_DIR/assets/atlases/baked"
+    in_mode="$mode mode"
+fi
+MANIFEST="$BAKED/bake_manifest.json"
 
 # Prints one line of reason and exits 1 when a bake is needed, exits 0 when the outputs are
 # current. Standard library only: this runs on every tool invocation, including on a CI runner
@@ -228,10 +215,12 @@ if manifest.get("version") != 1:
 if manifest.get("mode") != wanted_mode:
     print("baked in %s mode, %s mode wanted" % (manifest.get("mode"), wanted_mode))
     sys.exit(1)
+# Godot's manifest names its outputs below the repository; the other bake names the files beside it.
 baked = os.path.dirname(manifest_path)
-outputs = manifest.get("outputs", [])
+beside = "files" in manifest
+outputs = manifest.get("files" if beside else "outputs", [])
 for output in outputs:
-    if not os.path.exists(os.path.join(root, output)):
+    if not os.path.exists(os.path.join(baked if beside else root, output)):
         print("missing output: %s" % output)
         sys.exit(1)
 
@@ -249,10 +238,10 @@ if unbaked:
     sys.exit(1)
 
 # A page whose group is gone. `outputs` is exactly what the last bake wrote, so anything else
-# under the baked folder is a leftover -- and the bake is what deletes it, which is why this is
+# under Godot's baked folder is a leftover -- and the bake is what deletes it, which is why this is
 # reported as staleness rather than as its own kind of failure.
 orphans = sorted(
-    name for name in os.listdir(baked)
+    name for name in ([] if beside else os.listdir(baked))
     if (name.endswith(".png") or name.endswith(".png.import"))
     and name[:-len(".import")] not in pages and name not in pages
 )
@@ -260,12 +249,13 @@ if orphans:
     print("pages no group names: %s" % ", ".join(orphans))
     sys.exit(1)
 
+digest_name = manifest.get("digest", "sha256")
 changed, missing = [], []
 for relative, digest in sorted(manifest.get("inputs", {}).items()):
     path = os.path.join(root, relative)
     try:
         with open(path, "rb") as handle:
-            actual = hashlib.sha256(handle.read()).hexdigest()
+            actual = hashlib.new(digest_name, handle.read()).hexdigest()
     except OSError:
         missing.append(relative)
         continue
@@ -313,9 +303,9 @@ else
     fresh=$?
     if [[ $fresh -eq 0 ]]; then
         if [[ $check_only -eq 1 ]]; then
-            echo "atlases: up to date ($mode mode)"
+            echo "atlases: up to date ($in_mode)"
         else
-            echo "atlases: up to date ($mode mode), nothing baked"
+            echo "atlases: up to date ($in_mode), nothing baked"
         fi
         exit 0
     fi
@@ -323,8 +313,38 @@ fi
 
 if [[ $check_only -eq 1 ]]; then
     echo "atlases: STALE -- $reason" >&2
-    echo "run tools/bake-atlases.sh to rebuild them" >&2
+    if [[ "$baker" != "$BAKER" ]]; then
+        echo "run tools/bake-atlases.sh --$baker to rebuild them" >&2
+    else
+        echo "run tools/bake-atlases.sh to rebuild them" >&2
+    fi
     exit 1
+fi
+
+bake_args=()
+if [[ "$mode" == "svg" ]]; then
+    bake_args+=(--svg)
+fi
+
+# No edit hook sees a picture being written, so the tool that writes one names its rules.
+rules="The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md"
+
+# The bake without Godot.
+if [[ "$baker" == without-godot ]]; then
+    baker_cargo tools/bake-atlases.sh "$PROJECT_DIR" || exit $?
+    echo "atlases: baking ($in_mode) -- $reason"
+    # Godot scans every folder of the project that does not say otherwise, and these pages are not its.
+    mkdir -p "$PROJECT_DIR/build" && : >"$PROJECT_DIR/build/.gdignore" || exit 1
+    baker_build "$PROJECT_DIR" || exit 1
+    "$(baker_bin "$PROJECT_DIR")/bake-without-godot" --root "$PROJECT_DIR" --into "$BAKED" \
+        ${bake_args[@]+"${bake_args[@]}"} || exit 1
+    if ! staleness_reason >/dev/null; then
+        echo "FAILED: the bake ran and its outputs are still stale" >&2
+        staleness_reason >&2
+        exit 1
+    fi
+    echo "$rules" >&2
+    exit 0
 fi
 
 if [[ ! -x "$GODOT" ]]; then
@@ -334,12 +354,12 @@ fi
 
 # Checked only on the path that writes pages: --check, an up-to-date tree and a rejected argument
 # allocate nothing.
-headroom_preflight tools/bake-atlases.sh "$PROJECT_DIR/assets/atlases/baked" "" atlas-bake || exit 1
+headroom_preflight tools/bake-atlases.sh "$BAKED" "" atlas-bake || exit 1
 
 # shellcheck source=tools/lib_godot_import.sh
 source "$PROJECT_DIR/tools/lib_godot_import.sh"
 
-echo "atlases: baking ($mode mode) -- $reason"
+echo "atlases: baking ($in_mode) -- $reason"
 
 # The import pass: quiet unless it fails, and at most one per call.
 imported=0
@@ -352,11 +372,6 @@ import_pass() {
     }
     imported=1
 }
-
-bake_args=()
-if [[ "$mode" == "svg" ]]; then
-    bake_args+=(--svg)
-fi
 
 # One run of the bake. Sets bake_output and bake_status; returns non-zero unless the bake is done.
 # It is only done when its own manifest says the tree it just read is the tree on disk -- a page
@@ -399,6 +414,5 @@ if ! run_bake; then
     fi
 fi
 
-# No edit hook sees a picture being written, so the tool that writes one names its rules.
-echo "The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md" >&2
+echo "$rules" >&2
 exit 0

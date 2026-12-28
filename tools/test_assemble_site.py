@@ -177,6 +177,26 @@ class AssembleSiteTests(unittest.TestCase):
                 self.assertTrue((out / "rc" / "index.html").is_file())
                 self.assertFalse((out / "rc" / folder).exists())
 
+    def test_with_no_build_of_main_the_new_games_page_is_laid_out_and_the_trials_are_not(self) -> None:
+        pages = self.root / "built"
+        pages.mkdir()
+        (pages / "index.html").write_text("start")
+        out = self.root / "site"
+        result = self.run_tool(
+            "--release", str(self.export("v0.30.0")),
+            "--main", str(self.root / "never-downloaded"),
+            "--main-build", "failure",
+            "--root-moved",
+            "--trial", str(pages),
+            "--new-game", str(pages),
+            "--social-card", str(self.card),
+            "--out", str(out),
+        )  # fmt: skip
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((out / "rc" / "next" / "index.html").read_text(), "start")
+        self.assertIn("query.delete('rc')", (out / "rc" / "index.html").read_text(), "rc/ still forwards to the root")
+        self.assertFalse((out / "rc" / "trial").exists())
+
     def test_a_refusal_exits_non_zero_with_its_reason(self) -> None:
         result = self.run_tool(
             "--release", str(self.root / "nothing"), "--social-card", str(self.card), "--out", str(self.root / "s")

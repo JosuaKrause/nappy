@@ -54,8 +54,10 @@ The page is a debug build: the number keys, `M` and `?layers=1,4,map` show the d
 **A run is kept at the plain address alone**: any word behind the `?` makes it a day tried out, which neither reads nor writes the
 save.
 
-`check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
-what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with
+`check` runs no browser. CI's job `page` builds both pages, holds the game's page to what
+`game/crates/the-game/page/try.mjs` says (run it as `look.mjs` above, with `--browser`), runs `kept.mjs` on it and
+plays the shell's try-out page with `check.mjs`; the skill **verify** says what that holds and what it does not. wasm-bindgen, which makes the page of what the compiler
+wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with
 `shell::run`: the browser calls a `main` by itself, and so no crate but the shell needs a word of wasm-bindgen's.
 
 It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the
