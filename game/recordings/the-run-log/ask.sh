@@ -56,7 +56,7 @@ play() {
 
 cases() {
     if [[ "$set" == small ]]; then
-        printf '%s\n' 'days --seed 4242' 'walk-5 --seed 4245 --day 5'
+        printf '%s\n' 'days --seed 4242' 'walk-5 --seed 4245 --day 5' 'stand --seed 4242' 'strike --seed 4245'
     else
         printf '%s\n' 'long-1 --seed 4245 --day 1' 'long-5 --seed 4245 --day 5' 'long-9 --seed 4242 --day 9' \
             'long-14 --seed 4242 --day 14'

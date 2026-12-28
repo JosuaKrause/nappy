@@ -118,3 +118,87 @@ fn an_index_that_is_no_index_is_no_run() {
     run.keep(&mut store, &lines("one", 1));
     assert_eq!(run.file(&store), "one\n");
 }
+
+/// A store that counts how often it is asked, and gives up where it is asked without end.
+struct Counting {
+    kept: FakeStore,
+    asked: std::cell::Cell<usize>,
+}
+
+impl Counting {
+    fn with_the_index(text: &str) -> Self {
+        let mut kept = FakeStore::default();
+        kept.write(INDEX, text);
+        Self {
+            kept,
+            asked: std::cell::Cell::new(0),
+        }
+    }
+
+    fn ask(&self) {
+        self.asked.set(self.asked.get() + 1);
+        assert!(self.asked.get() < 10_000, "the store is asked without end");
+    }
+}
+
+impl Store for Counting {
+    fn read(&self, key: &str) -> Option<String> {
+        self.ask();
+        self.kept.read(key)
+    }
+    fn write(&mut self, key: &str, text: &str) {
+        self.ask();
+        self.kept.write(key, text);
+    }
+    fn delete(&mut self, key: &str) {
+        self.ask();
+        self.kept.delete(key);
+    }
+}
+
+/// The index as it stands once a run has been kept in a store that held `text` as its index, and what the file holds.
+fn kept_over(text: &str) -> (String, String) {
+    let mut store = Counting::with_the_index(text);
+    let mut run = Keeping::open(&store);
+    run.keep(&mut store, &lines("one", 1));
+    let file = run.file(&store);
+    (store.read(INDEX).expect("an index"), file)
+}
+
+#[test]
+fn a_line_of_more_parts_than_a_run_is_written_in_is_no_run() {
+    assert_eq!(
+        kept_over("1 4294967295 10\n"),
+        ("1 1 4\n".into(), "one\n".into())
+    );
+    assert_eq!(kept_over("1 2 10\n").0, "1 1 4\n");
+    assert_eq!(kept_over("1 0 10\n").0, "1 1 4\n");
+    assert_eq!(kept_over("1 1 10\n").0, "1 1 10\n2 1 4\n");
+    // A run of two parts' worth of characters may lie in up to five.
+    let five = format!("1 5 {}\n", 2 * PART);
+    assert_eq!(kept_over(&five).0, format!("{five}2 1 4\n"));
+    assert_eq!(kept_over(&format!("1 6 {}\n", 2 * PART)).0, "1 1 4\n");
+}
+
+#[test]
+fn a_line_of_a_length_no_run_has_is_no_run() {
+    for length in [0, MOST + 1, usize::MAX] {
+        assert_eq!(
+            kept_over(&format!("1 1 {length}\n")).0,
+            "1 1 4\n",
+            "{length}"
+        );
+    }
+    let whole = format!("1 1 {}\n", MOST - 4);
+    assert_eq!(kept_over(&whole).0, format!("{whole}2 1 4\n"));
+}
+
+#[test]
+fn of_more_runs_than_are_ever_kept_together_only_the_newest_are_read() {
+    // Each run is one the page could have written, and there are far more of them than it keeps.
+    let many: String = (1..=100_000).map(|at| format!("{at} 1 {MOST}\n")).collect();
+    let (index, file) = kept_over(&many);
+    // The newest fills the whole bound, so it goes for this run's one line.
+    assert_eq!(index, "100001 1 4\n");
+    assert_eq!(file, "one\n");
+}

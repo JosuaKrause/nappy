@@ -487,6 +487,23 @@ it. `Telemetry.begin_run()` checks `OS.has_feature("web")` and the query paramet
 nothing on that platform without it — the one caller cannot forget the check because there is only
 one place it is made.
 
+## The new game's log
+
+The game in Rust (`game/`) writes its log line for line as described here, with less in it, by the player's
+decision. A sentence elsewhere in this document about one of these is about the old game alone.
+
+- **No picture is taken by itself**: none at a chase, at the red mark or at a lost day, so there is no
+  allowance and no spacing. The picture a person asks for by key stays.
+- **No day map** is drawn.
+- **These lines are not written**: `frame` and `spike` (the page's own figures file holds what a frame cost),
+  `texture`, `turn`, the two `path` lines of stepping off and onto the corridor (the day's share and
+  `switched routes` stay), `plan regions:`, `plan hint shows left:`, a thought bubble's `obsolete`, `seen` and
+  `taken down`, `replaced` or `withheld` lines (the line as it goes up stays), and the second of two
+  identical `nerve` lines that name the run's mode.
+- **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
+
+The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
+
 ## What one looks like
 
 ```

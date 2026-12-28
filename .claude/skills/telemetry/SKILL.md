@@ -144,9 +144,11 @@ is a metric and does not belong.
 
 **The invariant is the same: the log draws nothing and changes nothing.** What differs in `game/`:
 
-- **The log's lines are the old game's, letter for letter**, the kinds, the order and how a number
+- **The lines the log writes are the old game's, letter for letter**, the order and how a number
   is written included: they are one of the things the two games are compared by. A line that reads
-  badly is reported, not mended.
+  badly is reported, not mended. **Some kinds of line the new log leaves out**, and it takes no
+  picture by itself (docs/TELEMETRY.md, "The new game's log"): the list is
+  `base::run_trace::is_left_out_of_the_log`, which every comparison with an old log reads.
 - **A part writes through the `RunTrace` it is handed**, and no part names `the-run-log`. A roll is
   put in a variable to be written down, exactly as above; the trace takes the finished value, so
   writing it cannot draw.

@@ -5,23 +5,20 @@
 //! `RUN_LOG_CASES` their cases.
 //!
 //! **What is compared is this part's lines alone** ([`is_ours`]): the headers, the three `plan` lines of a day and what
-//! the observer writes. The lines other parts leave on the trace are left out.
-//!
-//! **The maps are compared tile by tile.** The old game's picture is written down as a color a tile; our list of what is
-//! drawn is laid here into the same eight bits a color as the old picture holds ([`laid`]). What the drawing reads that
-//! no step says (the plans, the routes' cells, the closed tiles) is the old game's, written beside its picture.
+//! the observer writes. The lines other parts leave on the trace are left out, and so are the kinds the new game's log
+//! does not hold, by the one list (`base::run_trace::is_left_out_of_the_log`).
 
 use base::{
-    BabyState, BlockerRole, Cell, CitySizes, Color, DayPhase, DayResult, Json, OrderedMap,
-    OrderedSet, RunTrace, StreetLattice, Vec2,
+    BabyState, Cell, CitySizes, DayPhase, DayResult, Json, OrderedMap, RunTrace, StreetLattice,
+    Vec2, run_trace::is_left_out_of_the_log,
 };
 use facts::{
     CityMap, CityNow, CityState, ClosureKind, DawnWishes, DayStreets, DayWalk, EscapeWalk, EventId,
     EventPlan, FireStreets, PlanId, RegionPlan, RoadClosure, Today,
 };
 use ports::{
-    Alert, BabyNow, DayNow, DaysPlans, EventNow, EventPhase, FakeEvents, FakePage, FakePlans,
-    FakeSources, HerNow, MapDrawing, SourceId, Told,
+    Alert, BabyNow, DayNow, DaysPlans, EventNow, EventPhase, FakeEvents, FakePlans, FakeSources,
+    HerNow, SourceId, Told,
 };
 use rows::EventCatalogue;
 use std::path::PathBuf;
@@ -70,7 +67,6 @@ fn whole(word: &str) -> i64 {
 struct Answered {
     on: bool,
     branches: Vec<i64>,
-    cells: Vec<Cell>,
 }
 
 impl Strands for Answered {
@@ -79,9 +75,6 @@ impl Strands for Answered {
     }
     fn branches_on(&self, _tile: Cell) -> Vec<i64> {
         self.branches.clone()
-    }
-    fn cells(&self) -> Vec<Cell> {
-        self.cells.clone()
     }
 }
 
@@ -104,8 +97,6 @@ struct State {
     /// What the day has placed, in the old game's order.
     plans: FakePlans,
     plan_ids: Vec<PlanId>,
-    /// An event that is gone and reaches everywhere: what stands in the world for a plan whose field reaches her.
-    reaching: Option<EventId>,
 }
 
 impl State {
@@ -146,53 +137,19 @@ impl State {
             routes: None,
             plans: FakePlans::default(),
             plan_ids: Vec::new(),
-            reaching: None,
         }
     }
 
-    /// A plan as it stands now: its number in the day's list, its row, its role and where it stands and goes.
+    /// A plan of the day: its number in the day's list and its row, which is what the day's summary names.
     fn plan(&mut self, rest: &str, rows: &EventCatalogue) {
-        let mut words = rest.splitn(4, ' ');
-        let line: usize = words.next().expect("a number").parse().expect("a number");
-        let row = words.next().expect("a row");
-        let role = whole(words.next().expect("a role")) as usize;
-        let v = numbers(words.next().expect("its places"));
+        let (line, row) = rest.split_once(' ').expect("a number and a row");
+        let line: usize = line.parse().expect("a number");
         let def = rows.all().iter().find(|def| def.id() == row);
-        let places: Vec<Vec2> = v
-            .chunks(2)
-            .map(|pair| Vec2::new(pair[0], pair[1]))
-            .collect();
-        let mut plan = EventPlan::new(def.expect("a row"), places[0], &places[1..]);
-        plan.give_role(
-            [
-                BlockerRole::None,
-                BlockerRole::Wall,
-                BlockerRole::Friction,
-                BlockerRole::SetPiece,
-            ][role],
-        );
+        let plan = EventPlan::new(def.expect("a row"), Vec2::INF, &[]);
         match self.plan_ids.get(line) {
             Some(&id) => *self.plans.plan_mut(id) = plan,
             None => self.plan_ids.push(self.plans.add(plan)),
         }
-    }
-
-    /// The plans whose event is in the world and reaches her.
-    fn reached(&mut self, rest: &str, rows: &EventCatalogue) {
-        let gone = *self.reaching.get_or_insert_with(|| {
-            let mut event = EventNow::standing(&rows.all()[0], Vec2::new(0.0, 0.0));
-            event.phase = EventPhase::Gone;
-            event.reach.heard = f64::INFINITY;
-            self.events.stand(event)
-        });
-        let lines = rest.split_whitespace().map(|word| whole(word) as usize);
-        self.events.of_plans = lines.map(|line| (self.plan_ids[line], gone)).collect();
-    }
-
-    /// What a map's drawing reads of the routes.
-    fn route_cells(&mut self, rest: &str) {
-        let routes = self.routes.get_or_insert_with(Answered::default);
-        routes.cells = cells(rest);
     }
 
     fn hear(&mut self, kind: &str, rest: &str) {
@@ -328,111 +285,6 @@ impl State {
     }
 }
 
-fn cells(rest: &str) -> Vec<Cell> {
-    let cell = |word: &str| {
-        let (x, y) = word.split_once(',').expect("two numbers");
-        Cell::new(whole(x) as i32, whole(y) as i32)
-    };
-    rest.split_whitespace().map(cell).collect()
-}
-
-/// A picture as the old game holds one: eight bits a color of a tile.
-type Tiles = Vec<[u8; 3]>;
-
-/// Our list of what is drawn laid into such a picture, as the old game lays its marks: each mixed into what the picture
-/// holds, a color cut to its eight bits by dropping what is over.
-fn laid(map: &MapDrawing) -> Tiles {
-    let bits = |color: Color| [color.r, color.g, color.b].map(|c| (f64::from(c) * 255.0) as u8);
-    let color = |bits: [u8; 3]| {
-        let [r, g, b] = bits.map(|c| (f64::from(c) / 255.0) as f32);
-        Color { r, g, b, a: 1.0 }
-    };
-    let mut tiles: Tiles = map.ground.iter().map(|&ground| bits(ground)).collect();
-    for mark in &map.marks {
-        let from = mark.tiles.position;
-        let past = from + mark.tiles.size;
-        for y in from.y.max(0)..past.y.min(map.size.y) {
-            for x in from.x.max(0)..past.x.min(map.size.x) {
-                let tile = &mut tiles[(y * map.size.x + x) as usize];
-                *tile = if mark.share == 1.0 {
-                    bits(mark.color)
-                } else {
-                    bits(color(*tile).lerp(mark.color, mark.share))
-                };
-            }
-        }
-    }
-    tiles
-}
-
-/// An old picture: its name, how large it is and its tiles.
-struct OldMap {
-    name: String,
-    size: Cell,
-    tiles: Tiles,
-}
-
-/// A color of the old pictures, three bytes in hex.
-fn old_color(rest: &str) -> [u8; 3] {
-    let byte = |at: usize| u8::from_str_radix(&rest[at..at + 2], 16).expect("a byte");
-    [byte(0), byte(2), byte(4)]
-}
-
-/// A row of tiles as its runs say it, each a length and the number of a color.
-fn old_row(rest: &str, colors: &[[u8; 3]]) -> Tiles {
-    let run = |run: &str| {
-        let (count, color) = run.split_once(':').expect("a run");
-        let color = colors[whole(color) as usize];
-        std::iter::repeat_n(color, whole(count) as usize)
-    };
-    rest.split(',').flat_map(run).collect()
-}
-
-fn old_map(rest: &str, rows: &[Tiles]) -> OldMap {
-    let mut words = rest.split_whitespace();
-    let name = words.next().expect("a name").to_owned();
-    let mut size = || whole(words.next().expect("a size")) as i32;
-    let size = Cell::new(size(), size());
-    let tiles = words
-        .flat_map(|row| rows[whole(row) as usize].clone())
-        .collect();
-    OldMap { name, size, tiles }
-}
-
-/// Holds every map drawn to the old game's, tile by tile.
-fn hold_the_maps(case: &str, ours: &[(String, MapDrawing)], old: &[OldMap]) {
-    let names = |names: Vec<&String>| names.into_iter().cloned().collect::<Vec<_>>();
-    assert_eq!(
-        names(ours.iter().map(|(name, _)| name).collect()),
-        names(old.iter().map(|map| &map.name).collect()),
-        "{case}: the maps"
-    );
-    for ((name, drawn), old) in ours.iter().zip(old) {
-        assert_eq!(drawn.size, old.size, "{case} {name}: its size");
-        let tiles = laid(drawn);
-        let differ: Vec<String> = tiles
-            .iter()
-            .zip(&old.tiles)
-            .enumerate()
-            .filter(|(_, (ours, old))| ours != old)
-            .map(|(at, (ours, old))| {
-                let (x, y) = (at as i32 % old_width(drawn), at as i32 / old_width(drawn));
-                format!("({x},{y}) ours {ours:02x?} old {old:02x?}")
-            })
-            .collect();
-        assert!(
-            differ.is_empty() && tiles.len() == old.tiles.len(),
-            "{case} {name}: {} tiles differ: {:?}",
-            differ.len(),
-            &differ[..differ.len().min(8)]
-        );
-    }
-}
-
-fn old_width(map: &MapDrawing) -> i32 {
-    map.size.x
-}
-
 /// Whether a line of the old log is one this part writes.
 fn is_ours(line: &str) -> bool {
     if line.is_empty() || line.starts_with("day ") || line.starts_with("nappy ") {
@@ -443,6 +295,9 @@ fn is_ours(line: &str) -> bool {
     }
     let kind = line.get(8..16).unwrap_or_default().trim_end();
     let text = line.get(17..).unwrap_or_default();
+    if is_left_out_of_the_log(kind, text) {
+        return false;
+    }
     match kind {
         "plan" => ["closed: ", "calm: ", "events: "]
             .iter()
@@ -451,8 +306,8 @@ fn is_ours(line: &str) -> bool {
         // The other `cue` lines are the hints'.
         "cue" => text.starts_with("the mark over") || text.starts_with("edge badge"),
         "start" | "path" | "cross" | "road" | "calm" | "left" | "freeze" | "thaw" | "run"
-        | "idle" | "blocked" | "turn" | "crowd" | "near" | "chase" | "closure" | "home"
-        | "lost" | "woke" | "asleep" | "quiet" => true,
+        | "idle" | "blocked" | "crowd" | "near" | "chase" | "closure" | "home" | "lost"
+        | "woke" | "asleep" | "quiet" => true,
         _ => false,
     }
 }
@@ -461,16 +316,10 @@ struct Replay {
     state: State,
     book: Book,
     observer: Observer,
-    page: FakePage,
     rows: EventCatalogue,
     map: Option<CityMap>,
     today: Option<Today>,
     streets: Option<DayStreets>,
-    /// The old game's pictures, the rows they are made of, and the tiles it had closed as it drew the last.
-    maps: Vec<OldMap>,
-    old_rows: Vec<Tiles>,
-    old_colors: Vec<[u8; 3]>,
-    closed: Vec<Cell>,
     arcs: CityState,
     /// How many steps and lines were held to the old ones.
     steps: usize,
@@ -502,11 +351,6 @@ impl Replay {
         }
     }
 
-    fn shut(&self, today: &mut Today) {
-        let closed: OrderedSet<Cell> = self.closed.iter().copied().collect();
-        today.shut_as_recorded(closed, OrderedSet::default());
-    }
-
     fn a_walk_is_planned(&mut self, head: &str, closures: &[String]) {
         let v: Vec<&str> = head.split(' ').collect();
         let (day, act, run_seed, city_seed) = (whole(v[0]), whole(v[1]), whole(v[2]), whole(v[3]));
@@ -525,7 +369,6 @@ impl Replay {
                 .begin_day(map.plans_by_block(), so_far, &mut RunTrace::default());
         }
         today.repaint(&map, &self.arcs, &wishes, &mut RunTrace::default());
-        self.shut(&mut today);
         self.state.day.day = day as u32;
         let segments = map.street_network().segments().to_vec();
         let closures: Vec<RoadClosure> = closures
@@ -584,41 +427,21 @@ impl Replay {
             today: &today,
         };
         let walk = Self::walk(&self.state, &now, Some(&streets), &self.arcs);
-        session::day_planned(
-            &mut self.book,
-            &mut self.observer,
-            &walk,
-            closes,
-            false,
-            &mut self.page,
-        );
+        session::day_planned(&mut self.book, &mut self.observer, &walk, closes, false);
         (self.map, self.today, self.streets) = (Some(map), Some(today), Some(streets));
     }
 
     fn step(&mut self, delta: f64, told: &[Told], ended: Option<(DayResult, String, String)>) {
-        if ended.is_some()
-            && let Some(mut today) = self.today.take()
-        {
-            self.shut(&mut today);
-            self.today = Some(today);
-        }
         let (Some(map), Some(today)) = (&self.map, &self.today) else {
             return;
         };
         self.state.bring_the_events(&self.rows);
         let now = CityNow { map, today };
         let walk = Self::walk(&self.state, &now, self.streets.as_ref(), &self.arcs);
-        self.observer
-            .step(&mut self.book, &walk, told, delta, &mut self.page);
+        self.observer.step(&mut self.book, &walk, told, delta);
         if let Some((result, cause, reason)) = ended {
             let how = (result, cause.as_str(), reason.as_str());
-            session::day_ended(
-                &mut self.book,
-                &mut self.observer,
-                &walk,
-                how,
-                &mut self.page,
-            );
+            session::day_ended(&mut self.book, &mut self.observer, &walk, how);
         }
     }
 
@@ -650,15 +473,10 @@ fn replay(name: &str) -> (usize, usize) {
         state: State::new(),
         book: Book::default(),
         observer: Observer::new(),
-        page: FakePage::default(),
         rows: EventCatalogue::new(&chargers, &Rc::new(lattice)),
         map: None,
         today: None,
         streets: None,
-        maps: Vec::new(),
-        old_rows: Vec::new(),
-        old_colors: Vec::new(),
-        closed: Vec::new(),
         arcs: CityState::default(),
         steps: 0,
         lines: 0,
@@ -705,8 +523,6 @@ fn replay(name: &str) -> (usize, usize) {
             "N" => {
                 replay.state.plans = FakePlans::default();
                 replay.state.plan_ids.clear();
-                replay.state.events.of_plans.clear();
-                replay.closed.clear();
             }
             "H" => in_between = true,
             "W" => head = Some((rest.to_owned(), Vec::new())),
@@ -714,18 +530,6 @@ fn replay(name: &str) -> (usize, usize) {
             "M" => {}
             "C" => head.as_mut().expect("a walk").1.push(rest.to_owned()),
             "V" => replay.state.plan(rest, &replay.rows),
-            "U" => replay.state.reached(rest, &replay.rows),
-            "J" => {
-                let (what, rest) = rest.split_once(' ').unwrap_or((rest, ""));
-                match what {
-                    "closed" => replay.closed = cells(rest),
-                    "cells" => replay.state.route_cells(rest),
-                    _ => panic!("no such line: J {what}"),
-                }
-            }
-            "F" => replay.old_colors.push(old_color(rest)),
-            "Y" => replay.old_rows.push(old_row(rest, &replay.old_colors)),
-            "I" => replay.maps.push(old_map(rest, &replay.old_rows)),
             "L" => {
                 if is_ours(rest) {
                     old.push(rest.to_owned());
@@ -759,6 +563,13 @@ fn replay(name: &str) -> (usize, usize) {
                             DayResult::LostTimeout,
                             DayResult::LostHardFail,
                         ][whole(v[0]) as usize];
+                        // Told in its place among the others, as the root's list of the step holds it.
+                        told.push(Told::DayEnded {
+                            day: replay.state.day.day,
+                            result,
+                            cause: v[1].to_owned(),
+                            elapsed: 0.0,
+                        });
                         ended = Some((result, v[1].to_owned(), v[2].to_owned()));
                     }
                     _ => panic!("nothing told: {what}"),
@@ -775,19 +586,19 @@ fn replay(name: &str) -> (usize, usize) {
         replay.steps += 1;
     }
     replay.hold(&mut old, &format!("{name}: the end"));
-    hold_the_maps(name, &replay.page.maps, &replay.maps);
     (replay.steps, replay.lines)
 }
 
 #[test]
 fn old_game_the_log_of_each_case_is_written_line_for_line() {
-    let names = std::env::var("RUN_LOG_CASES").unwrap_or_else(|_| "days walk-5".to_owned());
+    let names =
+        std::env::var("RUN_LOG_CASES").unwrap_or_else(|_| "days walk-5 stand strike".to_owned());
     for name in names.split_whitespace() {
         let (steps, lines) = replay(name);
         assert!(
             steps > 100 && lines > 10,
             "{name}: {steps} steps, {lines} lines"
         );
-        println!("{name}: {steps} steps, {lines} lines and every map the same");
+        println!("{name}: {steps} steps, {lines} lines the same");
     }
 }

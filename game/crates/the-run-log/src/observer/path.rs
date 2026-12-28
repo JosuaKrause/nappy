@@ -21,7 +21,6 @@ enum Side {
 #[derive(Clone, Debug, Default)]
 pub(super) struct Corridor {
     side: Option<Side>,
-    since: f64,
     last: f64,
     on: f64,
     off: f64,
@@ -52,25 +51,6 @@ impl Corridor {
             self.branches.clear();
         }
         if let Some(before) = self.side {
-            if side != before {
-                let way = match side {
-                    Side::On => "onto",
-                    Side::Off => "off",
-                    Side::Away => "away from",
-                };
-                let was = match before {
-                    Side::On => "on",
-                    Side::Off => "off",
-                    Side::Away => "away",
-                };
-                let text = format!(
-                    "{way} the corridor at {}, after {}s {was} it",
-                    run_trace::tile(tile),
-                    tenth(now - self.since)
-                );
-                book.note("path", &text);
-                self.since = now;
-            }
             self.add(before, now - self.last);
         }
         self.side = Some(side);

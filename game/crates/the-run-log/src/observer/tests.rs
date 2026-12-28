@@ -4,8 +4,8 @@
 use crate::BadgeSeen;
 use crate::testing::{Rig, Routes, Walking, at};
 use base::{BabyState, Cell, CityExit, DayResult, StreetId, Vec2};
-use facts::{ClosureKind, EventId, EventPlan, RoadClosure};
-use ports::{Alert, DaysPlans, EventNow, EventPhase, Told};
+use facts::{ClosureKind, EventId, RoadClosure};
+use ports::{Alert, EventNow, EventPhase, Told};
 
 /// An event of the first row for which `wanted` holds, standing at `place` and heard `heard` px off.
 fn stands(rig: &mut Rig, wanted: fn(&rows::EventDef) -> bool, place: Vec2, heard: f64) -> EventId {
@@ -203,7 +203,7 @@ fn a_cars_loss_says_what_the_crowd_gave_as_it_struck_and_no_later_loss_does() {
 }
 
 #[test]
-fn a_loss_says_how_long_it_took_what_it_was_to_and_what_was_near_and_asks_for_a_picture() {
+fn a_loss_says_how_long_it_took_what_it_was_to_and_what_was_near() {
     let mut walk = Walking::new();
     walk.rig.section = "the building";
     let near = stands(&mut walk.rig, any, at(8, 4), 0.0);
@@ -218,7 +218,6 @@ fn a_loss_says_how_long_it_took_what_it_was_to_and_what_was_near_and_asks_for_a_
             crate::session::whole(at(8, 4).distance_to(at(8, 3)))
         )]
     );
-    assert_eq!(walk.page.pictures, ["lost-lost_hard_fail-attempt1"]);
 }
 
 #[test]
@@ -240,7 +239,6 @@ fn a_won_day_says_what_was_to_spare_and_a_way_out_of_the_escape_by_which_way() {
         walk.words("home"),
         [format!("escaped by the tunnel, 140.0s to spare | {METERS}")]
     );
-    assert!(walk.page.pictures.is_empty());
 }
 
 #[test]
@@ -366,80 +364,8 @@ fn nobody_who_walks_stands_without_input_or_is_held_is_written_as_blocked() {
     assert!(walk.words("blocked").is_empty(), "a capture holds her");
 }
 
-/// Walks one way, then the other, both long enough to count.
-fn turns_back(walk: &mut Walking) {
-    walk.rig.her.velocity = Vec2::new(100.0, 0.0);
-    walk.steps(12);
-    walk.rig.her.velocity = Vec2::new(-100.0, 0.0);
-    walk.steps(5);
-}
-
 #[test]
-fn doubling_back_is_written_once_it_holds_and_only_after_a_way_was_held() {
-    let mut walk = Walking::new();
-    turns_back(&mut walk);
-    assert_eq!(walk.words("turn"), ["doubled back 270°"]);
-    let mut walk = Walking::new();
-    walk.rig.her.velocity = Vec2::new(100.0, 0.0);
-    walk.steps(5);
-    walk.rig.her.velocity = Vec2::new(-100.0, 0.0);
-    walk.steps(5);
-    assert!(walk.words("turn").is_empty(), "no way was held long enough");
-}
-
-/// Walks the given way for so many steps of a tenth of a second.
-fn goes(walk: &mut Walking, (x, y): (f64, f64), steps: u32) {
-    walk.rig.her.velocity = Vec2::new(x, y);
-    walk.steps(steps);
-}
-
-#[test]
-fn a_bend_is_no_doubling_back_and_her_way_is_followed_round_it() {
-    let mut walk = Walking::new();
-    goes(&mut walk, (100.0, 0.0), 12);
-    goes(&mut walk, (0.0, 100.0), 30);
-    // A second bend the same way round: back the way she first came, and no turn, since her way was followed.
-    goes(&mut walk, (-100.0, 0.0), 8);
-    assert!(walk.words("turn").is_empty());
-}
-
-#[test]
-fn a_moment_the_other_way_is_no_turn_and_such_moments_do_not_add_up() {
-    let mut walk = Walking::new();
-    goes(&mut walk, (100.0, 0.0), 15);
-    for _ in 0..4 {
-        goes(&mut walk, (-100.0, 0.0), 2);
-        goes(&mut walk, (100.0, 0.0), 3);
-    }
-    assert!(walk.words("turn").is_empty());
-}
-
-#[test]
-fn after_a_turn_the_new_way_has_to_be_held_before_the_next_one_counts() {
-    let mut walk = Walking::new();
-    goes(&mut walk, (100.0, 0.0), 15);
-    goes(&mut walk, (-100.0, 0.0), 6);
-    goes(&mut walk, (100.0, 0.0), 8);
-    assert_eq!(walk.words("turn"), ["doubled back 270°"]);
-}
-
-#[test]
-fn a_turn_counts_in_the_time_of_its_steps() {
-    let mut walk = Walking::new();
-    walk.rig.her.velocity = Vec2::new(100.0, 0.0);
-    walk.step(0.1);
-    walk.step(1.0);
-    walk.rig.her.velocity = Vec2::new(-100.0, 0.0);
-    walk.step(0.4);
-    assert_eq!(
-        walk.words("turn").len(),
-        1,
-        "one long step is as good as many short"
-    );
-}
-
-#[test]
-fn a_barrier_is_seen_once_and_a_turn_soon_after_says_so() {
+fn a_barrier_is_seen_once() {
     let mut rig = Rig::new();
     let key = StreetId {
         junction: Cell::new(1, 0),
@@ -459,20 +385,8 @@ fn a_barrier_is_seen_once_and_a_turn_soon_after_says_so() {
         "saw the {word} on {} from (",
         closure.street_words()
     )));
-    turns_back(&mut walk);
-    let turn = walk.words("turn");
-    assert!(
-        turn[0].ends_with(&format!("after seeing the {word}")),
-        "{turn:?}"
-    );
     walk.steps(70);
-    turns_back(&mut walk);
-    let turns = walk.words("turn");
-    assert!(!turns.is_empty());
-    assert!(
-        turns.iter().all(|turn| !turn.contains("seeing")),
-        "{turns:?}"
-    );
+    assert!(walk.words("closure").is_empty());
 }
 
 #[test]
@@ -514,68 +428,6 @@ fn the_chalk_mark_is_walked_past_once_within_its_sight() {
     let lines = walk.words("contact");
     assert_eq!(lines.len(), 1);
     assert!(lines[0].starts_with("walked within 130px of the chalk mark at ("));
-}
-
-#[test]
-fn the_trail_is_a_point_a_tile_of_ground_however_often_it_is_looked_at_and_says_where_she_ran() {
-    let mut walk = Walking::new();
-    walk.steps(20);
-    assert_eq!(walk.observer.sights.trail().len(), 1);
-    let tile = f64::from(base::tuning::TILE_SIZE as i32);
-    walk.rig.her.place += Vec2::new(tile - 1.0, 0.0);
-    walk.step(0.1);
-    assert_eq!(walk.observer.sights.trail().len(), 1);
-    walk.rig.her.place += Vec2::new(1.0, 0.0);
-    walk.rig.her.run_excess = 0.5;
-    walk.step(0.1);
-    let trail = walk.observer.sights.trail();
-    assert_eq!((trail.len(), trail[0].1, trail[1].1), (2, false, true));
-    assert_eq!(trail[1].0, walk.rig.her.place);
-}
-
-#[test]
-fn a_day_begun_again_starts_a_new_trail() {
-    let mut walk = Walking::new();
-    walk.step(0.1);
-    assert_eq!(walk.observer.sights.trail().len(), 1);
-    let now = walk.rig.now();
-    let streets = walk.rig.streets();
-    let lent = walk.rig.walk(&now, &streets);
-    walk.observer.start(&mut walk.book, &lent, true);
-    assert!(walk.observer.sights.trail().is_empty());
-}
-
-#[test]
-fn met_means_that_its_field_reaches_her_and_one_met_stays_met() {
-    let mut walk = Walking::new();
-    let def = walk.rig.rows.all()[0].clone();
-    let place = walk.rig.her.place + Vec2::new(100.0, 0.0);
-    let plan = walk.rig.plans.add(EventPlan::new(&def, place, &[]));
-    let id = stands(&mut walk.rig, any, place, 99.0);
-    walk.rig.events.of_plans = vec![(plan, id)];
-    walk.step(0.1);
-    assert!(
-        walk.observer.sights.met().is_empty(),
-        "in the world and not met"
-    );
-    event(&mut walk.rig, id).reach.heard = 100.0;
-    walk.step(0.1);
-    assert!(walk.observer.sights.met().has(&plan));
-    walk.rig.events.live.take(id);
-    walk.step(0.1);
-    assert!(walk.observer.sights.met().has(&plan));
-}
-
-#[test]
-fn a_plan_that_has_no_place_is_never_met() {
-    let mut walk = Walking::new();
-    let def = walk.rig.rows.all()[0].clone();
-    let plan = walk.rig.plans.add(EventPlan::new(&def, Vec2::INF, &[]));
-    let place = walk.rig.her.place;
-    let id = stands(&mut walk.rig, any, place, 99.0);
-    walk.rig.events.of_plans = vec![(plan, id)];
-    walk.step(0.1);
-    assert!(walk.observer.sights.met().is_empty());
 }
 
 #[test]
@@ -640,7 +492,7 @@ fn a_pelican_is_written_as_it_comes_into_view_and_as_it_strikes() {
 }
 
 #[test]
-fn a_chase_is_a_line_as_it_begins_with_its_picture_and_one_as_it_ends() {
+fn a_chase_is_a_line_as_it_begins_and_one_as_it_ends() {
     let mut walk = Walking::new();
     let here = walk.rig.her.place;
     let id = stands(&mut walk.rig, any, here + Vec2::new(90.0, 0.0), 0.0);
@@ -664,7 +516,6 @@ fn a_chase_is_a_line_as_it_begins_with_its_picture_and_one_as_it_ends() {
             "{row} gave up after 0.6s — closest 40px, she ran 0.5s of it | {METERS}"
         )]
     );
-    assert_eq!(walk.page.pictures, [format!("chase-{row}-attempt1")]);
     // Written as it gave up, and not again as it goes.
     walk.rig.events.live.take(id);
     walk.step(0.1);
@@ -755,7 +606,6 @@ fn the_mark_over_her_head_is_written_as_it_goes_with_what_raised_it_and_its_time
             "the mark over her head: now for 0.5s (0.2s of it on the road) | a car, and she is in the road"
         ]
     );
-    assert_eq!(walk.page.pictures, ["mark-now-attempt1"]);
     walk.rig.her.alert = Alert::Soon;
     walk.step(0.1);
     walk.rig.her.alert = Alert::None;
@@ -766,7 +616,6 @@ fn the_mark_over_her_head_is_written_as_it_goes_with_what_raised_it_and_its_time
         "{cue:?}"
     );
     assert!(cue[0].ends_with("| nothing in reach"), "{cue:?}");
-    assert_eq!(walk.page.pictures.len(), 1, "a mark to come is no picture");
 }
 
 #[test]
@@ -914,12 +763,11 @@ fn calm_ground_is_written_as_she_comes_to_it_and_as_she_leaves() {
 }
 
 #[test]
-fn the_routes_left_and_come_back_to_are_written_and_summed_up_at_the_days_end() {
+fn a_switch_of_routes_is_written_and_the_time_on_them_summed_up_at_the_days_end() {
     let mut rig = Rig::new();
     rig.routes = Some(Routes {
         corridor: vec![Cell::new(8, 3), Cell::new(8, 5)],
         branches: vec![1],
-        cells: Vec::new(),
     });
     let mut walk = Walking::on(rig);
     walk.steps(10);
@@ -936,8 +784,6 @@ fn the_routes_left_and_come_back_to_are_written_and_summed_up_at_the_days_end() 
     assert_eq!(
         walk.words("path"),
         [
-            "off the corridor at (8,4), after 1.1s on it",
-            "onto the corridor at (8,5), after 0.5s off it",
             "switched routes at (8,5), branch [1] -> [2, 3]",
             "76% of her street time on the corridor (1.6s on, 0.5s off, 0.0s off the streets)",
         ]
@@ -956,9 +802,7 @@ fn the_building_has_no_street_watches() {
         routes: None,
         ..walk.rig.walk(&now, &streets)
     };
-    walk.observer
-        .step(&mut walk.book, &lent, &[], 0.1, &mut walk.page);
-    assert!(walk.observer.sights.trail().is_empty());
+    walk.observer.step(&mut walk.book, &lent, &[], 0.1);
     assert!(walk.said().is_empty());
 }
 
@@ -1010,7 +854,6 @@ fn calm_ground_is_away_from_the_routes_whatever_they_run_over() {
     rig.routes = Some(Routes {
         corridor: vec![Cell::new(8, 3), Cell::new(11, 2)],
         branches: vec![1],
-        cells: Vec::new(),
     });
     let mut walk = Walking::on(rig);
     walk.steps(10);
@@ -1020,9 +863,171 @@ fn calm_ground_is_away_from_the_routes_whatever_they_run_over() {
     let lines = walk.words("path");
     assert_eq!(
         lines,
-        [
-            "away from the corridor at (11,2), after 1.1s on it",
-            "100% of her street time on the corridor (1.0s on, 0.0s off, 1.9s off the streets)",
-        ]
+        ["100% of her street time on the corridor (1.0s on, 0.0s off, 1.9s off the streets)",]
     );
+}
+
+fn day_ended(result: DayResult) -> Told {
+    Told::DayEnded {
+        day: 1,
+        result,
+        cause: String::new(),
+        elapsed: 0.0,
+    }
+}
+
+#[test]
+fn what_is_told_before_the_day_ends_in_its_step_is_heard_and_what_comes_after_is_not() {
+    let mut walk = Walking::new();
+    walk.rig.day.is_running = false;
+    let bump = Told::CrowdBumped(at(4, 4), Some(1.0));
+    let horn = Told::CarNearMiss(at(2, 4), 2.0);
+    let told = [
+        bump.clone(),
+        horn.clone(),
+        Told::CarStruck(3.0),
+        day_ended(DayResult::LostHardFail),
+        bump.clone(),
+        horn.clone(),
+    ];
+    walk.step_told(0.1, &told);
+    let lines = walk.words("crowd");
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines[0].starts_with("walked into somebody"), "{lines:?}");
+    assert!(lines[1].starts_with("a car sounded its horn"), "{lines:?}");
+    // A day that stood still as the step began says neither.
+    walk.step_told(0.1, &[bump, horn]);
+    assert!(walk.said().is_empty());
+}
+
+/// Begins the walk again on the rig as it stands, its clock back at the start.
+fn begins_again(walk: &mut Walking) {
+    walk.rig.day.seconds_left = walk.rig.day.seconds_total;
+    walk.book.begin_day((1, 1), (7, 8), 180.0, false);
+    let now = walk.rig.now();
+    let streets = walk.rig.streets();
+    let lent = walk.rig.walk(&now, &streets);
+    walk.observer.start(&mut walk.book, &lent, true);
+    walk.book.take_lines();
+}
+
+#[test]
+fn a_stand_under_way_is_not_forgotten_as_the_next_walk_begins() {
+    let moves_on = |stands_for: f64| {
+        let mut walk = Walking::new();
+        walk.rig.baby.sleepiness = 20.0;
+        // Moving for 2.75s, then standing from 3s of the day, over its end.
+        walk.rig.her.velocity = Vec2::new(100.0, 0.0);
+        walk.step(2.75);
+        walk.rig.her.velocity = Vec2::new(0.0, 0.0);
+        walk.step(0.25);
+        walk.end(DayResult::LostTimeout, "", "");
+        walk.rig.baby.sleepiness = 4.0;
+        begins_again(&mut walk);
+        walk.step(stands_for - 0.25);
+        walk.rig.her.velocity = Vec2::new(100.0, 0.0);
+        walk.step(0.25);
+        walk.words("idle")
+    };
+    // Reckoned from the last day's second, the stand is too short at 4.5s and seven seconds at ten.
+    assert!(moves_on(4.5).is_empty());
+    assert_eq!(
+        moves_on(10.0),
+        ["stood still 7.0s on sidewalk, exc 0 -> 0, sleep 20 -> 4"]
+    );
+}
+
+#[test]
+fn at_the_days_end_the_last_stretch_on_the_road_stands_before_the_routes_share() {
+    let mut rig = Rig::new();
+    rig.routes = Some(Routes {
+        corridor: vec![Cell::new(8, 3)],
+        branches: vec![1],
+    });
+    let mut walk = Walking::on(rig);
+    walk.rig.her.place = at(2, 6);
+    walk.steps(40);
+    walk.said();
+    walk.end(DayResult::LostTimeout, "", "");
+    let kinds: Vec<String> = walk.said().into_iter().map(|(kind, _)| kind).collect();
+    assert_eq!(kinds, ["road", "path", "lost"]);
+}
+
+#[test]
+fn how_long_a_lost_day_took_is_the_days_own_clock_and_not_the_logs() {
+    let mut walk = Walking::new();
+    walk.step(12.5);
+    walk.rig.day.seconds_left -= 0.5;
+    walk.end(DayResult::LostCrying, "", "");
+    assert!(walk.words("lost")[0].starts_with("lost_crying after 13.0s"));
+}
+
+#[test]
+fn a_badge_gone_says_how_far_the_nearest_of_its_name_is_whichever_came_first() {
+    let mut walk = Walking::new();
+    let here = walk.rig.her.place;
+    for far in [500.0, 100.0, 300.0] {
+        let id = stands(&mut walk.rig, any, here + Vec2::new(far, 0.0), 0.0);
+        event(&mut walk.rig, id).logged_name = "one".into();
+    }
+    walk.rig.badges = vec![BadgeSeen {
+        logged_name: "one".into(),
+        distance: 1.0,
+        approach: 0.0,
+    }];
+    walk.step(0.1);
+    walk.rig.badges.clear();
+    walk.step(0.1);
+    assert!(walk.words("cue")[1].ends_with("now 100px away"));
+}
+
+#[test]
+fn stuck_again_after_a_little_way_is_written_no_sooner_than_stuck_still() {
+    let mut walk = pressing();
+    let steps = |walk: &mut Walking, count: u32| (0..count).for_each(|_| walk.step(0.25));
+    steps(&mut walk, 5);
+    assert_eq!(walk.words("blocked").len(), 1, "at 1.25s");
+    walk.rig.her.place += Vec2::new(10.0, 0.0);
+    // Held anew from 1.5s: a second of it is done at 2.5s, three since the last line at 4.25s.
+    steps(&mut walk, 11);
+    assert!(walk.words("blocked").is_empty());
+    steps(&mut walk, 1);
+    assert_eq!(walk.words("blocked").len(), 1);
+}
+
+#[test]
+fn leaving_calm_ground_names_the_ground_she_left() {
+    let mut walk = Walking::new();
+    walk.rig.her.place = at(11, 2);
+    walk.step(0.1);
+    let came = walk.words("calm")[0].clone();
+    walk.rig.her.place = at(8, 4);
+    walk.step(0.1);
+    assert_eq!(walk.words("left")[0], came.replace("entered ", "left "));
+}
+
+#[test]
+fn a_walk_begun_in_the_road_is_not_said_to_step_into_it() {
+    let mut rig = Rig::new();
+    rig.her.place = at(2, 6);
+    let mut walk = Walking::on(rig);
+    walk.steps(3);
+    assert!(walk.words("cross").is_empty());
+}
+
+#[test]
+fn coming_back_onto_another_route_after_being_off_them_is_no_switch() {
+    let mut rig = Rig::new();
+    rig.routes = Some(Routes {
+        corridor: vec![Cell::new(8, 3)],
+        branches: vec![1],
+    });
+    let mut walk = Walking::on(rig);
+    walk.step(0.1);
+    walk.rig.her.place = at(8, 4);
+    walk.step(0.1);
+    walk.rig.routes.as_mut().expect("routes").branches = vec![2];
+    walk.rig.her.place = at(8, 3);
+    walk.step(0.1);
+    assert!(walk.words("path").is_empty());
 }

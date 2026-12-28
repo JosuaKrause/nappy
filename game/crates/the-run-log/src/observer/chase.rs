@@ -6,7 +6,7 @@ use crate::Book;
 use crate::session::{tenth, whole};
 use base::{OrderedMap, floats};
 use facts::EventId;
-use ports::{EventNow, EventPhase, Page};
+use ports::{EventNow, EventPhase};
 
 #[derive(Clone, Debug)]
 struct Chase {
@@ -39,13 +39,7 @@ fn is_warning(event: &EventNow) -> bool {
 }
 
 impl Chases {
-    pub(super) fn watch(
-        &mut self,
-        book: &mut Book,
-        walk: &Walk<'_>,
-        delta: f64,
-        page: &mut dyn Page,
-    ) {
+    pub(super) fn watch(&mut self, book: &mut Book, walk: &Walk<'_>, delta: f64) {
         self.warnings(book, walk);
         let mut seen = Vec::new();
         for event in walk.live() {
@@ -73,7 +67,6 @@ impl Chases {
                     walk.meters()
                 );
                 book.note("chase", &text);
-                page.keep_the_picture(&format!("chase-{row}-attempt{}", book.attempt()));
             }
             let Some(chase) = self.chases.get_mut(&id) else {
                 continue;

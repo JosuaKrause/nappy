@@ -33,7 +33,16 @@ fn key(run: u64, part: usize) -> String {
     format!("nappy-log-{run}-{part}")
 }
 
-/// The runs of the index; a line that is not three numbers is no run.
+/// The most parts a run of this many characters is written in: a part is closed only when the next line would take it
+/// over [`PART`], so any two parts side by side hold more than one part's worth.
+fn most_parts(length: usize) -> usize {
+    2 * (length / PART) + 1
+}
+
+/// The runs of the index, which comes from the browser's store and so may hold anything. A line that is not three
+/// numbers, or whose numbers no run of this page has (more characters than are ever kept, or more parts than that many
+/// are written in), is no run; and of what is left only the newest, as many as are kept together, count. So whatever
+/// stands there, the store is asked no more than a whole log takes.
 fn index(store: &dyn Store) -> Vec<Run> {
     let text = store.read(INDEX).unwrap_or_default();
     let run = |line: &str| {
@@ -44,7 +53,18 @@ fn index(store: &dyn Store) -> Vec<Run> {
             length: words.next()?.parse().ok()?,
         })
     };
-    text.lines().filter_map(run).collect()
+    let is_a_run = |run: &Run| {
+        (1..=MOST).contains(&run.length) && (1..=most_parts(run.length)).contains(&run.parts)
+    };
+    let mut runs: Vec<Run> = text.lines().filter_map(run).filter(is_a_run).collect();
+    let mut kept = 0;
+    let newest = runs.iter().rev().take_while(|run| {
+        kept += run.length;
+        kept <= MOST
+    });
+    let first = runs.len() - newest.count();
+    runs.drain(..first);
+    runs
 }
 
 /// The open run's log and its place in the store.
@@ -94,13 +114,16 @@ impl Keeping {
         let mut runs = index(store);
         runs.retain(|run| run.number != self.number);
         let mut total: usize = runs.iter().map(|run| run.length).sum();
-        while total + self.text.len() > MOST && !runs.is_empty() {
-            let oldest = runs.remove(0);
+        let mut gone = 0;
+        while gone < runs.len() && total + self.text.len() > MOST {
+            let oldest = runs[gone];
             for part in 0..oldest.parts {
                 store.delete(&key(oldest.number, part));
             }
             total -= oldest.length;
+            gone += 1;
         }
+        runs.drain(..gone);
         store.write(&key(self.number, self.part), &self.text[self.part_from..]);
         runs.push(Run {
             number: self.number,

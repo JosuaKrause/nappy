@@ -6,10 +6,8 @@
 //! page is one for trying out and keeps its log without being asked, for its link that saves it. Nothing is ever sent
 //! anywhere: the log stays in the page.
 
+use base::THE_NEW_GAME_HAS_TAKEN_OVER;
 use rows::RunConfig;
-
-/// Whether the new game has taken the old one's place. The switch sets it, once.
-const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
 
 /// Whether a run of this page is logged. `on_web` is false where the game runs outside a browser. The root opens the
 /// book only where this says so.

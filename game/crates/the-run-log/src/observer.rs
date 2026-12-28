@@ -1,13 +1,13 @@
-//! What is seen of the walk by itself, one step after another. Replaces `src/telemetry/telemetry_observer.gd`; the
-//! frame's cost (`frame`, `spike`) is `frame-figures`' and is not written here.
+//! What is seen of the walk by itself, one step after another. Replaces `src/telemetry/telemetry_observer.gd`, but
+//! for the kinds of line the new game's log does not hold (`base::run_trace::is_left_out_of_the_log`): no watch of
+//! a frame's cost, of her doubling back or of her stepping off and onto the day's corridor.
 
+use crate::Book;
 use crate::session::{tenth, whole};
-use crate::{Book, map};
 use base::{BabyState, Cell, DayResult, Vec2, run_trace};
 use facts::{CityNow, CityState, DayStreets, RouteTree, WorldMap};
 use ports::{
-    BabyNow, DayNow, DaysPlans, EventNow, EventPhase, EventsAtHand, ExcitementSources, HerNow,
-    MapDrawing, Page, Told,
+    BabyNow, DayNow, DaysPlans, EventNow, EventPhase, EventsAtHand, ExcitementSources, HerNow, Told,
 };
 
 mod chase;
@@ -21,8 +21,6 @@ pub trait Strands {
     fn is_on_the_corridor(&self, tile: Cell) -> bool;
     /// The branches of the routes that run over the tile, by number.
     fn branches_on(&self, tile: Cell) -> Vec<i64>;
-    /// Every cell the routes run over, for the picture of the grid.
-    fn cells(&self) -> Vec<Cell>;
 }
 
 impl Strands for RouteTree {
@@ -31,9 +29,6 @@ impl Strands for RouteTree {
     }
     fn branches_on(&self, tile: Cell) -> Vec<i64> {
         RouteTree::branches_on(self, tile)
-    }
-    fn cells(&self) -> Vec<Cell> {
-        RouteTree::cells(self)
     }
 }
 
@@ -161,9 +156,13 @@ impl Observer {
     }
 
     /// The walk is placed and its clock is about to run, the first time or again after a loss: forgets the walk before
-    /// and writes the `start` line.
+    /// and writes the `start` line. **A stand that is under way is not forgotten**, as the old game does not: one that
+    /// reaches over the day's end is reckoned from the last day's second.
     pub fn start(&mut self, book: &mut Book, walk: &Walk<'_>, restarted: bool) {
-        *self = Self::default();
+        *self = Self {
+            spans: self.spans.of_a_new_walk(),
+            ..Self::default()
+        };
         self.ground.start(walk);
         book.set_clock(0.0);
         let at = walk.tile(walk.her.place);
@@ -179,34 +178,32 @@ impl Observer {
 
     /// One step of `delta` seconds, after every part has had it. `told` is what the step told. What was told stands
     /// under the clock of the step before, as in the old game, where a signal came before the observer's own turn.
-    pub fn step(
-        &mut self,
-        book: &mut Book,
-        walk: &Walk<'_>,
-        told: &[Told],
-        delta: f64,
-        page: &mut dyn Page,
-    ) {
+    ///
+    /// **In the step that ends the day, what was told before [`Told::DayEnded`] is heard as in a running day**: the old
+    /// game asked whether the day runs as each signal was sent, so a bump or a horn ahead of the strike has its line.
+    pub fn step(&mut self, book: &mut Book, walk: &Walk<'_>, told: &[Told], delta: f64) {
         if !book.is_open() {
             return;
         }
         // A strike is of the step it is told in: one that ended no day says nothing later.
         self.struck = None;
+        let ends = |told: &Told| matches!(told, Told::DayEnded { .. });
+        // A day can only end if it ran as the step began.
+        let mut is_running = walk.day.is_running || told.iter().any(ends);
         for told in told {
-            self.hear(book, walk, told);
+            is_running &= !ends(told);
+            self.hear(book, walk, told, is_running);
         }
         if !walk.day.is_running {
             return;
         }
         book.set_clock(walk.day.seconds_total - walk.day.seconds_left);
-        // The one watch the old game asks once a tick, ahead of those it asks once a frame.
-        self.spans.turn(book, walk, delta, &self.sights);
         self.corridor.watch(book, walk);
         self.ground.watch(book, walk, delta);
-        self.cues.watch(book, walk, delta, page);
+        self.cues.watch(book, walk, delta);
         self.spans.watch(book, walk);
         self.near.watch(book, walk);
-        self.chase.watch(book, walk, delta, page);
+        self.chase.watch(book, walk, delta);
         self.sights.watch(book, walk);
     }
 
@@ -216,7 +213,6 @@ impl Observer {
         book: &mut Book,
         walk: &Walk<'_>,
         (result, cause, loss_reason): (DayResult, &str, &str),
-        page: &mut dyn Page,
     ) {
         self.ground.flush_road(book, walk);
         self.corridor.flush(book);
@@ -248,17 +244,10 @@ impl Observer {
                 walk.nearest()
             ),
         );
-        page.keep_the_picture(&format!("lost-{name}-attempt{}", book.attempt()));
-    }
-
-    /// The picture of the grid as the day ends, with where she went and what she came near; `None` in the building.
-    pub(crate) fn dusk_map(&self, walk: &Walk<'_>) -> Option<MapDrawing> {
-        map::of(walk, self.sights.trail(), self.sights.met())
     }
 
     /// What is written as a signal is heard.
-    fn hear(&mut self, book: &mut Book, walk: &Walk<'_>, told: &Told) {
-        let is_running = walk.day.is_running;
+    fn hear(&mut self, book: &mut Book, walk: &Walk<'_>, told: &Told, is_running: bool) {
         match told {
             // A section of the escape begins with her asleep, before its clock runs.
             Told::ReturnBegan if walk.section.is_empty() || is_running => {

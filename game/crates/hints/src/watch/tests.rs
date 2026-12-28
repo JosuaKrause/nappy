@@ -708,9 +708,6 @@ impl Watcher for Recording {
     fn counted_as(&self) -> std::borrow::Cow<'static, str> {
         "walk_wide/dog".into()
     }
-    fn counts_per_thing(&self) -> bool {
-        true
-    }
     fn subject(&self) -> Option<crate::pictures::Subject> {
         Some(crate::pictures::Subject::ParksFence)
     }
@@ -756,37 +753,21 @@ fn a_watcher_is_asked_against_her_own_step() {
 }
 
 #[test]
-fn a_hint_counted_under_its_own_id_is_given_back_under_it_and_said_as_spent_in_order() {
+fn a_hint_counted_under_its_own_id_is_given_back_under_it() {
     let (mut stand, _seen) = recording();
     stand.step(0.25);
     assert_eq!(stand.shows("walk_wide/dog"), 1);
     assert_eq!(stand.shows("walk_wide"), 0);
-    stand.run.hints_mut().record_show("walk_wide/cat", false);
-    stand.run.hints_mut().record_show("walk_wide/cat", false);
-    stand.trace.take();
-    let around = stand.ground.around();
-    let mut says = Says {
-        ledger: stand.run.hints_mut(),
-        trace: &mut stand.trace,
-        told: &mut stand.told,
-    };
-    stand.watch.begin_walk(&around, &mut says);
-    let said: Vec<String> = stand
-        .trace
-        .take()
-        .into_iter()
-        .map(|note| note.text)
-        .collect();
-    assert_eq!(
-        said.last().map(String::as_str),
-        Some("hint shows left: walk_wide spent cat 2, dog 1")
-    );
 }
 
 #[test]
-fn a_walk_says_the_shows_each_hint_has_left() {
+fn a_bubble_is_said_in_the_run_log_as_it_goes_up_and_no_more() {
+    let said = |stand: &mut Stand| -> Vec<(&str, String)> {
+        let notes = stand.trace.take().into_iter();
+        notes.map(|note| (note.kind, note.text)).collect()
+    };
+    let up = |text: &str| ("cue", format!("thought bubble: {text}"));
     let mut stand = Stand::new();
-    stand.high.every_time.set(true);
     let around = stand.ground.around();
     let mut says = Says {
         ledger: stand.run.hints_mut(),
@@ -794,37 +775,7 @@ fn a_walk_says_the_shows_each_hint_has_left() {
         told: &mut stand.told,
     };
     stand.watch.begin_walk(&around, &mut says);
-    let said = stand.trace.take().remove(0);
-    assert_eq!(said.kind, "plan");
-    assert_eq!(
-        said.text,
-        "hint shows left: chalk_mark every time, way_to_park 3"
-    );
-    let (mut stand, _seen) = recording();
-    let around = stand.ground.around();
-    let mut says = Says {
-        ledger: stand.run.hints_mut(),
-        trace: &mut stand.trace,
-        told: &mut stand.told,
-    };
-    stand.watch.begin_walk(&around, &mut says);
-    assert_eq!(
-        stand.trace.take()[0].text,
-        "hint shows left: walk_wide spent none"
-    );
-}
-
-#[test]
-fn what_becomes_of_a_bubble_is_said_in_the_run_log() {
-    let said = |stand: &mut Stand| -> Vec<String> {
-        stand
-            .trace
-            .take()
-            .into_iter()
-            .map(|note| note.text)
-            .collect()
-    };
-    let mut stand = Stand::new();
+    assert!(said(&mut stand).is_empty(), "a walk's start says nothing");
     stand.low.applies.set(true);
     stand.step(0.25);
     stand.high.pre_empts.set(true);
@@ -832,35 +783,22 @@ fn what_becomes_of_a_bubble_is_said_in_the_run_log() {
     stand.step(0.25);
     assert_eq!(
         said(&mut stand),
-        [
-            "thought bubble: way_to_park (show 1)",
-            "thought bubble: way_to_park replaced after 0.00 s, its show given back",
-            "thought bubble: chalk_mark (show 1)",
-        ]
+        [up("way_to_park (show 1)"), up("chalk_mark (show 1)")]
     );
+    assert_eq!(stand.shows("way_to_park"), 0, "replaced too soon to count");
     stand.high.applies.set(false);
     stand.low.applies.set(false);
     stand.high.obsolete.set(true);
     stand.steps(6);
-    assert_eq!(
-        said(&mut stand),
-        [
-            "thought bubble: chalk_mark obsolete after 0.25 s",
-            "thought bubble: chalk_mark taken down after 0.25 s, its show given back",
-        ]
-    );
+    assert!(said(&mut stand).is_empty());
+    assert_eq!(stand.shows("chalk_mark"), 0, "taken down too soon to count");
     let mut stand = Stand::new();
     stand.high.counted_once_seen.set(true);
     stand.high.applies.set(true);
     stand.step(0.25);
     stand.steps(4);
-    assert_eq!(
-        said(&mut stand),
-        [
-            "thought bubble: chalk_mark (counted once seen)",
-            "thought bubble: chalk_mark seen (show 1)",
-        ]
-    );
+    assert_eq!(said(&mut stand), [up("chalk_mark (counted once seen)")]);
+    assert_eq!(stand.shows("chalk_mark"), 1);
     let mut stand = Stand::new();
     stand.high.counted_once_seen.set(true);
     stand.high.applies.set(true);
@@ -868,10 +806,8 @@ fn what_becomes_of_a_bubble_is_said_in_the_run_log() {
     stand.high.obsolete.set(true);
     stand.high.applies.set(false);
     stand.steps(6);
-    assert_eq!(
-        said(&mut stand).last().map(String::as_str),
-        Some("thought bubble: chalk_mark taken down after 0.25 s, not counted")
-    );
+    assert_eq!(said(&mut stand), [up("chalk_mark (counted once seen)")]);
+    assert_eq!(stand.shows("chalk_mark"), 0);
 }
 
 #[test]

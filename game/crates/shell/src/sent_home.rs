@@ -1,7 +1,7 @@
 //! What the game counts, writes down and photographs, and how far it says its start is.
 
 use crate::start_times::StartTimes;
-use ports::{MapDrawing, Page, StartMoment};
+use ports::{Page, StartMoment};
 
 /// What one field of a count says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,9 +74,6 @@ impl Page for SentHome {
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
     }
-    /// A page has no folder for the log's maps: the old game writes them into one of the browser's that nothing hands
-    /// out, and this keeps none.
-    fn keep_the_map(&mut self, _name: &str, _map: MapDrawing) {}
     fn start_comes_to(&mut self, moment: StartMoment) {
         self.start.come_to(moment);
     }

@@ -5,8 +5,8 @@
 //! anything is placed, so that the lines of the placing stand under this day's header; [`day_planned`] once all is
 //! placed; [`day_ended`] as the day ends.
 
-use crate::{Book, Observer, Walk, map};
-use base::{DayResult, OrderedMap, OrderedSet, words};
+use crate::{Book, Observer, Walk};
+use base::{DayResult, OrderedMap, words};
 use ports::{DaysPlans, Page};
 
 /// What a walk's header names.
@@ -48,14 +48,13 @@ pub fn world_stands(book: &mut Book, heading: Heading<'_>, is_invincible: bool) 
 }
 
 /// The shape of the walk once everything is placed: on a day that closes streets what is shut, where the calm is and
-/// what is out; then, in a city, the picture of the grid as the day is laid; then the observer's `start` line.
+/// what is out; then the observer's `start` line.
 pub fn day_planned(
     book: &mut Book,
     observer: &mut Observer,
     walk: &Walk<'_>,
     closes_the_streets: bool,
     restarted: bool,
-    page: &mut dyn Page,
 ) {
     if !book.is_open() {
         return;
@@ -68,41 +67,29 @@ pub fn day_planned(
         let out = walk.plans.map_or_else(|| "none".to_owned(), event_summary);
         book.note("plan", &format!("events: {out}"));
     }
-    if let Some(picture) = map::of(walk, &[], &OrderedSet::new()) {
-        page.keep_the_map(&map_name(book, walk, ""), picture);
-    }
     observer.start(book, walk, restarted);
 }
 
-/// The walk's end: the outcome, then in a city the picture of the grid with where she went, and the section closed.
+/// The walk's end: the outcome, and the section closed.
 pub fn day_ended(
     book: &mut Book,
     observer: &mut Observer,
     walk: &Walk<'_>,
     (result, cause, loss_reason): (DayResult, &str, &str),
-    page: &mut dyn Page,
 ) {
     if !book.is_open() {
         return;
     }
-    observer.day_finished(book, walk, (result, cause, loss_reason), page);
-    if let Some(picture) = observer.dusk_map(walk) {
-        page.keep_the_map(&map_name(book, walk, "-dusk"), picture);
-    }
+    observer.day_finished(book, walk, (result, cause, loss_reason));
     book.end_day();
 }
 
-/// The name of a day's picture: its day, its attempt and at dusk a word more, so that no attempt's picture is written
-/// over another's.
-fn map_name(book: &Book, walk: &Walk<'_>, dusk: &str) -> String {
-    format!("day{:02}-attempt{}{dusk}", walk.day.day, book.attempt())
-}
-
-/// A picture a person asked for, at what `context` says.
-pub fn picture_asked(book: &mut Book, context: &str, page: &mut dyn Page) {
+/// A picture a person asked for, at what `context` says, kept under `name`: the one picture of the log. Whoever numbers
+/// the pictures' names hands it in, so that no picture is kept over another.
+pub fn picture_asked(book: &mut Book, context: &str, name: &str, page: &mut dyn Page) {
     if book.is_open() {
         book.note("shot", &format!("asked for a picture at {context}"));
-        page.keep_the_picture(&format!("asked-attempt{}", book.attempt()));
+        page.keep_the_picture(name);
     }
 }
 

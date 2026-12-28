@@ -4,7 +4,7 @@
 //! A line is flushed by being taken: the root empties [`Book::take_lines`] into the page after every step and every
 //! event of the run flow. Nothing is written while no run is open.
 
-use base::{OrderedMap, RunTrace, words};
+use base::{OrderedMap, RunTrace, run_trace::is_left_out_of_the_log, words};
 
 /// What a day's header says after its figures where the day's clock stands still.
 const INVINCIBLE_HEADER_NOTE: &str = "  invincible, clock stands still (every line reads 0.0)";
@@ -19,10 +19,14 @@ pub struct Book {
     /// How many times each day number was begun in this run.
     attempts: OrderedMap<i64, u32>,
     attempt: u32,
+    /// The line that last said the run's mode, so that it is not said twice.
+    mode_said: Option<String>,
 }
 
 impl Book {
-    /// Opens the log of a run with its first lines. `stamp` is the date and time as the shell reads them, `played`
+    /// Opens the log of a run with its first lines, **once a run and not once a page**: the old game opened it at each
+    /// load of its scene, a held restart's included, so a new run in the same page is a new log, while a run carried on
+    /// from its checkpoint or handed to the escape keeps the open one. `stamp` is the date and time as the shell reads them, `played`
     /// whether a person is at the controls, and `settings` the run's settings in words where they are not the game's.
     pub fn open(&mut self, played: bool, stamp: &str, version: &str, settings: &[String]) {
         self.end_run();
@@ -30,6 +34,7 @@ impl Book {
         self.clock = 0.0;
         self.attempts.clear();
         self.attempt = 1;
+        self.mode_said = None;
         let kind = if played { "run" } else { "rig" };
         self.lines
             .push(format!("nappy {kind} log  {stamp}  version {version}"));
@@ -107,11 +112,33 @@ impl Book {
         }
     }
 
-    /// The lines the rest of the game left on its trace, in their order.
+    /// The lines the rest of the game left on its trace, in their order, without those the new game's log does not
+    /// hold ([`is_left_out_of_the_log`]) and without the mode said a second time.
     pub fn take_trace(&mut self, trace: &mut RunTrace) {
         for note in trace.take() {
+            if is_left_out_of_the_log(note.kind, &note.text)
+                || self.says_the_mode_again(note.kind, &note.text)
+            {
+                continue;
+            }
             self.note(note.kind, &note.text);
         }
+    }
+
+    /// Whether the line says the run's mode as the last such line did; the line is remembered. The old game says it
+    /// twice as a run starts.
+    fn says_the_mode_again(&mut self, kind: &str, text: &str) -> bool {
+        let names_a_mode = ["hard mode: ", "normal mode: "]
+            .iter()
+            .any(|head| text.starts_with(head));
+        if kind != "nerve" || !names_a_mode {
+            return false;
+        }
+        if self.mode_said.as_deref() == Some(text) {
+            return true;
+        }
+        self.mode_said = Some(text.to_owned());
+        false
     }
 
     /// The day's clock, in seconds since its start; taken while a day's section is open.

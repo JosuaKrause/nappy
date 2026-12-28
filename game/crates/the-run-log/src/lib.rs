@@ -1,4 +1,5 @@
-//! The run log, line for line.
+//! The run log, line for line: the old game's lines, but for the kinds the new game's log does not hold
+//! (`base::run_trace::is_left_out_of_the_log`). It takes no picture by itself and draws no map of a day.
 //!
 //! The mechanisms, each with what it keeps, who asks it and when:
 //!
@@ -9,18 +10,14 @@
 //!   run flow gets there: a world stands, a day is planned, a day ends.
 //! - [`Observer`]: what is seen by itself, asked once after each step with a [`Walk`], a value of borrows. Each watch is
 //!   a small struct with its own state, and the observer calls them in the old game's order in one place. They are no
-//!   boxed list: two of them are read at dusk (the trail and the events met) and one tells another (a turn names the
-//!   barrier just seen).
-//!
+//!   boxed list: each is handed something else, and two have a part in the day's end.
 //! - [`Keeping`]: the runs in the browser's store, handed every line as it is taken from the book.
-//! - The picture of a day's grid: the session draws it at dawn and at dusk and hands it to the page.
 //!
 //! Nothing here draws, sets or orders anything of the game: every input is a shared borrow.
 
 mod book;
 mod gate;
 mod keeping;
-mod map;
 mod observer;
 pub mod session;
 #[cfg(test)]

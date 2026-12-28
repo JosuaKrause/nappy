@@ -1,18 +1,12 @@
-//! What lasts: the marks and badges, sleep frozen, standing still, being stuck, running, doubling back and bumps.
+//! What lasts: the marks and badges, sleep frozen, standing still, being stuck, running and bumps.
 
 use super::Walk;
-use super::near::Sights;
 use crate::Book;
 use crate::session::{tenth, whole};
 use base::{OrderedMap, Vec2, floats, run_trace, tuning};
 use facts::Tile;
-use ports::{Alert, Page};
+use ports::Alert;
 
-const TURN_ANGLE_DEGREES: f64 = 120.0;
-const TURN_COMMIT_TIME: f64 = 1.0;
-const TURN_HOLD_TIME: f64 = 0.4;
-const TURN_FOLLOW_RATE: f64 = 1.5;
-const CLOSURE_TURN_WINDOW: f64 = 6.0;
 const RUN_MIN_TIME: f64 = 0.25;
 const IDLE_MIN_TIME: f64 = 2.0;
 const BUMP_QUIET_TIME: f64 = 1.5;
@@ -36,13 +30,7 @@ fn is_on_the_road(walk: &Walk<'_>) -> bool {
 }
 
 impl Cues {
-    pub(super) fn watch(
-        &mut self,
-        book: &mut Book,
-        walk: &Walk<'_>,
-        delta: f64,
-        page: &mut dyn Page,
-    ) {
+    pub(super) fn watch(&mut self, book: &mut Book, walk: &Walk<'_>, delta: f64) {
         let level = walk.her.alert;
         if level != Alert::None && is_on_the_road(walk) {
             self.on_road += delta;
@@ -66,9 +54,6 @@ impl Cues {
                 self.since = book.clock();
                 self.on_road = 0.0;
                 self.why = format!(" | {}", what_raised_the_mark(walk));
-                if level == Alert::Now {
-                    page.keep_the_picture(&format!("mark-now-attempt{}", book.attempt()));
-                }
             }
             self.mark = level;
         }
@@ -173,9 +158,6 @@ pub(super) struct Spans {
     run: Option<Run>,
     held: Option<Held>,
     blocked_reported: Option<f64>,
-    committed: Vec2,
-    committed_for: f64,
-    against: f64,
     last_bump: Option<f64>,
     bumps_dropped: u32,
 }
@@ -187,6 +169,14 @@ fn is_idle(walk: &Walk<'_>) -> bool {
 }
 
 impl Spans {
+    /// What a walk that begins takes over from the walk before: the stand under way, and nothing else.
+    pub(super) fn of_a_new_walk(&self) -> Self {
+        Self {
+            idle: self.idle,
+            ..Self::default()
+        }
+    }
+
     /// Sleep frozen, running, standing and being stuck, in the old game's order.
     pub(super) fn watch(&mut self, book: &mut Book, walk: &Walk<'_>) {
         self.meters(book, walk);
@@ -312,42 +302,6 @@ impl Spans {
             walk.tile(here)
         );
         book.note("blocked", &text);
-    }
-
-    /// Doubling back, of the tick's own length.
-    pub(super) fn turn(&mut self, book: &mut Book, walk: &Walk<'_>, delta: f64, sights: &Sights) {
-        if is_idle(walk) {
-            return;
-        }
-        let heading = walk.her.velocity.normalized();
-        if self.committed == Vec2::ZERO {
-            self.committed = heading;
-            return;
-        }
-        if self.committed.angle_to(heading).abs() < floats::deg_to_rad(TURN_ANGLE_DEGREES) {
-            self.committed_for += delta;
-            let share = floats::clampf(delta * TURN_FOLLOW_RATE, 0.0, 1.0);
-            self.committed = self.committed.lerp(heading, share);
-            if self.committed != Vec2::ZERO {
-                self.committed = self.committed.normalized();
-            }
-            self.against = 0.0;
-            return;
-        }
-        self.against += delta;
-        if self.against < TURN_HOLD_TIME || self.committed_for < TURN_COMMIT_TIME {
-            return;
-        }
-        let because = sights
-            .last_closure()
-            .filter(|(_, at)| book.clock() - at <= CLOSURE_TURN_WINDOW)
-            .map(|(name, at)| format!(", {}s after seeing the {name}", tenth(book.clock() - at)))
-            .unwrap_or_default();
-        let way = run_trace::compass(heading);
-        book.note("turn", &format!("doubled back {way}{because}"));
-        self.committed = heading;
-        self.committed_for = 0.0;
-        self.against = 0.0;
     }
 
     /// She walked into somebody: a line at most every so often, with how many went unwritten.

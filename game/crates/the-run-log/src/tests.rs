@@ -1,5 +1,6 @@
 //! **The log changes nothing.** All that a walk is lent is, after a walk that was watched and written down, what it was
-//! before, to the bit; the log takes nothing of the store but its own names, and of the page only its lines' pictures.
+//! before, to the bit; the log takes nothing of the store but its own names, and of the page only a picture that is
+//! asked for.
 //!
 //! What a part is lent here is a shared borrow, so the compiler rules out every plain write; what this holds is that
 //! nothing asked of it changes it from inside. That the whole game plays the same with the log as without is the root's
@@ -18,7 +19,6 @@ fn busy() -> Rig {
     rig.routes = Some(Routes {
         corridor: vec![Cell::new(8, 3)],
         branches: vec![1],
-        cells: vec![Cell::new(0, 0)],
     });
     rig.contact = Some(at(9, 4));
     let def = rig.rows.all()[0].clone();
@@ -39,7 +39,7 @@ fn lent(rig: &Rig) -> String {
 #[test]
 fn a_walk_watched_and_written_down_leaves_all_that_it_is_lent_as_it_was() {
     let mut walk = Walking::on(busy());
-    session::picture_asked(&mut walk.book, "here", &mut walk.page);
+    session::picture_asked(&mut walk.book, "here", "one", &mut walk.page);
     let mut store = FakeStore::default();
     store.write("the save", "day 4");
     let mut keeping = Keeping::open(&store);
@@ -69,7 +69,7 @@ fn a_walk_watched_and_written_down_leaves_all_that_it_is_lent_as_it_was() {
     let before = lent(&walk.rig);
     walk.end(DayResult::LostHardFail, "car", "It never slowed down.");
     keeping.keep(&mut store, &walk.book.take_lines());
-    assert_eq!(lent(&walk.rig), before, "the day's end and its picture");
+    assert_eq!(lent(&walk.rig), before, "the day's end");
     assert!(walk.page.counts.is_empty() && walk.page.start.is_empty());
     assert_eq!(store.read("the save").as_deref(), Some("day 4"));
     let others = store.0.iter().filter(|(key, _)| key != "the save");

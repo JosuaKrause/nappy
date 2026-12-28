@@ -5,9 +5,8 @@ extends Node
 ## Set in the environment: `LOG_OUT`, the file, and `LOG_CASE`, the case's name in `CASES`.
 ##
 ## A number is the 8 bytes of a `float` in hex. In a step a line that is as it was is left out (`_keep`); the test of
-## `the-run-log` reads them (`crates/the-run-log/tests/old_game.rs`), which says what each holds. A day's map is
-## written where the old game hands its picture to be written (`Maps`): the picture a pixel a tile (`I`), and all
-## that the drawing read that no step says (`J`).
+## `the-run-log` reads them (`crates/the-run-log/tests/old_game.rs`), which says what each holds. Of what the day
+## placed only the rows are written (`V`), which the day's summary names.
 
 const MAIN := "res://scenes/main.tscn"
 const MainScript := preload("res://src/main.gd")
@@ -27,6 +26,16 @@ const CASES: Dictionary[String, Array] = {
 		["walking", "keys move_down"], [20, "keys move_right run"], [45, "car"], ["screen", "continue"],
 		["walking", "keys move_down"], [20, "calm"], [45, "keys"], [45, "sidewalk"], [5, "sleep"], [5, "home"],
 		["screen", "continue"], ["walking", "keys move_down"], [30, "stop"]],
+	# A stand over a day's end: lost while she stands, stood on at her door, and moved on after.
+	"stand": [
+		["title", "press_title"], ["walking", "keys move_down"], [25, "keys"], [90, "cry"], ["screen", "continue"],
+		["walking", "keys"], [135, "keys move_down"], [20, "keys"], [90, "cry"], ["screen", "continue"],
+		["walking", "keys"], [300, "keys move_down"], [15, "stop"]],
+	# Somebody in her way, and a horn, in the step in which a car strikes her.
+	"strike": [
+		["title", "press_title"], ["walking", "keys move_down"], [45, "crowded_car"], ["screen", "continue"],
+		["walking", "keys move_down"], [100, "crowded_car"], ["screen", "continue"],
+		["walking", "keys move_down"], [10, "stop"]],
 	# A walk with turns back, a run, standing, pressing on a wall, and time to meet what is near.
 	"walk": [
 		["walking", "keys move_down"], [20, "keys move_right"], [66, "keys move_left"], [30, "keys move_right"],
@@ -51,13 +60,6 @@ var _logged := 0
 var _told := PackedStringArray()
 var _planned := false
 var _numbers: Dictionary[int, int] = {}
-var _maps: Maps
-## The number each row of tiles of a picture has been written under.
-var _rows: Dictionary[String, int] = {}
-## The number each color of a picture has been written under.
-var _colors: Dictionary[String, int] = {}
-
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = LAST
@@ -89,18 +91,6 @@ class InItsTurn extends Node:
 		calls.call()
 
 
-## Where the old game hands a day's picture to be written: it is kept here and nowhere else.
-class Maps extends TelemetryPictureWriter:
-	var calls: Callable
-
-	func _init(callback: Callable) -> void:
-		calls = callback
-
-	func write(image: Image, path: String) -> void:
-		if path.contains("/maps/"):
-			calls.call(path.get_file().get_basename(), image)
-
-
 func _listen() -> void:
 	EventBus.return_phase_started.connect(func() -> void: _told.append("asleep"))
 	EventBus.baby_state_changed.connect(func(state: int) -> void: _told.append("baby %d" % state))
@@ -127,77 +117,12 @@ func _given() -> String:
 	return _n([crowd.sources().total_at(here), events.excitement_sources().total_at(here)])
 
 
-## A picture of the grid: its rows of tiles, each by the number of a row written before (`Y`), a row being its tiles'
-## colors, a run of one color as its length and the number of a color written before (`F`). Every mark of the old picture is whole tiles, which is held
-## here, so a pixel a tile says all of it.
-func _say_a_map(named: String, image: Image) -> void:
-	var across := image.get_width() / TelemetryMap.SCALE
-	var down := image.get_height() / TelemetryMap.SCALE
-	var data := image.get_data()
-	var rows := PackedStringArray()
-	for y in down:
-		var runs := PackedStringArray()
-		var last := -1
-		var count := 0
-		for x in across:
-			var at := (y * TelemetryMap.SCALE * image.get_width() + x * TelemetryMap.SCALE) * 3
-			var color := _color_number(data.slice(at, at + 3).hex_encode())
-			for dy in TelemetryMap.SCALE:
-				for dx in TelemetryMap.SCALE:
-					var other := at + (dy * image.get_width() + dx) * 3
-					if data[other] != data[at] or data[other + 1] != data[at + 1] \
-							or data[other + 2] != data[at + 2]:
-						push_error("log: a tile of the picture is of two colors")
-			if color != last and count > 0:
-				runs.append("%d:%d" % [count, last])
-				count = 0
-			last = color
-			count += 1
-		runs.append("%d:%d" % [count, last])
-		var row := ",".join(runs)
-		if not _rows.has(row):
-			_rows[row] = _rows.size()
-			_lines.append("Y " + row)
-		rows.append(str(_rows[row]))
-	_say_what_a_map_reads()
-	_lines.append("I %s %d %d %s" % [named, across, down, " ".join(rows)])
-
-
-func _color_number(color: String) -> int:
-	if not _colors.has(color):
-		_colors[color] = _colors.size()
-		_lines.append("F " + color)
-	return _colors[color]
-
-
-## What the drawing read that no step says: the closed tiles, the routes' cells and what the day placed as it stands.
-func _say_what_a_map_reads() -> void:
-	var city: City = _main.get("_city")
-	var map := city.map()
-	var closed := PackedStringArray()
-	for tile: Vector2i in map.closed_tile_set():
-		closed.append("%d,%d" % [tile.x, tile.y])
-	_keep("Jc", "J closed " + " ".join(closed))
-	var tree: RouteTree = city.streets().route_tree()
-	var cells := PackedStringArray()
-	if tree != null:
-		for cell in tree.cells():
-			cells.append("%d,%d" % [cell.x, cell.y])
-	_keep("Jr", "J cells " + " ".join(cells))
-	_say_plans()
-
-
-## What the day has placed, each a line where it is new or has moved.
+## What the day has placed, each a line where its row is new.
 func _say_plans() -> void:
 	var events: EventManager = _main.call("_event_source")
 	var plans := events.plans()
 	for i in plans.size():
-		var plan := plans[i]
-		var at := plan.placed_at()
-		var numbers := [at.x, at.y]
-		for point in plan.walks():
-			numbers.append_array([point.x, point.y])
-		_keep("V%d" % i, "V %d %s %d %s" % [i, plan.row_id(), plan.role(), _n(numbers)])
+		_keep("V%d" % i, "V %d %s" % [i, plans[i].row_id()])
 
 
 static func _n(numbers: Array) -> String:
@@ -242,11 +167,6 @@ func _a_walk(spec: DaySpec, world: DayWorld) -> void:
 		var key := closure.street_key()
 		_lines.append("C %d %d %d %d" % [closure.kind(), key.x, key.y, key.z])
 	_planned = true
-	# In place before the session writes the dawn's picture, which it does after this.
-	if _maps == null:
-		var run_log: Telemetry = _main.get("_run_log")
-		_maps = Maps.new(_say_a_map)
-		run_log.use_pictures(_maps)
 
 
 func _player() -> Stroller:
@@ -309,13 +229,6 @@ func _say_step_lines() -> void:
 			badges.append("%s %s" % [badge.logged_name(), _n([badge.distance(), badge.approach()])])
 	_keep("G", "G " + "|".join(badges))
 	_say_plans()
-	var reached := PackedStringArray()
-	var plans := events.plans()
-	for i in plans.size():
-		var plan := plans[i]
-		if plan.is_placed() and plan.is_in_the_world() and plan.field_reaches(here):
-			reached.append(str(i))
-	_keep("U", "U " + " ".join(reached))
 	var resistance: ResistanceDirector = _main.get("_resistance")
 	if resistance != null:
 		var at := resistance.contact_position()
@@ -450,6 +363,11 @@ func _act(words: PackedStringArray) -> void:
 					crowd.set("_striker", agent)
 					break
 			EventBus.hard_fail_triggered.emit("car_strike")
+		"crowded_car":
+			# Both are told ahead of the strike, in its step, as a crossing with people on it does by itself.
+			EventBus.crowd_bumped.emit(_player().global_position)
+			EventBus.car_near_miss.emit(_player().global_position)
+			_act(PackedStringArray(["car"]))
 		"home":
 			_put_her(func(map: CityMap, at: Vector2) -> bool:
 				return map.tile_type_at_world(at) == GameEnums.TileType.HOME)

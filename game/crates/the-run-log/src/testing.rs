@@ -46,12 +46,11 @@ pub(crate) fn at(x: i32, y: i32) -> Vec2 {
     lattice().grid().rect_of(CellRect::new(x, y, 1, 1)).center()
 }
 
-/// Routes that run over these cells, with these tiles their own and these branches on every tile.
+/// Routes with these tiles their own and these branches on every tile.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Routes {
     pub corridor: Vec<Cell>,
     pub branches: Vec<i64>,
-    pub cells: Vec<Cell>,
 }
 
 impl Strands for Routes {
@@ -60,9 +59,6 @@ impl Strands for Routes {
     }
     fn branches_on(&self, _tile: Cell) -> Vec<i64> {
         self.branches.clone()
-    }
-    fn cells(&self) -> Vec<Cell> {
-        self.cells.clone()
     }
 }
 
@@ -227,8 +223,7 @@ impl Walking {
         let now = self.rig.now();
         let streets = self.rig.streets();
         let walk = self.rig.walk(&now, &streets);
-        self.observer
-            .step(&mut self.book, &walk, told, delta, &mut self.page);
+        self.observer.step(&mut self.book, &walk, told, delta);
     }
 
     pub(crate) fn step(&mut self, delta: f64) {
@@ -247,13 +242,7 @@ impl Walking {
         let streets = self.rig.streets();
         let walk = self.rig.walk(&now, &streets);
         let how = (result, cause, reason);
-        session::day_ended(
-            &mut self.book,
-            &mut self.observer,
-            &walk,
-            how,
-            &mut self.page,
-        );
+        session::day_ended(&mut self.book, &mut self.observer, &walk, how);
     }
 
     /// What has been written since the last ask: each line's kind and words.
