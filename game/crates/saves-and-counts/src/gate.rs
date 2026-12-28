@@ -18,8 +18,8 @@ pub struct Gate {
 }
 
 impl Gate {
-    /// The gate of the page this build runs in. `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web` is false
-    /// where the game runs outside a browser.
+    /// The gate of the page this build runs in. `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web`
+    /// is false where the game runs outside a browser.
     pub fn of(has_taken_over: bool, config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {
             may_send: has_taken_over

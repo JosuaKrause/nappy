@@ -1,8 +1,8 @@
 //! Replaces `src/build_info.gd`: which build of the game this is.
 
 /// **Whether the new game has taken the old one's place.** Until it has, its page is one for trying out: it counts
-/// nothing, keeps its run log without being asked, keeps everything in the browser under names of its own and leaves the
-/// old game's save alone. The switch sets it, once, here, among its other steps:
+/// nothing, keeps its run log without being asked, keeps everything under names of its own, which the released game
+/// never reads, and leaves the old game's save alone. The switch sets it, once, here, among its other steps:
 /// docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md has them all.
 pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
 
