@@ -164,7 +164,7 @@ impl Today {
             held: HeldStreets::default(),
             closure_tree_pits: CellSet::new(),
             seal_tree_pits: CellSet::new(),
-            blocked: BlockedLayer::default(),
+            blocked: BlockedLayer::of_a_map(map.size_in_tiles()),
             record_version: 0,
         };
         let posts: Vec<Cell> = map.post_tiles().iter().copied().collect();
@@ -240,7 +240,7 @@ impl Today {
                     barrier.insert(*tile);
                 }
             }
-            let grid = ReachabilityGrid::build(CityNow { map, today: self }, None);
+            let grid = CityNow { map, today: self }.lattice_grid();
             let doorstep = map.grid().tile_at(map.doorstep_world_position());
             let reached = grid.flood(&[doorstep], &barrier);
             for closure in &streets {
@@ -614,6 +614,19 @@ impl<'a> CityNow<'a> {
 }
 
 impl CityNow<'_> {
+    /// The ground as built with the posts on it, contracted ([`ReachabilityGrid::build`] for [`Mover::lattice`]). It knows
+    /// of nothing a day puts down, so the map keeps it, and whoever floods it hands in what is shut.
+    pub fn lattice_grid(&self) -> Rc<ReachabilityGrid> {
+        self.map
+            .grid_of_the_lattice(|| ReachabilityGrid::build(*self, Some(Mover::lattice())))
+    }
+
+    /// The same with the posts left open ([`Mover::ground`]), which the routes grow on.
+    pub fn ground_grid(&self) -> Rc<ReachabilityGrid> {
+        self.map
+            .grid_of_the_ground(|| ReachabilityGrid::build(*self, Some(Mover::ground())))
+    }
+
     /// Every tile's type as `tile_at()` answers it, a byte a tile, row by row (a tile's place is `y *
     /// size_in_tiles().x + x`): what a whole-map reader that would ask `tile_at()` of every tile takes in one call.
     /// A map answering as its own grid hands the grid; one showing a stretch or a recipe's rectangle only is asked

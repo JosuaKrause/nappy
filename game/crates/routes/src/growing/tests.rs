@@ -6,6 +6,7 @@ use crate::drawn::{
     key, lay_a_court, lay_a_park, on, painted, stand_the_station, streets, streets_of, wall_off,
 };
 use base::{CellRect, CitySizes, OrderedMap, StreetKind, TileType};
+use facts::Mover;
 use facts::{CityDraft, CityMap, PrecinctSpan, Tile, Today};
 
 const HOME: Cell = Cell::new(5, 5);
