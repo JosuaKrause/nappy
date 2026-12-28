@@ -45,8 +45,7 @@ one into another branch than main and one that conflicts with main are refused. 
 has a run or a green `test`, and 1 otherwise, naming each that has not.
 
   --again             Ask even where the head has a green or a red `test` or a run under way (which
-                      the new one cancels): after a failure that was the machine's, or a changed
-                      label a check reads.
+                      the new one cancels): after a failure that was the machine's.
   --dry-run           Say what would be asked for; writes nothing.
 
   tools/request-ci.sh 2893

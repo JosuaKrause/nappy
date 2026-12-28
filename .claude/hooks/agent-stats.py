@@ -62,7 +62,9 @@ def record(payload):
             msg = d.get("message") or {}
             usage = msg.get("usage") or {}
             tokens = max(tokens, sum(usage.get(k, 0) or 0 for k in USAGE_KEYS))
-            model_id = msg.get("model") or model_id
+            name = msg.get("model")
+            if name and not name.startswith("<"):  # "<synthetic>" is the harness's own turn
+                model_id = name
             tools += sum(1 for c in msg.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use")
         row.update({"tokens": tokens, "tools": tools, "model_id": model_id})
     else:

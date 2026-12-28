@@ -134,7 +134,7 @@ builder per pull request (inbox #2106 in azure-stork).
 - **A helper's model is the model table's row for its task** (**orchestrating**), with no fixed model
   per kind of task; a review helper takes the review row of the pull request it reviews (the table has
   the rows: Opus for a play-changing, design or drawing pull request, a change to what a rule says
-  and anything Fable designed; Sonnet for a queue update, a skill's wording alone or a small delta).
+  and what was built from a design; Sonnet for a queue update, a skill's wording alone or a small delta).
 - **A helper that runs the game counts as its parent's own run**: each agent holds one Godot run at a
   time ("Machine"), and a parent and its helpers share that one, so the parent waits for a helper's
   run as for its own.
