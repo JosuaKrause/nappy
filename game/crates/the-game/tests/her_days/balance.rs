@@ -100,7 +100,10 @@ fn the_main_road_never_settles_her() {
     let (play, settled) = settles(&run, street, ARTERIAL_WINDOW, &made);
     assert_eq!(settled, None, "she settled on the main road");
     let meter = play.day().baby().now().sleepiness;
-    assert!(meter < tuning::METER_MAX, "the meter reads {meter}");
+    // The noise stops the meter within seconds: with nothing to hear the street alone would have carried it on for
+    // the whole window.
+    let early = tuning::SLEEPINESS_GAIN_WALKING * ARTERIAL_WINDOW * 0.25;
+    assert!(meter < early, "the meter reads {meter}, {early} at most");
 }
 
 /// The day's one usable calm ground, checked against the crowd and the events together. The days are one run's, each
