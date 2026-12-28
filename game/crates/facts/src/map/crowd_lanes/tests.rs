@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::map::city_map::PrecinctSpan;
-use base::CitySizes;
+use base::{CitySizes, tuning};
 
 fn lattice() -> StreetLattice {
     StreetLattice::new(&CitySizes::of_the_game(), None)
@@ -225,6 +225,28 @@ fn the_main_road_is_the_busiest_and_a_precinct_is_busy_on_foot_only() {
     let text = format!("busy:{}:v:1", map.city_seed());
     let drawn = Random::new(base::hash::hash_text(&text)).randf_range(0.5, 1.7);
     assert_eq!(busy(true, 1, false), drawn);
+}
+
+/// There is exactly one main road: every other street, up the picture and across it, the one across of the same number
+/// too, is quieter for cars.
+#[test]
+fn there_is_one_main_road_and_every_other_street_is_quieter() {
+    let city = streets(3, 3, None);
+    let map = city.laid();
+    let main = CrowdLanes::busyness_for(map, true, 3, true);
+    for (vertical, blocks) in [
+        (true, tuning::CITY_BLOCKS.x),
+        (false, tuning::CITY_BLOCKS.y),
+    ] {
+        for index in 0..CrowdLanes::corridor_count(blocks.into()) {
+            let busy = CrowdLanes::busyness_for(map, vertical, index, true);
+            if vertical && index == 3 {
+                assert_eq!(busy, main);
+            } else {
+                assert!(busy < main, "{vertical} {index}: {busy} of {main}");
+            }
+        }
+    }
 }
 
 #[test]

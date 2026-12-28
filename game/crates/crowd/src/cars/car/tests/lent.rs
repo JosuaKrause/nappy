@@ -165,6 +165,8 @@ pub struct Says {
     pub over: f64,
     pub ways: RefCell<Vec<(String, usize)>>,
     pub reaches: RefCell<Vec<f64>>,
+    /// The way handed with each of those.
+    pub set_off_ways: RefCell<Vec<DrivenWay>>,
     pub curbs: RefCell<Vec<BerthAsk>>,
 }
 
@@ -181,8 +183,9 @@ impl PastHer for Says {
             .push((format!("{brakes:?}"), near.len()));
         self.of
     }
-    fn may_set_off(&self, _: &DrivenWay, _: &HerOnTheStreet, reach: f64) -> bool {
+    fn may_set_off(&self, way: &DrivenWay, _: &HerOnTheStreet, reach: f64) -> bool {
         self.reaches.borrow_mut().push(reach);
+        self.set_off_ways.borrow_mut().push(way.clone());
         self.may_set_off
     }
     fn berth_beside(&self, asked: &BerthAsk) -> f64 {
@@ -219,6 +222,7 @@ impl Round {
                 over: 0.0,
                 ways: RefCell::default(),
                 reaches: RefCell::default(),
+                set_off_ways: RefCell::default(),
                 curbs: RefCell::default(),
             },
             curbs: FakeTraffic::default(),
