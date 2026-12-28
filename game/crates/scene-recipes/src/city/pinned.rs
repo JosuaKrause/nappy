@@ -371,3 +371,6 @@ fn anchors(
     }
     anchors
 }
+
+#[cfg(test)]
+mod tests;

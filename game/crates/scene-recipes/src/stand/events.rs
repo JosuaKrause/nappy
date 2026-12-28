@@ -256,3 +256,6 @@ fn sent_to_her(
     (is_passable && ahead.is_equal_approx(at) && is_clear)
         .then(|| EventPlan::new(row, at, &[ahead]))
 }
+
+#[cfg(test)]
+mod tests;

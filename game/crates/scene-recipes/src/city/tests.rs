@@ -83,7 +83,7 @@ fn refused(recipe: &Json) -> String {
 }
 
 /// A whole city with nothing pinned, whose power station may stand on the blocks (8, 1) and (9, 1).
-fn plain() -> Json {
+pub(crate) fn plain() -> Json {
     json(
         r#"{"version": 1, "name": "small", "seed": 7, "extent": {"scope": "full"},
         "city": {"context_seed": 1917503}, "anchors": {"start": "doorstep"}, "setup": {"day": 1}, "playback": {}}"#,

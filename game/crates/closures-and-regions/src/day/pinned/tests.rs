@@ -1,6 +1,7 @@
 use super::*;
-use crate::drawn::{City, city, city_with, key, tree_along};
+use crate::drawn::{City, PARKS, city, city_with, key, tree_along};
 use base::tuning::DAY_LENGTH_SECONDS;
+use base::{CellRect, TileType};
 use facts::CityFixtures;
 use rows::DaySpec;
 
@@ -59,4 +60,34 @@ fn each_rule_of_the_day_refuses_what_breaks_it() {
         [NotClosed::CutsHerOff(free)],
         "no park is left to reach"
     );
+}
+
+#[test]
+fn a_second_closure_is_judged_with_the_first_one_shut() {
+    // Houses across the whole city south of her, but for two streets: the one way to the second calm area and the other.
+    let city = city_with(&[PARKS[1], PARKS[2]], |draft| {
+        let lattice = crate::drawn::lattice();
+        let row = lattice.block_rect(Cell::new(0, 7));
+        let width = lattice.map_tiles().x;
+        draft.fill_rect(
+            CellRect::new(0, row.position.y, width, row.size.y),
+            TileType::Building,
+        );
+        for x in [4, 5] {
+            let from = lattice.block_rect(Cell::new(x - 1, 7)).end().x;
+            let to = lattice.block_rect(Cell::new(x, 7)).position.x;
+            let gap = CellRect::new(from, row.position.y, to - from, row.size.y);
+            draft.fill_rect(gap, TileType::Sidewalk);
+        }
+        draft.lay_fixtures(CityFixtures::none());
+    });
+    let (west, east) = (key(4, 7, true), key(5, 7, true));
+    let works = |street| (street, ClosureKind::Roadworks);
+    for street in [west, east] {
+        let alone = pinned(&city, 2, &[works(street)]);
+        assert_eq!(alone.refused, [], "each may close alone");
+    }
+    let found = pinned(&city, 2, &[works(west), works(east)]);
+    assert_eq!(found.refused, [NotClosed::CutsHerOff(east)]);
+    assert_eq!(found.closed.len(), 1);
 }

@@ -7,7 +7,8 @@ use base::{Json, RunTrace, StreetId, Vec2, tuning};
 use closures_and_regions::{DayToPlan, plan_walls_and_doors};
 use facts::map::held_streets::HeldFor;
 use facts::{
-    CityNow, CityState, DawnWishes, DayStreets, DayWalk, EventPlan, FireStreets, RunState, Segment, Today,
+    CityNow, CityState, DawnWishes, DayStreets, DayWalk, EventPlan, FireStreets, RunState, Segment,
+    Today,
 };
 use rows::DaySpec;
 use scene_recipes::{Recipe, SceneDay};
@@ -208,7 +209,11 @@ fn what_stands_in_each_scene_is_the_old_games() {
             (name.to_owned(), written(&recipe))
         })
         .collect();
-    assert_eq!(old.len(), 27 + changed.len(), "every recipe and every changed one");
+    assert_eq!(
+        old.len(),
+        27 + changed.len(),
+        "every recipe and every changed one"
+    );
     let mut different = Vec::new();
     for (name, old) in &old {
         let text_of = changed

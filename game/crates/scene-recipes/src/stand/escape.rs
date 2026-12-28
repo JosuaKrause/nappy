@@ -93,9 +93,10 @@ impl Escape {
         };
         let plan = PlanBuilder.build(now, &ask, &mut Random::new(seed))?;
         let among: Vec<&EventPlan> = already.iter().collect();
-        let room = makes
-            .room(now, &RulesAsk::default())
-            .room(now, &plan, plan.role(), tile, &among);
+        let room =
+            makes
+                .room(now, &RulesAsk::default())
+                .room(now, &plan, plan.role(), tile, &among);
         (room.room != f64::NEG_INFINITY).then_some(plan)
     }
 }
