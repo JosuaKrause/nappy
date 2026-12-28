@@ -3394,7 +3394,7 @@ from its field or its speed. *(PLAYTEST-145: "to a human 100ms feels instant, 1s
 react to something" · "the 2.9 is not important"; busy-quail, inbox #569: "1s warning should be
 enough -- there is enough screen space to cross".)* `EventDef::minimum_telegraph()` answers it for
 every non-pursuer warned of before it exists — the cyclist, the fire engine and day
-13's column — and `Tuning.validate_warning()` checks it; a pursuer is held to `validate_pursuit`, and
+13's column — and `EventDef::validate()` checks it; a pursuer is held to the pursuit's own contract there, and
 every other row keeps the minimum its field sets. A field-derived floor is the walk out of a field,
 and a thing warned first has no field to walk out of until it exists, while its place follows her
 all through the badge. The cyclist's second of badge is then 0.51s from 180px out to his 33px reach
@@ -3416,20 +3416,20 @@ are solid") leaves that width untouched; every emitting segment row but the patr
 stationary, so its own forward reach never grows past its spine half-length plus its outer
 radius, and the patrol car's moving field is priced from its centre as a point's is. For a moving
 point — a cat, a dog, a cyclist, a pursuer — the escape she is owed is stated over `outer radius
-· Field.scale(e)` (a full forward-reach clearance for a row faster than a walk) or `(outer radius
-− inner radius) · Field.scale(e)` (a band clearance for a slower one), `e` from the row's own
+· field::scale(e)` (a full forward-reach clearance for a row faster than a walk) or `(outer radius
+− inner radius) · field::scale(e)` (a band clearance for a slower one), `e` from the row's own
 route speed (`RouteSpec::speed()`) or `PursuitSpec::speed()`: `tuning::required_telegraph_time()`
-and `Tuning.validate_pursuit()` are the two places this is stated, and every row in the catalogue
+and `EventDef::validate()` are the two places this is stated, and every row in the catalogue
 whose forward reach grew past what its telegraph already bought had its `telegraphs_for()`
 re-derived — never its radii — to the new minimum plus the margin it already carried. What
 changes for a "how far" rule that reads the outer radius alone rather than a band width — the
-lethal clearance a placement keeps, the streaming radius, `expected_impact_at()`'s early-out — is
+lethal clearance a placement keeps, the streaming radius, `expected_impact()`'s early-out — is
 `EventDef::field_reach()`: a segment's along-axis reach unchanged, or a moving point's own forward
 reach.
 
 ### The contract is per event, and the player experiences the sum
 
-`validate_event()` checks each row in isolation. At one event per block the outer radii routinely
+`EventDef::validate()` checks each row in isolation. At one event per block the outer radii routinely
 overlap — `firefight` alone reaches 374px against a block period of 624px up the screen and 608px across it — so **walking out of one
 field can mean walking into another**, and nothing in the catalogue can see that. This is how the
 density breaks quietly, and which half of it is a problem is worth being exact about:
@@ -3443,8 +3443,7 @@ density breaks quietly, and which half of it is a problem is worth being exact a
 So the rule the scheduler enforces at placement is: **nothing else happens inside a lethal
 event's field.** A lethal event keeps its whole outer radius clear of every other event,
 and it is the one spacing rule with no fallback — a firefight that cannot find room is simply
-not placed. `tests/test_masts.gd` holds one case of it (a queued mast is never generated inside a
-planned lethal field) and `tests/test_events_costs.gd` holds who is exempt. **No suite walks a
+not placed. **No suite walks a
 planned day for the rule, because a walk would find no field to ask.** `event_rules::role_for()`
 gives a lethal row placed on a tile the `BlockerRole::Wall` role unless the row is a one-shot, a scenery row or
 an ambient one (the last two keep the role `NONE`, as does a plan built without `give_role()`),
@@ -3458,7 +3457,7 @@ once (`UnitDraw`); a slot the dawn, the tutorial route's phase or a walk drawn w
 off (`DaySpec::draws_before_she_sets_off()`) decided is already filled. Only a slot still
 unknown draws while she walks, so no draw is made to wait for him or to keep out of his way. A row a dawn phase or a unit places whose plan keeps its
 field clear (`EventPlan::keeps_its_field_clear()`: it ends the day, is not a wall and does not
-pursue) adds the walk, in `tests/test_events_scheduler.gd`, which holds the planned days.
+pursue) adds the walk, over planned days.
 
 Two cases are exempt, and both are about the field having no fixed place to keep clear of
 anything. **Off the day's corridor**, where the whole point of the ground is that she should not
@@ -3470,7 +3469,7 @@ than sitting on a tile the day chose, so there is no ground for the rule to be s
 lethal radius with them wherever she is, and `EventPlan::keeps_its_field_clear()` says so by name
 rather than leaving it to follow from the `BlockerRole::Wall` case by coincidence.
 
-**The exemptions above are about a field's spacing from other fields, and never about her start.** No lethal row is placed inside the clearance of where she steps out, a waiting pursuer included (the charging dog that stands where it is put until she comes close, exempt from the spacing above, is kept clear of her start like every other row). Where a day puts her down (`CityMap::stepping_out_position()`, just below her door) is handed to every dawn phase that can place a lethal row (`DawnContext.ground_she_starts_on()`: the units' draw `DawnDraw`, the scripted rows `DawnScripted` such as the firefight, and the roadblock phase `DawnRoadblocks`), and to the resistance director, which stands the alley robber a chalk mark sets at dawn from day 6 (`ResistanceDirector._maybe_set_a_trap()`); none is offered a lethal row on the tiles within `EventScheduler.clearance_around_her()` of it. The tutorial, ambient, spoiler, mast and scar phases (`DawnTutorial`, `DawnAmbient`, `DawnSpoilers`, `DawnMasts`, `DawnScars`) place no lethal row and are not handed it. The radius is the whole outer radius and half a tile, the radius the doubled exclamation mark is raised over her at (PLAYTEST-94 9), so no warning shows on her first frame and a player who stands still is not charged. It is refused at the candidate loop, as the escape's is, never moved afterwards, and reaches as far as the row's own radius, which a rule about the tiles beside the home street does not. `tests/test_events_start_clearance.gd` holds it on a hand-drawn map for the charging dog, on a generated day 13 for the firefight and the roadblock, and on every day of several runs started as the game starts one; `tests/test_resistance_traps.gd` holds it for the alley robber, on a door laid where the doorstep rule alone lets him stand.
+**The exemptions above are about a field's spacing from other fields, and never about her start.** No lethal row is placed inside the clearance of where she steps out, a waiting pursuer included (the charging dog that stands where it is put until she comes close, exempt from the spacing above, is kept clear of her start like every other row). Where a day puts her down (`CityMap::stepping_out_position()`, just below her door) is handed to every dawn phase that can place a lethal row (`dawn-phases/src/given.rs`: the units' draw `draw.rs`, the scripted rows `scripted.rs` such as the firefight, and the roadblock phase `roadblocks.rs`), and to the resistance, which stands the alley robber a chalk mark sets at dawn from day 6 (`resistance/src/tasks/mark.rs`); none is offered a lethal row on the tiles within `event_rules::clearance_around_her()` of it. The tutorial, ambient, spoiler, mast and scar phases (`tutorial.rs`, `ambient.rs`, `spoilers.rs`, `masts.rs`, `scars.rs`) place no lethal row and are not handed it. The radius is the whole outer radius and half a tile, the radius the doubled exclamation mark is raised over her at (PLAYTEST-94 9), so no warning shows on her first frame and a player who stands still is not charged. It is refused at the candidate loop, as the escape's is, never moved afterwards, and reaches as far as the row's own radius, which a rule about the tiles beside the home street does not. `the_judge_takes_the_roomiest_and_stands_nothing_near_where_she_steps_out` (`dawn-phases/src/scripted/tests.rs`) and `at_dawn_he_stands_clear_of_where_she_steps_out` (`resistance/src/tasks/guard/tests.rs`) hold two cases of it.
 
 ## What an event actually costs
 
@@ -3501,7 +3500,7 @@ line is warned of before it exists, or created at once where it does not telegra
 created just off screen with its telegraph spent, so it meets her at its own intensity from its
 first frame; the pass columns of `docs/COSTS.md` are measured from that creation, at the closest it
 is ever made (`offscreen::min_boundary()`), and a pulsing one at the point of its beat it is
-created at (`EventSpawner.age_when_warned()`). The dog walker the director sends is the row she
+created at (`EventDef::age_when_warned()`). The dog walker the director sends is the row she
 would come upon, put just ahead of her, and is created at a point of its bark drawn on the
 director's stream, so it is priced as the row she walks up to is, its pass averaged over its bark
 ("The dog walker, the patrol and the convoy are sent ahead of her").
@@ -3516,10 +3515,10 @@ the intensity is at the centre*:
 
 - **Its cost is computed from the birds**, not from one disc. Priced as a disc it reads roughly
   twice its true figure and breaks the running rule on a row that in fact keeps it, which is
-  exactly the kind of silent breakage that rule exists to catch. `tests/test_events_costs.gd`
+  exactly the kind of silent breakage that rule exists to catch. `rows/tests/catalogue_rules.rs`
   prices the flock through the same `walk_through_cost()`, so the two cannot drift.
 - **The straight line through the middle is not the whole story for it.** Walked against the real
-  instance it costs several times as much through the centre as eighty pixels off it, and nothing
+  event it costs several times as much through the centre as eighty pixels off it, and nothing
   at all at the rim. Every other row falls away gently from the middle; a flock is a hot spot with
   a wide quiet margin, and that gradient is the reason to build it out of eleven sources rather
   than one.
@@ -3529,7 +3528,7 @@ large:
 
 - **An ordinary footway is net recovery to walk, and visibly so.** The quietest pavement in the
   city charges 70–120 points of crowd over a forty-second walk against a decay that pays back 240
-  — measured over three seeds by `tests/probes/m117_decay.gd`, which is what to run again when a
+  — measured over three seeds, and to be measured again when a
   rate moves. So an authored row on an ordinary street is very nearly the *whole* of what that
   stretch costs, which is what the table's own figures assume.
 - **The middle of a pavement is the cheapest line along it**, by `CrowdLanes::SIDEWALK_LANE_SPREAD`,
@@ -3542,7 +3541,7 @@ That last point is the one to carry: the cost of a route is not only the events 
 table alone is answering a narrower question than it thinks.
 
 **No cue says which rows carry a caret, because no row does.** The caret is decided in play
-from a source's own projected course at wherever she is standing — `expected_impact_at()`
+from a source's own projected course at wherever she is standing — `expected_impact()`
 against `tuning::EXPECTED_IMPACT_POINTS`, `will_be_lethal()` for the doubled red — so the same
 row reads red on one approach and carries nothing on another, and a stationary row never
 carries one at all; see "Showing the danger".
@@ -3559,7 +3558,7 @@ free on purpose, and the crews are one decision rather than two: the same field 
 ground. `chatting_mother` and `checkpoint_hut` are the
 **detainers**, whose price is not their field at all: coming close locks her movement and charges
 `tuning::CHAT_EXCITEMENT` flat over the hold, so a disc sized to clear the walking decay as well
-would be charging the same body twice. `tests/test_events_costs.gd` names both lists, and holds
+would be charging the same body twice. `rows/tests/catalogue_rules.rs` names both lists, and holds
 the detainers to charging their capture instead — an exemption that owes no check of its own is
 a way of not being tested.
 `construction`, `delivery_van` and `barricade` sit well below zero for a different reason: **a
