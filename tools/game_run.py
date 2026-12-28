@@ -8,6 +8,9 @@ of the page's address, which `game/crates/the-game/src/words.rs` reads back as f
 **The list of flags is the rows'** (the `DEV_FLAG_TABLE` and `DEV_FLAG_VALUES` of
 `game/crates/rows/src/dev_flags.rs`, read live). Which of them the new page does nothing with yet is
 `NOT_YET`, here: whoever has the root act on one takes its name out.
+
+`--help` is answered under the machine's own `python3` too, which `tools/game.sh` asks where uv is missing:
+what it reaches stays 3.9's.
 """
 
 from __future__ import annotations
@@ -21,14 +24,12 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import FrameType
-
-import ci_classify
-import lib_platform
 
 ROOT = Path(__file__).resolve().parent.parent
 DEV_FLAGS = "game/crates/rows/src/dev_flags.rs"
@@ -154,7 +155,7 @@ def between(text: str, marker: str) -> str:
 def known_flags(root: Path = ROOT) -> dict[str, str]:
     """Every flag of the game with its arity code: the count of words it takes, `?`, `w?` or `*` behind it."""
     words = between(doc_comment(root), "DEV_FLAG_TABLE").split()
-    return dict(zip(words[::2], words[1::2], strict=True))
+    return dict(zip(words[::2], words[1::2]))
 
 
 def value_forms(root: Path = ROOT) -> dict[str, tuple[str, str]]:
@@ -177,7 +178,7 @@ def has_the_form(value: str, form: str) -> bool:
     ranges, numbers = form.split(parted), value.split(parted)
     if len(ranges) != len(numbers):
         return False
-    for bounds, number in zip(ranges, numbers, strict=True):
+    for bounds, number in zip(ranges, numbers):
         least, most = bounds.split("..")
         written = r"[0-9]*\.?[0-9]+" if "." in least + most else r"[0-9]+"
         if not re.fullmatch(written, number) or not float(least) <= float(number) <= float(most):
@@ -414,16 +415,23 @@ def chrome(given: str | None) -> str:
         if not found:
             raise Failed(f"no browser to run at {named}")
         return found
+    import lib_platform
+
     mac: tuple[str, ...] = MAC_CHROMES if lib_platform.platform_name() == "darwin" else ()
     for candidate in (*CHROMES, *mac):
         found = shutil.which(candidate)
         if found:
             return found
-    raise Failed("no Chrome on this machine: name one with --browser PATH or NAPPY_CHROME")
+    raise Failed(
+        "no Chrome on this machine (on a Mac: brew install --cask google-chrome); or name one with --browser PATH "
+        "or NAPPY_CHROME"
+    )
 
 
 def fingerprint(root: Path) -> str:
     """What the page is made of, as `tools/ci_classify.py` lists it for CI: each file's name, size and time."""
+    import ci_classify
+
     digest = hashlib.sha256(os.environ.get("NAPPY_BUILD", "").encode())
     for part in sorted({*ci_classify.PAGE_INPUTS, *ci_classify.PAGE_PARTS}):
         top = root / part
@@ -473,6 +481,8 @@ def built_page(build: bool, root: Path = ROOT) -> Iterator[Path]:
 
 
 def open_in_the_browser(address: str) -> None:
+    import lib_platform
+
     opener = "open" if lib_platform.platform_name() == "darwin" else "xdg-open"
     try:
         subprocess.Popen([opener, address], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -497,7 +507,10 @@ def serve(asked: Asked, root: Path = ROOT) -> None:
             print(f"The new game is at {address}\nCtrl-C stops it.", flush=True)
             if asked.opens:
                 open_in_the_browser(address)
-            server.wait()
+            status = server.wait()
+            # Ctrl-C reaches the server too, which may end first: this command's own stop comes within the second.
+            time.sleep(1)
+            raise Failed(f"the server ended by itself (status {status})")
         finally:
             server.kill()
             server.wait()

@@ -76,7 +76,20 @@ case "${1:-}" in
     --help|-h) usage; exit 0 ;;
     serve|shot)
         # Their words and their help are tools/game_run.py's, which builds with `page` below.
-        command -v uv >/dev/null 2>&1 || { echo "tools/game.sh: $1 needs uv on the PATH" >&2; exit 127; }
+        if ! command -v uv >/dev/null 2>&1; then
+            # The help is had without uv, from the machine's own Python: a first start looks there.
+            for word in "$@"; do
+                case "$word" in --help|-h) exec python3 "$root/tools/game_run.py" "$@" ;; esac
+            done
+            cat >&2 <<NEEDS
+tools/game.sh: $1 needs uv on the PATH. What a Mac needs for the new game:
+  brew install uv
+  brew install node                    (22 or later for shot)
+  xcode-select --install               Apple's command line tools, for their linker
+  brew install --cask google-chrome    (for shot alone)
+NEEDS
+            exit 127
+        fi
         exec uv run --quiet --project "$root" python "$root/tools/game_run.py" "$@" ;;
     check)
         [[ $# -le 2 ]] || refuse "check takes one crate at most"

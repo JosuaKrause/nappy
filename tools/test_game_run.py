@@ -20,6 +20,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 import game_run
 
@@ -224,13 +225,61 @@ class Commands(unittest.TestCase):
             pass
         self.assertEqual(builds(self.tree), 0)
 
+    def test_a_build_that_fails_serves_nothing(self) -> None:
+        program(self.tree / "tools" / "game.sh", "#!/usr/bin/env bash\nexit 1\n")
+        with self.assertRaisesRegex(game_run.Failed, "not built"), game_run.built_page(True, self.tree):
+            pass
+
+    def test_on_a_mac_the_chrome_of_the_applications_is_found(self) -> None:
+        chrome = self.work / "Google Chrome"
+        program(chrome, "#!/bin/sh\n")
+        with (
+            mock.patch.dict(os.environ, {"NAPPY_PLATFORM": "darwin", "NAPPY_CHROME": "", "PATH": str(self.work / "x")}),
+            mock.patch.object(game_run, "MAC_CHROMES", (str(chrome),)),
+        ):
+            self.assertEqual(game_run.chrome(None), str(chrome))
+
+    def test_a_server_that_ends_by_itself_fails_serve(self) -> None:
+        subprocess.run(["bash", str(self.tree / "tools" / "game.sh"), "page"], check=True)
+        program(self.work / "bin" / "node", "#!/bin/sh\necho http://127.0.0.1:1\nexit 3\n")
+        done = subprocess.run(
+            [sys.executable, str(self.tree / "tools" / "game_run.py"), "serve", "--no-build"],
+            env={**os.environ, "PATH": f"{self.work / 'bin'}{os.pathsep}{os.environ['PATH']}"},
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertIn("the server ended by itself (status 3)", done.stderr)
+
+    @unittest.skipIf(shutil.which("uv", path="/usr/bin:/bin"), "uv is among the system's own programs")
+    def test_without_uv_the_help_is_there_and_a_start_says_what_to_install(self) -> None:
+        for words, code, says in (
+            (["serve", "--help"], 0, "usage: tools/game.sh serve"),
+            (["shot", "-h"], 0, "--walk SCRIPT"),
+            (["serve"], 127, "brew install uv"),
+        ):
+            with self.subTest(words=words):
+                done = subprocess.run(
+                    ["bash", str(ROOT / "tools" / "game.sh"), *words],
+                    env={**os.environ, "PATH": "/usr/bin:/bin"},
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(done.returncode, code, done.stderr)
+                self.assertIn(says, done.stdout + done.stderr)
+
     @unittest.skipUnless(shutil.which("node"), "no node to serve the page with")
     def test_the_page_is_served_packed_and_a_second_start_serves_beside_the_first(self) -> None:
         subprocess.run(["bash", str(self.tree / "tools" / "game.sh"), "page"], check=True)
         opened = self.work / "opened"
         for opener in ("open", "xdg-open"):
-            program(self.work / "bin" / opener, f'#!/bin/sh\necho "$1" > "{opened}"\n')
-        environment = {**os.environ, "PATH": f"{self.work / 'bin'}{os.pathsep}{os.environ['PATH']}"}
+            program(self.work / "bin" / opener, f'#!/bin/sh\necho "{opener} $1" > "{opened}"\n')
+        # As on the Mac the player plays on, whose program for this is `open`.
+        path = f"{self.work / 'bin'}{os.pathsep}{os.environ['PATH']}"
+        environment = {**os.environ, "PATH": path, "NAPPY_PLATFORM": "darwin"}
 
         def start(*words: str) -> tuple[subprocess.Popen[str], str]:
             running = subprocess.Popen(
@@ -257,7 +306,14 @@ class Commands(unittest.TestCase):
             if opened.exists() and opened.read_text():
                 break
             time.sleep(0.05)
-        self.assertEqual(opened.read_text().strip(), address)
+        self.assertEqual(opened.read_text().strip(), f"open {address}")
+        # An address that is none is not found, and the server goes on.
+        with self.assertRaises(urllib.error.HTTPError) as none:
+            urllib.request.urlopen(f"{address.split('/?')[0]}//", timeout=30)
+        self.assertEqual(none.exception.code, 404)
+        none.exception.close()
+        with urllib.request.urlopen(address, timeout=30) as answer:
+            self.assertEqual(answer.status, 200)
         # Ended from outside, it takes its server with it.
         first.terminate()
         self.assertEqual(first.wait(30), 0)

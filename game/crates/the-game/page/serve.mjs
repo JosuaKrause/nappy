@@ -22,8 +22,10 @@ const PICTURES = { webp: 'image/webp', png: 'image/png' };
 export async function servePage(page, { port = 0, onSent = () => {}, onMissing = () => {} } = {}) {
   const packed = new Map();
   const server = createServer(async (request, answer) => {
-    const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
+    // What is asked for may be no address at all (`//`), which is not found and not the end of the server.
+    let name = null;
     try {
+      name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
       const ending = name.split('.').pop();
       const kind = KINDS[ending];
       const file = await readFile(join(page, name.replaceAll('..', '')));
@@ -32,7 +34,7 @@ export async function servePage(page, { port = 0, onSent = () => {}, onMissing =
       onSent(body.length);
       answer.writeHead(200, { 'content-type': kind ?? PICTURES[ending] ?? 'application/octet-stream', 'cache-control': 'no-store', ...(kind && { 'content-encoding': 'gzip' }) }).end(body);
     } catch {
-      if (name !== 'favicon.ico') onMissing(name);
+      if (name !== null && name !== 'favicon.ico') onMissing(name);
       answer.writeHead(404).end();
     }
   });
