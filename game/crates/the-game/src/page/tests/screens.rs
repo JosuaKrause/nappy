@@ -175,3 +175,45 @@ fn the_pause_is_black_behind_over_the_evening_and_not_over_her_walk() {
     assert_eq!(page.front.stands(), Stands::Pause);
     assert_eq!(last_veil(&page), 1.0);
 }
+
+/// Over the title there is nothing to pause: Escape leaves it as it is.
+#[test]
+fn escape_opens_no_pause_over_the_title() {
+    let (mut page, mut desk) = at_the_title("day=5");
+    desk.press(&mut page, Key::Escape);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(page.front.stands(), Stands::Title);
+}
+
+#[test]
+fn the_pause_says_where_the_run_stands() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.press(&mut page, Key::Escape);
+    let mut said = page
+        .over
+        .drawn()
+        .iter()
+        .filter_map(|drawn| match &drawn.what {
+            paint::Shape::Text { words, .. } => Some(words.as_str()),
+            _ => None,
+        });
+    assert!(said.any(|words| words.contains("Day 5 ")));
+}
+
+/// What no sheet has is named once in the log a player sends, not in every picture that would draw it.
+#[test]
+fn a_picture_no_sheet_has_is_named_once() {
+    let is_lost = |line: &str| line.contains("/park_lamp");
+    let (mut page, mut desk) = Desk::open_with(without(is_lost), "", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        assert!(desk.picture < 1000, "it never comes to a start");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    for _ in 0..10 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let lines = desk.page.lines.iter();
+    let named: Vec<&String> = lines.filter(|line| line.contains("park_lamp")).collect();
+    let once: BTreeSet<&&String> = named.iter().collect();
+    assert!(!named.is_empty() && once.len() == named.len(), "{named:?}");
+}

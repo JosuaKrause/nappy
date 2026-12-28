@@ -54,10 +54,15 @@ fn the_beat_on_a_loss_says_what_happened() {
     desk.until(&mut page, 60, |page| play_of(page).end().is_some());
     let said = play_of(&page).evening().expect("the day is over");
     let words: String = said.title.chars().take(12).collect();
+    assert!(!is_said(&page, &words), "the view closes in on it first");
+    let as_she_walks = play_of(&page).view(1.0).zoom;
     desk.until(&mut page, 300, |page| {
         assert_eq!(page.front.stands(), Stands::Nothing, "not said in the beat");
         is_said(page, &words)
     });
+    to_the_evening(&mut page, &mut desk);
+    let zoom = play_of(&page).view(1.0).zoom;
+    assert!(zoom > 1.2 * as_she_walks, "{zoom} from {as_she_walks}");
 }
 
 /// How strong each rim of the last picture is.
@@ -134,4 +139,21 @@ fn the_ending_says_how_long_the_last_day_was() {
     }
     desk.press(&mut page, Key::Space);
     desk.until(&mut page, 60, |page| is_said(page, "The last day: "));
+}
+
+/// The evening's screen is seen before the city under it is made anew for the next day, which holds a picture up.
+#[test]
+fn the_evening_is_seen_before_the_next_day_is_made() {
+    let (mut page, mut desk) = Desk::walked("day=5&meters=100,0", WIDE, false);
+    to_the_evening(&mut page, &mut desk);
+    let is_making = |desk: &Desk| {
+        let file = desk.figures.text("a test");
+        file.contains("a_piece_of_a_dawn_ms")
+    };
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(!is_making(&desk));
+    for _ in 0..10 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(is_making(&desk));
 }
