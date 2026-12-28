@@ -199,7 +199,7 @@ impl Play {
     /// [`StepPart::LedByAScene`].
     pub(super) fn lead_her(&mut self, delta: f64) {
         let mut news = Vec::new();
-        let ground = walked_ground(self.city.now(), &self.day.streets);
+        let ground = walked_ground(self.city.now(), &self.day.streets, &self.day.spec);
         let her = self.day.her.now().clone();
         let flow = &mut self.day.flow;
         let stand_at = flow.lead(

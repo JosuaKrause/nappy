@@ -94,10 +94,11 @@ fn on_her_branch(around: &AroundHer<'_>, row: &Rc<EventDef>) -> OrderedMap<Locat
     let Some(city) = around.on.ground.city() else {
         return undrawn;
     };
+    let Some(routes) = around.routes else {
+        return undrawn;
+    };
     let her = around.her;
-    let ahead = around
-        .routes
-        .cells_ahead(her.place, her.facing, tuning::EVENT_STREAM_RADIUS * 4.0);
+    let ahead = routes.cells_ahead(her.place, her.facing, tuning::EVENT_STREAM_RADIUS * 4.0);
     for (tile, _) in around.ground.offers_for(row, None) {
         let here = around.on.ground.tile_to_world(*tile);
         let is_on_it = ahead.has(&city.map.route_cells().cell_of(*tile));
@@ -107,7 +108,7 @@ fn on_her_branch(around: &AroundHer<'_>, row: &Rc<EventDef>) -> OrderedMap<Locat
         let Some(place) = around.book.holding(*tile, city.tile_at(*tile)) else {
             continue;
         };
-        if is_free(around, place) && !around.routes.branches_on(*tile).is_empty() {
+        if is_free(around, place) && !routes.branches_on(*tile).is_empty() {
             let places = if around.book.get(place).is_some_and(Location::is_drawn) {
                 &mut left_empty
             } else {
@@ -166,7 +167,7 @@ impl Sender {
             let is_ahead = |plan: &EventPlan| {
                 around
                     .routes
-                    .is_ahead(her.place, her.facing, plan.placed_at())
+                    .is_some_and(|routes| routes.is_ahead(her.place, her.facing, plan.placed_at()))
             };
             if !plan.is_placed() || !is_ahead(plan) {
                 self.lay_ahead(id, around);
@@ -559,7 +560,7 @@ impl Street {
             her: &self.her,
             rows: &self.rows,
             sizes: &self.sizes,
-            routes: &self.routes,
+            routes: Some(&self.routes),
             first_days_route: None,
             fires: &self.fires,
             run: &mut self.run,

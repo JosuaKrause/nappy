@@ -8,7 +8,7 @@
 //! ([`resistance::ResistanceWarnings`]). The cordon of day 12 is not there yet ([`NoCordonYet`]).
 
 use crate::chalk_marks::MarksNow;
-use crate::day::{Day, tree_of};
+use crate::day::Day;
 use crate::ground::GroundNow;
 use crate::looks::EventLooks;
 use crate::people::People;
@@ -57,6 +57,8 @@ pub struct Events {
     fronts_do: Vec<FrontOrder>,
     cars_leave: Vec<Cell>,
     heaps_moved: bool,
+    /// Whether she is sent what her walk is owed. Not in a staged scene, unless its file owes her route something.
+    sends_on_her_way: bool,
 }
 
 /// What of the rest a call of the events reads and what of it they change. Lent for that call.
@@ -266,6 +268,7 @@ impl Events {
             fronts_do: Vec::new(),
             cars_leave: Vec::new(),
             heaps_moved: false,
+            sends_on_her_way: true,
         };
         events.lent(among, |WhoSends { manager, .. }, around| {
             manager.living().write_the_bodies(&mut around.on());
@@ -511,6 +514,9 @@ impl Events {
 
     /// The baby sleeps and she turns home: the way back is owed its patrols.
     pub(crate) fn owe_the_return(&mut self, among: &mut AmongTheOthers<'_>) {
+        if !self.sends_on_her_way {
+            return;
+        }
         self.lent(
             among,
             |WhoSends {
@@ -723,13 +729,13 @@ impl Events {
         let mut around = AroundTheEvents {
             her: &mut her,
             she_is_here: is_she_here,
-            sends_on_her_way: &true,
+            sends_on_her_way: &self.sends_on_her_way,
             lets_her_out: &mut day.her,
             on_the_street: &on_the_street,
             baby: day.baby.now(),
             rows,
             sizes: &made.sizes,
-            routes: tree_of(streets),
+            routes: streets.routes(),
             first_days_route: streets.tutorial(),
             fires: streets.fires(),
             run,
@@ -785,3 +791,5 @@ impl WorkClock for StandsStill {
         0
     }
 }
+
+mod staged;

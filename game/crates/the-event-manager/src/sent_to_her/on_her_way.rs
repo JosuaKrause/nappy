@@ -180,7 +180,9 @@ impl OnHerWay {
         let toward = place - at;
         let is_still_ahead = toward.length_squared() < 1.0
             || (toward.normalized().dot(heading) > BEHIND
-                && around.routes.is_ahead(at, heading, place));
+                && around
+                    .routes
+                    .is_none_or(|routes| routes.is_ahead(at, heading, place)));
         let waiting = &mut self.waiting[line];
         if is_still_ahead {
             waiting.behind_her_for = 0.0;

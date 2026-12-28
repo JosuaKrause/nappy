@@ -272,13 +272,33 @@ impl Play {
         let mut people = People::of(&city.map, &made);
         people.nobody_was_out_for(plays.steps_before);
         let mut told = vec![Told::DayStarted];
-        let (mut day, events) = dawn_whole(
+        let (day, events) = dawn_whole(
             (&mut city, &mut people),
             (&config, &made),
             (&mut run, &mut trace, &mut told),
             at,
             (&plays.clock, plays.opens),
         );
+        let of_the_run = (run, trace, told);
+        Self::of_a_day(
+            plays,
+            (config, made),
+            of_the_run,
+            city,
+            people,
+            (day, events),
+        )
+    }
+
+    /// The game with a day begun in it, whoever planned that: a dawn, or the file of a staged scene.
+    fn of_a_day(
+        plays: Plays,
+        (config, made): (RunConfig, Rc<Made>),
+        (run, trace, told): (RunState, RunTrace, Vec<Told>),
+        city: City,
+        people: People,
+        (mut day, events): (Day, Events),
+    ) -> Self {
         let dawned_at = day.her.now().place;
         let mut flow = RunFlow::new(false);
         match plays.opens {
@@ -1107,5 +1127,9 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
 }
 
 mod flow;
+mod staged;
+pub use staged::{
+    Actor, CrowdOfAScene, OnAScene, SceneBegins, SceneDawn, Staged, StagedEvent, Stages,
+};
 #[cfg(test)]
 pub(crate) mod tests;
