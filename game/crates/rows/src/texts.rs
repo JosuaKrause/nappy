@@ -589,6 +589,53 @@ pub const START_TIMES_NO_CITY: &str = "Since the page opened: walking %.1f s";
 /// The button beside it, which saves the figures as a file.
 pub const START_TIMES_SAVE: &str = "Save figures";
 
+/// What the page says while the browser has taken its drawing surface and not yet given it back.
+pub const PICTURE_AWAY: &str = "Waiting for the picture to come back";
+
+/// What the page says while a sheet of the day did not come.
+pub const PICTURE_MISSING: &str =
+    "A picture did not load: what is on it is missing until it comes.";
+
+/// What the page says when the game stopped by a fault of ours.
+pub const FAULT: &str =
+    "Something in the game broke: tap to begin this day again, at no cost of a nerve.";
+
+/// What it says when it never came as far as a game.
+pub const NO_START: &str = "The game did not load: tap to try again.";
+
+// What stands written in the page's HTML: it is read before, or without, the program that could ask for it here, so the
+// page holds a copy of each and a test of the shell holds the two equal.
+
+/// The name of the page, in the browser's tab.
+pub const PAGE_TITLE: &str = "Nappy — walk a baby through a city until she sleeps";
+
+/// What the page says while the program is still coming.
+pub const PAGE_LOADING: &str = "Loading the game";
+
+/// The line, itself a link, on a page whose server has a newer version.
+pub const PAGE_NEWER: &str = "A newer version is there: tap here to load it.";
+
+/// What a browser that runs no script is told.
+pub const PAGE_NEEDS_JAVASCRIPT: &str = "The game needs JavaScript.";
+
+/// What stands under the game.
+pub const PAGE_FIRST_LOOK: &str = "A first look at the new game. No sound yet.";
+
+/// The link beside it that saves the figures as a file.
+pub const PAGE_SAVE_FIGURES: &str = "Save the figures";
+
+/// And the one that saves the log.
+pub const PAGE_SAVE_LOG: &str = "Save the log";
+
+/// The loading line for `what` is still coming, with the pieces of it counted where there is more than one.
+pub fn loading(what: &str, done: usize, of: usize) -> String {
+    if of > 1 {
+        format!("Loading {what}, {done} of {of}")
+    } else {
+        format!("Loading {what}")
+    }
+}
+
 /// What a crying day's reason says for the cause `LossCause` named: the group's own sentence, else the general
 /// one.
 pub fn crying_reason(cause: &str) -> String {

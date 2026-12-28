@@ -1010,3 +1010,35 @@ fn a_road_dug_up_keeps_clear_of_the_doors_above_its_street() {
         assert_eq!(moved, !closure.barrier_runs_across(), "{runs_up}");
     }
 }
+
+/// Carried from `tests/test_scenery_residency.gd`: a crane is drawn, with what hangs from it, while the view holds only
+/// the end of its arm, far over where it stands.
+#[test]
+fn a_crane_is_drawn_while_only_its_arm_is_in_view() {
+    let draft = city(&[]);
+    let map = draft.laid();
+    let signals = TrafficSignals::new(map);
+    let table = with_the_crane(&[]);
+    let (closure, things) = a_crane_day(map, &table);
+    let middle = closure.cause_center(map);
+    let top = middle.y() - rows::crane_load::tank().middle().y();
+    let half = base::tuning::VIEW_HALF_EXTENT;
+    // The view over the arm's end, and the same a street away from it.
+    for (aside, is_seen) in [(0.0, true), (2400.0, false)] {
+        let corner = Vec2::new(middle.x() + aside - half.x(), top + 24.0 - half.y() * 2.0);
+        let view = Rect::at(corner, half * 2.0);
+        assert!(
+            view.end().y() < middle.y() - 200.0,
+            "the street is not in it"
+        );
+        let now = PictureNow {
+            view,
+            ..PictureNow::default()
+        };
+        let seen = drawn(&things, &signals, &table, now);
+        let crane = street_filling::crane().picture();
+        let tank = rows::crane_load::tank().picture(tank_number(middle, 0.0));
+        assert_eq!(seen.contains(&crane), is_seen, "the crane");
+        assert_eq!(seen.contains(&tank), is_seen, "its load");
+    }
+}
