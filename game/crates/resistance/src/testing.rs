@@ -562,7 +562,7 @@ impl Stage {
             her: &self.her,
             rows: &self.rows,
             sizes: &self.sizes,
-            routes: &self.routes,
+            routes: Some(&self.routes),
             first_days_route: None,
             fires: &self.fires,
             run: &mut self.run,

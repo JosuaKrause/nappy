@@ -244,7 +244,7 @@ impl Street {
             baby: &BabyNow::awake(),
             rows: &self.rows,
             sizes: &self.sizes,
-            routes: &self.routes,
+            routes: Some(&self.routes),
             first_days_route: None,
             fires: &FireStreets::default(),
             run: &mut self.run,

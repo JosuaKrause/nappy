@@ -8,13 +8,14 @@ use base::screen::DESIGN_SIZE;
 use base::{BlockPurpose, DayPhase, Rect, RunTrace, Vec2};
 use day_flow::{DayOver, DayRules, Ground as WalkedGround, StepOut};
 use facts::{
-    CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RouteTree, RunState, WorldMap as _,
+    CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RunState, WorldMap as _,
 };
 use her::{Baby, Her, HerMakeup};
 use ports::{
     Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, SeenGround, TakesOrders, Told,
 };
 use routes::{LaidWalks, routes_for_day};
+use rows::day_spec::{Goal, Section};
 use rows::{DaySpec, EventCatalogue, RunConfig};
 use std::rc::Rc;
 use street_things::roads_dug_up;
@@ -73,7 +74,7 @@ impl Day {
     /// What lies on the ground, which keeps clear of `plans`: everything that is planned by now, what was drawn round her
     /// start behind the dawn's own.
     pub(crate) fn lay(&self, city: &mut City, run: &RunState, made: &Made, plans: &[EventPlan]) {
-        let (day, planned) = (self.spec.day_number(), &self.planned);
+        let (day, planned) = (run.day(), &self.planned);
         let arcs = run.attempt_spend().block_arcs();
         city.things.refresh_street_trees(&city.today);
         city.things.record_the_monuments(&mut city.today);
@@ -84,16 +85,17 @@ impl Day {
             .lay_the_day(&mut city.today, day, plans, &kept_free, &kept_open);
         city.things
             .lay(&city.map, city.dressing.laid(), &made.pictures);
-        // The parks' people stand last, once everything is laid on the ground. The one walk with nobody in its parks, the escape's, is
-        // not on the page.
+        // The parks' people stand last, once everything is laid on the ground. On the last night nobody is there.
         let now = facts::CityNow {
             map: &city.map,
             today: &city.today,
         };
         let shown = self.ground_of_the_park_shown(now, plans);
-        city.park_people
-            .dress(now, arcs, planned.plan.spoiled(), &shown, &made.pictures);
-        city.things.seat(&city.park_people.seats_taken());
+        if self.spec.crowd_share() > 0.0 {
+            city.park_people
+                .dress(now, arcs, planned.plan.spoiled(), &shown, &made.pictures);
+            city.things.seat(&city.park_people.seats_taken());
+        }
     }
 
     /// **The ground the park of the opening shot keeps for its animals**, of whose people none stands among the squirrels: on
@@ -135,7 +137,7 @@ impl Day {
     /// The day's own part of a step: its clock, what ground she has come to, and whether she stands at her goal.
     pub(crate) fn tick(&mut self, delta: f64, city: CityNow<'_>, told: &mut Vec<Told>) {
         let at = self.her.now().place;
-        let ground = walked_ground(city, &self.streets);
+        let ground = walked_ground(city, &self.streets, &self.spec);
         self.flow.tick(delta, at, ground, told);
     }
 
@@ -148,7 +150,7 @@ impl Day {
         trace: &mut RunTrace,
     ) {
         let at = self.her.now().place;
-        let ground = walked_ground(city, &self.streets);
+        let ground = walked_ground(city, &self.streets, &self.spec);
         for told in told {
             self.flow.hear(told, at, ground, run, trace);
         }
@@ -182,9 +184,13 @@ impl Day {
         self.flow.watch_the_doorstep(&city.map, &mut city.today, at);
     }
 
-    /// How much of the day is left, 1 to 0.
+    /// How much of the day is left, 1 to 0. **None of it on the last night**, whose light does not run down with its clock.
     pub fn left(&self) -> f64 {
-        self.flow.clock().fraction_left()
+        if self.spec.runs_the_daylight_down() {
+            self.flow.clock().fraction_left()
+        } else {
+            0.0
+        }
     }
 
     /// What the dawn stood in the streets. Nothing of it is drawn or steps yet.
@@ -314,7 +320,7 @@ impl DayInTheMaking {
             .close_streets(&city.map, closures, &dug_up, &lights_down, &made.pictures);
         let blackout = Blackout::of(city.now(), &spec, config.asks_for_the_blackout());
         city.blackout.get_or_insert(blackout);
-        city.paper_the_walls(&spec, Some(tree_of(&streets)), run, trace);
+        city.paper_the_walls(&spec, streets.routes(), run, trace);
         city.dressing.begin_the_day(&mut city.today);
         city.today.clear_day_obstructions();
         city.today.clear_day_soft_seals();
@@ -386,9 +392,43 @@ impl DayInTheMaking {
             facing = lesson.facing_from(doorstep);
         }
         let place = at.unwrap_or(begins);
+        WalkToBegin {
+            spec,
+            streets,
+            planned,
+            fountains,
+        }
+        .put_her_down(city, run, config, (place, facing))
+    }
+}
+
+/// A walk that is planned and has nobody in it yet: a day's, or a section's of the escape.
+pub(crate) struct WalkToBegin {
+    pub spec: DaySpec,
+    pub streets: DayStreets,
+    pub planned: Planned,
+    pub fountains: Vec<Vec2>,
+}
+
+impl WalkToBegin {
+    /// The day with her at `place`, turned to `facing`, and the baby: in the stroller, or on her arm in the escape, which has
+    /// it asleep from the start.
+    pub fn put_her_down(
+        self,
+        city: &City,
+        run: &RunState,
+        config: &RunConfig,
+        (place, facing): (Vec2, Vec2),
+    ) -> Day {
+        let Self {
+            spec,
+            streets,
+            planned,
+            fountains,
+        } = self;
         let figure = HerFigure {
             is_the_father: run.header().parent_is_father(),
-            is_carrying: false,
+            is_carrying: spec.section_kind() != Section::None,
         };
         let makeup = HerMakeup {
             figure,
@@ -400,14 +440,15 @@ impl DayInTheMaking {
         her.carry_out(&[HerOrder::ResetAt(place, facing)]);
         let rules = DayRules {
             is_invincible: config.is_invincible(),
-            daylight: config.daylight(),
+            // The night of the escape is not a share of a day.
+            daylight: if spec.runs_the_daylight_down() {
+                config.daylight()
+            } else {
+                1.0
+            },
         };
-        let flow = day_flow::Day::new(
-            spec.clone(),
-            rules,
-            place,
-            walked_ground(city.now(), &streets),
-        );
+        let ground = walked_ground(city.now(), &streets, &spec);
+        let flow = day_flow::Day::new(spec.clone(), rules, place, ground);
         Day {
             streets,
             planned,
@@ -423,18 +464,14 @@ impl DayInTheMaking {
     }
 }
 
-/// The routes of a day the root dawns, which always grows some.
-pub(crate) fn tree_of(streets: &DayStreets) -> &RouteTree {
-    match streets.walk() {
-        DayWalk::Routes(routes) => routes,
-        DayWalk::Escape(_) => unreachable!("the root dawns only days that grow routes"),
-    }
-}
-
-/// What the flow asks of the ground she walks.
-pub(crate) fn walked_ground<'a>(city: CityNow<'a>, streets: &'a DayStreets) -> WalkedGround<'a> {
+/// What the flow asks of the ground she walks: her front door's, on a walk that is won there.
+pub(crate) fn walked_ground<'a>(
+    city: CityNow<'a>,
+    streets: &'a DayStreets,
+    spec: &DaySpec,
+) -> WalkedGround<'a> {
     WalkedGround {
-        home: Some(city),
+        home: (spec.goal_kind() == Goal::Home).then_some(city),
         route: streets.tutorial(),
     }
 }

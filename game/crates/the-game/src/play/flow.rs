@@ -54,6 +54,10 @@ impl Play {
             self.evening = Some(ending(&self.run));
             return;
         }
+        if self.day.spec.section_kind() != Section::None {
+            self.open_the_sections_brief();
+            return;
+        }
         self.flow.open_brief(&mut self.told);
         self.evening = Some(brief(&self.run, taken_up));
     }
@@ -63,7 +67,7 @@ impl Play {
         self.owe_a_save(Walk::Nothing);
     }
 
-    fn owe_a_save(&mut self, walk: Walk) {
+    pub(super) fn owe_a_save(&mut self, walk: Walk) {
         let run = Box::new(self.run.clone());
         self.dues.push(Due::Write(walk, run));
     }
@@ -199,7 +203,7 @@ impl Play {
     /// [`StepPart::LedByAScene`].
     pub(super) fn lead_her(&mut self, delta: f64) {
         let mut news = Vec::new();
-        let ground = walked_ground(self.city.now(), &self.day.streets);
+        let ground = walked_ground(self.city.now(), &self.day.streets, &self.day.spec);
         let her = self.day.her.now().clone();
         let flow = &mut self.day.flow;
         let stand_at = flow.lead(
@@ -285,6 +289,9 @@ impl Play {
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
     pub(super) fn pause(&self) -> Pause {
+        if self.stands_still_behind_a_screen() {
+            return Pause::Still;
+        }
         if self.is_at_the_title {
             return Pause::CityAlone;
         }
@@ -360,9 +367,16 @@ impl Play {
         self.run
             .facts_mut()
             .set_last_day_seconds(end.lasted_seconds());
+        if end.ends_a_section() {
+            self.finish_the_section(&end);
+            return;
+        }
         self.flow.day_ended(&end);
-        // Where the escape follows, the run's section has to be set to the building before this is written, or a game closed
-        // on the evening's screen comes back to day 14. The escape is not on the page yet, and no run on it gets that far.
+        // Before the write, or a game closed on this evening's screen comes back to day 14.
+        if end.continues_into_the_escape() {
+            let building = Section::Building as i64;
+            self.run.facts_mut().set_escape_section(building);
+        }
         if end.ends_the_run() {
             self.dues.push(Due::Clear);
         } else {
@@ -428,9 +442,11 @@ impl Play {
                 self.evening = None;
                 self.begin_the_morning(self.opens_on_a_shot());
             }
+            day_flow::Step::RetrySection => {
+                self.begin_the_section(self.day.spec.section_kind());
+            }
             day_flow::Step::Nothing
             | day_flow::Step::CarryToCheckpoint
-            | day_flow::Step::RetrySection
             | day_flow::Step::RestartRun
             | day_flow::Step::ReloadScene
             | day_flow::Step::RetryAuthored
@@ -476,7 +492,9 @@ impl Play {
         }
         let (here, baby) = (self.day.her.now().place, self.day.baby.now());
         let owners: [&dyn ExcitementSources; 2] = [self.events.living(), self.people.sources()];
-        self.halo.step(delta, &owners, &self.city.now(), here, baby);
+        let city = self.city.now();
+        let world = world_of(&self.indoors, &city);
+        self.halo.step(delta, &owners, world, here, baby);
     }
 
     /// She has walked these streets since the title.
@@ -618,6 +636,7 @@ pub(super) fn go_on_dawning(
             let parts = parts.expect("a dawn makes them, and nobody has taken them");
             let mut among = AmongTheOthers {
                 city,
+                building: None,
                 day: &mut day,
                 run,
                 people,
@@ -636,6 +655,7 @@ pub(super) fn go_on_dawning(
             day.lay(city, run, made, events.plans().plans());
             let mut among = AmongTheOthers {
                 city: &mut *city,
+                building: None,
                 day,
                 run,
                 people,

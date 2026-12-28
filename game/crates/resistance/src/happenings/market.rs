@@ -142,7 +142,7 @@ fn ahead_of(
     heading: Vec2,
     candidates: &[Cell],
 ) -> Option<Cell> {
-    let tree = around.routes;
+    let tree = around.routes?;
     let ahead = tree.cells_ahead(her, heading, f64::INFINITY);
     let mut best = None;
     let mut nearest = f64::INFINITY;

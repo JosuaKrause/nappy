@@ -8,15 +8,17 @@
 //! ([`resistance::ResistanceWarnings`]). The cordon of day 12 is not there yet ([`NoCordonYet`]).
 
 use crate::chalk_marks::MarksNow;
-use crate::day::{Day, tree_of};
+use crate::day::Day;
 use crate::ground::GroundNow;
 use crate::looks::EventLooks;
+use crate::no_streets::NoStreets;
 use crate::people::People;
 use crate::tasks_ask::TasksAsk;
 use crate::{City, Made};
 use an_event::{EveryAbility, Kit, WayOn};
 use base::{Cell, CellRect, DrawKind, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
+use escape_building::Building;
 use dawn_phases::PartsOfADay;
 use facts::{
     CityNow, DayStreets, EventId, Mover, Moves, RegionPlan, RunState, ThroughRoads, Today,
@@ -27,7 +29,7 @@ use park_people::ParkPeople;
 use picture_tables::PlacementPictures;
 use ports::{
     AllThatLands, AroundHer, CameraWay, Cordon, CordonSeen, DawnsDraw, DayReach, FrontOrder,
-    GroundForRows, HerOrder, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw, MakesTheRules,
+    GroundForRows, HerOrder, HoldsGround, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw, MakesTheRules,
     ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Told, WorkClock,
 };
 use resistance::{
@@ -35,7 +37,9 @@ use resistance::{
 };
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
-use the_event_manager::{AroundTheEvents, Director, EventManager, Living, PlannedBy, WalkPlans};
+use the_event_manager::{
+    AroundTheEvents, Director, EventManager, Living, PlannedBy, StreamsBy, WalkPlans,
+};
 
 /// The live events, the day's plans and what sends more of them to her.
 pub struct Events {
@@ -62,6 +66,8 @@ pub struct Events {
 /// What of the rest a call of the events reads and what of it they change. Lent for that call.
 pub(crate) struct AmongTheOthers<'a> {
     pub city: &'a mut City,
+    /// The escape's building while she walks in it, the ground of everything then.
+    pub building: Option<&'a mut Building>,
     pub day: &'a mut Day,
     pub run: &'a mut RunState,
     pub people: &'a mut People,
@@ -230,7 +236,10 @@ pub(crate) fn trace_its_rim(
 
 impl Events {
     /// The events of a planned day whose streets are sealed and whose ground nobody has laid a heap on yet. Everything
-    /// round her is in the world when this is through.
+    /// round her is in the world when this is through; in the escape's building everything there is, since she comes on it by
+    /// doors.
+    ///
+    /// **The escape's own plans write no body on the ground**: nobody walks there who would have to go round one.
     pub(crate) fn begin(
         parts: PartsOfADay,
         clock: Rc<dyn WorkClock>,
@@ -239,9 +248,21 @@ impl Events {
         let (_, book, ground_for_rows, draw) = parts;
         let (rows, now) = (Rc::clone(&among.city.rows), among.city.now());
         let day = &*among.day;
-        let judge = judge_of_the_walk(now, day, among.run, &ground_for_rows, among.made);
         let plans = WalkPlans::of_the_dawn(day.planned.plan().plans());
-        let reach = DawnDraws.reach(now, &plans.plans().iter().collect::<Vec<_>>());
+        let is_indoors = among.building.is_some();
+        let (judge, reach): (Box<dyn PlaceJudge>, Box<dyn DayReach>) = if is_indoors {
+            (Box::new(NoStreets), Box::new(NoStreets))
+        } else {
+            (
+                judge_of_the_walk(now, day, among.run, &ground_for_rows, among.made),
+                DawnDraws.reach(now, &plans.plans().iter().collect::<Vec<_>>()),
+            )
+        };
+        let planned_by = if day.planned.plan().belongs_to_a_day() {
+            PlannedBy::Dawn
+        } else {
+            PlannedBy::TheEscape
+        };
         let kit = Kit::new(Rc::clone(&among.made.sizes), Box::new(EveryAbility));
         let mut events = Self {
             manager: EventManager::new(
@@ -267,11 +288,16 @@ impl Events {
             cars_leave: Vec::new(),
             heaps_moved: false,
         };
-        events.lent(among, |WhoSends { manager, .. }, around| {
-            manager.living().write_the_bodies(&mut around.on());
-        });
-        // Made once the dawn's bodies are down, so that no through road leads into one.
-        events.legs = way_on(among.city.now(), among.people);
+        if is_indoors {
+            events.manager.living_mut().stream_by(StreamsBy::AllAtOnce);
+        }
+        if planned_by == PlannedBy::Dawn {
+            events.lent(among, |WhoSends { manager, .. }, around| {
+                manager.living().write_the_bodies(&mut around.on());
+            });
+            // Made once the dawn's bodies are down, so that no through road leads into one.
+            events.legs = way_on(among.city.now(), among.people);
+        }
         let spec = among.day.spec.clone();
         events.lent(
             among,
@@ -279,7 +305,7 @@ impl Events {
                  manager, sender, ..
              },
              around| {
-                manager.begin_day(&spec, PlannedBy::Dawn, sender, around);
+                manager.begin_day(&spec, planned_by, sender, around);
             },
         );
         // Yesterday's cars are gone and today's not there yet.
@@ -680,6 +706,7 @@ impl Events {
     ) -> T {
         let AmongTheOthers {
             city,
+            building,
             day,
             run,
             people,
@@ -712,12 +739,16 @@ impl Events {
             .expect("the city has its power since the day was planned");
         let lamps = blackout.lamps(day.left());
         let others = people.lent_to_the_events();
-        let mut ground = GroundNow {
+        let mut in_the_city = GroundNow {
             map,
             today,
             dressing,
             cars_leave: &mut self.cars_leave,
             heaps_moved: &mut self.heaps_moved,
+        };
+        let ground: &mut dyn HoldsGround = match building {
+            Some(building) => &mut **building,
+            None => &mut in_the_city,
         };
         let streets: &DayStreets = &day.streets;
         let mut around = AroundTheEvents {
@@ -729,7 +760,7 @@ impl Events {
             baby: day.baby.now(),
             rows,
             sizes: &made.sizes,
-            routes: tree_of(streets),
+            routes: streets.routes(),
             first_days_route: streets.tutorial(),
             fires: streets.fires(),
             run,
@@ -748,7 +779,7 @@ impl Events {
             lights: signals,
             clock: &*self.clock,
             shot: camera.as_ref().map(|camera| camera as &dyn CameraWay),
-            ground: &mut ground,
+            ground,
             plans: &mut self.plans,
             moves: others.moves,
             gates: others.gates,

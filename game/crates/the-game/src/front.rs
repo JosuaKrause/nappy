@@ -12,10 +12,12 @@ use facts::RunState;
 use paint::DrawList;
 use ports::{LiveEvents, ScreenFit, ScreenInput, Told};
 use rows::RunConfig;
+use rows::day_spec::Goal;
 use screens::{
     Camera, DangerEdge, Hud, HudNow, HudSetup, Paper, Pause, Pressed, SummaryScreen, Title,
     TitleOpens,
 };
+use shell::STEPS_A_SECOND;
 
 /// Which screen stands over the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -198,6 +200,7 @@ impl Front {
         let day = play.day();
         let clock = day.flow().clock();
         let is_going_home = day.phase() == base::DayPhase::Returning;
+        let is_won_at_home = day.flow().spec().goal_kind() == Goal::Home;
         HudNow {
             run: play.run(),
             baby: Some(day.baby().now()),
@@ -206,7 +209,7 @@ impl Front {
             is_stopped: self.stands() != Stands::Nothing || !self.shows_the_meters(play),
             time_left: clock.seconds_left(),
             time_total: clock.seconds_total(),
-            home: is_going_home.then(|| play.city().map.home_world_position()),
+            home: (is_going_home && is_won_at_home).then(|| play.city().map.home_world_position()),
             task: play.events().arrow_points_at(),
             camera: camera_of(play, 1.0),
         }
@@ -237,9 +240,17 @@ impl Front {
         list: &mut DrawList,
     ) {
         let paper = paper(made);
+        let of_the_step = self.hud_now(play);
         let now = HudNow {
             camera: camera_of(play, between),
-            ..self.hud_now(play)
+            // The escape's clock is read to the hundredth, and it runs on between two steps.
+            time_left: if of_the_step.is_stopped {
+                of_the_step.time_left
+            } else {
+                let clock = play.day().flow().clock();
+                clock.seconds_shown(between / STEPS_A_SECOND)
+            },
+            ..of_the_step
         };
         if self.shows_the_badges(play) {
             list.count_as(DrawKind::Badges);

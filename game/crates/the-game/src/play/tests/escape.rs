@@ -1,0 +1,316 @@
+//! The last night joined: the building with everything that lives in it, the way out into the city, and what each end of the
+//! two sections makes of the run. The parts' own answers are their suites'.
+
+use super::*;
+use base::{BabyState, CityExit, DayResult, Ending, OrderedSet};
+use escape_building::{Building, EscapeRoute};
+use her::press_for;
+use saves_and_counts::Walk;
+
+/// A section the address asks for, behind its brief.
+fn escape(query: &str) -> Play {
+    let run = run_of(4242, &words::run_config(query));
+    play_that(Opens::AtItsBrief, run, query)
+}
+
+/// A run that has earned the escape and stands in `section` of it, behind the brief.
+fn run_in(section: Section, prepare: impl FnOnce(&mut RunState)) -> Play {
+    let mut run = of_the_last_day(tuning::RESISTANCE_GOAL);
+    run.facts_mut().set_escape_section(section as i64);
+    prepare(&mut run);
+    play_that(Opens::AtItsBrief, run, "")
+}
+
+fn of_the_last_day(tasks: i64) -> RunState {
+    let mut run = run_of(4242, &words::run_config(""));
+    run.header_mut().set_day(tuning::RUN_LENGTH_DAYS);
+    run.resistance_mut().set_progress(tasks);
+    run.resistance_mut().set_sabotage_through(true);
+    run
+}
+
+fn continue_on(play: &mut Play) -> day_flow::Step {
+    let mode = play.flow().mode().number();
+    play.go_on_from(mode)
+}
+
+fn section(play: &Play) -> Section {
+    play.day.spec.section_kind()
+}
+
+fn at(play: &Play) -> Vec2 {
+    play.day.her.now().place
+}
+
+fn building(play: &Play) -> &Building {
+    let indoors = play.indoors.as_ref().and_then(Indoors::walked);
+    indoors.expect("she is in the building")
+}
+
+/// A step and its picture, as the page takes them.
+fn go(play: &mut Play, way: Vec2, runs: bool) {
+    play.step(STEP, HerKeys { way, runs });
+    play.go_through_the_doors(STEP);
+    play.see_what_lands();
+}
+
+/// Every change of the save since this was asked last, by what it says of the walk.
+fn written(play: &mut Play) -> Vec<Option<(Walk, i64)>> {
+    let of = |due: Due| match due {
+        Due::Write(walk, run) => Some((walk, run.facts().escape_section())),
+        Due::Clear => None,
+    };
+    play.take_what_is_due().into_iter().map(of).collect()
+}
+
+/// She takes the building's way out from where she stands up to the city's brief, running where `runs`. Answers how many
+/// seconds it took, or how she was lost.
+fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
+    let here = building(play).clone();
+    let fire = play.city().rows.building_fire().id();
+    let plans = play.events().plans().plans();
+    let fire = plans.iter().find(|plan| plan.row_id() == fire);
+    let mut shut = OrderedSet::new();
+    shut.insert(here.world_to_tile(fire.expect("the stairs burn").placed_at()));
+    let mut took = 0.0;
+    for leg in here.way_out(here.world_to_tile(at(play)), &shut) {
+        let mut next = 1;
+        for step in 0.. {
+            assert!(step < 900, "she stands at {:?} for {:?}", at(play), leg.get(next));
+            let from = at(play);
+            let way = if let Some(tile) = leg.get(next) {
+                let off = here.tile_to_world(*tile) - from;
+                if off.length() < 12.0 {
+                    next += 1;
+                }
+                // On a flight a press goes along the slope, so what matters there is its side.
+                let heading = if here.slope_dir_at(from) != 0 && off.x().abs() > 2.0 {
+                    Vec2::new(off.x().signum(), 0.0)
+                } else {
+                    off.normalized()
+                };
+                press_for(&here, heading)
+            } else {
+                Vec2::ZERO
+            };
+            go(play, way, runs);
+            took += STEP;
+            if let Some(end) = play.end() {
+                return Err(format!("{} at {:?}", end.loss_reason(), at(play)));
+            }
+            if at(play).distance_to(from) > 64.0 || section(play) == Section::City {
+                break;
+            }
+        }
+    }
+    Ok(took)
+}
+
+/// Nothing goes on behind a section's brief; she is the player's in the moment it is put down, the baby asleep on her arm.
+#[test]
+fn a_section_waits_behind_its_brief() {
+    let mut play = escape("start-escape=1");
+    assert_eq!(play.flow().mode(), Mode::Brief);
+    let said = play.evening().expect("its brief stands").clone();
+    assert_eq!(said.title, rows::texts::ESCAPE_BUILDING);
+    assert!(play.is_the_evening_due() && said.offers_to_continue);
+    let whole = play.day.seconds_left();
+    for _ in 0..10 {
+        go(&mut play, Vec2::LEFT, false);
+    }
+    let start = building(&play).start();
+    assert_eq!((at(&play), play.day.seconds_left()), (start, whole));
+    assert_eq!(continue_on(&mut play), day_flow::Step::Engage);
+    assert!(play.is_she_walked());
+    assert_eq!(play.day.baby.now().state, BabyState::Asleep);
+    go(&mut play, Vec2::LEFT, false);
+    assert!(at(&play).x() < start.x() && play.day.seconds_left() < whole);
+}
+
+/// Every word of the address puts her down in its part, and the camera stays inside the building's bounds.
+#[test]
+fn the_address_begins_anywhere_in_the_escape() {
+    let words = ["1", "stairwell:left", "stairwell:right", "floor:1", "lobby", "basement"];
+    let mut places = Vec::new();
+    for word in words {
+        let play = escape(&format!("start-escape={word}"));
+        let here = building(&play);
+        assert_eq!(Some(at(&play)), here.start_in(word), "{word}");
+        assert!(here.camera_bounds().encloses(play.day.view().picture()), "{word}");
+        assert!(!places.contains(&at(&play)), "{word}");
+        places.push(at(&play));
+    }
+    let play = escape("start-escape=city");
+    assert_eq!(section(&play), Section::City);
+    assert_eq!(at(&play), EscapeRoute::side_door(&play.city().map));
+}
+
+/// The city is lent nothing while she walks in the building, and draws nothing.
+#[test]
+fn the_building_is_drawn_and_no_street() {
+    let mut play = escape("start-escape=lobby");
+    continue_on(&mut play);
+    go(&mut play, Vec2::ZERO, false);
+    let list = picture(&mut play, 1.0);
+    let all = names(&play, &list, "");
+    println!("ALL {all:?}");
+    assert!(names(&play, &list, "street").is_empty(), "{all:?}");
+    assert!(list.now().light.r < 1.0, "it is gloomy");
+}
+
+/// From her own door through the smoke, down the stairs before the man and past the steam, running, and out: the exit's black
+/// covers how the city is made, and its brief stands on it.
+#[test]
+fn she_gets_out_of_the_building_and_stands_in_the_dark_city() {
+    let mut play = run_in(Section::Building, |_| {});
+    assert_eq!(written(&mut play), [Some((Walk::Nothing, 1))]);
+    continue_on(&mut play);
+    assert_eq!(written(&mut play), [Some((Walk::Section, 1))]);
+    let took = walk_out(&mut play, false);
+    println!("TOOK {took:?}");
+    assert_eq!((section(&play), play.flow().mode()), (Section::City, Mode::Brief));
+    assert_eq!(play.evening().expect("its brief").title, rows::texts::ESCAPE_CITY);
+    assert_eq!(written(&mut play), [Some((Walk::Nothing, 2))]);
+    assert!(play.told().contains(&Told::EscapeCityEntered));
+    assert_eq!(at(&play), EscapeRoute::side_door(&play.city().map));
+    assert!(!play.city.has_power() && play.counted()[0].walkers == 0);
+    assert!(play.events().plans().plans().len() > 20, "the streets are not empty");
+    continue_on(&mut play);
+    let before = at(&play);
+    walk(&mut play, Vec2::DOWN, 10);
+    walk(&mut play, Vec2::UP, 10);
+    walk(&mut play, Vec2::LEFT, 10);
+    walk(&mut play, Vec2::RIGHT, 10);
+    assert!(before != at(&play), "no wall of the building stands across the street");
+}
+
+/// Won at a way out she goes on by herself, nothing reaches her there, and the last screen says which way lies behind her;
+/// the run is over and well, and its save is gone.
+#[test]
+fn each_way_out_ends_the_run_well() {
+    for exit in [CityExit::Tunnel, CityExit::Bridge] {
+        let mut play = run_in(Section::City, |_| {});
+        continue_on(&mut play);
+        written(&mut play);
+        let threshold = EscapeRoute::thresholds(&play.city().map)[&exit];
+        put(&mut play, threshold);
+        walk(&mut play, Vec2::ZERO, 1);
+        assert_eq!(play.end().and_then(|end| end.exit), Some(exit));
+        assert_eq!(play.run().header().ending(), Ending::Good);
+        assert_eq!(written(&mut play), [None]);
+        assert!(play.told().contains(&Told::EscapeOut(exit)));
+        assert!(!play.is_the_evening_due(), "she is on her way");
+        let ticks = play.run().header().play_seconds();
+        for step in 0.. {
+            assert!(step < 600, "she never gets in");
+            if play.is_the_evening_due() {
+                break;
+            }
+            go(&mut play, Vec2::ZERO, false);
+        }
+        let on = (at(&play) - threshold).y();
+        assert!(if exit == CityExit::Tunnel { on < -32.0 } else { on > 32.0 }, "{on}");
+        assert_eq!(play.run().header().play_seconds(), ticks);
+        assert_eq!(play.day.baby.now().state, BabyState::Asleep);
+        let said = play.evening().expect("the last screen");
+        let behind = rows::texts::FINALE_BODY.iter().find(|(of, _)| *of == exit);
+        assert_eq!(Some(said.body_prose.as_str()), behind.map(|(_, words)| *words));
+        assert_eq!(continue_on(&mut play), day_flow::Step::RestartRun);
+    }
+}
+
+/// A lost section costs nothing in a run with nerves to spare and is tried again from its own start, behind its brief, with
+/// the same night and the same events.
+#[test]
+fn a_lost_section_is_tried_again() {
+    for kind in [Section::Building, Section::City] {
+        let mut play = run_in(kind, |_| {});
+        continue_on(&mut play);
+        let (start, nerves) = (at(&play), play.run().header().nerves());
+        let plans = play.events().plans().plans().len();
+        walk(&mut play, Vec2::DOWN, 12);
+        written(&mut play);
+        lose_to_crying(&mut play);
+        assert_eq!(play.flow().mode(), Mode::SectionLost);
+        assert_eq!(play.run().header().nerves(), nerves);
+        assert_eq!(written(&mut play), [Some((Walk::Nothing, kind as i64))]);
+        let said = play.evening().expect("it is said why");
+        assert!(said.tells_of_a_loss && said.body.starts_with(play.day.spec.title()));
+        for _ in 0..300 {
+            go(&mut play, Vec2::ZERO, false);
+        }
+        assert!(play.is_the_evening_due(), "the beat is over");
+        assert_eq!(continue_on(&mut play), day_flow::Step::RetrySection);
+        assert_eq!((play.flow().mode(), section(&play)), (Mode::Brief, kind));
+        assert_eq!((at(&play), play.end()), (start, None));
+        assert_eq!(play.events().plans().plans().len(), plans);
+        assert_eq!(play.day.baby.now().state, BabyState::Asleep);
+    }
+}
+
+/// The baby cries, as it does in a step where something upsets it to the last.
+fn lose_to_crying(play: &mut Play) {
+    let told = [Told::BabyStateChanged(BabyState::Crying)];
+    let city = play.city.now();
+    play.day.hear(&told, city, &mut play.run, &mut play.trace);
+    play.settle_the_day();
+    play.hold_the_loss();
+}
+
+/// A hard run pays for each and ends badly on its last.
+#[test]
+fn a_hard_run_loses_its_last_nerve_in_the_escape() {
+    let mut play = run_in(Section::Building, |run| {
+        run.choose_mode(true, &mut RunTrace::new());
+        run.header_mut().set_nerves(1);
+    });
+    continue_on(&mut play);
+    written(&mut play);
+    lose_to_crying(&mut play);
+    assert_eq!(play.flow().mode(), Mode::RunOver);
+    assert_eq!(play.run().header().ending(), Ending::Bad);
+    assert_eq!(written(&mut play), [None], "nothing is left to go on with");
+    assert_eq!(continue_on(&mut play), day_flow::Step::ShowEnding);
+    let said = play.evening().expect("the ending");
+    assert!(said.tells_of_a_loss && !said.offers_to_continue);
+}
+
+/// The last day leads into the escape with every task done, and to an ending of its own with one too few.
+#[test]
+fn the_last_day_won_leads_where_the_tasks_lead() {
+    let mut play = play_of(of_the_last_day(tuning::RESISTANCE_GOAL), "");
+    written(&mut play);
+    win(&mut play);
+    assert_eq!(play.end().map(|end| end.result), Some(DayResult::Won));
+    assert_eq!(play.flow().mode(), Mode::IntoEscape);
+    assert_eq!(play.run().header().ending(), Ending::None);
+    let building = Section::Building as i64;
+    assert_eq!(written(&mut play), [Some((Walk::Nothing, building))], "the section stands in it already");
+    assert_eq!(continue_on(&mut play), day_flow::Step::ReloadScene);
+
+    let mut play = play_of(of_the_last_day(tuning::RESISTANCE_GOAL - 1), "");
+    written(&mut play);
+    win(&mut play);
+    assert_eq!(play.flow().mode(), Mode::RunOver);
+    assert_eq!(play.run().header().ending(), Ending::Neutral);
+    assert_eq!(written(&mut play), [None]);
+}
+
+/// Behind the title over a run that was closed in the escape nothing moves either, and the title leads to the brief.
+#[test]
+fn a_run_saved_in_the_escape_waits_behind_the_title() {
+    let mut run = of_the_last_day(tuning::RESISTANCE_GOAL);
+    run.facts_mut().set_escape_section(Section::City as i64);
+    let mut play = play_that(Opens::AtTheTitle, run, "");
+    let before = picture(&mut play, 1.0).drawn().len();
+    walk(&mut play, Vec2::ZERO, 30);
+    assert_eq!(picture(&mut play, 1.0).drawn().len(), before);
+    assert!(play.day.seconds_left() >= play.day.spec.seconds_on_the_clock());
+    let at_no_cost = saves_and_counts::TakenUp {
+        cost_a_nerve: false,
+        went_back_to_the_checkpoint: false,
+        writes_the_dawn: false,
+    };
+    play.open_the_brief(at_no_cost);
+    assert_eq!((play.flow().mode(), section(&play)), (Mode::Brief, Section::City));
+}
