@@ -2957,14 +2957,14 @@ says.
 ### The escape — the walk filled before she sets off
 
 The city section's walk is drawn from the section's own bag (`DaySpec::bag`) and holds four rows,
-planned and run by the day's `EventManager` like any walk (`start_day()` with the section's spec).
+planned and run by the day's `EventManager` like any walk (begun with the section's spec).
 Three are rows a day uses: `military_convoy` is the army truck, traffic in the escape as on a day,
 `abduction` is the unmarked van that comes for her (`EventCatalogue::escape_van()`), and `roadblock` at full heat (`EventCatalogue::escape_roadblock()`)
 is the masked man on foot who leaves the post — the barrier he was standing at stays where it is and
 stays shut. `finale_explosion` is the one row of the four that is `EventKind::Scripted` with `scripted_day` 0, the
 same gate the seal pictures use, so the ordinary catalogue roll can never reach it. The building's own
 rows (`masked_pursuer`, `basement_steam`, the stairwell's fire and the explosion outside) are that
-kind too, and the building places them (`BuildingPlan`, its own placements), not the draw below.
+kind too, and the building places them (`game/crates/escape-building`, its own placements), not the draw below.
 
 **What stands on the city's streets is drawn from one marble bag.** *(Inbox #785 in minty-lemur:
 "nobody ever asked for all four events on *every* street. that doesn't make any sense and cannot
@@ -2996,10 +2996,10 @@ others are what `--escape-bag` plays: bag `A` is the 10, 8, 3, 2 and
 bag, `G` the default with 2 vans and 1 roadblock (11, 8, 2, 1 and 1, which holds as many empty marbles as roadblocks), `C` the bag of `A` drawn twice a street, whose walk
 ground keeps the plans of its trial layouts standing, so it stays sound and leaves less room. **A
 truck's or a van's marble is the director's to send and is not one of the street's marbles**: the street owes every one it
-draws (at most six, `MarbleDrawJob.OWED_A_UNIT_AT_MOST`, which binds about once a plan), laid nowhere in it, and draws on, so it
+draws (at most six, `job::OWED_A_UNIT_AT_MOST`, which binds about once a plan), laid nowhere in it, and draws on, so it
 stands its one placed event whenever the bag holds a row that fits, the plan keeps the truck or van with no
-place (`DaySpec::hands_the_director()`, `MarbleDraw`), and the event director, handed
-`DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN`, owes her one for each, sent ahead of her as she
+place (`DaySpec::hands_the_director()`, `dawn-draws/src/job.rs`), and the event director, handed
+`DirectorSends::SentAheadRowsOfItsPlan`, owes her one for each, sent ahead of her as she
 walks as a day's convoy is, at the escape's own pace (below); it sends nothing else of an ordinary
 day's rows. The plan names
 only the streets its two chains run along, so every truck's and van's marble is on a street of her routes (her
@@ -3009,30 +3009,29 @@ streets off her walk are the seals and stay placed. Any other row's marble
 stands on the location of the street that takes it, under every placement rule below, the rest
 of the street empty; an empty marble leaves the street with nothing. **A marble the street's
 rules refuse stays in the bag**, and the street draws again among the marbles left
-(`ViewBag.draw()`), so a danger one street cannot hold is met on a later one. The four rows are
+(`dawn-phases/src/view_bag.rs`), so a danger one street cannot hold is met on a later one. The four rows are
 in the player's order of how many. The empty marbles are counted apart: with a refused marble
 staying in the bag, they are what leaves a street with nothing, and their count holds the share
 of streets that stand nothing: with one empty marble a bag and two and a half bags drawn, about one street in ten. The bag has its own stream off the plan's
-seed, so a lost section replans the same streets. `tests/probes/escape_winnable.gd` prints
-what the plan stands and walks the game's own plan with the game's own walker (`RouteRig`,
-`--start-escape city --route tunnel`). **That walker is a plain one**: it does not play the lure, so the
+seed, so a lost section replans the same streets. The game's own walker (`game/crates/rigs`,
+`--start-escape city --route tunnel`) walks the game's own plan. **That walker is a plain one**: it does not play the lure, so the
 walks it loses are the walks into a posted roadblock band, whose guard charges a straight walker;
 a player who lures the guard off, as the next section says, is
-not the walker the probe measures. A posted roadblock band on its chain catches it, and the default bag stands 3.3 more roadblocks
+not such a walker. A posted roadblock band on its chain catches it, and the default bag stands 3.3 more roadblocks
 and owes the director 4.5 more vans a plan than bag `F`, which draws less than one bag, so it
-gets out of fewer walks (the record striped-puffin has the measured walks). **The draw is the day's own**: `EventScheduler.build_day()`
+gets out of fewer walks (the record striped-puffin has the measured walks). **The draw is the day's own**: `plan_the_dawn()`
 runs the same dawn phases for the escape as for a day, the phases that place the catalogue's
-rows find none for a walk with a bag of its own (`DawnContext.catalogue_rows()`), and
-`DawnDraw` draws the walk's streets (`DayLocations.along()`, `DayUnits`, `MarbleDraw`) with
-every candidate asked of the same rules a day's is (`StreetInvalidation`). **The event director,
+rows find none for a walk with a bag of its own (`Given::catalogue_rows()`), and
+the draw (`dawn-phases/src/draw.rs`, `game/crates/dawn-draws`) draws the walk's streets with
+every candidate asked of the same rules a day's is (`Judge`). **The event director,
 which sites the rows of a day's route bag ahead of her as she walks, is started for the walk like
 any day's and sends what the spec lets it** (`DaySpec::director_sends()`): the building's section is
-`DirectorSends.NOTHING`, so it has no route bag and owes nothing from the plan; the city's is
-`DirectorSends.SENT_AHEAD_ROWS_OF_ITS_PLAN`, so its route bag holds the army trucks and vans its plan left
+`DirectorSends::Nothing`, so it has no route bag and owes nothing from the plan; the city's is
+`DirectorSends::SentAheadRowsOfItsPlan`, so its route bag holds the army trucks and vans its plan left
 unplaced and nothing else, owed one marble each. Neither section rolls the day-one dog walkers or the
 sprinkled charging dog, on day 1 (a direct boot) and on day 14 (a run's escape) alike, since the day's
 number decides none of it. **The city hands the director its handouts at its own pace**
-(`DaySpec::handout_wait_share()`, `day_spec::ESCAPE_HANDOUT_WAIT_SHARE` of `EventDirector.AHEAD_INTERVAL`'s
+(`DaySpec::handout_wait_share()`, `day_spec::ESCAPE_HANDOUT_WAIT_SHARE` of `queue::AHEAD_INTERVAL`'s
 wait): the trucks are owed to one walk of about a minute, which a day's pace would leave mostly
 unmet. The pace sets how many she meets; where one can come is the convoy's siting above: down the
 lane beside her, or down the crossing street at the box ahead of her and round the corner toward
@@ -3056,20 +3055,20 @@ obstacle survivable")* Four things make that true:
 - **The band costs nothing, ever** *(inbox #788 in minty-lemur, asked whether the band should cost nothing in
   the escape manned or not: "No cost at all, ever"; then "band costing nothing should also apply
   to a normal day", "the challenge is the guard not the concrete")*: every roadblock's band, a
-  day's as well, has no field strength (`EventCatalogue._roadblock()`'s peak 0) while its
+  day's as well, has no field strength (the roadblock row's peak 0, `rows/src/catalogue_rows.rs`) while its
   guards are posted, while he warns and charges, while he walks away, once he is gone and when it
   is streamed back in; and, as any barrier whose guard has gone, it raises no mark over her head
   once he has left. The guard is the danger, warning inside his one radius and charging if she is
   still inside once his warning has run ("Every charger that does not arrive charging warns first"). **And the guard at
   the far post leaves too** *(inbox #771 in minty-lemur, asked whether he should: "He leaves too")*: the frame
   his partner starts to walk away, he walks off from his own post the same way — over walkable
-  ground away from her (`EventDeparture.way_out_from()`), at his partner's pace, standing, gone once he is past `tuning::OUT_OF_SIGHT` from her —
+  ground away from her (`that_chase/far_guard.rs`), at his partner's pace, standing, gone once he is past `tuning::OUT_OF_SIGHT` from her —
   so the band she walks past is unmanned and reads as the barrier it is. He does the same on every
   day *(inbox #788 in minty-lemur, asked whether he should: "Days too")*.
 - **One guard at a time, wherever the bands stand.** No two of the escape's roadblocks stand where
   both guards can notice her: their notices, `EventDef::notice_within()` round each band, never overlap, so
   two bands are at least twice the guard's 225px radius, 450px, apart on one street or on two
-  (`OneNotice._keeps_its_notice_to_itself()`, a refusal at placement, which the city section's
+  (the `OneNotice` rule, a refusal at placement, which the city section's
   spec turns on: `DaySpec::notices_one_at_a_time()`). *(Inbox #771 in minty-lemur: "two
   roadblocks are right next to each other and the second guard is invisible (hidden) until it
   already charges")* Dealing with a band happens inside its guard's notice, so she meets one band
@@ -3088,8 +3087,7 @@ obstacle survivable")* Four things make that true:
 So walking straight past a posted band meets his charge and is caught along his street, in both
 directions: the warning's 1.75s runs while she walks on, so he charges as she comes level with the
 band, sets off round the end of his own band rather than sliding along it, and closes the gap at
-51px/s more than her walk, so he reaches her 290 to 410px past the band on a straight street and 50 to 190 where she turns off it
-(`tests/probes/escape_roadblock_cost.gd` prints where it catches each walk). **Turning the next corner gets her nothing**: once he is after
+51px/s more than her walk, so he reaches her 290 to 410px past the band on a straight street and 50 to 190 where she turns off it. **Turning the next corner gets her nothing**: once he is after
 her, where no clear line runs to her he walks the way to her round buildings, as day 13's task guard
 does (`PursuitSpec::walks_round_buildings()`, `ChaseWay`), so a walker who turns the corner past his
 post where his street ends sooner is caught round it *(inbox #1534 in velvet-alpaca: asked whether
@@ -3097,18 +3095,13 @@ she may get away by turning the next corner, "sure, your pick", the pick being t
 her)*. His notice, warning, speed and give-up are the row's; only the way he heads changes. Walking
 in until his hand goes up, standing
 until he charges, running back until he gives up and then walking past costs what the run costs
-and nothing more, awake or asleep. `tests/finale_rig.gd` (run by `test_finale_a.gd`, `_b.gd` and `_c.gd`) walks exactly that on every roadblock street of two seeds' plans,
-in both directions (it requires every straight walk past a posted guard caught, the walk turning the
-first corner it comes to once he charges), walks the turn on a hand-drawn street that ends at a
-corner, round a building a chase straight at her loses her behind, and on seed 4216201080 booted from the building through `main.tscn`; it walks
-her in at every band from all round it and requires his warning to start in her view and above the
-street; `tests/probes/escape_roadblock_cost.gd` prints what each walk costs over more seeds, and
-`tests/probes/escape_roadblock_spacing.gd` how many bands a plan stands and how near the nearest
-two are.
+and nothing more, awake or asleep. `no_two_roadblocks_notice_her_from_the_same_ground`
+(`street-judge/src/tests.rs`) holds the spacing, and `the_far_guard_leaves_with_his_partner`
+(`an-event/src/that_chase/far_guard/tests.rs`) the guard at the far post.
 
 **The escape offers its rows per street rather than per city, on the day's own ground** — a row
 fits a location of the street on the day's answer for the row (`LocationFit`, over
-`RowGround.tiles_for()`), since the chains already say which streets exist for it. *(Inbox #785 in
+`RowGround::offers_for()`), since the chains already say which streets exist for it. *(Inbox #785 in
 minty-lemur: "does the escape use the same placement rules as the regular game? it doesn't seem
 like it does. it should, though.")* So every refusal a day makes of a tile holds here — a closed
 tile, a held street, the home block, **a standing street tree's ground** (`docs/CITY.md`, "Street
@@ -3117,9 +3110,9 @@ station's front; all but the street the home's front door opens onto, a door the
 sets off from (`DaySpec::keeps_the_home_streets_clear()` off; `docs/CITY.md`, "The escape").
 
 What is sited after dawn asks a ground under the same setting. A day's walk carries the day's
-own, handed on from dawn (`WalkEvents.ground()`). A scene recipe's walk carries the ground its
-rows were placed on. A walk that was handed none gets one `EventsAhead` makes under the walk's
-spec (`_ground_of_the_walk()`). So a row placed while she walks keeps the rule the walk was
+own, handed on from dawn. A scene recipe's walk carries the ground its
+rows were placed on. A walk that was handed none gets one made under the walk's
+spec. So a row placed while she walks keeps the rule the walk was
 planned under.
 Each candidate then meets the day's own spacing (`placing::room_around()`) and the escape's own refusals
 below, and is never offered the ground she starts on.
