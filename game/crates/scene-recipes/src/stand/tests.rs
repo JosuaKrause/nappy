@@ -906,7 +906,9 @@ fn nothing_of_a_day_that_keeps_her_street_clear_stands_on_it() {
         "setup.events.0.at",
         &format!("[{}, {}]", at.x(), at.y()),
     );
-    assert!(refused(&moved).contains("event shouting fails ordinary"));
+    // The events alone, since a scene holds the streets round her block besides.
+    let why = events_on(&moved, &city, &RegionPlan::new()).join("; ");
+    assert!(why.contains("event shouting fails ordinary"), "{why}");
 }
 
 /// Nobody of a scene stands where a parked vehicle is drawn over him, though their bodies keep apart.

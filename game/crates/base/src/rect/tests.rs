@@ -46,6 +46,12 @@ fn the_sums_of_a_rect_of_cells_wrap() {
         (Cell::new(end, end), Cell::new(4, 4))
     );
     assert!(!far.has_cell(far.position));
+    let near = CellRect::new(i32::MIN, i32::MIN, i32::MAX, i32::MAX).grow(1);
+    let most = Cell::new(i32::MAX, i32::MAX);
+    assert_eq!(
+        (near.position, near.size),
+        (most, Cell::new(i32::MIN + 1, i32::MIN + 1))
+    );
     let city = CellRect::new(0, 0, 10, 10);
     assert!(city.encloses(CellRect::new(1, 1, i32::MAX, 1)));
     let most = Cell::new(i32::MAX, i32::MIN);

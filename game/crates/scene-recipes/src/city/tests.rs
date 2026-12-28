@@ -819,4 +819,7 @@ fn a_closure_whose_axis_is_none_is_told_in_its_place() {
     let cut = r#"[{"segment": [99, 1, 4294967296], "kind": "roadworks"}]"#;
     let scene = with(&scene, "city.closures", cut);
     assert_eq!(refused(&scene), "closure.ineligible: (99, 1, 0)");
+    let cut = r#"[{"segment": [1, 1, 4294967296], "kind": "roadworks"}]"#;
+    let city = built(&with(&scene, "city.closures", cut)).expect("a street across the screen");
+    assert_eq!(city.map().scene().expect("a scene").closures.len(), 1);
 }
