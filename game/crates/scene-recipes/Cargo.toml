@@ -12,6 +12,7 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+seals.workspace = true
 
 [lints]
 workspace = true

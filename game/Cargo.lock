@@ -445,6 +445,7 @@ dependencies = [
  "paint",
  "ports",
  "rows",
+ "seals",
 ]
 
 [[package]]
