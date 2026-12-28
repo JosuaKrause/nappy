@@ -372,3 +372,6 @@ fn camera_of(play: &Play, between: f64) -> Camera {
         zoom: view.zoom,
     }
 }
+
+#[cfg(test)]
+mod tests;
