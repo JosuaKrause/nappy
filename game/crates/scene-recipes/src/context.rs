@@ -59,7 +59,7 @@ pub(crate) fn is_a_street(network: &StreetNetwork, value: Option<&Json>) -> bool
     street_id(value).is_some_and(|id| network.by_key(id).is_some())
 }
 
-fn pair(value: Option<&Json>) -> Cell {
+pub(crate) fn pair(value: Option<&Json>) -> Cell {
     Cell::new(whole_at(value, 0) as i32, whole_at(value, 1) as i32)
 }
 
@@ -275,10 +275,7 @@ fn steps(steps: &[Json], errors: &mut Vec<String>) {
             continue;
         };
         let word = |index: usize| written(parts.get(index)).to_lowercase();
-        if !PURPOSES.contains(&word(0).as_str())
-            || !is_integer(parts.get(1))
-            || !BLOCK_CAUSES.contains(&word(2).as_str())
-        {
+        if purpose(&word(0)).is_none() || !is_integer(parts.get(1)) || cause(&word(2)).is_none() {
             errors.push("context.blocks.steps: unknown purpose, day or cause".to_owned());
         }
     }
@@ -308,7 +305,7 @@ fn layout(layout: &Json, errors: &mut Vec<String>) {
     }
     let kind = written(layout.get("monument_kind")).to_lowercase();
     if layout.get("monument").is_some()
-        && (!is_tuple(layout.get("monument"), 4, true) || !MONUMENTS.contains(&kind.as_str()))
+        && (!is_tuple(layout.get("monument"), 4, true) || monument(&kind).is_none())
     {
         errors.push(
             "context.blocks.layout.monument: expected rectangle and a monument_kind".to_owned(),
@@ -335,7 +332,7 @@ fn tiles(data: &Json, lattice: &StreetLattice, errors: &mut Vec<String>) {
             };
             let kind = written(parts.first()).to_lowercase();
             let length = parts.get(1).and_then(number).unwrap_or(0.0) as i64;
-            if !TILE_TYPES.contains(&kind.as_str()) || !is_integer(parts.get(1)) || length <= 0 {
+            if tile_type(&kind).is_none() || !is_integer(parts.get(1)) || length <= 0 {
                 errors.push("context.tiles: unknown type or nonpositive length".to_owned());
             } else {
                 width += length;

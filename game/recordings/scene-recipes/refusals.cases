@@ -1,0 +1,681 @@
+{"small": {"version": 1, "name": "small", "seed": 7, "extent": {"scope": "full"}, "city": {"context_seed": 1917503}, "anchors": {"start": "doorstep"}, "setup": {}, "playback": {}}}
+{"text": ""}
+{"text": "{\"version\":"}
+{"text": "[1]"}
+{"text": "3"}
+{"text": "{\n\"name\": }"}
+{"text": "{\"a\":1,}"}
+{"text": "{\"a\" 1}"}
+{"text": "{'a':1}"}
+{"text": "{\"a\":tru}"}
+{"text": "nul"}
+{"text": "{\"a\":\"b}"}
+{"text": "[1,2"}
+{"text": "{\"a\":1}x"}
+{"text": "{\"a\":\n\n]}"}
+{"text": "{\"a\":\"\\q\"}"}
+{"text": "{\"a\":\"\\u12\"}"}
+{"text": "{a:1}"}
+{"text": "\"x\""}
+{"text": "null"}
+{"text": null}
+{"of": "small", "put": [["typo", true]]}
+{"of": "small", "put": [["context", {}]]}
+{"of": "small", "put": [["context", 3]]}
+{"of": "small", "put": [["version", 99]]}
+{"of": "small", "put": [["version", 1.5]]}
+{"of": "small", "put": [["version", "1"]]}
+{"of": "small", "put": [["version", null]]}
+{"of": "small", "put": [["version", true]]}
+{"of": "small", "put": [["name", ""]]}
+{"of": "small", "put": [["name", "  "]]}
+{"of": "small", "put": [["name", 3]]}
+{"of": "small", "put": [["name", null]]}
+{"of": "small", "put": [["seed", 1.5]]}
+{"of": "small", "put": [["seed", "7"]]}
+{"of": "small", "put": [["seed", null]]}
+{"of": "small", "take": [["seed"], ["version"], ["name"]]}
+{"of": "small", "put": [["kind", "town"]]}
+{"of": "small", "put": [["kind", 3]]}
+{"of": "small", "put": [["kind", null]]}
+{"of": "small", "put": [["classification", "odd"]]}
+{"of": "small", "put": [["classification", null]]}
+{"of": "small", "put": [["expected_violations", 3]]}
+{"of": "small", "put": [["expected_violations", [""]]]}
+{"of": "small", "put": [["expected_violations", ["a", "a"]]]}
+{"of": "small", "put": [["expected_violations", [3]]]}
+{"of": "small", "put": [["expected_violations", ["a"]]]}
+{"of": "small", "put": [["classification", "fixture"], ["expected_violations", ["a"]]]}
+{"of": "small", "put": [["classification", "fixture"], ["expected_violations", [1, 1.0, ""]]]}
+{"of": "small", "put": [["extent", 3]]}
+{"of": "small", "put": [["extent", null]]}
+{"of": "small", "put": [["extent", []]]}
+{"of": "small", "put": [["city", 3]]}
+{"of": "small", "put": [["city", null]]}
+{"of": "small", "put": [["city", []]]}
+{"of": "small", "put": [["anchors", 3]]}
+{"of": "small", "put": [["anchors", null]]}
+{"of": "small", "put": [["anchors", []]]}
+{"of": "small", "put": [["setup", 3]]}
+{"of": "small", "put": [["setup", null]]}
+{"of": "small", "put": [["setup", []]]}
+{"of": "small", "put": [["playback", 3]]}
+{"of": "small", "put": [["playback", null]]}
+{"of": "small", "put": [["playback", []]]}
+{"of": "small", "put": [["stretch", 3]]}
+{"of": "small", "put": [["stretch", null]]}
+{"of": "small", "put": [["stretch", []]]}
+{"of": "small", "put": [["draft", 3]]}
+{"of": "small", "put": [["draft", null]]}
+{"of": "small", "put": [["draft", []]]}
+{"of": "small", "put": [["extent", {}]]}
+{"of": "small", "put": [["extent", {"scope": "half"}]]}
+{"of": "small", "put": [["extent", {"scope": "full", "odd": 1}]]}
+{"of": "small", "put": [["extent", {"scope": "full", "bounds": [0, 0, 1, 1]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded"}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 1]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 0, 5]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [-1, 0, 5, 5]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 500, 5]}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 1.5, 5]}]]}
+{"of": "small", "put": [["extent", {"scope": "stretch"}]]}
+{"of": "small", "put": [["stretch", {}]]}
+{"of": "small", "put": [["draft", {"odd": 1}]]}
+{"of": "small", "put": [["draft", {"include": 3}]]}
+{"of": "small", "put": [["draft", {"include": [[1]]}]]}
+{"of": "small", "put": [["draft", {"include": [[1, 2.5]]}]]}
+{"of": "small", "put": [["draft", {"include": [[1, 2]], "x": 1}]]}
+{"of": "small", "put": [["city", "tiles", []]]}
+{"of": "small", "take": [["city", "context_seed"]]}
+{"of": "small", "put": [["city", "context_seed", 1.5]]}
+{"of": "small", "put": [["city", "context_seed", "a"]]}
+{"of": "small", "put": [["city", "context_seed", null]]}
+{"of": "small", "put": [["city", "tree_moves", 3]]}
+{"of": "small", "put": [["city", "tree_moves", [3]]]}
+{"of": "small", "put": [["city", "tree_moves", [{"odd": 1}]]]}
+{"of": "small", "put": [["city", "tree_moves", [{"from": [1, 2]}]]]}
+{"of": "small", "put": [["city", "tree_moves", [{"from": [1, 2], "to": [1]}]]]}
+{"of": "small", "put": [["city", "tree_moves", [{"from": [1, 2], "to": [1, 3]}]]]}
+{"of": "small", "put": [["city", "main_road", 2]]}
+{"of": "small", "put": [["city", "main_road", 9]]}
+{"of": "small", "put": [["city", "main_road", "x"]]}
+{"of": "small", "put": [["city", "main_road", 3.5]]}
+{"of": "small", "put": [["city", "main_road", null]]}
+{"of": "small", "put": [["city", "main_road", -1]]}
+{"of": "small", "put": [["city", "lots", 3]]}
+{"of": "small", "put": [["city", "lots", [3]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1, 1]}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1, 1], "purpose": "burnt_out"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [10, 1, 2, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [-1, 1, 1, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 2, 1], "purpose": "civic"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 2, 1], "purpose": "courtyard"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 3, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1, 1], "purpose": "park"}, {"blocks": [1, 1, 1, 1], "purpose": "civic"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1, 1], "purpose": "park", "x": 1}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 0, 1], "purpose": "park"}]]]}
+{"of": "small", "put": [["city", "lots", [{"blocks": [1, 1, 1, 1], "purpose": 3}]]]}
+{"of": "small", "put": [["city", "precincts", 3]]}
+{"of": "small", "put": [["city", "precincts", []]]}
+{"of": "small", "put": [["city", "precincts", [[0, 1, 2, 3]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 3], 3]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 3], [2, 3, 1, 3]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 3], [1, 12, 1, 3]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 3], [1, -1, 1, 3]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, -1, 1], [1, 3, 1, 3]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 3], [1, 3, 9, 11]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 4], [1, 3, 1, 3]]]]}
+{"of": "small", "put": [["city", "precincts", [[0, 11, 1, 3.5], [1, 3, 1, 3]]]]}
+{"of": "small", "put": [["city", "precincts", null]]}
+{"of": "small", "put": [["city", "layouts", 3]]}
+{"of": "small", "put": [["city", "layouts", [3]]]}
+{"of": "small", "put": [["city", "layouts", [{}]]]}
+{"of": "small", "put": [["city", "layouts", [{"odd": 1}]]]}
+{"of": "small", "put": [["city", "dead_ends", 3]]}
+{"of": "small", "put": [["city", "dead_ends", [3]]]}
+{"of": "small", "put": [["city", "dead_ends", [{}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"odd": 1}]]]}
+{"of": "small", "put": [["city", "closures", 3]]}
+{"of": "small", "put": [["city", "closures", [3]]]}
+{"of": "small", "put": [["city", "closures", [{}]]]}
+{"of": "small", "put": [["city", "closures", [{"odd": 1}]]]}
+{"of": "small", "put": [["city", "layouts", [{"block": [1, 2], "seed": 1.5}]]]}
+{"of": "small", "put": [["city", "layouts", [{"block": [1, 2], "seed": 1}, {"block": [1, 2], "seed": 2}]]]}
+{"of": "small", "put": [["city", "layouts", [{"block": [1], "seed": 2}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"segment": [1, 2, 0], "end": "c"}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"segment": [1, 2, 0], "end": "a"}, {"segment": [1, 2, 0], "end": "b"}]]]}
+{"of": "small", "put": [["city", "dead_ends", [{"end": "a"}, {"end": "a"}]]]}
+{"of": "small", "put": [["city", "closures", [{"segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["city", "closures", [{"segment": [1, 2, 0], "kind": "park_fence"}]]]}
+{"of": "small", "put": [["city", "closures", [{"segment": [1, 2, 0], "kind": "fence"}]]]}
+{"of": "small", "put": [["city", "closures", [{"segment": [1, 2, 0], "kind": "crash"}, {"segment": [1, 2, 0], "kind": "crash"}]]]}
+{"of": "small", "put": [["city", "closures", [{"segment": [1, 2.0], "kind": 3}]]]}
+{"of": "small", "put": [["city", "power_station", 3]]}
+{"of": "small", "put": [["city", "power_station", {}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [8, 1, 2, 1]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [8, 1, 1, 1], "door_block": [8, 1]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [0, 1, 2, 1], "door_block": [0, 1]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [9, 1, 2, 1], "door_block": [9, 1]}]]}
+{"of": "small", "put": [["city", "power_station", {"blocks": [8, 1, 2, 1], "door_block": [8, 1], "x": 2}]]}
+{"of": "small", "put": [["city", "power_station", null]]}
+{"of": "small", "put": [["anchors", {"": "doorstep"}]]}
+{"of": "small", "put": [["anchors", {"a": "roof"}]]}
+{"of": "small", "put": [["anchors", {"a": 3}]]}
+{"of": "small", "put": [["anchors", {"a": {}}]]}
+{"of": "small", "put": [["anchors", {"a": {"tile": [1, 2], "world": [1, 2]}}]]}
+{"of": "small", "put": [["anchors", {"a": {"tile": [1, 2.5]}}]]}
+{"of": "small", "put": [["anchors", {"a": {"world": [1]}}]]}
+{"of": "small", "put": [["anchors", {"a": {"junction": [1, 2]}}]]}
+{"of": "small", "put": [["anchors", {"a": {"junction": [1, 2], "side": "north"}}]]}
+{"of": "small", "put": [["anchors", {"a": {"tile": [1, 2], "side": "northwest"}}]]}
+{"of": "small", "put": [["anchors", {"a": {"tile": [1, 2], "odd": 1}}]]}
+{"of": "small", "put": [["anchors", {"a": {"junction": [1, 2.5], "side": "northwest"}}]]}
+{"of": "small", "put": [["anchors", {"a": null}]]}
+{"of": "task-07-package", "take": [["stretch"]]}
+{"of": "task-07-package", "take": [["context"]]}
+{"of": "task-07-package", "put": [["extent", "scope", "full"]]}
+{"of": "task-07-package", "put": [["stretch", "odd", 1]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", 3]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", {}]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", {"building": [[0, 0, 0]]}]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", {"lawn": [[0, 0, 0]]}]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", {"road": 3}]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", {"road": [3, [1, 2], [1, 4, 2]]}]]}
+{"of": "task-07-package", "put": [["stretch", "tiles", {"road": [[1, 2, 3.5]]}]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", 3]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [3]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [null]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", ["x"]]]}
+{"of": "task-07-package", "put": [["stretch", "trees", 3]]}
+{"of": "task-07-package", "put": [["stretch", "trees", [3]]]}
+{"of": "task-07-package", "put": [["stretch", "trees", [{}]]]}
+{"of": "task-07-package", "put": [["stretch", "trees", [null]]]}
+{"of": "task-07-package", "put": [["stretch", "trees", ["x"]]]}
+{"of": "task-07-package", "put": [["stretch", "props", 3]]}
+{"of": "task-07-package", "put": [["stretch", "props", [3]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [null]]]}
+{"of": "task-07-package", "put": [["stretch", "props", ["x"]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", 3]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [3]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [{}]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [null]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", ["x"]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", 3]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [3]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [{}]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [null]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", ["x"]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": 3, "condition": "burnt", "odd": 1}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1], "district": "civic", "variant": 1, "height": 3, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "town", "variant": 1, "height": 3, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": 3, "variant": 1, "height": 3, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1.5, "height": 3, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": 0, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": 4, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": "a", "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": 2, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": 2.5, "condition": "burnt"}]]]}
+{"of": "task-07-package", "put": [["stretch", "buildings", [{"lot": [1, 1, 4, 4], "district": "civic", "variant": 1, "height": 3, "condition": "new"}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [10, 10], "odd": 1}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "street_tree", "at": [10, 10]}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": 3, "at": [10, 10]}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [1]}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [10, 10], "variant": 1.5}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [10, 10], "variant": null}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [10, 10], "scale": 0}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [10, 10], "scale": "x"}]]]}
+{"of": "task-07-package", "put": [["stretch", "props", [{"kind": "sack", "at": [10, 10], "scale": -1}]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [{"kind": "shoe", "at": [1, 2]}]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [{"kind": "cup", "at": [1]}]]]}
+{"of": "task-07-package", "put": [["stretch", "litter", [{"kind": "cup", "at": [1, 2], "x": 1}]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[1, 2, 3, 0]]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[1, 2, -1, 0]]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[1, 2, 0, 2]]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[1, 2, 0]]]]}
+{"of": "task-07-package", "put": [["stretch", "cracks", [[1, 2, 0, -1]]]]}
+{"of": "task-07-package", "put": [["context", "odd", 1]]}
+{"of": "task-07-package", "put": [["context", "dead_ends", []]]}
+{"of": "task-07-package", "take": [["context", "trees"], ["context", "size"]]}
+{"of": "task-07-package", "put": [["context", "size", 3]]}
+{"of": "task-07-package", "put": [["context", "size", [1]]]}
+{"of": "task-07-package", "put": [["context", "size", [1, 2.5]]]}
+{"of": "task-07-package", "put": [["context", "home_block", 3]]}
+{"of": "task-07-package", "put": [["context", "home_block", [1]]]}
+{"of": "task-07-package", "put": [["context", "home_block", [1, 2.5]]]}
+{"of": "task-07-package", "put": [["context", "size", [3, 4]]]}
+{"of": "task-07-package", "put": [["context", "home_block", [-1, 2]]]}
+{"of": "task-07-package", "put": [["context", "home_block", [11, 2]]]}
+{"of": "task-07-package", "put": [["context", "main_road", -1]]}
+{"of": "task-07-package", "put": [["context", "main_road", 12]]}
+{"of": "task-07-package", "put": [["context", "main_road", "x"]]}
+{"of": "task-07-package", "put": [["context", "main_road", 1.5]]}
+{"of": "task-07-package", "put": [["context", "seed", "x"]]}
+{"of": "task-07-package", "put": [["context", "power_station_door_key", [1]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door_key", 3]]}
+{"of": "task-07-package", "put": [["context", "home_rect", 3]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [1, 2, 3]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [1, 2, -1, 3]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [1, 2, 999, 3]]]}
+{"of": "task-07-package", "put": [["context", "home_rect", [-1, 2, 3, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station", 3]]}
+{"of": "task-07-package", "put": [["context", "power_station", [1, 2, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station", [1, 2, -1, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station", [1, 2, 999, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station", [-1, 2, 3, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door", 3]]}
+{"of": "task-07-package", "put": [["context", "power_station_door", [1, 2, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door", [1, 2, -1, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door", [1, 2, 999, 3]]]}
+{"of": "task-07-package", "put": [["context", "power_station_door", [-1, 2, 3, 3]]]}
+{"of": "task-07-package", "put": [["context", "building_rects", 3]]}
+{"of": "task-07-package", "put": [["context", "building_rects", [3]]]}
+{"of": "task-07-package", "put": [["context", "building_rects", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "building_rects", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "front_yard_rects", 3]]}
+{"of": "task-07-package", "put": [["context", "front_yard_rects", [3]]]}
+{"of": "task-07-package", "put": [["context", "front_yard_rects", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "front_yard_rects", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "big_buildings", 3]]}
+{"of": "task-07-package", "put": [["context", "big_buildings", [3]]]}
+{"of": "task-07-package", "put": [["context", "big_buildings", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "big_buildings", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "alley_rects", 3]]}
+{"of": "task-07-package", "put": [["context", "alley_rects", [3]]]}
+{"of": "task-07-package", "put": [["context", "alley_rects", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "alley_rects", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "square_rects", 3]]}
+{"of": "task-07-package", "put": [["context", "square_rects", [3]]]}
+{"of": "task-07-package", "put": [["context", "square_rects", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "square_rects", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "courtyard_rects", 3]]}
+{"of": "task-07-package", "put": [["context", "courtyard_rects", [3]]]}
+{"of": "task-07-package", "put": [["context", "courtyard_rects", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "courtyard_rects", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "zones", 3]]}
+{"of": "task-07-package", "put": [["context", "zones", [3]]]}
+{"of": "task-07-package", "put": [["context", "zones", [[1, 2, 0, 1]]]]}
+{"of": "task-07-package", "put": [["context", "zones", [[1, 2, 999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "precincts", 3]]}
+{"of": "task-07-package", "put": [["context", "precincts", [3]]]}
+{"of": "task-07-package", "put": [["context", "precincts", [[1, 2, 3, 4.5]]]]}
+{"of": "task-07-package", "put": [["context", "absent_segments", 3]]}
+{"of": "task-07-package", "put": [["context", "absent_segments", [3]]]}
+{"of": "task-07-package", "put": [["context", "absent_segments", [[1, 2, 2]]]]}
+{"of": "task-07-package", "put": [["context", "absent_segments", [[99, 1, 0]]]]}
+{"of": "task-07-package", "put": [["context", "absent_segments", [[1, 2, -1]]]]}
+{"of": "task-07-package", "put": [["context", "trees", 3]]}
+{"of": "task-07-package", "put": [["context", "trees", [3]]]}
+{"of": "task-07-package", "put": [["context", "trees", [[1, 2.5]]]]}
+{"of": "task-07-package", "put": [["context", "trees", [[-1, 0]]]]}
+{"of": "task-07-package", "put": [["context", "trees", [[9999, 1]]]]}
+{"of": "task-07-package", "put": [["context", "trees", [[0, 0]]]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", 3]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", []]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", ["x"]]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", [-2]]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", [99]]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", [1.5]]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", 3]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", []]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", [2, 0]]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", [true]]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", 0, -2]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", 0, 99]]}
+{"of": "task-07-package", "put": [["context", "region_of_junction", 0, "x"]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", 0, 2]]}
+{"of": "task-07-package", "put": [["context", "region_has_calm", 0, -1]]}
+{"of": "task-07-package", "put": [["context", "built_over", 3]]}
+{"of": "task-07-package", "put": [["context", "built_over", [3]]]}
+{"of": "task-07-package", "put": [["context", "built_over", [{}]]]}
+{"of": "task-07-package", "put": [["context", "built_over", [{"segment": [1, 2, 0]}]]]}
+{"of": "task-07-package", "put": [["context", "built_over", [{"segment": [99, 2, 0], "rect": [1, 2, 3, 4]}]]]}
+{"of": "task-07-package", "put": [["context", "built_over", [{"segment": [1, 2, 0], "rect": [1, 2]}]]]}
+{"of": "task-07-package", "put": [["context", "boundary_wall_at_a", 3]]}
+{"of": "task-07-package", "put": [["context", "boundary_wall_at_a", [3]]]}
+{"of": "task-07-package", "put": [["context", "boundary_wall_at_a", [{"segment": [1, 2, 0]}]]]}
+{"of": "task-07-package", "put": [["context", "boundary_wall_at_a", [{"segment": [99, 2, 0], "at_a": true}]]]}
+{"of": "task-07-package", "put": [["context", "boundary_wall_at_a", [{"segment": [1, 2, 0], "at_a": 1}]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", [3]]]}
+{"of": "task-07-package", "put": [["context", "blocks", [{}]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "at", [-1, 0]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "at", [11, 0]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "at", [1]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "at", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "at", [4, 4]], ["context", "blocks", 1, "at", [4, 4]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", []]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [3]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [["park", 1]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [["town", 1, "fire"]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [["park", 1.5, "fire"]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [["park", 1, "love"]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [[3, 1, "fire"]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "steps", [["Park", 1, "FIRE"]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "forced_open_on", "x"]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "forced_open_on", 1.5]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", {}]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "open_rect", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "open_rect", [1]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "playground", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "playground", [1]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "square", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "square", [1]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "alley", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "alley", [1]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "passage", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "passage", [1]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "more_passages", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "more_passages", [[1, 2]]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "more_passages", [3]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "monument", 3]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "monument", [1, 2, 3, 4]]]}
+{"of": "task-07-package", "put": [["context", "blocks", 0, "layout", "monument", [1, 2, 3, 4]], ["context", "blocks", 0, "layout", "monument_kind", "horse"]]}
+{"of": "task-07-package", "put": [["context", "tiles", 3]]}
+{"of": "task-07-package", "put": [["context", "tiles", []]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, 3]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, []]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [3]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["sidewalk", -1]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["lawn", 3]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["road", 1.5]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["road", 3]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["road"]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [[3, 3]]]]}
+{"of": "task-07-package", "put": [["context", "tiles", 0, [["road", "x"]]]]}
+{"of": "small", "put": [["setup", "odd", 1]]}
+{"of": "small", "put": [["setup", "tutorial_complete", 1]]}
+{"of": "small", "put": [["setup", "tutorial_complete", null]]}
+{"of": "small", "put": [["setup", "day", 0]]}
+{"of": "small", "put": [["setup", "day", 15]]}
+{"of": "small", "put": [["setup", "day", 1.5]]}
+{"of": "small", "put": [["setup", "day", "x"]]}
+{"of": "small", "put": [["setup", "day", null]]}
+{"of": "small", "put": [["setup", "parent", "uncle"]]}
+{"of": "small", "put": [["setup", "parent", 3]]}
+{"of": "small", "put": [["setup", "parent", null]]}
+{"of": "small", "put": [["setup", "player", 3]]}
+{"of": "small", "put": [["setup", "player", null]]}
+{"of": "small", "put": [["setup", "background", 3]]}
+{"of": "small", "put": [["setup", "background", null]]}
+{"of": "small", "put": [["setup", "progression", 3]]}
+{"of": "small", "put": [["setup", "progression", null]]}
+{"of": "small", "put": [["setup", "player", {"odd": 1}]]}
+{"of": "small", "put": [["setup", "player", {"at": 3}]]}
+{"of": "small", "put": [["setup", "player", {"at": ""}]]}
+{"of": "small", "put": [["setup", "player", {"at": [1]}]]}
+{"of": "small", "put": [["setup", "player", {"at": ["x", 1]}]]}
+{"of": "small", "put": [["setup", "player", {"at": [10000000.0, 1]}]]}
+{"of": "small", "put": [["setup", "player", {"at": [1, -10000000.0]}]]}
+{"of": "small", "put": [["setup", "player", {"at": null}]]}
+{"of": "small", "put": [["setup", "player", {"facing": "up"}]]}
+{"of": "small", "put": [["setup", "player", {"facing": 3}]]}
+{"of": "small", "put": [["setup", "player", {"excitement": 101}]]}
+{"of": "small", "put": [["setup", "player", {"sleep": -1}]]}
+{"of": "small", "put": [["setup", "player", {"sleep": "x"}]]}
+{"of": "small", "put": [["setup", "background", {"odd": 1}]]}
+{"of": "small", "put": [["setup", "background", {"events": true}]]}
+{"of": "small", "put": [["setup", "background", {"events": null}]]}
+{"of": "small", "put": [["setup", "background", {"crowd": 1}]]}
+{"of": "small", "put": [["setup", "background", {"uniform_walkers": 1}]]}
+{"of": "small", "put": [["setup", "background", {"walker_multiplier": 5, "crowd": true}]]}
+{"of": "small", "put": [["setup", "background", {"walker_multiplier": "x", "crowd": true}]]}
+{"of": "small", "put": [["setup", "background", {"walker_multiplier": 2}]]}
+{"of": "small", "put": [["setup", "background", {"uniform_walkers": true}]]}
+{"of": "small", "put": [["setup", "background", {"crowd_scope": "town"}]]}
+{"of": "small", "put": [["setup", "background", {"crowd_scope": "city"}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 9, 9]}], ["setup", "background", {"crowd": true}]]}
+{"of": "small", "put": [["extent", {"scope": "bounded", "bounds": [0, 0, 9, 9]}], ["setup", "background", {"crowd": true, "crowd_scope": "city"}]]}
+{"of": "small", "put": [["setup", "progression", {"odd": 1}]]}
+{"of": "small", "put": [["setup", "progression", {"blackout": 1}]]}
+{"of": "small", "put": [["setup", "progression", {"escape_part": "city"}]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 3]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["setup", "progression", {"escape_part": "tunnel"}]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["city", "closures", [{"segment": [1, 2, 0], "kind": "crash"}]]]}
+{"of": "small", "put": [["setup", "seals", 3]]}
+{"of": "small", "put": [["setup", "seals", [3]]]}
+{"of": "small", "put": [["setup", "seals", [{}]]]}
+{"of": "small", "put": [["setup", "seals", [{"odd": 1, "segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "seals", [{"segment": [99, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "seals", [{"segment": [1, 2, 0]}, {"segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "seals", [{"segment": [1, 2, 3]}]]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["setup", "seals", [{"segment": [1, 2, 0], "end": "a"}]]]}
+{"of": "small", "put": [["setup", "gates", 3]]}
+{"of": "small", "put": [["setup", "gates", [3]]]}
+{"of": "small", "put": [["setup", "gates", [{}]]]}
+{"of": "small", "put": [["setup", "gates", [{"odd": 1, "segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "gates", [{"segment": [99, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "gates", [{"segment": [1, 2, 0]}, {"segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "gates", [{"segment": [1, 2, 3]}]]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["setup", "gates", [{"segment": [1, 2, 0], "end": "a"}]]]}
+{"of": "small", "put": [["setup", "barriers", 3]]}
+{"of": "small", "put": [["setup", "barriers", [3]]]}
+{"of": "small", "put": [["setup", "barriers", [{}]]]}
+{"of": "small", "put": [["setup", "barriers", [{"odd": 1, "segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "barriers", [{"segment": [99, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "barriers", [{"segment": [1, 2, 0]}, {"segment": [1, 2, 0]}]]]}
+{"of": "small", "put": [["setup", "barriers", [{"segment": [1, 2, 3]}]]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["setup", "barriers", [{"segment": [1, 2, 0], "end": "a"}]]]}
+{"of": "small", "put": [["setup", "seals", [{"segment": [1, 2, 0], "candidate": "moon"}]]]}
+{"of": "small", "put": [["setup", "seals", [{"segment": [1, 2, 0], "candidate": 3}]]]}
+{"of": "small", "put": [["setup", "barriers", [{"segment": [1, 2, 0], "end": "c"}]]]}
+{"of": "small", "put": [["setup", "gates", [{"segment": [1, 2, 0]}]], ["setup", "barriers", [{"segment": [1, 2, 0], "end": "a"}]]]}
+{"of": "small", "put": [["setup", "signal_time", -1]]}
+{"of": "small", "put": [["setup", "signal_time", "x"]]}
+{"of": "small", "put": [["setup", "signal_time", 86401]]}
+{"of": "small", "put": [["setup", "roof_fixtures", 3]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [3]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": 3}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": [], "odd": 1}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": []}, {"lot": [1, 2, 3, 4], "fixtures": []}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": [3]}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": [{"cell": [1, 2], "kind": "moon"}]}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": [{"cell": [1], "kind": "vent"}]}]]]}
+{"of": "small", "put": [["setup", "roof_fixtures", [{"lot": [1, 2, 3, 4], "fixtures": [{"cell": [1, 2], "kind": "vent", "x": 1}]}]]]}
+{"of": "small", "put": [["setup", "posters", 3]]}
+{"of": "small", "put": [["setup", "posters", [3]]]}
+{"of": "small", "put": [["setup", "posters", [{}]]]}
+{"of": "small", "put": [["setup", "posters", [{"at": [1, 2], "kind": "moon"}]]]}
+{"of": "small", "put": [["setup", "posters", [{"at": [1, 2], "kind": "leader", "x": 1}]]]}
+{"of": "small", "put": [["setup", "posters", [{"at": 3, "kind": "leader"}]]]}
+{"of": "small", "put": [["setup", "day", 3], ["setup", "posters", [{"at": [1, 2], "kind": "leader"}]]]}
+{"of": "small", "put": [["setup", "day", 3], ["setup", "posters", [{"at": [1, 2], "kind": "rules"}]]]}
+{"of": "small", "put": [["setup", "day", 5], ["setup", "posters", [{"at": [1, 2], "kind": "curfew"}]]]}
+{"of": "small", "put": [["setup", "day", 7], ["setup", "posters", [{"at": [1, 2], "kind": "uniform"}]]]}
+{"of": "small", "put": [["setup", "day", 11], ["setup", "posters", [{"at": [1, 2], "kind": "wanted"}]]]}
+{"of": "small", "put": [["setup", "day", 11], ["setup", "posters", [{"at": [1, 2], "kind": "WANTED"}]]]}
+{"of": "small", "put": [["setup", "task", 3]]}
+{"of": "small", "put": [["setup", "task", null]]}
+{"of": "small", "put": [["setup", "day", 3], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 1], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 6], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 7], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 14], ["setup", "task", {"mark": [1, 2]}]]}
+{"of": "small", "put": [["setup", "day", 7], ["setup", "task", {"mark": 3}]]}
+{"of": "small", "put": [["setup", "day", 7], ["setup", "task", {"mark": [1, 2], "neighbor": [1, 2]}]]}
+{"of": "small", "put": [["setup", "day", 10], ["setup", "task", {"mark": [1, 2], "neighbor": 3}]]}
+{"of": "small", "put": [["setup", "day", 7], ["setup", "task", {"mark": [1, 2], "target": [1, 2]}]]}
+{"of": "small", "put": [["setup", "day", 7], ["setup", "task", {"mark": null}]]}
+{"of": "small", "put": [["setup", "day", 12], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 13], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 8], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 9], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 11], ["setup", "task", {}]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["setup", "task", {}]]}
+{"of": "small", "put": [["setup", "day", 12], ["setup", "column", 3]]}
+{"of": "small", "put": [["setup", "day", 12], ["setup", "column", {"at": [1, 2], "direction": "north"}]]}
+{"of": "small", "put": [["setup", "day", 13], ["setup", "column", {"at": [1, 2], "direction": "east"}]]}
+{"of": "small", "put": [["setup", "day", 13], ["setup", "column", {"at": 3, "direction": "north"}]]}
+{"of": "small", "put": [["setup", "day", 13], ["setup", "column", {"at": [1, 2], "direction": "north", "x": 1}]]}
+{"of": "small", "put": [["setup", "day", 13], ["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2]}]], ["setup", "column", {"at": [1, 2], "direction": "north"}]]}
+{"of": "small", "put": [["kind", "escape"], ["setup", "day", 14], ["setup", "column", {"at": [1, 2], "direction": "north"}]]}
+{"of": "small", "put": [["setup", "events", 3]]}
+{"of": "small", "put": [["setup", "events", [3]]]}
+{"of": "small", "put": [["setup", "events", [{}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2]}, {"name": "a", "row": "charging_dog", "at": [1, 2]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "odd": 1}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "player", "row": "charging_dog", "at": [1, 2]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "", "row": "charging_dog", "at": [1, 2]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": 3, "row": "charging_dog", "at": [1, 2]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "moon", "at": [1, 2]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": 3, "at": [1, 2]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": 3}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "mast_id": "x"}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "loudspeaker", "at": [1, 2], "mast_id": ""}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "loudspeaker", "at": [1, 2], "mast_id": 3}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "age": -1}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "age": 3601}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "age": "x"}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "route_seed": 1.5}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "route_seed": -1}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "heat": 99}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "heat": 0.5}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "hold": 1}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "charging": 1}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "relentless": 1}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "path": 3}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "path": [3]}]]]}
+{"of": "small", "put": [["setup", "events", [{"name": "a", "row": "charging_dog", "at": [1, 2], "path": [[1, 2], "x", [1]]}]]]}
+{"of": "small", "put": [["setup", "events", [{"row": "loudspeaker", "at": [1, 2], "mast_id": "n", "name": "a"}, {"row": "loudspeaker", "at": [1, 2], "mast_id": "n", "name": "b"}]]]}
+{"of": "small", "put": [["setup", "actors", 3]]}
+{"of": "small", "put": [["setup", "actors", [3]]]}
+{"of": "small", "put": [["setup", "actors", [{}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north"}, {"name": "k", "kind": "walker", "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north", "odd": 1}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "dog", "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": 3, "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "up"}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": 3}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north", "speed": -1}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north", "speed": "x"}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north", "speed": 1001}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north", "speed": null}]]]}
+{"of": "small", "put": [["setup", "actors", [{"name": "truck_1", "kind": "walker", "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "background", {"crowd": true}], ["setup", "actors", [{"name": "k", "kind": "walker", "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "background", {"crowd": true}], ["setup", "actors", [{"name": "k", "kind": "car", "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "background", {"crowd": true, "uniform_walkers": true}], ["setup", "actors", [{"name": "k", "kind": "car", "at": [1, 2], "direction": "north"}]]]}
+{"of": "small", "put": [["setup", "route_bag", 3]]}
+{"of": "small", "put": [["setup", "route_bag", null]]}
+{"of": "small", "put": [["setup", "route_bag", {"odd": 1}]]}
+{"of": "small", "put": [["setup", "route_bag", {"marbles": 3}]]}
+{"of": "small", "put": [["setup", "route_bag", {"marbles": []}]]}
+{"of": "small", "put": [["setup", "route_bag", {"marbles": ["moon"]}]]}
+{"of": "small", "put": [["setup", "route_bag", {"marbles": [3]}]]}
+{"of": "small", "put": [["setup", "route_bag", {"pre_bag": ["roadblock"]}]]}
+{"of": "small", "put": [["setup", "route_bag", {"pre_bag": [null]}]]}
+{"of": "small", "put": [["setup", "route_bag", {"pre_bag": 3}]]}
+{"of": "small", "put": [["setup", "route_bag", {"owed": -1}]]}
+{"of": "small", "put": [["setup", "route_bag", {"owed": 1.5}]]}
+{"of": "small", "put": [["setup", "route_bag", {"owed": null}]]}
+{"of": "small", "put": [["setup", "route_bag", {"first_after": 601}]]}
+{"of": "small", "put": [["setup", "route_bag", {"first_after": "x"}]]}
+{"of": "small", "put": [["setup", "route_bag", {"marbles": ["charging_dog", ["a", 1], {"b": true}, {}]}]]}
+{"of": "small", "put": [["playback", "odd", 1]]}
+{"of": "small", "put": [["playback", "duration", 0]]}
+{"of": "small", "put": [["playback", "duration", 241]]}
+{"of": "small", "put": [["playback", "duration", "x"]]}
+{"of": "small", "put": [["playback", "duration", null]]}
+{"of": "small", "put": [["playback", "capture_at", -1]]}
+{"of": "small", "put": [["playback", "capture_at", 6]]}
+{"of": "small", "put": [["playback", "capture_at", "x"]]}
+{"of": "small", "put": [["playback", "duration", 1], ["playback", "capture_at", 1]]}
+{"of": "small", "put": [["playback", "walk", 3]]}
+{"of": "small", "put": [["playback", "walk", "fly"]]}
+{"of": "small", "put": [["playback", "walk", "n"]]}
+{"of": "small", "put": [["playback", "walk", "north,3"]]}
+{"of": "small", "put": [["playback", "walk", "5"]]}
+{"of": "small", "put": [["playback", "walk", null]]}
+{"of": "small", "put": [["playback", "walk", "n3q"]]}
+{"of": "small", "put": [["playback", "smooth", 1]]}
+{"of": "small", "put": [["playback", "settled_camera", 1]]}
+{"of": "small", "put": [["playback", "caption", 3]]}
+{"of": "small", "put": [["playback", "title", 3]]}
+{"of": "small", "put": [["playback", "title", null]]}
+{"of": "small", "put": [["playback", "camera", 3]]}
+{"of": "small", "put": [["playback", "camera", {"odd": 1}]]}
+{"of": "small", "put": [["playback", "camera", {"fixed": 1}]]}
+{"of": "small", "put": [["playback", "camera", {"fixed_offset": [1, 2]}]]}
+{"of": "small", "put": [["playback", "camera", {"fixed": true, "fixed_offset": [1]}]]}
+{"of": "small", "put": [["playback", "camera", {"zoom": 0}]]}
+{"of": "small", "put": [["playback", "camera", {"zoom": 241}]]}
+{"of": "small", "put": [["playback", "camera", {"zoom_out": "x"}]]}
+{"of": "small", "put": [["playback", "camera", {"zoom_delay": -1}]]}
+{"of": "small", "put": [["playback", "camera", {"landscape_margin": 4097}]]}
+{"of": "small", "put": [["playback", "camera", {"landscape_margin": -1}]]}
+{"of": "small", "put": [["playback", "camera", {"fixed": null}]]}
+{"of": "small", "put": [["playback", "observations", 3]]}
+{"of": "small", "put": [["playback", "observations", [3]]]}
+{"of": "small", "put": [["playback", "observations", [{}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "visible", "odd": 1}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "player", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 301, "subject": "player", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1.5, "subject": "player", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": "x", "subject": "player", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "moon", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": 3, "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "row:nothing", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "row:", "condition": "visible"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "odd"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "offered"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "done"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "arrowed"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "unarrowed"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "clear_of_both_views"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "clear_of_both_views", "half": [0, 1]}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "clear_of_both_views", "half": [1, 0]}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "clear_of_both_views", "half": [1]}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "visible", "half": [1, 2]}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "near"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "near", "at": [1, 2]}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "beyond", "at": 3, "distance": 1}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "near_player"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "near_player", "distance": 10001}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "crowd"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "player", "condition": "crowd"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "player", "condition": "crowd", "walkers": 0, "cars": 0}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "player", "condition": "crowd", "walkers": "x"}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "player", "condition": "crowd", "walkers": 1.5}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "player", "condition": "crowd", "cars": 1001}]]]}
+{"of": "small", "put": [["playback", "observations", [{"subject": "row:charging_dog", "condition": "crowd", "walkers": 1}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "visible", "walkers": 1}]]]}
+{"of": "small", "put": [["playback", "observations", [{"tick": 1, "subject": "player", "condition": "visible", "cars": 1}]]]}
+{"of": "small", "put": [["setup", {"day": 9, "task": {"mark": [1, 2]}}], ["playback", "observations", [{"tick": 1, "subject": "rider", "condition": "visible"}]]]}
+{"of": "small", "args": ["--seed"]}
+{"of": "small", "args": ["--day", "3"]}
+{"of": "small", "args": ["--walk"]}
+{"of": "small", "args": ["--after"]}
+{"of": "small", "args": ["--screenshot"]}
+{"of": "small", "args": ["--recipe-mode"]}
+{"of": "small", "args": ["--recipe-mode", "--x"]}
+{"of": "small", "args": ["--recipe-mode", "slow"]}
+{"of": "small", "args": ["--recipe-draft"]}
+{"of": "small", "args": ["--recipe-draft", "--recipe-mode", "free"]}
+{"of": "small", "args": ["--recipe-mode", "scripted", "--walk"]}
+{"of": "small", "args": ["--recipe-mode", "scripted", "--zoom", "--press", "--spawn"]}
+{"of": "small", "args": ["--parent"]}
+{"of": "small", "args": ["--meters"]}
+{"of": "small", "args": ["--flee"]}
+{"of": "small", "args": ["--route"]}
+{"of": "small", "args": ["--force"]}
+{"of": "small", "args": ["--follow"]}
+{"of": "small", "args": ["--zoom-out"]}
+{"of": "small", "args": ["--caption"]}
+{"of": "small", "args": ["--title-card"]}
+{"of": "small", "args": ["--start-escape"]}
+{"of": "small", "args": ["--blackout"]}
+{"of": "small", "args": ["--overview"]}
+{"of": "small", "args": ["--day-length"]}
+{"of": "small", "args": ["--daylight"]}
+{"of": "small", "args": ["--tap"]}
+{"of": "small", "args": ["--ending"]}
+{"of": "small", "args": ["--quit-when-still"]}
+{"of": "small", "args": ["--skip"]}
+{"of": "small", "args": ["--smooth-walk"]}
+{"of": "task-07-package", "put": [["stretch", 3]], "args": ["--recipe-draft", "--recipe-mode", "scripted"]}
+{"of": "task-07-package", "put": [["setup", "posters", 3], ["setup", "day", 99]], "args": ["--recipe-draft", "--recipe-mode", "scripted"]}

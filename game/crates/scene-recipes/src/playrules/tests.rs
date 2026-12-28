@@ -379,11 +379,11 @@ fn the_play_and_its_camera_are_held() {
         (r#"{"x": 1}"#, "playback.x is unknown"),
         (
             r#"{"duration": 241}"#,
-            "playback.duration must be between 0.0333333333333333 and 240.0",
+            "playback.duration must be between 0.01666666666667 and 240.0",
         ),
         (
             r#"{"duration": 1, "capture_at": 1}"#,
-            "playback.capture_at must be between 0.0 and 0.966666666666667",
+            "playback.capture_at must be between 0.0 and 0.98333333333333",
         ),
         (
             r#"{"walk": "no walk"}"#,

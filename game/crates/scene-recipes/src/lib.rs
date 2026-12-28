@@ -2,14 +2,17 @@
 //! be seen. A recipe is input that may be wrong, so it is read and refused, in the old game's words, before anything is
 //! built. Replaces `src/dev/scene_recipe.gd` and the reading half of `src/dev/scene_recipe_runtime.gd`.
 
+mod city;
 mod context;
 mod draft;
 mod playrules;
+mod saved_city;
 mod schema;
 mod value;
 mod walk;
 mod words;
 
+pub use city::{BuiltWith, SceneCity};
 pub use walk::WalkWords;
 
 use base::Json;

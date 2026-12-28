@@ -441,9 +441,13 @@ name = "scene-recipes"
 version = "0.1.0"
 dependencies = [
  "base",
+ "city-dressing",
+ "city-making",
+ "closures-and-regions",
  "facts",
  "paint",
  "ports",
+ "routes",
  "rows",
  "seals",
 ]

@@ -11,7 +11,7 @@ fn a_value_is_written_as_the_engine_writes_it() {
         (r#""a""#, "a"),
         (r#"["a", true, null]"#, r#"["a", true, <null>]"#),
         (r#"{"a": 1}"#, r#"{ "a": 1.0 }"#),
-        ("{}", "{ }"),
+        ("{}", "{  }"),
     ] {
         assert_eq!(written(Some(&json(value))), expected);
     }

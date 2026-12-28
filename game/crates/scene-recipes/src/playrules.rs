@@ -40,6 +40,9 @@ const COLUMN_DAY: i64 = 13;
 const CARDINALS: [&str; 4] = ["north", "south", "east", "west"];
 /// The farthest off a number of the setup may be that has no other bound.
 const LONGEST_AGE: f64 = 3600.0;
+/// The least a scene lasts, and how long before its end its picture is taken at the latest, in seconds: a frame of the
+/// screen, shorter than a step.
+const A_FRAME: f64 = 1.0 / 60.0;
 
 /// Which day the setup is on: 1 where it says none.
 pub(crate) fn day_of(setup: &Json) -> i64 {
@@ -126,13 +129,12 @@ pub(crate) fn validate(rows: &EventCatalogue, walks: &dyn WalkWords, recipe: &Js
         return errors;
     }
     let duration = duration_of(playback);
-    let step = 1.0 / STEPS_PER_SECOND as f64;
     let half = Json::Number(0.5);
     let capture = playback.get("capture_at").unwrap_or(&half);
     within(
         Some(capture),
         "playback.capture_at",
-        (0.0, duration - step),
+        (0.0, duration - A_FRAME),
         false,
         &mut errors,
     );
@@ -617,11 +619,10 @@ fn playback_rules(playback: &Json, errors: &mut Vec<String>) {
     unknown(playback, &fields, "playback", errors);
     let five = Json::Number(5.0);
     let duration = playback.get("duration").unwrap_or(&five);
-    let step = 1.0 / STEPS_PER_SECOND as f64;
     within(
         Some(duration),
         "playback.duration",
-        (step, 240.0),
+        (A_FRAME, 240.0),
         false,
         errors,
     );
@@ -854,11 +855,8 @@ fn route_bag(rows: &EventCatalogue, recipe: &Json, errors: &mut Vec<String>) {
             }
         }
     }
-    if bag
-        .get("marbles")
-        .and_then(Json::as_list)
-        .is_some_and(<[Json]>::is_empty)
-    {
+    // A bag that names no marbles at all has none.
+    if !is_no_list(bag, "marbles") && list(bag, "marbles").is_empty() {
         errors.push("setup.route_bag.marbles: the ordinary bag needs a marble".to_owned());
     }
     if let Some(owed) = bag.get("owed") {

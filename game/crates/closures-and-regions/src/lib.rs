@@ -8,5 +8,8 @@ mod day;
 mod drawn;
 mod regions;
 
-pub use day::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
+pub use day::{
+    DayToPlan, NotClosed, PinnedClosures, pin_closures, plan_closures, plan_fire_streets,
+    plan_walls_and_doors,
+};
 pub use regions::assign_regions;

@@ -107,11 +107,7 @@ fn written_inside(value: &Json) -> String {
                 .iter()
                 .map(|(key, value)| format!("\"{key}\": {}", written_inside(value)))
                 .collect();
-            if parts.is_empty() {
-                "{ }".to_owned()
-            } else {
-                format!("{{ {} }}", parts.join(", "))
-            }
+            format!("{{ {} }}", parts.join(", "))
         }
     }
 }

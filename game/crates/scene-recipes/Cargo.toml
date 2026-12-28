@@ -12,6 +12,10 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+city-dressing.workspace = true
+city-making.workspace = true
+closures-and-regions.workspace = true
+routes.workspace = true
 seals.workspace = true
 
 [lints]

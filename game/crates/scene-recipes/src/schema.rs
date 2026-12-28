@@ -419,7 +419,7 @@ fn stretch(stretch: &Json, errors: &mut Vec<String>) {
     match stretch.get("tiles").and_then(Json::as_record) {
         Some(tiles) if !tiles.is_empty() => {
             for (kind, runs) in tiles.iter() {
-                if !TILE_TYPES.contains(&kind.as_str()) || kind == "building" {
+                if tile_type(kind).is_none() || kind == "building" {
                     errors.push(format!("stretch.tiles.{kind}: not a walkable tile type"));
                 } else if let Some(runs) = runs.as_list() {
                     for run in runs {
@@ -460,7 +460,7 @@ fn pieces(stretch: &Json, errors: &mut Vec<String>) {
         unsupported(building, &fields, "stretch.buildings", errors);
         let height = building.get("height").and_then(number).unwrap_or(0.0) as i64;
         if !is_tuple(building.get("lot"), 4, true)
-            || !PURPOSES.contains(&text(building, "district"))
+            || purpose(text(building, "district")).is_none()
             || !is_integer(building.get("variant"))
             || !is_integer(building.get("height"))
             || height < 1
