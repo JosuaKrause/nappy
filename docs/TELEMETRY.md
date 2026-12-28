@@ -1489,6 +1489,17 @@ build has nothing in `project.godot` to reach:
   off by default, `--layers 7` (or `?layers=7`) starts it on, and the `7` key toggles it in a
   debug build.
 
+**The new game in Rust has one layer more, the day's map, on the `M` key** (`game/crates/frame-figures`):
+the grid over the screen with the main road, the day's routes, what the day placed by its role (a filled
+square for what ends the day, a cross for what costs), what was built over, the calm areas, the closed
+streets, home, the way she has walked and ran since the dawn, and where she is with the way she faces,
+a line of words for each color beside it. It is as large as the screen holds, upright too, and the game
+goes on under it. `M` again takes it away, and so does a tap on the map; in a menu the key does nothing.
+A debug build alone has it, never a release page asked with `?debug=1`. `--layers map` (or `?layers=map`
+on the page, for a phone) starts it on, beside any of the numbers. What does not move is drawn once and
+kept until the day's records or what was placed change; her way is kept a tile apart whether or not the
+map shows.
+
 The mapping above is printed once on boot in a debug build. With no `--layers` flag and no
 `--spikes`, a run opens with the readout on and the other six layers off, so an unflagged debug
 run looks exactly as it did before this existed. `--layers 1,3,5,6,7` (or the page's own
