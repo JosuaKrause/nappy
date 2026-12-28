@@ -50,6 +50,16 @@ fn her_mark_is_where_she_is_and_points_the_way_she_faces() {
         assert!(ahead.normalized().distance_to(facing) < 0.01, "{facing:?}");
         assert!((ahead.length() - HER_LENGTH * 2.0 / 3.0).abs() < 0.01);
     }
+    // White inside a black line.
+    let list = pictured(&mut map, &rig);
+    let tints: Vec<Color> = list
+        .drawn()
+        .iter()
+        .rev()
+        .take(2)
+        .map(|one| one.tint)
+        .collect();
+    assert_eq!(tints, [Color::BLACK, HER]);
 }
 
 #[test]
@@ -158,6 +168,10 @@ fn the_grid_is_made_anew_when_the_ground_or_what_was_placed_changes() {
     assert!(made_anew(&mut rig, |rig| {
         rig.plans.stand_where(first, &elsewhere);
     }));
+    // The same thing placed for something else.
+    assert!(made_anew(&mut rig, |rig| {
+        rig.plans.plan_mut(first).give_role(base::BlockerRole::Wall);
+    }));
     // A block turns calm.
     let mut draft = drawn_city();
     draft.plan_block(base::Cell::new(3, 2), BlockPlan::of(BlockPurpose::Park));
@@ -243,6 +257,14 @@ fn every_color_of_the_map_has_its_line_of_words_beside_it() {
         })
         .collect();
     assert_eq!(words.len(), legend::lines().len());
+    // Her point, and the two shapes of what the day placed.
+    for before in [
+        legend::Before::Point(HER),
+        legend::Before::Cross,
+        legend::Before::Block,
+    ] {
+        assert!(legend::lines().iter().any(|line| line.0 == before));
+    }
     for color in [
         still::TRAIL,
         still::TRAIL_RUNNING,

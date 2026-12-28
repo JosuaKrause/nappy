@@ -160,11 +160,7 @@ fn filled(on: Rect, color: Color) -> Drawn {
 
 /// Her mark: a point the way she faces, its middle where she is.
 fn her_mark(list: &mut DrawList, at: Vec2, facing: Vec2) {
-    let ahead = if facing == Vec2::ZERO {
-        Vec2::DOWN
-    } else {
-        facing.normalized()
-    };
+    let ahead = facing.normalized();
     let across = Vec2::new(-ahead.y(), ahead.x()) * (HER_WIDTH * 0.5);
     let back = at - ahead * (HER_LENGTH / 3.0);
     let tip = at + ahead * (HER_LENGTH * 2.0 / 3.0);

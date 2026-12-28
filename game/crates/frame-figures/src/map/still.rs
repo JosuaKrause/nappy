@@ -232,7 +232,7 @@ fn on_the_map(tiles: CellRect, size: Cell) -> Option<CellRect> {
 #[derive(Clone, Debug)]
 pub(super) struct Still {
     frame: Frame,
-    day: i64,
+    /// The day's own, which every dawn counts on.
     record_version: i64,
     calm: Vec<Cell>,
     /// Where each placed thing stood and for what, in the plans' order.
@@ -273,7 +273,6 @@ impl Still {
         );
         Self {
             frame,
-            day: now.city.today.day(),
             record_version: now.city.today.record_version(),
             calm: now.city.today.calm_blocks_now().to_vec(),
             placed: placed(now.plans).collect(),
@@ -282,11 +281,10 @@ impl Still {
         }
     }
 
-    /// Whether what it was made from stands as it did: the day, its records, the calm areas, and every placed thing's
+    /// Whether what it was made from stands as it did: the day's records, the calm areas, and every placed thing's
     /// place and role, which are moved as she walks.
     pub(super) fn holds(&self, now: MapNow<'_>) -> bool {
-        self.day == now.city.today.day()
-            && self.record_version == now.city.today.record_version()
+        self.record_version == now.city.today.record_version()
             && self.calm == now.city.today.calm_blocks_now()
             && placed(now.plans).eq(self.placed.iter().copied())
     }
