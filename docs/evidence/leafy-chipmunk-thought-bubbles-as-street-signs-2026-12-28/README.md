@@ -16,13 +16,30 @@ are, lays each one out.
 section 2M.04 and figures 2M-4 and 2M-5, https://mutcd.fhwa.dot.gov/htm/2009/part2/part2m.htm), whose designs are in the public
 domain. Every figure is drawn for this set and none is copied.
 
-**The loud people, asked and answered:** three drawings were shown for the cafe tables, the schoolchildren and the protest: A, a
+**The table of German signs**, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
+is the player's reference for the symbols alone: "Keep the old style and colors that you already have. The references I have are
+meant for the symbols" (12-28). So which figure it is, its stance and how it is simplified come from there; the signs' shape, rim,
+grounds, colors, lines and cloud are the set's. No file of the table is in the repository. Leaned on, each marked public domain at
+Wikimedia Commons:
+
+- Zeichen 136-20, children: the kids.
+- Zeichen 138-10, a bicycle: the biker.
+
+**The loud people, asked and answered:** three drawings were shown for whatever people are loud: A, a
 head with ear defenders over a strip of shoulders; D, two people face to face; E, two speech bubbles. The player: "Loud people A is
 best but remove the torso and move everything a bit down" (inbox #3062). So `people-who-are-loud.webp` shows A's head and ear
 defenders as they were, without the shoulders and 3 of the drawing's units (2.75 px in the world) lower, which puts their middle
 at the middle of the white triangle. A bit of neck was tried and left out: blurred, it joins the head to the rim. A as it was
 shown, D and E are in 740cc0e14817344f9f3e1e90069a319498ac5eee. Whether this sign also stands for the loud van was asked with
-them and is open; the van keeps its own.
+them and is open; the van keeps its own. The sign is for the cafe tables and the protest; the schoolchildren have their own.
+
+**The kids and the biker, asked for:** "Zeichen 138-10 for the biker" and "Zeichen 136-20 for the kids" (inbox #3062).
+`the-kids.webp` is the schoolchildren's and holds no arrow, since that thought is to keep away; `the-biker.webp` is for the cyclist
+on the sidewalk, who raises no thought in either game yet. The bicycle stands alone, as on the sign. Its wheels are left empty: with
+the fork and the frame drawn to the hubs, as on the sign, each wheel blurs into one gray lump.
+
+**The question mark** beside the chalk mark is an action and so is blue: "the ? needs to be blue since it is an action. Only the other
+symbol is brown" (the player, 12-28).
 
 **For the reviewer alone** are the three pictures whose names begin so: the tutorial's old bubbles against the new ones, each sharp
 and then blurred, over the sidewalk; one frame with the danger cues beside a bubble, sharp and blurred; and the two arrows each way they

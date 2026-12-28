@@ -1,0 +1,11 @@
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A bicycle on the sidewalk: nobody on it, after the symbol of the German sign 138-10. The wheels are left empty.
+     Canvas 110x99, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
+  <path d="M30 5.5 L55 48.5 L5 48.5 Z" fill="#d2232a" stroke="#d2232a" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
+  <circle cx="19.4" cy="40" r="5.9" fill="none" stroke="#1b1920" stroke-width="3"/>
+  <circle cx="40.6" cy="40" r="5.9" fill="none" stroke="#1b1920" stroke-width="3"/>
+  <path d="M21.4 33.6 L23.8 26 H28" fill="none" stroke="#1b1920" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 29.4 H35.6 L30.2 40 Z" fill="none" stroke="#1b1920" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35.6 29.4 L36.6 26 M33.8 25.8 H39" fill="none" stroke="#1b1920" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -29,6 +29,10 @@ def dot(x, y, r, color=INK):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}"/>'
 
 
+def ring(x, y, r, width):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{INK}" stroke-width="{width}"/>'
+
+
 def box(x, y, width, height, r, color=INK):
     return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{r}" fill="{color}"/>'
 
@@ -123,6 +127,14 @@ def later_days():
     triangle("thought_people", "People who are loud: a head with thick ear defenders on.",
              dot(30, 38.4, 5.4), box(17.2, 33, 6, 12, 2.8), box(36.8, 33, 6, 12, 2.8),
              stroke("M20.2 34.4 A9.8 9.8 0 0 1 39.8 34.4", 3.3))
+    triangle("thought_kids", "Children who are loud: a big one and a small one run, after the symbol of the German sign 136-20.",
+             dot(25.4, 23, 3.6), stroke("M25 30.2 L24.4 35.4", 5), stroke("M26 29.6 L31.6 32.8", 3), stroke("M23.8 29.6 L18.8 31 L17 34.4", 3),
+             stroke("M23.6 36.6 L20.2 41.4 L14.8 43.4", 3.6), stroke("M25.4 36.6 L27.4 45.8", 3.6),
+             dot(38.4, 31.4, 3.1), stroke("M38.2 37.6 L37.8 40.4", 4.4), stroke("M39 37.2 L43.4 40.6", 2.8), stroke("M37.4 37 L33.6 38.2", 2.8),
+             stroke("M37 41.8 L34.6 44.6 L31.8 45", 3), stroke("M38.8 41.8 L39.4 46", 3))
+    triangle("thought_bicycle", "A bicycle on the sidewalk: nobody on it, after the symbol of the German sign 138-10. The wheels are left empty.",
+             ring(19.4, 40, 5.9, 3), ring(40.6, 40, 5.9, 3), stroke("M21.4 33.6 L23.8 26 H28", 2.8), stroke("M23 29.4 H35.6 L30.2 40 Z", 2.4),
+             stroke("M35.6 29.4 L36.6 26 M33.8 25.8 H39", 2.8))
     triangle("thought_van", "A van that is loud: from the side, two sound strokes before it.",
              shape("M12.6 42.6 L16.6 31.8 Q17 30.6 18.4 30.6 H27.6 Q29 30.6 29.8 31.8 L32.2 35.8 L35.6 37 Q37 37.6 37 39 V42.6 Z"),
              shape("M25.2 33 H27.6 L29.6 36.4 H25.2 Z", WHITE), dot(18.6, 43.2, 3.6), dot(31.4, 43.2, 3.6),
@@ -138,8 +150,8 @@ def later_days():
              shape("M12.4 41.4 L21.6 36.4 L19.6 25 Q28 27 31 34 L36 22.4 Q41.6 28 38.6 35.4 Q40.4 33.2 42.6 34 L45.6 36.6 L42 37.6 Q38.6 44.6 30 44.4 Q22.6 44 19.6 41.4 Z"))
     brown("thought_chalk_mark", "The chalk mark: the paper boat it is drawn as.",
           shape("M9.4 30.4 H19.6 L26 12 L32.4 30.4 H42.6 L36.4 41 H15.6 Z", WHITE))
-    disc("thought_look", "Brown, as the sign it stands beside: what is this, go and look.",
-         stroke("M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25", 5.2, WHITE), dot(21, 33, 3.2, WHITE), color=BROWN)
+    disc("thought_look", "Blue: what is this, go and look.",
+         stroke("M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25", 5.2, WHITE), dot(21, 33, 3.2, WHITE))
     square("thought_door", "A door she may walk through: one who walks, in an open doorway.",
            stroke("M9 45 V8.6 H43 V45", 5, WHITE), dot(27.2, 18.4, 3.5, WHITE), stroke("M26.6 25.2 L26 30.4", 5, WHITE),
            stroke("M26 30.6 L22.4 40.4", 4, WHITE), stroke("M26.6 30.6 L30.6 40.4", 4, WHITE),
