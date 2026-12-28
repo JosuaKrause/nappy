@@ -66,6 +66,22 @@ class TestChurnTests(unittest.TestCase):
         row = self.rows()["tests/test_events_scheduler.gd"]
         self.assertEqual((row.pairing, row.modules), ("name", ("src/event_scheduler.gd",)))
 
+    def test_a_rust_test_is_counted_against_the_module_it_stands_beside(self) -> None:
+        here = "game/crates/her/src"
+        self.repo.commit(f"{here}/lib.rs", f"{here}/walk.rs", f"{here}/walk/tests.rs", f"{here}/tests.rs")
+        self.repo.commit(f"{here}/walk/tests/turns.rs", "game/crates/her/tests/old_game.rs", text="pub fn a() {\n")
+        self.repo.commit(f"{here}/walk.rs")
+        rows = self.rows()
+        walk, turns = rows[f"{here}/walk/tests.rs"], rows[f"{here}/walk/tests/turns.rs"]
+        self.assertEqual(
+            (walk.pairing, walk.modules, walk.test_commits, walk.module_commits), ("name", (f"{here}/walk.rs",), 1, 2)
+        )
+        self.assertEqual(turns.modules, (f"{here}/walk.rs",))
+        self.assertEqual(rows[f"{here}/tests.rs"].modules, (f"{here}/lib.rs",))
+        self.assertEqual(rows["game/crates/her/tests/old_game.rs"].modules, (f"{here}/lib.rs", f"{here}/walk.rs"))
+        self.assertNotIn(f"{here}/walk.rs", rows)
+        self.assertEqual(tool.count_patch("+pub(crate) const fn a() {\n-fn b() {\n")[:2], (1, 1))
+
     def test_a_suite_is_paired_with_the_modules_its_header_names_and_counts_them_together(self) -> None:
         self.repo.commit("src/a/door_planner.gd", "src/b/event_manager.gd", "src/c/other.gd")
         header = (

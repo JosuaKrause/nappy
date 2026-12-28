@@ -5,12 +5,15 @@ The first measure of the test audit (.claude/skills/test-audit/SKILL.md): a coun
 test file and per module over a window, from `git log`, so two runs of the same history agree.
 Every test file gets a count, paired with a module or not.
 
-Which files are tests: tests/test_<x>.gd, and tools/test_<x>.py and tools/test_<x>.sh.
+Which files are tests: tests/test_<x>.gd, tools/test_<x>.py and tools/test_<x>.sh, and in game/ every tests.rs
+and every Rust file under a folder named tests.
 
 Which modules a test is paired with, by the first rule that finds one:
   name    tests/test_<x>.gd is paired with every src/**/<x>.gd, and a tools test with tools/<x>.py or
           tools/<x>.sh (a _ in <x> also as -); then the same with each word of <x> made singular
-          (events_scheduler as event_scheduler)
+          (events_scheduler as event_scheduler). A Rust test is paired with the module it stands beside:
+          x/tests.rs and x/tests/*.rs with x.rs, src/tests.rs with src/lib.rs, and a crate's own tests/ folder
+          with every file of its src/, counted together
   header  the modules the suite's own leading comment names as what it tests (writing-tests asks a
           combined suite to say which and why): a backticked src/ path, a backticked <name>.gd, or a
           backticked class name (EventManager is event_manager.gd). A .gd suite is read from the first
@@ -52,8 +55,8 @@ formulated test. Two flags count around it:
 
 After the table the tool prints, for each commit that touched a flagged test, the classification
 the judging step makes: the commit's subject, the lines changed in its test files, the test files
-and the flagged tests it touched, the functions added and removed (a `func` or `def` line, or a shell `name() {` or
-`function name` line),
+and the flagged tests it touched, the functions added and removed (a `func`, `def` or `fn` line, or a
+shell `name() {` or `function name` line),
 and the seed or golden names edited in place (a name containing seed or golden that a file's diff both
 removes and adds an assignment to; a new constant counts nothing).
 So the judge reads every such commit, not a sample; what a commit was for is still read from its
@@ -84,9 +87,18 @@ RECORD = "\x1e"
 FIELD = "\x1f"
 HEADER_LINES = 40
 DEFAULT_DAYS = 90
-FUNC = re.compile(r"^[+-]\s*(?:(?:static\s+)?(?:func|def)\s|function\s+\w|[A-Za-z_][\w-]*\s*\(\)\s*\{)")
-SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|var)\s+)?(\w*(?:seed|golden)\w*)\s*(?::[^=]*)?=(?!=)")
-TEST_PATHS = ("tests/test_*.gd", "tools/test_*.py", "tools/test_*.sh")
+FUNC = re.compile(
+    r"^[+-]\s*(?:(?:static\s+)?(?:func|def)\s|(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s|function\s+\w"
+    r"|[A-Za-z_][\w-]*\s*\(\)\s*\{)"
+)
+SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|var|let(?:\s+mut)?)\s+)?(\w*(?:seed|golden)\w*)\s*(?::[^=]*)?=(?!=)")
+TEST_PATHS = (
+    "tests/test_*.gd",
+    "tools/test_*.py",
+    "tools/test_*.sh",
+    "game/crates/*/tests.rs",
+    "game/crates/*/tests/*.rs",
+)
 
 
 @dataclass(frozen=True)
@@ -202,18 +214,42 @@ def tracked(root: Path) -> list[str]:
     return out.splitlines()
 
 
+def rust_test(f: str) -> bool:
+    parts = Path(f).parts
+    # game/crates/<crate>/ and then src/ or tests/.
+    return parts[:2] == ("game", "crates") and f.endswith(".rs") and ("tests" in parts[3:-1] or parts[-1] == "tests.rs")
+
+
 def is_test(f: str) -> bool:
     name = Path(f).name
+    if f.startswith("game/"):
+        return rust_test(f)
     if f.startswith("tests/"):
         return f.count("/") == 1 and re.fullmatch(r"test_.*\.gd", name) is not None
     return f.startswith("tools/") and f.count("/") == 1 and re.fullmatch(r"test_.*\.(py|sh)", name) is not None
 
 
 def is_module_file(f: str) -> bool:
+    if f.startswith("game/crates/"):
+        return f.endswith(".rs") and Path(f).parts[3:4] == ("src",) and not rust_test(f)
     return f.startswith("src/") or (f.startswith("tools/") and f.count("/") == 1 and not is_test(f))
 
 
+def beside(test: str, files: list[str]) -> tuple[str, ...]:
+    """The modules a Rust test stands beside: the file of the folder it is in, or a crate's whole source."""
+    parts = Path(test).parts
+    crate, rest = "/".join(parts[:3]), parts[3:]
+    if rest[0] == "tests":
+        return tuple(f for f in files if is_module_file(f) and f.startswith(f"{crate}/src/"))
+    under = rest[: rest.index("tests")] if "tests" in rest[:-1] else rest[:-1]
+    folder = "/".join((crate, *under))
+    names = (f"{folder}/lib.rs",) if under == ("src",) else (f"{folder}.rs", f"{folder}/mod.rs")
+    return tuple(f for f in files if f in names)
+
+
 def by_name(test: str, files: list[str]) -> tuple[str, ...]:
+    if test.startswith("game/"):
+        return beside(test, files)
     stem = Path(test).stem.removeprefix("test_")
     singular = re.sub(r"(?<=[a-z])s(?=_|$)", "", stem)
     stems = {stem, stem.replace("_", "-"), singular, singular.replace("_", "-")}
