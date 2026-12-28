@@ -774,3 +774,29 @@ fn the_curbs_of_the_way_out_are_yellow_on_every_try() {
         play.begin_the_section(Section::City);
     }
 }
+
+/// **The roadblocks of the dark city are the army's and their men guardsmen, whichever way the escape begins**: from the
+/// address on a run of day 1, and from the run that earned it on its last day.
+#[test]
+fn the_armys_roadblocks_and_guardsmen_stand_whichever_way_the_escape_begins() {
+    let by_address = escape("start-escape=city");
+    let by_the_run = run_in(Section::City, |_| {});
+    assert!(by_address.run().header().day() < by_the_run.run().header().day());
+    for mut play in [by_address, by_the_run] {
+        continue_on(&mut play);
+        let mut plans = play.events().plans().plans().iter();
+        let band = plans.find(|plan| plan.row_id() == "roadblock");
+        let band = band.expect("the night stands a roadblock").placed_at();
+        put(&mut play, band + Vec2::new(0.0, 100.0));
+        walk(&mut play, Vec2::ZERO, 3);
+        let list = picture(&mut play, 1.0);
+        let pieces = names(&play, &list, "illustrated/barrier-kit/");
+        let is_the_armys = |name: &String| name.contains("/army_");
+        assert!(
+            !pieces.is_empty() && pieces.iter().all(is_the_armys),
+            "{pieces:?}"
+        );
+        assert!(!names(&play, &list, "illustrated/guard/").is_empty());
+        assert!(names(&play, &list, "illustrated/policeman/").is_empty());
+    }
+}

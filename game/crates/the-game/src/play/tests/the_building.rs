@@ -328,3 +328,29 @@ fn what_reaches_her_in_the_building_wears_its_rim() {
     });
     assert!(is_rimmed);
 }
+
+/// **A bang outside reaches her through the building's walls**: it stands for one that has already come through them, so
+/// a wall between where it went off and her keeps none of it from her.
+#[test]
+fn a_bang_outside_reaches_her_behind_the_walls() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let bang = (0..1800).find_map(|_| {
+        go(&mut play, Vec2::ZERO, false);
+        let id = live(&play, "finale_explosion")?;
+        let event = play.events().living().now(id)?;
+        event.is.past_its_warning.then_some(id)
+    });
+    let bang = bang.expect("a bang in a minute");
+    let met = play.events().living().now(bang).expect("it is going off");
+    let (behind, _) = behind_and_open(building(&play), met.place, met.row.heard_within())
+        .expect("a wall stands between it and somewhere she may stand");
+    let landed = |play: &Play| {
+        let living = play.events().living();
+        ExcitementSources::landed(living, SourceId::Event(bang)).ever
+    };
+    let before = landed(&play);
+    put(&mut play, behind);
+    go(&mut play, Vec2::ZERO, false);
+    assert!(landed(&play) > before, "{behind:?}");
+}
