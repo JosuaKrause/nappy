@@ -162,7 +162,7 @@ is skipped where only documents and the game in Rust change. The job `rust` runs
 one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
 cost table's check (`tools/cost-table.sh --check`, the one that needs Godot), and the pull
-request's own checks, which read its files, its description and its labels:
+request's own checks, which read its files and its description:
 
 - no file it adds is a handoff file (`tools/ci_no_handoff.py`);
 - every inbox note it names on a `Filed from #N` line is the player's and is copied word for word

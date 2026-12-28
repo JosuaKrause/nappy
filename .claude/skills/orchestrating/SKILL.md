@@ -31,6 +31,8 @@ The rules the orchestrating session must not miss, one line each; the sections b
   builders starts only if it fits into what is left of the week ("The move to Rust").
 - **The queue is read from `origin/main`, after a fetch, before a brief is written.**
 - **The model is the table's.**
+- **A choice about how the work is done that nothing decides is drawn by lot, never picked by taste**
+  (inbox #3021 in azure-hedgehog; "A choice about how the work is done is drawn by lot").
 - **One task per agent, in its own sparse worktree** from `tools/agent-setup.sh`, with its brief
   written to `.claude/briefs/` before it is spawned and its GitHub role named in it.
 - **A brief names the work items of the models it works on, on an `Items:` line, and the item is read
@@ -194,10 +196,11 @@ The steps of the debate, in order:
    the critique of their own plan, in parallel, each to `discussion/r1-<planner>.md`, and propose the
    joint plan one line per difference. Then one planner drafts the joint plan from both round-1
    files and the other answers it (`discussion/r<N>-<planner>.md`); this repeats until the draft's
-   "Still disagreed" is empty. **The drafter changes from debate to debate**, the planner of the
-   model that did not draft the last one, and the plan's record names it, so that what drafting does
-   to the figures can be told apart. The orchestrator carries each file to the other side as it is
-   and writes no side of its own.
+   "Still disagreed" is empty. **Who drafts is drawn by lot for each debate**
+   (inbox #3021 in azure-hedgehog):
+   `uv run python tools/agent-stats.py draw --choice drafter --options opus,sonnet --for <name>`.
+   The plan's record names the drafter, so that what drafting does to the figures can be told apart.
+   The orchestrator carries each file to the other side as it is and writes no side of its own.
 4. **One plan both sign**, `plan.md`, whose "For the player" section holds only the forks only the
    player can decide, each in the board's form (**board**): all context in the fork, what each
    answer costs, and the planners' joint pick. **Before a fork is posted it goes through the board's
@@ -242,6 +245,15 @@ azure-hedgehog). In order:
 4. **The forks** (the design's, with those the critique raised) go to the board as the debate's do
    (step 4 of the debate) and are built on the pick unless they block.
 
+**When Opus or Sonnet cannot be used**, it is drawn by lot between waiting, a day at most, and going
+on with two of the one that can be used (inbox #3021 in azure-hedgehog):
+`draw --choice planner-missing --options wait,two-of-one --for <name>`; a wait that ends without the
+other goes on with the two. Two planners of one model plan apart and criticize each other, their
+files' names numbered (`<name>/plan-<model>-1.md`), their drafter drawn between the numbers
+(`--options sonnet-1,sonnet-2`), and the debate is counted under its true pairing, never mixed into
+Opus against Sonnet. On the lighter path, when Opus cannot be used, the same lot chooses between
+waiting and a Sonnet designer with a fresh Sonnet critic.
+
 **Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
 while it is made. When the plan is signed, it lives as `plan.md` in the folder of the entry it
 belongs to (`docs/todo/<entry>/plan.md`, which for an open work item is its own entry), and the
@@ -256,6 +268,20 @@ critique points the revision adopted and which it set aside.
 **A planner is resumed like any agent.** The hook (**What the orchestrator keeps**) refuses, once,
 the resume of an agent past its limits and passes the same message when it is sent again; past the
 cache window a fresh planner is briefed from its file on disk and the other side's.
+
+## A choice about how the work is done is drawn by lot
+
+**Where a choice about how the work is done comes up, the player has decided nothing and no way is
+known to be better, the session does not settle it by its taste: each time the case comes up, one of
+the ways is drawn at random and recorded, with what came of it, so that the ways can be compared**
+(inbox #3021 in azure-hedgehog). The draw is a tool's, never a model's feeling:
+`uv run python tools/agent-stats.py draw --choice <what is chosen> --options <a,b> --for <case>`
+draws, records and prints it, and gives the same answer when asked again for the same choice and
+case; `draws` prints how often each way was drawn and for what. The case is named as what comes of it
+is recorded under, a debate by its plan's name, so that the two are found together.
+
+**Its limits, as the session reads them:** not how the game plays, not what the player has decided,
+and not where one way is unsafe.
 
 ## Delegating is the default, and implementing by hand is the decision
 
@@ -718,8 +744,7 @@ to the player's correction:
   readings: that it covers a design for an open work item and any planning session of that size
   (narrowed to structural designs by inbox #2106 in azure-stork, the bullet above), and not a fix
   of a few files with a test, an investigation or a build from a signed plan; the rounds, who
-  relays them and that one planner drafts the joint plan, a different model from one debate to the
-  next; the file names; where the signed plan lives; that the forks pass the board's check; and the
+  relays them and that one planner drafts the joint plan; the file names; where the signed plan lives; that the forks pass the board's check; and the
   evidence folder and record that keep the working.
 - **What the model table carries over to the planners, the designer and the critic**: that each
   writes only its design or critique and neither builds nor reviews it, that the lowest model
@@ -727,12 +752,20 @@ to the player's correction:
   inbox #1504 in silky-lemur), read as holding for both planners. That Opus is the model considered
   for another task that needs planning is the filer's reading of inbox #1264 in olive-ferret after
   inbox #3021 in azure-hedgehog.
+- **What is drawn by lot, and how far the rule reaches** ("A choice about how the work is done is
+  drawn by lot", "The debate", "The lighter path"): the player's words are that such a choice in a
+  rule is drawn at random and recorded (inbox #3021 in azure-hedgehog), said of who drafts the joint
+  plan and of what happens when one of the two models cannot be used. The session's readings: that it
+  holds for every choice about how the work is done, and its limits (not how the game plays, not what
+  the player has decided, not where one way is unsafe); that the draw is a tool's and its answer kept
+  for the case; the day a wait lasts at most, and that the two of one model go on after it; their
+  numbered file names and the lot between them; and the same lot on the lighter path.
 - **What a debate counts** (step 5 of "The debate", `references/counting-a-debate.md`): the
   player's words are that this kind of count is part of the rule, made again when the plan is
   built, and that its figures are kept (inbox #3021 in azure-hedgehog). The orchestrator's: the way
   of counting a point and a build fault, that the pairings are compared by build faults for each
   debate, the lists kept with the working, the table and its columns, the counter's lines, that the
-  drafter changes from debate to debate, and that the figures are put to the player after five
+  figures are put to the player after five
   debates.
 - **How versions are kept apart** (the grading paragraph above "How a design is made"): the
   player's words are that Opus 5.5 is treated as separate from Opus 5.6 (inbox #3021 in

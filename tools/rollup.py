@@ -16,7 +16,7 @@
 
 **What may go in.** A pull request that is open, no draft, goes into main, has no auto-merge of its own,
 is approved by a reviewer at the head it has now, passes on its own the checks CI's `gates` job makes of
-a pull request's files, description and labels, and merges with main and with the parts before it without
+a pull request's files and description, and merges with main and with the parts before it without
 a conflict. Any other is left out and named with the reason, and nothing is ever resolved here. With
 fewer than two left nothing is made: a single one lands with tools/land-prs.sh.
 

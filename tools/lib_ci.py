@@ -1,4 +1,4 @@
-"""What CI's pull request checks share: the PR's changed files, its description and labels, and one text normalization.
+"""What CI's pull request checks share: the PR's changed files, its description, and one text normalization.
 
 The checks under `tools/ci_*.py` each answer one question about a pull request, and they need the
 same few inputs, so they are read here once:

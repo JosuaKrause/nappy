@@ -299,6 +299,73 @@ class AgentStatsTests(unittest.TestCase):
         self.assertEqual(family[0], third.split())
         self.assertEqual(family[2][:2], ["opus", "27"])
 
+    def test_debate_takes_a_side_once(self) -> None:
+        self.write_data([], [])
+        counts = (*self.POINTS_OF_ONE, "--rounds", "1", "--tokens", "1")
+        self.assertEqual(self.side("calm-fox", "sonnet", *counts, "--agent", "aaaaaa111").returncode, 0)
+        for agent in (("--agent", "aaaaaa"), ()):
+            again = self.side("calm-fox", "sonnet", *counts, *agent)
+            self.assertEqual(again.returncode, 2)
+            self.assertIn("already has this side", again.stderr)
+        self.assertEqual(self.side("calm-fox", "opus", *counts, "--agent", "bbbbbb222").returncode, 0)
+        self.assertEqual(self.side("calm-fox", "opus", *counts, "--agent", "cccccc333").returncode, 2)
+        # Two planners of one model are two sides.
+        for planner in ("dddddd444", "eeeeee555"):
+            done = self.side("sad-hen", "opus", *counts, "--agent", planner)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(len((self.data / "log.jsonl").read_text().splitlines()), 4)
+
+    def draw(self, case: str, options: str = "opus,sonnet", choice: str = "drafter") -> str:
+        done = self.run_script(TOOL, "draw", "--choice", choice, "--options", options, "--for", case)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().rsplit(" ", 1)[1]
+
+    def test_a_lot_is_drawn_once_for_a_case_and_names_the_drafter(self) -> None:
+        self.write_data([], [])
+        first = self.draw("calm-fox")
+        self.assertIn(first, ("opus", "sonnet"))
+        self.assertEqual({self.draw("calm-fox") for _ in range(4)} | {self.draw("calm-fox", "sonnet,opus")}, {first})
+        lines = (self.data / "log.jsonl").read_text().splitlines()
+        self.assertEqual(len(lines), 1)
+        lot = json.loads(lines[0])
+        self.assertEqual((lot["draw"], lot["for"], lot["drawn"]), ("drafter", "calm-fox", first))
+        self.assertEqual(lot["options"], ["opus", "sonnet"])
+        self.assertTrue(lot["ts"])
+        missing = self.draw("sad-hen", "wait,two-of-one", "planner-missing")
+        printed = self.run_script(TOOL, "draws").stdout.splitlines()
+        self.assertEqual(printed[0], "drafter")
+        self.assertIn(f"  {first:20}   1  calm-fox", printed)
+        self.assertIn(f"  {missing:20}   1  sad-hen", printed)
+        other = "opus" if first == "sonnet" else "sonnet"
+        self.assertIn(f"  {other:20}   0", printed)
+
+        counts = (*self.POINTS_OF_ONE, "--rounds", "1", "--tokens", "1")
+        refused = self.side("calm-fox", other, *counts, "--drafted")
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn(f"the lot drew {first}", refused.stderr)
+        for model in ("opus", "sonnet"):
+            self.assertEqual(self.side("calm-fox", model, *counts).returncode, 0)
+        rows = [json.loads(x) for x in (self.data / "log.jsonl").read_text().splitlines()]
+        self.assertEqual({r["model"]: r["drafted"] for r in rows if "debate" in r}, {first: True, other: False})
+        # A lot is no grade and no line that lacks a version.
+        summary = self.run_script(TOOL, "summary")
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertEqual(self.run_script(TOOL, "versions", str(self.home)).returncode, 0)
+        kept = [json.loads(x) for x in (self.data / "log.jsonl").read_text().splitlines()]
+        self.assertFalse([r for r in kept if "draw" in r and "model_id" in r])
+
+    def test_draw_refuses_one_way_and_other_ways_than_were_drawn_between(self) -> None:
+        for options in ("opus", "opus,opus", "opus,"):
+            done = self.run_script(TOOL, "draw", "--choice", "x", "--options", options, "--for", "y")
+            self.assertEqual(done.returncode, 2, options)
+        self.assertFalse((self.data / "log.jsonl").exists())
+        self.draw("calm-fox")
+        done = self.run_script(TOOL, "draw", "--choice", "drafter", "--options", "opus,haiku", "--for", "calm-fox")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("was drawn between opus,sonnet", done.stderr)
+        self.assertEqual(self.run_script(TOOL, "draw", "--choice", "x", "--options", "a,b").returncode, 2)
+        self.assertEqual(self.run_script(TOOL, "draws", "--bogus").returncode, 2)
+
     def test_debate_rows_makes_the_lines_of_debates_from_their_points_once(self) -> None:
         header = "debate\tdate\traised_by\tmodel\tpoint\tfate\tweight\tnote\n"
         points = [

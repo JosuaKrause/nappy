@@ -33,9 +33,19 @@ were; the figures below are the checked ones.
 
 - The two planners of a structural design are one Opus and one Sonnet. The plans are
   `plan-opus.md` and `plan-sonnet.md`, the critiques `critique-of-sonnet-by-opus.md` and
-  `critique-of-opus-by-sonnet.md`. The drafter of the joint plan changes from debate to debate and
-  is named with the figures, since one side drafted almost every plan of December and what that does
-  cannot be told from them.
+  `critique-of-opus-by-sonnet.md`. Who drafts the joint plan is drawn by lot for each debate
+  (statement 19) and is named with the figures, since one side drafted almost every plan of December
+  and what that does cannot be told from them.
+- When Opus or Sonnet cannot be used, it is drawn by lot between waiting, a day at most, and two
+  planners of the one that can be used, whose debate is counted under its true pairing, never mixed
+  into Opus against Sonnet (statement 19). This takes the place of the older fallback, an Opus agent
+  in Fable's place (inbox #1560 in grassy-bison, inbox #1571 in teal-quail).
+- **Every such choice about how the work is done is drawn by lot** (statement 19): where the player
+  has decided nothing and no way is known to be better, one way is drawn each time the case comes up
+  and recorded, so that the ways can be compared. `tools/agent-stats.py draw` draws and records it
+  and `draws` prints what was drawn. The session had set two such choices itself, the drafter
+  alternating with the Sonnet first, and a wait of up to a day where nothing hangs on the plan or
+  else two of the other model; the player's words replaced both with the lot.
 - The rules the player set for whoever designs (design only, the lowest model builds, Opus reviews)
   hold for both planners, the lighter path's designer and its critic.
 - The `fable-only` line of a queue entry and the label of that name have no use: CI's check of it,
@@ -50,8 +60,9 @@ were; the figures below are the checked ones.
 
 **The session's readings, open to the player's correction:** that the lighter path stays, with two
 Opus agents; that Opus is now the model considered for another task that needs planning; that the
-drafter alternates; that the pairings are compared by their build faults; and that the figures are
-looked at after five debates.
+pairings are compared by their build faults; that the figures are looked at after five debates; and
+the lot's limits: not how the game plays, not what the player has decided, not where one way is
+unsafe.
 
 ## Rejected
 

@@ -25,7 +25,15 @@ debate: the figures of a design made by two planners (orchestrating, "The debate
 as one line a side: the plan's name, the model, the points its critique raised and of them those
 taken, taken in part and held against (the rest cannot be told), those of weight A raised and taken,
 the rounds, whether it drafted the joint plan and the planner's tokens. A later line, --faults with
---a-faults, adds the faults of a plan that only its build found, its review included. --rows makes the
+--a-faults, adds the faults of a plan that only its build found, its review included; a further such line adds to the
+ones before it. A side is recorded once: a second line of the same plan and agent, and a third side of
+a plan, are refused.
+
+draw: a choice about how the work is done that is left to a lot (orchestrating, "A choice about how
+the work is done is drawn by lot"): one of --options is drawn at random for a case and kept as a line
+of log.jsonl, and the same choice and case give the same answer ever after. draws prints how often
+each way was drawn and for which cases. A side line takes whether it drafted the joint plan from the
+lot "drafter" of its plan, where that was drawn between models. --rows makes the
 side lines from a list of points, one tab-separated row each under a header naming debate, date,
 raised_by, model, fate and weight, and with --fault-rows (debate, fault, grade) the faults line of
 every debate of that list, one with no fault included; such a line has no rounds, drafter or tokens, a
@@ -48,12 +56,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import secrets
 import shutil
 import statistics
 import sys
 from bisect import bisect_left
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -204,6 +213,53 @@ def append_log(row: Row) -> None:
         f.write(json.dumps(row) + "\n")
 
 
+def same_side(line: Row, model: str, agent: str) -> bool:
+    """Whether a side line is this planner's: by agent id, full or short, else by the family."""
+    other = str(line.get("agent") or "")
+    if agent and other:
+        return other.startswith(agent) or agent.startswith(other)
+    return bool(line.get("model") == model)
+
+
+def lot_of(choice: str, case: str) -> Row | None:
+    """The line of the lot already drawn for this choice and case."""
+    rows = read_lines("log.jsonl")
+    return next((r for r in rows if r.get("draw") == choice and r.get("for") == case), None)
+
+
+def draw(args: argparse.Namespace) -> int:
+    options = [option.strip() for option in args.options.split(",")]
+    if len(options) < 2 or len(set(options)) != len(options) or not all(options):
+        print("agent-stats.py: --options takes two or more different ways, with commas between", file=sys.stderr)
+        return 2
+    lot = lot_of(args.choice, args.case)
+    if lot is None:
+        now = datetime.now().isoformat(timespec="seconds")
+        lot = {"draw": args.choice, "for": args.case, "options": options, "ts": now}
+        lot["drawn"] = secrets.choice(options)
+        append_log(lot)
+    elif sorted(lot["options"]) != sorted(options):
+        was = ",".join(lot["options"])
+        print(f"agent-stats.py: {args.choice} for {args.case} was drawn between {was}", file=sys.stderr)
+        return 2
+    print(f"{args.choice} for {args.case}: {lot['drawn']}")
+    return 0
+
+
+def draws() -> int:
+    """How often each way of each choice was drawn, and for which cases."""
+    choices: defaultdict[str, list[Row]] = defaultdict(list)
+    for row in read_lines("log.jsonl"):
+        if "draw" in row:
+            choices[row["draw"]].append(row)
+    for choice, lots in sorted(choices.items()):
+        print(choice)
+        for option in sorted({option for lot in lots for option in lot["options"]}):
+            cases = [lot["for"] for lot in lots if lot["drawn"] == option]
+            print(f"  {option:20} {len(cases):>3}  {', '.join(cases)}".rstrip())
+    return 0
+
+
 def debate(args: argparse.Namespace) -> int:
     side = {name: getattr(args, name) for name in ("model", *POINTS, *MEANS)}
     given = [name for name, value in side.items() if value is not None] + [
@@ -241,8 +297,19 @@ def debate(args: argparse.Namespace) -> int:
     if not (args.a_taken <= args.a_raised <= args.raised and args.a_taken <= args.taken):
         print("agent-stats.py: the weight A points are more than the points they are of", file=sys.stderr)
         return 2
+    there = [r for r in read_lines("log.jsonl") if r.get("debate") == args.plan and "faults" not in r]
+    if len(there) >= 2 or any(same_side(r, args.model, args.agent) for r in there):
+        print(f"agent-stats.py: {args.plan} already has this side; nothing recorded", file=sys.stderr)
+        return 2
+    drafted = args.drafted
+    lot = lot_of("drafter", args.plan)
+    if lot and lot["drawn"] in MODELS:
+        if args.drafted and lot["drawn"] != args.model:
+            print(f"agent-stats.py: the lot drew {lot['drawn']} to draft {args.plan}", file=sys.stderr)
+            return 2
+        drafted = lot["drawn"] == args.model
     model_id = run.get("model_id") or UNKNOWN
-    extra = {"model_id": model_id, "agent": args.agent, "drafted": args.drafted, "date": args.date}
+    extra = {"model_id": model_id, "agent": args.agent, "drafted": drafted, "date": args.date}
     append_log({"debate": args.plan, **side, **extra})
     print(f"recorded {args.plan} / {side['model']} {model_id}, {side['taken']} of {side['raised']} points taken")
     return 0
@@ -389,6 +456,8 @@ def summary(by_family: bool) -> int:
     groups: defaultdict[tuple[str, str, str], list[Row]] = defaultdict(list)
     debates: list[Row] = []
     for row in read_lines("log.jsonl"):
+        if "draw" in row:
+            continue
         if "faults" in row:
             debates.append(row)
             continue
@@ -480,7 +549,7 @@ def versions(folders: list[Path]) -> int:
             row = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if not isinstance(row, dict) or "faults" in row or version(row.get("model_id")):
+        if not isinstance(row, dict) or "faults" in row or "draw" in row or version(row.get("model_id")):
             continue
         found = known.of(str(row.get("agent") or ""))
         filled += found is not None
@@ -527,7 +596,8 @@ def parser() -> argparse.ArgumentParser:
         description="One line a side of a design debate: --plan with --model, --raised, --taken, --in-part, "
         "--held, --a-raised, --a-taken, --rounds, --agent or --tokens, and --drafted for the side that drafted "
         "the joint plan. "
-        "Later, --plan with --faults and --a-faults adds the faults only the build found. --rows makes the lines of "
+        "A side is recorded once. Later, --plan with --faults and --a-faults adds the faults only the build found; "
+        "a further such line adds to the ones before it. --rows makes the lines of "
         "debates counted afterwards from a list of their points, and with --fault-rows of their faults.",
         epilog="Example: agent-stats.py debate --plan calm-fox --model sonnet --raised 9 --taken 5 "
         "--in-part 1 --held 3 --a-raised 2 --a-taken 2 --rounds 2 --drafted --agent abc123",
@@ -541,7 +611,11 @@ def parser() -> argparse.ArgumentParser:
     d.add_argument("--a-raised", type=int, help="of those raised, the ones of weight A")
     d.add_argument("--a-taken", type=int, help="of those taken, the ones of weight A")
     d.add_argument("--rounds", type=int, help="rounds of the discussion")
-    d.add_argument("--drafted", action="store_true", help="this side drafted the joint plan")
+    d.add_argument(
+        "--drafted",
+        action="store_true",
+        help="this side drafted the joint plan (read from the lot, where one was drawn)",
+    )
     d.add_argument("--tokens", type=int, help="default: the hook's measure of --agent")
     d.add_argument("--agent", default="", help="the planner's agent id, full or shortened")
     d.add_argument("--faults", type=int, help="faults of the plan that only the build found")
@@ -564,6 +638,17 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("folders", nargs="+", type=Path, metavar="TRANSCRIPTS", help="folders holding agent-*.jsonl")
     ls = sub.add_parser("list", help="the raw entries")
     ls.add_argument("--last", type=int, default=20)
+    w = sub.add_parser(
+        "draw",
+        help="draw by lot one way of a choice about how the work is done",
+        description="Draws one of --options at random for a case and records it; the same choice and case give "
+        "the same answer ever after.",
+        epilog="Example: agent-stats.py draw --choice drafter --options opus,sonnet --for calm-fox",
+    )
+    w.add_argument("--choice", required=True, help="what is chosen, the same name every time it comes up")
+    w.add_argument("--options", required=True, help="the ways, with commas between")
+    w.add_argument("--for", dest="case", required=True, help="the case, such as a plan's name")
+    sub.add_parser("draws", help="how often each way of each choice was drawn, and for which cases")
     u = sub.add_parser(
         "ungraded",
         help="agents with no grade, or stops after their last grade's date",
@@ -583,6 +668,10 @@ def main() -> int:
         return add(args)
     if args.cmd == "debate":
         return debate(args)
+    if args.cmd == "draw":
+        return draw(args)
+    if args.cmd == "draws":
+        return draws()
     if args.cmd == "ungraded":
         return ungraded(args)
     if args.cmd == "list":

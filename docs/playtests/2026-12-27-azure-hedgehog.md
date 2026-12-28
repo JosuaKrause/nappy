@@ -78,3 +78,11 @@
 18. **Read as:** (the assistant's interpretation, not the player's words)
 
     Said after the table of every sub-agent by exact model, when the session called its own grades of little use for comparing models and how often a review came back of more. The figures are worked out from GitHub and the transcripts and need nobody to write them down; all figures on the models stand in one place and one overview, outside this repository.
+
+19. **The player's words.**
+
+    > whenever you are facing a choice likes this for rules likes this etc pick both randomly and record which one was chosen at any given point
+
+20. **Read as:** (the assistant's interpretation, not the player's words)
+
+    Said to the session's two own choices in the rule for planning with an Opus and a Sonnet: who drafts the joint plan (they were to alternate, the Sonnet first), and what happens when one of the two cannot be used (wait up to a day, or two of the other). Read as a rule for all such choices about how the work is done, where the player has decided nothing and no way is known to be better: each time the case comes up, one of the ways is drawn at random, and which one it was is recorded beside the result, so that the ways can be compared later. It is not read as covering how the game plays, nor what the player has decided, nor a choice where one way is unsafe.
