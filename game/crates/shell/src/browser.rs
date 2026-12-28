@@ -17,7 +17,7 @@ use crate::{
     Asks, DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading,
     NO_START_SENTENCE, OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
 };
-use base::Vec2;
+use base::{BuildInfo, Vec2};
 pub use card::Card;
 use js_sys::Reflect;
 use listen::{Heard, Raw};
@@ -78,16 +78,17 @@ struct Page {
 /// from its `main`. Every address is a file's plain name, and `index.html` says where it lies ([`Names`]). `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
 /// noise's address relative to the page; the browser begins with it while the files come. `ahead` are the addresses of
 /// sheets the game is sure to ask for, which the browser begins to fetch before all else. `is_a_trial` chooses the names
-/// everything is kept under ([`KeptStore`], a fault's too).
+/// everything is kept under ([`KeptStore`], a fault's too), and a fault's ends by the channel `build` is published on.
 pub fn run(
     is_a_trial: bool,
+    build: &BuildInfo,
     files: &[&'static str],
     ahead: &[String],
     card: impl FnOnce(&str) -> CardSetup,
     make: impl FnOnce(&Start) -> Setup + 'static,
 ) {
     let window = web_sys::window().expect("the game runs in a page");
-    let fault_at = fault_name(is_a_trial);
+    let fault_at = fault_name(is_a_trial, build);
     // For the page's own script, which keeps a fault that the program cannot.
     let _ = Reflect::set(&window, &"nappyFaultName".into(), &fault_at.as_str().into());
     FAULT_AT.with(|name| name.replace(fault_at));

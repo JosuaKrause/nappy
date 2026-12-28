@@ -160,6 +160,9 @@ impl Page {
     /// Whether this page is a trial of the new game, which chooses the names it keeps things under ([`shell::run`]).
     pub const IS_A_TRIAL: bool = !THE_NEW_GAME_HAS_TAKEN_OVER;
 
+    /// The build this page is, whose channel chooses the name its fault is kept under ([`shell::run`]).
+    pub const BUILD: BuildInfo = BUILD;
+
     /// The files the browser begins to fetch before there is a table to say where they are.
     pub fn ahead() -> Vec<String> {
         FIRST_SHEETS.map(address_of).to_vec()

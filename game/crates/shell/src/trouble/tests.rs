@@ -47,11 +47,27 @@ fn the_pages_own_script_says_the_same_fault_sentences() {
     }
 }
 
-/// The page's own script is handed the name by the program, since only the program knows whether it is a trial.
+/// The page's own script is handed the name by the program, since only the program knows whether it is a trial and on
+/// which channel it is published. The candidate's ends as its save does, so that the root never takes its fault.
 #[test]
-fn a_fault_of_a_trial_is_kept_under_a_name_of_its_own() {
-    assert_eq!(fault_name(true), "nappy-rust-trial/fault");
-    assert_eq!(fault_name(false), "nappy-game/fault");
+fn a_fault_is_kept_under_a_name_of_its_trial_and_its_channel() {
+    for (channel, of_a_trial, of_the_game) in [
+        (None, "nappy-rust-trial/fault", "nappy-game/fault"),
+        (
+            Some("release"),
+            "nappy-rust-trial/fault",
+            "nappy-game/fault",
+        ),
+        (
+            Some("rc"),
+            "nappy-rust-trial/fault-rc",
+            "nappy-game/fault-rc",
+        ),
+    ] {
+        let build = BuildInfo::handed_in(None, None, channel);
+        assert_eq!(fault_name(true, &build), of_a_trial, "{channel:?}");
+        assert_eq!(fault_name(false, &build), of_the_game, "{channel:?}");
+    }
     let page = include_str!("../../page/index.html");
     assert!(page.contains("localStorage.setItem(window.nappyFaultName, "));
 }

@@ -150,7 +150,7 @@ try {
   await one.picture('1-a-new-run');
   holds('a page that is only looked at keeps nothing', (await one.save()) === null);
   const fault = await one.ask('window.nappyFaultName');
-  holds("a fault would be kept under the trial's own name", fault === 'nappy-rust-trial/fault', fault);
+  holds("a fault would be kept under the trial's own name", [SAVE, CANDIDATE_SAVE].some((name) => fault === name.replace('save', 'fault')), fault);
   await one.walkOut(isUnderWay(one));
   await one.picture('2-she-walks-and-it-is-kept');
   const first = await one.save();

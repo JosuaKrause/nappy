@@ -10,7 +10,7 @@
 //! `save=<text>` writes one text, `cut=yes` cuts the picture to a part of the canvas, and `break=<step>` breaks the game at
 //! that step. What came of each stands in the log.
 
-use base::{Color, Rect, Vec2};
+use base::{BuildInfo, Color, Rect, Vec2};
 use paint::SheetId;
 use paint::card::{
     CardCall, CardProgram, CardSetup, CardTarget, CardTexture, CardWork, KeptPicture, QUAD_BYTES,
@@ -295,7 +295,8 @@ fn main() {
         word(query, "noise").map_or("", |address| Box::leak(address.to_owned().into_boxed_str()))
     };
     let card = move |query: &str| setup(noise(query));
-    shell::run(true, &[], &[], card, |start: &Start| {
+    let build = BuildInfo::handed_in(None, None, None);
+    shell::run(true, &build, &[], &[], card, |start: &Start| {
         let middle = Vec2::new(360.0, 360.0);
         let game = OneBox {
             at: middle,
