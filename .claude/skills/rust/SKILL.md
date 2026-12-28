@@ -210,8 +210,11 @@ the part's tests; without a name it checks the whole workspace.
 - **What the compiler and the check hold is not worked round**: no `HashMap` or `HashSet`, no float function
   of `f64` or `f32` whose last digit the machine decides outside `base`, no clock outside the shell, no
   `unsafe` code anywhere, no `pub` field but on a plain value or on what is made only of borrows. An `allow`
-  of one of these fails the check too; one of any other lint carries its reason on its line. `game/README.md`
-  has the table.
+  of one of these fails the check too; one of any other lint carries its reason on its line. No size the city
+  is laid out by is read outside `base` (ask the lattice's `sizes()`), no street is shut and no closure built
+  but through the closure planner, no lattice or sizes are made anew, and no tile is reckoned by its size (ask
+  the map's grid): `RULES` in `tools/lib_game_crates.py` names the files that may, each with why.
+  `game/README.md` has the table.
 - **Time is handed in.** A part that reads a clock plays differently on every machine and has no test.
 - **Each checkout has a build folder of its own** (`game/target`, ignored by git), since Cargo locks it for a
   whole build. A conflict in `Cargo.lock` is solved by letting Cargo write it again.

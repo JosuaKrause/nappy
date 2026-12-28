@@ -349,6 +349,10 @@ GDScript and see none of it. What differs:
   rule has a test of its own beside it, and the recordings go when the old game does.
 - **A function is not made `pub` for a test**: `tests.rs` reaches private ones. A look at a private
   field is still the sign to look again that it is above.
+- **The compiler holds most of "nothing is there for tests alone"**: a private or `pub(crate)` item that only tests
+  use is dead code in the game's build, and `tools/game.sh check` fails on the warning. A `pub` one it does not
+  see: before one is added for a test to read, and in a review, its name is searched for outside the tests
+  (`rg -w NAME game/crates`). No check lists them.
 - **Two floats are compared with `==` where the rule is "the same as the old game"**, and within a
   stated bound where the rule is about play.
 

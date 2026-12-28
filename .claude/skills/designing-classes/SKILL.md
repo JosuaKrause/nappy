@@ -196,6 +196,9 @@ callers, code nobody reaches deleted, the architecture questions answered. What 
     them open or none, and on a struct made only of borrows, which is lent for one call and never kept;
   - a method named without its parentheses does not compile as a condition, so one that replaces a yes-or-no
     field may keep its name.
+- **Code nothing reaches** is the compiler's to find where it is private or `pub(crate)`, what only tests reach
+  included, and `tools/game.sh check` fails on the warning. A `pub` item it does not see: its name is searched
+  for (`rg -w NAME game/crates`), in place of `tools/dead_code.py`, which reads the old game and the tools.
 - **There are no subclasses.** What the old code shares through `super` is a value the others hold, or a
   function they call. A trait says what a caller asks and carries no state for those who implement it.
 - **An ability is a value beside the core, not inside it**: the holder keeps both in separate fields and hands
