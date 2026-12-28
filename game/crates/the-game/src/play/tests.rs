@@ -11,6 +11,7 @@ mod chases;
 mod cordon;
 pub(crate) mod escape;
 mod mornings;
+mod shut_sidewalks;
 mod tasks;
 mod the_same_day_twice;
 mod thoughts;
