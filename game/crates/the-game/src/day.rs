@@ -390,25 +390,33 @@ impl DayInTheMaking {
             facing = lesson.facing_from(doorstep);
         }
         let place = at.unwrap_or(begins);
-        WalkToBegin {
-            spec,
-            streets,
-            planned,
-            fountains,
-        }
-        .put_her_down(city, run, config, (place, facing))
+        WalkToBegin::new(spec, streets, planned, fountains).put_her_down(
+            city,
+            run,
+            config,
+            (place, facing),
+        )
     }
 }
 
 /// A walk that is planned and has nobody in it yet: a day's, or a section's of the escape.
 pub(crate) struct WalkToBegin {
-    pub spec: DaySpec,
-    pub streets: DayStreets,
-    pub planned: Planned,
-    pub fountains: Vec<Vec2>,
+    spec: DaySpec,
+    streets: DayStreets,
+    planned: Planned,
+    fountains: Vec<Vec2>,
 }
 
 impl WalkToBegin {
+    pub fn new(spec: DaySpec, streets: DayStreets, planned: Planned, fountains: Vec<Vec2>) -> Self {
+        Self {
+            spec,
+            streets,
+            planned,
+            fountains,
+        }
+    }
+
     /// The day with her at `place`, turned to `facing`, and the baby: in the stroller, or on her arm in the escape, which has
     /// it asleep from the start.
     pub fn put_her_down(

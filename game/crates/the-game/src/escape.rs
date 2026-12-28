@@ -83,16 +83,17 @@ pub(crate) fn day_in_the_building(
         ends: Vec::new(),
         corridor: None,
     };
-    WalkToBegin {
-        spec,
-        streets: streets_of(city.now(), nowhere),
-        planned: Planned {
-            plan: DayPlan::of_the_escape(plans, calm, Vec::new()),
-            parts: Some(parts),
-        },
-        fountains: Vec::new(),
-    }
-    .put_her_down(city, run, config, (at, Vec2::UP))
+    let streets = streets_of(city.now(), nowhere);
+    let planned = Planned {
+        plan: DayPlan::of_the_escape(plans, calm, Vec::new()),
+        parts: Some(parts),
+    };
+    WalkToBegin::new(spec, streets, planned, Vec::new()).put_her_down(
+        city,
+        run,
+        config,
+        (at, Vec2::UP),
+    )
 }
 
 /// The section in the city: its blocks as the last day left them, no route, closure or wall of a region, nobody out, and the
@@ -184,16 +185,16 @@ pub(crate) fn day_in_the_city(
         across.frontage_tile_px(),
     );
     let at = EscapeRoute::side_door(&city.map);
-    WalkToBegin {
-        spec,
-        streets,
-        planned: Planned {
-            plan,
-            parts: Some(parts),
-        },
-        fountains: Vec::new(),
-    }
-    .put_her_down(city, run, config, (at, Vec2::UP))
+    let planned = Planned {
+        plan,
+        parts: Some(parts),
+    };
+    WalkToBegin::new(spec, streets, planned, Vec::new()).put_her_down(
+        city,
+        run,
+        config,
+        (at, Vec2::UP),
+    )
 }
 
 /// A walk that shuts no street and divides no region.
