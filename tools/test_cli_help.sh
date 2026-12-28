@@ -480,8 +480,9 @@ assert_exit "bake-atlases.sh --bogus" nonzero ./tools/bake-atlases.sh --bogus
 # --check and --force mean opposite things about whether anything may be written, so asking for
 # both is a typo rather than a preference, and it is rejected before either happens.
 assert_exit "bake-atlases.sh --check --force" nonzero ./tools/bake-atlases.sh --check --force
-# --without-godot asks cargo and not the engine, and both refusals come before either is started.
-assert_exit "bake-atlases.sh --without-godot --check" nonzero ./tools/bake-atlases.sh --without-godot --check
+# --without-godot asks cargo and not the engine, and each refusal comes before either is started.
+# What the flags do for that bake is tools/test_bake_atlases.py's, on a tree of its own.
+assert_exit "bake-atlases.sh --without-godot --check --force" nonzero ./tools/bake-atlases.sh --without-godot --check --force
 assert_exit "bake-atlases.sh --without-godot --bogus" nonzero ./tools/bake-atlases.sh --without-godot --bogus
 assert_exit "bake-atlases.sh --without-godot --help" zero ./tools/bake-atlases.sh --without-godot --help
 assert_exit "bake-atlases.sh --test-without-godot --svg" nonzero ./tools/bake-atlases.sh --test-without-godot --svg
@@ -1900,7 +1901,7 @@ done
 # with a cache that lacks one: script errors, a manifest that stops before the last group, exit 0.
 bk_root="$work_dir/bake-cache"
 mkdir -p "$bk_root/tools" "$bk_root/src" "$bk_root/assets/atlases"
-cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh "$bk_root/tools/"
+cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh tools/lib_baker_cargo.sh "$bk_root/tools/"
 printf '{"version": 1, "groups": {"aaa": {}, "zzz": {}}}\n' > "$bk_root/assets/atlases/membership.json"
 echo 'class_name BkOld' > "$bk_root/src/bk_old.gd"
 echo 'class_name BkNew extends RefCounted' > "$bk_root/src/bk_new.gd"
@@ -1993,7 +1994,7 @@ check_that "the shared row rules keep the old row of a suite nothing measured an
 check_that "ci-costs-merge.sh blends a measured row half and half with the frozen one" \
     'grep -qx "$cm_first 2000" "$cm_dir/next.txt"'
 check_that "ci-costs-merge.sh takes a measurement as it stands where the frozen file has no row" \
-    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -qx "[a-z_0-9]*.gd 1000"'
+    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && [[ -n "$(grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -x "[a-z_0-9]*.gd 1000")" ]]'
 head -1 "$cm_dir/all.txt" > "$cm_dir/partial.txt"
 check_that "ci-costs-merge.sh refuses, writing nothing, when a suite was not measured" \
     '! "$root/tools/ci-costs-merge.sh" --frozen "$cm_dir/frozen.txt" --measured "$cm_dir/partial.txt" --out "$cm_dir/none.txt" 2>/dev/null && [[ ! -e "$cm_dir/none.txt" ]]'
