@@ -17,7 +17,7 @@ pub mod save;
 mod old_game;
 
 pub use counter::{Counted, VisitCounter};
-pub use gate::{Gate, Outbox, THE_NEW_GAME_HAS_TAKEN_OVER, old_file_to_ask_for};
+pub use gate::{Gate, Outbox, THE_NEW_GAME_HAS_TAKEN_OVER};
 pub use keeper::{GameSave, key_of, name_of_the_old_file};
 pub use resume::{TakenUp, take_up, take_up_after_a_fault};
 pub use save::{FORMAT_VERSION, Resumed, Walk, file_text, read};

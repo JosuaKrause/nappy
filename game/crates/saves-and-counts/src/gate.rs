@@ -11,19 +11,11 @@ use base::BuildInfo;
 use ports::Page;
 use rows::RunConfig;
 
-/// Whether the new game has taken the old one's place. The switch sets it, once.
+/// **Whether the new game has taken the old one's place; `false` while its page is a trial.** The counts' gate is shut
+/// by it, the names the browser keeps things under are chosen by it (a trial keeps its own, which the released game
+/// never reads), and the old game's save is left alone by it ([`crate::GameSave`]). The switch sets it, once, among its
+/// other steps: docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md has them all.
 pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
-
-/// Whether a page with no save of its own asks for the old game's. **Not before the switch**: until then the new game keeps
-/// its own save beside it, and the old one is neither offered nor read into a run. It is nobody's to write, move or delete
-/// at any time. The switch sets this, and has to see to it that a run which ended under the new name does not come back
-/// from the old one.
-const THE_OLD_SAVE_IS_TAKEN_UP: bool = false;
-
-/// The old game's file to ask the shell for, `None` as long as its save is left alone.
-pub fn old_file_to_ask_for(build: &BuildInfo) -> Option<&'static str> {
-    THE_OLD_SAVE_IS_TAKEN_UP.then(|| crate::name_of_the_old_file(build))
-}
 
 /// Whether this page may ever send a count. None of its parts changes while the page is open.
 #[derive(Clone, Copy, Debug)]

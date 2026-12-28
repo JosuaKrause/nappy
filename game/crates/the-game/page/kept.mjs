@@ -42,7 +42,7 @@ const server = createServer(async (request, answer) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const here = `http://127.0.0.1:${server.address().port}`;
 
-const SAVE = 'nappy-rust/save';
+const SAVE = 'nappy-rust-trial/save';
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let held = 0;
 const holds = (what, is, found = '') => { if (!is) throw new Error(`does not hold: ${what} ${found}`); held += 1; console.log(`  holds: ${what}`); };

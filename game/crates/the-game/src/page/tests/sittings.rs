@@ -204,7 +204,7 @@ const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
 type Differs = (&'static str, usize, usize);
 
 /// Where the page keeps the run in the browser.
-pub(super) const SAVE: &str = "nappy-rust/save";
+pub(super) const SAVE: &str = "nappy-rust-trial/save";
 /// How many pictures the two games may be apart in what they keep: the same step stands in the picture before or after it.
 const KEPT_APART: usize = 2;
 
@@ -231,8 +231,8 @@ fn kept_by_the_old(name: &str) -> Vec<KeptThen> {
     lines.collect()
 }
 
-/// A page opened in this browser, up to its first picture that is played. One that `keeps` a save is the page as it stands
-/// once the new game has taken over, whatever flags the day is played with.
+/// A page opened in this browser, up to its first picture that is played. One that `keeps` a save does so and counts as the
+/// page will once the new game has taken over, whatever flags the day is played with.
 fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), query, WIDE, false);
     if keeps {
@@ -242,7 +242,7 @@ fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
             ..BUILD
         };
         let gate = Gate::of(true, &config, &build, true);
-        page.kept = KeptRun::new(&build, String::new(), &config, gate);
+        page.kept = KeptRun::new(&build, String::new(), &config, gate, false);
     }
     while !matches!(page.stage, Some(Stage::Walked(_))) {
         desk.show(&mut page, 0, 0.0, &[]);

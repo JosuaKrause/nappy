@@ -31,11 +31,13 @@ impl Kept for Shelf {
     }
 }
 
+/// A trial's store.
 fn store(room: usize) -> KeptStore<Shelf> {
-    KeptStore::new(Shelf {
+    let shelf = Shelf {
         room,
         ..Shelf::default()
-    })
+    };
+    KeptStore::new(shelf, true)
 }
 
 #[test]
@@ -50,7 +52,7 @@ fn a_text_is_there_for_the_next_call_and_the_next_visit() {
         (false, &None)
     );
     assert!(store.take_settled().is_empty(), "each is told once");
-    let next = KeptStore::new(store.place.clone());
+    let next = KeptStore::new(store.place.clone(), true);
     assert_eq!(next.read("save.json").as_deref(), Some("{}"));
 }
 
@@ -113,12 +115,37 @@ fn a_text_that_could_not_be_deleted_is_gone_for_this_visit() {
     assert_eq!(store.read("save.json"), None);
 }
 
-/// The name a save of this game lies under in the browser, written out as text: the browser holds it, and another name
-/// would lose every save there is.
+/// The names a save lies under in the browser, written out as text: the browser holds it, and another name would lose
+/// every save there is.
 #[test]
-fn a_save_lies_in_the_browser_under_a_name_of_this_games_own() {
-    let mut store = store(100);
-    store.write("save.json", "{}");
-    let names: Vec<&str> = store.place.texts.keys().map(String::as_str).collect();
-    assert_eq!(names, ["nappy-rust/save.json"]);
+fn a_save_lies_in_the_browser_under_a_name_of_the_pages_own() {
+    for (is_a_trial, name) in [(true, "nappy-rust-trial/save"), (false, "nappy-game/save")] {
+        let shelf = Shelf {
+            room: 100,
+            ..Shelf::default()
+        };
+        let mut store = KeptStore::new(shelf, is_a_trial);
+        store.write("save", "{}");
+        let names: Vec<&str> = store.place.texts.keys().map(String::as_str).collect();
+        assert_eq!(names, [name]);
+    }
+}
+
+/// Neither reads, writes or deletes what a trial kept, nor what any try of this game left under the name a trial had
+/// before it had one that says so.
+#[test]
+fn the_released_game_never_meets_what_a_trial_kept() {
+    let mut tried = store(100);
+    tried.write("save", "a try");
+    let mut shelf = tried.place.clone();
+    shelf
+        .texts
+        .insert("nappy-rust/save".to_owned(), "an older try".to_owned());
+    let before = shelf.texts.clone();
+    let mut released = KeptStore::new(shelf, false);
+    assert_eq!(released.read("save"), None);
+    released.write("save", "the player's");
+    assert_eq!(released.read("save").as_deref(), Some("the player's"));
+    released.delete("save");
+    assert_eq!(released.place.texts, before);
 }

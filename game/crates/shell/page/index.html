@@ -34,7 +34,8 @@
 <noscript>The game needs JavaScript.</noscript>
 <script type="module">
   // What stops the page where its own code can say nothing any more: a file that does not come, a browser that cannot
-  // run it, a trap without a panic. The two sentences and the name are those of game/crates/shell/src/trouble.rs.
+  // run it, a trap without a panic. The two sentences are those of game/crates/shell/src/trouble.rs, and the program says under
+  // which name a fault is kept (window.nappyFaultName).
   const says = document.getElementById("says");
   const names = document.getElementById("names").textContent;
   const lies = (file) => "./" + (JSON.parse(names)[file] ?? file);
@@ -45,7 +46,7 @@
     if (runs) {
       try {
         const what = String((error && error.message) || error);
-        localStorage.setItem("nappy-rust-fault", JSON.stringify({ what, place: "", build: "" }));
+        localStorage.setItem(window.nappyFaultName, JSON.stringify({ what, place: "", build: "" }));
       } catch { /* A browser that keeps nothing keeps no fault either. */ }
     }
     says.textContent = runs ? "Something in the game broke: tap to begin this day again, at no cost of a nerve."

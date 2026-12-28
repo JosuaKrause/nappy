@@ -24,7 +24,7 @@ impl Around {
         };
         let gate = Gate::of(true, &config, &build, true);
         Self {
-            kept: KeptRun::new(&build, "v1".to_owned(), &config, gate),
+            kept: KeptRun::new(&build, "v1".to_owned(), &config, gate, false),
             config,
             store,
             page: FakePage::default(),
@@ -43,7 +43,7 @@ impl Around {
             &mut self.store as &mut dyn Store,
             &mut self.page as &mut dyn Page,
         );
-        self.kept.begin(begins, has_broken, outside)
+        self.kept.begin(begins, has_broken, None, outside)
     }
 
     fn carry_out(&mut self, dues: Vec<Due>) {
@@ -119,6 +119,10 @@ fn the_last_nerve_goes_back_to_the_checkpoint_and_says_from_where() {
     assert!(taken_up.is_some_and(|run| run.went_back_to_the_checkpoint));
     let counts = ["nappy-run-resumed-day-6", "nappy-checkpoint-1-from-day-6"];
     assert_eq!(around.page.counts, counts);
+    assert!(
+        around.saved().is_some(),
+        "kept until the dawn is written, or a page closed while the city is made has lost the run"
+    );
 }
 
 /// Left there, the run would be back at every visit with its last nerve and be lost again.

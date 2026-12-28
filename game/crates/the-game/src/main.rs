@@ -3,5 +3,11 @@
 use the_game::{FILES, Page};
 
 fn main() {
-    shell::run(&FILES, &Page::ahead(), |_| painter::setup(), Page::setup);
+    shell::run(
+        Page::IS_A_TRIAL,
+        &FILES,
+        &Page::ahead(),
+        |_| painter::setup(),
+        Page::setup,
+    );
 }

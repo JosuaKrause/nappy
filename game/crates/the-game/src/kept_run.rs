@@ -12,7 +12,7 @@ use paint::DrawList;
 use ports::{Page, Store, Told};
 use rows::RunConfig;
 use saves_and_counts::{
-    Counted, GameSave, Gate, TakenUp, VisitCounter, Walk, take_up, take_up_after_a_fault,
+    Counted, GameSave, Gate, TakenUp, VisitCounter, Walk, read, take_up, take_up_after_a_fault,
 };
 use screens::{Paper, SaveSign};
 use shell::Settled;
@@ -63,9 +63,15 @@ pub(crate) fn counted(run: &RunState, walk_day: i64) -> Counted {
 }
 
 impl KeptRun {
-    /// `gate` says whether this page may count at all.
-    pub fn new(build: &BuildInfo, build_text: String, config: &RunConfig, gate: Gate) -> Self {
-        let mut save = GameSave::new(build);
+    /// `gate` says whether this page may count at all, and `has_taken_over` whether it takes up the old game's save.
+    pub fn new(
+        build: &BuildInfo,
+        build_text: String,
+        config: &RunConfig,
+        gate: Gate,
+        has_taken_over: bool,
+    ) -> Self {
+        let mut save = GameSave::new(build, has_taken_over);
         save.configure(config);
         Self {
             save,
@@ -75,17 +81,24 @@ impl KeptRun {
         }
     }
 
-    /// The run a page or a restart begins with: the one that was saved, at the cost of the day it was closed in, else a
-    /// fresh one. The second is what became of a saved one, `None` for a run that is new. `has_broken` where a fault of ours
+    /// The old game's file that has to be here before the run can begin, `None` where this page has none to take up.
+    pub fn old_file_to_ask_for(&self, store: &dyn Store) -> Option<&'static str> {
+        self.save.old_file_to_ask_for(store)
+    }
+
+    /// The run a page or a restart begins with: the one that was saved, else the one in `old_save`, the text of the old
+    /// game's file where it was asked for and came, either at the cost of the day it was closed in, else a fresh one. The second is what became of a saved one, `None` for a run that is new. `has_broken` where a fault of ours
     /// stopped the page before this start.
     pub fn begin(
         &mut self,
         (seed, config): (i64, &RunConfig),
         has_broken: bool,
+        old_save: Option<&str>,
         (store, page): Outside<'_>,
     ) -> (RunState, Option<TakenUp>) {
         let mut run = RunState::new();
-        let resumed = self.save.try_resume(&mut run, store);
+        let saved = self.save.try_resume(&mut run, store);
+        let resumed = saved.or_else(|| read(&mut run, old_save?));
         if resumed.is_none() {
             run = run_of(seed, config);
         }
