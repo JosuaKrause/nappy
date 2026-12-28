@@ -3,17 +3,13 @@
 //! asks about it (what is solid near her, the picture), the walk home handed over once it is up, and its end.
 
 use crate::Made;
-use base::{Json, Rect};
+use base::Rect;
 use facts::{Moves, PlanId, Today};
 use figures::CrowdLook;
 use paint::{DrawList, Look as _, Pictures};
 use park_people::ParkPeople;
 use ports::{Cordon, CordonSeen, KeptWalk, SolidNearHer, SolidThings};
 use the_cordon::{CordonHands, CordonLook, KeptWalkField, ParkCordon};
-
-/// Where an officer's hands are in each of his pictures, as the bake of them measured it. In the page's program and not in a file of
-/// its own, which a phone would have to fetch.
-const HANDS: &str = include_str!("../../../../assets/cordon_hands.json");
 
 /// The cordon of a city, which goes up round one park on one day at the most and is down on every other.
 #[derive(Default)]
@@ -66,23 +62,18 @@ impl SolidThings for CordonedPark {
     }
 }
 
-/// The look of the cordon, handed what it asks of the crowd's and the park's: who is walked out is drawn as they were. What is
-/// wrong with it goes on `problems`.
-pub(crate) fn cordon_look(pictures: &dyn Pictures, problems: &mut Vec<String>) -> CordonLook {
-    let hands = Json::parse(HANDS).ok();
-    let hands = hands.as_ref().and_then(CordonHands::read);
-    if hands.is_none() {
-        problems.push("where the officers' hands are cannot be read".to_owned());
-    }
-    let look = CordonLook::new(
+/// The record of where an officer's hands are in each of his pictures, in the file of the pictures.
+pub(crate) const HANDS: &str = "cordon_hands";
+
+/// The look of the cordon, handed what it asks of the crowd's and the park's: who is walked out is drawn as they were. Without
+/// `hands` each carries his poles at his feet.
+pub(crate) fn cordon_look(pictures: &dyn Pictures, hands: Option<CordonHands>) -> CordonLook {
+    CordonLook::new(
         Box::new(hands.unwrap_or_default()),
         Box::new(CrowdLook::new(pictures)),
         Box::new(ParkPeople::new(pictures)),
         pictures,
-    );
-    let lacks = |name: &String| format!("no sheet has the picture {name}");
-    problems.extend(look.missing().iter().map(lacks));
-    look
+    )
 }
 
 /// Writes the cordon `between` its last two steps.

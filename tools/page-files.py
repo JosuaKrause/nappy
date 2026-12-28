@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BAKED = ROOT / "build" / "bake-without-godot"
 PACKED = ROOT / "build" / "page-sheets"
 SIZES = ROOT / "game" / "crates" / "rows" / "data" / "picture_sizes.json"
+HANDS = ROOT / "assets" / "cordon_hands.json"
 # The sheet of letters and the table of it that the program carries (`game/crates/text-and-menus`).
 LETTERS = "letters"
 CARRIED = ROOT / "game" / "crates" / "text-and-menus" / "src" / "letter_sheet" / "letters.txt"
@@ -67,9 +68,9 @@ def pack(sheet: Path) -> tuple[str, Path]:
     return sheet.stem, packed
 
 
-def with_the_rest(table: str, sizes: dict[str, Any]) -> str:
-    """The bake's table, and under it what else is known of the pictures."""
-    rest = {**sizes, "pictures": {}}
+def with_the_rest(table: str, sizes: dict[str, Any], hands: dict[str, Any]) -> str:
+    """The bake's table, and under it what else is known of the pictures, the cordon's officers' hands with it."""
+    rest = {**sizes, "pictures": {}, "cordon_hands": hands}
     return f"{table}rest\n{json.dumps(rest, separators=(',', ':'))}\n"
 
 
@@ -125,7 +126,7 @@ def main() -> int:
     shutil.copyfile(LICENSE, into / "letters-license.txt")
     regions = json.loads((BAKED / "regions.json").read_text())
     baked = (BAKED / "pictures.txt").read_text()
-    (into / "pictures.txt").write_text(with_the_rest(baked, json.loads(SIZES.read_text())))
+    (into / "pictures.txt").write_text(with_the_rest(baked, json.loads(SIZES.read_text()), json.loads(HANDS.read_text())))
     ask_ahead(into / "index.html")
     (into / "sheets").mkdir(exist_ok=True)
     PACKED.mkdir(parents=True, exist_ok=True)
