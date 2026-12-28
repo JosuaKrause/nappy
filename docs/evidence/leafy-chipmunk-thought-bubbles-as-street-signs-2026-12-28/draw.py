@@ -6,7 +6,7 @@ measure. The signs are what is drawn; `compose.py` beside it puts them into the 
 from pathlib import Path
 
 UI = Path("art/ui")
-RED, BLUE, INK, WHITE = "#d2232a", "#1d5fb4", "#1b1920", "#fbf9f2"
+RED, BLUE, BROWN, INK, WHITE = "#d2232a", "#1d5fb4", "#7a4712", "#1b1920", "#fbf9f2"
 
 
 def write(name, size, box, about, body):
@@ -29,6 +29,10 @@ def dot(x, y, r, color=INK):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}"/>'
 
 
+def box(x, y, width, height, r, color=INK):
+    return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{r}" fill="{color}"/>'
+
+
 def sound(*lines, width=3.3):
     return [stroke(line, width) for line in lines]
 
@@ -44,13 +48,20 @@ def square(name, about, *inner):
           [f'<rect x="1" y="1" width="50" height="50" rx="7" fill="{BLUE}"/>', *inner])
 
 
+def brown(name, about, *inner):
+    """As the US manual of signs has it for a place of interest (MUTCD 2009, 2M.04): white on brown, with a white border."""
+    border = f'<rect x="4.6" y="4.6" width="42.8" height="42.8" rx="4" fill="none" stroke="{WHITE}" stroke-width="2.2"/>'
+    write(name, (88, 88), (52, 52), f"A street sign of a thought bubble, brown: a place of interest. {about}",
+          [box(1, 1, 50, 50, 7, BROWN), border, *inner])
+
+
 def disc(name, about, *inner, color=BLUE, size=72):
     write(name, (size, size), (42, 42), f"A street sign of a thought bubble. {about}", [dot(21, 21, 20, color), *inner])
 
 
 STRIPES = ("M12.4 35.5 H17.4 L12.6 47 H4.6 Z M21 35.5 H25 L24 47 H16.6 Z "
            "M28.6 35.5 H32.6 L37 47 H29.4 Z M36 35.5 H41 L48.6 47 H40.6 Z")
-# The noise of what stands wide under the rim: three strokes over its middle.
+# The noise of the crash: three strokes over its middle.
 OVER = sound("M30 24.8 L30 18.6", "M24.4 27.2 L22 23.8", "M35.6 27.2 L38 23.8")
 CAR = ("M0 10 V6.2 Q0 4.8 1.4 4.6 L3 4.2 L5.4 0.9 Q6 0 7.2 0 H11 Q12.2 0 12.8 0.9 L14.8 4.4 L16 5 "
        "Q17 5.4 17 6.4 V10 Z")
@@ -109,16 +120,21 @@ def tutorial():
 
 
 def later_days():
-    def bust(x, y, r, wide, foot=46.6):
-        top = y + r + 1.8
-        return [dot(x, y, r), shape(f"M{x - wide} {foot} C{x - wide} {top + 2.4} {x - wide * 0.5} {top} {x} {top} "
-                                    f"C{x + wide * 0.5} {top} {x + wide} {top + 2.4} {x + wide} {foot} Z")]
-    triangle("thought_people", "People who are loud together: two of them side by side, and two thick sound strokes.",
-             *bust(20, 37, 3.9, 5.4), *bust(30, 33, 4.4, 5), *sound("M37.4 29.4 L39.2 27.8", "M38.4 35.8 L44 37.8", width=4))
-    triangle("thought_van", "A van that is loud: from the side, three sound strokes over it.",
-             shape("M15.4 42.4 L18.4 32.6 Q18.8 31.2 20.2 31.2 H34 Q35.4 31.2 36.2 32.4 L38.8 36 L43.4 37.2 Q45 37.8 45 39.4 V42.4 Z"),
-             shape("M31.4 33.6 H34 L36 36.8 H31.4 Z", WHITE), dot(21.4, 43, 3.6), dot(38.6, 43, 3.6),
-             *OVER)
+    triangle("thought_people_a", "People who are loud, drawing A: a head with thick ear defenders on.",
+             dot(30, 35.4, 5.4), box(17.2, 30, 6, 12, 2.8), box(36.8, 30, 6, 12, 2.8),
+             stroke("M20.2 31.4 A9.8 9.8 0 0 1 39.8 31.4", 3.3), shape("M19 47.6 C19.6 44.2 25 43.2 30 43.2 C35 43.2 40.4 44.2 41 47.6 Z"))
+    triangle("thought_people_d", "People who are loud, drawing D: two of them face to face, two strokes between them at the mouth's height.",
+             dot(18.8, 36, 4.2), dot(41.2, 36, 4.2), shape("M12.4 47.6 C12.4 43.6 15.4 42 18.8 42 C22 42 24.6 43.6 24.6 47.6 Z"),
+             shape("M35.4 47.6 C35.4 43.6 38 42 41.2 42 C44.6 42 47.6 43.6 47.6 47.6 Z"),
+             *sound("M27.4 33.6 L32.6 33.6", "M27.4 40.4 L32.6 40.4", width=4.2))
+    triangle("thought_people_e", "People who are loud, drawing E: two speech bubbles, one over the other, nothing written in them.",
+             shape("M26.4 23 A8 6.8 0 1 1 25.6 36.6 L17.4 42.6 L20.6 34.4 A8 6.8 0 0 1 26.4 23 Z"),
+             '<ellipse cx="35.8" cy="37.4" rx="11.4" ry="9" fill="' + WHITE + '"/>',
+             shape("M35.8 30.8 A9.2 6.8 0 1 0 36.4 44.2 L45.6 47.4 L42.6 42 A9.2 6.8 0 0 0 35.8 30.8 Z"))
+    triangle("thought_van", "A van that is loud: from the side, two sound strokes before it.",
+             shape("M12.6 42.6 L16.6 31.8 Q17 30.6 18.4 30.6 H27.6 Q29 30.6 29.8 31.8 L32.2 35.8 L35.6 37 Q37 37.6 37 39 V42.6 Z"),
+             shape("M25.2 33 H27.6 L29.6 36.4 H25.2 Z", WHITE), dot(18.6, 43.2, 3.6), dot(31.4, 43.2, 3.6),
+             *sound("M38.6 32 L40.6 30.8", "M41 38.4 L46 39.8", width=4))
     triangle("thought_loud", "A machine that is loud: a loudspeaker and two sound strokes.",
              shape("M14 33 H20 L30 23.6 V47 L20 40.4 H14 Z"),
              *sound("M34.6 30.4 L37.8 28.4", "M34.8 38 L42 39.8", width=4))
@@ -128,10 +144,10 @@ def later_days():
              '<ellipse cx="33" cy="38.6" rx="5.2" ry="4" transform="rotate(-18 33 38.6)" fill="' + INK + '"/>')
     triangle("thought_birds", "Birds that fly up: one of them, wings raised.",
              shape("M12.4 41.4 L21.6 36.4 L19.6 25 Q28 27 31 34 L36 22.4 Q41.6 28 38.6 35.4 Q40.4 33.2 42.6 34 L45.6 36.6 L42 37.6 Q38.6 44.6 30 44.4 Q22.6 44 19.6 41.4 Z"))
-    square("thought_chalk_mark", "The chalk mark: the paper boat it is drawn as.",
-           shape("M5.6 31 H18.4 L26 9 L33.6 31 H46.4 L38.4 44 H13.6 Z", WHITE))
-    disc("thought_look", "Blue: what is this, go and look.",
-         stroke("M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25", 5.2, WHITE), dot(21, 33, 3.2, WHITE))
+    brown("thought_chalk_mark", "The chalk mark: the paper boat it is drawn as.",
+          shape("M9.4 30.4 H19.6 L26 12 L32.4 30.4 H42.6 L36.4 41 H15.6 Z", WHITE))
+    disc("thought_look", "Brown, as the sign it stands beside: what is this, go and look.",
+         stroke("M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25", 5.2, WHITE), dot(21, 33, 3.2, WHITE), color=BROWN)
     square("thought_door", "A door she may walk through: one who walks, in an open doorway.",
            stroke("M9 45 V8.6 H43 V45", 5, WHITE), dot(27.2, 18.4, 3.5, WHITE), stroke("M26.6 25.2 L26 30.4", 5, WHITE),
            stroke("M26 30.6 L22.4 40.4", 4, WHITE), stroke("M26.6 30.6 L30.6 40.4", 4, WHITE),

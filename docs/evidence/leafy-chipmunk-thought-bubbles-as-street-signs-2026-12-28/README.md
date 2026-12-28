@@ -12,6 +12,10 @@ them into bubbles. `tools/svg-preview.sh --out RAW --scale 3.25 --png OUT/*.svg`
 (3 pixels to a CSS px), and `tools/glance_sheet.py --out SHEETS RAW/*.png`, whose help and header say what small and blurred
 are, lays each one out.
 
+**What the signs follow:** the chalk mark's brown square with its white border follows the US manual of road signs (MUTCD 2009,
+section 2M.04 and figures 2M-4 and 2M-5, https://mutcd.fhwa.dot.gov/htm/2009/part2/part2m.htm), whose designs are in the public
+domain. Every figure is drawn for this set and none is copied.
+
 **For the reviewer alone** are the three pictures whose names begin so: the tutorial's old bubbles against the new ones, each sharp
 and then blurred, over the sidewalk; one frame with the danger cues beside a bubble, sharp and blurred; and the two arrows each way they
 are laid. `for_the_reviewer.py` composes the first two from the old bubble's own numbers and the game's pictures, a mockup too.

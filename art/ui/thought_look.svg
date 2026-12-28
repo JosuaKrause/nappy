@@ -1,7 +1,7 @@
-<!-- A street sign of a thought bubble. Blue: what is this, go and look.
+<!-- A street sign of a thought bubble. Brown, as the sign it stands beside: what is this, go and look.
      Canvas 72x72, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
-  <circle cx="21" cy="21" r="20" fill="#1d5fb4"/>
+  <circle cx="21" cy="21" r="20" fill="#7a4712"/>
   <path d="M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25" fill="none" stroke="#fbf9f2" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="21" cy="33" r="3.2" fill="#fbf9f2"/>
 </svg>

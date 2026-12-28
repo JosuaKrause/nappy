@@ -1,6 +1,7 @@
-<!-- A street sign of a thought bubble, blue: good, this is the place. The chalk mark: the paper boat it is drawn as.
+<!-- A street sign of a thought bubble, brown: a place of interest. The chalk mark: the paper boat it is drawn as.
      Canvas 88x88, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
-  <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
-  <path d="M5.6 31 H18.4 L26 9 L33.6 31 H46.4 L38.4 44 H13.6 Z" fill="#fbf9f2"/>
+  <rect x="1" y="1" width="50" height="50" rx="7" fill="#7a4712"/>
+  <rect x="4.6" y="4.6" width="42.8" height="42.8" rx="4" fill="none" stroke="#fbf9f2" stroke-width="2.2"/>
+  <path d="M9.4 30.4 H19.6 L26 12 L32.4 30.4 H42.6 L36.4 41 H15.6 Z" fill="#fbf9f2"/>
 </svg>
