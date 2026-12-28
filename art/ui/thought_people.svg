@@ -1,15 +1,12 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. People who are loud together: three of them side by side, three sound strokes over them.
+<!-- A street sign of a thought bubble, red rim: danger, keep away. People who are loud together: two of them side by side, and two thick sound strokes.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
   <path d="M30 5.5 L55 48.5 L5 48.5 Z" fill="#d2232a" stroke="#d2232a" stroke-width="9" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <circle cx="18.4" cy="37.2" r="3.4" fill="#1b1920"/>
-  <path d="M12.999999999999998 46.6 C12.999999999999998 44.8 15.7 42.4 18.4 42.4 C21.099999999999998 42.4 23.799999999999997 44.8 23.799999999999997 46.6 Z" fill="#1b1920"/>
-  <circle cx="41.6" cy="37.2" r="3.4" fill="#1b1920"/>
-  <path d="M36.2 46.6 C36.2 44.8 38.9 42.4 41.6 42.4 C44.300000000000004 42.4 47.0 44.8 47.0 46.6 Z" fill="#1b1920"/>
-  <circle cx="30" cy="33.4" r="4.2" fill="#1b1920"/>
-  <path d="M24.8 46.6 C24.8 41.8 27.4 39.4 30 39.4 C32.6 39.4 35.2 41.8 35.2 46.6 Z" fill="#1b1920"/>
-  <path d="M30 24.8 L30 18.6" fill="none" stroke="#1b1920" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24.4 27.2 L22 23.8" fill="none" stroke="#1b1920" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M35.6 27.2 L38 23.8" fill="none" stroke="#1b1920" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="20" cy="37" r="3.9" fill="#1b1920"/>
+  <path d="M14.6 46.6 C14.6 45.099999999999994 17.3 42.699999999999996 20 42.699999999999996 C22.7 42.699999999999996 25.4 45.099999999999994 25.4 46.6 Z" fill="#1b1920"/>
+  <circle cx="30" cy="33" r="4.4" fill="#1b1920"/>
+  <path d="M25 46.6 C25 41.599999999999994 27.5 39.199999999999996 30 39.199999999999996 C32.5 39.199999999999996 35 41.599999999999994 35 46.6 Z" fill="#1b1920"/>
+  <path d="M37.4 29.4 L39.2 27.8" fill="none" stroke="#1b1920" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38.4 35.8 L44 37.8" fill="none" stroke="#1b1920" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -11,11 +11,9 @@ UI = Path("art/ui")
 GAP = 4
 # name: the signs from left to right, each with the clockwise turn it is laid in.
 BUBBLES = {
-    "use-the-crosswalk-a": ["crossing"],
-    "use-the-crosswalk-b": ["crossing_pram"],
+    "use-the-crosswalk": ["crossing"],
     "cross-the-street": ["crossing", "go"],
-    "the-man-who-shouts-a": ["shouting", "go"],
-    "the-man-who-shouts-b": ["shouting_whole", "go"],
+    "the-man-who-shouts": ["shouting", "go"],
     "the-dog-that-barks": ["dog", "go"],
     "keep-away-from-the-crash": ["crash"],
     "the-way-to-the-park": ["park", "go"],

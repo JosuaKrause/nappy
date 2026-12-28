@@ -60,7 +60,7 @@ def olds(k=K,ground='ground/sidewalk'): return [(n,old(p,s,on=o,k=k,ground=groun
 HERE=Path(__file__).parent
 sys.path.insert(0,'tools')
 from evidence_picture import save_still
-NEW=dict(zip([n for n,*_ in SPEC],['the-wrong-way','the-way-to-the-park','the-park-is-there','use-the-crosswalk-a','cross-the-street','turn-back','turn-back','turn-here','the-man-who-shouts-a','the-dog-that-barks','keep-away-from-the-crash','the-walk-home']))
+NEW=dict(zip([n for n,*_ in SPEC],['the-wrong-way','the-way-to-the-park','the-park-is-there','use-the-crosswalk','cross-the-street','turn-back','turn-back','turn-here','the-man-who-shouts','the-dog-that-barks','keep-away-from-the-crash','the-walk-home']))
 def new(name,ground='ground/sidewalk'):
     im=Image.open(W/'raw'/f'{name}@3.25x.png').convert('RGBA'); c=C(120,86,ground); t=Image.new('RGBA',c.im.size)
     t.paste(im,((t.width-im.width)//2,t.height-im.height-6)); return Image.alpha_composite(c.im,t).convert('RGB')
@@ -87,7 +87,7 @@ def cues():
     stand(yel,140,190); caret(c,140,134,9,'#e8b64a')
     car=png('crowd-car/car_back_body'); stand(car,236,150)
     for y in (150-car.height-12,150-car.height-22): caret(c,236,y,9,'#8f2f38')
-    im=Image.open(W/'raw'/'the-man-who-shouts-a@3.25x.png').convert('RGBA'); t=Image.new('RGBA',c.im.size)
+    im=Image.open(W/'raw'/'the-man-who-shouts@3.25x.png').convert('RGBA'); t=Image.new('RGBA',c.im.size)
     t.paste(im,(round(70*K-im.width/2),round((212-50)*K-im.height))); a=Image.alpha_composite(c.im,t).convert('RGB')
     S=Image.new('RGB',(a.width*2,a.height)); S.paste(a,(0,0)); S.paste(a.filter(ImageFilter.GaussianBlur(6)),(a.width,0))
     save_still(S,HERE/'for-the-reviewer-with-the-danger-cues.webp')

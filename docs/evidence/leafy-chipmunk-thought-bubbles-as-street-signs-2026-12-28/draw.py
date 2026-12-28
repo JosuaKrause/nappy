@@ -82,22 +82,14 @@ def clouds():
 
 
 def tutorial():
-    walker = [dot(27.6, 8.4, 4), stroke("M27 16 L26 22", 5.8), stroke("M26 22 L21.4 30.4"), stroke("M27 22 L30 25 L32 30.6"),
-              stroke("M25 15.6 L20.2 19.6", 3.4), stroke("M29 16.4 L33.6 20.4", 3.4)]
-    white = [part.replace(INK, WHITE) for part in walker]
-    square("thought_crossing", "The crosswalk: one who walks, over four stripes that narrow away from the viewer.", *white, shape(STRIPES, WHITE))
     pram = [dot(12.5, 8.6, 3.9), stroke("M12 16.4 L11.6 22", 5.6), stroke("M11.2 22.4 L7.6 30.6", 4), stroke("M12.4 22.4 L16 30.6", 4),
             stroke("M13.4 16 L21.6 18.4", 3.4), shape("M23 19 H43 Q42.4 27.6 34.6 27.6 H30.6 Q23.6 27.6 23 19 Z M34.6 17 V8 Q42.6 8.6 43 17 Z"),
             dot(28.4, 30.4, 2.7), dot(38.4, 30.4, 2.7)]
-    square("thought_crossing_pram", "The crosswalk, second drawing: she pushes the pram over the stripes.",
+    square("thought_crossing", "The crosswalk: she pushes the stroller over four stripes that narrow away from the viewer.",
            *[part.replace(INK, WHITE) for part in pram], shape(STRIPES, WHITE))
     triangle("thought_shouting", "A person who shouts: head, shoulders and two sound strokes.",
              dot(25, 30.4, 5.4), shape("M12.8 46.6 C13.4 40.8 18.6 38.6 25 38.6 C31.4 38.6 35.6 40.8 36.2 46.6 Z"),
              *sound("M34.2 27.2 L37.6 25", "M35 34.6 L41.6 36.2", width=4))
-    triangle("thought_shouting_whole", "A person who shouts, second drawing: the whole figure and two sound strokes.",
-             dot(23.6, 25.8, 4.8), stroke("M24 35 L24 39", 8), stroke("M21.4 34.4 L15.8 39.6", 4), stroke("M26.6 34.4 L32 39.6", 4),
-             stroke("M22.2 39.6 L20.4 45", 4.4), stroke("M25.8 39.6 L28.4 45", 4.4),
-             *sound("M32.6 22.8 L34.8 20.8", "M33.6 28.6 L39.6 29.8", width=4))
     triangle("thought_dog", "A dog that barks: it sits, from the side, with two sound strokes.",
              shape("M15.4 46.6 C14 40.6 17 37.8 20.4 36 C22.8 34.4 23.4 31.4 23.8 28.8 L24.8 23.8 L28.6 26.8 L34.6 29 V33 L30 34.2 L30.2 46.6 Z"),
              stroke("M15 44.8 L13.2 41.4", 3), *sound("M38.6 29.6 L41 28.6", "M36.8 37 L42 39.6", width=4))
@@ -121,9 +113,8 @@ def later_days():
         top = y + r + 1.8
         return [dot(x, y, r), shape(f"M{x - wide} {foot} C{x - wide} {top + 2.4} {x - wide * 0.5} {top} {x} {top} "
                                     f"C{x + wide * 0.5} {top} {x + wide} {top + 2.4} {x + wide} {foot} Z")]
-    triangle("thought_people", "People who are loud together: three of them side by side, three sound strokes over them.",
-             *bust(18.4, 37.2, 3.4, 5.4), *bust(41.6, 37.2, 3.4, 5.4), *bust(30, 33.4, 4.2, 5.2),
-             *OVER)
+    triangle("thought_people", "People who are loud together: two of them side by side, and two thick sound strokes.",
+             *bust(20, 37, 3.9, 5.4), *bust(30, 33, 4.4, 5), *sound("M37.4 29.4 L39.2 27.8", "M38.4 35.8 L44 37.8", width=4))
     triangle("thought_van", "A van that is loud: from the side, three sound strokes over it.",
              shape("M15.4 42.4 L18.4 32.6 Q18.8 31.2 20.2 31.2 H34 Q35.4 31.2 36.2 32.4 L38.8 36 L43.4 37.2 Q45 37.8 45 39.4 V42.4 Z"),
              shape("M31.4 33.6 H34 L36 36.8 H31.4 Z", WHITE), dot(21.4, 43, 3.6), dot(38.6, 43, 3.6),
