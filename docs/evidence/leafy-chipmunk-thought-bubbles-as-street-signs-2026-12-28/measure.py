@@ -26,17 +26,17 @@ def edges(kind, x, y):
     return 20 - hypot(x - 21, y - 21), 99
 
 
-for file in sorted(Path("art/ui").glob("thought_*.svg")):
+for file in sorted([*Path("art/ui").glob("thought_*.svg"), *Path("art/ui").glob("edge_*.svg")]):
     text = file.read_text()
-    if "street sign" not in text and "cloud" not in file.stem:
+    if "street sign" not in text and "cloud" not in file.stem and not file.stem.startswith("edge"):
         continue
     width, units = (float(re.search(p, text).group(1)) for p in (r'<svg[^>]* width="(\S+)"', r'viewBox="0 0 (\S+)'))
     k = width / 2 / units
     colors = sorted({NAMES.get(c, f"?{c}") for c in re.findall(r'"#(\w{6})"', text)})
     lines = sorted({(NAMES[c], round(float(w) * k / (1 + (NAMES[c] == "red")), 1)) for c, w in re.findall(r'stroke="#(\w{6})" stroke-width="([\d.]+)"', text)})
     rounds = [round(float(r) * k, 1) for r in re.findall(r' A([\d.]+) [^"]*" fill="none"', text)]
-    row = f"{file.stem[8:]:11} {'+'.join(colors):18} lines {', '.join(f'{c} {w}' for c, w in lines) or '-':46} arcs {', '.join(map(str, rounds)) or '-':9}"
-    if "cloud" not in file.stem:
+    row = f"{file.stem.removeprefix('thought_'):18} {'+'.join(colors):18} lines {', '.join(f'{c} {w}' for c, w in lines) or '-':46} arcs {', '.join(map(str, rounds)) or '-':9}"
+    if "cloud" not in file.stem and not file.stem.startswith("edge"):
         kind = "triangle" if units == 60 else "border" if "brown" in colors else "square" if units == 52 else "disc"
         ink = (27, 25, 32) if kind == "triangle" else (251, 249, 242)
         picture = Image.open(Path(sys.argv[1]) / f"{file.stem}@8x.png").convert("RGBA")

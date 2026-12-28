@@ -606,7 +606,10 @@ picture and layout runs, and the engine's own data before any drawing — is
   and drawn anew after a file marked public domain; the style and the colors stay the set's own, since the player's references are meant for
   the symbols (inbox #3062). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
   widths** (inbox #3062), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`;
-  a good place to go to (the park, home, the crosswalk, an open door) is a blue square. The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
+  a good place to go to (the park, home, the crosswalk, an open door) is a blue square. **Straight sound strokes say that somebody or
+  something shouts or barks, a clear source; arcs say general noise** (inbox #3062). **At the screen's edge a red triangle with an exclamation mark
+  is to say that something is coming**, on the street and in no cloud (inbox #3062); whether the thing's picture stands beside it is
+  open, and so is that the mark over her keeps its own meaning, *the clock on you has started*, beside it. The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
   drawings are installed: *no "!", no caret and no ring in a bubble; the cloud is one and paper-white, and the signs in it
   carry the color: red says keep away or shut, blue says what to do or where it is good to go, brown says a place worth a look.
   No sound stroke stands up over a head, which reads as anger. A sign in the cloud is never drawn over a thing

@@ -57,6 +57,7 @@ def box(x, y, width, height, r, color=INK):
 
 
 def sound(*lines):
+    """Straight strokes: somebody or something shouts or barks, a clear source. Arcs say general noise."""
     return [stroke(line, LINE) for line in lines]
 
 
@@ -66,10 +67,28 @@ def arcs(x, y):
     return [stroke(f"M{x + a:.2f} {y - b:.2f} A{r:.2f} {r:.2f} 0 0 1 {x + a:.2f} {y + b:.2f}") for r, a, b in out]
 
 
+def arcs_over(x, y):
+    """The same two arcs, open upward, over (x, y). The outer one reaches less far, since the triangle narrows there."""
+    out = [(r * 60 / 55, radians(reach)) for r, reach in zip(ARCS, (ARC_REACH, 25), strict=True)]
+    return [stroke(f"M{x - r * sin(a):.2f} {y - r * cos(a):.2f} A{r:.2f} {r:.2f} 0 0 1 {x + r * sin(a):.2f} {y - r * cos(a):.2f}") for r, a in out]
+
+
 def dog(*leash):
     return [shape("M17 34.8 H27 L29.2 27.8 L36.2 32.4 L35 35.6 H31 V41 H17 Z"), stroke("M18.8 36.4 L17.2 33.4", THIN),
             stroke("M18.8 38 V44.8", THIN), stroke("M20.8 39.6 L24 44.8", THIN), stroke("M29.2 38 V44.8", THIN), *leash,
             *sound("M38.6 30.4 L40 29.7", "M38.4 36.6 L42.6 37.9")]
+
+
+def dog_larger(*leash):
+    """Version B: as large as its two strokes let it be, on legs as wide as any leg of the set."""
+    return [shape("M16 33 H27 L29.6 25.8 L37.6 30.8 L36.2 34.8 H32.4 V39.6 H16 Z"), stroke("M18.4 35 V31.4", THIN), stroke("M17.9 38 V44.6"),
+            stroke("M20.4 38.4 L25 44.6"), stroke("M30.5 38 V44.6"), *leash, *sound("M40.2 32.8 L42 33.3", "M39.4 38.2 L44 40.2")]
+
+
+def dog_silent(*leash):
+    """Version C: as large as the triangle lets it be, without strokes."""
+    return [shape("M15.8 34 H28.4 L31.6 24.4 L42 30.6 L40.2 35.6 H36 V40.4 H15.8 Z"), stroke("M18.2 36 V32.4", THIN), stroke("M17.7 39 V44.6"),
+            stroke("M19.8 39.2 L25.2 44.6"), stroke("M34.1 39 V44.6"), *leash]
 
 
 def triangle(name, about, *inner):
@@ -156,6 +175,9 @@ def tutorial():
     triangle("thought_dog", "A dog on its leash that barks, two sound strokes before it: it stands, from the side, after the symbol\n     of the US sign RS-017.",
              *dog(stroke("M26.4 35.4 L24.4 21.6", THIN)))
     triangle("thought_dog_loose", "A loose dog that barks: the dog of thought_dog.svg without the leash.", *dog())
+    for name, drawn, leash, about in (("b", dog_larger, "M26.6 34 L25 20.6", "larger, with its strokes"), ("c", dog_silent, "M28 35 L25.8 19.6", "larger still, with no strokes")):
+        triangle(f"thought_dog_{name}", f"A dog on its leash that barks, a version to choose from: {about}.", *drawn(stroke(leash, THIN)))
+        triangle(f"thought_dog_loose_{name}", f"A loose dog that barks, a version to choose from: {about}.", *drawn())
     triangle("thought_crash", "A crash that honks: two cars nose to nose, three sound strokes over them.",
              car("translate(12.6 33.2)"), car("translate(47.4 33.2) scale(-1 1)"),
              *OVER)
@@ -176,6 +198,9 @@ def later_days():
     triangle("thought_people", "People who are loud: a head with thick ear defenders on.",
              dot(30, 38.4, 5.4), box(17.2, 33, 6, 12, 2.8), box(36.8, 33, 6, 12, 2.8),
              stroke("M20.2 34.4 A9.8 9.8 0 0 1 39.8 34.4", THIN))
+    triangle("thought_people_b", "People who are loud, a version to choose from: the head fills the space between the ear defenders.",
+             shape("M23.2 34.6 A6.8 6.8 0 0 1 36.8 34.6 C36.8 41 33.6 45.6 30 45.6 C26.4 45.6 23.2 41 23.2 34.6 Z"),
+             box(15.8, 33.4, 6, 12, 2.8), box(38.2, 33.4, 6, 12, 2.8), stroke("M18.8 34.4 A11.2 11.2 0 0 1 41.2 34.4", THIN))
     triangle("thought_kids", "Children who are loud: a big one and a small one run, after the symbol of the German sign 136-20.",
              dot(26, 22.8, 3.6), stroke("M25.2 29.8 L24.6 34.8", BODY), stroke("M26 29.2 L31.4 32", THIN), stroke("M24 29.2 L19.4 30.6 L17.8 33.8", THIN),
              stroke("M23.8 36 L20.4 40.8 L15.6 42.8"), stroke("M25.6 36 L27.4 44.6"),
@@ -184,10 +209,10 @@ def later_days():
     triangle("thought_bicycle", "A bicycle on the sidewalk: nobody on it, after the symbol of the German sign 138-10. The wheels are left empty\n     and the frame has no upper tube, so that it stays open when small.",
              ring(19.8, 39.8, 5.4), ring(40.2, 39.8, 5.4), stroke("M21.4 33.8 L24.2 24.8 H28.6", THIN), stroke("M23 30 L30 39.6 L36.2 25.4", THIN),
              stroke("M33.2 25 H37.6", THIN))
-    triangle("thought_van", "A van that is loud: from the side, two sound strokes before it. After the German symbols of vehicles: a body in one piece,\n     its window cut out, and the wheels set off from it.",
-             shape("M17.2 43 V32.2 Q17.2 30.4 19 30.4 H29.6 Q30.8 30.4 31.4 31.6 L33.6 36.4 L35 37 Q36 37.4 36 38.6 V43 Z"),
-             shape("M27.8 32.8 H29.8 L31.6 36.8 H27.8 Z", WHITE), *[dot(x, 43.4, r, color) for x in (22, 31.2) for r, color in ((4, WHITE), (3.2, INK))],
-             *sound("M38.4 32.8 L40 32", "M39.8 38.8 L43.8 39.8"))
+    triangle("thought_van", "A van that is loud: from the side, two arcs of sound over its roof. After the German symbols of vehicles: a body in one piece,\n     its window cut out, and the wheels set off from it.",
+             shape("M15.4 43.2 V36.4 Q15.4 34.6 17.2 34.6 H37.4 Q38.6 34.6 39.2 35.6 L41.4 39 L43.4 39.6 Q44.8 40 44.8 41.2 V43.2 Z"),
+             shape("M33.8 36.9 H37.2 L39 39.2 H33.8 Z", WHITE), *[dot(x, 43.4, r, color) for x in (21.2, 38) for r, color in ((4.2, WHITE), (3.4, INK))],
+             *arcs_over(30, 36.6))
     triangle("thought_loud", "A machine that is loud: a loudspeaker and two arcs of sound.",
              shape("M15.8 32.8 H19.6 L25.4 26.2 V45 L19.6 38.4 H15.8 Z"), *arcs(24.2, 35.6))
     triangle("thought_music", "Music that is loud: two notes on one beam.",

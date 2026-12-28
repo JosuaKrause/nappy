@@ -25,7 +25,7 @@ Wikimedia Commons:
 - Zeichen 136-20, children: the kids.
 - Zeichen 138-10, a bicycle: the biker.
 - Sinnbild Fußgänger, a walker: the one in the open door takes his stance, long straight legs wide apart and arms off the body.
-- Sinnbild LKW and Wohnmobil (Sinnbild nach § 39 StVO), vehicles: the loud van is one tall body with its window cut out and its
+- Sinnbild LKW and Wohnmobil (Sinnbild nach § 39 StVO), vehicles: the loud van is one body with its window cut out and its
   wheels set off from it.
 
 The other open ones were held against the table and keep their symbols. Cross the street: Zeichen 350-10, 101-11 and 293 and Sinnbild
@@ -41,16 +41,33 @@ that thought is to keep away.
 
 What gave way so that leash and sound strokes both fit: the leash stands steeper than on the sign, because at the sign's slant it is
 short and looks like a second ear; the gap at the collar is closed, because it is lost when small; the tail points up. The loudspeaker
-has two arcs: with three, the outer one ran into the rim and the inner one into the loudspeaker. Whether the straight strokes of the
-shouting man, the van and the dog become arcs too is asked and open.
+has two arcs: with three, the outer one ran into the rim and the inner one into the loudspeaker.
+
+**Straight strokes or arcs, asked and answered:** "No don't change the lines of the shouting man. The straight lines are to indicate
+shouting/a clear source. The arcs are general noise" (inbox #3062). That is the rule of the set: straight strokes say that somebody or
+something shouts or barks, a clear source; arcs say general noise. The shouting man, the dogs and the honking crash have strokes; the
+loudspeaker and the van have arcs.
+
+**The loud van, asked for:** "You can try arcs above the truck" (inbox #3062). Its two arcs are the loudspeaker's, open upward over the
+roof; the outer one reaches 25 degrees to either side and not 37, since the triangle narrows there. With nothing in front of it the
+van is half as long again as the one with strokes was, and lower, since the arcs take the height. Blurred it is a van with something over it.
+
+**The dogs, three to choose from:** A, `the-dog-that-barks.webp` and `the-loose-dog.webp`, as described above. B, the same names with
+`-b`: the dog larger, its legs `LINE` wide as any leg of the set, the strokes close before its mouth. It gives up little size to the
+strokes and still smears with the leash on. C, with `-c`: larger still, without strokes, so that nothing says it barks. Blurred, C is the
+one that reads as a dog at once, on the leash and off it. The triangle's slope at the rump sets the limit for both.
+
+**The loud people's head, two to choose from:** A, `people-who-are-loud.webp`, the head that stands in the player's choice. B,
+`people-who-are-loud-b.webp`: the head as large as the space between the ear defenders and narrower at the chin, with the ear defenders
+1.3 px further out on either side to leave a gap. Blurred, B is a head with something round it, and A a dot under a bow. A
+head behind the ear defenders, touching them, was tried and dropped: it blurs into one dark lump.
 
 **The loud people, asked and answered:** three drawings were shown for whatever people are loud: A, a
 head with ear defenders over a strip of shoulders; D, two people face to face; E, two speech bubbles. The player: "Loud people A is
 best but remove the torso and move everything a bit down" (inbox #3062). So `people-who-are-loud.webp` shows A's head and ear
 defenders as they were, without the shoulders and 3 of the drawing's units (2.75 px in the world) lower, which puts their middle
 at the middle of the white triangle. A bit of neck was tried and left out: blurred, it joins the head to the rim. A as it was
-shown, D and E are in 740cc0e14817344f9f3e1e90069a319498ac5eee. Whether this sign also stands for the loud van was asked with
-them and is open; the van keeps its own. The sign is for the cafe tables and the protest; the schoolchildren have their own.
+shown, D and E are in 740cc0e14817344f9f3e1e90069a319498ac5eee. The sign is for the cafe tables and the protest; the schoolchildren have their own.
 
 **The kids and the biker, asked for:** "Zeichen 138-10 for the biker" and "Zeichen 136-20 for the kids" (inbox #3062).
 `the-kids.webp` is the schoolchildren's and holds no arrow, since that thought is to keep away; `the-biker.webp` is for the cyclist
@@ -93,7 +110,7 @@ drawings and their pictures. "Before" is 7b70202211d8cb1b5fd8ecb7a713ac650ea9389
 | White border of the brown sign | 1.9 | 2.2 (`OUTLINE`) |
 | Arms, bands, stems, tail, the bicycle | 2.2 to 3.1 | 3 (`THIN`) |
 | Sound strokes, straight or in arcs | 3.7, and 3 over the crash | 3.7 (`LINE`) |
-| Arcs of sound | none | 7 and 13.7 from their middle, 37 degrees to either side (`ARCS`, `ARC_REACH`) |
+| Arcs of sound | none | 7 and 13.7 from their middle, 37 degrees to either side (`ARCS`, `ARC_REACH`); the outer one over the van 25 |
 | Legs | 3.3 and 3.4 | 3.7 (`LINE`), the small child's 3 |
 | Trunks, the door's frame, the question mark | 4 to 4.7 | 4.6 (`BODY`), the small child's trunk 3.7 |
 | Shaft of the arrow; of the U-turn | 6.2; 4.6 | 5.4 for both (`ARROW`): at 6.2 the U-turn's hook fills up |

@@ -1,15 +1,15 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. A van that is loud: from the side, two sound strokes before it. After the German symbols of vehicles: a body in one piece,
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A van that is loud: from the side, two arcs of sound over its roof. After the German symbols of vehicles: a body in one piece,
      its window cut out, and the wheels set off from it.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M17.2 43 V32.2 Q17.2 30.4 19 30.4 H29.6 Q30.8 30.4 31.4 31.6 L33.6 36.4 L35 37 Q36 37.4 36 38.6 V43 Z" fill="#1b1920"/>
-  <path d="M27.8 32.8 H29.8 L31.6 36.8 H27.8 Z" fill="#fbf9f2"/>
-  <circle cx="22" cy="43.4" r="4" fill="#fbf9f2"/>
-  <circle cx="22" cy="43.4" r="3.2" fill="#1b1920"/>
-  <circle cx="31.2" cy="43.4" r="4" fill="#fbf9f2"/>
-  <circle cx="31.2" cy="43.4" r="3.2" fill="#1b1920"/>
-  <path d="M38.4 32.8 L40 32" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M39.8 38.8 L43.8 39.8" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.4 43.2 V36.4 Q15.4 34.6 17.2 34.6 H37.4 Q38.6 34.6 39.2 35.6 L41.4 39 L43.4 39.6 Q44.8 40 44.8 41.2 V43.2 Z" fill="#1b1920"/>
+  <path d="M33.8 36.9 H37.2 L39 39.2 H33.8 Z" fill="#fbf9f2"/>
+  <circle cx="21.2" cy="43.4" r="4.2" fill="#fbf9f2"/>
+  <circle cx="21.2" cy="43.4" r="3.4" fill="#1b1920"/>
+  <circle cx="38" cy="43.4" r="4.2" fill="#fbf9f2"/>
+  <circle cx="38" cy="43.4" r="3.4" fill="#1b1920"/>
+  <path d="M25.40 30.50 A7.64 7.64 0 0 1 34.60 30.50" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.68 23.05 A14.95 14.95 0 0 1 36.32 23.05" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
