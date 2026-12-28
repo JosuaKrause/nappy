@@ -1993,7 +1993,7 @@ What the cause is, one thing or none, is read in the step the day ends (`finish_
   `game/crates/the-event-manager/src/manager.rs`), and nothing once it is gone.
 - **A crying day lost to a catalogue row**: the live instance of that row with the largest landed share of its
   own, the share the cause's group is summed from, so the camera goes to the one that did the most and never to
-  the nearest, which may have done little (`behind_the_loss()`).
+  the nearest, which may have done little (`thing_behind()`, `game/crates/day-flow/src/end.rs`).
 - **A crying day lost to the crowd, the traffic as a whole, or herself**, a cause that no longer
   stands in the world, and **a day lost to the clock**: no one thing, so the beat zooms in on her
   where she is.
