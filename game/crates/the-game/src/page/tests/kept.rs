@@ -8,14 +8,14 @@ use crate::people::tests::before_a_car;
 use saves_and_counts::{Walk, file_text};
 
 /// A browser in which a run was closed, `walk` under way.
-fn closed_with(run: &RunState, walk: Walk) -> Browser {
+pub(super) fn closed_with(run: &RunState, walk: Walk) -> Browser {
     let browser = Browser::default();
     let text = file_text(run, walk, "v1");
     browser.kept.borrow_mut().insert(SAVE.to_owned(), text);
     browser
 }
 
-fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
+pub(super) fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
     let mut run = RunState::new();
     run.start_run(SEED);
     run.header_mut().set_day(day);
@@ -25,7 +25,7 @@ fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
 }
 
 /// The page at its own address, up to its title.
-fn visit(browser: &Browser) -> (Page, Desk) {
+pub(super) fn visit(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     to_the_title(&mut page, &mut desk);
     (page, desk)
@@ -75,7 +75,7 @@ fn loses(page: &mut Page, desk: &mut Desk) {
 }
 
 /// The save as the page would read it, and whether a day is under way in it.
-fn saved(browser: &Browser) -> Option<(RunState, bool)> {
+pub(super) fn saved(browser: &Browser) -> Option<(RunState, bool)> {
     let text = browser.kept.borrow().get(SAVE).cloned()?;
     let mut run = RunState::new();
     let resumed = saves_and_counts::read(&mut run, &text).expect("a save that is read");
@@ -245,7 +245,7 @@ fn a_run_sent_back_to_its_checkpoint_writes_each_change_once() {
     walks_out(&mut page, &mut desk);
     assert_eq!(stands(&page), (1, ALL));
     // The dusk that sent her back, and the day she walks out into.
-    assert_eq!(browser.changes.borrow().len(), 2);
+    assert_eq!(browser.changes_of_the_save().len(), 2);
 }
 
 /// The load itself ends a hard run: its ending stands behind the title, nothing is left to go on with, and what follows it is
@@ -394,7 +394,7 @@ fn a_whole_run_touches_nothing_but_its_own_save_and_counts_nothing() {
     desk.press(&mut page, Key::Escape);
     desk.press(&mut page, Key::Sign('R'));
     to_the_title(&mut page, &mut desk);
-    let changes = browser.changes.borrow();
+    let changes = browser.changes_of_the_save();
     assert!(changes.len() >= 4, "{}", changes.len());
     assert!(changes.iter().all(|(name, _)| name == SAVE));
     for name in old {
@@ -414,7 +414,7 @@ fn a_day_tried_by_the_address_costs_the_saved_run_nothing() {
     assert_eq!(stands(&page), (5, ALL));
     walks_out(&mut page, &mut desk);
     loses(&mut page, &mut desk);
-    assert!(browser.changes.borrow().is_empty());
+    assert!(browser.changes_of_the_save().is_empty());
 }
 
 /// The page said that it costs no nerve.

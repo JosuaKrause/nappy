@@ -2,7 +2,7 @@
 # Has the old game play one walk and write it down step by step, in the form of README.md beside this script.
 #
 # usage:
-#   game/recordings/steps/record.sh FILE NAME [--steps N] [--whole FROM-TO [--of N]] [--once] -- DEV FLAGS...
+#   game/recordings/steps/record.sh FILE NAME [--steps N] [--whole FROM-TO [--of N]] [--once] [--log] -- DEV FLAGS...
 #   game/recordings/steps/record.sh small [FOLDER]    # the walks of small.tsv, packed, in place of those checked in
 #   game/recordings/steps/record.sh alone NAME [--steps N] -- DEV FLAGS...
 #
@@ -13,6 +13,7 @@
 #   --steps N         end the walk after N steps
 #   --whole FROM-TO   write these steps whole, to name what a comparison found
 #   --of N            the whole walk has N steps: stop behind the last whole one
+#   --log             write FILE.log.txt too, the lines of the old game's run log: `steps play --log` writes the new one's
 #   --once            play it once; without it, twice, and FILE is written only where both files are the same
 #
 # `alone` plays the walk with the recorder and without it, and holds the last step of both against each other: the
@@ -30,10 +31,10 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,28s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,29s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 refuse() { echo "record.sh: $1" >&2; usage >&2; exit 2; }
 
-last=0 whole="" of=0 times=2
+last=0 whole="" of=0 times=2 log=0
 flags=()
 # The flags of the script up to `--`, then the game's.
 read_the_flags() {
@@ -45,6 +46,7 @@ read_the_flags() {
             --whole) [[ "${2:-}" =~ ^[1-9][0-9]*-[1-9][0-9]*$ && "${2%-*}" -le "${2#*-}" ]] || refuse "--whole takes FROM-TO"
                 whole="$2"; shift 2 ;;
             --once) times=1; shift ;;
+            --log) log=1; shift ;;
             --) shift; flags=("$@"); break ;;
             *) refuse "unknown word: $1" ;;
         esac
@@ -65,7 +67,7 @@ ready() {
 play() {
     local file="$1" name="$2" alone="${3:-0}" code=0 fps=30
     [[ " ${flags[*]} " == *" --recipe "* ]] && fps=60
-    STEPS_OUT="$file" STEPS_WALK="$name" STEPS_FLAGS="${flags[*]}" STEPS_LAST="$last" STEPS_WHOLE="$whole" STEPS_OF="$of" \
+    STEPS_LOG="$([[ "$log" == 0 ]] || echo "$file.log.txt")" STEPS_OUT="$file" STEPS_WALK="$name" STEPS_FLAGS="${flags[*]}" STEPS_LAST="$last" STEPS_WHOLE="$whole" STEPS_OF="$of" \
         STEPS_ALONE="$alone" timeout 7200 "${GODOT:-godot}" --headless --path "$root" --fixed-fps "$fps" \
         --log-file "$file.godot.log" res://game/recordings/steps/record.tscn -- --no-save --no-telemetry "${flags[@]}" \
         >"$file.log" 2>&1 &
@@ -101,6 +103,7 @@ record() {
     fi
     mv "$work/first" "$file"
     mv "$work/first.sent" "$file.sent"
+    [[ "$log" == 0 ]] || mv "$work/first.log.txt" "$file.log.txt"
     echo "record.sh: $file, $(wc -c <"$file") bytes"
 }
 
@@ -115,11 +118,12 @@ case "${1:-}" in
         mkdir -p "$folder"
         while IFS=$'\t' read -r name steps how; do
             [[ "$name" == "#"* || "$name" == walk ]] && continue
-            last="$steps"
+            last="$steps" log=1
             read -ra flags <<<"$how"
             record "$work/$name.walk" "$name" </dev/null
             gzip -9 -n -c "$work/$name.walk" >"$folder/$name.walk.gz"
             mv "$work/$name.walk.sent" "$folder/$name.sent"
+            gzip -9 -n -c "$work/$name.walk.log.txt" >"$folder/$name.log.gz"
         done <"$here/small.tsv"
         ;;
     alone)

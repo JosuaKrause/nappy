@@ -456,6 +456,10 @@ impl Living {
         id: EventId,
         word: EventWord,
     ) {
+        // **An event knows her as the events were last told of her, whoever speaks to it**: one told something before
+        // they look in a step turns away from where she was, not from where she has walked since.
+        let told = self.last_word_of_her.clone();
+        let her = told.as_ref().or(her);
         let Some(event) = self.live.get_mut(id) else {
             return;
         };

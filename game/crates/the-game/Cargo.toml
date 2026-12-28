@@ -31,8 +31,10 @@ crowd.workspace = true
 dawn-draws.workspace = true
 dawn-phases.workspace = true
 day-flow.workspace = true
+escape-building.workspace = true
 event-looks.workspace = true
 figures.workspace = true
+frame-figures.workspace = true
 finding-the-way.workspace = true
 her.workspace = true
 hints.workspace = true
@@ -52,11 +54,10 @@ street-judge.workspace = true
 street-things.workspace = true
 text-and-menus.workspace = true
 the-event-manager.workspace = true
+the-run-log.workspace = true
 water-and-edge.workspace = true
 
 [dev-dependencies]
-# Her walk through the escape's building with her real slide (tests/walks_the_escape_building.rs).
-escape-building.workspace = true
 # Every text of the game is held in its box with the page's letters (tests/every_text_fits.rs).
 screens.workspace = true
 

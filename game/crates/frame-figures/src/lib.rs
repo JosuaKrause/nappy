@@ -13,7 +13,9 @@
 //! - [`Graph`] keeps the last [`GRAPH_PICTURES`] lengths and their classes, and draws the bars.
 //!
 //! **The debug view.**
-//! - [`Switches`] decides which of the seven layers are on: from the run's configuration at the start, then by its keys.
+//! - [`Switches`] decides which of the seven layers and the day's map are on: from the run's configuration at the
+//!   start, then by its keys.
+//! - [`DayMap`] keeps her way through the day and draws the map over the screen.
 //! - [`Readout`] makes the developer's column of lines a few times a second from what the root hands it.
 //! - [`view`] draws fields, shadows, bodies, the day's routes and each event's way as lines through `paint`.
 //! - [`Bursts`] decides whether a burst of pictures may start, names its frames and says when the next is due;
@@ -26,6 +28,7 @@
 mod burst;
 mod graph;
 mod ledger;
+mod map;
 #[cfg(test)]
 mod old_game;
 mod readout;
@@ -39,6 +42,7 @@ mod watch;
 pub use burst::{Bursts, Manifest, Shots, capture_context};
 pub use graph::{GRAPH_PICTURES, Graph, PictureClass};
 pub use ledger::{CAPACITY, Counter, Ledger, Row, Timed};
+pub use map::{DayMap, MAP_KEY, MapNow};
 pub use readout::{
     Abroad, GRAPH_AT, Ground, READOUT_TEXT, Readout, ReadoutNow, Window, draw_mode_note,
     draw_readout,

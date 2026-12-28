@@ -14,7 +14,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod day_change;
+mod debug_view;
+mod escape;
 mod kept;
+mod log;
 mod meters;
 mod screens;
 mod signs;
@@ -110,6 +113,15 @@ impl Browser {
             None => kept.remove(name),
         };
         Ok(())
+    }
+}
+
+impl Browser {
+    /// The changes since this was asked last, without those of the log's own pieces.
+    fn changes_of_the_save(&self) -> Vec<Change> {
+        let mut changes = std::mem::take(&mut *self.changes.borrow_mut());
+        changes.retain(|(name, _)| !name.contains("nappy-log-"));
+        changes
     }
 }
 
@@ -287,6 +299,7 @@ impl Desk {
                 self.asked.set(self.asked.get() + 1.0);
                 self.asked.get()
             },
+            time_of_day: &|| "2026-01-31T17-05-09".to_owned(),
             figures: &mut self.figures,
             surface: &mut self.card,
         });
@@ -686,6 +699,19 @@ fn a_pause_stops_the_day_and_a_press_carries_on() {
     assert!(play_of(&page).day().seconds_left() < left);
 }
 
+/// The key that stops the day lets it go on, too.
+#[test]
+fn escape_closes_the_pause_it_has_opened() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    desk.press(&mut page, Key::Escape);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    let left = play_of(&page).day().seconds_left();
+    desk.show(&mut page, 3, 0.0, &[]);
+    assert!(play_of(&page).day().seconds_left() < left);
+}
+
 /// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.
 #[test]
 fn the_figures_say_how_many_there_are_and_what_they_cost() {
@@ -900,8 +926,8 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     desk.show(&mut page, 0, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Told)), "it is said first");
     assert_eq!(desk.loading.sentence().as_deref(), Some("Loading the city"));
-    assert!(desk.page.lines[0].contains("it broke"));
-    assert_eq!(desk.page.lines[1], "one did not load");
+    assert!(desk.page.lines[1].contains("it broke"));
+    assert_eq!(desk.page.lines[2], "   0.0  page     one did not load");
     // Before there is a city: what every street needs, and who walks it.
     let first = desk.sheets_needed(&page);
     assert!(first.contains(&"father".to_owned()) && !first.contains(&"mother".to_owned()));
@@ -930,7 +956,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     assert_eq!(play.city().map.city_seed(), 77);
     assert!(play.day().her().seen().is_the_father);
     let line = desk.page.lines.last().expect("the log goes on");
-    assert!(line.starts_with("the first picture needs ") && line.contains("father"));
+    assert!(line.contains("  page     the first picture needs ") && line.contains("father"));
     assert_eq!(
         desk.loading.sentence().as_deref(),
         Some("Loading the pictures, 0 of 9")
@@ -993,7 +1019,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     assert_ne!(her(&page), stood, "and the key that was held walks her");
     assert_eq!(
         desk.page.lines.last().map(String::as_str),
-        Some("another did not")
+        Some("   0.0  page     another did not")
     );
 }
 
