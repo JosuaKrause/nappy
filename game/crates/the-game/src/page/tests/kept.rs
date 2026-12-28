@@ -8,14 +8,14 @@ use crate::people::tests::before_a_car;
 use saves_and_counts::{Walk, file_text};
 
 /// A browser in which a run was closed, `walk` under way.
-fn closed_with(run: &RunState, walk: Walk) -> Browser {
+pub(super) fn closed_with(run: &RunState, walk: Walk) -> Browser {
     let browser = Browser::default();
     let text = file_text(run, walk, "v1");
     browser.kept.borrow_mut().insert(SAVE.to_owned(), text);
     browser
 }
 
-fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
+pub(super) fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
     let mut run = RunState::new();
     run.start_run(SEED);
     run.header_mut().set_day(day);
@@ -25,7 +25,7 @@ fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
 }
 
 /// The page at its own address, up to its title.
-fn visit(browser: &Browser) -> (Page, Desk) {
+pub(super) fn visit(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     to_the_title(&mut page, &mut desk);
     (page, desk)
@@ -75,7 +75,7 @@ fn loses(page: &mut Page, desk: &mut Desk) {
 }
 
 /// The save as the page would read it, and whether a day is under way in it.
-fn saved(browser: &Browser) -> Option<(RunState, bool)> {
+pub(super) fn saved(browser: &Browser) -> Option<(RunState, bool)> {
     let text = browser.kept.borrow().get(SAVE).cloned()?;
     let mut run = RunState::new();
     let resumed = saves_and_counts::read(&mut run, &text).expect("a save that is read");
@@ -601,4 +601,59 @@ fn hard_mode_asked_for_by_the_address_is_checked_on_the_title() {
     to_the_title(&mut page, &mut desk);
     desk.press(&mut page, Key::Space);
     assert!(play_of(&page).run().in_hard_mode());
+}
+
+/// Her at the day's mark, which is read when this is through.
+fn reads_the_mark(page: &mut Page, desk: &mut Desk) {
+    let play = play_in(page);
+    let mark = play.events().mark_on_offer().expect("the day has a mark");
+    crate::play::tests::put(play, mark);
+    desk.show(page, 2, 0.0, &[]);
+    assert_eq!(play_of(page).events().mark_on_offer(), None);
+}
+
+/// Days 5 to 8 played through, each closed once in the middle and opened again: the day is there from its dawn for a nerve, its
+/// mark on offer as on that dawn, and what was done for the resistance on the days before is still done.
+#[test]
+fn a_task_under_way_as_the_page_is_closed_waits_from_its_dawn_again() {
+    let browser = closed_with(&a_run(5, ALL, false), Walk::Nothing);
+    let mut done = 0;
+    for day in 5..=8 {
+        let (mut page, mut desk) = visit(&browser);
+        walks_out(&mut page, &mut desk);
+        let (_, nerves) = stands(&page);
+        assert_eq!(play_of(&page).run().resistance().progress(), done);
+        let has_a_mark = play_of(&page).events().mark_on_offer().is_some();
+        assert_eq!(has_a_mark, day >= 6, "day {day}");
+        if has_a_mark {
+            reads_the_mark(&mut page, &mut desk);
+        }
+        drop(page);
+        let (mut page, mut desk) = visit(&browser);
+        walks_out(&mut page, &mut desk);
+        assert_eq!(stands(&page), (day, nerves - 1));
+        assert_eq!(play_of(&page).run().resistance().progress(), done);
+        let play = play_of(&page);
+        assert_eq!(play.events().mark_on_offer().is_some(), has_a_mark);
+        assert_eq!(play.events().arrow_points_at(), None);
+        if has_a_mark {
+            reads_the_mark(&mut page, &mut desk);
+            let play = play_in(&mut page);
+            let task = play.events().arrow_points_at().expect("its task is there");
+            crate::play::tests::put(play, task + Vec2::new(0.0, 24.0));
+            desk.show(&mut page, 2, 0.0, &[]);
+            let play = play_of(&page);
+            assert_eq!(play.events().arrow_points_at(), None, "day {day}");
+            assert!(play.run().resistance().progress() > done);
+            done = play.run().resistance().progress();
+        }
+        crate::play::tests::win(play_in(&mut page));
+        desk.until(&mut page, 300, |page| {
+            page.front.stands() == Stands::Summary
+        });
+        let (run, is_under_way) = saved(&browser).expect("a won day is kept");
+        assert_eq!((run.day(), is_under_way), (day + 1, false));
+        assert_eq!(run.resistance().progress(), done);
+    }
+    assert!(done >= 3);
 }

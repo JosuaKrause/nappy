@@ -6,8 +6,13 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod a_days_ground;
+mod chases;
+mod cordon;
+pub(crate) mod escape;
 mod mornings;
 mod tasks;
+mod the_same_day_twice;
 mod thoughts;
 pub(crate) mod whole_days;
 
@@ -110,6 +115,11 @@ pub(crate) fn walk(play: &mut Play, way: Vec2, steps: u32) {
     for _ in 0..steps {
         play.step(STEP, HerKeys { way, runs: false });
     }
+}
+
+/// The last night's errand has gone through.
+pub(crate) fn do_the_sabotage(play: &mut Play) {
+    play.run.resistance_mut().record_the_sabotage();
 }
 
 /// The baby falls asleep with her at home, and the day is settled.

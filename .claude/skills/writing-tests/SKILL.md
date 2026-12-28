@@ -349,6 +349,16 @@ GDScript and see none of it. What differs:
   rule has a test of its own beside it, and the recordings go when the old game does.
 - **A function is not made `pub` for a test**: `tests.rs` reaches private ones. A look at a private
   field is still the sign to look again that it is above.
+- **Nothing is there for tests alone** (inbox #1095 in curly-rabbit), and `tools/game.sh check` holds it. A private
+  or `pub(crate)` item that only tests use is dead code in the game's build, and fails on the compiler's warning. A
+  `pub` item that nothing outside tests names fails `tools/lib_game_members.py`, which looks by name and says in its
+  header what it misses; review searches for what it misses (`rg -w NAME game/crates`).
+  - **A failure is answered by deleting the item**, its test handing in a fake or reading what the game shows. It
+    stays only where the information cannot be had another way and the test needs it, on a line under `[kept]` in
+    `tools/game_test_only_members.txt` with that reason.
+  - **The list's other groups only shrink** (CI's `gates` job compares them with the pull request's base), and the
+    pull request that deletes a listed item or gives it its caller deletes the line, which the check names as
+    `REMOVE`.
 - **Two floats are compared with `==` where the rule is "the same as the old game"**, and within a
   stated bound where the rule is about play.
 

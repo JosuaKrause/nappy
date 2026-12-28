@@ -20,10 +20,11 @@
 #               rather than inside it: it is a long step of the repository's consistency,
 #               and a job of its own keeps it from setting the run's length.
 #               Needs nothing but bash and a throwaway repository.
-#   cost-table  cost-table.sh --check, the one consistency check that needs Godot, on every run:
-#               docs/COSTS.md against the code it is generated from.
+#   cost-table  cost-table.sh --check, on every run: docs/COSTS.md against the rows and the live events of the game in
+#               Rust, which it is generated from. Needs no Godot; its Rust is restored from `rust`'s cache.
 #   rust        the new game in Rust, on every run: tools/game.sh check over game/, then tools/test_game.sh, which
 #               puts in one break at a time and has the check name it. Its Rust is restored from a cache.
+#               The check is one leg of a matrix, and the rest runs in a second beside it, not after it.
 #   page        the new game's page, built as the deploy builds it and played in Chrome
 #               (.github/actions/new-page, shared with deploy.yml): how much is downloaded before she can walk,
 #               held to a bound, the title, a day begun by key and by tap, a walk, a pause, no error; that a run
@@ -67,8 +68,8 @@
 # that run the Python tooling, and in `browser` for the template compiler and in `game`, for the
 # trailer check of test_cli_help.sh; ffmpeg in `gates` and `game`, a pinned static build restored
 # from a cache keyed on its name (downloaded on a miss, .github/actions/setup-ffmpeg);
-# Godot is downloaded (or restored from cache) in `cost-table`, `game`, `shards` and `browser`,
-# since each boots the engine; `page` needs no Godot.
+# Godot is downloaded (or restored from cache) in `game`, `shards` and `browser`, since each boots
+# the engine; `cost-table` and `page` need none.
 name: ci
 
 # A pull request's run says in its title whether its tests were asked for: tools/request-ci.sh tells by
@@ -315,6 +316,22 @@ jobs:
           fi
           uv run python tools/check_test_only_members.py "${args[@]}"
 
+      # The same rule in the new game: no `pub` item of game/ that nothing outside tests names, but for
+      # tools/game_test_only_members.txt. The job `rust` holds that through tools/game.sh check; here, where the
+      # whole history is fetched, --base also fails a line added to a group of that list that only shrinks.
+      - name: No item of the new game is named by tests alone
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          args=()
+          if [ -n "$BASE" ] && git rev-parse --verify --quiet "$BASE^{commit}" > /dev/null; then
+            args=(--base "$BASE")
+          else
+            echo "::warning::The shrink comparison of the new game's test-only list was skipped: the base '$BASE' is empty or not a commit in this checkout."
+          fi
+          uv run python tools/lib_game_members.py "${args[@]}"
+
       # No class reads or writes another class's var under src/ (designing-classes' "Fields are not API"),
       # except the reader file and field pairs tools/field_reads.txt lists, a list that only shrinks: --base is
       # the commit the list is compared with, so a line added to it fails unless its read only moved (its
@@ -431,9 +448,8 @@ jobs:
       - name: Check the rule-loading hooks
         run: ./tools/test_rules_hooks.sh
 
-  # The one check of the repository's consistency that needs the engine, so it runs on every run
-  # with a Godot of its own, beside `gates` rather than after it. cost-table.sh bakes the atlases
-  # and runs the import pass itself, the same preamble tools/test.sh runs on a fresh shard.
+  # A check of the repository's consistency that compiles, so it runs on every run beside `gates` rather than after it.
+  # tools/game.sh installs its own pinned Rust where the cache has none.
   cost-table:
     if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
@@ -448,49 +464,59 @@ jobs:
             /*
             !/docs/evidence/
 
-      - name: Cache Godot
-        id: godot-cache
-        uses: actions/cache@v6
+      # The Rust the job `rust` keeps, never saved from here: a build of this one crate would leave most of the crates
+      # from outside out of the cache.
+      - name: Restore Rust and the crates from outside
+        uses: actions/cache/restore@v6
         with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+          path: ~/.cache/nappy-rust
+          key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
 
-      - name: Download Godot
-        if: steps.godot-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -sSL -o ~/godot/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q ~/godot/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot-bin
-          chmod +x ~/godot/godot-bin
-
-      # docs/COSTS.md is generated from the same EventDef/EventInstance/Tuning code the game
-      # charges with -- a balance change that moved a row or a decay constant without
-      # regenerating the table fails here, and the output names every row and column that moved.
+      # docs/COSTS.md is generated from the rows, constants and live events the game charges with -- a balance change
+      # that moved a row or a decay constant without regenerating the table fails here, and the output names every row
+      # and column that moved.
       - name: Cost table is up to date
-        run: GODOT="$HOME/godot/godot-bin" ./tools/cost-table.sh --check
+        run: ./tools/cost-table.sh --check
 
-  # The new game in Rust, on every run: it takes a few minutes and needs no Godot. tools/game.sh installs its
-  # own pinned Rust where the cache has none; the key is the script that names the version and the lock
-  # file of the crates from outside, which stand beside it.
+  # The new game in Rust, on every run: it needs no Godot. Two legs run side by side, so that neither waits for the
+  # other within one time limit: the check in one, what the check has to catch and the bake without Godot in the other.
+  # `test` needs the job, which fails or is canceled where either leg is. tools/game.sh installs its own pinned Rust
+  # where the cache has none; the key is the script that names the version and the lock file of the crates from outside,
+  # which stand beside it. Both legs read and save the one key: the first to finish saves it, and what a later run
+  # does not find in it, it downloads.
   rust:
+    name: rust (${{ matrix.half }})
     if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      # A red leg says nothing about the other, and both logs are wanted.
+      fail-fast: false
+      matrix:
+        include:
+          # art: the tests of `rows` hold their names against it and against the list of the pages in assets/atlases.
+          # The tests of `houses` lay the houses of the scenes in scene-recipes.
+          - half: check
+            minutes: 30
+            checkout: |
+              art
+              assets/atlases
+              game
+              scene-recipes
+              tools
+          # art is what the bake without Godot paints every drawing of; assets/atlases says on which page.
+          - half: breaks-and-bake
+            minutes: 20
+            checkout: |
+              art
+              assets/atlases
+              game
+              tools
     steps:
       - uses: actions/checkout@v7
         with:
           filter: blob:none
-          # art is what the bake without Godot paints every drawing of; the tests of `rows` hold their names against
-          # it and against the list of the pages in assets/atlases. The tests of `houses` lay the houses of the scenes in
-          # scene-recipes.
-          sparse-checkout: |
-            art
-            assets/atlases
-            game
-            scene-recipes
-            tools
+          sparse-checkout: ${{ matrix.checkout }}
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.3
@@ -504,15 +530,19 @@ jobs:
           key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
 
       - name: Check the new game
+        if: matrix.half == 'check'
         run: ./tools/game.sh check
 
       - name: What the check has to catch, and how Rust is installed
+        if: matrix.half == 'breaks-and-bake'
         run: ./tools/test_game.sh
 
       - name: The bake without Godot, its tests
+        if: matrix.half == 'breaks-and-bake'
         run: ./tools/bake-atlases.sh --test-without-godot
 
       - name: The bake without Godot, and the check of it
+        if: matrix.half == 'breaks-and-bake'
         run: ./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check
 
   # The new game's page, which no other job opens: `rust` checks the code and builds no page. It is built the way the

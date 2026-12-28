@@ -12,10 +12,12 @@ use facts::RunState;
 use paint::DrawList;
 use ports::{LiveEvents, ScreenFit, ScreenInput, Told};
 use rows::RunConfig;
+use rows::day_spec::Goal;
 use screens::{
     Camera, DangerEdge, Hud, HudNow, HudSetup, Paper, Pause, Pressed, SummaryScreen, Title,
     TitleOpens,
 };
+use shell::STEPS_A_SECOND;
 
 /// Which screen stands over the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,6 +39,8 @@ pub(crate) struct Front {
     /// The HUD speaks of the day that begins: said anew for each morning, the same day's after a loss too, so that a lesson
     /// she did not come to is taught again.
     has_told_the_day: bool,
+    /// The walk that begins has words of its own, the escape's sections', which are said in the moment she is the player's.
+    owes_the_walks_words: bool,
     is_joystick: bool,
 }
 
@@ -59,6 +63,7 @@ impl Front {
             edge: DangerEdge::default(),
             meters: DrawList::default(),
             has_told_the_day: false,
+            owes_the_walks_words: false,
             is_joystick: false,
         }
     }
@@ -156,12 +161,17 @@ impl Front {
         if !self.has_told_the_day && play.flow().mode() != Mode::Title {
             self.has_told_the_day = true;
             self.hud.use_the_day(spec, self.is_joystick);
+            self.owes_the_walks_words = !spec.title().is_empty();
             // It was put on offer as the day dawned, before there was a day to speak of.
             if let Some(offer) = play.events().tasks().on_offer() {
                 let step = u32::try_from(offer.step.index).unwrap_or(0);
                 let told = Told::ResistanceContactAvailable(step);
                 self.hud.hear(&told, play.run(), &|_: &str| None);
             }
+        }
+        if self.owes_the_walks_words && play.is_she_walked() {
+            self.owes_the_walks_words = false;
+            self.hud.say_once(spec.title());
         }
         self.hud.step(delta, &self.hud_now(play));
         let events = play.events();
@@ -186,18 +196,19 @@ impl Front {
             && matches!(play.day().flow().moment(), Moment::Walking(_))
     }
 
-    /// The badges stand as long, and behind a won day's screen as they stood when she came home; a loss takes them down.
+    /// The badges stand as long, and behind a won day's screen as they stood when she came home; a loss takes them down, and
+    /// so does the way out of the city, on which nothing can reach her.
     pub(crate) fn shows_the_badges(&self, play: &Play) -> bool {
-        self.shows_the_meters(play)
-            || play
-                .end()
-                .is_some_and(|end| end.result == base::DayResult::Won)
+        let is_won = |end: &day_flow::DayOver| end.result == base::DayResult::Won;
+        let is_out = play.flow().mode() == Mode::Epilogue;
+        self.shows_the_meters(play) || !is_out && play.end().is_some_and(is_won)
     }
 
-    fn hud_now<'a>(&self, play: &'a Play) -> HudNow<'a> {
+    pub(crate) fn hud_now<'a>(&self, play: &'a Play) -> HudNow<'a> {
         let day = play.day();
         let clock = day.flow().clock();
         let is_going_home = day.phase() == base::DayPhase::Returning;
+        let is_won_at_home = day.flow().spec().goal_kind() == Goal::Home;
         HudNow {
             run: play.run(),
             baby: Some(day.baby().now()),
@@ -206,7 +217,7 @@ impl Front {
             is_stopped: self.stands() != Stands::Nothing || !self.shows_the_meters(play),
             time_left: clock.seconds_left(),
             time_total: clock.seconds_total(),
-            home: is_going_home.then(|| play.city().map.home_world_position()),
+            home: (is_going_home && is_won_at_home).then(|| play.city().map.home_world_position()),
             task: play.events().arrow_points_at(),
             camera: camera_of(play, 1.0),
         }
@@ -237,9 +248,17 @@ impl Front {
         list: &mut DrawList,
     ) {
         let paper = paper(made);
+        let of_the_step = self.hud_now(play);
         let now = HudNow {
             camera: camera_of(play, between),
-            ..self.hud_now(play)
+            // The escape's clock is read to the hundredth, and it runs on between two steps.
+            time_left: if of_the_step.is_stopped {
+                of_the_step.time_left
+            } else {
+                let clock = play.day().flow().clock();
+                clock.seconds_shown(between / STEPS_A_SECOND)
+            },
+            ..of_the_step
         };
         if self.shows_the_badges(play) {
             list.count_as(DrawKind::Badges);
@@ -247,7 +266,7 @@ impl Front {
             list.count_as(DrawKind::Other);
         }
         // The meters keep their colors over a loss and lie under the evening's screen.
-        let is_over = play.end().is_some();
+        let is_over = play.end().is_some() && play.flow().mode() != Mode::Epilogue;
         if self.shows_the_meters(play) || is_over {
             self.meters.begin(list.now());
             self.hud.draw(&now, fit, &paper, &mut self.meters);

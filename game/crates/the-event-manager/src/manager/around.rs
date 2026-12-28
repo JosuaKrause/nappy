@@ -31,7 +31,8 @@ pub struct AroundTheEvents<'a> {
     pub baby: &'a BabyNow,
     pub rows: &'a EventCatalogue,
     pub sizes: &'a PictureSizes,
-    pub routes: &'a RouteTree,
+    /// The day's routes, `None` for a walk that grows none: the escape's.
+    pub routes: Option<&'a RouteTree>,
     pub first_days_route: Option<&'a TutorialRoute>,
     pub fires: &'a FireStreets,
     pub run: &'a mut RunState,

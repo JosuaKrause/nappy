@@ -4,10 +4,9 @@ use crate::kept::names_begin_with;
 use base::{Json, OrderedMap};
 
 /// What the page says when the game stopped by a fault of ours.
-pub const FAULT_SENTENCE: &str =
-    "Something in the game broke: tap to begin this day again, at no cost of a nerve.";
+pub const FAULT_SENTENCE: &str = rows::texts::FAULT;
 /// What it says when it never came as far as a game.
-pub const NO_START_SENTENCE: &str = "The game did not load: tap to try again.";
+pub const NO_START_SENTENCE: &str = rows::texts::NO_START;
 
 /// The name it is kept under in the browser until the next start, written past the game's store, since the game is not
 /// asked any more. It begins as every name of the page does: a trial's fault is none of the released game's, which

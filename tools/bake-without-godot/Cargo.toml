@@ -27,6 +27,7 @@ ttf-parser = "=0.25.1"
 [dev-dependencies]
 paint = { path = "../../game/crates/paint" }
 painter = { path = "../../game/crates/painter" }
+hints = { path = "../../game/crates/hints" }
 
 [lints.rust]
 unsafe_code = "deny"

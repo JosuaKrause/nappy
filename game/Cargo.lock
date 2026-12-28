@@ -382,8 +382,10 @@ dependencies = [
 name = "rigs"
 version = "0.1.0"
 dependencies = [
+ "an-event",
  "base",
  "facts",
+ "her",
  "paint",
  "ports",
  "rows",
@@ -640,6 +642,7 @@ dependencies = [
  "street-judge",
  "street-things",
  "text-and-menus",
+ "the-cordon",
  "the-event-manager",
  "the-run-log",
  "water-and-edge",
