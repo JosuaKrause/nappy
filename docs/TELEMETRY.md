@@ -1342,6 +1342,10 @@ The scan skips active captures and existing videos; ended partial sequences with
 eligible too. Pass a burst folder to select one sequence. If there is nothing to convert, the
 command reports that and succeeds.
 
+**A burst of the new game is `tools/game.sh burst FOLDER [seconds]`**, with `--rate` and `--from`. It writes the same files, and
+`burst.json` names beside each picture's `elapsed_seconds` the `step` of the game it shows. The page is stepped and not
+timed (`game/README.md`), so the times are exact and no picture is late.
+
 ## The debug view
 
 A trace and a snapshot both answer "what happened"; this answers "what does the game currently
