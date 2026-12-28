@@ -256,6 +256,16 @@ impl DrawList {
         }
     }
 
+    /// What of everything written from line `from` on stands among the things of the street lies over them, on
+    /// [`Layer::Warning`], instead. Shadows and whatever else is on another layer stay where they are.
+    pub fn raise_to_the_warning_layer(&mut self, from: usize) {
+        for drawn in &mut self.drawn[from..] {
+            if drawn.layer == Layer::Entities {
+                drawn.layer = Layer::Warning;
+            }
+        }
+    }
+
     /// What is added from now on counts as this in the frame's record. The root says it before each look.
     pub fn count_as(&mut self, kind: DrawKind) {
         self.kinds.push((self.drawn.len(), kind));
