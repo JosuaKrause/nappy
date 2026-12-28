@@ -128,3 +128,51 @@ fn a_manifest_says_when_each_frame_was_taken_and_what_stood_on_the_screen() {
     let frames = file.get("frames").and_then(Json::as_list).expect("frames");
     assert_eq!(figure(&frames[1], "elapsed_seconds"), 0.25);
 }
+
+/// A second request while one runs is refused before it can take anything of the first: its context, its frames and
+/// its clock stay.
+#[test]
+fn a_refused_request_leaves_the_running_sequence_whole() {
+    let mut bursts = Bursts::default();
+    let mut trace = RunTrace::new();
+    bursts.start(1_000_000, true, "first", &mut trace);
+    bursts.picture(1_000_000, &mut trace);
+    assert!(!bursts.start(2_000_000, true, "second", &mut trace));
+    let ended = bursts.picture(4_000_000, &mut trace).1.expect("its time");
+    let file = parsed(ended);
+    let context = file.get("context").and_then(Json::as_str);
+    assert_eq!(context, Some("first"));
+    let frames = file.get("frames").and_then(Json::as_list).expect("frames");
+    assert_eq!(frames.len(), 1);
+}
+
+/// A sequence cut short keeps the pictures it has and says why, and nothing of it is left over in the next one, which is
+/// timed from its own start.
+#[test]
+fn a_cut_sequence_says_why_and_the_next_is_timed_from_its_own_start() {
+    let mut bursts = Bursts::default();
+    let mut trace = RunTrace::new();
+    bursts.start(0, true, "old", &mut trace);
+    bursts.picture(0, &mut trace);
+    let cut = bursts
+        .cancel(100_000, "day ended", &mut trace)
+        .expect("cut");
+    assert_eq!(cut.name, "asked/burst-0-001/burst.json");
+    let cut = parsed(cut);
+    assert_eq!(cut.get("reason").and_then(Json::as_str), Some("day ended"));
+    let frames = cut.get("frames").and_then(Json::as_list).expect("frames");
+    assert_eq!(frames.len(), 1);
+    assert_eq!(
+        texts(&mut trace).last().map(String::as_str),
+        Some("burst cancelled: 1 frames | day ended")
+    );
+    bursts.start(2_000_000, true, "newer", &mut trace);
+    // 3.5 s after the old one began and 1.5 s after this one did.
+    let (name, ended) = bursts.picture(3_500_000, &mut trace);
+    assert_eq!(
+        name.as_deref(),
+        Some("asked/burst-2000000-002/frame-0001.png")
+    );
+    assert_eq!(ended, None);
+    assert!(bursts.is_active());
+}

@@ -272,6 +272,25 @@ fn a_walk_keeps_to_the_speed_that_counts_as_one() {
     assert!(!super::is_under_way(&street.around()));
 }
 
+/// Up a ground drawn at a slant a walk covers less of the screen than it goes, and it is a walk all the same.
+#[test]
+fn a_walk_up_a_slanted_ground_counts_though_she_is_seen_to_go_slower() {
+    let mut street = Street::new();
+    let rule = base::GroundRule::new(base::ground_rule::LEAST, 1.0);
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        Some(&rule),
+    ));
+    let row = ".".repeat(20);
+    let rows = [row.as_str(); 20];
+    let map = facts::CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    street.ground = ports::FakeCity::new(map.finish());
+    // A stick held part of the way: enough ground covered, and less of the screen.
+    street.her.velocity = rule.travel().step(Vec2::UP, tuning::AHEAD_MIN_SPEED * 1.2);
+    assert!(street.her.velocity.length() < tuning::AHEAD_MIN_SPEED);
+    assert!(super::is_under_way(&street.around()));
+}
+
 #[test]
 fn a_mast_asked_for_stands_on_one_of_the_tiles_and_is_named_by_its_foot() {
     let mut street = Street::new();

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Day 13 of seed 4242: a hunting roadblock's guard raises his hand with her in front of him",
+  "seed": 4242,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":4242},
+  "anchors": {"block":{"tile":[25,93]},"her":{"tile":[25,94]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 13,
+    "parent": "mother",
+    "player": {"at":"her","facing":"south"},
+    "events": [{"name":"roadblock","row":"roadblock","heat":4,"at":"block"}]
+  },
+  "playback": {"walk":"","duration":2.0,"capture_at":0.5}
+}

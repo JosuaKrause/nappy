@@ -20,7 +20,7 @@ use ports::{
 };
 use rows::barrier_kit::{Force, Piece};
 use rows::city_kit::Entrance;
-use rows::event_def::Look as Picture;
+use rows::event_def::{HEAT_HUNTS_LEVEL, Look as Picture};
 use rows::{EventCatalogue, EventDef};
 use std::cell::{Cell as Kept, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
@@ -267,7 +267,11 @@ impl Old {
     }
 
     fn seen(&self, words: &BTreeMap<&str, &str>) -> EventSeen {
-        let row = self.row(words["row"], words.get("stairs") == Some(&"1"));
+        let mut row = self.row(words["row"], words.get("stairs") == Some(&"1"));
+        // The row as the streets hunt with it, where alone a roadblock's man comes after her.
+        if words.get("hunting") == Some(&"1") {
+            row = self.rows.heated(&row, HEAT_HUNTS_LEVEL);
+        }
         let mut seen = EventSeen::of(&EventNow::standing(&row, Vec2::ZERO));
         let is = |name: &str| words.get(name) == Some(&"1");
         let number = |name: &str| words.get(name).map_or(0.0, |word| double(word));
@@ -283,6 +287,7 @@ impl Old {
         };
         seen.is = EventIs::default();
         seen.is_telegraphing = is("tele");
+        seen.is_standing_for_its_notice = is("notice");
         seen.has_a_way = is("has_way");
         seen.covered_last_step = number("covered");
         seen.is_walking = seen.covered_last_step > 0.0;
