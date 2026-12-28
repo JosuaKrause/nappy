@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_nothing_moves_where_no_window_is_drawn(t)
 	await _test_it_runs_what_is_in_view(t)
 	await _test_it_runs_so_many_rooms_and_no_more(t)
+	await _test_what_moves_behind_a_shining_window_shines(t)
 
 func _house(t: TestRunner, at: Vector2, variant: int) -> Building:
 	var building := _new_house(at, variant)
@@ -185,6 +186,28 @@ func _test_a_room_with_a_loop_is_lit_all_day(t: TestRunner) -> void:
 					return house.first_window_of_the_room_at(cell) == first and _ever_shows(house, cell, 0.125, 200)))
 		house.free()
 	t.check(loops > 0 and still == 0, "every room with a loop moves at full daylight (%d of %d stand still)" % [still, loops])
+
+## With lit windows shining (`--window-shine`) what moves behind one carries a shine of its own, worked out from the
+## atlas's own pictures as the city's is.
+func _test_what_moves_behind_a_shining_window_shines(t: TestRunner) -> void:
+	_view = VIEW
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(CityKit.ATLAS_GROUP)
+	atlas.acquire(RoomMoves.ATLAS_GROUP)
+	var glass := WindowGlass.reading(atlas, 0.5)
+	var house := _house_with_a_pot(t, Vector2.ZERO)
+	house.let_its_windows_shine(glass)
+	var houses: Array[Building] = [house]
+	var runner := RoomRunner.new(houses, func() -> Rect2: return _view, Drawer.new(atlas), 0.0, glass)
+	t.add_child(runner)
+	t.check(await _until(t, func() -> bool: return _something_shows_on(house)), "something moves behind a lit window")
+	var shining := _windows_on(house).all(func(window: RoomRunner.MovingWindow) -> bool:
+		return window.find_children("*", "WindowShine", true, false).size() == 1)
+	t.check(shining, "each window that moves has its shine")
+	runner.free()
+	house.free()
+	atlas.release(RoomMoves.ATLAS_GROUP)
+	atlas.release(CityKit.ATLAS_GROUP)
 
 ## The houses round her home are the same in every run, so each city's time begins at a moment of its own.
 func _test_each_city_begins_at_its_own_moment(t: TestRunner) -> void:

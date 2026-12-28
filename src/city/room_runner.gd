@@ -38,10 +38,17 @@ class MovingWindow extends Node2D:
 	var _building: Building
 	var _cell: Vector2i
 	var _piece: RoomMoves.Piece = null
+	var _glass: WindowGlass = null
+	var _shine: WindowShine = null
 
-	func _init(drawer: FrontDrawer) -> void:
+	## With `glass` what it shows shines as the front's lit windows do (`--window-shine`).
+	func _init(drawer: FrontDrawer, glass: WindowGlass = null) -> void:
 		name = "MovingWindow"
 		_drawer = drawer
+		_glass = glass
+		if glass != null:
+			_shine = WindowShine.new(glass.strength())
+			add_child(_shine)
 
 	## Puts it on the window at `cell` of `building`, whose picture has its corner at `corner` there.
 	func stand_at(building: Building, cell: Vector2i, corner: Vector2) -> void:
@@ -53,6 +60,10 @@ class MovingWindow extends Node2D:
 			building.add_child(self)
 		position = corner
 		reset_physics_interpolation()
+		if _shine != null:
+			_piece = null
+			_shine.lay([] as Array[WindowGlass.Pane])
+			queue_redraw()
 
 	func is_at(building: Building, cell: Vector2i) -> bool:
 		return _building == building and _cell == cell
@@ -64,6 +75,16 @@ class MovingWindow extends Node2D:
 		if picture != shown():
 			_piece = piece
 			queue_redraw()
+			if _shine != null:
+				_shine_on(piece)
+
+	func _shine_on(piece: RoomMoves.Piece) -> void:
+		var panes: Array[WindowGlass.Pane] = []
+		if piece != null:
+			var pane := _glass.of_a_piece(_building.lit_window_at(_cell), piece)
+			if pane != null:
+				panes.append(pane)
+		_shine.lay(panes)
 
 	## The picture it shows, or none where the front shows through.
 	func shown() -> StringName:
@@ -76,20 +97,24 @@ class MovingWindow extends Node2D:
 var _buildings: Array[Building]
 var _view: Callable
 var _drawer: FrontDrawer
+var _glass: WindowGlass
 var _in_view: Array[MovingWindow] = []
 var _spare: Array[MovingWindow] = []
 var _seconds := 0.0
 var _looks_in := 0.0
 
 ## `buildings` are the city's, `view` answers the world rectangle on the screen (`func() -> Rect2`), and `drawer` is what the
-## fronts are painted through. Its time begins at `began` seconds (`begins_in()`).
-func _init(buildings: Array[Building], view: Callable, drawer: FrontDrawer, began := 0.0) -> void:
+## fronts are painted through. Its time begins at `began` seconds (`begins_in()`). `glass` is handed where lit
+## windows shine, so that what moves behind one shines with it.
+func _init(buildings: Array[Building], view: Callable, drawer: FrontDrawer, began := 0.0,
+		glass: WindowGlass = null) -> void:
 	name = "RoomRunner"
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	process_priority = 100
 	_buildings = buildings
 	_view = view
 	_drawer = drawer
+	_glass = glass
 	_seconds = began
 
 ## When the time of the city of `city_seed` begins. The houses round her home are the same in every run, so with one
@@ -129,7 +154,7 @@ func _follow(area: Rect2, view: Rect2) -> void:
 			window.get_parent().remove_child(window)
 			_spare.append(window)
 	for take in come:
-		var window: MovingWindow = _spare.pop_back() if not _spare.is_empty() else MovingWindow.new(_drawer)
+		var window: MovingWindow = _spare.pop_back() if not _spare.is_empty() else MovingWindow.new(_drawer, _glass)
 		take.call(window)
 		stay.append(window)
 	_in_view = stay
