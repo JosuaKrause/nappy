@@ -51,6 +51,11 @@ arity in one table; `tools/lib_dev_flags.sh` reads that table for `run.sh` and `
 validate against, so a flag added to the game is accepted by the scripts without a second edit
 and a flag the game does not know is rejected before Godot starts.
 
+**A feature is tied to a flag the environment informs, never to the environment itself**, and the override
+stays, so that for one the telemetry can be had when it is needed (PLAYTEST-25 1). The platform is the
+flag's default and the flag is what the code reads: a branch that only the browser or a touchscreen can
+enter is one no test and nobody at a desk can look at.
+
 **For the new game the list is the rows' copy of that table** (`game/crates/rows/src/dev_flags.rs`),
 which `tools/game_run.py` reads live for `tools/game.sh serve` and `shot`. Which of those flags the
 new page does nothing with is that script's `NOT_YET`: it refuses them, and a change that makes the

@@ -16,6 +16,12 @@ description: How to verify a change in this project — the verification command
 - **A check that compares a doc with the code is a `tools/` script in CI's `gates` job**, never an assertion in a suite.
 - **Evidence a doc points at is committed under `docs/evidence/`, and kept small: the format and size of a new picture or clip, and the cap of every file, are session-captures'.**
 
+## No warning is left standing
+
+**A warning is fixed at its cause rather than read around** (woolly-finch 19): one of the compiler's or of
+`clippy`'s, which `tools/game.sh check` fails on, and one the page prints in the browser's console or in its
+log, which is read.
+
 ## Headless unless a window is the only way
 
 **`check.sh` and `test.sh` already pass `--headless`, and nothing may take that away.**

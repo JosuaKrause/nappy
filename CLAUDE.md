@@ -165,6 +165,10 @@ project reviewable. Move the *incident* that taught it.
 **Why:** a stale sentence is indistinguishable from a live one, so a reader cannot tell which half
 of a paragraph to believe without reading every past state first.
 
+**A code comment follows the same rule**, and may quote the player's own words with where they were
+said, since the quote is the reason the code is the way it is (woolly-finch 34). A bare milestone
+number or entry name with no quote is history and goes.
+
 The test is a reader, not a diff: **somebody who opens any single file and believes every sentence
 in it is wrong about nothing.**
 

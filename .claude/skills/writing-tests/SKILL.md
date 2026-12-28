@@ -347,6 +347,9 @@ GDScript and see none of it. What differs:
   not make it: it is an outside yardstick while both games are there (**rust**, "Tests of a part, and
   recordings"). It still holds only the moments it has and says nothing of what they are for, so every
   rule has a test of its own beside it, and the recordings go when the old game does.
+- **Test code is typed as the code it tests is, and a fake goes in through a public seam**, the trait in
+  `ports` or what the part is handed, so that nothing is weakened to make a test work (inbox #1280 in
+  olive-ferret).
 - **A function is not made `pub` for a test**: `tests.rs` reaches private ones. A look at a private
   field is still the sign to look again that it is above.
 - **Nothing is there for tests alone** (inbox #1095 in curly-rabbit), and `tools/game.sh check` holds it. A private
