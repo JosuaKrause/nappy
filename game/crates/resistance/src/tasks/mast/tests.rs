@@ -170,3 +170,61 @@ fn only_a_mast_that_speaks_answers_the_task() {
     let plan = stage.plans.add(EventPlan::new(&row, at, &[]));
     assert!(stage.lend(|around, _| offered(plan, around).is_none()));
 }
+
+/// The feet one more mast may be put up on, with her on the street and a picture somewhere.
+fn feet(stage: &mut Stage) -> Vec<Cell> {
+    stage.lend(|around, _| {
+        let circle = Circle::round_her(around);
+        let feet = feet_for_one_more(&circle, around);
+        feet.into_iter().map(|(foot, _)| foot).collect()
+    })
+}
+
+#[test]
+fn a_mast_is_put_up_out_of_her_picture_and_only_where_one_may_stand_clear_of_the_doors() {
+    let mut stage = Stage::on(town());
+    stage.her.place = stage.city.tile_to_world(sidewalk(0));
+    let mut siting = crate::testing::Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    stage.view.picture = base::Rect::at(Vec2::new(-900.0, -900.0), Vec2::new(1.0, 1.0));
+    let all = feet(&mut stage);
+    assert!(!all.is_empty());
+    let mast = stage.rows.mast().expect("the masts' row");
+    let doors = stage.city.map.possible_door_points();
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let may = |tile: &Cell| facts::a_mast_may_stand(&mast, city.tile_to_world(*tile), city, &doors);
+    assert!(all.iter().all(may));
+    let circle = stage.lend(|around, _| Circle::round_her(around));
+    let near_a_door = edge_tiles_in_order(
+        &circle,
+        CityNow {
+            map: &stage.city.map,
+            today: &stage.city.today,
+        },
+    );
+    assert!(
+        near_a_door.len() > all.len(),
+        "some of the edge is near a door"
+    );
+    let at = stage.city.tile_to_world(all[0]);
+    stage.view.picture = base::Rect::at(at, Vec2::new(1.0, 1.0));
+    assert!(!feet(&mut stage).contains(&all[0]), "in her picture");
+}
+
+#[test]
+fn a_stand_in_is_a_mast_a_way_was_confirmed_to() {
+    let (mut stage, _, _, _) = placed(20, 40, true);
+    let mark = stage.her.place;
+    let masts = stage.lend(|around, _| all_offered(around));
+    assert_eq!(masts.len(), 2);
+    let near =
+        Bench::where_a_way(true).lend(&mut stage, |lent| nearest_confirmed(&masts, mark, lent));
+    assert_eq!(near.map(|(plan, _)| plan), Some(stage.plans.ids()[0]));
+    let none =
+        Bench::where_a_way(false).lend(&mut stage, |lent| nearest_confirmed(&masts, mark, lent));
+    assert_eq!(none, None);
+}

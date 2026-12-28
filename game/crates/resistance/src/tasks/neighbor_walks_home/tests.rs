@@ -62,3 +62,25 @@ fn warned_the_neighbor_runs() {
         [(id, EventWord::LeaveForACompletedTask)] if id == rider
     ));
 }
+
+#[test]
+fn the_walk_home_goes_straight_on_to_each_of_its_corners_and_ends_at_the_doorstep() {
+    let stage = Stage::on(town());
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let size = city.map.size_in_tiles();
+    let mut field = vec![-1; usize::try_from(size.x * size.y).expect("tiles")];
+    // Three tiles east and two up from the last tile.
+    let last = Cell::new(20, 20);
+    let way = [(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (3, 2)];
+    for (far, (east, down)) in (0..).zip(way) {
+        let tile = last + Cell::new(east, down);
+        field[usize::try_from(tile.y * size.x + tile.x).expect("on the map")] = far;
+    }
+    let walk = walk_home(city, &field, last + Cell::new(3, 2));
+    let at = |east: i32, down: i32| city.tile_to_world(last + Cell::new(east, down));
+    let door = city.map.doorstep_world_position();
+    assert_eq!(walk, [at(3, 2), at(0, 2), door]);
+}

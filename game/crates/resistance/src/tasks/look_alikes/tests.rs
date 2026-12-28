@@ -45,3 +45,17 @@ fn the_note_goes_to_the_nearest_shouting_man_in_reach_and_only_where_she_can_sta
     follow(&mut stage, &mut offer, true);
     assert_eq!(offer.rider, Some(far));
 }
+
+#[test]
+fn beside_any_place_of_the_beat_he_paces_is_beside_him_for_the_arrow() {
+    let stage = Stage::on(town());
+    let rows = stage.rows.all();
+    for paces in [true, false] {
+        let row = rows.iter().find(|row| row.paces_a_beat() == paces);
+        let mut event = EventNow::standing(row.expect("a row"), Vec2::new(100.0, 100.0));
+        event.ways = vec![Vec2::new(50.0, 100.0), Vec2::new(150.0, 100.0)];
+        let place = place_of(&event);
+        assert_eq!(place.at, event.place);
+        assert_eq!(place.beat, if paces { event.ways } else { Vec::new() });
+    }
+}

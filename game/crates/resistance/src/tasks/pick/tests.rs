@@ -62,6 +62,10 @@ fn what_brings_a_thing_of_its_own_may_stand_in_no_other_plan_of_the_day() {
     let taken = stage.lend(|around, _| stands_in_something(around, &row, tile));
     let far = stage.lend(|around, _| stands_in_something(around, &row, TILES[2] + Cell::new(9, 0)));
     assert_eq!((free, taken, far), (false, true, false));
+    // One that is over holds its ground no longer.
+    let id = ports::DaysPlans::ids(&stage.plans)[0];
+    stage.plans.today_mut(id).spend();
+    assert!(!stage.lend(|around, _| stands_in_something(around, &row, tile)));
 }
 
 #[test]

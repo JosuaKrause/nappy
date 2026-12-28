@@ -90,3 +90,39 @@ fn a_run_whose_fire_left_no_shell_burns_a_front_for_it() {
             .is_some()
     );
 }
+
+/// The tile she is sent to for a door over the sidewalk she stands on, with these tiles refused by a rule of the ground.
+fn sent_before_the_door(refused: &[(StartRule, i32)]) -> (Option<i32>, Vec<Vec<StartRule>>) {
+    let mut stage = Stage::on(town());
+    let below = stage.city.world_to_tile(stage.her.place);
+    let door = stage.city.tile_to_world(below) + Vec2::new(0.0, -32.0);
+    let mut siting = crate::testing::Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    let at = |across: i32| stage.city.tile_to_world(below + Cell::new(across, 0));
+    siting.refused = refused
+        .iter()
+        .map(|&(rule, across)| (rule, at(across)))
+        .collect();
+    stage.siting = Some(siting);
+    let mut bench = crate::tasks::lending::Bench::where_a_way(true);
+    let ground = bench.lend(&mut stage, |lent| sidewalk_before(door, lent));
+    let asked = stage.siting.as_ref().expect("set").asked.borrow();
+    let rules = asked.iter().map(|(rules, _, _)| rules.clone()).collect();
+    (ground.map(|tile| tile.x - below.x), rules)
+}
+
+#[test]
+fn a_door_is_touched_from_below_it_else_from_beside_that_and_held_ground_will_do() {
+    let (ground, rules) = sent_before_the_door(&[]);
+    assert_eq!(ground, Some(0));
+    assert!(
+        rules
+            .iter()
+            .all(|asked| asked[..] == StartRule::HELD_CONTACT_GROUND)
+    );
+    let shut = StartRule::OpenToIt;
+    assert_eq!(sent_before_the_door(&[(shut, 0)]).0, Some(-1));
+    assert_eq!(sent_before_the_door(&[(shut, 0), (shut, -1)]).0, Some(1));
+    let all = [(shut, 0), (shut, -1), (shut, 1)];
+    assert_eq!(sent_before_the_door(&all).0, None);
+}
