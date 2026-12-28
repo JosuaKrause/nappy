@@ -535,3 +535,21 @@ fn what_is_laid_just_ahead_is_ahead_of_her_and_within_reach() {
         assert_eq!(laid, is_hers.then_some(tile), "{ahead} px ahead");
     }
 }
+
+/// Ahead along the route is not ahead of her where the route bends back: the man is not laid behind her, though his place
+/// is down her way, within her path and out of her view, and the look says it found no ground.
+#[test]
+fn a_route_that_bends_back_lays_nothing_behind_her() {
+    let mut street = open_ground();
+    let row = row(&street);
+    street.draw_the_walker_as_a_figure();
+    // Far end first: on to the right of her, down, and back to the left below her.
+    let below = (2..=22).map(|x| Cell::new(x, 34));
+    let down = (31..=33).rev().map(|y| Cell::new(22, y));
+    let to_her = (20..=22).rev().map(|x| Cell::new(x, 30));
+    let route: Vec<Cell> = below.chain(down).chain(to_her).collect();
+    street.routes = routes_through(&street.ground.map, &[route]);
+    street.her.place = middle(&street, Cell::new(20, 30));
+    a_spot(&mut street, &row, Cell::new(4, 34));
+    assert_eq!(lay_ahead_of(&mut street, &row, Vec2::RIGHT), (None, 1));
+}
