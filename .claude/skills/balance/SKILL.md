@@ -1,16 +1,18 @@
 ---
 name: balance
-description: Rules for changing any balance or density number — event density, crowd density, Tuning constants — and the measured facts about what a route actually costs. Load this BEFORE editing src/autoload/tuning.gd, max_per_day, the declared table of the event density (PlacementDensity) or a row's weight, CROWD_*_PER_ACT, or any number a player can feel.
+description: Rules for changing any balance or density number — event density, crowd density, Tuning constants — and the measured facts about what a route actually costs. Load this BEFORE editing game/crates/base/src/tuning.rs, max_per_day, the declared table of the event density (rows::placement_density) or a row's weight, CROWD_*_PER_ACT, or any number a player can feel.
 ---
 
 # Balance
+
+A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**
 
 - **Every balance number is a named constant**, never a literal where gameplay can feel it.
 - **Regenerate `docs/COSTS.md` in the same commit as any number that moves**: `tools/cost-table.sh`,
   then read `git diff docs/COSTS.md`. CI fails a balance change without it.
-- **Never derive a density: measure what a day places**, over several seeds, with a probe.
+- **Never derive a density: measure what a day places**, over several seeds.
 - **When a test pushes back, decide whether the relationship or the number is wrong.** Do not just
   update the test, and never assert what a setting is (inbox #1173 in gray-dolphin).
 - **A new free row, or a new row cheaper to run past, is a design decision**, not a number.
@@ -18,12 +20,12 @@ description: Rules for changing any balance or density number — event density,
 - **A measurement that carries an argument is taken again**, not quoted.
 
 **Every balance number is a named constant, never a literal where gameplay can feel it.** Where it lives
-is decided by who reads it: only files under `src/` count, and a comment is not a read. A number two or more
-`src/` files read, or that a function or constant of `src/autoload/tuning.gd` (`Tuning`) itself reads, lives
-in `Tuning`. A number exactly one `src/` file reads is a `const` in that file (`CityGenerator.ALLEY_CHANCE`,
-`Crowd.BUMP_RADIUS`), and tests and probes that read it name it through that file's class, so a test read
-never makes it shared; a number only tests read stays in `Tuning`. Use
-`rg "\bNAME\b" src tests` to find where one lives.
+is decided by who reads it: only the game's own code under `game/crates/` counts, and a comment or a test is no
+reader. A number two or more files read, or that a function or constant of `base`'s `tuning` itself reads, lives
+in `tuning` (`base/src/tuning.rs`), which every part may name, a part naming no other part. A number exactly one
+file reads is a `const` in that file (`REQUISITION_CHANCE` in `city-making/src/arcs.rs`,
+`SEAL_THINNING_FRACTION` in `seals/src/plan.rs`), so a test read never makes it shared; a number only tests read
+stays in `tuning`. Use `rg "\bNAME\b" game/crates` to find where one lives.
 
 **Expect tests to push back.** Several encode *relationships*, not values — traffic noise must stay
 under the walking decay; a fast mover must telegraph across its whole radius. If a test fails,
@@ -35,28 +37,29 @@ A test never asserts what a setting is, and the relationship tests that encode a
 
 ## Never derive a density — measure it
 
-**Change the event density:** the cells of the declared table (`PlacementDensity`: the events a
+**Change the event density:** the cells of the declared table (`rows/src/placement_density.rs`: the events a
 unit's bag holds for every hundred draw locations, by view, kind of ground and act, and the
 moments an act owes her), then a row's `weight` and its weight on a kind of ground
-(`EventDraft.weighed_on()`, on the catalogue row). A cell is what the bag holds, not what the day
+(`EventDraft::weighed_on()`, on the catalogue row). A cell is what the bag holds, not what the day
 places, and no number corrects another (`docs/EVENTS.md`, "The density, and why it is a declared
 table"). **`max_per_day` does not move a row the units draw**: no daily cap bounds one, a unit
 holding at most one of a row instead; it still bounds the moments, the director's marbles and the
 rows of a scene recipe that no unit draws, and is changed first for those, because **a share the
 catalogue cannot fill is not density**. Then **measure what a day places**, over several seeds,
 on main and on the branch, since the day's rules leave out whatever would close a route or reach
-unused calm (`StreetInvalidation`): **`tools/game.sh placements`** counts, in the game in Rust, how
+unused calm (the `street-judge` crate): **`tools/game.sh placements`** counts how
 many of each row each day places over 18 cities (`placements CITIES` for another number), by view
 and by kind of ground, with every unit drawn; it takes minutes.
 `tools/compare-placement-rows.py` lays two such logs beside each other and names what moved by more
 than two standard deviations, the log itself being the role table it asks for:
-`tools/compare-placement-rows.py --roles head.log --sample 90210+31i 18 main.log head.log`. Both logs are of one
-game, since the two games' streams differ. For the old game, while it
-is there, the same is `tools/test.sh probes/placement_rows.gd`, and
-`probes/placement_cells.gd` counts by cell of the declared table, per hundred draw locations.
+`tools/compare-placement-rows.py --roles head.log --sample 90210+31i 18 main.log head.log`. No command counts by
+cell of the declared table. To see where a number reaches a walked day, a walk of
+`game/recordings/steps/small/` is played again (`tools/game.sh steps play`) and laid beside the recording
+(`steps compare`), which names the first step, thing and number that differ; `game/recordings/steps/README.md`
+says how.
 
-A probe that prints per-day counts is the only honest way to set a density; where none prints the
-count in question, a temporary one takes two minutes to write. **Measure four things and not one:**
+A count per day is the only honest way to set a density; where no command prints the
+count in question, a throwaway test takes two minutes to write (**verify**). **Measure four things and not one:**
 
 - **placed per day**
 - **live inside `EVENT_STREAM_RADIUS`**
@@ -85,17 +88,18 @@ than of the city, so it does **not** scale with the lattice.
 
 ## Crowd density
 
-`Tuning.CROWD_PEDESTRIANS_PER_ACT` / `CROWD_CARS_PER_ACT`, and the main road's weight among the streets the
-player can see, not of the whole city: `CrowdLanes.ARTERIAL_BUSYNESS` for people and
-`CrowdLanes.ARTERIAL_CAR_BUSYNESS` for cars. **A longer car or a longer gap between cars costs her gaps to
-cross in**, so either is measured with `tests/probes/golden_pelican_traffic_figures.gd`, on main and on the branch.
+`tuning::CROWD_PEDESTRIANS_PER_ACT` / `CROWD_CARS_PER_ACT`, and the main road's weight among the streets the
+player can see, not of the whole city: `CrowdLanes::ARTERIAL_BUSYNESS` for people and
+`CrowdLanes::ARTERIAL_CAR_BUSYNESS` for cars. **A longer car or a longer gap between cars costs her gaps to
+cross in**, so either is measured, on main and on the branch.
 
-Then **measure it**, with a throwaway probe over a minute of a real day:
+Then **measure it**, with a throwaway test over a minute of a real day (`the-game/tests/real_days/` makes real
+days):
 
 - how often there is a safe gap to cross the arterial, and an ordinary street
 - the mean wait at the kerb
 - contacts in a forty-second walk down a lane centre **and** holding the midline between two lanes
-  (the rig steers her back to her line: each contact pushes her off it, and once pushed clear of a
+  (the test steers her back to her line: each contact pushes her off it, and once pushed clear of a
   lane she meets nobody in it, so with her drifting two runs compare two different lines)
 - whether any two cars share a lane closer than a car's length
 
@@ -108,10 +112,9 @@ is a car park in motion. The honest answer to "the main road is too quiet" can b
 
 **[`docs/COSTS.md`](../../../docs/COSTS.md) is the generated, checked-in table** — one line per
 catalogue row: its geometry and role, the net rate while walking a fixed distance away, and the
-net points from a real pass at `Tuning.WALK_SPEED`, awake and asleep. `tools/cost-table.sh` writes
-it from the rows, the constants and the live events of the game in Rust (`game/crates/rigs`,
-`cost_table`), never a second copy of the falloff or the decay. **A number that moves in the old
-game alone does not show there.**
+net points from a real pass at `tuning::WALK_SPEED`, awake and asleep. `tools/cost-table.sh` writes
+it from the rows, the constants and the live events of the game (`rigs/src/cost_table.rs`),
+never a second copy of the falloff or the decay.
 
 **This is how a balance change is read and reviewed.** Regenerate the table in the *same commit*
 as any number that moves — `tools/cost-table.sh`, then `git diff docs/COSTS.md` — and read the
@@ -125,7 +128,7 @@ four measurements under "Never derive a density — measure it" above.
 **The measured facts behind the table are `references/route-costs.md`**, read before arguing from
 it: why walking through an event costs (the falloff's shoulder), the two lists of rows allowed to be
 free and the one row cheaper to run past (each a design decision to extend, held in
-`tests/test_events_costs.gd`), what a rise in the walking decay does to a wide row, and the costs
+`rows/tests/catalogue_rules.rs`), what a rise in the walking decay does to a wide row, and the costs
 the table does not cover (a contact, a horn, a solid body, the ground's own multiplier).
 
 ## The noise floor is emergent, never a constant
