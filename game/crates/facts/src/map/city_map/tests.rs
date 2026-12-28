@@ -920,3 +920,37 @@ fn a_calm_edge_of_the_whole_city_is_not_the_scenes() {
     assert!(!frontage(&shown).contains(&beside));
     assert!(frontage(&shown.whole_city()).contains(&beside));
 }
+
+/// The rules of the old `tests/test_precinct_posts.gd` that are the map's: no gap of a row is as wide as she is,
+/// her walk and a figure's on foot join the two sides only round the row, and only the lattice the routes grow on
+/// runs through it.
+#[test]
+fn nothing_walks_through_a_row_of_posts_but_round_it() {
+    let mut city = odd_city();
+    city.add_precinct(precinct(false));
+    city.index_posts();
+    let map = city.laid();
+    let posts = map.post_positions();
+    for pair in posts.windows(2).filter(|pair| pair[0].x() == pair[1].x()) {
+        assert!(pair[0].distance_to(pair[1]) < 2.0 * base::tuning::PLAYER_BODY_RADIUS);
+    }
+    let post = Cell::new(20, 16);
+    let today = crate::Today::new(map);
+    let now = crate::CityNow { map, today: &today };
+    assert!(
+        !map.ground_lets(post, Mover::POSTS),
+        "a figure on foot is stopped"
+    );
+    assert!(Mover::on_foot(8.0).is_blocked_by(Mover::POSTS));
+    let (from, to) = (Cell::new(17, 16), Cell::new(23, 16));
+    let field = now.walk_field(from, &Default::default());
+    assert!(map.reaches(&field, to), "the two sides are joined");
+    assert!(
+        map.distance_at(&field, to) > i64::from(to.x - from.x) as _,
+        "round the row"
+    );
+    let hers = crate::ReachabilityGrid::build(now, None);
+    assert_eq!(hers.node_at(post), crate::ReachabilityGrid::NONE);
+    let lattice = crate::ReachabilityGrid::build(now, Some(Mover::ground()));
+    assert_ne!(lattice.node_at(post), crate::ReachabilityGrid::NONE);
+}

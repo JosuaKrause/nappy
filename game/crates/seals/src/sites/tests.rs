@@ -1,6 +1,8 @@
 //! The seal of one picture on one street, as a scene recipe asks for it.
 
 use super::*;
+
+mod shut;
 use crate::drawn::{City, city, city_with, city_with_trees, key, rows};
 use base::Vec2;
 use facts::DayWalk;
