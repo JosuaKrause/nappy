@@ -1,7 +1,12 @@
 use super::*;
 use crate::building::Building;
-use base::{GroundRule, palette};
+use base::{CitySizes, GroundRule, StreetLattice, palette};
+use facts::{EventPlan, WorldMap};
 use paint::{FakePictures, PictureNow};
+use rows::EventCatalogue;
+use rows::city_kit::drawn_art;
+use std::rc::Rc;
+//! With them the pixel case of `tests/test_building_rooms.gd`: a grate lies in the basement's picture under every vent.
 
 /// Every picture the rooms ask for, each of a size of its own.
 fn pictures() -> FakePictures {
@@ -474,4 +479,54 @@ fn the_fires_light_on_her_falls_off_by_its_reach() {
             );
         }
     }
+}
+
+/// Carried over from `tests/test_building_rooms.gd`: **every vent the building places stands on a grate one sees**,
+/// and nowhere else on the walk lies one. The plan says where a vent is and the room's picture where a grate is, so
+/// nothing but this holds the two together. A grate is known by its bars: from one pixel to the next it is light and
+/// dark in turn, as no other ground here is.
+#[test]
+fn every_vent_stands_on_a_grate_of_the_basements_picture() {
+    let here = building();
+    let named = format!("{BASEMENT}basement");
+    let art = drawn_art::picture(&named);
+    let table = FakePictures([(named.clone(), art.size())].into_iter().collect());
+    let mut list = DrawList::default();
+    Rooms::new(&here, &table).draw(false, &mut list);
+    let corner = list
+        .drawn()
+        .iter()
+        .find_map(|drawn| match drawn.what {
+            Shape::Picture { picture, on, .. } if table.name(picture) == named => Some(on.position),
+            _ => None,
+        })
+        .expect("the basement's picture is laid");
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let vents: Vec<Vec2> = crate::inside::plans(&rows, &here)
+        .iter()
+        .filter(|plan| plan.row_id() == "basement_steam")
+        .map(EventPlan::placed_at)
+        .collect();
+    assert!(!vents.is_empty());
+    let mut grates = 0;
+    for tile in here.basement_walk() {
+        let at = here.tile_to_world(tile);
+        let (mx, my) = ((at.x() - corner.x()) as i64, (at.y() - corner.y()) as i64);
+        let mut steps = 0.0;
+        for y in my - 9..my + 9 {
+            for x in mx - 11..mx + 10 {
+                steps += (art.luminance(x, y) - art.luminance(x + 1, y)).abs();
+            }
+        }
+        let step = steps / (18.0 * 21.0);
+        let is_a_grate = step > 0.06;
+        grates += usize::from(is_a_grate);
+        assert_eq!(
+            is_a_grate,
+            vents.contains(&at),
+            "a grate lies where a vent blows and nowhere else on the way out ({tile:?}: {step:.3} from pixel to pixel)"
+        );
+    }
+    assert_eq!(grates, vents.len(), "every vent is on the way out");
 }
