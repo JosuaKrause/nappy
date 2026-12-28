@@ -320,7 +320,7 @@ fn a_horn_is_told_once_and_warns_her_whichever_car_sounds_it() {
     let (orders, told) = street.step_her(&her);
     assert_eq!(
         (orders, told),
-        (vec![warned.clone()], vec![Told::CarNearMiss(spot)])
+        (vec![warned.clone()], vec![Told::CarNearMiss(spot, 0.0)])
     );
     let (orders, told) = street.step_her(&her);
     assert_eq!((orders, told), (vec![warned], vec![]));
@@ -366,7 +366,8 @@ fn a_car_that_runs_her_over_is_told_by_its_name() {
     car.body = car.body.going_at(100.0);
     street.add(car);
     let (_, told) = street.step_her(&HerNow::standing(spot, Vec2::UP));
-    assert_eq!(told, [Told::HardFail("car_strike".into())]);
+    let ends = [Told::CarStruck(0.0), Told::HardFail("car_strike".into())];
+    assert_eq!(told, ends);
 }
 
 /// The strike's box is as wide as the car and no wider.
