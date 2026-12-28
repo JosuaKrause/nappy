@@ -21,25 +21,24 @@ reported on stderr and attributed to none of them. One line per agent: id, model
 first and last stop, largest tokens, last grade's date or "never", description. Stops are counted
 from --since (default: the last 7 days), --all lifts the limit, --session keeps one session's agents.
 
-debate: the figures of a design made by two planners (orchestrating, "The debate"), kept in log.jsonl
-as one line a side: the plan's name, the model, the points its critique raised and of them those
-taken, taken in part and held against (the rest cannot be told), those of weight A raised and taken,
-the rounds, whether it drafted the joint plan and the planner's tokens. A later line, --faults with
---a-faults, adds the faults of a plan that only its build found, its review included; a further such line adds to the
-ones before it. A side is recorded once: a second line of the same plan and agent, and a third side of
-a plan, are refused.
+debate: the figures of a design made by two planners (orchestrating, "The debate"), kept in
+log.jsonl as one line a side: the plan's name, the model, the points its critique raised and of them
+those taken, taken in part and held against (the rest cannot be told), those of weight A raised and
+taken, the rounds, whether it drafted the joint plan and the planner's tokens. A later line,
+--faults with --a-faults, adds the faults of a plan that only its build found, its review included;
+a further such line adds to the ones before it. A side is recorded once: a second line of the same
+plan and agent, and a third side of a plan, are refused. --rows makes the side lines from a list of
+points, one tab-separated row each under a header naming debate, date, raised_by, model, fate and
+weight, and with --fault-rows (debate, fault, grade) the faults line of every debate of that list,
+one with no fault included; such a line has no rounds, drafter or tokens, a plan or rule taken whole
+(fate "base or whole rule") is in no sum, and what is there already is left alone. summary prints
+the debates by pairing of models; a debate line is no grade, so ungraded ignores it.
 
 draw: a choice about how the work is done that is left to a lot (orchestrating, "A choice about how
 the work is done is drawn by lot"): one of --options is drawn at random for a case and kept as a line
 of log.jsonl, and the same choice and case give the same answer ever after. draws prints how often
 each way was drawn and for which cases. A side line takes whether it drafted the joint plan from the
-lot "drafter" of its plan, where that was drawn between models. --rows makes the
-side lines from a list of points, one tab-separated row each under a header naming debate, date,
-raised_by, model, fate and weight, and with --fault-rows (debate, fault, grade) the faults line of
-every debate of that list, one with no fault included; such a line has no rounds, drafter or tokens, a
-plan or rule taken whole (fate "base or whole rule") is in no sum, and what is there already is left
-alone. summary prints the debates by pairing of models; a debate line is no grade, so ungraded
-ignores it.
+lot "drafter" of its plan, where that was drawn between models.
 
 Every line add and debate write holds the exact model id (model_id) beside the family, taken from the
 agent's run and never typed; "unknown" where no run names one. Two versions of a family are never
@@ -48,20 +47,26 @@ asked for. versions fills model_id into the lines that have none, from runs.json
 from the transcripts under the folders it is handed; it keeps the file as it was in log.jsonl.bak.
 
 A line of either file that is not a JSON object (a line torn by two sessions appending at once) is
-skipped with a note on stderr, by every subcommand.
+skipped with a note on stderr, by every subcommand. add, debate, draw and versions hold a lock
+(log.jsonl.lock) from their read of log.jsonl to their write, so two at once act one after the other,
+and a line added where the last one was torn starts on a new line.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import fcntl
 import json
+import os
 import secrets
 import shutil
 import statistics
 import sys
 from bisect import bisect_left
 from collections import defaultdict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -207,10 +212,23 @@ def ungraded(args: argparse.Namespace) -> int:
     return 0
 
 
-def append_log(row: Row) -> None:
+@contextmanager
+def locked_log() -> Iterator[None]:
+    """Holds the one lock of log.jsonl. Whatever writes there holds it from its read to its write."""
     DATA.mkdir(parents=True, exist_ok=True)
-    with (DATA / "log.jsonl").open("a") as f:
-        f.write(json.dumps(row) + "\n")
+    with (DATA / "log.jsonl.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def append_log(row: Row) -> None:
+    """Adds a line to log.jsonl, on a line of its own even after a torn one; under locked_log."""
+    with (DATA / "log.jsonl").open("a+b") as f:
+        if f.seek(0, os.SEEK_END):
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) != b"\n":
+                f.write(b"\n")
+        f.write((json.dumps(row) + "\n").encode())
 
 
 def same_side(line: Row, model: str, agent: str) -> bool:
@@ -227,6 +245,7 @@ def lot_of(choice: str, case: str) -> Row | None:
     return next((r for r in rows if r.get("draw") == choice and r.get("for") == case), None)
 
 
+@locked_log()
 def draw(args: argparse.Namespace) -> int:
     options = [option.strip() for option in args.options.split(",")]
     if len(options) < 2 or len(set(options)) != len(options) or not all(options):
@@ -260,6 +279,7 @@ def draws() -> int:
     return 0
 
 
+@locked_log()
 def debate(args: argparse.Namespace) -> int:
     side = {name: getattr(args, name) for name in ("model", *POINTS, *MEANS)}
     given = [name for name, value in side.items() if value is not None] + [
@@ -421,6 +441,7 @@ def debate_lines(rows: list[Row], by_family: bool) -> list[str]:
     return lines
 
 
+@locked_log()
 def add(args: argparse.Namespace) -> int:
     try:
         run = run_for(args.agent, read_lines("runs.jsonl"))
@@ -530,6 +551,7 @@ class Versions:
         return next((found for found in map(transcript_version, self.paths.get(ident, [])) if found), None)
 
 
+@locked_log()
 def versions(folders: list[Path]) -> int:
     """Fills model_id into every line of log.jsonl that has none; every other line stays byte for byte."""
     missing = [str(folder) for folder in folders if not folder.is_dir()]

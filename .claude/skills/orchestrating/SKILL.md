@@ -251,8 +251,10 @@ on with two of the one that can be used (inbox #3021 in azure-hedgehog):
 other goes on with the two. Two planners of one model plan apart and criticize each other, their
 files' names numbered (`<name>/plan-<model>-1.md`), their drafter drawn between the numbers
 (`--options sonnet-1,sonnet-2`), and the debate is counted under its true pairing, never mixed into
-Opus against Sonnet. On the lighter path, when Opus cannot be used, the same lot chooses between
-waiting and a Sonnet designer with a fresh Sonnet critic.
+Opus against Sonnet. **The two are a case of their own, `<name>-two-of-<model>`**: their drafter is
+drawn and their debate counted under that name, so that what was drawn for `<name>` stays on record
+and nothing is drawn twice for one case. On the lighter path, when Opus cannot be used, the same lot
+chooses between waiting and a Sonnet designer with a fresh Sonnet critic.
 
 **Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
 while it is made. When the plan is signed, it lives as `plan.md` in the folder of the entry it
@@ -280,8 +282,8 @@ draws, records and prints it, and gives the same answer when asked again for the
 case; `draws` prints how often each way was drawn and for what. The case is named as what comes of it
 is recorded under, a debate by its plan's name, so that the two are found together.
 
-**Its limits, as the session reads them:** not how the game plays, not what the player has decided,
-and not where one way is unsafe.
+**Its limits, as the session reads them:** only where no way is known to be better, and not how the
+game plays, not what the player has decided, and not where one way is unsafe.
 
 ## Delegating is the default, and implementing by hand is the decision
 
@@ -756,10 +758,11 @@ to the player's correction:
   drawn by lot", "The debate", "The lighter path"): the player's words are that such a choice in a
   rule is drawn at random and recorded (inbox #3021 in azure-hedgehog), said of who drafts the joint
   plan and of what happens when one of the two models cannot be used. The session's readings: that it
-  holds for every choice about how the work is done, and its limits (not how the game plays, not what
-  the player has decided, not where one way is unsafe); that the draw is a tool's and its answer kept
-  for the case; the day a wait lasts at most, and that the two of one model go on after it; their
-  numbered file names and the lot between them; and the same lot on the lighter path.
+  holds for every choice about how the work is done, and its limits (only where no way is known to be
+  better; not how the game plays, not what the player has decided, not where one way is unsafe); that
+  the draw is a tool's and its answer kept for the case; the day a wait lasts at most, and that the
+  two of one model go on after it; their numbered file names, the lot between them and the case name
+  of their own that their lot and figures go under; and the same lot on the lighter path.
 - **What a debate counts** (step 5 of "The debate", `references/counting-a-debate.md`): the
   player's words are that this kind of count is part of the rule, made again when the plan is
   built, and that its figures are kept (inbox #3021 in azure-hedgehog). The orchestrator's: the way

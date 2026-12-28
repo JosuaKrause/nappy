@@ -366,6 +366,60 @@ class AgentStatsTests(unittest.TestCase):
         self.assertEqual(self.run_script(TOOL, "draw", "--choice", "x", "--options", "a,b").returncode, 2)
         self.assertEqual(self.run_script(TOOL, "draws", "--bogus").returncode, 2)
 
+    def test_two_draws_at_the_same_moment_give_one_answer(self) -> None:
+        self.write_data([], [])
+        # A long log makes the read before the write slow enough for the other draw to fall into it.
+        filler = json.dumps({"draw": "filler", "for": "x", "options": ["a", "b"], "drawn": "a"}) + "\n"
+        (self.data / "log.jsonl").write_text(filler * 5000)
+        env = dict(os.environ, HOME=str(self.home))
+        flags = ("draw", "--choice", "drafter", "--options", "opus,sonnet", "--for")
+        cases = [f"case-{number}" for number in range(20)]
+        for case in cases:
+            command = [sys.executable, str(TOOL), *flags, case]
+            both = [
+                subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+                for _ in range(2)
+            ]
+            answers = [process.communicate() for process in both]
+            self.assertEqual([process.returncode for process in both], [0, 0], answers)
+            self.assertEqual(answers[0][0], answers[1][0])
+        rows = [json.loads(x) for x in (self.data / "log.jsonl").read_text().splitlines()]
+        self.assertEqual([r["for"] for r in rows if r["draw"] == "drafter"], cases)
+
+    def test_a_line_added_after_a_torn_one_stands_on_its_own(self) -> None:
+        self.write_data([], [])
+        log = self.data / "log.jsonl"
+        points = self.home / "rows.tsv"
+        points.write_text("debate\tdate\tmodel\tfate\tweight\nshy-cat\t2026-12-07\tclaude-opus-5-6\tin\tA\n")
+        grade = ("add", "--kind", "review", "--model", "opus", "--rounds", "0", "--grade", "ok", "--tokens", "1")
+        side = ("debate", "--plan", "calm-fox", "--model", "opus", *self.POINTS_OF_ONE, "--rounds", "1")
+        lot = ("draw", "--choice", "drafter", "--options", "opus,sonnet", "--for", "calm-fox")
+        faults = ("debate", "--plan", "calm-fox", "--faults", "1", "--a-faults", "0")
+        torn = '{"kind": "fix", "mod'
+        for write in (grade, (*side, "--tokens", "1"), faults, ("debate", "--rows", str(points)), lot):
+            log.write_text(torn)
+            done = self.run_script(TOOL, *write)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            lines = log.read_text().split("\n")
+            self.assertEqual((lines[0], len(lines), lines[-1]), (torn, 3, ""), write)
+            json.loads(lines[1])
+        # The lot written after the torn line is read back, not drawn again.
+        self.assertEqual(self.run_script(TOOL, *lot).stdout, done.stdout)
+        self.assertEqual(len(log.read_text().splitlines()), 2)
+
+    def test_two_planners_of_one_model_are_a_case_of_their_own(self) -> None:
+        self.write_data([], [])
+        first = self.draw("calm-fox")
+        case = "calm-fox-two-of-opus"
+        self.assertIn(self.draw(case, "opus-1,opus-2"), ("opus-1", "opus-2"))
+        counts = (*self.POINTS_OF_ONE, "--rounds", "1", "--tokens", "1")
+        for agent, drafted in (("aaaaaa111", ["--drafted"]), ("bbbbbb222", [])):
+            done = self.side(case, "opus", *counts, "--agent", agent, *drafted)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        rows = [json.loads(x) for x in (self.data / "log.jsonl").read_text().splitlines()]
+        self.assertEqual([r["drafted"] for r in rows if "debate" in r], [True, False])
+        self.assertEqual(self.draw("calm-fox"), first)
+
     def test_debate_rows_makes_the_lines_of_debates_from_their_points_once(self) -> None:
         header = "debate\tdate\traised_by\tmodel\tpoint\tfate\tweight\tnote\n"
         points = [

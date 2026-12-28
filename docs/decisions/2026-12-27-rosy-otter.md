@@ -38,7 +38,9 @@ were; the figures below are the checked ones.
   and what that does cannot be told from them.
 - When Opus or Sonnet cannot be used, it is drawn by lot between waiting, a day at most, and two
   planners of the one that can be used, whose debate is counted under its true pairing, never mixed
-  into Opus against Sonnet (statement 19). This takes the place of the older fallback, an Opus agent
+  into Opus against Sonnet (statement 19). Their drafter is drawn and their debate counted under a
+  case name of its own, `<name>-two-of-<model>`, so that what was drawn for the plan's name stays on
+  record. This takes the place of the older fallback, an Opus agent
   in Fable's place (inbox #1560 in grassy-bison, inbox #1571 in teal-quail).
 - **Every such choice about how the work is done is drawn by lot** (statement 19): where the player
   has decided nothing and no way is known to be better, one way is drawn each time the case comes up
@@ -60,9 +62,9 @@ were; the figures below are the checked ones.
 
 **The session's readings, open to the player's correction:** that the lighter path stays, with two
 Opus agents; that Opus is now the model considered for another task that needs planning; that the
-pairings are compared by their build faults; that the figures are looked at after five debates; and
-the lot's limits: not how the game plays, not what the player has decided, not where one way is
-unsafe.
+pairings are compared by their build faults; that the figures are looked at after five debates; the
+case name of its own for two planners of one model; and the lot's limits: only where no way is known
+to be better, not how the game plays, not what the player has decided, not where one way is unsafe.
 
 ## Rejected
 
