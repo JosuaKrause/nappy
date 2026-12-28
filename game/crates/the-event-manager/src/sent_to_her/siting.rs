@@ -216,7 +216,10 @@ impl Siting {
                 continue;
             };
             group(&mut merely_away, place, tile);
-            if !around.routes.carries_a_route(tile) {
+            if around
+                .routes
+                .is_none_or(|routes| !routes.carries_a_route(tile))
+            {
                 group(&mut clear_of_the_routes, place, tile);
             }
         }
@@ -378,7 +381,9 @@ impl Siting {
                     &mut left_empty
                 };
                 if !tier.has(&place) && tier.len() >= LOCATIONS_A_LOOK
-                    || around.routes.branches_on(tile).is_empty()
+                    || around
+                        .routes
+                        .is_none_or(|routes| routes.branches_on(tile).is_empty())
                 {
                     continue;
                 }
@@ -415,11 +420,14 @@ impl Siting {
         let reach = i32::try_from(city.map.grid().most_tiles_in(half_width)).unwrap_or(0);
         let (at, heading) = (self.look.at, self.look.heading);
         let mut found: OrderedSet<Cell> = OrderedSet::new();
+        let Some(routes) = around.routes else {
+            return offers;
+        };
         for (cell, walked) in cells {
             if walked > JUST_AHEAD {
                 break;
             }
-            let center = around.routes.cell_center(cell);
+            let center = routes.cell_center(cell);
             let middle = around.on.ground.world_to_tile(center);
             for down in -reach..=reach {
                 for across in -reach..=reach {
@@ -537,10 +545,11 @@ impl Siting {
         if self.look.ahead.is_some() {
             return;
         }
-        let ahead = around
-            .routes
-            .cells_ahead(self.look.at, self.look.heading, f64::INFINITY);
-        let mut cells: Vec<(Cell, f64)> = ahead.iter().map(|(cell, far)| (*cell, *far)).collect();
+        let mut cells: Vec<(Cell, f64)> = Vec::new();
+        if let Some(routes) = around.routes {
+            let ahead = routes.cells_ahead(self.look.at, self.look.heading, f64::INFINITY);
+            cells.extend(ahead.iter().map(|(cell, far)| (*cell, *far)));
+        }
         sort::sort_custom(&mut cells, |a, b| a.1 < b.1);
         self.look.ahead = Some(cells);
     }

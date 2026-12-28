@@ -315,6 +315,22 @@ jobs:
           fi
           uv run python tools/check_test_only_members.py "${args[@]}"
 
+      # The same rule in the new game: no `pub` item of game/ that nothing outside tests names, but for
+      # tools/game_test_only_members.txt. The job `rust` holds that through tools/game.sh check; here, where the
+      # whole history is fetched, --base also fails a line added to a group of that list that only shrinks.
+      - name: No item of the new game is named by tests alone
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          args=()
+          if [ -n "$BASE" ] && git rev-parse --verify --quiet "$BASE^{commit}" > /dev/null; then
+            args=(--base "$BASE")
+          else
+            echo "::warning::The shrink comparison of the new game's test-only list was skipped: the base '$BASE' is empty or not a commit in this checkout."
+          fi
+          uv run python tools/lib_game_members.py "${args[@]}"
+
       # No class reads or writes another class's var under src/ (designing-classes' "Fields are not API"),
       # except the reader file and field pairs tools/field_reads.txt lists, a list that only shrinks: --base is
       # the commit the list is compared with, so a line added to it fails unless its read only moved (its

@@ -39,9 +39,9 @@ usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMA
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
-  check              The format, what each crate may name and use (tools/lib_game_crates.py), clippy
-                     with every warning an error, for this machine and for the browser, and all tests. Goes on after a failure and ends
-                     with what failed.
+  check              The format, what each crate may name and use (tools/lib_game_crates.py), what only
+                     tests name (tools/lib_game_members.py), clippy with every warning an error, for this machine and for
+                     the browser, and all tests. Goes on after a failure and ends with what failed.
   check CRATE        The same for one crate, a folder under game/crates/.
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
   steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
@@ -332,6 +332,7 @@ else
 fi
 step "the format" rust fmt "${formatted[@]}" --check
 step "what each crate may name and use" uv run --project "$root" python "$root/tools/lib_game_crates.py" ${crate:+"$crate"}
+step "what only tests name" uv run --project "$root" python "$root/tools/lib_game_members.py" ${crate:+"$crate"}
 lint=(rust clippy --quiet --locked --no-deps --all-targets "${crates[@]}")
 step "clippy" "${lint[@]}" -- --deny warnings
 # Code that is compiled for the browser alone is seen here and nowhere else.

@@ -280,7 +280,7 @@ fn read_picture(root: &Path, path: &str, fixes_the_edges: bool) -> Result<Pictur
 
 /// A member's picture: its illustrated PNG in the default mode where one exists and has the size
 /// of its SVG, its own picture otherwise.
-fn member_picture(
+pub(crate) fn member_picture(
     root: &Path,
     member: &str,
     by_number: bool,

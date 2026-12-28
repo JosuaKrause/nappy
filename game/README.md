@@ -52,7 +52,9 @@ game asks by the plain names. The page takes the old game's flags as words of it
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
 The page is a debug build: the number keys, `M` and `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
-`?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view").
+`?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view"). `?frame-trace=1` keeps the bare
+time between any two pictures while she walks, and the same link saves it in the record's place. `?force=cyclist,5` sends
+that row to her every five seconds, and `?pelican=1` draws every rider as the pelican.
 **A run is kept at the plain address alone**: any word behind the `?` makes it a day tried out, which neither reads nor writes the
 save.
 
@@ -77,11 +79,23 @@ machine's own Rust or Cargo takes part. What it holds a crate to:
 | a `pub` field beside a closed one | nowhere | clippy |
 | a `pub` field on a struct that does not derive `Clone` | one whose every field is a borrow | `tools/lib_game_crates.py` |
 | an `allow` of one of clippy's rules above | nowhere | the compiler; in `shell` `tools/lib_game_crates.py` |
+| a read of a size the city is laid out by (a block, a sidewalk, a road, `tuning`'s): ask `lattice.sizes()` | `base`, where `CitySizes` reads them | the compiler: the constants are `pub(crate)` |
+| shutting a street, or building a closure: ask the closure planner | the files of `RULES` | `tools/lib_game_crates.py` |
+| a street lattice or the city's sizes made anew: take the lattice handed in | the root and the run's configuration | `tools/lib_game_crates.py` |
+| a place turned into a tile, or a tile into a place, by a tile's size, and the grid of no map: ask `map.grid()` | the files of `RULES` | `tools/lib_game_crates.py` |
+| a `static` that is written while the game runs, or a `thread_local!`: hand it in | the files of `RULES` | `tools/lib_game_crates.py` |
+| a `pub` item that nothing outside tests names: delete it | the lines of `tools/game_test_only_members.txt` | `tools/lib_game_members.py` |
+
+The rows of `RULES`, from the closures to the statics, stand at the end of `tools/lib_game_crates.py`: each names the
+files that may, with why, a listed file that no longer does its thing or is gone fails too, and code under
+`#[cfg(test)]` is not read.
 
 A lint, a table of a manifest or a file that a crate needs and the check does not know is added to the lists at the top
 of `tools/lib_game_crates.py`, in the pull request that needs it.
 
-**Not held**, since the checks are there against a slip and not against somebody who wants to get past them: a `pub`
+**Not held**: that one object never reads another's fields, where the fields are `pub(crate)` or the two types share a
+module (review holds it), and a length asked of the map's ground rule. Nor, since the checks are there against a slip
+and not against somebody who wants to get past them: a `pub`
 that a macro is handed (`$v:vis`), a file read while a test runs, and which zero comes back from `max`, `min` and
 `clamp` for `0.0` and `-0.0`, which Rust does not promise and a comparison to the bit may meet.
 

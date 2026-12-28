@@ -9,7 +9,7 @@ use base::floats::{is_equal_approx, maxf};
 use base::{
     CitySizes, EventKind, StreetLattice, TileType, VehicleFootprint, crowd_numbers, tuning,
 };
-use rows::event_def::SpawnMode;
+use rows::event_def::{Pavement, SpawnMode};
 use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, SidewalkStance, TakeSpec};
 use std::rc::Rc;
 
@@ -418,4 +418,23 @@ fn what_ends_the_day_is_kept_off_her_door_by_its_field_and_anything_else_by_its_
         deadly_past_its_body > 0 && heard_past_the_clearance > 0 && neither > 0,
         "{deadly_past_its_body} {heard_past_the_clearance} {neither}"
     );
+}
+
+/// Carried from `tests/test_events_placement.gd`: a row pinned to one side of a sidewalk lists no ground that has no
+/// sides, a square say, since none of that ground would ever be offered to it and the row would quietly be gone from
+/// it.
+#[test]
+fn a_pinned_row_lists_only_ground_that_has_sides() {
+    let catalogue = catalogue();
+    let mut asked = 0;
+    for row in every(&catalogue) {
+        if row.sidewalk_lane() == Pavement::Any {
+            continue;
+        }
+        for ground in row.ground_kinds() {
+            assert_eq!(ground, TileType::Sidewalk, "{}", row.id());
+            asked += 1;
+        }
+    }
+    assert!(asked >= 4, "{asked}");
 }

@@ -82,6 +82,11 @@ impl ParkCordon {
         Self::default()
     }
 
+    /// Whether one stands round a park, or is on its way there.
+    pub fn is_up(&self) -> bool {
+        self.block.is_some()
+    }
+
     pub(crate) fn read<'a>(&self, around: &'a AroundHer<'_>) -> Read<'a> {
         let block = self.block.unwrap_or_default();
         read(block, self.drawing, around)

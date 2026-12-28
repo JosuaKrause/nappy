@@ -10,11 +10,12 @@ use dawn_draws::DawnDraws;
 use dawn_phases::{Bags, Dawn, Dawning, Given, PartsOfADay, Standing};
 use facts::plan::placing::MastSite;
 use facts::{
-    CityMap, CityNow, DayPlan, DayStreets, EventPlan, FallPlaces, FireStreets, RegionPlan,
-    RoadClosure, RouteTree, RunState, Today,
+    CalmAreas, CityMap, CityNow, DayPlan, DayStreets, EventPlan, FallPlaces, FireStreets,
+    RegionPlan, RoadClosure, RouteTree, RunState, Today,
 };
 use picture_tables::PlacementPictures;
 use ports::{BuildsPlans, Dressing, Fronts};
+use rows::day_spec::Section;
 use rows::{DaySpec, EventCatalogue, PictureSizes};
 use seals::{DayToSeal, has_a_fall_on, named_mouth_notes};
 use std::rc::Rc;
@@ -128,6 +129,9 @@ pub(crate) struct Sites<'a> {
 /// nothing may change it in between.
 pub(crate) struct EventsToPlace {
     before: BeforeTheRows,
+    /// Whether what the run has done has a say: the marks it left, how far it is with the resistance, the parks it has used up.
+    /// **The last night knows nothing of it**: each of its rows is at its full heat, and each try is the same.
+    knows_the_run: bool,
     standing: Standing,
     rules: StreetRules,
     builds: Rc<dyn BuildsPlans>,
@@ -153,9 +157,20 @@ impl EventsToPlace {
         sealed: Vec<EventPlan>,
         (dressing, sites, sizes): (&dyn Dressing, Sites<'_>, &Rc<PictureSizes>),
     ) -> Self {
-        let (day, region) = (by.spec.day_number(), by.streets.region_plan());
+        // The run's day: a section of the escape has a number of its own, which is none of the calendar's.
+        let (day, region) = (by.run.day(), by.streets.region_plan());
+        let knows_the_run = by.spec.section_kind() == Section::None;
         let standing = Standing::of(sealed.clone(), region.wall_plans().to_vec());
-        let before = before_the_rows(by.city, by.run, day, by.rows, sealed, region);
+        let before = if knows_the_run {
+            before_the_rows(by.city, by.run, day, by.rows, sealed, region)
+        } else {
+            BeforeTheRows {
+                standing: sealed,
+                doors: Vec::new(),
+                calm: CalmAreas::of(by.city, &[], 0, &[]),
+                roadblock: None,
+            }
+        };
         let mut rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(sizes))))
             .with_poster_walls(sites.posters);
         if let Some(mast) = by.rows.mast() {
@@ -165,6 +180,7 @@ impl EventsToPlace {
         }
         Self {
             before,
+            knows_the_run,
             standing,
             rules,
             builds: Rc::new(PlanBuilder),
@@ -187,7 +203,7 @@ impl EventsToPlace {
         let given = Given {
             city,
             spec,
-            seed: run.day_rng(spec.day_number(), spec.events_stream()).seed(),
+            seed: run.day_rng(run.day(), spec.events_stream()).seed(),
             rows,
             walk: streets.walk(),
             tutorial: streets.tutorial(),
@@ -197,8 +213,16 @@ impl EventsToPlace {
             } else {
                 &[]
             },
-            scars: spend.scars(),
-            heat: run.resistance().progress(),
+            scars: if self.knows_the_run {
+                spend.scars()
+            } else {
+                &[]
+            },
+            heat: if self.knows_the_run {
+                run.resistance().progress()
+            } else {
+                0
+            },
             doors: &self.before.doors,
             fires: Some(streets.fires()),
             standing: &self.standing,
@@ -229,7 +253,14 @@ impl EventsToPlace {
             trace.note(note.kind, note.text.clone());
         }
         let parts = dawned.into_parts();
-        let plan = self.before.with_the_rows(&parts.0, region);
+        let plan = if self.knows_the_run {
+            self.before.with_the_rows(&parts.0, region)
+        } else {
+            let mut plans = self.before.standing;
+            plans.iter_mut().for_each(EventPlan::stand_as_a_seal);
+            plans.extend_from_slice(parts.0.placements());
+            DayPlan::of_the_escape(plans, self.before.calm, Vec::new())
+        };
         Planned {
             plan,
             parts: Some(parts),
