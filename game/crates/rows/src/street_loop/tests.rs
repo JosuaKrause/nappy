@@ -472,7 +472,10 @@ fn the_fences_posts_are_cut_where_they_stand() {
             "a post or a sign is sorted on its last line"
         );
         let (from, to) = (shown.position.x() as i64, shown.end().x() as i64);
-        let outer = feet.keys().copied().find(|&column| column >= from && column < to);
+        let outer = feet
+            .keys()
+            .copied()
+            .find(|&column| column >= from && column < to);
         match outer {
             None => signs += 1,
             Some(outer) => {

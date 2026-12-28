@@ -430,11 +430,7 @@ fn from_the_figure(art: &drawn_art::Picture, is_mirrored: bool, at: Vec2) -> f64
     let mut nearest = f64::INFINITY;
     for x in ax - 4..ax + 5 {
         for y in ay - 4..ay + 5 {
-            let shown_at = if is_mirrored {
-                art.width() - 1 - x
-            } else {
-                x
-            };
+            let shown_at = if is_mirrored { art.width() - 1 - x } else { x };
             if art.shows(shown_at, y, SOLID) {
                 let middle = Vec2::new(x as f64 + 0.5, y as f64 + 0.5);
                 nearest = base::floats::minf(nearest, at.distance_to(middle));
@@ -477,8 +473,8 @@ fn a_lead_meets_the_hand_and_the_collar_in_every_picture() {
                     }
                     let art = drawn_art::picture(&named);
                     asked += 1;
-                    let stands = Vec2::new(art.width() as f64 * 0.5, art.height() as f64)
-                        - figure.foot();
+                    let stands =
+                        Vec2::new(art.width() as f64 * 0.5, art.height() as f64) - figure.foot();
                     let at = stands + leash::point(table, way);
                     let far = from_the_figure(&art, figure.is_mirrored(pose, way), at);
                     if far > TOUCHES + bobs {

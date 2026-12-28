@@ -99,14 +99,21 @@ fn the_pages_hold_every_member_and_nothing_else(regions: &serde_json::Map<String
         for member in &record.members {
             let name = membership::region_name(member);
             let on = regions.get(&name).map(|region| region["group"].as_str());
-            assert_eq!(on, Some(Some(group.as_str())), "{member} is not on its page");
+            assert_eq!(
+                on,
+                Some(Some(group.as_str())),
+                "{member} is not on its page"
+            );
             listed.insert(name);
         }
     }
     assert!(listed.len() > 1000, "only {} members", listed.len());
     // The one picture that is drawn and not read, at the size its shape lays it.
     let oval = &regions[shadow::NAME];
-    assert_eq!((oval["size"][0].as_i64(), oval["size"][1].as_i64()), (Some(96), Some(96)));
+    assert_eq!(
+        (oval["size"][0].as_i64(), oval["size"][1].as_i64()),
+        (Some(96), Some(96))
+    );
     let strangers: Vec<&String> = regions
         .keys()
         .filter(|name| {
@@ -148,7 +155,10 @@ fn every_page_is_full_and_near_square_enough(
         let count = f64::from(u32::try_from(sizes.len()).unwrap());
         let floor = (52.0 + 5.0 * count.ln()).clamp(35.0, 90.0);
         let fill = 100.0 * bordered / (wide * high);
-        assert!(fill >= floor, "{group}: {fill:.1} percent filled, under {floor:.1}");
+        assert!(
+            fill >= floor,
+            "{group}: {fill:.1} percent filled, under {floor:.1}"
+        );
         let aspect = wide.max(high) / wide.min(high);
         let ceiling = (1.0 + longest / bordered.sqrt()).max(1.8);
         assert!(aspect <= ceiling, "{group}: {wide} by {high} px");
@@ -175,7 +185,7 @@ fn no_two_pictures_of_a_page_lie_over_each_other(regions: &serde_json::Map<Strin
                 .iter()
                 .take_while(|(b, _)| b[0] - 1 < a[0] + a[2] + 1);
             for &(b, other) in near {
-                let is_apart = b[1] - 1 >= a[1] + a[3] + 1 || a[1] - 1 >= b[1] + b[3] + 1;
+                let is_apart = b[1] > a[1] + a[3] + 1 || a[1] > b[1] + b[3] + 1;
                 assert!(
                     is_apart || within(a, b) || within(b, a),
                     "{page}: {name} {a:?} and {other} {b:?} lie over each other"

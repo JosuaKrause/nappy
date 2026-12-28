@@ -133,10 +133,7 @@ fn pixels_of(hole: Rect) -> impl Iterator<Item = (i64, i64)> {
 /// The alpha of a picture at a place measured from its ground point, 0 where the picture has ended.
 fn alpha_at(art: &Picture, a_loop: &Loop, x: i64, y: i64) -> u8 {
     let point = a_loop.ground_point();
-    let (x, y) = (
-        floori(x as f64 + point.x()),
-        floori(y as f64 + point.y()),
-    );
+    let (x, y) = (floori(x as f64 + point.x()), floori(y as f64 + point.y()));
     if art.has(x, y) { art.pixel(x, y)[3] } else { 0 }
 }
 
@@ -227,7 +224,10 @@ fn the_bars_stand_between_the_room_and_the_flame() {
                 }
             }
         }
-        assert!(over_the_foot > 0, "{flame:?}: no bar before the fire in the room");
+        assert!(
+            over_the_foot > 0,
+            "{flame:?}: no bar before the fire in the room"
+        );
         if flame != Flame::Inside {
             assert_eq!(
                 over_the_flame, 0,
@@ -278,7 +278,10 @@ fn a_fire_that_stays_inside_is_behind_its_bars() {
             behind_high_up += usize::from((y as f64) < middle && is_flame(without.pixel(px, py)));
         }
     }
-    assert!(behind_high_up > 0, "no fire behind the upper part of the bars");
+    assert!(
+        behind_high_up > 0,
+        "no fire behind the upper part of the bars"
+    );
     assert_eq!(over_a_bar, 0, "px of bar lost to a fire that stays inside");
 }
 
@@ -488,7 +491,12 @@ fn no_windows_flame_runs_into_the_fire_on_the_roof() {
         Opening::BarredInStone,
     ] {
         let touching: BTreeMap<Flame, BTreeSet<i64>> = FLAMES_OF_A_WINDOW
-            .map(|flame| (flame, where_they_touch(&flame_of(&window(which, flame)), &hole)))
+            .map(|flame| {
+                (
+                    flame,
+                    where_they_touch(&flame_of(&window(which, flame)), &hole),
+                )
+            })
             .into_iter()
             .collect();
         assert!(

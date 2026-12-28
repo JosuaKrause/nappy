@@ -70,8 +70,14 @@ fn what_a_closure_leaves_in_the_road_lies_the_way_it_is_named() {
         let across = member(&format!("art/closures/{cause}.svg"));
         let down = member(&format!("art/closures/{cause}_vertical.svg"));
         let (wide, tall) = (shown(&across, 1), shown(&down, 1));
-        assert!(wide.w > wide.h, "{cause}: it does not lie across the screen");
-        assert!(tall.h > tall.w, "{cause}_vertical: it does not lie down the screen");
+        assert!(
+            wide.w > wide.h,
+            "{cause}: it does not lie across the screen"
+        );
+        assert!(
+            tall.h > tall.w,
+            "{cause}_vertical: it does not lie down the screen"
+        );
         assert!(
             down.height >= across.width,
             "{cause}_vertical: {} px tall holds no {} px of road",
@@ -140,7 +146,12 @@ fn a_prop_sits_on_the_point_it_is_drawn_from() {
 #[test]
 fn the_grass_layers_keep_their_tile_and_the_base_covers_it() {
     let layer = |name: &str| member(&format!("art/tiles/layers/{name}.svg"));
-    for name in ["grass_base", "grass_feature_a", "grass_feature_b", "grass_feature_c"] {
+    for name in [
+        "grass_base",
+        "grass_feature_a",
+        "grass_feature_b",
+        "grass_feature_c",
+    ] {
         let picture = layer(name);
         assert_eq!((picture.width, picture.height), (32, 32), "{name}");
         let (least, most) = alphas(&picture);
@@ -191,8 +202,7 @@ fn the_pelican_has_no_png() {
             continue;
         };
         views += 1;
-        let transfer =
-            membership::illustrated_path(&format!("art/events/{file}")).expect("an SVG");
+        let transfer = membership::illustrated_path(&format!("art/events/{file}")).expect("an SVG");
         assert!(!root().join(&transfer).exists(), "{transfer}");
     }
     assert!(views >= 10, "only {views} pictures of the pelican");
@@ -224,7 +234,10 @@ fn every_svg_has_a_transfer_of_its_own_name() {
         };
         let stem = |path: &str| Path::new(path).file_stem().map(ToOwned::to_owned);
         assert_eq!(stem(member), stem(&transfer), "{member}");
-        assert!(claimed.insert(transfer.clone()), "two sources at {transfer}");
+        assert!(
+            claimed.insert(transfer.clone()),
+            "two sources at {transfer}"
+        );
     }
     assert!(claimed.len() > 300, "only {} SVGs", claimed.len());
     for view in ["thing_side", "thing_side_b", "thing_front_diagonal"] {

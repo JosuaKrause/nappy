@@ -96,7 +96,10 @@ fn the_pages_hold_nothing_but_what_rows_name() {
         let members = members_of(page);
         assert!(!members.is_empty());
         for name in members {
-            assert!(named.contains(&name), "{name} is on {page} and no row names it");
+            assert!(
+                named.contains(&name),
+                "{name} is on {page} and no row names it"
+            );
         }
     }
 }

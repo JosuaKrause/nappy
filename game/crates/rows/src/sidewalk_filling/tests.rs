@@ -125,9 +125,7 @@ fn it_reaches_as_far_along_its_street_as_it_is_drawn_and_no_further() {
                     let here = filling.at(place, toward);
                     let art = drawn_art::picture(&here.picture());
                     let whole = (0, 0, art.width(), art.height());
-                    let solid = art
-                        .rect_within(whole, SOLID + 1)
-                        .expect("something solid");
+                    let solid = art.rect_within(whole, SOLID + 1).expect("something solid");
                     let box_ = Rect::at(solid.position - here.middle(), solid.size);
                     let ends = if runs_up {
                         Vec2::new(-box_.position.y(), box_.end().y())

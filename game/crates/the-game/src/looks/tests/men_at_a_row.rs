@@ -10,9 +10,7 @@
 
 use super::*;
 use base::{Cell, CellRect, GroundShape};
-use facts::plan::barriers::{
-    alley_mouth_body_reach, place_hard_on, sealed_draft, sealed_variant,
-};
+use facts::plan::barriers::{alley_mouth_body_reach, place_hard_on, sealed_draft, sealed_variant};
 use facts::ways::dug_up::StreetSpread;
 use facts::{CityDraft, CityMap, CityNow, EventPlan, Today, WorldMap, hut_doorway};
 use paint::Shape;
@@ -65,7 +63,8 @@ struct Laid {
 fn streets(lattice: &StreetLattice, alleys: &[CellRect]) -> CityMap {
     let letter = |x: i32, y: i32| {
         let off = lattice.offsets_at(Cell::new(x, y));
-        let road = |vertical: bool, at: i32| at >= 0 && lattice.streets(vertical).is_road(at.into());
+        let road =
+            |vertical: bool, at: i32| at >= 0 && lattice.streets(vertical).is_road(at.into());
         if road(true, off.x) || road(false, off.y) {
             '='
         } else if off.x >= 0 || off.y >= 0 {
@@ -201,8 +200,8 @@ fn check(what: &str, made: &Made, map: &CityMap, day: i64, bodies: &[Body], men:
             .drawn_rect()
             .expect("a man is drawn");
         let top = him.on.position.y() + shown.position.y();
-        let stands_behind = !seen[0].axis.y().abs().gt(&seen[0].axis.x().abs())
-            && feet < seen[0].body_place.y();
+        let stands_behind =
+            !seen[0].axis.y().abs().gt(&seen[0].axis.x().abs()) && feet < seen[0].body_place.y();
         let first = bodies[0].plan.row();
         let is_checkpoint = first.detains_her() || first.is_a_boom();
         let (left, right) = (him.on.position.x() as i64, him.on.end().x().ceil() as i64);
@@ -315,9 +314,7 @@ fn nothing_of_a_roadblock_or_a_checkpoint_is_drawn_over_a_man_before_it() {
             check(&what, &made, &map, day, &wall, 4);
             let mut mouth = sealed_draft(&by("roadblock"), true);
             let reach = alley_mouth_body_reach(&lattice, !runs_up);
-            mouth.body = by("roadblock")
-                .body()
-                .reshaped(GroundShape::point(reach));
+            mouth.body = by("roadblock").body().reshaped(GroundShape::point(reach));
             let mouth = EventPlan::new(&mouth.build(), middle_of(in_a_block), &[]);
             let what = format!("{whose}, an alley's mouth");
             check(&what, &made, &with_an_alley, day, &[Body::of(mouth)], 2);

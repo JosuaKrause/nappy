@@ -192,7 +192,11 @@ fn a_table_that_is_none_is_said_to_be_so() {
 /// no other. What the bake composes from layers is on it by the layers alone.
 #[test]
 fn the_grounds_page_holds_what_the_ground_is_drawn_from_and_no_other() {
-    let composed = [ground_tiles::GRASS, ground_tiles::FOREST, ground_tiles::MOUNTAIN];
+    let composed = [
+        ground_tiles::GRASS,
+        ground_tiles::FOREST,
+        ground_tiles::MOUNTAIN,
+    ];
     let wanted: BTreeSet<String> = super::GROUND
         .iter()
         .filter(|(number, _)| !composed.contains(number))
@@ -229,8 +233,8 @@ fn every_floor_of_the_ground_covers_its_cell() {
             continue;
         }
         let art = drawn_art::picture(named);
-        let is_holed = (0..art.height())
-            .any(|y| (0..art.width()).any(|x| art.pixel(x, y)[3] < 253));
+        let is_holed =
+            (0..art.height()).any(|y| (0..art.width()).any(|x| art.pixel(x, y)[3] < 253));
         if is_holed {
             holed.push(named);
         }

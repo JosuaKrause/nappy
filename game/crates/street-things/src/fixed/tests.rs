@@ -1,5 +1,6 @@
 //! What is fixed for the run: where it stands, what it looks like and what hides it.
 
+use super::{HEAD_FEET, HEAD_SHADOW_FOOT, WALK_FEET, WALK_FIGURES, WALK_SHADOW_FOOT, foot_in};
 use crate::StreetThings;
 use crate::tests::{
     city, drawn, kept_to_each_side, laid_on, left_out_just_beyond, names, pictures, show_only,
@@ -11,7 +12,6 @@ use paint::{DrawList, FakePictures, Layer, Look, PictureNow, Shape, Shine};
 use ports::SolidThings;
 use rows::city_kit::drawn_art::{self, SOLID};
 use rows::{PictureSizes, city_kit, fixture, fixture_kinds, tree_pictures};
-use super::{HEAD_FEET, HEAD_SHADOW_FOOT, WALK_FEET, WALK_FIGURES, WALK_SHADOW_FOOT, foot_in};
 
 #[test]
 fn a_fallen_tree_leaves_its_row_with_its_bed() {

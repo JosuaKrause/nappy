@@ -195,17 +195,23 @@ fn what_lies_beside_the_trench_stands_and_the_trench_is_under_all() {
             lying += 1;
         }
     }
-    assert!(standing > 2, "the cones and the heaps stand ({standing} pieces)");
+    assert!(
+        standing > 2,
+        "the cones and the heaps stand ({standing} pieces)"
+    );
     assert!(lying > 0, "the trench lies under whoever leans over it");
 }
 
 /// Which piece of a row is the sign's: the one that reaches over the feet of several trestles.
 fn the_sign_of(shown: &Picture) -> usize {
     let height = |n: usize| shown.pieces()[n].parts()[0].size.y();
-    (0..shown.pieces().len()).fold(
-        0,
-        |tallest, n| if height(n) > height(tallest) { n } else { tallest },
-    )
+    (0..shown.pieces().len()).fold(0, |tallest, n| {
+        if height(n) > height(tallest) {
+            n
+        } else {
+            tallest
+        }
+    })
 }
 
 /// **The sign is in one piece whole**, and so no trestle's piece has a pixel of it. The two rows are the same

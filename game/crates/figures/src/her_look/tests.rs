@@ -740,7 +740,10 @@ fn the_strollers_wheels_end_level_with_the_shoes() {
             + STROLLER_BELOW_THE_GROUND
             + STROLLER_PLACES[way].y();
         for parent in ["mother", "father"] {
-            let named = format!("illustrated/{parent}/stand_{}", sixteen_direction::WAYS[way]);
+            let named = format!(
+                "illustrated/{parent}/stand_{}",
+                sixteen_direction::WAYS[way]
+            );
             let shoes = solid_bottom(&named) + PUSHING_BELOW_THE_GROUND;
             assert_eq!(
                 stroller, shoes,

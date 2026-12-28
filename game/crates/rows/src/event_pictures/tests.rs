@@ -1,5 +1,6 @@
 use super::*;
 use crate::EventCatalogue;
+use crate::barrier_kit::Force;
 use base::{CitySizes, Json, StreetLattice};
 use std::collections::BTreeSet;
 use std::rc::Rc;
@@ -20,15 +21,24 @@ fn a_wide_scene_faces_its_street() {
 #[test]
 fn every_picture_a_row_can_draw_is_on_a_page() {
     let file = crate::test_art::json("assets/atlases/membership.json");
-    let groups = file.get("groups").and_then(Json::as_record).expect("groups");
+    let groups = file
+        .get("groups")
+        .and_then(Json::as_record)
+        .expect("groups");
     let mut on_a_page = BTreeSet::new();
+    // A group by number holds no colors of its own, and what a badge shows small is shown in its colors.
+    let mut by_number = BTreeSet::new();
     for group in groups.values() {
+        let numbered = group.get("by_number").and_then(Json::as_bool) == Some(true);
         for list in ["members", "members_png"] {
             let members = group.get(list).and_then(Json::as_list).unwrap_or(&[]);
             on_a_page.extend(members.iter().filter_map(Json::as_str).filter_map(|file| {
                 let (name, _) = file.strip_prefix("art/")?.rsplit_once('.')?;
                 Some(name.to_owned())
             }));
+            if numbered {
+                by_number.extend(members.iter().filter_map(Json::as_str).map(str::to_owned));
+            }
         }
     }
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
@@ -40,6 +50,17 @@ fn every_picture_a_row_can_draw_is_on_a_page() {
             asked += 1;
             if !on_a_page.contains(&picture) {
                 absent.insert(format!("{} of {}", picture, row.id()));
+            }
+        }
+    }
+    for row in rows.all().iter().filter(|row| row.picture() != Look::None) {
+        for force in [Force::Police, Force::Army] {
+            let badge = silhouette_of(row.picture(), force);
+            assert!(!badge.is_empty(), "{} has nothing for its badge", row.id());
+            for part in badge {
+                if !on_a_page.contains(&part) || by_number.iter().any(|file| file.contains(&part)) {
+                    absent.insert(format!("the badge {part} of {}", row.id()));
+                }
             }
         }
     }
