@@ -34,7 +34,8 @@ impl Part {
         Self::Basement,
     ];
 
-    /// Its word, which `--start-escape` takes.
+    /// Its name, as the old game names its places. `--start-escape` has words of its own, which
+    /// [`crate::Building::start_in`] takes.
     pub fn name(self) -> &'static str {
         match self {
             Self::HallwaySecond => "hallway_second",

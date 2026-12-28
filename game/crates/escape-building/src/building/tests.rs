@@ -62,17 +62,50 @@ fn the_steps_below_the_fire_stop_whoever_comes_near_and_nobody_else() {
 }
 
 #[test]
-fn she_starts_at_her_own_door_and_a_word_puts_her_in_its_part() {
+fn she_starts_at_her_own_door_on_the_upper_floor() {
     let here = building();
     assert_eq!(here.start(), here.tile_to_world(here.plan.start));
     assert_eq!(here.part_at(here.start()), Some(Part::HallwaySecond));
-    for part in Part::ALL {
-        let at = here.start_in(part.name());
-        assert_eq!(here.part_at(at), Some(part));
-        assert!(here.is_walkable(here.world_to_tile(at)));
-        assert!(here.plan.door_on(here.world_to_tile(at)).is_none());
+}
+
+#[test]
+fn each_of_the_flags_words_for_a_part_puts_her_in_it_and_off_every_door() {
+    let here = building();
+    for (word, part) in [
+        ("stairwell:left", Part::StairwellLeft),
+        ("stairwell:right", Part::StairwellRight),
+        ("floor:1", Part::HallwayFirst),
+        ("lobby", Part::Lobby),
+        ("basement", Part::Basement),
+    ] {
+        let at = here.start_in(word).expect(word);
+        assert_eq!(here.part_at(at), Some(part), "{word}");
+        assert!(here.is_walkable(here.world_to_tile(at)), "{word}");
+        assert!(
+            here.plan.door_on(here.world_to_tile(at)).is_none(),
+            "{word}"
+        );
     }
-    assert_eq!(here.start_in("a word it does not know"), here.start());
+}
+
+#[test]
+fn the_flags_word_for_the_city_is_no_place_in_the_building() {
+    assert_eq!(building().start_in("city"), None);
+}
+
+/// A part's name is none of the flag's words.
+#[test]
+fn any_other_word_and_a_bare_flag_begin_at_her_own_door() {
+    let here = building();
+    for word in [
+        "",
+        "floor:2",
+        "stairwell_left",
+        "hallway_first",
+        "a typing slip",
+    ] {
+        assert_eq!(here.start_in(word), Some(here.start()), "{word:?}");
+    }
 }
 
 #[test]

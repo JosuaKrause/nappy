@@ -92,7 +92,9 @@ fn building() -> Building {
 
 /// The first tile's corner of a stairwell, from the place on its top landing, which is its tile (1, 2).
 fn corner(building: &Building, side: &str) -> Vec2 {
-    let at = building.start_in(&format!("stairwell_{side}"));
+    let at = building
+        .start_in(&format!("stairwell:{side}"))
+        .expect("a part of the building");
     building.tile_to_world(building.world_to_tile(at) - Cell::new(1, 2)) - Vec2::new(16.0, 16.0)
 }
 
@@ -233,7 +235,8 @@ fn the_steps_below_the_fire_stop_her_and_let_her_go_back() {
     let here = building();
     let fire = the_fire(&here);
     let burning = burning_below(fire).grow(tuning::PLAYER_BODY_RADIUS - 1.0);
-    let start = here.start_in("stairwell_left:landing_lobby");
+    // The landing below the stairs' door to the lobby.
+    let start = middle(&here, "left", 1, 16);
     let diagonal = std::f64::consts::FRAC_1_SQRT_2;
     let mut walker = Walker::at(start);
     for way in [

@@ -193,6 +193,15 @@ fn no_part_is_walked_to_from_another_and_all_the_floor_is_reached_through_the_do
     assert_eq!(reached.len(), walkable.count());
 }
 
+/// The notch down to the basement is right in front of the entrance that is barred, and the lobby's own place is beside it.
+#[test]
+fn the_way_down_to_the_basement_lies_in_front_of_the_barred_entrance() {
+    let plan = Layout::laid();
+    let down = plan.door("lobby:basement").expect("the door").tile;
+    assert_eq!(down, plan.entrance + Cell::DOWN);
+    assert_eq!(plan.start_of(Part::Lobby), down + Cell::RIGHT);
+}
+
 /// The stair down to the basement is seen from the front: one level tile, straight on.
 #[test]
 fn the_way_into_the_basement_is_a_level_stair_straight_on() {

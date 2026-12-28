@@ -170,7 +170,11 @@ fn a_black_that_ends_exactly_takes_her_through_at_the_next_picture_with_all_of_i
 fn the_light_is_that_of_the_part_she_stands_in_from_the_first_picture_on() {
     let mut walk = Walk::begun();
     assert_eq!(walk.doors.lit_for(), Some(Part::HallwaySecond));
-    walk.stand(walk.building.start_in("basement"), 0.1);
+    let basement = walk
+        .building
+        .start_in("basement")
+        .expect("a part of the building");
+    walk.stand(basement, 0.1);
     assert_eq!(walk.doors.lit_for(), Some(Part::Basement));
 }
 
@@ -218,4 +222,40 @@ fn half_a_pixel_on_the_doors_own_tile_is_no_turning_back() {
     walk.is_chased = true;
     walk.stand(walk.her + Vec2::new(0.0, -0.5), 0.4);
     assert_eq!(walk.told.len(), 1);
+}
+
+/// Where she stands is where the door has put her, from that picture on: with somebody after her too, she has not stepped
+/// from the door she went in at onto the one she came out of.
+#[test]
+fn with_somebody_after_her_standing_where_a_door_put_her_takes_her_nowhere() {
+    let ids: Vec<&str> = Walk::begun()
+        .building
+        .plan
+        .doors
+        .iter()
+        .map(|door| door.id)
+        .collect();
+    for id in ids {
+        let mut walk = Walk::begun();
+        walk.is_chased = true;
+        walk.stand(walk.at_door(id), 0.8);
+        walk.stand(walk.her, 1.0);
+        assert_eq!(walk.told.len(), 1, "{id}");
+    }
+}
+
+/// The light goes over in the picture that puts her down, under the black, and not one picture later.
+#[test]
+fn the_picture_that_puts_her_behind_a_door_is_lit_for_the_part_she_is_put_in() {
+    let mut walk = Walk::begun();
+    let door = walk.at_door("hallway_second:left");
+    let mut lit = Vec::new();
+    while walk.told.is_empty() {
+        walk.doors
+            .picture(&walk.building, door, false, PICTURE, &mut walk.told);
+        lit.push(walk.doors.lit_for());
+        assert!(lit.len() < 20, "no door took her");
+    }
+    assert_eq!(lit.pop(), Some(Some(Part::StairwellLeft)));
+    assert!(lit.iter().all(|part| *part == Some(Part::HallwaySecond)));
 }

@@ -103,12 +103,24 @@ impl Building {
         self.tile_to_world(self.plan.start)
     }
 
-    /// Where `--start-escape` puts her for this word: in that part, or at the landing below that door of the stairs. At her
-    /// own door for a word it does not know.
-    pub fn start_in(&self, part: &str) -> Vec2 {
-        self.plan
-            .place(part)
-            .map_or_else(|| self.start(), |tile| self.tile_to_world(tile))
+    /// Where `--start-escape`'s word begins the escape in the building: in the part that `stairwell:left`,
+    /// `stairwell:right`, `floor:1` (the hallway below her own), `lobby` or `basement` names, never on a door, and at her
+    /// own door for any other word, a bare flag's empty one among them. None for `city`, which is no place in here: the
+    /// escape then begins with its city section.
+    ///
+    /// The word is for the first walk of a sitting alone: a lost section begins at [`Building::start`]. Replaces
+    /// `_escape_part_for()` of `src/main.gd`.
+    pub fn start_in(&self, word: &str) -> Option<Vec2> {
+        let part = match word {
+            "city" => return None,
+            "stairwell:left" => Part::StairwellLeft,
+            "stairwell:right" => Part::StairwellRight,
+            "floor:1" => Part::HallwayFirst,
+            "lobby" => Part::Lobby,
+            "basement" => Part::Basement,
+            _ => Part::HallwaySecond,
+        };
+        Some(self.tile_to_world(self.plan.start_of(part)))
     }
 
     /// The ground the camera stays in.

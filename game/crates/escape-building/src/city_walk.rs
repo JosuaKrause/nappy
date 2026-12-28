@@ -1,5 +1,5 @@
 //! **The two ways out of the city**, from the building's side door: one to the tunnel in the north, one to the bridge in the
-//! south, each by three calm places. Replaces `src/finale/finale_planner.gd`.
+//! south, each by at most three calm places. Replaces `src/finale/finale_planner.gd`.
 //!
 //! A day grows many routes, so that it can be won whichever way she goes. The escape has one way out, so each of these is a
 //! single walk, and the second keeps off every cell of the first. No way goes through an alley, nor through a calm place it
@@ -11,7 +11,8 @@ use facts::map::tiles::Tile;
 use facts::plan::placing::runs_through;
 use facts::{CityMap, CityNow, EscapeWalk, ReachabilityGrid, WorldMap};
 
-/// How many calm places each way stops at.
+/// The most calm places each way stops at. A city with fewer than six gives each way half of them, as most cities do on
+/// the last night, when many parks are taken.
 const PARKS_EACH: usize = 3;
 /// The smallest calm ground that is a place, in tiles: a courtyard. Less is a corner of one, too small to walk in.
 const SMALLEST_CALM_AREA: usize = 16;
@@ -33,7 +34,9 @@ pub struct Chain {
     pub cells: OrderedSet<Cell>,
     /// Every step of it, as the grid's nodes.
     pub nodes: Vec<i64>,
-    /// Whether every leg of it could be walked. So in every city the generator makes.
+    /// Whether every leg of it could be walked. So in a city as the generator makes it, and **not in every city on the last
+    /// night's ground**, the one she walks: in a few the way to the bridge is the door's cell alone, with one calm place
+    /// counted that it never reaches (city 61017 is one). The old game answers the same: a fault carried over.
     pub is_whole: bool,
 }
 

@@ -96,7 +96,10 @@ fn the_plan_is_the_old_games() {
     let words = Part::ALL.map(Part::name).into_iter();
     let ours = words
         .chain(["stairwell_right:landing_first", "nowhere"])
-        .map(|word| format!("part {word} {}", v(here.start_in(word))));
+        .map(|word| {
+            let tile = plan.place(word).unwrap_or(plan.start);
+            format!("part {word} {}", v(here.tile_to_world(tile)))
+        });
     hold(&["part"], &ours.collect::<Vec<_>>());
     let ours = format!(
         "start {} exit {} size {} rubble {} entrance {}",
@@ -222,6 +225,7 @@ fn who_is_inside_stands_and_comes_as_in_the_old_game() {
         None,
     ));
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let begun_at = |word| here.start_in(word).expect("a part of the building");
     let ours: Vec<String> = inside::plans(&rows, &here)
         .iter()
         .map(|plan| {
@@ -236,8 +240,8 @@ fn who_is_inside_stands_and_comes_as_in_the_old_game() {
                 n(plan.arrives_aged()),
                 n(plan.comes_after_it()),
                 plan.is_stepped_onto(Vec2::ZERO, door).to_string(),
-                plan.stays_off(here.start_in("stairwell_right")).to_string(),
-                plan.stays_off(here.start_in("lobby")).to_string(),
+                plan.stays_off(begun_at("stairwell:right")).to_string(),
+                plan.stays_off(begun_at("lobby")).to_string(),
             ]
             .join(" ")
         })

@@ -557,3 +557,53 @@ fn a_long_calm_place_counts_by_its_middle() {
     );
     assert!(enters(&map, tunnel, others[0]) && enters(&map, tunnel, others[1]));
 }
+
+/// The door's own cell is on both ways, the way to the bridge included. Here it is the only ground that joins the north of
+/// the city with the south, and the way to the bridge begins to the north, at a park west of her block: it walks the cell
+/// again to get south.
+#[test]
+fn the_way_to_the_bridge_walks_the_cell_of_her_door_again() {
+    let lattice = lattice();
+    let block = lattice.block_rect(HOME);
+    let door = Cell::new(block.position.x - 1, block.position.y + block.size.y / 2);
+    let parks = [
+        Cell::new(7, 0),
+        Cell::new(7, 1),
+        Cell::new(8, 2),
+        Cell::new(2, 4),
+        Cell::new(8, 7),
+        Cell::new(2, 8),
+    ];
+    let mut draft = drawn(&parks);
+    // A wall right across the city below the door, open over the width of its sidewalk alone.
+    let (width, row) = (lattice.map_tiles().x, door.y + 2);
+    draft.fill_rect(CellRect::new(0, row, door.x - 1, 2), TileType::Building);
+    draft.fill_rect(
+        CellRect::new(door.x + 1, row, width - door.x - 1, 2),
+        TileType::Building,
+    );
+    let map = draft.finish();
+    let route = route(&map);
+    let [tunnel, bridge] = route.chains();
+    assert!(tunnel.is_whole && bridge.is_whole);
+    let cells = map.route_cells();
+    let grid_of = |tile: Cell| cells.cell_of(tile);
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &CityState::new());
+    let grid = ReachabilityGrid::build(
+        CityNow {
+            map: &map,
+            today: &today,
+        },
+        None,
+    );
+    let at_the_door = bridge
+        .nodes
+        .iter()
+        .filter(|node| grid.cell_of(**node) == grid_of(door))
+        .count();
+    assert!(
+        at_the_door >= 2,
+        "from the door, and past it: {at_the_door}"
+    );
+}
