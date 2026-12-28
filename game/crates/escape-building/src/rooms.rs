@@ -117,12 +117,10 @@ impl Rooms {
     /// Draws what of the building is in view, its windows lit or dark, under the light the list was begun with.
     pub fn draw(&self, windows_flash: bool, list: &mut DrawList) {
         let step = (self.going_for * PICTURES_A_SECOND) as i64;
-        for laid in self
-            .laid
-            .iter()
-            .filter(|laid| list.shows(laid.on))
-            .collect::<Vec<_>>()
-        {
+        for laid in &self.laid {
+            if !list.shows(laid.on) {
+                continue;
+            }
             let mut drawn = laid.drawn.clone();
             match &laid.does {
                 Does::Nothing => {}
