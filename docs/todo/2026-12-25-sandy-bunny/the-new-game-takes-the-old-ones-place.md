@@ -14,6 +14,6 @@
 - #2762, what shuts a whole street, as models: the fallen tree and what is left of it (curly-walrus);
 - #2748, lit windows shine at dusk (round-walrus), once the player has said whether they should.
 
-Then the entries that wait with the line `after: 2026-12-25-sandy-bunny`, by their bands.
+Then the entries that wait with the line `after: 2026-12-25-sandy-bunny`, by their bands, among them the faults of the old game that the new one carries over on purpose ([2026-12-28-lilac-osprey](../2026-12-28-lilac-osprey/README.md)).
 
 **Done when** the player has said that the new game takes the place, both addresses show it, and nothing in the repository starts Godot.
