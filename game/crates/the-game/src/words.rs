@@ -4,7 +4,8 @@ use rows::RunConfig;
 
 /// What stands behind `?` in the address, read as the old game's flags: `?daylight=0.1&controls=joystick` is
 /// `--daylight 0.1 --controls joystick`. **This page is for trying the new game out**, so it takes every flag; the page
-/// players open takes those the old one does.
+/// players open takes those the old one does, from the switch on
+/// (docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md).
 pub fn run_config(query: &str) -> RunConfig {
     let mut args = Vec::new();
     for pair in query.trim_start_matches('?').split('&') {

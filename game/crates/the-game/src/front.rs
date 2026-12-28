@@ -6,6 +6,7 @@ use crate::{Made, Play};
 use base::screen::DESIGN_SIZE;
 use controls::Controls;
 use day_flow::{Mode, Moment};
+use facts::RunState;
 use paint::DrawList;
 use ports::{LiveEvents, ScreenFit, ScreenInput, Told};
 use rows::RunConfig;
@@ -79,12 +80,15 @@ impl Front {
     }
 
     /// `since_restart` is how many seconds ago the last run was thrown away, for a title that stands where one was. Each restart
-    /// makes everything anew, so no title follows a run it could speak of.
-    pub fn open_the_title(&mut self, since_restart: Option<f64>) {
+    /// makes everything anew, so no title follows a run it could speak of. Over a run that `is_saved` the mode is chosen, and
+    /// named where a new one's is asked.
+    pub fn open_the_title(&mut self, since_restart: Option<f64>, run: &RunState, is_saved: bool) {
         self.title.open(TitleOpens {
+            again: false,
+            new_game: !is_saved,
+            mode_decided: is_saved,
+            in_hard_mode: run.in_hard_mode(),
             since_restart,
-            new_game: true,
-            ..TitleOpens::default()
         });
     }
 
