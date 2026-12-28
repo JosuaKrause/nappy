@@ -1,12 +1,15 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. A van that is loud: from the side, two sound strokes before it.
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A van that is loud: from the side, two sound strokes before it. After the German symbols of vehicles: a body in one piece,
+     its window cut out, and the wheels set off from it.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
-  <path d="M30 5.5 L55 48.5 L5 48.5 Z" fill="#d2232a" stroke="#d2232a" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M12.6 42.6 L16.6 31.8 Q17 30.6 18.4 30.6 H27.6 Q29 30.6 29.8 31.8 L32.2 35.8 L35.6 37 Q37 37.6 37 39 V42.6 Z" fill="#1b1920"/>
-  <path d="M25.2 33 H27.6 L29.6 36.4 H25.2 Z" fill="#fbf9f2"/>
-  <circle cx="18.6" cy="43.2" r="3.6" fill="#1b1920"/>
-  <circle cx="31.4" cy="43.2" r="3.6" fill="#1b1920"/>
-  <path d="M38.6 32 L40.6 30.8" fill="none" stroke="#1b1920" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 38.4 L46 39.8" fill="none" stroke="#1b1920" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.2 43 V32.2 Q17.2 30.4 19 30.4 H29.6 Q30.8 30.4 31.4 31.6 L33.6 36.4 L35 37 Q36 37.4 36 38.6 V43 Z" fill="#1b1920"/>
+  <path d="M27.8 32.8 H29.8 L31.6 36.8 H27.8 Z" fill="#fbf9f2"/>
+  <circle cx="22" cy="43.4" r="4" fill="#fbf9f2"/>
+  <circle cx="22" cy="43.4" r="3.2" fill="#1b1920"/>
+  <circle cx="31.2" cy="43.4" r="4" fill="#fbf9f2"/>
+  <circle cx="31.2" cy="43.4" r="3.2" fill="#1b1920"/>
+  <path d="M38.4 32.8 L40 32" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39.8 38.8 L43.8 39.8" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

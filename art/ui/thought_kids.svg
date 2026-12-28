@@ -1,18 +1,18 @@
 <!-- A street sign of a thought bubble, red rim: danger, keep away. Children who are loud: a big one and a small one run, after the symbol of the German sign 136-20.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
-  <path d="M30 5.5 L55 48.5 L5 48.5 Z" fill="#d2232a" stroke="#d2232a" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <circle cx="25.4" cy="23" r="3.6" fill="#1b1920"/>
-  <path d="M25 30.2 L24.4 35.4" fill="none" stroke="#1b1920" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M26 29.6 L31.6 32.8" fill="none" stroke="#1b1920" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23.8 29.6 L18.8 31 L17 34.4" fill="none" stroke="#1b1920" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23.6 36.6 L20.2 41.4 L14.8 43.4" fill="none" stroke="#1b1920" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M25.4 36.6 L27.4 45.8" fill="none" stroke="#1b1920" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="38.4" cy="31.4" r="3.1" fill="#1b1920"/>
-  <path d="M38.2 37.6 L37.8 40.4" fill="none" stroke="#1b1920" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M39 37.2 L43.4 40.6" fill="none" stroke="#1b1920" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M37.4 37 L33.6 38.2" fill="none" stroke="#1b1920" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M37 41.8 L34.6 44.6 L31.8 45" fill="none" stroke="#1b1920" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M38.8 41.8 L39.4 46" fill="none" stroke="#1b1920" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="22.8" r="3.6" fill="#1b1920"/>
+  <path d="M25.2 29.8 L24.6 34.8" fill="none" stroke="#1b1920" stroke-width="5.02" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 29.2 L31.4 32" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 29.2 L19.4 30.6 L17.8 33.8" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.8 36 L20.4 40.8 L15.6 42.8" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.6 36 L27.4 44.6" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="38.4" cy="31.2" r="3.1" fill="#1b1920"/>
+  <path d="M38.2 37.2 L37.8 39.8" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 37 L42.4 40" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.4 36.8 L34 37.8" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 41.2 L34.6 43.8 L32.2 44.2" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38.8 41.2 L39.4 45" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

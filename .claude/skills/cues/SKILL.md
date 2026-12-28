@@ -603,7 +603,9 @@ picture and layout runs, and the engine's own data before any drawing — is
   beside the thing's (inbox #3056 in mossy-elk); brown is a place of interest, as the US manual of road signs has it. A figure's symbol (which it is, its stance, how it is
   simplified) is looked up in the table of German signs, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
   and drawn anew after a file marked public domain; the style and the colors stay the set's own, since the player's references are meant for
-  the symbols (inbox #3062). The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
+  the symbols (inbox #3062). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
+  widths** (inbox #3062), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`;
+  a good place to go to (the park, home, the crosswalk, an open door) is a blue square. The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
   drawings are installed: *no "!", no caret and no ring in a bubble; the cloud is one and paper-white, and the signs in it
   carry the color: red says keep away or shut, blue says what to do or where it is good to go, brown says a place worth a look.
   No sound stroke stands up over a head, which reads as anger. A sign in the cloud is never drawn over a thing
