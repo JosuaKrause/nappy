@@ -4,7 +4,8 @@
 //! the same way, and `regions.json` written to the letter as Godot writes it (compact, keys in name
 //! order, a newline at the end). The pages are the same pixels for a picture that is a PNG; a picture
 //! drawn from an SVG differs as far as `resvg` and `ThorVG` differ (`svg.rs`). Godot's `.import`
-//! sidecars and its `bake_manifest.json` are Godot's own and are not written.
+//! sidecars are its own and are not written. The `bake_manifest.json` here has the form of Godot's
+//! (`manifest.rs`).
 //!
 //! **Past Godot's pictures the ground's page holds those the old game puts together as it starts**
 //! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it. Beside
