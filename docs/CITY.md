@@ -1238,7 +1238,7 @@ the streets beside parks, and only then on the main road ("How the corridor is b
 That one addition is what keeps the door
 reachable, through rules the day already follows for the rest of the tree: a boundary crossing
 the spur takes is a door rather than wall, no seal stands on it, and no closure lands on it. And
-`ClosurePlanner` asks for the door beside the calm before accepting each closure that day, so a
+The closure planner asks for the door beside the calm before accepting each closure that day, so a
 closure that would cut it off is refused, not repaired — the second opinion, as it is for the calm —
 and no body the day places closes a route to it (the route rules, `RouteGroundRule` among them),
 since it is the last night's narrow resistance target and the day's routes run to it (see
@@ -1920,7 +1920,7 @@ rules would be an event.
 closed ground to everybody and its body stops her. *(The builder's picks, open to the player's overturn.)* It is dug only where it is in nobody's way:
 
 - **clear of every alley and archway** that opens on the street between its two barriers, and with all of them to the same side
-  of it, so that it parts none from another and the ground it takes leads nowhere. What `ClosurePlanner` found reachable when it
+  of it, so that it parts none from another and the ground it takes leads nowhere. What the closure planner found reachable when it
   accepted the closure still is, and no closure is asked for again because of a trench;
 - **under no street tree and no foot of a lamp or a hydrant**;
 - **clear of the doors of the houses above it** on a street running across, 60 px to either side, where the street has the room;
@@ -1930,13 +1930,13 @@ On a street running up it lies beside the lower barrier, or the upper one where 
 across nearest the middle. **A street with no such place keeps its barriers and its signs and has no trench**: a street running across with an alley in it
 is one, being hardly longer than the trench.
 
-**Nothing else shuts a closed street.** Its barriers do, at both ends, so `SealPlanner` puts no seal between them or at its mouth, whatever
+**Nothing else shuts a closed street.** Its barriers do, at both ends, so the seal planner (`game/crates/seals`) puts no seal between them or at its mouth, whatever
 closed it: *"inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly"* (PLAYTEST-49). The seal is drawn all the same
 and not put down, so that no other street's changes, and one fewer only adds ground she can reach from an alley. Its barriers shut it for
-her thoughts too (`ShutStreets`): they take both sidewalks at either end, also where an alley leaves its middle open.
+her thoughts too (`game/crates/hints/src/shut_streets.rs`): they take both sidewalks at either end, also where an alley leaves its middle open.
 
-**One kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
-fenced_park`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
+**One kind, `PARK`, closes no street.** It is the fence (`ParkFence`) that stands at
+`Today::fenced_park_block()`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
 park") — drawn with broadside barrier panels, dedicated end-on rails and a
 mounted `park_sign.svg` at each run's midpoint, plus one upright `park_post.svg` at each corner and unjoined end. **Where two sides'
 runs meet at a corner they turn on that one post**: each line stops exactly at the corner of the
@@ -1948,39 +1948,39 @@ leaves nothing lying in the road, so it never appears in
 
 **`FALLEN_TREE` only happens where a tree stood, and the tree that fell is the one that is
 missing.** *(2026-09-11, the player: "fallen trees should only be possible on streets with trees
-and one spot should be empty (the fallen tree's spot)".)* `ClosurePlanner.name_kind` drops the
-kind from the draw entirely on a street `StreetTrees` never planted — a gate, not a preference —
+and one spot should be empty (the fallen tree's spot)".)* The closure planner (`name_kind()`) drops the
+kind from the draw entirely on a street no tree was planted on — a gate, not a preference —
 and weights it up on one it did, since tree-lined streets are a small fraction of the city and a
 day closes between one and three of them. The closure then takes one of that street's own pits,
 **the one nearest the middle of the street it closed**, and that pit stands empty for the day:
-`City.refresh_street_trees()` does not draw the tree there. A gap at the far end of the street
+`refresh_street_trees()` (`game/crates/street-things`) does not draw the tree there. A gap at the far end of the street
 would read as two different trees, which is why the choice is the planner's rather than the first
 pit it finds.
 
 **`CRANE` only happens where there is room for all of it, and that is asked before it is offered a street.** *(minty-hedgehog 13:
 "red construction crane blocking the whole street".)* It is a
 kind of closure rather than a catalogue row, the design's pick and open to the player's overturn: a
-closure goes through `ClosurePlanner`'s checks by construction, keeps the barriers at both mouths,
+closure goes through the closure planner's checks by construction, keeps the barriers at both mouths,
 and moves no event density. The crane fills its street from house to house and nearly from barrier to barrier, so a street takes
-one (`RoadClosure.takes_a_crane()`) when:
+one (`RoadClosure::takes_a_crane()`) when:
 
 - it runs east to west; on a north-south street the arm would rise over the street's own length and the junction box;
 - it is no pedestrian street *(the orchestrating session's pick, open to the player's overturn: a truck crane does not drive onto a
   precinct's paving)*;
 - no alley, archway or open ground opens on it between its barriers, so nobody can come to stand in the crane, and all of its ground
   is closed ground;
-- no street tree and no foot of a fixture is on the crane's ground (`CityFixtures.stand_on()`);
+- no street tree and no foot of a fixture is on the crane's ground (`CityFixtures::stand_on()`);
 - every tile of the block to its north that the arm stands over (the block's whole depth, across a strip
-  `RoadClosure.CRANE_REACH_TILES` (7) tiles wide centred on the street's middle) is a building's lot, so the arm and the tank rise
+  `CRANE_REACH_TILES` (7) tiles wide centred on the street's middle) is a building's lot, so the arm and the tank rise
   up the screen over a house and never over ground anybody can stand on.
 
 Like
 the fallen tree it is offered by its street and is no marble of the act's bag
-(`RoadClosure.offered_by_street()`). **It changes what closed a street, never which streets
+(`RoadClosure::offered_by_street()`). **It changes what closed a street, never which streets
 close**: once the planner has accepted a street and named its kind as it always does
-(`ClosurePlanner.name_kind()`, the planner's own stream read exactly as on a street no crane can
-take), a crane takes it, when the kind is one of act I's (`RoadClosure.a_crane_may_take()`: roadworks
-or an accident), on a roll under `RoadClosure.CRANE_OFFER` (0.8) drawn from a stream of its own,
+(`name_kind()`, the planner's own stream read exactly as on a street no crane can
+take), a crane takes it, when the kind is one of act I's (`RoadClosure::a_crane_may_take()`: roadworks
+or an accident), on a roll under `RoadClosure::CRANE_OFFER` (0.8) drawn from a stream of its own,
 seeded by the city, the day and the street. **A crane never stands in for a cordon or a collapse**:
 those are the escalation below, act II closing streets by order and act IV by bringing the building
 down, so in the later acts a crane is a building site the city has not cleared, met where the
@@ -1988,32 +1988,32 @@ day's hand named roadworks or an accident. The marble the street drew stays draw
 no crane takes keeps its kind. A crane is one day's, like every closure, and has no last day. It is seen from its own
 street, over the barriers, and not from the next one: its arm ends lower than the roofs behind it reach.
 
-**`fallen_tree_seal` is the same rule in the other pass.** `SealPlanner` offers that picture only
+**`fallen_tree_seal` is the same rule in the other pass.** The seal planner offers that picture only
 on a tree-lined street too, stands its whole-street scene on a pit rather than beside one, and
 empties it. It is the single exception to "a tree and an event never share ground" — see
 "Rendering (2.5D)" below, and `docs/EVENTS.md`, "Where in the city, and why".
 
-The map's fixtures (`CityMap.fixtures()`, `CityFixtures`) are the one source of truth all of them
-read — what `City` draws, which segment may carry a felled tree, and which pit that felled tree
+The map's fixtures (`CityMap::fixtures()`, `CityFixtures`) are the one source of truth all of them
+read — what the city draws, which segment may carry a felled tree, and which pit that felled tree
 takes — so the closure marker's
 picture and the standing trees beside it can never be two different species.
 
 **A closure is silent, and so is every seal but one.** A `RoadClosure` contributes nothing to the
 excitement meter: the noise of a street is the crowd on it and the danger of a street is the events
 on it, and a closure is the *shape* of the route and nothing else. A noisy roadworks already exists
-as the `construction` event, which emits and obstructs; keeping the two apart is what stops `City`
+as the `construction` event, which emits and obstructs; keeping the two apart is what stops the city
 growing a third thing to sum, and keeps "excitement is a pure query" true. All six kinds in the
 table above are silent, `CRASH` included — the two cars it leaves in the road are a picture.
 
 **The one exception is the `car_accident` seal, and it is the player's own.** *(2026-09-12: "a car
 crash right now has a full bounding box even though there are gaps in the sprite. the bounding box
 should only be the crashed cars but it should emanate an excitement field that prevents the player
-from walking past it".)* That row is a `SealPlanner` scene rather than a `RoadClosure` — see
+from walking past it".)* That row is a seal planner's scene rather than a `RoadClosure` — see
 "Sealing the tree" — and it is solid only where its two cars are and under whoever stands there, so the
 pavements either side of them are ground she can walk. What closes them is
-`EventCatalogue.CAR_ACCIDENT_INTENSITY`, a field over the scene's own band that costs more than half the
+`event_catalogue::CAR_ACCIDENT_INTENSITY`, a field over the scene's own band that costs more than half the
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
-emits the way every event does and `WorldContext.excitement_sources_at` is unchanged. What has changed is
+emits the way every event does and what the baby sums (the events' and the crowd's `sources_at()`) is unchanged. What has changed is
 that a seal may be loud, and only this one is — the fallen tree (one trunk kerb to kerb) and the
 burst water main (a hole between two rows of barricades from house to house) leave no gaps to close and stay at zero.
 
@@ -2024,11 +2024,11 @@ route itself stays as quiet as a soft pair leaves it.
 
 **And it shuts its street to her by that noise.** The road *"cannot be taken"* and the noise *"prevents the player from
 walking past it"* (PLAYTEST-01 12; PLAYTEST-63), so the street is held for the seal's noise beside the seal
-(`HeldStreets.is_shut_by_noise()`, from `EventDef.shuts_a_street_by_its_noise()`), and her thoughts there are those of a
-shut street (`ShutStreets`): pressed against its cars she thinks of turning back.
+(`HeldStreets::is_shut_by_noise()`, from `EventDef::shuts_a_street_by_its_noise()`), and her thoughts there are those of a
+shut street: pressed against its cars she thinks of turning back.
 
-**The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
-guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
+**The seal still seals.** The closure planner goes on counting a closed street as closed for the route
+guarantee, and `Today::held_streets()` still keeps the crowd off a hard seal's street; both are
 stated over `obstructs_within()` — the ground the scene *closes*, half its street either way (120px on a street running across, 144 on one running up) — rather than over
 the bodies it puts down. That is the conservative direction and deliberately so: taking obstruction
 away can only add reachable ground, so a day proved winnable against the whole-street band is still
@@ -2042,8 +2042,8 @@ route pressure the player actually feels is at the scale of a *block*, and it co
 standing on the street rather than from what is shut.
 
 **From the gatehouse day on, the day closes only a share of that**
-(`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, rounded to the nearest street, a half up —
-`ClosurePlanner.closures_wanted`). *(azure-puffin, point 4: "when the guard houses are set up the
+(`GATEHOUSE_DAY_CLOSURE_SHARE` in `game/crates/closures-and-regions/src/day/counts.rs`, rounded to the nearest street,
+a half up). *(azure-puffin, point 4: "when the guard houses are set up the
 city gets much harder to navigate let's loosen the density of the hard blocking events in that
 case"; "fewer of all three".)* The region wall divides the city from `Tuning.REGION_WALL_FIRST_DAY`,
 and the closures, the seals and the catalogue's walls off the tree are all thinned from that day so
@@ -2077,16 +2077,17 @@ in the scene's own city.
 
 **On the day a house burns (day 3), the houses that may burn are picked first and the streets are shut round them**
 *(inbox #2814: "just rig the placement so you choose potential burning house locations first and make sure there are 3
-consequtive open street segments. do that before placing the barriers for the day")*. `FireStreets` picks them once the
+consequtive open street segments. do that before placing the barriers for the day")*. `plan_fire_streets()`
+(`game/crates/closures-and-regions/src/day/fires.rs`) picks them once the
 day's route tree and the region wall stand and before the first closure: every street across the screen that a route walks
 with a building's front beside it, wherever it is one of three streets on end on one line that all carry cars, with no pedestrian
 street across the junctions between and beside them, since its paving takes the whole junction. Those three
 are kept open for the day, so the engine comes straight along the house's own street from one side or the other. Where a
 street has more than one such row, the one that keeps the fewest further streets open is taken.
 
-Whatever would shut a street is told and asks before it is accepted (`FireStreets.keeps_open()`): a closure takes another
+Whatever would shut a street is told and asks before it is accepted (`DayStreets::keeps_open()`): a closure takes another
 street, so the day closes as many; a seal on such a street is one of the pairs that stand on its two sidewalks and leave
-the road free; and no row of the day lies on its road (`KeptRoadRule`). The fire takes one of the houses as she walks
+the road free; and no row of the day lies on its road (`KeptRoad`, `game/crates/street-judge/src/rules/ground_alone.rs`). The fire takes one of the houses as she walks
 (`docs/EVENTS.md`, "A set piece happens where she is going").
 
 ### Where a closure goes — a wall, off the corridor
@@ -2104,16 +2105,13 @@ right for an obstacle and exactly backwards for a signpost.
 
 Two consequences, and the first is what makes the rest of the day's placement possible at all:
 
-- **The corridor is still walkable once the barriers are up.** `City.start_day` grows the tree,
-  `ClosurePlanner` excludes every street on it, and the events are then placed against that same
+- **The corridor is still walkable once the barriers are up.** The day's start grows the tree,
+  the closure planner excludes every street on it, and the events are then placed against that same
   tree. Nothing has to re-derive a corridor after the closures, and no closure can cut one.
 - **The invariant is the second opinion rather than the guard.** A wall off the tree cannot cut the
-  tree, so `_invariant_holds` should never refuse a candidate. It is still checked on every one —
+  tree, so `invariant_holds()` should never refuse a candidate. It is still checked on every one —
   two independent mechanisms is the point — and a refusal writes a `plan` line saying the wall and
-  the corridor disagree about where she is going. `tests/routes_closures_rig.gd` asserts it never
-  happens (`case_a_wall_off_the_corridor_never_fails_the_invariant`, which
-  `tests/test_routes_closures_c.gd` runs), over every off-corridor street of a sample of days on
-  two maps.
+  the corridor disagree about where she is going.
 
 **And the rim is where a wall is worth anything**: a closure in the far corner of the map is not a
 decision, it is scenery. A closure at the mouth of a turning is read from the junction, which is
@@ -2122,7 +2120,7 @@ putting one sign half way down a street.
 
 **Never on a calm area's own access street, and that is a third exclusion beside the tree and the
 doorstep.** A park is walked *through*, so a barrier on any of its access streets — every street
-round its lot, since `ClosurePlanner._access_segments` finds all of them — closes nothing, and
+round its lot, since `access_segments()` finds all of them — closes nothing, and
 reads as broken by anybody standing at it looking at the open ground beside it. A courtyard is a
 pocket with a door, so a barrier beside it is a real closure — except on a street its archway opens
 onto, which is its own access street and closing it seals the courtyard rather than lengthening the walk
@@ -2135,7 +2133,7 @@ almost nothing. See `docs/DECISIONS.md` under M45 for the measurement.
 
 ### Everything else has to know
 
-A closed street's ground goes into `CityMap.closed_tile_set()` wherever the barriers actually
+A closed street's ground goes into `Today::closed_tile_set()` wherever the barriers actually
 cut it off — which is most of it, but not necessarily all: an alley mouth or a courtyard archway
 can open onto the middle of a closed street, and the ground beside it is still reachable from
 that side however the two mouths are sealed. `ReachabilityGrid` is what tells the difference,
@@ -2152,17 +2150,16 @@ what `closed_tile_set()` holds. The tiles of a road dug up are barrier tiles too
 - **Every figure that moves** is stopped by it as she is. `closed_tile_set()` is one layer of
   the map's one blocked record (a `BlockedLayer` the map holds), beside a precinct's posts,
   the soft seals and the stationary bodies; every step, walk, line and way a figure takes is
-  asked of that record through its own `Mover` (`CityMap.passable()`, the `Navigator` it moves
+  asked of that record through its own `Mover` (`WorldMap::passable()`, the `Navigator` it moves
   by), so a dog, a bike or a pursuer never walks through a closure's barrier, and a closure's
-  barrier body stands on ground the closure took (`City._barrier_footprint()`).
+  barrier body stands on ground the closure took (`RoadClosure::mouth_rects()`).
 
 ### Sealing the tree
 
-**A road closure is not what makes off-corridor ground closed.** `ClosurePlanner` shuts a handful
-of streets a day — `Tuning.CLOSURES_PER_ACT`'s one in act I, rising act by act, and from the
-gatehouse day on a share of that (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, applied in
-`ClosurePlanner.closures_wanted()`) — which is guidance at the scale of a route decision, not a
-wall around the whole city. `SealPlanner` (`src/routes/seal_planner.gd`) is the
+**A road closure is not what makes off-corridor ground closed.** The closure planner shuts a handful
+of streets a day — `tuning::CLOSURES_PER_ACT`'s one in act I, rising act by act, and from the
+gatehouse day on a share of that (`GATEHOUSE_DAY_CLOSURE_SHARE`) — which is guidance at the scale of a route decision, not a
+wall around the whole city. The seal planner (`plan_day()`, `game/crates/seals/src/plan.rs`) is the
 separate pass that does that: every street off the day's tree, real and not the home's own —
 about 187 of the lattice's 264 on a typical day — carries a **seal** (a share of them from the
 gatehouse day on, none on a street a road closure shuts, and none on one where no picture of the day has a place: clear of a
@@ -2175,34 +2172,34 @@ where she may walk, not a piece of the catalogue's variety.
 **hard** seal (the barricade, the fallen tree, the burst water main, the works fence, the car accident
 and the later acts' wreckage) stands as many bodies as its width needs across the street's whole width,
 sidewalk to sidewalk, so nothing gets past, the outer two flush with the street's edges so none
-reaches over the buildings either side (`StreetSpread.of_a_row()`). A **soft** seal takes both pavements (`construction`,
+reaches over the buildings either side (`StreetSpread::of_a_row()`). A **soft** seal takes both pavements (`construction`,
 `cafe_tables`, `market_stall` or `delivery_van`, one on each side) and leaves the carriageway open:
 the road is always still there, so a soft seal always costs time, never the day. It is the only kind that stands on a
 street kept open for the fire's engine. A soft seal's
 street is open to the day's rows and the ground of its two bodies is not: no row stands within two
-tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; `docs/EVENTS.md`,
+tiles of either, and no row that walks sets out inside one (`SharedGround`, `game/crates/street-judge`; `docs/EVENTS.md`,
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
-van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **Whoever looks on at a crash keeps out of
+van is, another picture seals the street (`shuts_the_station_door()`, `game/crates/seals/src/ground.rs`). **Whoever looks on at a crash keeps out of
 the ways she has to go in or out by**: before the mouth of an alley or an archway, behind which are every chalk mark and the
 calm of a courtyard, and before the power station's door, he leaves her own width free in one piece, or the crash is laid on
 the nearest tile where he does, and where its street has none another picture seals it
-(`SealPlanner._has_somebody_in_a_way_in()`). He may stand before a house's door, since nobody goes in there. **The burst water main, the longest thing that shuts a
+(`has_somebody_in_a_way_in()`). He may stand before a house's door, since nobody goes in there. **The burst water main, the longest thing that shuts a
 street in one piece, and the fence round street works stand clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
-no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
-across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
+no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`Fronts::house_doors()`) and
+across no mouth of an alley or an archway (`leaves_the_ways_in_open()`). A street with no such place takes
 another of the day's hard pictures that leaves them open, moved along the street to where it does as the main would be, but for
 the fallen tree, which lies at its pit: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
 day draws one. Only where none does the main, or the fence, stand before one. **Neither ever stands in a tree's pit, on a fixture or in a body of the
 region's wall**: where its street has no room for it at all, another picture of the day stands there, one that shuts the whole street
-before a pair on its two sidewalks, and where none of them has a place the street carries no seal (`SealPlanner._in_its_place()`).
+before a pair on its two sidewalks, and where none of them has a place the street carries no seal (`in_its_place()`).
 **A house front that fell lies before the house that lost it**
-(`SealPlanner._a_fall_on()`): of the walls that can fall into its street (`CityFronts.falls()`) the first with room, off the walk, before no
+(`a_fall_on()`): of the walls that can fall into its street (`Fronts::falls()`) the first with room, off the walk, before no
 house's door and across no mouth, the side of the street that is asked first drawn from the street and the day, so that all four sides of
 a house come up as often as their streets do. No house loses two walls in a day, and none does that is hers, public, the power station or
-burnt. **One house above every street running across is dealt a front that can fall** (`City._deal_the_fronts_that_may_fall()`), its door and
+burnt. **One house above every street running across is dealt a front that can fall** (`deal_the_fronts_that_may_fall()`, `game/crates/houses/src/put_up.rs`), its door and
 its fire escapes in other bays, before any front is drawn and for the whole run; no house of shops is.
 **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
@@ -2211,20 +2208,20 @@ are genuine sources as well as bodies and still charge the meter, tightly, to wh
 stands at the tables or the stall. Every day from day 1 has pictures of both strengths: the soft
 pairs, and the hard seals whose rows are scripted for act I (the fallen tree, on a street with
 trees of its own, the burst water main, and the works fence on a pedestrian street only), each picture offered from the first day its rows are
-(`EventDef.own_first_day()`). The car accident is an act-I row too and seals no street before
-day 2, its picture's own first day (`SealPlanner.Candidate`), so day 1 stays light
+(`EventDef::own_first_day()`). The car accident is an act-I row too and seals no street before
+day 2, its picture's own first day (`Candidate`, `game/crates/seals/src/pictures.rs`), so day 1 stays light
 (minty-dolphin #834). A picture added to the candidate list costs nothing here but a longer list.
 
 **On a pedestrian street a seal closes the street frontage to frontage, and no soft seal stands
 there** (tiny-lark #931). A precinct is paved wall to wall and no car drives it, so a soft pair's
 open middle lanes would cost nothing to walk, and walkers would walk through them. A precinct is
-offered only the hard seals solid all across their shape (`SealPlanner._closes_a_precinct()`):
+offered only the hard seals solid all across their shape (`closes_a_precinct()`):
 the burst water main and the works fence from day 1, the burnt-out car and the collapsed frontage
 from day 4 and the barricade from day 12, so a precinct has two pictures on days 1 to 3. The
-fallen tree never reaches one, since no precinct is planted (`StreetTrees` plants ordinary streets
+fallen tree never reaches one, since no precinct is planted (`trees::planted()` plants ordinary streets
 only). The car accident is left out as well, since it is solid only at its two cars and its
 pavements are walkable; that is the reading of the player's answer, open to their overturn. A hard seal holds
-its street (`CityMap.held_streets()`), so a precinct off the tree carries no catalogue row
+its street (`Today::held_streets()`), so a precinct off the tree carries no catalogue row
 either.
 
 **The doorstep is exempt, for the same reason a closure never stands there**: the home is a notch
@@ -2232,7 +2229,7 @@ with one exit, and a seal on its own street would seal her in on the first frame
 between the home street and the rest of the tree is protected too, not merely the home street
 itself.** `RouteTree` grows a **trunk** from the home street outward to the nearest tree ground
 after every branch has grown, so at least one street meeting the home street's own junctions is
-always tree ground — the fact `SealPlanner` already reads to refuse a seal. Without it, which
+always tree ground — the fact the seal planner already reads to refuse a seal. Without it, which
 street that join landed on was whatever a branch's own random walk happened to reach home through,
 and on a bad roll every street the home led to could be off-tree and sealed at once.
 
@@ -2240,23 +2237,23 @@ and on a bad roll every street the home led to could be off-tree and sealed at o
 cells are out of the graph `RouteTree` grows on everywhere but at a junction — she may still cross
 it wherever she likes, which is unchanged and unrestricted — so the main road is off every day's
 tree by construction, but for the last try of the trunk and of the way to the power station's door.
-Sealing it as well would wall the one street the design deliberately leaves open, so `SealPlanner`
+Sealing it as well would wall the one street the design deliberately leaves open, so the seal planner
 refuses it outright rather than treating "off the tree" as reason enough. It is already the worst
-ground in the game to stand on (0.35× decay against an ordinary street's 1.0), which is why making
+ground in the game to stand on (0.02× decay against an ordinary street's 1.0), which is why making
 it *not a route* is the whole of the fix.
 
 **Alleys are not streets, so they are never sealed — a through-alley's *mouth* can be, and only
 sometimes.** No route goes through an alley, but one that opens onto a street of the tree
 at either end stays open outright, which is the way round a wall the design asks for; one that touches it at neither end is a *candidate* to be walled
 at both mouths, so it can never bridge two sealed streets into a second city behind them — but only
-`SealPlanner.ALLEY_MOUTH_SEAL_CHANCE` of those candidates actually are, rolled once per qualifying alley,
+`ALLEY_MOUTH_SEAL_CHANCE` (`game/crates/seals/src/alleys.rs`) of those candidates actually are, rolled once per qualifying alley,
 so an alley reads as the occasional exception rather than a wall of its own.
 
 **From the gatehouse day on, only a share of those streets is sealed.** *(azure-puffin, point 4:
 "when the guard houses are set up the city gets much harder to navigate"; "fewer of all three".)*
-From `Tuning.REGION_WALL_FIRST_DAY` the region wall divides the city, and a seal on every street off
-the tree as well made it too hard to find a way through. So `SealPlanner` rolls each street it would
-seal against `SealPlanner.GATEHOUSE_DAY_SEAL_SHARE` — an independent roll per street, spread evenly
+From `tuning::REGION_WALL_FIRST_DAY` the region wall divides the city, and a seal on every street off
+the tree as well made it too hard to find a way through. So the seal planner rolls each street it would
+seal against `GATEHOUSE_DAY_SEAL_SHARE` — an independent roll per street, spread evenly
 across the off-tree ground rather than kept near the rim, the same way the thinning below picks — and
 the alley-mouth chance is multiplied by the same share. The tree, the routing and the region plan
 are untouched: a street left unsealed is still off the tree, it is only no longer walled, and a
@@ -2271,13 +2268,13 @@ nor the delivery van, which shut her own sidewalk for day 1's two crossing lesso
 of a sidewalk across her line, as the café tables and the market stall do, and never thinned. On day 1 that leaves
 dumpsters and scaffolding, on day 2 those and the dug-up sidewalk. No side street of the route is a precinct (the generator keeps precinct
 paving off the marked streets), so a pair always closes it. Each sidewalk's body stands at a place of its own
-(`SealPlanner._body_in_a_mouth()`): the nearest to the junction box that keeps it, and hers beside it, out of the box, clear
+(`body_in_a_mouth()`, `game/crates/seals/src/mouths.rs`): the nearest to the junction box that keeps it, and hers beside it, out of the box, clear
 of every tree's pit, of every fixture and of the ground a branch walks, and begun in the mouth's half of the street, so she
 meets it there. Where the rolled pair has no place on both sidewalks another of the day's pairs does, or each sidewalk takes
 the thing that fits it.
 **One mouth of day 2's route is named, and takes the loud car accident instead of a soft pair** (the
-walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
-the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
+walk's layout names it, `tutorial_lessons::Layout::named_mouths()`; `TutorialRoute::named_mouths()` reads it as
+the street straight on at the bend, and `seal_a_named_mouth()` stands it): the hard
 `car_accident_seal` on the first tile in from the junction box whose centre is past its field along the
 street and past its reach there (the fifth, 144px in, on a street running across; on one running up the
 sixth would be past the mouth's half of the block, so there the mouth takes the soft pair), so the field reaches no tile of the box and her line is free, no body with
@@ -2291,24 +2288,21 @@ pavements are gaps she can push through at its price, the one mouth of the route
 (the design's pick, open to the player's overturn: the alternative stands a whole soft pair behind it).
 Every through-alley mouth on a lesson street or a side street's mouth half is walled, with no
 roll. The laid route is one these seals can close ("Guarantees"), which the generator checked before it
-accepted the city, past the first junction and from the first block. `tests/test_seals.gd` holds
-the guarantee on the full walkable tile graph, the main road's sidewalks, the alleys and the open
-ground included, over the city suites' seeds, on day 1 and, on every fourth seed of them (`DAY_TWO_SEED_STRIDE`, 4), on day 2 (with the first park clean and
-with it spent, the flood stopping at both parks), and takes each mouth seal away in turn to show the
-flood would see it missing.
+accepted the city, past the first junction and from the first block. The seal planner's tests are in
+`game/crates/seals/src/plan/tests.rs`.
 
 **On a tutorial day the streets the route leaves open are neither sealed nor part of the route**: on
 day 1 the park street, on day 2 the second park's street and the spur, the first walk's park street.
 Each is the one open way on from a route's last junction, so the sidewalk along the park is open and empty. The day's tree
 ends at the park's junction and carries one cell of the street, the end cell, which does not put the
 street on the walk, so the seal pass would seal it like any street off the tree:
-`SealPlanner.plan_day()` skips them on the days she walks a route, and the other streets at their
+`plan_day()` skips them on the days she walks a route, and the other streets at their
 far junctions keep their mouth seals.
 
 **On a day that walks no tutorial route the streets of a park are sealed like any street off the tree**, the one a
 route ends beside included, and with R2 every street of every open park (bar those the trunk or the way to the power
 station's door walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
-them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
+them, cover no cell the walk carries (`covers_the_walk()`, `game/crates/seals/src/sites.rs`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash
 or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
@@ -2322,32 +2316,32 @@ the other. **A street where no picture of the day stands clear of even the end c
 seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
 cells from. A pedestrian street with an end cell at each end is sealed before the burnt-out cars come on day 4 too: of its two pictures
 until then the burst water main is too long to stand between the two cells, and on the game's streets the fence round street works is not. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
-she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
+she can reach, so every guarantee here holds. A park's streets carry no closure (the closure planner refuses them), and
 whether they should carry no seal either is open.
 
 **On day 2 the route's streets carry no seal either**: the lesson streets, day 1's four and the leg, are
 on day 2's tree, and the second park's street and the spur (the first walk's park street) are left
-open by the route (`TutorialRoute.leaves_open()`), so the same walk still leads her to the first park,
+open by the route (`TutorialRoute::leaves_open()`), so the same walk still leads her to the first park,
 spoiled where she settled there, and on to the second ("Shutting a spent park"). Their side streets are
 sealed at their mouths, as on day 1: a whole soft pair, never thinned, but the one mouth day 2's route names (the street
 straight on at the bend), which takes the crash.
 
-**A final pass thins the seals.** A small `SealPlanner.SEAL_THINNING_FRACTION` of the day's soft pairs
+**A final pass thins the seals.** A small `SEAL_THINNING_FRACTION` of the day's soft pairs
 lose one body — never a hard seal, never an alley mouth — so a wrong turn stays open long enough to
 be taken and discovered rather than reading as a wall on sight the moment she glances down it.
 
 **The winnability guarantee is not repeated here, it is true by construction.** A seal never
-stands on tree ground or the doorstep — the two things the tree and `ClosurePlanner` already
+stands on tree ground or the doorstep — the two things the tree and the closure planner already
 guarantee a route through, and the trunk above is what makes the first of those cover the join as
 well — so nothing a seal does can cut the corridor. The catalogue's own placements are kept off
-it as they are placed (the route rules of `StreetInvalidation`); sealing needs no equivalent; `tests/test_seals.gd`
-measures the guarantee over many seeds and days instead of
+it as they are placed (the route rules of `game/crates/street-judge`); sealing needs no equivalent; the tests in
+`game/crates/seals` measure the guarantee instead of
 asserting it at runtime.
 
 ### The escape is a chain, not a tree
 
-The walk out of the city on the last night is planned by `FinalePlanner`
-(`src/finale/finale_planner.gd`) and is the one route in the game that is **not** a `RouteTree`.
+The walk out of the city on the last night is planned by `EscapeWalk::through()`
+(`game/crates/escape-building/src/city_walk.rs`) and is the one route in the game that is **not** a `RouteTree`.
 
 **A day grows a tree because a day has to stay winnable whichever way she goes**: several strands
 to several calm areas, with two distinct routes to each counted as a max flow. The escape asks the
@@ -2365,24 +2359,25 @@ the door. The home lot sits between the two ends of the spine, so neither exit i
 **A stop is a connected component of calm ground**, which is a park lot, a four-block zone, a
 forest, a quiet square or a courtyard without the planner having to know which. Distinctness then
 needs no rule: two stops are different components or they are the same stop. Slivers under
-`FinalePlanner._SMALLEST_CALM_AREA` are dropped, because a calm area has to be big enough to have a
+`SMALLEST_CALM_AREA` (`city_walk.rs`) are dropped, because a calm area has to be big enough to have a
 route through it.
 
 **The rule that makes any of this legal is the one that was already there: a route *out* of the
 city is never a route to a calm area.** The tunnel and the bridge are the last stretch of the
-spine, walkable and lethal like every other carriageway, and `tests/test_blocks.gd` holds that they
+spine, walkable and lethal like every other carriageway, and they
 never count as calm — which is why an edge can be the end of a chain without a day's own guarantees
 having anything to say about it.
 
-**Everything off the chains is sealed**, by the day's own `SealPlanner.plan_day()`, handed the
-chains as its walk (`FinalePlanner.Plan`, a `RouteSource` like a day's tree) and the city section's
+**Everything off the chains is sealed**, by the day's own `plan_day()` of the seal planner, handed the
+chains as its walk (`EscapeWalk`, `game/crates/facts/src/ways/day_streets.rs`, a walk the day is planned round like
+a day's tree) and the city section's
 `DaySpec`. Three differences, each a setting of that spec, each for a reason the escape changes:
 seals are all **hard**, since a soft one leaves the carriageway open and the brief is a single path;
 the **main road is sealed like anything else**, because the chains *end* on the spine and leaving
 the rest of it open would join them at the one street that touches both exits; and **every alley
 mouth off the chains** is walled rather than a fraction of the qualifying ones — by the day's own
-pick of what stands in a mouth, the widest row that still fits it (`SealPlanner.
-_widest_that_fits_a_mouth()`), made of the escape's own list, so the wall is a crater in the mouth
+pick of what stands in a mouth, the widest row that still fits it (`widest_that_fits_a_mouth()`,
+`game/crates/seals/src/alleys.rs`), made of the escape's own list, so the wall is a crater in the mouth
 rather than a street seal reaching past the alley over the buildings either side *(inbox #785 in minty-lemur: "I
 saw wood on the roof for example")*. And **the exempt
 street is the one she is standing in rather than the doorstep's**: a day's exemption is the front
@@ -2394,7 +2389,7 @@ along, and the home street is sealed here like any other.
 shouldn't be a check. the pathing should start from the position. then obstacles can never
 happen".)* Every pass that puts something in the city is handed the tile she is put down on: the
 chains enter the grid at her own cell, the sealing spares her street, and the events
-(`EventScheduler.build_day()`, drawing the section's marble bag) are never offered ground a body of
+(the dawn's order, `game/crates/dawn-phases/src/order.rs`, drawing the section's marble bag) are never offered ground a body of
 their own would reach her from — a
 tile within `obstructs_within() + PLAYER_BODY_RADIUS` of her, plus the half tile a stationary body
 may be moved by when it is centred on its pavement band. It is refused rather than cleared up
@@ -2411,15 +2406,15 @@ as a court with two. A chain turns off a street into an archway at a tile that n
 midpoint, where a seal stands, and a court is one of the calm places the escape passes, so a seal over
 its mouth would shut a place she is meant to rest in; a court with two archways is walked in by one
 street and out by the other, and a lost bridge would follow. The tiles of the archways that a chain
-carries are the walk's end tiles (`FinalePlanner.Plan.end_tiles()`), and on a street that holds one the
+carries are the walk's end tiles (`EscapeWalk`'s `end_tiles`), and on a street that holds one the
 seals keep clear of every cell of the chain there, the sidewalk in front of the mouth included, as they
-do at the end of a route to a park (`SealPlanner._covers_the_walk()`): decided before a seal is placed,
+do at the end of a route to a park (`covers_the_walk()`): decided before a seal is placed,
 never repaired after. Such a street is sealed with the same picture at the nearest place whose bodies
 are clear of the chain's way, and every other street off the walk by its midpoint as ever.
 
 ### Regions and the wall
 
-**Every junction in the lattice belongs to exactly one of `Tuning.REGION_COUNT` regions**, decided
+**Every junction in the lattice belongs to exactly one of `tuning::REGION_COUNT` regions**, decided
 once at generation from the city's own seed and stored on `CityMap`. A segment whose two ends share
 a region is that region's interior; one whose ends differ is a **boundary segment**. The main road is
 ordinary ground to the partition: a boundary may cut it, and the crossing is a guardhouse that never
@@ -2437,7 +2432,7 @@ home street's two junctions and every junction along a precinct span's own corri
 growth always takes a whole atom at once, so no boundary segment ever borders calm ground or a
 square, is the home street, or cuts a precinct.
 
-**Regions are grown by a round-robin flood.** `Tuning.REGION_COUNT` seed junctions are chosen by
+**Regions are grown by a round-robin flood.** `tuning::REGION_COUNT` seed junctions are chosen by
 farthest-point sampling over the real-segment graph — an absent street, of the zone-absorbed and
 the built-over kind alike, is never traversed — with the graph's own seed deciding only the first pick and
 never choosing two seeds from the same atom. Growth then proceeds one step per region in turn, each
@@ -2451,14 +2446,14 @@ alley is a **crossing** instead when the ground at its two mouths (see below) be
 different regions; one whose two mouths agree is left untouched, exactly as it always was.
 
 **The wall stands at a crossing's mouth, one tile deep**, or up to three tiles in from it (below). A boundary
-segment's wall stands at one of its two ends (`CityMap.wall_stands_at_a()`, decided at generation);
+segment's wall stands at one of its two ends (`CityMap::wall_stands_at_a()`, decided at generation);
 a crossing alley's wall stands at both of its mouths. One tile deep is deliberate: the roadblock
 row's own width reaches roughly two tiles along a street each way, wide enough to cover a nearby
 alley's mouth outright from a segment's midpoint, and the mouth is where a barrier already stands for
 every other closure in the game. **A crossing alley's own two wall bodies carry a narrower
 override again, to their own mouth rather than a neighbour's**: the row's shape becomes a point of
-half the alley's own width (`RegionPlanner._alley_mouth_wall_body()`), so the barrier draws and
-collides at exactly the alley's own `ALLEY_WIDTH_TILES × Tuning.TILE_SIZE` (64px) instead of the
+half the alley's own width (`alley_wall()`, `game/crates/closures-and-regions/src/day/walls.rs`), so the barrier draws and
+collides at exactly the alley's own `ALLEY_WIDTH_TILES × tuning::TILE_SIZE` (64px) instead of the
 row's own band (84px either way on a street of 240px, 104 on one of 288), which would lie over the roof edges of the lots either side of the mouth
 (`docs/playtests/PLAYTEST-57.md`, "Roofs"). The ground behind a street's wall therefore belongs to the
 region at its **far** end, away from the wall, and the strip before a wall that stands in from its mouth
@@ -2467,15 +2462,16 @@ ask of a boundary segment is answered by its far end — and which end carries t
 generation so that matching an alley's other, real bordering street's ground keeps as many alleys as
 possible from becoming crossings at all.
 
-**A street's wall keeps off the ways in, the traffic lights and the trees** (`SealPlanner.place_hard_on()`).
+**A street's wall keeps off the ways in, the traffic lights and the trees** (`place_hard_on()`,
+`game/crates/facts/src/plan/barriers.rs`).
 Where a body of it at the mouth would stand before a house's door, over a fixture's foot (the main road's
 light on a side street's first tile) or in a tree's pit, the whole wall stands the fewest tiles in from
 the junction at which none does, the light or the tree before it. It goes at most three tiles in
-(`SealPlanner.WALL_MOST_TILES_IN`): farther in she does not see it from the far side of the junction. It
+(`WALL_MOST_TILES_IN`): farther in she does not see it from the far side of the junction. It
 also stays two tiles short of the street's other end, and short of the first alley or archway that opens
 onto the street, which a wall may not let her round. **Where none of those tiles is clear of all three, a
 door is kept open before a light's foot is kept clear of, and a light before a tree's pit. A light the
-wall then stands over is taken down for the day** (`RegionPlan.lights_taken_down()`; `City` shows no head
+wall then stands over is taken down for the day** (`RegionPlan::lights_taken_down()`; the city shows no head
 and no post there). It is the light of the street the wall holds, which no car drives, so the signals
 keep their times. A tree whose pit the wall does not keep off stays, in the wall. The power station's door, two
 tiles in the middle of a street at least ten tiles long, is beyond the reach of a wall.
@@ -2485,18 +2481,17 @@ sidewalk — and posts four guards between them, never six.** *(2026-09-25, PLAY
 8: "maybe four? one on each sidewalk. would that cover everything?")* The two sidewalk bodies keep
 the row's own two guards, one on each side of the band; the road body between them posts none,
 since a guard stands where she can walk up to it and the tarmac between the sidewalks is not that
-ground (`LookSpec.guard_sides()`, `SealPlanner.place_hard_on`). **The road body is as long as its
-road**, as a door's boom is (`BodySpec.Span.ROAD`), and 64px deep along the street on every width of
+ground (`LookSpec::guard_sides()`, `place_hard_on()`). **The road body is as long as its
+road**, as a door's boom is (`Span::Road`), and 64px deep along the street on every width of
 road, so it lies over no alley's mouth; its picture is drawn over its whole length. A sidewalk's body
 is 64px long on the middle of its sidewalk, so what a wall leaves open is a seam beside it, half of
 what the sidewalk is wider than 64px, too narrow for her. A crossing alley's own two mouth
 bodies post one guard each rather than two — *(2026-09-25, the player: "one guard in alleys on
 each end")* — on the side facing out of the alley, never the one that would stand inside an alley
-walled at both ends where she can never reach (`RegionPlanner._alley_mouth_wall_body`,
-`_alley_mouth_street_side`). Wall guards never chase, on a street or an alley alike — a wall body
-is never `EventCatalogue.heated()` — so this is drawing only.
+walled at both ends where she can never reach (`alley_wall()`). Wall guards never chase, on a street or an alley alike — a wall body
+is never `EventCatalogue::heated()` — so this is drawing only.
 
-**The wall is the day's, not the absent streets'.** From `Tuning.REGION_WALL_FIRST_DAY` every morning,
+**The wall is the day's, not the absent streets'.** From `tuning::REGION_WALL_FIRST_DAY` every morning,
 a boundary segment the day's `RouteTree` uses is a **door**, and
 so is every crossing of the main road, whether or not the tree uses it; every other crossing is
 **wall**, a crossing alley always, since no route goes through an alley, placed as hard seals of the roadblock row. Before that day nothing
@@ -2519,40 +2514,40 @@ grew, and a region with no calm area is no more worth entering for it.
 player's words: no barricade on the main road, ever; a region line crossing it becomes a guardhouse;
 its traffic always runs from the tunnel at its north end to the bridge at its south, unhindered).
 Every crossing of a region boundary on the main road is a door on every day from
-`Tuning.REGION_WALL_FIRST_DAY`: a gatehouse on each sidewalk and a boom over the carriageway that is
+`tuning::REGION_WALL_FIRST_DAY`: a gatehouse on each sidewalk and a boom over the carriageway that is
 up from the morning and never lowers, so the crowd never holds a car there
-(`GateState.holds_cars()`, which `Crowd.set_gates()` reads: such a gate is never the crowd's). Her
+(`GateState::holds_cars()`, which the crowd reads of the day's gates: such a gate is never the crowd's). Her
 side is every guardhouse's: a gatehouse takes her in along its sidewalk, and walking under the boom
-sets the door's guard on her. **The door stands `RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles in
+sets the door's guard on her. **The door stands `CityMap::MAIN_ROAD_DOOR_INSET` (2) tiles in
 from the junction**, so crossing the main road at a corner never takes her in (inbox #1186: "move it
-in so she doesn't accidentally trigger it"); its three points are `RegionPlanner.door_positions()`.
+in so she doesn't accidentally trigger it"); its three points are `CityMap::door_positions()`.
 A through-alley opens on tiles 2-3 or 4-5 of the street beside it, so the body at an alley's mouth
-beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_wall()`), whoever stands it: the
+beside a gatehouse stands a tile deeper (`alley_mouth_wall()`, `game/crates/facts/src/plan/barriers.rs`), whoever stands it: the
 region wall or a seal. **Nothing else closes it on any ordinary day, from day 1** (the closures, seals and placed rows
 are kept off it on days 1-8 as on days 9-14, since only the doors wait for the wall's first day): no
-road closure is laid on the main road (`ClosurePlanner`'s candidate pool lacks its segments), a
-seal never is (`SealPlanner`), and `MainRoadOpenRule` refuses any placed row that closes ground
+road closure is laid on the main road (the closure planner's candidate pool lacks its segments), a
+seal never is (the seal planner), and `MainRoadOpen` (`game/crates/street-judge`) refuses any placed row that closes ground
 and whose body reaches its carriageway. The escape is exempt: it seals the main road itself
-(`DaySpec.seals_off_the_main_road()`) and plans no region wall.
+(`DaySpec::seals_off_the_main_road()`) and plans no region wall.
 
 **A door stands the same three-body geometry a wall would, passable instead of held.** A street
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
-them, at the wall's own three positions (`StreetSpread.by_bands()`: one on the middle of each sidewalk and
+them, at the wall's own three positions (`StreetSpread::by_bands()`: one on the middle of each sidewalk and
 one on the middle of the road, on a street of any width), except on the main road, where all three stand
-`RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`). `RegionPlanner._add_door_bodies` builds them
-alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse —
+`CityMap::MAIN_ROAD_DOOR_INSET` (2) tiles further in (`CityMap::door_positions()`). `stand_door()` (`walls.rs`) builds them
+alongside the wall's own bodies, among the region plan's door plans (`RegionPlan::door_plans()`). The toll is paid at a gatehouse —
 see docs/EVENTS.md, "Checkpoints" — and the gate never inspects her: lowered it is a wall across the
 carriageway, and raised for a car it is ground she may walk under.
 
 **A door keeps clear ground around itself, and nothing the day places may reach into it.**
-`Tuning.CHECKPOINT_EVENT_GAP` (176px) is measured from each door body, so it covers both sides of
+`tuning::CHECKPOINT_EVENT_GAP` (176px) is measured from each door body, so it covers both sides of
 the crossing at once — a door works in both directions and there are two release points. Inside it
 no event may stand, no event's field may reach, and no mover's beat or run may pass: the distance
 is taken to the nearest point of a candidate's whole route, and the candidate's own
-`EventDef.field_reach()` is added to the gap, so a patrol that merely walks through it and a row
+`EventDef::field_reach()` is added to the gap, so a patrol that merely walks through it and a row
 sitting outside it with a radius that crosses it are both refused. **Refused at placement, never
-cleared away afterwards** — the day's rules refuse the candidate (`DoorClearanceRule`) and
-`EventDirector.due()` waits, the same way every closure in this city is checked before it is accepted. A row that can
+cleared away afterwards** — the day's rules refuse the candidate (`DoorClearance`, `game/crates/street-judge`) and
+`Director`'s `due()` waits, the same way every closure in this city is checked before it is accepted. A row that can
 find no ground outside every door simply is not placed that day, which is the failure direction
 the scheduler already has everywhere else; measured over six seeds on days 7 and 11 it costs under
 one percent of what a day places.
@@ -2560,21 +2555,21 @@ one percent of what a day places.
 **The wall's own `roadblock` bodies get no gap**, and that is deliberate: a wall is structure, it
 stands where the boundary is, and dropping one would open a street the partition means to hold. A
 corner where a wall meets a door therefore still has barriers a step from the release point — what
-stops them adding up is the field's one-barrier flag (`FieldSpec.as_one_barrier()`, asked as `counts_as_one_barrier()`) (docs/EVENTS.md, "Checkpoints"), which makes
+stops them adding up is the field's one-barrier flag (`FieldSpec::as_one_barrier()`, asked as `counts_as_one_barrier()`) (docs/EVENTS.md, "Checkpoints"), which makes
 the whole boundary kit charge as one source.
 
 **The ground a door lets her out onto is survivable by construction, and a door is never refused
 for it.** A door *is* a boundary crossing the tree uses, so refusing one turns it into a wall
 across a street a route needs — the decree that a region edge may never affect a path is the
 stronger rule, and what is refused instead is whatever would have made the far side lethal. Four
-facts compose into the guarantee: she arrives at `Tuning.CHAT_EXCITEMENT` and nothing else was
+facts compose into the guarantee: she arrives at `tuning::CHAT_EXCITEMENT` and nothing else was
 charged while she was inside; no catalogue field reaches inside the gap; the boundary's own
 structures charge as one source, so the ceiling out there is a single structure's peak (the wall's
 `roadblock` bands cost nothing, so it is a door's own); and
-walking pays back `EXCITEMENT_DECAY_WALKING` times the ground. `tests/test_checkpoints.gd` walks
-every door on sampled days, both sides and across the pavement band, from the toll and on the
-worst ground in the city, and holds the meter under `METER_MAX` — with the same days planned
-without the gap as the control, since those do break it.
+walking pays back `EXCITEMENT_DECAY_WALKING` times the ground. Walked through every door on sampled
+days, both sides and across the pavement band, from the toll and on the worst ground in the city,
+the meter stays under `METER_MAX`, and the same days planned without the gap break it. No test in
+`game/` walks this.
 
 ## Block purposes
 
