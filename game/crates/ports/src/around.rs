@@ -551,8 +551,9 @@ pub trait LessonRoutes {
 
 /// The way of the escape, and the building's plan. Implemented by `escape-building`, asked by the planner of a day.
 pub trait PlansTheEscape {
-    /// Where the city's stretch begins and which exits it may end at, each with its way.
-    fn ways_out(&self, city: facts::CityNow<'_>) -> Vec<(base::CityExit, Vec<Vec2>)>;
+    /// The city's stretch of the escape as a day is planned round it: what the planner puts into
+    /// [`facts::DayWalk::Escape`] and hands to the seals and the events.
+    fn walk_through_the_city(&self, city: facts::CityNow<'_>) -> facts::EscapeWalk;
     /// What stands in the building.
     fn plans_of_the_building(&self, rows: &rows::EventCatalogue) -> Vec<facts::EventPlan>;
 }
@@ -638,23 +639,24 @@ pub struct LampsNow {
 pub trait KeptWalk {
     fn forget(&mut self);
     /// Tiles from the door, by the map's own numbering of tiles; -1 where none lead.
-    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32];
+    fn lay(&mut self, city: facts::CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32];
     /// As above from every tile round `ground`.
-    fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32];
+    fn outside(&mut self, city: facts::CityNow<'_>, ground: CellRect, shut: &[Cell]) -> &[i32];
 }
 
 /// The cordon as the resistance commands it. Implemented by `the-cordon`; the root holds it and lends it to the
 /// resistance for its step.
 pub trait Cordon {
-    /// It is to go up round the park of this block, in place of whatever stood; its officers set out in the next step, from
-    /// out of her sight. `day_shut` is what the day keeps shut.
+    /// It is to go up round the park of this block, the one before having come down; its officers set out in the next step,
+    /// from out of her sight. `day_shut` is what the day keeps shut.
     fn go_up(&mut self, city: facts::CityNow<'_>, park: Cell, day_shut: &[Cell]);
     /// Its step, taken inside the resistance's: the officers walk, lay their tape, bring people out and leave, and once
     /// everybody she could be caught by is out the last gap is closed. Tape is written on the ground at once, each stretch
     /// as its own body. Where she is shut in, the day's loss is told ([`crate::Told::HardFail`]).
     fn step(&mut self, delta: f64, around: &mut crate::AroundHer<'_>, folk: &mut dyn ParkFolk);
-    /// It is gone, its tape off the ground.
-    fn come_down(&mut self, today: &mut facts::Today);
+    /// It is gone, its tape off the ground and its officers off the day's list of who stands where, which lasts longer than
+    /// a day.
+    fn come_down(&mut self, today: &mut facts::Today, moves: &mut facts::Moves);
     /// Whether every stretch is taped.
     fn is_closed(&self) -> bool;
     /// What its look draws from.
@@ -665,16 +667,18 @@ pub trait Cordon {
     fn is_empty_of_people(&self) -> bool;
 }
 
-/// What the cordon is drawn from: its tapes, its officers, and the people who walk out.
+/// What the cordon is drawn from: its tapes, its poles, its officers, and the people who walk out. Everything is in the
+/// order it is made in: a number on one of these lists stands for the thing on it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CordonSeen {
-    /// Each stretch that is taped, from where to where, and the ribbon an officer pulls behind him.
+    /// Each stretch that is taped, from where to where.
     pub tapes: Vec<(Vec2, Vec2)>,
-    pub ribbons: Vec<(Vec2, Vec2)>,
-    /// The poles that are planted.
-    pub poles: Vec<Vec2>,
+    /// The tape that is still loose, while any of it shows.
+    pub ribbons: Vec<CordonRibbonSeen>,
+    pub poles: Vec<CordonPoleSeen>,
+    /// Those who are still out; a ribbon to a hand names one of them.
     pub officers: Vec<CordonOfficerSeen>,
-    pub leavers: Vec<ParkPersonSeen>,
+    pub leavers: Vec<CordonLeaverSeen>,
 }
 
 /// One officer of the cordon.
@@ -682,13 +686,85 @@ pub struct CordonSeen {
 pub struct CordonOfficerSeen {
     pub place_before: Vec2,
     pub place: Vec2,
-    pub heading: Vec2,
+    /// The way of eight he is drawn in ([`base::eight_direction`]): one who carries the poles keeps to the four sides.
+    pub way: u8,
     pub travelled: f64,
     /// What the last step covered of it.
     pub covered_last_step: f64,
     /// How he holds himself where he stands, `None` while he walks.
     pub stands: Option<StandsNow>,
-    pub has_a_pole: bool,
+    /// The poles under the arm of one who puts up the barrier, `None` for one with free hands.
+    pub carries: Option<CordonCarries>,
+}
+
+/// The bundle and the arm of an officer who puts up the barrier.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CordonCarries {
+    /// Whether the line he tapes is at his right.
+    pub is_right: bool,
+    /// Which of the arm's seven pictures it is in: 0 empty at his side, 6 with the next pole there.
+    pub arm: u8,
+}
+
+/// One pole of the barrier.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CordonPoleSeen {
+    /// Where it stands, or will.
+    pub place: Vec2,
+    /// Its fall from his hand, `None` once it stands.
+    pub falls: Option<CordonFall>,
+}
+
+/// A pole on its way down.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CordonFall {
+    pub lasts: f64,
+    pub since: f64,
+    /// The officer's hand as he let go.
+    pub from: CordonHandSeen,
+}
+
+/// An officer as he let a pole go, from which where his hand was is read ([`HandPlaces`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CordonHandSeen {
+    /// Where he stood.
+    pub place: Vec2,
+    pub carries: CordonCarries,
+    pub way: u8,
+    /// The ground he had covered, `None` where he stood.
+    pub walked: Option<f64>,
+}
+
+/// Tape that is loose: from a pole to another, or to an officer's hand.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CordonRibbonSeen {
+    /// The pole it runs from, a number on [`CordonSeen::poles`].
+    pub from: usize,
+    pub to: CordonRibbonEnd,
+    /// How far out from its pole, 0 to 1.
+    pub out: f64,
+    /// How far sunk to the ground, 0 to 1.
+    pub sunk: f64,
+    /// Whether it is handed across the open gap, its far end on the ground until it is there.
+    pub lies: bool,
+    /// Whether the stretch goes across the screen, where the far end is a hand.
+    pub is_across: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CordonRibbonEnd {
+    /// A number on [`CordonSeen::poles`].
+    Pole(usize),
+    /// A number on [`CordonSeen::officers`].
+    Hand(usize),
+}
+
+/// One of the park's people walking out.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CordonLeaverSeen {
+    pub who: ParkPersonSeen,
+    /// The roll a grown-up's walk is picked by, the crowd's [`crate::CrowdSeen::dress`].
+    pub dress: i64,
 }
 
 /// A cordon that is closed as soon as it steps, and counts its steps.
@@ -707,7 +783,7 @@ impl Cordon for FakeCordon {
     fn step(&mut self, _: f64, _around: &mut crate::AroundHer<'_>, _folk: &mut dyn ParkFolk) {
         self.steps += 1;
     }
-    fn come_down(&mut self, _today: &mut facts::Today) {
+    fn come_down(&mut self, _today: &mut facts::Today, _moves: &mut facts::Moves) {
         self.round = None;
     }
     fn is_closed(&self) -> bool {
@@ -742,8 +818,8 @@ pub trait ParkFolk {
 
 /// What the picture of somebody in a park is made from, from the moment they are taken from their place
 /// ([`ParkFolk::take`]). `the-cordon` keeps this value for each it walks out and carries it on in each of its steps.
-/// `park-people` draws a child from it ([`CordonSeen::leavers`]) and keeps nothing, so all that goes on from step to step
-/// is in here.
+/// `park-people` draws a child from it ([`CordonLeaverSeen::who`]) and keeps nothing, so all that goes on from step to
+/// step is in here.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParkPersonSeen {
     /// Where the last step began, the place itself as they are taken: a picture between two steps lies between the two.
@@ -768,10 +844,13 @@ pub struct ParkPersonSeen {
     pub clock: f64,
 }
 
-/// Where a figure's hands are on its picture, a table made with the sheets. Asked by whoever draws a thing carried.
+/// Where the hand of the officer who puts up the barrier is on his pictures, a table made with the sheets. Asked by
+/// whoever draws what he carries. `arm` is the arm's picture, its side, way and state (`left_north_held000`).
 pub trait HandPlaces {
-    /// From the feet, for the figure's picture of this name turned this way of sixteen, in this frame.
-    fn hand(&self, figure: &str, way: u8, frame: u32) -> Vec2;
+    /// Where the upper left corner of the arm's picture lies, from the officer's place.
+    fn corner(&self, arm: &str) -> Vec2;
+    /// Where the hand is from there, in the walking frame `frame`, and in 32 the one he stands in.
+    fn hand(&self, arm: &str, frame: u32) -> Vec2;
 }
 
 /// The screen a picture is laid out on.
@@ -884,6 +963,8 @@ pub enum StartMoment {
 #[derive(Clone, Debug, Default)]
 pub struct FakeFronts {
     pub fronts: Vec<(FrontNow, FrontParts)>,
+    /// What [`Fronts::way_in_behind`] answers wherever it is asked, for a wide house whose way in is far along it.
+    pub way_in: Option<Vec2>,
     pub places: Option<FrontPlaces>,
     pub home: Rect,
     pub falls: facts::FallPlaces,
@@ -923,6 +1004,9 @@ impl Fronts for FakeFronts {
         self.home
     }
     fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2> {
+        if self.way_in.is_some() {
+            return self.way_in;
+        }
         let mut fronts = self.fronts.iter().map(|(front, _)| front);
         fronts
             .find(|front| (front.door.x() - sidewalk.x()).abs() < 16.0)
@@ -994,8 +1078,17 @@ impl LessonRoutes for FakeStill {
 }
 
 impl PlansTheEscape for FakeStill {
-    fn ways_out(&self, _city: facts::CityNow<'_>) -> Vec<(base::CityExit, Vec<Vec2>)> {
-        Vec::new()
+    fn walk_through_the_city(&self, _city: facts::CityNow<'_>) -> facts::EscapeWalk {
+        facts::EscapeWalk {
+            streets: Vec::new(),
+            tiles: base::OrderedSet::new(),
+            street_tiles: base::OrderedSet::new(),
+            end_tiles: base::OrderedSet::new(),
+            starts_in: None,
+            start: Vec2::INF,
+            ends: Vec::new(),
+            corridor: None,
+        }
     }
     fn plans_of_the_building(&self, _rows: &rows::EventCatalogue) -> Vec<facts::EventPlan> {
         Vec::new()
@@ -1091,12 +1184,12 @@ impl KeptWalk for FakePark {
     fn forget(&mut self) {
         self.laid.clear();
     }
-    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32] {
+    fn lay(&mut self, _city: facts::CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
         self.laid.push((door, shut.to_vec()));
         &self.lengths
     }
-    fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32] {
-        self.lay(ground.position, shut)
+    fn outside(&mut self, city: facts::CityNow<'_>, ground: CellRect, shut: &[Cell]) -> &[i32] {
+        self.lay(city, ground.position, shut)
     }
 }
 
@@ -1105,7 +1198,10 @@ impl KeptWalk for FakePark {
 pub struct FakeHands(pub Vec2);
 
 impl HandPlaces for FakeHands {
-    fn hand(&self, _figure: &str, _way: u8, _frame: u32) -> Vec2 {
+    fn corner(&self, _arm: &str) -> Vec2 {
+        self.0
+    }
+    fn hand(&self, _arm: &str, _frame: u32) -> Vec2 {
         self.0
     }
 }

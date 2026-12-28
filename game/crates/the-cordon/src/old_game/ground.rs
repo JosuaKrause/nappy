@@ -1,5 +1,6 @@
 //! A city day the old game had, laid out again for [`super`]: the city from its file and the day painted on it by the
-//! same writers a dawn uses, held to what the old map then answered about its ground.
+//! same writers a dawn uses, held to what the old map then answered about its ground. A city whose file the facts'
+//! small set holds already is read from there.
 
 use base::{Cell, CitySizes, Json, OrderedMap, RunTrace, ShutLanes, StreetId, StreetLattice, Vec2};
 use facts::{
@@ -25,12 +26,16 @@ pub struct Day {
 }
 
 pub fn bytes(name: &str) -> Vec<u8> {
-    let path = std::env::var_os("OLD_GAME_ANSWERS")
-        .map_or_else(
-            || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-            PathBuf::from,
-        )
-        .join(name);
+    let own = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
+        PathBuf::from,
+    );
+    let of_facts =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../facts/tests/old_game/answers");
+    let mut path = own.join(name);
+    if !path.exists() && name.starts_with("city-") {
+        path = of_facts.join(name);
+    }
     std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
 }
 
@@ -60,17 +65,6 @@ fn cell(value: &Json) -> Cell {
 
 pub fn cells(value: &Json) -> Vec<Cell> {
     value.as_list().expect("tiles").iter().map(cell).collect()
-}
-
-/// A number written by its bits.
-pub fn bits(value: &Json) -> f64 {
-    let digits = value.as_str().expect("bits");
-    f64::from_bits(u64::from_str_radix(digits, 16).expect("sixteen hexadecimal digits"))
-}
-
-pub fn place(value: &Json) -> Vec2 {
-    let parts = value.as_list().expect("a place");
-    Vec2::new(bits(&parts[0]), bits(&parts[1]))
 }
 
 fn street(value: &Json) -> StreetId {

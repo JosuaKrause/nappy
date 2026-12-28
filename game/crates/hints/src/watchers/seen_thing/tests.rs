@@ -112,7 +112,7 @@ fn it_is_counted_per_thing_once_a_run_and_shows_its_picture() {
     let row = walk.ground.row(crossed);
     assert_eq!(walk.watcher.counted_as(), format!("walk_wide/{}", row.id()));
     assert_eq!(walk.watcher.shows_a_run(), 1);
-    assert!(walk.watcher.counts_per_thing() && !walk.watcher.every_time());
+    assert!(!walk.watcher.every_time());
     assert_eq!(
         walk.watcher.subject(),
         Some(Subject::Thought(row.picture()))

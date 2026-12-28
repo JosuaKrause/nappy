@@ -6,13 +6,12 @@
 //! What another part answers is taken from the recording: the room along her street, how far ahead the ground is drawn,
 //! which of the raid's places she would see, and her view.
 
-mod ground;
-
 use crate::ResistanceHappenings;
+use crate::testing::old_ground::{self as ground, HAPPENINGS};
 use crate::testing::{Stage, baked_sizes};
 use base::{Json, Rect, ShutLanes, Vec2};
 use facts::{BodyOwner, Today};
-use ground::{bits, cells, list, place, text, whole};
+use ground::{bits, cells, list, place, whole};
 use ports::{EventWord, SeenGround, Spawn};
 
 fn of<'a>(value: &'a Json, name: &str) -> &'a Json {
@@ -170,7 +169,7 @@ fn check_walk(stage: &mut Stage, happenings: &mut ResistanceHappenings, old: &Js
 fn the_new_game_sends_what_the_old_one_sent() {
     let sizes = baked_sizes();
     let mut compared = 0;
-    for line in text("days.list").lines() {
+    for line in HAPPENINGS.text("days.list").lines() {
         let words: Vec<&str> = line.split(' ').collect();
         let [seed, day, which] = words[..] else {
             panic!("a seed, a day and its sizes: {line:?}");
@@ -178,7 +177,7 @@ fn the_new_game_sends_what_the_old_one_sent() {
         let seed: i64 = seed.parse().expect("a seed");
         let day: i64 = day.parse().expect("a day");
         let label = format!("{seed} day {day}");
-        let asked = ground::json(&format!("{seed}-{day}-answers.json"));
+        let asked = HAPPENINGS.json(&format!("{seed}-{day}-answers.json"));
         let laid = ground::laid(seed, day, which);
         let mut stage = Stage::on(laid.map);
         stage.city.today = laid.today;

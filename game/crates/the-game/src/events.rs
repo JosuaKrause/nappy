@@ -4,7 +4,9 @@
 //!
 //! What a step hands them is `the_event_manager::AroundTheEvents`. **What the resistance's story puts in the street beside
 //! its tasks is one of who sends**: the neighbor who leaves for work, the raid, the market, the column. The tasks
-//! themselves are not there yet, so no placard points at a park, and neither is the cordon ([`NoCordonYet`]).
+//! themselves are not walked yet, so no placard points at a park, and neither is the cordon ([`NoCordonYet`]). They are
+//! held all the same, since the resistance's warnings are answered for by one owner of the two
+//! ([`resistance::ResistanceWarnings`]).
 
 use crate::day::{Day, tree_of};
 use crate::ground::GroundNow;
@@ -15,7 +17,7 @@ use an_event::{EveryAbility, Kit, WayOn};
 use base::{Cell, CellRect, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
-use facts::{CityNow, DayStreets, EventId, Mover, RunState, ThroughRoads, Today};
+use facts::{CityNow, DayStreets, EventId, Mover, Moves, RunState, ThroughRoads, Today};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use park_people::ParkPeople;
@@ -26,7 +28,7 @@ use ports::{
     MakesTheDraw, MakesTheRules, ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer,
     SourceId, Spawn, Told, WorkClock,
 };
-use resistance::{BesideHer, ResistanceHappenings};
+use resistance::{BesideHer, ResistanceHappenings, ResistanceTasks, ResistanceWarnings};
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
 use the_event_manager::{AroundTheEvents, Director, EventManager, Living, PlannedBy, WalkPlans};
@@ -36,6 +38,8 @@ pub struct Events {
     manager: EventManager,
     sender: Director,
     happenings: ResistanceHappenings,
+    /// No day of theirs is begun yet, so nobody of theirs is warned of.
+    tasks: ResistanceTasks,
     plans: WalkPlans,
     book: Box<dyn PlaceBook>,
     ground_for_rows: Rc<dyn GroundForRows>,
@@ -72,6 +76,7 @@ struct WhoSends<'a> {
     manager: &'a mut EventManager,
     sender: &'a mut Director,
     happenings: &'a mut ResistanceHappenings,
+    tasks: &'a mut ResistanceTasks,
     folk: &'a mut ParkPeople,
 }
 
@@ -97,8 +102,8 @@ impl WhoSends<'_> {
     }
 }
 
-/// **The cordon of day 12's park and the ground kept for its way round, as long as nobody has written them**
-/// (`the-cordon`): it goes up nowhere. Nothing asks it to before the task of that day can be done.
+/// **The cordon of day 12's park and the ground kept for its way round, as long as `the-cordon` is not wired in
+/// here**: it goes up nowhere. Nothing asks it to before the task of that day can be done.
 #[derive(Default)]
 struct NoCordonYet {
     seen: CordonSeen,
@@ -107,7 +112,7 @@ struct NoCordonYet {
 impl Cordon for NoCordonYet {
     fn go_up(&mut self, _: CityNow<'_>, _: Cell, _: &[Cell]) {}
     fn step(&mut self, _: f64, _: &mut AroundHer<'_>, _: &mut dyn ParkFolk) {}
-    fn come_down(&mut self, _: &mut Today) {}
+    fn come_down(&mut self, _: &mut Today, _: &mut Moves) {}
     fn is_closed(&self) -> bool {
         false
     }
@@ -124,10 +129,10 @@ impl Cordon for NoCordonYet {
 
 impl KeptWalk for NoCordonYet {
     fn forget(&mut self) {}
-    fn lay(&mut self, _: Cell, _: &[Cell]) -> &[i32] {
+    fn lay(&mut self, _: CityNow<'_>, _: Cell, _: &[Cell]) -> &[i32] {
         &[]
     }
-    fn outside(&mut self, _: CellRect, _: &[Cell]) -> &[i32] {
+    fn outside(&mut self, _: CityNow<'_>, _: CellRect, _: &[Cell]) -> &[i32] {
         &[]
     }
 }
@@ -210,6 +215,7 @@ impl Events {
             ),
             sender: Director::default(),
             happenings: ResistanceHappenings::new(),
+            tasks: ResistanceTasks::new(),
             plans,
             book,
             ground_for_rows,
@@ -331,9 +337,11 @@ impl Events {
                 manager,
                 sender,
                 happenings,
+                tasks,
                 ..
             } = who;
-            manager.step(delta, sender, happenings, around);
+            let mut warnings = ResistanceWarnings { tasks, happenings };
+            manager.step(delta, sender, &mut warnings, around);
         });
     }
 
@@ -656,6 +664,7 @@ impl Events {
             manager: &mut self.manager,
             sender: &mut self.sender,
             happenings: &mut self.happenings,
+            tasks: &mut self.tasks,
             folk: park_people,
         };
         call(who, &mut around)

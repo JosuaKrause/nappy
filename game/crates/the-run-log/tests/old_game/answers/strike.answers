@@ -1,0 +1,2899 @@
+L nappy rig log  STAMP  version VERSION
+N
+D 1 0000000000406a40 0000000000406a40
+P 000000000040ab40 0000000000e0ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 0 moving_van moving_van 000000100000 000000000010b040 0000006005a0ad40
+E 1 burst_water_main burst_water_main 000000100000 0000000000e0a840 0000000000e0ab40
+E 2 scaffolding scaffolding 000000100000 0000000000c8b040 0000000000c0ac40
+E 3 cafe_tables cafe_tables 000000100000 000000000010a840 000000000000a740
+E 4 cafe_tables cafe_tables 000000100000 0000000000b0a940 000000000000a740
+E 5 market_stall market_stall 000000100000 0000000000a0a640 0000000000a8a840
+E 6 market_stall market_stall 000000100000 0000000000a0a640 0000000000f8a940
+E 7 moving_van moving_van 000000100000 000000000060ab40 0000006005c0a840
+E 8 moving_van moving_van 000000100000 000000000060ab40 000000600504aa40
+E 9 moving_van moving_van 000000100000 000000000010b040 0000006005c0a840
+E 10 moving_van moving_van 000000100000 000000000010b040 000000600504aa40
+E 11 market_stall market_stall 000000100000 0000000000d0ac40 000000000060b040
+E 12 market_stall market_stall 000000100000 000000000070ae40 000000000060b040
+E 13 scaffolding scaffolding 000000100000 000000000060ab40 000000000034b140
+E 14 skip skip 000000100000 000000000060ab40 0000000000dcb140
+E 15 leaf_blower leaf_blower 000000100000 0000000000a0a740 0000000000a8a840
+E 16 cafe_tables cafe_tables 000000100000 000000000060af40 000000000034b140
+E 17 leaf_blower leaf_blower 000000100000 0000000000f0a440 0000000000e0aa40
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000000064ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000a0a240 000000000064ad40
+O 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+X 0000000000000000 0000000000000000
+Q 0 
+G 
+V 0 playground
+V 1 playground
+V 2 playground
+V 3 squirrels
+V 4 squirrels
+V 5 squirrels
+V 6 moving_van
+V 7 delivery_van
+V 8 homeless_yeller
+V 9 loose_dog
+V 10 cat_dash
+V 11 dog_walker
+V 12 dog_walker
+V 13 dog_walker
+V 14 dog_walker
+V 15 cat_dash
+V 16 loose_dog
+V 17 dog_walker
+V 18 cat_dash
+V 19 loose_dog
+V 20 loose_dog
+V 21 loose_dog
+V 22 dog_walker
+V 23 dog_walker
+V 24 dog_walker
+V 25 cat_dash
+V 26 loose_dog
+V 27 cat_dash
+V 28 cat_dash
+V 29 cat_dash
+V 30 dog_walker
+V 31 cat_dash
+V 32 loose_dog
+V 33 dog_walker
+V 34 loose_dog
+V 35 burst_water_main
+V 36 burst_water_main
+V 37 fallen_tree
+V 38 burst_water_main
+V 39 burst_water_main
+V 40 burst_water_main
+V 41 burst_water_main
+V 42 burst_water_main
+V 43 burst_water_main
+V 44 scaffolding
+V 45 skip
+V 46 burst_water_main
+V 47 burst_water_main
+V 48 skip
+V 49 skip
+V 50 burst_water_main
+V 51 scaffolding
+V 52 skip
+V 53 skip
+V 54 skip
+V 55 burst_water_main
+V 56 burst_water_main
+V 57 scaffolding
+V 58 skip
+V 59 skip
+V 60 skip
+V 61 burst_water_main
+V 62 fallen_tree
+V 63 fallen_tree
+V 64 burst_water_main
+V 65 scaffolding
+V 66 skip
+V 67 scaffolding
+V 68 skip
+V 69 burst_water_main
+V 70 burst_water_main
+V 71 burst_water_main
+V 72 skip
+V 73 skip
+V 74 skip
+V 75 skip
+V 76 scaffolding
+V 77 skip
+V 78 burst_water_main
+V 79 burst_water_main
+V 80 burst_water_main
+V 81 works_fence
+V 82 burst_water_main
+V 83 burst_water_main
+V 84 cafe_tables
+V 85 cafe_tables
+V 86 moving_van
+V 87 moving_van
+V 88 scaffolding
+V 89 skip
+V 90 scaffolding
+V 91 skip
+V 92 market_stall
+V 93 market_stall
+V 94 delivery_van
+V 95 delivery_van
+V 96 cafe_tables
+V 97 cafe_tables
+V 98 market_stall
+V 99 market_stall
+V 100 market_stall
+V 101 market_stall
+V 102 moving_van
+V 103 cafe_tables
+V 104 cafe_tables
+V 105 scaffolding
+V 106 skip
+V 107 moving_van
+V 108 market_stall
+V 109 market_stall
+V 110 scaffolding
+V 111 skip
+V 112 delivery_van
+V 113 delivery_van
+V 114 market_stall
+V 115 cafe_tables
+V 116 cafe_tables
+V 117 moving_van
+V 118 moving_van
+V 119 scaffolding
+V 120 skip
+V 121 cafe_tables
+V 122 cafe_tables
+V 123 delivery_van
+V 124 delivery_van
+V 125 delivery_van
+V 126 delivery_van
+V 127 market_stall
+V 128 market_stall
+V 129 market_stall
+V 130 market_stall
+V 131 scaffolding
+V 132 skip
+V 133 market_stall
+V 134 market_stall
+V 135 delivery_van
+V 136 delivery_van
+V 137 cafe_tables
+V 138 scaffolding
+V 139 skip
+V 140 moving_van
+V 141 moving_van
+V 142 delivery_van
+V 143 delivery_van
+V 144 cafe_tables
+V 145 cafe_tables
+V 146 moving_van
+V 147 moving_van
+V 148 cafe_tables
+V 149 cafe_tables
+V 150 cafe_tables
+V 151 moving_van
+V 152 moving_van
+V 153 moving_van
+V 154 moving_van
+V 155 scaffolding
+V 156 skip
+V 157 market_stall
+V 158 market_stall
+V 159 scaffolding
+V 160 skip
+V 161 scaffolding
+V 162 skip
+V 163 delivery_van
+V 164 moving_van
+V 165 moving_van
+V 166 cafe_tables
+V 167 cafe_tables
+V 168 moving_van
+V 169 moving_van
+V 170 moving_van
+V 171 moving_van
+V 172 market_stall
+V 173 market_stall
+V 174 scaffolding
+V 175 skip
+V 176 scaffolding
+V 177 skip
+V 178 delivery_van
+V 179 delivery_van
+V 180 scaffolding
+V 181 skip
+V 182 market_stall
+V 183 market_stall
+V 184 cafe_tables
+V 185 cafe_tables
+V 186 market_stall
+V 187 market_stall
+V 188 delivery_van
+V 189 delivery_van
+V 190 market_stall
+V 191 market_stall
+V 192 market_stall
+V 193 market_stall
+V 194 moving_van
+V 195 delivery_van
+V 196 delivery_van
+V 197 delivery_van
+V 198 delivery_van
+V 199 cafe_tables
+V 200 cafe_tables
+V 201 moving_van
+V 202 moving_van
+V 203 scaffolding
+V 204 skip
+V 205 delivery_van
+V 206 delivery_van
+V 207 cafe_tables
+V 208 delivery_van
+V 209 delivery_van
+V 210 delivery_van
+V 211 delivery_van
+V 212 cafe_tables
+V 213 cafe_tables
+V 214 skip
+V 215 skip
+V 216 scaffolding
+V 217 skip
+V 218 market_stall
+V 219 market_stall
+V 220 moving_van
+V 221 moving_van
+V 222 moving_van
+V 223 moving_van
+V 224 cafe_tables
+V 225 cafe_tables
+V 226 market_stall
+V 227 market_stall
+V 228 moving_van
+V 229 moving_van
+V 230 cafe_tables
+V 231 cafe_tables
+V 232 market_stall
+V 233 market_stall
+V 234 scaffolding
+V 235 skip
+V 236 moving_van
+V 237 moving_van
+V 238 market_stall
+V 239 market_stall
+V 240 delivery_van
+V 241 delivery_van
+V 242 delivery_van
+V 243 delivery_van
+V 244 market_stall
+V 245 market_stall
+V 246 skip
+V 247 market_stall
+V 248 market_stall
+V 249 scaffolding
+V 250 delivery_van
+V 251 delivery_van
+V 252 cafe_tables
+V 253 cafe_tables
+V 254 delivery_van
+V 255 delivery_van
+V 256 scaffolding
+V 257 skip
+V 258 scaffolding
+V 259 skip
+V 260 delivery_van
+V 261 delivery_van
+V 262 moving_van
+V 263 moving_van
+V 264 delivery_van
+V 265 delivery_van
+V 266 delivery_van
+V 267 delivery_van
+V 268 scaffolding
+V 269 skip
+V 270 scaffolding
+V 271 skip
+V 272 cafe_tables
+V 273 cafe_tables
+V 274 delivery_van
+V 275 cafe_tables
+V 276 cafe_tables
+V 277 delivery_van
+V 278 delivery_van
+V 279 market_stall
+V 280 market_stall
+V 281 scaffolding
+V 282 skip
+V 283 cafe_tables
+V 284 cafe_tables
+V 285 moving_van
+V 286 moving_van
+V 287 market_stall
+V 288 market_stall
+V 289 scaffolding
+V 290 skip
+V 291 delivery_van
+V 292 cafe_tables
+V 293 cafe_tables
+V 294 cafe_tables
+V 295 cafe_tables
+V 296 market_stall
+V 297 market_stall
+V 298 moving_van
+V 299 moving_van
+V 300 cafe_tables
+V 301 cafe_tables
+V 302 moving_van
+V 303 moving_van
+V 304 market_stall
+V 305 market_stall
+V 306 delivery_van
+V 307 delivery_van
+V 308 moving_van
+V 309 moving_van
+V 310 moving_van
+V 311 moving_van
+V 312 delivery_van
+V 313 delivery_van
+V 314 cafe_tables
+V 315 moving_van
+V 316 moving_van
+V 317 cafe_tables
+V 318 cafe_tables
+V 319 scaffolding
+V 320 skip
+V 321 delivery_van
+V 322 delivery_van
+V 323 cafe_tables
+V 324 cafe_tables
+V 325 market_stall
+V 326 market_stall
+V 327 market_stall
+V 328 market_stall
+V 329 market_stall
+V 330 leaf_blower
+V 331 cafe_tables
+V 332 market_stall
+V 333 cafe_tables
+V 334 market_stall
+V 335 delivery_van
+V 336 pigeon_flock
+V 337 cafe_tables
+V 338 homeless_yeller
+V 339 homeless_yeller
+V 340 market_stall
+V 341 chatting_mother
+V 342 delivery_van
+V 343 market_stall
+V 344 market_stall
+V 345 market_stall
+V 346 cafe_tables
+V 347 leaf_blower
+V 348 homeless_yeller
+V 349 market_stall
+V 350 homeless_yeller
+V 351 pigeon_flock
+V 352 leaf_blower
+V 353 chatting_mother
+V 354 cafe_tables
+V 355 homeless_yeller
+V 356 homeless_yeller
+V 357 leaf_blower
+V 358 market_stall
+V 359 cafe_tables
+V 360 delivery_van
+V 361 leaf_blower
+V 362 delivery_van
+V 363 homeless_yeller
+V 364 delivery_van
+V 365 market_stall
+V 366 leaf_blower
+V 367 cafe_tables
+V 368 homeless_yeller
+V 369 alley_mouse
+V 370 cafe_tables
+V 371 leaf_blower
+V 372 cafe_tables
+V 373 leaf_blower
+V 374 alley_mouse
+V 375 leaf_blower
+V 376 leaf_blower
+V 377 delivery_van
+V 378 delivery_van
+V 379 leaf_blower
+V 380 pigeon_flock
+V 381 pigeon_flock
+V 382 chatting_mother
+V 383 pigeon_flock
+V 384 pigeon_flock
+V 385 cafe_tables
+V 386 homeless_yeller
+V 387 chatting_mother
+V 388 leaf_blower
+V 389 leaf_blower
+V 390 homeless_yeller
+K 000000000000f07f 000000000000f07f
+W 1 1 4245 4245 0000000000406a40 1 1
+M accident h(10,7)|3 courtyard, 3 park, 4 quiet_square|alley_mouse x2, burst_water_main x23, cafe_tables x58, cat_dash x8, chatting_mother x4, delivery_van x59, dog_walker x10, fallen_tree x3, homeless_yeller x11, leaf_blower x13, loose_dog x8, market_stall x61, moving_van x46, pigeon_flock x6, playground x3, scaffolding x30, skip x42, squirrels x3, works_fence
+C 2 10 7 0
+L 
+L day 1  act 1  run seed 4245  city seed 4245  length 210.0s
+L    0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+L    0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, turn_here 3, walk_wide spent none, cross_street 3, head_home 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+L    0.0  plan     day 1's tutorial: moving_van at (114,109)
+L    0.0  plan     day 1's tutorial: delivery_van at (124,132)
+L    0.0  plan     day 1's tutorial: homeless_yeller at (120,150)
+L    0.0  contact  the neighbor leaves for work, 85 tiles of walk to the station door
+L    0.0  plan     closed: accident h(10,7)
+L    0.0  plan     calm: 3 courtyard, 3 park, 4 quiet_square
+L    0.0  plan     events: alley_mouse x2, burst_water_main x23, cafe_tables x58, cat_dash x8, chatting_mother x4, delivery_van x59, dog_walker x10, fallen_tree x3, homeless_yeller x11, leaf_blower x13, loose_dog x8, market_stall x61, moving_van x46, pigeon_flock x6, playground x3, scaffolding x30, skip x42, squirrels x3, works_fence
+L    0.0  start    doorstep (97,106), facing 180°
+S 111111111111a13f
+D 0 0000000000406a40 0000000000406a40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000201167ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000a2a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 00000020226aad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000a4a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 00000040336dad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000a6a240 000000000064ad40
+L    0.0  nerve    normal mode: the last nerve goes back to the latest checkpoint
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000404470ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000a8a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000605573ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000aaa240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000606676ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000aca240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000807779ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000aea240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 00000080887cad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000b0a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000a0997fad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000b2a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000a0aa82ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000b4a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000c0bb85ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000b6a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000c0cc88ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000b8a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000e0dd8bad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000baa240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000e0ee8ead40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000bca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000022ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 18 neighbor neighbor 000000100000 0000000000e0aa40 000000000092ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000bea240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 000000201195ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000c0a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 000000202298ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000c2a240 000000000064ad40
+S 111111111111a13f
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 00000040339bad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000c4a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 efeeeeeeee3e6a40
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 00000040449ead40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000c6a240 000000000064ad40
+L    0.0  nerve    normal mode: the last nerve goes back to the latest checkpoint
+S 111111111111a13f
+D 1 0000000000406a40 dedddddddd3d6a40
+P 000000000040ab40 000000000022ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 0000006055a1ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000c8a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cdcccccccc3c6a40
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 0000006066a4ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000caa240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 bcbbbbbbbb3b6a40
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 0000008077a7ad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000cca240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 abaaaaaaaa3a6a40
+E 18 neighbor neighbor 000000000000 0000000000e0aa40 0000008088aaad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000cea240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9a99999999396a40
+E 18 neighbor neighbor 000000000000 0000006066deaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000d0a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8988888888386a40
+E 18 neighbor neighbor 000000000000 0000006055dbaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000d2a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7877777777376a40
+E 18 neighbor neighbor 000000000000 0000004044d8aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000d4a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6766666666366a40
+E 18 neighbor neighbor 000000000000 0000004033d5aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000d6a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 5655555555356a40
+E 0 moving_van moving_van 000000000000 000000000010b040 0000006005a0ad40
+E 1 burst_water_main burst_water_main 000000000000 0000000000e0a840 0000000000e0ab40
+E 2 scaffolding scaffolding 000000000000 0000000000c8b040 0000000000c0ac40
+E 7 moving_van moving_van 000000000000 000000000060ab40 0000006005c0a840
+E 8 moving_van moving_van 000000000000 000000000060ab40 000000600504aa40
+E 9 moving_van moving_van 000000000000 000000000010b040 0000006005c0a840
+E 10 moving_van moving_van 000000000000 000000000010b040 000000600504aa40
+E 13 scaffolding scaffolding 000000000000 000000000060ab40 000000000034b140
+E 14 skip skip 000000000000 000000000060ab40 0000000000dcb140
+E 18 neighbor neighbor 000000000000 0000002022d2aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000d8a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4544444444346a40
+E 18 neighbor neighbor 000000000000 0000002011cfaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000daa240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3433333333336a40
+E 18 neighbor neighbor 000000000000 0000000000ccaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000dca240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2322222222326a40
+E 18 neighbor neighbor 000000000000 000000e0eec8aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000dea240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1211111111316a40
+E 18 neighbor neighbor 000000000000 000000e0ddc5aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000e0a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0100000000306a40
+E 18 neighbor neighbor 000000000000 000000c0ccc2aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000e2a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f0eeeeeeee2e6a40
+E 18 neighbor neighbor 000000000000 000000c0bbbfaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000e4a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 dfdddddddd2d6a40
+E 18 neighbor neighbor 000000000000 000000a0aabcaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000e6a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cecccccccc2c6a40
+E 18 neighbor neighbor 000000000000 000000a099b9aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000e8a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 bdbbbbbbbb2b6a40
+E 18 neighbor neighbor 000000000000 0000008088b6aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000eaa240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 acaaaaaaaa2a6a40
+E 18 neighbor neighbor 000000000000 0000008077b3aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000eca240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9b99999999296a40
+E 18 neighbor neighbor 000000000000 0000006066b0aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000eea240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8a88888888286a40
+E 18 neighbor neighbor 000000000000 0000006055adaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000f0a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7977777777276a40
+E 18 neighbor neighbor 000000000000 0000004044aaaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000f2a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6866666666266a40
+E 18 neighbor neighbor 000000000000 0000004033a7aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000f4a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 5755555555256a40
+E 18 neighbor neighbor 000000000000 0000002022a4aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000f6a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4644444444246a40
+E 18 neighbor neighbor 000000000000 0000002011a1aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000f8a240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3533333333236a40
+E 18 neighbor neighbor 000000000000 00000000009eaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000faa240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2422222222226a40
+E 18 neighbor neighbor 000000000000 000000e0ee9aaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000fca240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1311111111216a40
+E 18 neighbor neighbor 000000000000 000000e0dd97aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 0000000000fea240 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0200000000206a40
+E 3 cafe_tables cafe_tables 000000000000 000000000010a840 000000000000a740
+E 4 cafe_tables cafe_tables 000000000000 0000000000b0a940 000000000000a740
+E 16 cafe_tables cafe_tables 000000000000 000000000060af40 000000000034b140
+E 18 neighbor neighbor 000000000000 000000c0cc94aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000000a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f1eeeeeeee1e6a40
+E 18 neighbor neighbor 000000000000 000000c0bb91aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000002a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 e0dddddddd1d6a40
+E 18 neighbor neighbor 000000000000 000000a0aa8eaa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000004a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cfcccccccc1c6a40
+E 5 market_stall market_stall 000000000000 0000000000a0a640 0000000000a8a840
+E 6 market_stall market_stall 000000000000 0000000000a0a640 0000000000f8a940
+E 11 market_stall market_stall 000000000000 0000000000d0ac40 000000000060b040
+E 12 market_stall market_stall 000000000000 000000000070ae40 000000000060b040
+E 18 neighbor neighbor 000000000000 000000a0998baa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000006a340 000000000064ad40
+L    1.1  blocked  pressed 180° for 1.0s at (97,103) without moving
+S 111111111111a13f
+D 1 0000000000406a40 bebbbbbbbb1b6a40
+E 18 neighbor neighbor 000000000000 000000808888aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000008a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 adaaaaaaaa1a6a40
+E 18 neighbor neighbor 000000000000 000000807785aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 00000000000aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9c99999999196a40
+E 15 leaf_blower leaf_blower 000000000000 0000000000a0a740 0000000000a8a840
+E 17 leaf_blower leaf_blower 000000000000 0000000000f0a440 0000000000e0aa40
+E 18 neighbor neighbor 000000000000 000000606682aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 00000000000ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8b88888888186a40
+E 18 neighbor neighbor 000000000000 00000060557faa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 00000000000ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7a77777777176a40
+E 18 neighbor neighbor 000000000000 00000040447caa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000010a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6966666666166a40
+E 18 neighbor neighbor 000000000000 000000403379aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000012a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 5855555555156a40
+E 18 neighbor neighbor 000000000000 000000202276aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000014a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4744444444146a40
+E 18 neighbor neighbor 000000000000 000000201173aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000016a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3633333333136a40
+E 18 neighbor neighbor 000000000000 000000000070aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000018a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2522222222126a40
+E 18 neighbor neighbor 000000000000 000000e0ee6caa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 00000000001aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1411111111116a40
+E 18 neighbor neighbor 000000000000 000000e0dd69aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 00000000001ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0300000000106a40
+E 18 neighbor neighbor 000000000000 000000c0cc66aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 00000000001ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f2eeeeeeee0e6a40
+E 18 neighbor neighbor 000000000000 000000c0bb63aa40 0000000000acad40
+E 19 homeless_yeller homeless_yeller 000000100000 000000000020a340 000000000064ad40
+H
+D 0 0000000000406a40 f2eeeeeeee0e6a40
+T bumped 000000000040ab40 000000000022ac40 0000000000000000 0000000000000000
+T horn 000000000040ab40 000000000022ac40 0000000000000000 0000000000000000
+T struck 0000000000000000 0000000000000000
+T ended 3|car|It never slowed down. I was in the road.
+L    1.5  crowd    walked into somebody at (97,103) | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+L    1.5  crowd    a car sounded its horn at her in the road at (97,103) | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
+L    1.5  path     0% of her street time on the corridor (0.0s on, 1.5s off, 0.0s off the streets)
+L    1.5  lost     lost_hard_fail after 1.5s to car — It never slowed down. I was in the road. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 226px (out of range)
+L    1.5  nerve    spent a nerve on day 1 (act 1); 4 left — day 1 again
+S 111111111111a13f
+P 000000000040ab40 000000000022ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+N
+D 1 0000000000406a40 0000000000406a40
+P 000000000040ab40 0000000000e0ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 20 moving_van moving_van 000000100000 000000000010b040 0000006005a0ad40
+E 21 burst_water_main burst_water_main 000000100000 0000000000e0a840 0000000000e0ab40
+E 22 scaffolding scaffolding 000000100000 0000000000c8b040 0000000000c0ac40
+E 23 cafe_tables cafe_tables 000000100000 000000000010a840 000000000000a740
+E 24 cafe_tables cafe_tables 000000100000 0000000000b0a940 000000000000a740
+E 25 market_stall market_stall 000000100000 0000000000a0a640 0000000000a8a840
+E 26 market_stall market_stall 000000100000 0000000000a0a640 0000000000f8a940
+E 27 moving_van moving_van 000000100000 000000000060ab40 0000006005c0a840
+E 28 moving_van moving_van 000000100000 000000000060ab40 000000600504aa40
+E 29 moving_van moving_van 000000100000 000000000010b040 0000006005c0a840
+E 30 moving_van moving_van 000000100000 000000000010b040 000000600504aa40
+E 31 market_stall market_stall 000000100000 0000000000d0ac40 000000000060b040
+E 32 market_stall market_stall 000000100000 000000000070ae40 000000000060b040
+E 33 scaffolding scaffolding 000000100000 000000000060ab40 000000000034b140
+E 34 skip skip 000000100000 000000000060ab40 0000000000dcb140
+E 35 leaf_blower leaf_blower 000000100000 0000000000a0a740 0000000000a8a840
+E 36 cafe_tables cafe_tables 000000100000 000000000060af40 000000000034b140
+E 37 leaf_blower leaf_blower 000000100000 0000000000f0a440 0000000000e0aa40
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000000064ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000a0a240 000000000064ad40
+O 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39
+X 0000000000000000 0000000000000000
+Q 0 
+G 
+V 0 playground
+V 1 playground
+V 2 playground
+V 3 squirrels
+V 4 squirrels
+V 5 squirrels
+V 6 moving_van
+V 7 delivery_van
+V 8 homeless_yeller
+V 9 loose_dog
+V 10 cat_dash
+V 11 dog_walker
+V 12 dog_walker
+V 13 dog_walker
+V 14 dog_walker
+V 15 cat_dash
+V 16 loose_dog
+V 17 dog_walker
+V 18 cat_dash
+V 19 loose_dog
+V 20 loose_dog
+V 21 loose_dog
+V 22 dog_walker
+V 23 dog_walker
+V 24 dog_walker
+V 25 cat_dash
+V 26 loose_dog
+V 27 cat_dash
+V 28 cat_dash
+V 29 cat_dash
+V 30 dog_walker
+V 31 cat_dash
+V 32 loose_dog
+V 33 dog_walker
+V 34 loose_dog
+V 35 burst_water_main
+V 36 burst_water_main
+V 37 fallen_tree
+V 38 burst_water_main
+V 39 burst_water_main
+V 40 burst_water_main
+V 41 burst_water_main
+V 42 burst_water_main
+V 43 burst_water_main
+V 44 scaffolding
+V 45 skip
+V 46 burst_water_main
+V 47 burst_water_main
+V 48 skip
+V 49 skip
+V 50 burst_water_main
+V 51 scaffolding
+V 52 skip
+V 53 skip
+V 54 skip
+V 55 burst_water_main
+V 56 burst_water_main
+V 57 scaffolding
+V 58 skip
+V 59 skip
+V 60 skip
+V 61 burst_water_main
+V 62 fallen_tree
+V 63 fallen_tree
+V 64 burst_water_main
+V 65 scaffolding
+V 66 skip
+V 67 scaffolding
+V 68 skip
+V 69 burst_water_main
+V 70 burst_water_main
+V 71 burst_water_main
+V 72 skip
+V 73 skip
+V 74 skip
+V 75 skip
+V 76 scaffolding
+V 77 skip
+V 78 burst_water_main
+V 79 burst_water_main
+V 80 burst_water_main
+V 81 works_fence
+V 82 burst_water_main
+V 83 burst_water_main
+V 84 cafe_tables
+V 85 cafe_tables
+V 86 moving_van
+V 87 moving_van
+V 88 scaffolding
+V 89 skip
+V 90 scaffolding
+V 91 skip
+V 92 market_stall
+V 93 market_stall
+V 94 delivery_van
+V 95 delivery_van
+V 96 cafe_tables
+V 97 cafe_tables
+V 98 market_stall
+V 99 market_stall
+V 100 market_stall
+V 101 market_stall
+V 102 moving_van
+V 103 cafe_tables
+V 104 cafe_tables
+V 105 scaffolding
+V 106 skip
+V 107 moving_van
+V 108 market_stall
+V 109 market_stall
+V 110 scaffolding
+V 111 skip
+V 112 delivery_van
+V 113 delivery_van
+V 114 market_stall
+V 115 cafe_tables
+V 116 cafe_tables
+V 117 moving_van
+V 118 moving_van
+V 119 scaffolding
+V 120 skip
+V 121 cafe_tables
+V 122 cafe_tables
+V 123 delivery_van
+V 124 delivery_van
+V 125 delivery_van
+V 126 delivery_van
+V 127 market_stall
+V 128 market_stall
+V 129 market_stall
+V 130 market_stall
+V 131 scaffolding
+V 132 skip
+V 133 market_stall
+V 134 market_stall
+V 135 delivery_van
+V 136 delivery_van
+V 137 cafe_tables
+V 138 scaffolding
+V 139 skip
+V 140 moving_van
+V 141 moving_van
+V 142 delivery_van
+V 143 delivery_van
+V 144 cafe_tables
+V 145 cafe_tables
+V 146 moving_van
+V 147 moving_van
+V 148 cafe_tables
+V 149 cafe_tables
+V 150 cafe_tables
+V 151 moving_van
+V 152 moving_van
+V 153 moving_van
+V 154 moving_van
+V 155 scaffolding
+V 156 skip
+V 157 market_stall
+V 158 market_stall
+V 159 scaffolding
+V 160 skip
+V 161 scaffolding
+V 162 skip
+V 163 delivery_van
+V 164 moving_van
+V 165 moving_van
+V 166 cafe_tables
+V 167 cafe_tables
+V 168 moving_van
+V 169 moving_van
+V 170 moving_van
+V 171 moving_van
+V 172 market_stall
+V 173 market_stall
+V 174 scaffolding
+V 175 skip
+V 176 scaffolding
+V 177 skip
+V 178 delivery_van
+V 179 delivery_van
+V 180 scaffolding
+V 181 skip
+V 182 market_stall
+V 183 market_stall
+V 184 cafe_tables
+V 185 cafe_tables
+V 186 market_stall
+V 187 market_stall
+V 188 delivery_van
+V 189 delivery_van
+V 190 market_stall
+V 191 market_stall
+V 192 market_stall
+V 193 market_stall
+V 194 moving_van
+V 195 delivery_van
+V 196 delivery_van
+V 197 delivery_van
+V 198 delivery_van
+V 199 cafe_tables
+V 200 cafe_tables
+V 201 moving_van
+V 202 moving_van
+V 203 scaffolding
+V 204 skip
+V 205 delivery_van
+V 206 delivery_van
+V 207 cafe_tables
+V 208 delivery_van
+V 209 delivery_van
+V 210 delivery_van
+V 211 delivery_van
+V 212 cafe_tables
+V 213 cafe_tables
+V 214 skip
+V 215 skip
+V 216 scaffolding
+V 217 skip
+V 218 market_stall
+V 219 market_stall
+V 220 moving_van
+V 221 moving_van
+V 222 moving_van
+V 223 moving_van
+V 224 cafe_tables
+V 225 cafe_tables
+V 226 market_stall
+V 227 market_stall
+V 228 moving_van
+V 229 moving_van
+V 230 cafe_tables
+V 231 cafe_tables
+V 232 market_stall
+V 233 market_stall
+V 234 scaffolding
+V 235 skip
+V 236 moving_van
+V 237 moving_van
+V 238 market_stall
+V 239 market_stall
+V 240 delivery_van
+V 241 delivery_van
+V 242 delivery_van
+V 243 delivery_van
+V 244 market_stall
+V 245 market_stall
+V 246 skip
+V 247 market_stall
+V 248 market_stall
+V 249 scaffolding
+V 250 delivery_van
+V 251 delivery_van
+V 252 cafe_tables
+V 253 cafe_tables
+V 254 delivery_van
+V 255 delivery_van
+V 256 scaffolding
+V 257 skip
+V 258 scaffolding
+V 259 skip
+V 260 delivery_van
+V 261 delivery_van
+V 262 moving_van
+V 263 moving_van
+V 264 delivery_van
+V 265 delivery_van
+V 266 delivery_van
+V 267 delivery_van
+V 268 scaffolding
+V 269 skip
+V 270 scaffolding
+V 271 skip
+V 272 cafe_tables
+V 273 cafe_tables
+V 274 delivery_van
+V 275 cafe_tables
+V 276 cafe_tables
+V 277 delivery_van
+V 278 delivery_van
+V 279 market_stall
+V 280 market_stall
+V 281 scaffolding
+V 282 skip
+V 283 cafe_tables
+V 284 cafe_tables
+V 285 moving_van
+V 286 moving_van
+V 287 market_stall
+V 288 market_stall
+V 289 scaffolding
+V 290 skip
+V 291 delivery_van
+V 292 cafe_tables
+V 293 cafe_tables
+V 294 cafe_tables
+V 295 cafe_tables
+V 296 market_stall
+V 297 market_stall
+V 298 moving_van
+V 299 moving_van
+V 300 cafe_tables
+V 301 cafe_tables
+V 302 moving_van
+V 303 moving_van
+V 304 market_stall
+V 305 market_stall
+V 306 delivery_van
+V 307 delivery_van
+V 308 moving_van
+V 309 moving_van
+V 310 moving_van
+V 311 moving_van
+V 312 delivery_van
+V 313 delivery_van
+V 314 cafe_tables
+V 315 moving_van
+V 316 moving_van
+V 317 cafe_tables
+V 318 cafe_tables
+V 319 scaffolding
+V 320 skip
+V 321 delivery_van
+V 322 delivery_van
+V 323 cafe_tables
+V 324 cafe_tables
+V 325 market_stall
+V 326 market_stall
+V 327 market_stall
+V 328 market_stall
+V 329 market_stall
+V 330 leaf_blower
+V 331 cafe_tables
+V 332 market_stall
+V 333 cafe_tables
+V 334 market_stall
+V 335 delivery_van
+V 336 pigeon_flock
+V 337 cafe_tables
+V 338 homeless_yeller
+V 339 homeless_yeller
+V 340 market_stall
+V 341 chatting_mother
+V 342 delivery_van
+V 343 market_stall
+V 344 market_stall
+V 345 market_stall
+V 346 cafe_tables
+V 347 leaf_blower
+V 348 homeless_yeller
+V 349 market_stall
+V 350 homeless_yeller
+V 351 pigeon_flock
+V 352 leaf_blower
+V 353 chatting_mother
+V 354 cafe_tables
+V 355 homeless_yeller
+V 356 homeless_yeller
+V 357 leaf_blower
+V 358 market_stall
+V 359 cafe_tables
+V 360 delivery_van
+V 361 leaf_blower
+V 362 delivery_van
+V 363 homeless_yeller
+V 364 delivery_van
+V 365 market_stall
+V 366 leaf_blower
+V 367 cafe_tables
+V 368 homeless_yeller
+V 369 alley_mouse
+V 370 cafe_tables
+V 371 leaf_blower
+V 372 cafe_tables
+V 373 leaf_blower
+V 374 alley_mouse
+V 375 leaf_blower
+V 376 leaf_blower
+V 377 delivery_van
+V 378 delivery_van
+V 379 leaf_blower
+V 380 pigeon_flock
+V 381 pigeon_flock
+V 382 chatting_mother
+V 383 pigeon_flock
+V 384 pigeon_flock
+V 385 cafe_tables
+V 386 homeless_yeller
+V 387 chatting_mother
+V 388 leaf_blower
+V 389 leaf_blower
+V 390 homeless_yeller
+K 000000000000f07f 000000000000f07f
+W 1 1 4245 4245 0000000000406a40 1 1
+M accident h(10,7)|3 courtyard, 3 park, 4 quiet_square|alley_mouse x2, burst_water_main x23, cafe_tables x58, cat_dash x8, chatting_mother x4, delivery_van x59, dog_walker x10, fallen_tree x3, homeless_yeller x11, leaf_blower x13, loose_dog x8, market_stall x61, moving_van x46, pigeon_flock x6, playground x3, scaffolding x30, skip x42, squirrels x3, works_fence
+C 2 10 7 0
+L 
+L day 1  act 1  run seed 4245  city seed 4245  length 210.0s
+L    0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+L    0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, turn_here 3, walk_wide spent none, cross_street 3, head_home 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+L    0.0  plan     day 1's tutorial: moving_van at (114,109)
+L    0.0  plan     day 1's tutorial: delivery_van at (124,132)
+L    0.0  plan     day 1's tutorial: homeless_yeller at (120,150)
+L    0.0  contact  the neighbor leaves for work, 85 tiles of walk to the station door
+L    0.0  plan     closed: accident h(10,7)
+L    0.0  plan     calm: 3 courtyard, 3 park, 4 quiet_square
+L    0.0  plan     events: alley_mouse x2, burst_water_main x23, cafe_tables x58, cat_dash x8, chatting_mother x4, delivery_van x59, dog_walker x10, fallen_tree x3, homeless_yeller x11, leaf_blower x13, loose_dog x8, market_stall x61, moving_van x46, pigeon_flock x6, playground x3, scaffolding x30, skip x42, squirrels x3, works_fence
+L    0.0  start    doorstep (97,106), facing 180°
+S 111111111111a13f
+D 0 0000000000406a40 0000000000406a40
+P 000000000040ab40 000000000022ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000201167ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000a2a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 00000020226aad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000a4a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 00000040336dad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000a6a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000404470ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000a8a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000605573ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000aaa240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000606676ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000aca240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000807779ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000aea240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 00000080887cad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000b0a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000a0997fad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000b2a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000a0aa82ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000b4a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000c0bb85ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000b6a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000c0cc88ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000b8a240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000e0dd8bad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000baa240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000e0ee8ead40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000bca240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000100000 0000000000e0aa40 000000000092ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000bea240 000000000064ad40
+S 111111111111a13f
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 000000201195ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000c0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a01924ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000803f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 000000202298ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000c2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e04c28ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000804f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 00000040339bad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000c4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a0992eac40 0000000000000000 000000000000f03f 0000000000000000 0000000000a05740 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 00000040449ead40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000c6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000040e136ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 0000006055a1ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000c8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e0283fac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 0000006066a4ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000caa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000807047ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 0000008077a7ad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000cca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000020b84fac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e0aa40 0000008088aaad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000cea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c0ff57ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000006066deaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000d0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000604760ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000006055dbaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000d2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000008f68ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000004044d8aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000d4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a0d670ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000004033d5aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000d6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000401e79ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 20 moving_van moving_van 000000000000 000000000010b040 0000006005a0ad40
+E 21 burst_water_main burst_water_main 000000000000 0000000000e0a840 0000000000e0ab40
+E 22 scaffolding scaffolding 000000000000 0000000000c8b040 0000000000c0ac40
+E 27 moving_van moving_van 000000000000 000000000060ab40 0000006005c0a840
+E 28 moving_van moving_van 000000000000 000000000060ab40 000000600504aa40
+E 29 moving_van moving_van 000000000000 000000000010b040 0000006005c0a840
+E 30 moving_van moving_van 000000000000 000000000010b040 000000600504aa40
+E 33 scaffolding scaffolding 000000000000 000000000060ab40 000000000034b140
+E 34 skip skip 000000000000 000000000060ab40 0000000000dcb140
+E 38 neighbor neighbor 000000000000 0000002022d2aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000d8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e06581ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000002011cfaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000daa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000080ad89ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000ccaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000dca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000020f591ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0eec8aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000dea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c03c9aac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0ddc5aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000e0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000006084a2ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0ccc2aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000e2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000000ccaaac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0bbbfaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000e4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a013b3ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0aabcaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000e6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000405bbbac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a099b9aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000e8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e0a2c3ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000008088b6aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000eaa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000080eacbac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000008077b3aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000eca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000002032d4ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000006066b0aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000eea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c079dcac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000006055adaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000f0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000060c1e4ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000004044aaaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000f2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000000009edac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000004033a7aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000f4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a050f5ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000002022a4aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000f6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000004098fdac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000002011a1aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000f8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e0df05ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000000009eaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000faa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000080270ead40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0ee9aaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000fca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000206f16ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0dd97aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 0000000000fea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c0b61ead40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 23 cafe_tables cafe_tables 000000000000 000000000010a840 000000000000a740
+E 24 cafe_tables cafe_tables 000000000000 0000000000b0a940 000000000000a740
+E 36 cafe_tables cafe_tables 000000000000 000000000060af40 000000000034b140
+E 38 neighbor neighbor 000000000000 000000c0cc94aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000000a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000060fe26ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0bb91aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000002a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000000462fad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0aa8eaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000004a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a08d37ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 25 market_stall market_stall 000000000000 0000000000a0a640 0000000000a8a840
+E 26 market_stall market_stall 000000000000 0000000000a0a640 0000000000f8a940
+E 31 market_stall market_stall 000000000000 0000000000d0ac40 000000000060b040
+E 32 market_stall market_stall 000000000000 000000000070ae40 000000000060b040
+E 38 neighbor neighbor 000000000000 000000a0998baa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000006a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000040d53fad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000808888aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000008a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e01c48ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000807785aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000000aa340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000806450ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 35 leaf_blower leaf_blower 000000000000 0000000000a0a740 0000000000a8a840
+E 37 leaf_blower leaf_blower 000000000000 0000000000f0a440 0000000000e0aa40
+E 38 neighbor neighbor 000000000000 000000606682aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000000ca340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000020ac58ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000060557faa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000000ea340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c0f360ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000040447caa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000010a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000403379aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000012a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 000000e03aecd83f 000000e05479ed3f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000202276aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000014a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 000000e094f4e63f 000000e06b4be63f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000201173aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000016a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 000000c043d3ed3f 000000a0de30d73f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000000070aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000018a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0000000000406a40
+P 000000000040ab40 000000000064ad40 000000000000f03f 000000c0ffff5fbe 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0ee6caa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000001aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 efeeeeeeee3e6a40
+P 000000000040ab40 000000a01966ad40 000000005579ed3f 000000e03aecd83f 0000000000000000 0000000000803f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108ac8c3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0dd69aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000001ca340 000000000064ad40
+E 40 cafe_tables cafe_tables 000000100000 0000000000a0a640 000000000034b140
+O 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40
+S 111111111111a13f
+D 1 0000000000406a40 dedddddddd3d6a40
+P 000000000040ab40 000000e04c6aad40 000000006c4be63f 000000c094f4e63f 0000000000000000 0000000000804f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108ac9c3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0cc66aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000001ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cdcccccccc3c6a40
+P 000000000040ab40 000000a09970ad40 000000e0de30d73f 000000a043d3ed3f 0000000000000000 0000000000a05740 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1a2fdd240681a53f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0bb63aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000020a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 bcbbbbbbbb3b6a40
+P 000000000040ab40 00000040e178ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108acac3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0aa60aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000022a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 abaaaaaaaa3a6a40
+P 000000000040ab40 000000e02881ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 eb51b81e85ebb13f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0995daa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000024a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9a99999999396a40
+P 000000000040ab40 000000807089ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1a2fdd240681b53f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000080885aaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000026a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8988888888386a40
+P 000000000040ab40 00000020b891ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 490c022b8716b93f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000807757aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000028a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7877777777376a40
+P 000000000040ab40 000000c0ff99ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108acbc3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000606654aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000002aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6766666666366a40
+P 000000000040ab40 0000006047a2ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 54e3a59bc420c03f 0000000000000000 cd48e4cb346adb3f
+E 38 neighbor neighbor 000000000000 000000605551aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000002ca340 000000000064ad40
+X 0000000000000000 cd48e4cb346adb3f
+S 111111111111a13f
+D 1 0000000000406a40 5655555555356a40
+P 000000000040ab40 000000008faaad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 ec51b81e85ebc13f 0000000000000000 6765d6038c04fd3f
+E 38 neighbor neighbor 000000000000 00000040444eaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000002ea340 000000000064ad40
+X 0000000000000000 6765d6038c04fd3f
+S 111111111111a13f
+D 1 0000000000406a40 4544444444346a40
+P 000000000040ab40 000000a0d6b2ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 84c0caa145b6c33f 0000000000000000 007838f6f6500440
+E 38 neighbor neighbor 000000000000 00000040334baa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000030a340 000000000064ad40
+X 0000000000000000 007838f6f6500440
+S 111111111111a13f
+D 1 0000000000406a40 3433333333336a40
+P 000000000040ab40 000000401ebbad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1c2fdd240681c53f 0000000000000000 807fdd6f84480640
+E 38 neighbor neighbor 000000000000 000000202248aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000032a340 000000000064ad40
+X 0000000000000000 807fdd6f84480640
+S 111111111111a13f
+D 1 0000000000406a40 2322222222326a40
+P 000000000040ab40 000000e065c3ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 b49defa7c64bc73f 0000000000000000 00807fec92050540
+E 38 neighbor neighbor 000000000000 000000201145aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000034a340 000000000064ad40
+X 0000000000000000 00807fec92050540
+S 111111111111a13f
+D 1 0000000000406a40 1211111111316a40
+P 000000000040ab40 00000080adcbad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 4c0c022b8716c93f 0000000000000000 0000008e46210040
+E 38 neighbor neighbor 000000000000 000000000042aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000036a340 000000000064ad40
+X 0000000000000000 0000008e46210040
+S 111111111111a13f
+D 1 0000000000406a40 0100000000306a40
+P 000000000040ab40 00000020f5d3ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 e47a14ae47e1ca3f 0000000000000000 00fe8b388247e93f
+E 38 neighbor neighbor 000000000000 000000e0ee3eaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 000000000038a340 000000000064ad40
+X 0000000000000000 00fe8b388247e93f
+L    0.5  cue      thought bubble: use_zebra (show 1)
+L    0.5  cross    stepped into the road at (97,110), mid-block
+S 111111111111a13f
+D 1 0000000000406a40 f0eeeeeeee2e6a40
+P 000000000040ab40 000000c03cdcad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 7ce9263108accc3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0dd3baa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000100000 00000000003aa340 000000000064ad40
+X 0000000000000000 0000000000000000
+S 111111111111a13f
+D 1 0000000000406a40 dfdddddddd2d6a40
+P 000000000040ab40 0000006084e4ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 145839b4c876ce3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0cc38aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000003ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cecccccccc2c6a40
+P 000000000040ab40 00000000ccecad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 56e3a59bc420d03f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0bb35aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000003ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 bdbbbbbbbb2b6a40
+P 000000000040ab40 000000a013f5ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 a21a2fdd2406d13f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0aa32aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000040a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 acaaaaaaaa2a6a40
+P 000000000040ab40 000000405bfdad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 ee51b81e85ebd13f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0992faa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000042a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9b99999999296a40
+P 000000000040ab40 000000e0a205ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 3a894160e5d0d23f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000080882caa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000044a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8a88888888286a40
+P 000000000040ab40 00000080ea0dae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 86c0caa145b6d33f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000807729aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000046a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7977777777276a40
+P 000000000040ab40 000000203216ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 d2f753e3a59bd43f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000606626aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000048a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6866666666266a40
+P 000000000040ab40 000000c0791eae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1e2fdd240681d53f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000605523aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000004aa340 000000000064ad40
+E 41 scaffolding scaffolding 000000100000 000000000058b040 000000000034b140
+O 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41
+S 111111111111a13f
+D 1 0000000000406a40 5755555555256a40
+P 000000000040ab40 00000060c126ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 6a6666666666d63f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000404420aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000004ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4644444444246a40
+P 000000000040ab40 00000000092fae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 b69defa7c64bd73f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000040331daa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000004ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3533333333236a40
+P 000000000040ab40 000000a05037ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 02d578e92631d83f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 00000020221aaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000050a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2422222222226a40
+P 000000000040ab40 00000040983fae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 4e0c022b8716d93f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000201117aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000052a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1311111111216a40
+P 000000000040ab40 000000e0df47ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 9a438b6ce7fbd93f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000000014aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000054a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0200000000206a40
+P 000000000040ab40 000000802750ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 e67a14ae47e1da3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0ee10aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000056a340 000000000064ad40
+E 42 cafe_tables cafe_tables 000000100000 0000000000a0a640 0000000000dcb140
+O 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42
+S 111111111111a13f
+D 1 0000000000406a40 f1eeeeeeee1e6a40
+P 000000000040ab40 000000206f58ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 32b29defa7c6db3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0dd0daa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000058a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 e0dddddddd1d6a40
+P 000000000040ab40 000000c0b660ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 7ee9263108acdc3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0cc0aaa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000005aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cfcccccccc1c6a40
+P 000000000040ab40 00000060fe68ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 ca20b0726891dd3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0bb07aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000005ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 bebbbbbbbb1b6a40
+P 000000000040ab40 000000004671ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 165839b4c876de3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a0aa04aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000005ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 adaaaaaaaa1a6a40
+P 000000000040ab40 000000a08d79ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 628fc2f5285cdf3f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000a09901aa40 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000060a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9c99999999196a40
+P 000000000040ab40 00000040d581ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 57e3a59bc420e03f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000008088fea940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000062a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8b88888888186a40
+P 000000000040ab40 000000e01c8aae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 fd7e6abc7493e03f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000008077fba940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000064a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7a77777777176a40
+P 000000000040ab40 000000806492ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 a31a2fdd2406e13f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000006066f8a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000066a340 000000000064ad40
+L    1.2  cue      thought bubble: use_zebra obsolete after 0.77 s
+S 111111111111a13f
+D 1 0000000000406a40 6966666666166a40
+P 000000000040ab40 00000020ac9aae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 49b6f3fdd478e13f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000006055f5a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000068a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 5855555555156a40
+P 000000000040ab40 000000c0f3a2ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 ef51b81e85ebe13f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000004044f2a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000006aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4744444444146a40
+P 000000000040ab40 000000603babae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 95ed7c3f355ee23f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000004033efa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000006ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3633333333136a40
+P 000000000040ab40 0000000083b3ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 3b894160e5d0e23f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000002022eca940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000006ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2522222222126a40
+P 000000000040ab40 000000a0cabbae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 e12406819543e33f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000002011e9a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000070a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1411111111116a40
+P 000000000040ab40 0000004012c4ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 87c0caa145b6e33f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 0000000000e6a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000072a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0300000000106a40
+P 000000000040ab40 000000e059ccae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 2d5c8fc2f528e43f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0eee2a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000074a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f2eeeeeeee0e6a40
+P 000000000040ab40 00000080a1d4ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 d3f753e3a59be43f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000e0dddfa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000076a340 000000000064ad40
+E 43 scaffolding scaffolding 000000100000 0000000000d0ac40 0000000000d0b240
+O 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43
+S 111111111111a13f
+D 1 0000000000406a40 e1dddddddd0d6a40
+P 000000000040ab40 00000020e9dcae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 79931804560ee53f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0ccdca940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000078a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 d0cccccccc0c6a40
+P 000000000040ab40 000000c030e5ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1f2fdd240681e53f 0000000000000000 0000000000000000
+E 38 neighbor neighbor 000000000000 000000c0bbd9a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000007aa340 000000000064ad40
+E 40 cafe_tables cafe_tables 000000000000 0000000000a0a640 000000000034b140
+S 111111111111a13f
+D 1 0000000000406a40 bfbbbbbbbb0b6a40
+P 000000000040ab40 0000006078edae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 c5caa145b6f3e53f 0000000000000000 00dc8ada515bd13f
+E 38 neighbor neighbor 000000000000 000000a0aad6a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000007ca340 000000000064ad40
+E 44 skip skip 000000100000 000000000040b040 0000000000dcb140
+O 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44
+X 0000000000000000 00dc8ada515bd13f
+S 111111111111a13f
+D 1 0000000000406a40 aeaaaaaaaa0a6a40
+P 000000000040ab40 00000000c0f5ae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 6b6666666666e63f 0000000000000000 67660d5ed163ff3f
+E 38 neighbor neighbor 000000000000 000000a099d3a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000007ea340 000000000064ad40
+X 0000000000000000 67660d5ed163ff3f
+S 111111111111a13f
+D 1 0000000000406a40 9d99999999096a40
+P 000000000040ab40 000000a007feae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 11022b8716d9e63f 0000000000000000 b31eddce27290740
+E 38 neighbor neighbor 000000000000 0000008088d0a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000080a340 000000000064ad40
+E 41 scaffolding scaffolding 000000000000 000000000058b040 000000000034b140
+X 0000000000000000 b31eddce27290740
+S 111111111111a13f
+D 1 0000000000406a40 8c88888888086a40
+P 000000000040ab40 00000040f4ffae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 b79defa7c64be73f 0000000000000000 00ee9313563e0840
+E 38 neighbor neighbor 000000000000 0000008077cda940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000082a340 000000000064ad40
+X 0000000000000000 00ee9313563e0840
+S 111111111111a13f
+D 1 0000000000406a40 7b77777777076a40
+P 000000000040ab40 000000c0fdffae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 5d39b4c876bee73f 0000000000000000 33d1a52b2a430840
+E 38 neighbor neighbor 000000000000 0000006066caa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000084a340 000000000064ad40
+X 0000000000000000 33d1a52b2a430840
+S 111111111111a13f
+D 1 0000000000406a40 6a66666666066a40
+P 000000000040ab40 00000000ffffae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 03d578e92631e83f 0000000000000000 80ffc957cc430840
+E 38 neighbor neighbor 000000000000 0000006055c7a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000086a340 000000000064ad40
+X 0000000000000000 80ffc957cc430840
+S 111111111111a13f
+D 1 0000000000406a40 5955555555056a40
+P 000000000040ab40 00000020ffffae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 a9703d0ad7a3e83f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 0000004044c4a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000088a340 000000000064ad40
+X 0000000000000000 9a919864dc430840
+S 111111111111a13f
+D 1 0000000000406a40 4844444444046a40
+B 0000000000000000 4f0c022b8716e93f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 0000004033c1a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000008aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3733333333036a40
+B 0000000000000000 f5a7c64b3789e93f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 0000002022bea940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000008ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2622222222026a40
+B 0000000000000000 9b438b6ce7fbe93f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 0000002011bba940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000008ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1511111111016a40
+B 0000000000000000 41df4f8d976eea3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 0000000000b8a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000090a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0400000000006a40
+B 0000000000000000 e77a14ae47e1ea3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000e0eeb4a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000092a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f3eeeeeeeefe6940
+B 0000000000000000 8d16d9cef753eb3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000e0ddb1a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000094a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 e2ddddddddfd6940
+B 0000000000000000 33b29defa7c6eb3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000c0ccaea940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000096a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 d1ccccccccfc6940
+B 0000000000000000 d94d62105839ec3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000c0bbaba940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 000000000098a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 c0bbbbbbbbfb6940
+B 0000000000000000 7fe9263108acec3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000a0aaa8a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000009aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 afaaaaaaaafa6940
+B 0000000000000000 2585eb51b81eed3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000a099a5a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000009ca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9e99999999f96940
+B 0000000000000000 cb20b0726891ed3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 0000008088a2a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 00000000009ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8d88888888f86940
+B 0000000000000000 71bc74931804ee3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000080779fa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000a0a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7c77777777f76940
+B 0000000000000000 175839b4c876ee3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000060669ca940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000a2a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6b66666666f66940
+B 0000000000000000 bdf3fdd478e9ee3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000605599a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000a4a340 000000000064ad40
+L    2.3  cue      thought bubble: use_zebra taken down after 0.77 s, its show given back
+S 111111111111a13f
+D 1 0000000000406a40 5a55555555f56940
+B 0000000000000000 638fc2f5285cef3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000404496a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000a6a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4944444444f46940
+B 0000000000000000 092b8716d9ceef3f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000403393a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000a8a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3833333333f36940
+B 0000000000000000 57e3a59bc420f03f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000202290a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000aaa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2722222222f26940
+B 0000000000000000 2a3108ac1c5af03f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000020118da940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000aca340 000000000064ad40
+E 43 scaffolding scaffolding 000000000000 0000000000d0ac40 0000000000d0b240
+S 111111111111a13f
+D 1 0000000000406a40 1611111111f16940
+B 0000000000000000 fd7e6abc7493f03f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000000008aa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000aea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0500000000f06940
+B 0000000000000000 d0ccccccccccf03f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000e0ee86a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000b0a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f4eeeeeeeeee6940
+B 0000000000000000 a31a2fdd2406f13f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000e0dd83a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000b2a340 000000000064ad40
+E 44 skip skip 000000000000 000000000040b040 0000000000dcb140
+S 111111111111a13f
+D 1 0000000000406a40 e3dddddddded6940
+B 0000000000000000 766891ed7c3ff13f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000c0cc80a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000b4a340 000000000064ad40
+E 42 cafe_tables cafe_tables 000000000000 0000000000a0a640 0000000000dcb140
+S 111111111111a13f
+D 1 0000000000406a40 d2ccccccccec6940
+B 0000000000000000 49b6f3fdd478f13f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000c0bb7da940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000b6a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 c1bbbbbbbbeb6940
+B 0000000000000000 1c04560e2db2f13f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000a0aa7aa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000b8a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 b0aaaaaaaaea6940
+B 0000000000000000 ef51b81e85ebf13f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000a09977a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000baa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9f99999999e96940
+B 0000000000000000 c29f1a2fdd24f23f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000808874a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000bca340 000000000064ad40
+L    2.7  blocked  pressed 180° for 1.0s at (97,113) without moving
+S 111111111111a13f
+D 1 0000000000406a40 8e88888888e86940
+B 0000000000000000 95ed7c3f355ef23f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000807771a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000bea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7d77777777e76940
+B 0000000000000000 683bdf4f8d97f23f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000060666ea940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000c0a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6c66666666e66940
+B 0000000000000000 3b894160e5d0f23f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000060556ba940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000c2a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 5b55555555e56940
+B 0000000000000000 0ed7a3703d0af33f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000404468a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000c4a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 4a44444444e46940
+B 0000000000000000 e12406819543f33f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000403365a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000c6a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 3933333333e36940
+B 0000000000000000 b4726891ed7cf33f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000202262a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000c8a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 2822222222e26940
+B 0000000000000000 87c0caa145b6f33f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000020115fa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000caa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 1711111111e16940
+B 0000000000000000 5a0e2db29deff33f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000000005ca940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000cca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0600000000e06940
+B 0000000000000000 2d5c8fc2f528f43f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000e0ee58a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000cea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 f5eeeeeeeede6940
+B 0000000000000000 00aaf1d24d62f43f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000e0dd55a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000d0a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 e4dddddddddd6940
+B 0000000000000000 d3f753e3a59bf43f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000c0cc52a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000d2a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 d3ccccccccdc6940
+B 0000000000000000 a645b6f3fdd4f43f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000c0bb4fa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000d4a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 c2bbbbbbbbdb6940
+B 0000000000000000 79931804560ef53f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000a0aa4ca940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000d6a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 b1aaaaaaaada6940
+B 0000000000000000 4ce17a14ae47f53f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000a09949a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000d8a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 a099999999d96940
+B 0000000000000000 1f2fdd240681f53f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000808846a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000daa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8f88888888d86940
+B 0000000000000000 f27c3f355ebaf53f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000807743a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000dca340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7e77777777d76940
+B 0000000000000000 c5caa145b6f3f53f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 000000606640a940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000dea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6d66666666d66940
+B 0000000000000000 981804560e2df63f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000060553da940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000e0a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 5c55555555d56940
+B 0000000000000000 6b6666666666f63f 0000000000000000 9a919864dc430840
+E 38 neighbor neighbor 000000000000 00000040443aa940 0000000000acad40
+E 39 homeless_yeller homeless_yeller 000000000000 0000000000e2a340 000000000064ad40
+H
+D 0 0000000000406a40 5c55555555d56940
+T bumped 000000000040ab40 00000020ffffae40 9a919864dc430840 0000000000000000
+T horn 000000000040ab40 00000020ffffae40 9a919864dc430840 0000000000000000
+T struck 9a919864dc430840 0000000000000000
+T ended 3|car|It never slowed down. I was in the road.
+L    3.3  crowd    walked into somebody at (97,113) | exc 0, in 3.0/s (crowd 3.0, events 0.0), sleep 1
+L    3.3  crowd    a car sounded its horn at her in the road at (97,113) | exc 0, in 3.0/s (crowd 3.0, events 0.0), sleep 1
+L    3.3  path     0% of her street time on the corridor (0.0s on, 3.3s off, 0.0s off the streets)
+L    3.3  lost     lost_hard_fail after 3.3s to car — It never slowed down. I was in the road. | exc 0, in 3.0/s (crowd 3.0, events 0.0), sleep 1 | near: market_stall 300px (out of range)
+L    3.3  nerve    spent a nerve on day 1 (act 1); 3 left — day 1 again
+S 111111111111a13f
+P 000000000040ab40 00000020ffffae40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+S 111111111111a13f
+N
+D 1 0000000000406a40 0000000000406a40
+P 000000000040ab40 0000000000e0ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 45 moving_van moving_van 000000100000 000000000010b040 0000006005a0ad40
+E 46 burst_water_main burst_water_main 000000100000 0000000000e0a840 0000000000e0ab40
+E 47 scaffolding scaffolding 000000100000 0000000000c8b040 0000000000c0ac40
+E 48 cafe_tables cafe_tables 000000100000 000000000010a840 000000000000a740
+E 49 cafe_tables cafe_tables 000000100000 0000000000b0a940 000000000000a740
+E 50 market_stall market_stall 000000100000 0000000000a0a640 0000000000a8a840
+E 51 market_stall market_stall 000000100000 0000000000a0a640 0000000000f8a940
+E 52 moving_van moving_van 000000100000 000000000060ab40 0000006005c0a840
+E 53 moving_van moving_van 000000100000 000000000060ab40 000000600504aa40
+E 54 moving_van moving_van 000000100000 000000000010b040 0000006005c0a840
+E 55 moving_van moving_van 000000100000 000000000010b040 000000600504aa40
+E 56 market_stall market_stall 000000100000 0000000000d0ac40 000000000060b040
+E 57 market_stall market_stall 000000100000 000000000070ae40 000000000060b040
+E 58 scaffolding scaffolding 000000100000 000000000060ab40 000000000034b140
+E 59 skip skip 000000100000 000000000060ab40 0000000000dcb140
+E 60 leaf_blower leaf_blower 000000100000 0000000000a0a740 0000000000a8a840
+E 61 cafe_tables cafe_tables 000000100000 000000000060af40 000000000034b140
+E 62 leaf_blower leaf_blower 000000100000 0000000000f0a440 0000000000e0aa40
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000000064ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000a0a240 000000000064ad40
+O 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64
+X 0000000000000000 0000000000000000
+Q 0 
+G 
+V 0 playground
+V 1 playground
+V 2 playground
+V 3 squirrels
+V 4 squirrels
+V 5 squirrels
+V 6 moving_van
+V 7 delivery_van
+V 8 homeless_yeller
+V 9 loose_dog
+V 10 cat_dash
+V 11 dog_walker
+V 12 dog_walker
+V 13 dog_walker
+V 14 dog_walker
+V 15 cat_dash
+V 16 loose_dog
+V 17 dog_walker
+V 18 cat_dash
+V 19 loose_dog
+V 20 loose_dog
+V 21 loose_dog
+V 22 dog_walker
+V 23 dog_walker
+V 24 dog_walker
+V 25 cat_dash
+V 26 loose_dog
+V 27 cat_dash
+V 28 cat_dash
+V 29 cat_dash
+V 30 dog_walker
+V 31 cat_dash
+V 32 loose_dog
+V 33 dog_walker
+V 34 loose_dog
+V 35 burst_water_main
+V 36 burst_water_main
+V 37 fallen_tree
+V 38 burst_water_main
+V 39 burst_water_main
+V 40 burst_water_main
+V 41 burst_water_main
+V 42 burst_water_main
+V 43 burst_water_main
+V 44 scaffolding
+V 45 skip
+V 46 burst_water_main
+V 47 burst_water_main
+V 48 skip
+V 49 skip
+V 50 burst_water_main
+V 51 scaffolding
+V 52 skip
+V 53 skip
+V 54 skip
+V 55 burst_water_main
+V 56 burst_water_main
+V 57 scaffolding
+V 58 skip
+V 59 skip
+V 60 skip
+V 61 burst_water_main
+V 62 fallen_tree
+V 63 fallen_tree
+V 64 burst_water_main
+V 65 scaffolding
+V 66 skip
+V 67 scaffolding
+V 68 skip
+V 69 burst_water_main
+V 70 burst_water_main
+V 71 burst_water_main
+V 72 skip
+V 73 skip
+V 74 skip
+V 75 skip
+V 76 scaffolding
+V 77 skip
+V 78 burst_water_main
+V 79 burst_water_main
+V 80 burst_water_main
+V 81 works_fence
+V 82 burst_water_main
+V 83 burst_water_main
+V 84 cafe_tables
+V 85 cafe_tables
+V 86 moving_van
+V 87 moving_van
+V 88 scaffolding
+V 89 skip
+V 90 scaffolding
+V 91 skip
+V 92 market_stall
+V 93 market_stall
+V 94 delivery_van
+V 95 delivery_van
+V 96 cafe_tables
+V 97 cafe_tables
+V 98 market_stall
+V 99 market_stall
+V 100 market_stall
+V 101 market_stall
+V 102 moving_van
+V 103 cafe_tables
+V 104 cafe_tables
+V 105 scaffolding
+V 106 skip
+V 107 moving_van
+V 108 market_stall
+V 109 market_stall
+V 110 scaffolding
+V 111 skip
+V 112 delivery_van
+V 113 delivery_van
+V 114 market_stall
+V 115 cafe_tables
+V 116 cafe_tables
+V 117 moving_van
+V 118 moving_van
+V 119 scaffolding
+V 120 skip
+V 121 cafe_tables
+V 122 cafe_tables
+V 123 delivery_van
+V 124 delivery_van
+V 125 delivery_van
+V 126 delivery_van
+V 127 market_stall
+V 128 market_stall
+V 129 market_stall
+V 130 market_stall
+V 131 scaffolding
+V 132 skip
+V 133 market_stall
+V 134 market_stall
+V 135 delivery_van
+V 136 delivery_van
+V 137 cafe_tables
+V 138 scaffolding
+V 139 skip
+V 140 moving_van
+V 141 moving_van
+V 142 delivery_van
+V 143 delivery_van
+V 144 cafe_tables
+V 145 cafe_tables
+V 146 moving_van
+V 147 moving_van
+V 148 cafe_tables
+V 149 cafe_tables
+V 150 cafe_tables
+V 151 moving_van
+V 152 moving_van
+V 153 moving_van
+V 154 moving_van
+V 155 scaffolding
+V 156 skip
+V 157 market_stall
+V 158 market_stall
+V 159 scaffolding
+V 160 skip
+V 161 scaffolding
+V 162 skip
+V 163 delivery_van
+V 164 moving_van
+V 165 moving_van
+V 166 cafe_tables
+V 167 cafe_tables
+V 168 moving_van
+V 169 moving_van
+V 170 moving_van
+V 171 moving_van
+V 172 market_stall
+V 173 market_stall
+V 174 scaffolding
+V 175 skip
+V 176 scaffolding
+V 177 skip
+V 178 delivery_van
+V 179 delivery_van
+V 180 scaffolding
+V 181 skip
+V 182 market_stall
+V 183 market_stall
+V 184 cafe_tables
+V 185 cafe_tables
+V 186 market_stall
+V 187 market_stall
+V 188 delivery_van
+V 189 delivery_van
+V 190 market_stall
+V 191 market_stall
+V 192 market_stall
+V 193 market_stall
+V 194 moving_van
+V 195 delivery_van
+V 196 delivery_van
+V 197 delivery_van
+V 198 delivery_van
+V 199 cafe_tables
+V 200 cafe_tables
+V 201 moving_van
+V 202 moving_van
+V 203 scaffolding
+V 204 skip
+V 205 delivery_van
+V 206 delivery_van
+V 207 cafe_tables
+V 208 delivery_van
+V 209 delivery_van
+V 210 delivery_van
+V 211 delivery_van
+V 212 cafe_tables
+V 213 cafe_tables
+V 214 skip
+V 215 skip
+V 216 scaffolding
+V 217 skip
+V 218 market_stall
+V 219 market_stall
+V 220 moving_van
+V 221 moving_van
+V 222 moving_van
+V 223 moving_van
+V 224 cafe_tables
+V 225 cafe_tables
+V 226 market_stall
+V 227 market_stall
+V 228 moving_van
+V 229 moving_van
+V 230 cafe_tables
+V 231 cafe_tables
+V 232 market_stall
+V 233 market_stall
+V 234 scaffolding
+V 235 skip
+V 236 moving_van
+V 237 moving_van
+V 238 market_stall
+V 239 market_stall
+V 240 delivery_van
+V 241 delivery_van
+V 242 delivery_van
+V 243 delivery_van
+V 244 market_stall
+V 245 market_stall
+V 246 skip
+V 247 market_stall
+V 248 market_stall
+V 249 scaffolding
+V 250 delivery_van
+V 251 delivery_van
+V 252 cafe_tables
+V 253 cafe_tables
+V 254 delivery_van
+V 255 delivery_van
+V 256 scaffolding
+V 257 skip
+V 258 scaffolding
+V 259 skip
+V 260 delivery_van
+V 261 delivery_van
+V 262 moving_van
+V 263 moving_van
+V 264 delivery_van
+V 265 delivery_van
+V 266 delivery_van
+V 267 delivery_van
+V 268 scaffolding
+V 269 skip
+V 270 scaffolding
+V 271 skip
+V 272 cafe_tables
+V 273 cafe_tables
+V 274 delivery_van
+V 275 cafe_tables
+V 276 cafe_tables
+V 277 delivery_van
+V 278 delivery_van
+V 279 market_stall
+V 280 market_stall
+V 281 scaffolding
+V 282 skip
+V 283 cafe_tables
+V 284 cafe_tables
+V 285 moving_van
+V 286 moving_van
+V 287 market_stall
+V 288 market_stall
+V 289 scaffolding
+V 290 skip
+V 291 delivery_van
+V 292 cafe_tables
+V 293 cafe_tables
+V 294 cafe_tables
+V 295 cafe_tables
+V 296 market_stall
+V 297 market_stall
+V 298 moving_van
+V 299 moving_van
+V 300 cafe_tables
+V 301 cafe_tables
+V 302 moving_van
+V 303 moving_van
+V 304 market_stall
+V 305 market_stall
+V 306 delivery_van
+V 307 delivery_van
+V 308 moving_van
+V 309 moving_van
+V 310 moving_van
+V 311 moving_van
+V 312 delivery_van
+V 313 delivery_van
+V 314 cafe_tables
+V 315 moving_van
+V 316 moving_van
+V 317 cafe_tables
+V 318 cafe_tables
+V 319 scaffolding
+V 320 skip
+V 321 delivery_van
+V 322 delivery_van
+V 323 cafe_tables
+V 324 cafe_tables
+V 325 market_stall
+V 326 market_stall
+V 327 market_stall
+V 328 market_stall
+V 329 market_stall
+V 330 leaf_blower
+V 331 cafe_tables
+V 332 market_stall
+V 333 cafe_tables
+V 334 market_stall
+V 335 delivery_van
+V 336 pigeon_flock
+V 337 cafe_tables
+V 338 homeless_yeller
+V 339 homeless_yeller
+V 340 market_stall
+V 341 chatting_mother
+V 342 delivery_van
+V 343 market_stall
+V 344 market_stall
+V 345 market_stall
+V 346 cafe_tables
+V 347 leaf_blower
+V 348 homeless_yeller
+V 349 market_stall
+V 350 homeless_yeller
+V 351 pigeon_flock
+V 352 leaf_blower
+V 353 chatting_mother
+V 354 cafe_tables
+V 355 homeless_yeller
+V 356 homeless_yeller
+V 357 leaf_blower
+V 358 market_stall
+V 359 cafe_tables
+V 360 delivery_van
+V 361 leaf_blower
+V 362 delivery_van
+V 363 homeless_yeller
+V 364 delivery_van
+V 365 market_stall
+V 366 leaf_blower
+V 367 cafe_tables
+V 368 homeless_yeller
+V 369 alley_mouse
+V 370 cafe_tables
+V 371 leaf_blower
+V 372 cafe_tables
+V 373 leaf_blower
+V 374 alley_mouse
+V 375 leaf_blower
+V 376 leaf_blower
+V 377 delivery_van
+V 378 delivery_van
+V 379 leaf_blower
+V 380 pigeon_flock
+V 381 pigeon_flock
+V 382 chatting_mother
+V 383 pigeon_flock
+V 384 pigeon_flock
+V 385 cafe_tables
+V 386 homeless_yeller
+V 387 chatting_mother
+V 388 leaf_blower
+V 389 leaf_blower
+V 390 homeless_yeller
+K 000000000000f07f 000000000000f07f
+W 1 1 4245 4245 0000000000406a40 1 1
+M accident h(10,7)|3 courtyard, 3 park, 4 quiet_square|alley_mouse x2, burst_water_main x23, cafe_tables x58, cat_dash x8, chatting_mother x4, delivery_van x59, dog_walker x10, fallen_tree x3, homeless_yeller x11, leaf_blower x13, loose_dog x8, market_stall x61, moving_van x46, pigeon_flock x6, playground x3, scaffolding x30, skip x42, squirrels x3, works_fence
+C 2 10 7 0
+L 
+L day 1  act 1  run seed 4245  city seed 4245  length 210.0s
+L    0.0  plan     regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
+L    0.0  plan     hint shows left: turn_back 3, back_to_route every time, use_zebra 3, turn_here 3, walk_wide spent none, cross_street 3, head_home 1, way_to_park 3, chalk_mark 3, walk_through_hut 3
+L    0.0  plan     day 1's tutorial: moving_van at (114,109)
+L    0.0  plan     day 1's tutorial: delivery_van at (124,132)
+L    0.0  plan     day 1's tutorial: homeless_yeller at (120,150)
+L    0.0  contact  the neighbor leaves for work, 85 tiles of walk to the station door
+L    0.0  plan     closed: accident h(10,7)
+L    0.0  plan     calm: 3 courtyard, 3 park, 4 quiet_square
+L    0.0  plan     events: alley_mouse x2, burst_water_main x23, cafe_tables x58, cat_dash x8, chatting_mother x4, delivery_van x59, dog_walker x10, fallen_tree x3, homeless_yeller x11, leaf_blower x13, loose_dog x8, market_stall x61, moving_van x46, pigeon_flock x6, playground x3, scaffolding x30, skip x42, squirrels x3, works_fence
+L    0.0  start    doorstep (97,106), facing 180°
+S 111111111111a13f
+D 0 0000000000406a40 0000000000406a40
+P 000000000040ab40 000000000022ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000201167ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000a2a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 00000020226aad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000a4a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 00000040336dad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000a6a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000404470ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000a8a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000605573ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000aaa240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000606676ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000aca240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000807779ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000aea240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 00000080887cad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000b0a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000a0997fad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000b2a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000a0aa82ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000b4a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000c0bb85ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000b6a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000c0cc88ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000b8a240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000e0dd8bad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000baa240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000e0ee8ead40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000bca240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000100000 0000000000e0aa40 000000000092ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000bea240 000000000064ad40
+S 111111111111a13f
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 000000201195ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000c0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a01924ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000803f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 000000202298ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000c2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e04c28ac40 0000000000000000 000000000000f03f 0000000000000000 0000000000804f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 00000040339bad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000c4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a0992eac40 0000000000000000 000000000000f03f 0000000000000000 0000000000a05740 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 00000040449ead40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000c6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000040e136ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 0000006055a1ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000c8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e0283fac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 0000006066a4ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000caa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000807047ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 0000008077a7ad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000cca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000020b84fac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000e0aa40 0000008088aaad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000cea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c0ff57ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000006066deaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000d0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000604760ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000006055dbaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000d2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000008f68ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000004044d8aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000d4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a0d670ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000004033d5aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000d6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000401e79ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 45 moving_van moving_van 000000000000 000000000010b040 0000006005a0ad40
+E 46 burst_water_main burst_water_main 000000000000 0000000000e0a840 0000000000e0ab40
+E 47 scaffolding scaffolding 000000000000 0000000000c8b040 0000000000c0ac40
+E 52 moving_van moving_van 000000000000 000000000060ab40 0000006005c0a840
+E 53 moving_van moving_van 000000000000 000000000060ab40 000000600504aa40
+E 54 moving_van moving_van 000000000000 000000000010b040 0000006005c0a840
+E 55 moving_van moving_van 000000000000 000000000010b040 000000600504aa40
+E 58 scaffolding scaffolding 000000000000 000000000060ab40 000000000034b140
+E 59 skip skip 000000000000 000000000060ab40 0000000000dcb140
+E 63 neighbor neighbor 000000000000 0000002022d2aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000d8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e06581ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000002011cfaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000daa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000080ad89ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000000000ccaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000dca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000020f591ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000e0eec8aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000dea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c03c9aac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000e0ddc5aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000e0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000006084a2ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000c0ccc2aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000e2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000000ccaaac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000c0bbbfaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000e4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a013b3ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000a0aabcaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000e6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000405bbbac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000a099b9aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000e8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e0a2c3ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000008088b6aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000eaa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000080eacbac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000008077b3aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000eca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000002032d4ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000006066b0aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000eea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c079dcac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000006055adaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000f0a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000060c1e4ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000004044aaaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000f2a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000000009edac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000004033a7aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000f4a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a050f5ac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000002022a4aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000f6a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 0000004098fdac40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 0000002011a1aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000f8a240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e0df05ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 00000000009eaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000faa240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000080270ead40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000e0ee9aaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000fca240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000206f16ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000e0dd97aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 0000000000fea240 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c0b61ead40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 48 cafe_tables cafe_tables 000000000000 000000000010a840 000000000000a740
+E 49 cafe_tables cafe_tables 000000000000 0000000000b0a940 000000000000a740
+E 61 cafe_tables cafe_tables 000000000000 000000000060af40 000000000034b140
+E 63 neighbor neighbor 000000000000 000000c0cc94aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000000a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000060fe26ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000c0bb91aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000002a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000000462fad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000a0aa8eaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000004a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000a08d37ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 50 market_stall market_stall 000000000000 0000000000a0a640 0000000000a8a840
+E 51 market_stall market_stall 000000000000 0000000000a0a640 0000000000f8a940
+E 56 market_stall market_stall 000000000000 0000000000d0ac40 000000000060b040
+E 57 market_stall market_stall 000000000000 000000000070ae40 000000000060b040
+E 63 neighbor neighbor 000000000000 000000a0998baa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000006a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000040d53fad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000808888aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000008a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000e01c48ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000807785aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000000aa340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000806450ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 60 leaf_blower leaf_blower 000000000000 0000000000a0a740 0000000000a8a840
+E 62 leaf_blower leaf_blower 000000000000 0000000000f0a440 0000000000e0aa40
+E 63 neighbor neighbor 000000000000 000000606682aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000000ca340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 00000020ac58ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 00000060557faa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000000ea340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000c0f360ad40 0000000000000000 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 00000040447caa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000010a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000403379aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000012a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 000000e03aecd83f 000000e05479ed3f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000202276aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000014a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 000000e094f4e63f 000000e06b4be63f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000201173aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000016a340 000000000064ad40
+S 111111111111a13f
+P 000000000040ab40 000000000064ad40 000000c043d3ed3f 000000a0de30d73f 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000000070aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000018a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 0000000000406a40
+P 000000000040ab40 000000000064ad40 000000000000f03f 000000c0ffff5fbe 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000e0ee6caa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000001aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 efeeeeeeee3e6a40
+P 000000000040ab40 000000a01966ad40 000000005579ed3f 000000e03aecd83f 0000000000000000 0000000000803f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108ac8c3f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000e0dd69aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000001ca340 000000000064ad40
+E 65 cafe_tables cafe_tables 000000100000 0000000000a0a640 000000000034b140
+O 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65
+S 111111111111a13f
+D 1 0000000000406a40 dedddddddd3d6a40
+P 000000000040ab40 000000e04c6aad40 000000006c4be63f 000000c094f4e63f 0000000000000000 0000000000804f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108ac9c3f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000c0cc66aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000001ea340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 cdcccccccc3c6a40
+P 000000000040ab40 000000a09970ad40 000000e0de30d73f 000000a043d3ed3f 0000000000000000 0000000000a05740 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1a2fdd240681a53f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000c0bb63aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000020a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 bcbbbbbbbb3b6a40
+P 000000000040ab40 00000040e178ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108acac3f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000a0aa60aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000022a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 abaaaaaaaa3a6a40
+P 000000000040ab40 000000e02881ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 eb51b81e85ebb13f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000a0995daa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000024a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 9a99999999396a40
+P 000000000040ab40 000000807089ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 1a2fdd240681b53f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 00000080885aaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000026a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 8988888888386a40
+P 000000000040ab40 00000020b891ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 490c022b8716b93f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000807757aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 000000000028a340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 7877777777376a40
+P 000000000040ab40 000000c0ff99ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 78e9263108acbc3f 0000000000000000 0000000000000000
+E 63 neighbor neighbor 000000000000 000000606654aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000002aa340 000000000064ad40
+S 111111111111a13f
+D 1 0000000000406a40 6766666666366a40
+P 000000000040ab40 0000006047a2ad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 54e3a59bc420c03f 0000000000000000 cd48e4cb346adb3f
+E 63 neighbor neighbor 000000000000 000000605551aa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000002ca340 000000000064ad40
+X 0000000000000000 cd48e4cb346adb3f
+S 111111111111a13f
+D 1 0000000000406a40 5655555555356a40
+P 000000000040ab40 000000008faaad40 00000000000070be 000000000000f03f 0000000000000000 000000c0cc0c5f40 0000000000000000 000000000000f03f 0000000000000000 0000000000000000 0000000000000000
+B 0000000000000000 ec51b81e85ebc13f 0000000000000000 6765d6038c04fd3f
+E 63 neighbor neighbor 000000000000 00000040444eaa40 0000000000acad40
+E 64 homeless_yeller homeless_yeller 000000100000 00000000002ea340 000000000064ad40
+X 0000000000000000 6765d6038c04fd3f

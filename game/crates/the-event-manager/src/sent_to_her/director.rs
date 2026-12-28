@@ -261,6 +261,8 @@ impl Director {
         }
     }
 
+    /// Puts these rows among the next `size` things on her route. The answer names all of
+    /// them, as they lie in the bag: what the rest of the bag took depends on how far into it the day had got.
     fn rig_her_route(
         &mut self,
         rows: &[Rc<EventDef>],
@@ -287,7 +289,7 @@ impl Director {
                 self.siting.prepare(&row, around);
             }
         }
-        Sent::Owed
+        Sent::NextOnHerRoute(rigged)
     }
 
     fn put_up_a_mast(&mut self, tiles: &[Cell], around: &mut AroundHer<'_>) -> Sent {

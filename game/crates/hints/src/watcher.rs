@@ -76,11 +76,6 @@ pub(crate) trait Watcher {
         false
     }
 
-    /// Whether its shows are counted under the thing it is about.
-    fn counts_per_thing(&self) -> bool {
-        false
-    }
-
     /// Whether it corrects what she does this moment, so that it replaces a standing thought at once.
     fn pre_empts(&self) -> bool {
         false

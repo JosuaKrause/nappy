@@ -5,37 +5,48 @@
 //! station's door on the second. A test reads what was asked and done off the fakes.
 
 use base::{
-    Cell, CellRect, CitySizes, OrderedMap, OrderedSet, RunTrace, StreetId, StreetLattice, Vec2,
+    BlockerRole, Cell, CellRect, CitySizes, OrderedMap, OrderedSet, RunTrace, StreetId,
+    StreetLattice, StreetSide, Vec2,
 };
 use facts::{
-    CityDraft, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates,
-    GrownRoutes, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, TrafficSignals,
+    CityDraft, CityFixtures, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor,
+    Gates, GrownRoutes, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, TrafficSignals,
     WorldMap,
 };
 use ports::{
     AroundHer, BuildAsk, BuildsPlans, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
     FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet, FakeWays,
-    GroundAndPlans, HerNow, SeenGround, WarningBoard,
+    FrontStop, GroundAndPlans, GroundForRows, GroundWeights, HerNow, SeenGround, WarningBoard,
 };
-use rows::{EventCatalogue, PictureSizes};
+use rows::{EventCatalogue, EventDef, Fixture, PictureSizes, fixture::Kind as FixtureKind};
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::BesideHer;
 
+pub(crate) mod old_ground;
+
 pub(crate) const TILES_UP: i32 = 6;
 pub(crate) const TILES_ACROSS: i32 = 4;
 
 /// The tiles from her door's tile below to the near end of each way along her street, as the room is given.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct FakeRoom {
     pub east: u32,
     pub west: u32,
+    /// What it builds, wherever it is asked to.
+    pub plan: Option<EventPlan>,
+    /// What it builds on each of these tiles and no other, where any is named.
+    pub table: Vec<(Cell, EventPlan)>,
 }
 
 impl BuildsPlans for FakeRoom {
-    fn build(&self, _: CityNow<'_>, _: &BuildAsk, _: &mut base::Random) -> Option<EventPlan> {
-        None
+    fn build(&self, _: CityNow<'_>, ask: &BuildAsk, _: &mut base::Random) -> Option<EventPlan> {
+        if !self.table.is_empty() {
+            let built = self.table.iter().find(|(tile, _)| *tile == ask.tile);
+            return built.map(|(_, plan)| plan.clone());
+        }
+        self.plan.clone()
     }
     fn room_along(&self, _: CityNow<'_>, _: Cell, way: Cell) -> u32 {
         if way == Cell::RIGHT {
@@ -213,13 +224,69 @@ pub(crate) struct Stage {
     pub park: FakePark,
     /// The siting asked in place of [`Stage::ways`], where a test holds what is asked and by which rule.
     pub siting: Option<Siting>,
+    /// The one row the ground is offered to, where a test holds which row it is asked by.
+    pub offered_to: Option<&'static str>,
 }
 
-/// A siting that keeps what it is asked, allows a start under one rule alone, and is asked for nothing else.
+/// The stage's ground, offered to one row alone, as the streets name their ground for some rows and none for others.
+struct OfferedTo<'a> {
+    row: &'static str,
+    all: &'a FakeStreet,
+}
+
+impl GroundForRows for OfferedTo<'_> {
+    fn offers_for(&self, row: &Rc<EventDef>, side: Option<StreetSide>) -> &[(Cell, f64)] {
+        if row.id() == self.row {
+            self.all.offers_for(row, side)
+        } else {
+            &[]
+        }
+    }
+    fn offers_for_role(&self, _: &Rc<EventDef>, _: BlockerRole) -> &[(Cell, f64)] {
+        panic!("not asked")
+    }
+    fn fronts_short_of_road(&self, _: &Rc<EventDef>) -> &[Cell] {
+        panic!("not asked")
+    }
+    fn stops_for(&self, _: CityNow<'_>, _: Vec2, _: f64, _: Vec2) -> Vec<FrontStop> {
+        panic!("not asked")
+    }
+    fn mast_sites(&self) -> &[(String, Vec2)] {
+        panic!("not asked")
+    }
+    fn may_hold_a_mast(&self, _: CityNow<'_>, _: Vec2) -> bool {
+        panic!("not asked")
+    }
+    fn posters_go_up_at(&self) -> &[Cell] {
+        panic!("not asked")
+    }
+    fn is_a_wall_by_cost(&self, _: &Rc<EventDef>) -> bool {
+        panic!("not asked")
+    }
+    fn weights(&self) -> GroundWeights {
+        panic!("not asked")
+    }
+}
+
+/// A siting that keeps what it is asked and is asked for nothing else. It allows a start under one rule alone, or,
+/// handed answers, what they say of the rules and the place asked.
 #[derive(Clone)]
 pub(crate) struct Siting {
     pub yes_to: ports::StartRule,
+    pub answers: Vec<(Vec<ports::StartRule>, Vec2, bool)>,
     pub asked: RefCell<Vec<Asked>>,
+    /// The tiles a neighbor's walk may begin on, where a test says so: every question of a drawing is of those then.
+    pub starts: Option<Vec<Cell>>,
+    /// Whether a drawing is off her view is answered by the view itself, and every other rule holds.
+    pub by_the_view: bool,
+    /// Where somebody sent after her starts out of her sight, and where across the street; asked by no rule of its own.
+    pub start: Option<ports::Start>,
+    pub across: Vec2,
+    /// The bearings of each look for a start out of her sight, and what was asked with them.
+    pub looked_along: RefCell<Vec<Vec<Vec2>>>,
+    pub looked_for: RefCell<Vec<ports::StartAsk>>,
+    /// A rule that refuses one place, whatever else is answered.
+    pub refused: Vec<(ports::StartRule, Vec2)>,
 }
 
 /// One question to a [`Siting`].
@@ -229,7 +296,15 @@ impl Siting {
     pub(crate) fn that_allows(yes_to: ports::StartRule) -> Self {
         Self {
             yes_to,
+            answers: Vec::new(),
             asked: RefCell::default(),
+            starts: None,
+            by_the_view: false,
+            start: None,
+            across: Vec2::INF,
+            refused: Vec::new(),
+            looked_along: RefCell::default(),
+            looked_for: RefCell::default(),
         }
     }
 }
@@ -237,16 +312,43 @@ impl Siting {
 impl ports::WhereToStart for Siting {
     fn allows(
         &self,
-        _: ports::Sight<'_>,
+        sight: ports::Sight<'_>,
         rules: &[ports::StartRule],
         ask: &ports::StartAsk,
         at: Vec2,
     ) -> bool {
+        if let Some(starts) = &self.starts
+            && ask.drawing.size != Vec2::ZERO
+        {
+            return starts.contains(&sight.world.world_to_tile(at));
+        }
         self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
-        rules == [self.yes_to]
+        let refuses =
+            |(rule, place): &(ports::StartRule, Vec2)| *place == at && rules.contains(rule);
+        if self.refused.iter().any(refuses) {
+            return false;
+        }
+        if self.by_the_view {
+            let drawn = base::Rect::at(at + ask.drawing.position, ask.drawing.size);
+            return rules != [ports::StartRule::DrawingOffTheView] || !sight.view.sees_any(drawn);
+        }
+        if self.answers.is_empty() {
+            return rules == [self.yes_to];
+        }
+        let answer = self.answers.iter().find(|(of, place, _)| {
+            of == rules
+                && place.x().to_bits() == at.x().to_bits()
+                && place.y().to_bits() == at.y().to_bits()
+        });
+        // A question the old game never asked is answered no, and the test that holds what was asked names it.
+        answer.is_some_and(|line| line.2)
     }
-    fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Cell) -> bool {
-        panic!("not asked")
+    fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, tile: Cell) -> bool {
+        let starts = self
+            .starts
+            .as_ref()
+            .expect("asked of a neighbor's start alone");
+        starts.contains(&tile)
     }
     fn comes_to_her(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Vec2, _: Vec2) -> bool {
         panic!("not asked")
@@ -254,14 +356,16 @@ impl ports::WhereToStart for Siting {
     fn start_out_of_sight(
         &self,
         _: ports::Sight<'_>,
-        _: &ports::StartAsk,
-        _: &[Vec2],
+        asked: &ports::StartAsk,
+        bearings: &[Vec2],
         _: bool,
     ) -> Option<ports::Start> {
-        panic!("not asked")
+        self.looked_along.borrow_mut().push(bearings.to_vec());
+        self.looked_for.borrow_mut().push(*asked);
+        self.start
     }
     fn across_the_street(&self, _: ports::Sight<'_>, _: &ports::StartAsk) -> Vec2 {
-        panic!("not asked")
+        self.across
     }
     fn just_out_of_sight(&self, _: ports::Sight<'_>, _: base::Rect, _: Vec2, _: Vec2) -> Vec2 {
         panic!("not asked")
@@ -286,7 +390,7 @@ impl ports::Cordon for KeptCordon {
     fn step(&mut self, delta: f64, _: &mut AroundHer<'_>, _: &mut dyn ports::ParkFolk) {
         self.steps.push(delta);
     }
-    fn come_down(&mut self, _: &mut facts::Today) {
+    fn come_down(&mut self, _: &mut facts::Today, _: &mut facts::Moves) {
         self.round = None;
     }
     fn is_closed(&self) -> bool {
@@ -355,6 +459,23 @@ pub(crate) fn frontage(stage: &Stage, block: Cell) -> base::Rect {
     stage.city.tile_rect_to_world(lot)
 }
 
+/// A town with a street lamp where a body of `row_id` put down on `tile` would stand, so that its foot is under it.
+pub(crate) fn town_with_a_lamp_under(row_id: &str, tile: Cell) -> CityMap {
+    let stage = Stage::on(town());
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let row = stage.rows.by_id(row_id).expect("a row");
+    let at = city.tile_to_world(tile);
+    let facing = facts::unplanned_heading(&city, &row, at);
+    let stands = facts::BodyStance::of(&city, &row, at, facing).pieces()[0].center();
+    town_with(|draft, _| {
+        let lamp = Fixture::in_a_crossing(FixtureKind::StreetLamp, stands, tile, Cell::LEFT);
+        draft.lay_fixtures(CityFixtures::new(&[lamp], lattice().grid()));
+    })
+}
+
 /// The baked sizes of the game's pictures, which a drawing's box is worked out from.
 pub(crate) fn baked_sizes() -> PictureSizes {
     let file = concat!(
@@ -394,6 +515,8 @@ impl Stage {
             builds: FakeRoom {
                 east: 200,
                 west: 100,
+                plan: None,
+                table: Vec::new(),
             },
             legs: FakeLegs::default(),
             fronts: FakeFronts::default(),
@@ -416,6 +539,7 @@ impl Stage {
             cordon: KeptCordon::default(),
             park: FakePark::default(),
             siting: None,
+            offered_to: None,
             city,
         }
     }
@@ -430,6 +554,10 @@ impl Stage {
         // The kept walk of the park's ground and the park's people are one fake, lent apart.
         let mut kept = beside_park.clone();
         let mut folk = beside_park;
+        let offered = self.offered_to.map(|row| OfferedTo {
+            row,
+            all: &self.dawn,
+        });
         let mut around = AroundHer {
             her: &self.her,
             rows: &self.rows,
@@ -444,7 +572,10 @@ impl Stage {
                 Some(siting) => siting,
                 None => &self.ways,
             },
-            ground: &self.dawn,
+            ground: match &offered {
+                Some(one) => one,
+                None => &self.dawn,
+            },
             builds: &self.builds,
             legs: &self.legs,
             fronts: &self.fronts,

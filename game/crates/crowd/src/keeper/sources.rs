@@ -11,6 +11,13 @@ use std::rc::Rc;
 #[cfg(test)]
 mod tests;
 
+/// What all these give at `at`, in the list's order: the crowd's figure of the run log's lines.
+pub(super) fn given(bodies: &[Box<dyn CrowdBody>], world: &dyn WorldMap, at: Vec2) -> f64 {
+    let each = bodies.iter().map(|body| body.gives_at(world, at, 0.0));
+    each.filter(|&gives| gives > 0.0)
+        .fold(0.0, |sum, gives| sum + gives)
+}
+
 impl Keeper {
     /// The body a source of the crowd is, `None` for one that has left the street or belongs to somebody else.
     fn body_of(&self, source: SourceId) -> Option<&dyn CrowdBody> {

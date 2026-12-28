@@ -315,6 +315,8 @@ pub struct FakeWays {
     pub shut: Vec<Cell>,
     /// A tile's side in px, as the city's.
     pub tile: f64,
+    /// Places no straight line comes to, for a test whose map has walls this ground has not.
+    pub hidden: Vec<Vec2>,
     /// What [`WhereToStart::start_out_of_sight`] answers.
     pub start: Option<Start>,
     /// Places where [`WhereToStart::allows`] says no.
@@ -342,6 +344,7 @@ impl Default for FakeWays {
         Self {
             shut: Vec::new(),
             tile: 32.0,
+            hidden: Vec::new(),
             start: None,
             refused: Vec::new(),
             round: Vec::new(),
@@ -464,7 +467,7 @@ impl WayFinder for FakeWays {
         _mover: Mover,
         own: &[Cell],
     ) -> bool {
-        self.as_far_as(from, to, own) == to
+        !self.hidden.contains(&to) && self.as_far_as(from, to, own) == to
     }
     fn is_open_way(&self, world: &dyn WorldMap, from: Vec2, to: Vec2, mover: Mover) -> bool {
         self.clear_line(world, from, to, mover, &[])

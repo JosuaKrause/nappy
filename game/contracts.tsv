@@ -342,7 +342,6 @@ street-things	City	TutorialWalks	trait	facts::ways::tutorial_route::TutorialWalk
 street-things	LampLight	LampShine	made	the-game::LampShine	
 street-things	WalkLight	LampShine	made	the-game::LampShine	
 the-cordon	ParkCordon	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
-the-cordon	ParkCordon	HandPlaces	trait	ports::HandPlaces	
 the-cordon	ParkLeaver	WalkerFigure	trait	ports::CordonSeen paint::Look	
 the-event-manager	DayPlanner	CalmAreas	made	facts::plan::day_events::CalmAreas	
 the-event-manager	DayPlanner	DawnContext	made	the-game::DawnContext	
@@ -599,12 +598,14 @@ resistance	ResistanceDirector	EventManager	trait	ports::LiveEvents ports::Events
 resistance	ResistanceDirector	Stroller	trait	ports::HerNow ports::HerOrder	
 resistance	ResistanceDirector	UnitDraw	moved	ports::DawnsDraw::draw_ahead	
 resistance	ResistanceDirector	WalkField	trait	ports::SweptWalks	
+resistance	ResistanceDirector	HandPlaces	trait	ports::HandPlaces	
 resistance	ResistanceHappenings	CityFronts	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 resistance	ResistanceHappenings	DayReach	trait	ports::DayReach ports::DayReach::times_shut_more	
 resistance	ResistanceHappenings	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 resistance	ResistanceHappenings	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 resistance	ResistanceHappenings	PendingWarning	trait	ports::WarningBoard ports::Warned ports::ComesBy ports::OwnsWarnings	
 resistance	ResistanceHappenings	UnitDraw	moved	ports::DawnsDraw::draw_ahead	
+resistance	ResistanceHappenings	HandPlaces	trait	ports::HandPlaces	
 saves-and-counts	VisitCounter	RunFlow	trait	ports::DayNow ports::Told ports::LivesADay	
 screens	BlastLight	CityDressing	trait	paint::Look paint::DrawList	
 screens	BlastLight	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
@@ -642,8 +643,6 @@ street-things	City	PublicFront	trait	ports::Fronts ports::FrontNow ports::FrontP
 street-things	City	SceneryGround	trait	paint::Look paint::DrawList	
 street-things	CityDecals	Litter	trait	ports::Dressing ports::TagNow	
 street-things	Prop	GarbageSacks	trait	ports::Dressing ports::TagNow	
-the-cordon	CarriedPoles	HandPlaces	trait	ports::HandPlaces	
-the-cordon	CordonOfficer	HandPlaces	trait	ports::HandPlaces	
 the-cordon	KeptWalkField	WalkFieldRepair	moved	facts::walk_repair::shut_more	
 the-cordon	ParkCordon	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 the-cordon	ParkCordon	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	

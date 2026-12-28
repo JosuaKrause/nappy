@@ -25,10 +25,7 @@ use column::Column;
 use facts::EventId;
 use market::Market;
 use park::Park;
-use ports::{
-    AroundHer, Comes, ComesBy, Cordon, FrontOrder, KeptWalk, Owed, OwnsWarnings, ParkFolk,
-    SendsToHer, Warned, WarningId,
-};
+use ports::{AroundHer, Comes, Cordon, FrontOrder, KeptWalk, ParkFolk, SendsToHer, Warned};
 use raid::Raid;
 use rows::{VehicleKit, picture_names, resistance_steps};
 
@@ -183,6 +180,16 @@ impl ResistanceHappenings {
         self.market.board_up(self.day, block, around, sender)
     }
 
+    /// The time of the column's warning is over: the trucks come down the lane where it still has a place for them.
+    pub(crate) fn column_comes(warning: &Warned, around: &mut AroundHer<'_>) -> Comes {
+        column::comes(warning, around)
+    }
+
+    /// The column's warning came down with no truck, so the day still owes it.
+    pub(crate) fn owe_the_column_again(&mut self) {
+        self.column.owe_again();
+    }
+
     /// Whether a column coming `going` (1 south, -1 north) with its front truck at `place` stands in the main road's
     /// lane, its front and its back both on the map. For a scene recipe that sets one there.
     pub fn column_fits_at(city: facts::CityNow<'_>, place: Vec2, going: f64) -> bool {
@@ -197,20 +204,6 @@ impl ResistanceHappenings {
         around: &mut AroundHer<'_>,
     ) -> Vec<EventId> {
         column::bring_at(place, going, around)
-    }
-}
-
-/// The happenings put up one warning, day 13's column's ([`ComesBy::ItsLane`]); what comes of any other is the
-/// director's.
-impl OwnsWarnings for ResistanceHappenings {
-    fn comes(&mut self, warning: &Warned, _id: WarningId, around: &mut AroundHer<'_>) -> Comes {
-        column::comes(warning, around)
-    }
-    fn search_again(&mut self, _owed: Owed, _around: &mut AroundHer<'_>) {}
-    fn was_withdrawn(&mut self, warning: &Warned, _id: WarningId, _around: &mut AroundHer<'_>) {
-        if matches!(warning.way, ComesBy::ItsLane { .. }) {
-            self.column.owe_again();
-        }
     }
 }
 
