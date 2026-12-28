@@ -3,7 +3,10 @@
 use super::*;
 use crate::tasks::lending::Bench;
 use crate::testing::{Stage, town};
+use base::Cell;
+use facts::WorldMap;
 use ports::EventNow;
+use rows::resistance_steps;
 
 fn a_man(stage: &mut Stage, at: Vec2) -> EventId {
     let row = stage.rows.by_id("homeless_yeller").expect("a row");
@@ -32,4 +35,21 @@ fn a_man_with_the_note_shouts_on_for_two_and_a_half_seconds_and_leaves_once() {
         stage.events.told[0].1,
         EventWord::LeaveForACompletedTask
     ));
+}
+
+/// Where nothing on the circle round her takes him, he stands in the nearest place to the mark, not to her.
+#[test]
+fn a_thing_with_no_place_on_the_circle_stands_in_nearest_the_mark() {
+    let mut stage = Stage::on(town());
+    let mark_tile = stage.city.world_to_tile(stage.her.place) + Cell::new(3, 0);
+    let mark = stage.city.tile_to_world(mark_tile);
+    // Off the map, so that no path of hers reaches any circle.
+    stage.her.place = Vec2::new(-500.0, -500.0);
+    let step = resistance_steps::all()
+        .into_iter()
+        .find(|step| step.day == 7 && !step.is_pickup)
+        .expect("day 7 has a task");
+    let mut errand = Errand::default();
+    let offer = Bench::where_a_way(true).lend(&mut stage, |lent| errand.place(&step, mark, lent));
+    assert_eq!(offer.expect("a task").ground, mark_tile);
 }

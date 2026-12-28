@@ -1,5 +1,6 @@
 use super::super::tests::with_an_alley;
 use super::*;
+use crate::testing::{Stage, town, town_with_a_lamp_under};
 use ports::{DaysPlans, FakeConfirms};
 
 const TILES: [Cell; 3] = [Cell::new(2, 0), Cell::new(9, 0), Cell::new(5, 0)];
@@ -128,4 +129,16 @@ fn where_every_tile_is_refused_it_is_drawn_twenty_five_times() {
         drawn.randi_range(0, i64::try_from(TILES.len()).expect("few") - 1);
     }
     assert_eq!(chance.state(), drawn.state());
+}
+
+#[test]
+fn a_thing_of_a_task_is_never_put_down_on_the_foot_of_a_tree_or_a_lamp() {
+    let beside = Stage::on(town()).her.place;
+    let her = Stage::on(town()).city.world_to_tile(beside);
+    let under = her + Cell::new(3, 0);
+    let mut stage = Stage::on(town_with_a_lamp_under("delivery_van", under));
+    let row = stage.rows.by_id("delivery_van").expect("a row");
+    let on_it = stage.lend(|around, _| stands_in_something(around, &row, under));
+    let clear = stage.lend(|around, _| stands_in_something(around, &row, her + Cell::new(9, 0)));
+    assert_eq!((on_it, clear), (true, false));
 }

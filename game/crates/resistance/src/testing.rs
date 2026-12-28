@@ -8,8 +8,8 @@ use base::{
     Cell, CellRect, CitySizes, OrderedMap, OrderedSet, RunTrace, StreetId, StreetLattice, Vec2,
 };
 use facts::{
-    CityDraft, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates,
-    GrownRoutes, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, TrafficSignals,
+    CityDraft, CityFixtures, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor,
+    Gates, GrownRoutes, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, TrafficSignals,
     WorldMap,
 };
 use ports::{
@@ -17,7 +17,7 @@ use ports::{
     FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet, FakeWays,
     GroundAndPlans, HerNow, SeenGround, WarningBoard,
 };
-use rows::{EventCatalogue, PictureSizes};
+use rows::{EventCatalogue, Fixture, PictureSizes, fixture::Kind as FixtureKind};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -408,6 +408,23 @@ pub(crate) fn frontage(stage: &Stage, block: Cell) -> base::Rect {
     let sidewalk = i32::try_from(stage.city.map.lattice().sidewalk()).expect("tiles");
     let lot = stage.city.map.lot_rect(block).grow(sidewalk);
     stage.city.tile_rect_to_world(lot)
+}
+
+/// A town with a street lamp where a body of `row_id` put down on `tile` would stand, so that its foot is under it.
+pub(crate) fn town_with_a_lamp_under(row_id: &str, tile: Cell) -> CityMap {
+    let stage = Stage::on(town());
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let row = stage.rows.by_id(row_id).expect("a row");
+    let at = city.tile_to_world(tile);
+    let facing = facts::unplanned_heading(&city, &row, at);
+    let stands = facts::BodyStance::of(&city, &row, at, facing).pieces()[0].center();
+    town_with(|draft, _| {
+        let lamp = Fixture::in_a_crossing(FixtureKind::StreetLamp, stands, tile, Cell::LEFT);
+        draft.lay_fixtures(CityFixtures::new(&[lamp], lattice().grid()));
+    })
 }
 
 /// The baked sizes of the game's pictures, which a drawing's box is worked out from.

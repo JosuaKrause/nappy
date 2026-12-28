@@ -131,3 +131,27 @@ fn a_thing_with_no_body_is_touched_at_the_place_itself() {
         beside(500.0, 0.0)
     ));
 }
+
+/// A parked vehicle is several times as long as it is wide, so it is touched from the ground it stands on.
+#[test]
+fn a_parked_vehicle_is_touched_from_its_end_as_from_its_side() {
+    let mut stage = Stage::on(town());
+    let task = step_of(TargetKind::Event);
+    let row = stage
+        .rows
+        .all()
+        .iter()
+        .find(|row| row.solid_reach() > 0.0 && row.body().stands_on_its_ground());
+    let row = std::rc::Rc::clone(row.expect("a parked vehicle"));
+    let mut event = EventNow::standing(&row, AT);
+    event.solid_box = Some(base::Rect::at(
+        AT - Vec2::new(20.0, 20.0),
+        Vec2::new(300.0, 40.0),
+    ));
+    let id = stage.events.stand(event);
+    let within = tuning::PLAYER_BODY_RADIUS + REACH;
+    let end = beside(280.0 + within, 0.0);
+    assert!(asked(&mut stage, &task, Touch::Near, 36.0, Some(id), end));
+    let past = beside(280.5 + within, 0.0);
+    assert!(!asked(&mut stage, &task, Touch::Near, 36.0, Some(id), past));
+}

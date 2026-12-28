@@ -6,11 +6,11 @@ use crate::ResistanceHappenings;
 use crate::tasks::lending::Bench;
 use crate::tasks::pursuers::Pursuers;
 use crate::tasks::{ForTheTask, Ways};
-use crate::testing::town_with;
-use crate::testing::{Stage, town};
+use crate::testing::{Siting, Stage, town, town_with};
 use base::Random;
 use base::{BlockCause, BlockPurpose, Cell};
-use facts::BlockPlan;
+use facts::{BlockPlan, WorldMap};
+use ports::StartRule;
 use ports::{FakeConfirms, FakePark, FakeSweep};
 use rows::resistance_steps;
 
@@ -72,4 +72,46 @@ fn sitting_down_takes_the_park_with_what_is_shut_handed_to_the_cordon() {
     let offer = OnOffer::of_a_place(step, at, Cell::default(), contact::Touch::Near, 1.0);
     bench.lend(&mut stage, |lent| Swing.done(&offer, lent));
     assert_eq!(stage.cordon.shut, [Cell::new(2, 3)]);
+}
+
+/// Whether day 12's task is placed, with the swing on ground that `held` or nothing holds.
+fn the_swing_is_the_task(held: bool) -> bool {
+    let day = resistance_steps::swing_day();
+    let lot = town().lot_rect(Cell::new(1, 1));
+    let playground = base::CellRect::new(lot.position.x + 2, lot.position.y + 2, 5, 5);
+    let map = town_with(|draft, _| {
+        let mut plan = BlockPlan::of(BlockPurpose::Park);
+        plan.force_open_on(day);
+        draft.plan_block(Cell::new(1, 1), plan);
+        let mut layout = facts::BlockLayout::new();
+        layout.carve_open_ground(lot);
+        layout.carve_playground(playground);
+        draft.carve_block(Cell::new(1, 1), layout);
+    });
+    let mut stage = Stage::on(map);
+    stage.run.start_run(7);
+    let city = &mut stage.city;
+    city.today
+        .recompute_calm(&city.map, &facts::CityState::new());
+    let swing = city.map.swing_position(Cell::new(1, 1));
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    if held {
+        let tile = stage.city.tile_to_world(stage.city.world_to_tile(swing));
+        siting.refused = vec![(StartRule::LegalGround, tile)];
+    }
+    stage.siting = Some(siting);
+    let step = resistance_steps::all()
+        .into_iter()
+        .find(|step| step.day == day && !step.is_pickup)
+        .expect("day 12 has a task");
+    let mut bench = Bench::where_a_way(true);
+    let placed = bench.lend(&mut stage, |lent| Swing.place(&step, Vec2::ZERO, lent));
+    placed.is_some()
+}
+
+#[test]
+fn a_swing_on_held_ground_is_no_task() {
+    assert!(the_swing_is_the_task(false));
+    assert!(!the_swing_is_the_task(true));
 }
