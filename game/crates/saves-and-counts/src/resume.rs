@@ -20,6 +20,8 @@ use facts::{RunNews, RunState};
 pub struct TakenUp {
     /// The charge spent a normal run's last nerve and sent it back to its checkpoint.
     pub went_back_to_the_checkpoint: bool,
+    /// The load spent a nerve, the last one or another.
+    pub cost_a_nerve: bool,
     /// The dawn has to be written again, since the file still says a day is under way. A run that the charge ended is
     /// refused by the write itself, and its file is deleted instead ([`crate::GameSave::clear()`]).
     pub writes_the_dawn: bool,
@@ -35,6 +37,7 @@ pub fn take_up(
     if !resumed.day_under_way {
         return TakenUp {
             went_back_to_the_checkpoint: false,
+            cost_a_nerve: false,
             writes_the_dawn: false,
         };
     }
@@ -42,7 +45,23 @@ pub fn take_up(
     run.finish_day(DayResult::LostHardFail, None, news, trace);
     TakenUp {
         went_back_to_the_checkpoint,
+        cost_a_nerve: true,
         writes_the_dawn: true,
+    }
+}
+
+/// Takes up a run whose page a fault of ours stopped. A day that was under way begins again with what its attempt spent
+/// given back, as a lost one does, **and costs no nerve**: the page has said so. The old game has no such stop.
+pub fn take_up_after_a_fault(run: &mut RunState, resumed: Resumed) -> TakenUp {
+    if resumed.day_under_way {
+        run.give_back();
+        let day = run.day();
+        run.settled_mut().forget(day);
+    }
+    TakenUp {
+        went_back_to_the_checkpoint: false,
+        cost_a_nerve: false,
+        writes_the_dawn: resumed.day_under_way,
     }
 }
 

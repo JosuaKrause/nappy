@@ -21,23 +21,34 @@ pub struct Settled {
     pub refused: Option<String>,
 }
 
-/// Before every name, since the old game's page lives at the same address and neither may meet the other's.
-const OURS: &str = "nappy-rust/";
+/// What stands before every name the page keeps something under. The old game's page lives at the same address and
+/// neither may meet the other's. **A trial of the new game keeps everything under names of its own**, which the released
+/// game never reads, so that a run tried out never stands in front of the run a player really reached.
+pub(crate) fn names_begin_with(is_a_trial: bool) -> &'static str {
+    if is_a_trial {
+        "nappy-rust-trial/"
+    } else {
+        "nappy-game/"
+    }
+}
 
 /// The store the game writes its save and its settings to. **A browser that refuses costs no play**: what was written is
 /// there until the page is closed, and whoever wrote it hears that it was not kept ([`KeptStore::take_settled`]).
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct KeptStore<K> {
     place: K,
+    /// What stands before every name in `place`.
+    before: &'static str,
     /// What the browser refused to take, `None` for a name that should be gone.
     not_kept: BTreeMap<String, Option<String>>,
     settled: Vec<Settled>,
 }
 
 impl<K: Kept> KeptStore<K> {
-    pub fn new(place: K) -> Self {
+    pub fn new(place: K, is_a_trial: bool) -> Self {
         Self {
             place,
+            before: names_begin_with(is_a_trial),
             not_kept: BTreeMap::new(),
             settled: Vec::new(),
         }
@@ -70,16 +81,17 @@ impl<K: Kept> Store for KeptStore<K> {
             return text.clone();
         }
         // A browser that does not let us look has nothing for us.
-        self.place.get(&format!("{OURS}{key}")).ok().flatten()
+        let name = format!("{}{key}", self.before);
+        self.place.get(&name).ok().flatten()
     }
 
     fn write(&mut self, key: &str, text: &str) {
-        let answer = self.place.set(&format!("{OURS}{key}"), text);
+        let answer = self.place.set(&format!("{}{key}", self.before), text);
         self.settle(key, Some(text), answer);
     }
 
     fn delete(&mut self, key: &str) {
-        let answer = self.place.remove(&format!("{OURS}{key}"));
+        let answer = self.place.remove(&format!("{}{key}", self.before));
         self.settle(key, None, answer);
     }
 }
