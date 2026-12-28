@@ -64,6 +64,7 @@ ENTRY_POINTS = (
     "mutation-run.py",
     "swap-street-picks.py",
     "sweep-agent-leftovers.py",
+    "game_run.py",
     "reddit.py",
     "check_citations.py",
     "ci_classify.py",

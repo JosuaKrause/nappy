@@ -123,6 +123,7 @@ run uv run python tools/test_lib_game_crates.py
 run uv run python tools/test_game_contracts.py
 run uv run python tools/test_lib_old_game_calls.py
 run uv run python tools/test_page_files.py
+run uv run python tools/test_game_run.py
 
 if [[ $status -ne 0 ]]; then
     echo
