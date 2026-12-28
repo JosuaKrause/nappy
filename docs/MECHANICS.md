@@ -368,24 +368,26 @@ This makes the walk home a real second act rather than a victory lap.
 | Friction (letting go, or steering aside or back) | `1640 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
-**The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it
-take her 4.9 s across the screen and 5.0 s up it. What is timed to her pace is worked out from it: every pursuer goes
-halfway between her walk and her run (`Tuning.PURSUER_SPEED`), a horn sounds for so many of her crossings of the road, and
-the things that run down her sidewalk keep a lead over her walk. The crowd, the cars, the cyclist and the
-seconds of a day are not.
+**The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street
+beside it take her 4.9 s across the screen and 5.0 s up it. What is timed to her pace is worked out from it:
+every pursuer goes halfway between her walk and her run (`tuning::PURSUER_SPEED`), a horn sounds for so many of
+her crossings of the road, and the things that run down her sidewalk keep a lead over her walk. The crowd, the
+cars, the cyclist and the seconds of a day are not.
 
-**Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting of
-the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
-(`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
-slower up and down the screen than across it, at 0.643 of it 80 px a second beside 124, while she covers as much ground,
-takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
-Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. One
-length is measured by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`): how near she comes to the quiet dog of
-day 1's lesson before it barks. Both ship at 1, where a px up the screen is a px across it.
+**Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting
+of the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
+(`WorldMap::ground_rule()`, `GroundRule`). By the share of speeds (`tuning::SPEEDS_UP_THE_SCREEN`) she is seen
+to go slower up and down the screen than across it, at 0.643 of it 80 px a second beside 124, while she covers
+as much ground, takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is
+charged for a run alike whichever way she goes. Only she goes by it: the crowd, the cars and every event go as
+fast up the screen as across it whatever it is. One length is measured by the share of distances
+(`tuning::DISTANCES_UP_THE_SCREEN`): how near she comes to the quiet dog of day 1's lesson before it barks. Both
+ship at 1, where a px up the screen is a px across it.
 
 **What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
-ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 104 px a second). A finger is
-turned to the ground before it presses (`Stroller.press_for()`), so she goes exactly where a tap or the joystick points.
+ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 104 px a second).
+A finger is turned to the ground before it presses (`press_for()`, `game/crates/her/src/mother.rs`), so she goes
+exactly where a tap or the joystick points.
 
 Controls: arrow keys or WASD to walk, hold **Shift** to run, **Esc** to pause. There is no
 interact key — touching a resistance chalk mark or a task's own contact is what completes it. The
@@ -393,20 +395,19 @@ keyboard is a device rather than a scheme and works this way regardless of what 
 press on the arrows or WASD resets whatever heading a click, tap or drag last locked in, so the
 keys steer alone from that frame; a later click sets a fresh heading as it does today.
 
-The title screen offers a choice of two pointer schemes, picked by pressing one of its two buttons
-— a direction key or `space` begins a run in the **tap** scheme instead. Both share the same shape:
-a press sets a direction that is locked in and walked with nothing held down until the next press
-changes it; a double press sets the direction and holds **run** until the next press changes or
-releases it, the same deliberate act **Shift** is rather than a gradient a thumb could cross by
-accident. Held down and moved, the pointer keeps re-aiming continuously until it lifts. There is no
-partial-strength walk on any input path: every press or motion event presses a full-speed unit
-vector, so the only two speeds in the game are the walk and the run. *(2026-09-06, playtest 27:
-"there is no way to walk slowly -- that is intentional -- there should only ever be one speed (plus
-a second via running)".)* Every pursuit's speed band and lead time is stated against
-`Tuning.WALK_SPEED` as *the* walking speed, so a slower walk would make each of them wrong, and
-`tests/test_touch.gd` holds the rule for every input path. **A press is a heading, never a
-destination**: a tap that walked her to a point would pathfind, and a tap that pathfinds hands the
-route decision to the game.
+The title screen offers a choice of two pointer schemes, picked by pressing one of its two buttons — a direction
+key or `space` begins a run in the **tap** scheme instead. Both share the same shape: a press sets a direction
+that is locked in and walked with nothing held down until the next press changes it; a double press sets the
+direction and holds **run** until the next press changes or releases it, the same deliberate act **Shift** is
+rather than a gradient a thumb could cross by accident. Held down and moved, the pointer keeps re-aiming
+continuously until it lifts. There is no partial-strength walk on any input path: every press or motion event
+presses a full-speed unit vector, so the only two speeds in the game are the walk and the run. *(2026-09-06,
+playtest 27: "there is no way to walk slowly -- that is intentional -- there should only ever be one speed (plus
+a second via running)".)* Every pursuit's speed band and lead time is stated against `tuning::WALK_SPEED` as
+*the* walking speed, so a slower walk would make each of them wrong, and
+`every_press_is_a_whole_way_however_near_the_middle` (`game/crates/controls/src/touch/tests.rs`) holds the rule
+for a press. **A press is a heading, never a destination**: a tap that walked her to a point would pathfind, and
+a tap that pathfinds hands the route decision to the game.
 
 The two schemes differ in where a press is measured from. **Tap** aims from wherever she is
 standing, and a press within the radius around her stops her. **Joystick** aims from one fixed
@@ -435,23 +436,22 @@ and never takes Run. Several run fingers can hand the hold over; it ends on the 
 Double tapping independently latches run, so releasing a hold does not cancel a latch. Pause keeps
 the locked heading while releasing pointer holds. Keyboard steering never moves the sides.
 
-Every round button catches at least **105% of its visible radius** and never less than it caught
-before that margin was asked for *(2026-10-10: "the 5% should go over the visible size making the
-area *larger*!")*: each catch is the larger of its older reach and the 5% circle. Pause's 26px disc
-catches at 46px, and its release fires within the same 46px. The title, pause-screen and summary
-discs (46px drawn) catch in a 122.7px square, which holds the 48.3px circle. Run's whole half
-catches, so it holds its disc and 5% past it. Press and hover use the same shape in ordinary and
-rotated presentation. The joystick dead zone and stop band do not grow. Background continue presses
-and restart holds retain their own semantics.
-**A help text that names a button shows that button's own symbol in the line.** *(2026-10-04, note #533:
-"the press pause to pause text should say press <pause button> to pause where it uses the in-game
-symbol. Likewise joystick run should now say hold <run button> or double tap to run where it makes
-sense".)* The pause lesson reads *Press* + the pause symbol + *to pause* in every scheme, since the
-pause button is always drawn. The run lines (day 1's *Tap to walk, hold* + the run symbol + *or double tap to run*,
-the first pursuit's *Hold* + the run symbol + *or double tap to run*, and the pause screen's body) name the run button
-in the joystick scheme only, where it is on screen; the tap scheme keeps *double tap to run*. The title
-screen is shown before a scheme is chosen, so its body keeps *double tap to run*, which holds in both.
-The symbol is the atlas region the button wears, drawn one text line tall in the line (`HelpText`).
+Every round button catches at least **105% of its visible radius** and never less than it caught before that
+margin was asked for *(2026-10-10: "the 5% should go over the visible size making the area *larger*!")*: each
+catch is the larger of its older reach and the 5% circle. Pause's 26px disc catches at 46px, and its release
+fires within the same 46px. The title, pause-screen and summary discs (46px drawn) catch in a 122.7px square,
+which holds the 48.3px circle. Run's whole half catches, so it holds its disc and 5% past it. Press and hover
+use the same shape in ordinary and rotated presentation. The joystick dead zone and stop band do not grow.
+Background continue presses and restart holds retain their own semantics. **A help text that names a button
+shows that button's own symbol in the line.** *(2026-10-04, note #533: "the press pause to pause text should say
+press <pause button> to pause where it uses the in-game symbol. Likewise joystick run should now say hold <run
+button> or double tap to run where it makes sense".)* The pause lesson reads *Press* + the pause symbol + *to
+pause* in every scheme, since the pause button is always drawn. The run lines (day 1's *Tap to walk, hold* + the
+run symbol + *or double tap to run*, the first pursuit's *Hold* + the run symbol + *or double tap to run*, and
+the pause screen's body) name the run button in the joystick scheme only, where it is on screen; the tap scheme
+keeps *double tap to run*. The title screen is shown before a scheme is chosen, so its body keeps *double tap to
+run*, which holds in both. The symbol is the atlas region the button wears, drawn one text line tall in the line
+(`game/crates/screens/src/text.rs`).
 
 Where a heading is measured from, and what stops her, are the one place the two schemes disagree.
 **Tap** aims from her own world position, and a press within a small radius of her body — the
@@ -464,17 +464,15 @@ including the keyboard: the knob reads the walk's own input state directly rathe
 last press, so a real key overriding a stale click shows up on the ring the instant it does. Tap
 draws nothing to update, having only her own position to aim from.
 
-The pause button, top right, is shown on every device once a day — or a section of the escape, the
-run's own ending — is actually running: a real `InputEventAction` for `pause` through
-`Input.parse_input_event()` rather than held state, since `main` reads the pause off the propagated
-event and would hear nothing from `Input.action_press()` alone. It fires on release rather than on
-press, and only when the release is still over the button, so a thumb that lands wrong can slide off
-without stopping the day. **Esc** pauses too, on every device, silently. Losing the window's focus
-opens the same screen, unless `--no-focus-pause` says otherwise. Neither ever opens over a
-section's brief or the escape's epilogue, each of which stands between her and a walk not yet begun
-or already done. Over a lost day's screen, a lost section's and `GAME OVER` included, Esc does
-nothing and no pause opens: the restart is on that screen. Esc does open over a won day's summary
-and over a won run's ending, where focus loss does not.
+The pause button, top right, is shown on every device once a day — or a section of the escape, the run's own
+ending — is actually running. A press of it asks for what **Esc** asks for (`Asked::Pause`,
+`game/crates/controls/src/touch.rs`), as a thing that happens once rather than as held state. It fires on
+release rather than on press, and only when the release is still over the button, so a thumb that lands wrong
+can slide off without stopping the day. **Esc** pauses too, on every device, silently. Losing the window's focus
+opens the same screen, unless `--no-focus-pause` says otherwise. Neither ever opens over a section's brief or
+the escape's epilogue, each of which stands between her and a walk not yet begun or already done. Over a lost
+day's screen, a lost section's and `GAME OVER` included, Esc does nothing and no pause opens: the restart is on
+that screen. Esc does open over a won day's summary and over a won run's ending, where focus loss does not.
 
 The stroller faces the movement direction and lags slightly behind the mother, so the
 player can read direction at a glance.
