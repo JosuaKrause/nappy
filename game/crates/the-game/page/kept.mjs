@@ -175,8 +175,10 @@ try {
   await one.walkOut(isUnderWay(one));
   await one.picture('5-the-day-again');
   holds('the same run goes on', (await one.save()).state.nerves === again.state.nerves);
-  const keys = await one.ask('JSON.stringify(Object.keys(localStorage).sort())');
-  holds('nothing is kept under any other name', keys === JSON.stringify([SAVE, EARLIER]), keys);
+  // The run's log lies beside the save, in pieces.
+  const LOGS = SAVE.replace('save', 'nappy-log-');
+  const keys = await one.ask(`JSON.stringify(Object.keys(localStorage).filter((name) => !name.startsWith(${JSON.stringify(LOGS)})).sort())`);
+  holds('nothing but the log is kept under any other name', keys === JSON.stringify([SAVE, EARLIER]), keys);
   holds('what an earlier try left is as it was', (await one.ask(`localStorage.getItem(${JSON.stringify(EARLIER)})`)) === 'an earlier try');
 
   const { browserContextId } = await call('Target.createBrowserContext');
@@ -200,7 +202,7 @@ try {
     document.getElementById('log').dispatchEvent(new MouseEvent('click', { cancelable: true }));
   })`);
   // Nothing in the store says that she is out, but the log does.
-  await refusing.walkOut(async () => (await log()).includes('save wrote the save'));
+  await refusing.walkOut(async () => (await log()).includes('  save     wrote the save'));
   await refusing.picture('6-a-browser-that-keeps-nothing');
   const refused = (await log()).split('did not keep the save (').length - 1;
   holds('a browser that keeps nothing is said once, and she plays on', refused === 1 && (await refusing.save()) === null, `${refused}`);

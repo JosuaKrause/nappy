@@ -99,3 +99,58 @@ fn once_the_title_is_gone_the_graph_answers_its_key_again() {
     debug.press(6, &mut graph);
     assert!(debug.shows(Bars));
 }
+
+#[test]
+fn the_map_key_shows_it_and_takes_it_away_again() {
+    let mut debug = switches("", true);
+    let before = shown(&debug);
+    assert!(!debug.shows(DebugLayer::Map));
+    debug.press_the_map();
+    assert!(debug.shows(DebugLayer::Map));
+    debug.press_the_map();
+    assert!(!debug.shows(DebugLayer::Map));
+    assert_eq!(shown(&debug), before);
+}
+
+#[test]
+fn a_tap_takes_the_map_away_and_the_key_brings_it_back() {
+    let mut debug = switches("?layers=map", true);
+    assert!(debug.shows(DebugLayer::Map));
+    debug.close_the_map();
+    assert!(!debug.shows(DebugLayer::Map));
+    debug.close_the_map();
+    assert!(!debug.shows(DebugLayer::Map));
+    debug.press_the_map();
+    assert!(debug.shows(DebugLayer::Map));
+}
+
+#[test]
+fn in_a_menu_the_map_key_does_nothing_and_a_map_left_on_is_not_drawn_there() {
+    let mut debug = switches("", true);
+    debug.hide_for_a_screen();
+    debug.press_the_map();
+    debug.show_for_the_walk();
+    assert!(!debug.shows(DebugLayer::Map));
+    debug.open_the_title();
+    debug.press_the_map();
+    debug.close_the_title();
+    debug.show_for_the_walk();
+    assert!(!debug.shows(DebugLayer::Map));
+    debug.press_the_map();
+    debug.hide_for_a_screen();
+    assert!(!debug.shows(DebugLayer::Map));
+    debug.show_for_the_walk();
+    assert!(debug.shows(DebugLayer::Map));
+}
+
+#[test]
+fn a_release_page_has_no_map_and_keeps_no_way_whatever_it_asks() {
+    for query in ["?layers=map", "?debug=1&layers=map"] {
+        let mut release = switches(query, false);
+        assert!(!release.shows(DebugLayer::Map), "{query}");
+        release.press_the_map();
+        assert!(!release.shows(DebugLayer::Map), "{query}");
+        assert!(!release.keeps_her_way());
+    }
+    assert!(switches("", true).keeps_her_way());
+}
