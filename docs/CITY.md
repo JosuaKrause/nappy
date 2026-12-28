@@ -1358,42 +1358,43 @@ goal into an artefact of how the two routes are found.
 route is an offer the day makes when the ground allows one. What must still hold absolutely is only
 that **some** calm is reachable.
 
-**On a tutorial day the tutorial park's branch is the tutorial route.** `RouteTree.for_day()` takes the
-day's tutorial route as a required argument, null on every day but the two whose spec walks one
-(`DaySpec.walks_the_tutorial()`, days 1 and 2). It adopts the route as the tutorial park's branch before any other
+**On a tutorial day the tutorial park's branch is the tutorial route.** `routes_for_day()`
+(`game/crates/routes/src/growing.rs`) takes the
+day's tutorial route as a required argument, `None` on every day but the two whose spec walks one
+(`DaySpec::walks_the_tutorial()`, days 1 and 2). It adopts the route as the tutorial park's branch before any other
 grows, the shortest way from the park to the doorstep's street along the route's line
-(`TutorialRoute.line_ground()`: the sidewalk she is meant to walk along each lesson street, the
+(`TutorialRoute::line_ground()`: the sidewalk she is meant to walk along each lesson street, the
 junction boxes and the end cell), so the sidewalk the tree walks is the line's and the far one is where a lesson's
-row stands (`docs/EVENTS.md`, "The lessons on the tutorial route"), and grows every other branch on a graph without the route's kept ground (`TutorialRoute.kept_ground()`:
+row stands (`docs/EVENTS.md`, "The lessons on the tutorial route"), and grows every other branch on a graph without the route's kept ground (`TutorialRoute::kept_ground()`:
 the lesson streets, their junction boxes past the first, the park street and its far box, the half
 of each side street nearest the route and the park). The doorstep's street, the route's first block, stays open to every branch, so
 the day's other routes start there (gentle-owl #1253). The route is worked out once from the city
-in `main` and handed to `City`, which grows the tree with it at dawn and hands both on in
+by the root (`game/crates/the-game/src/city.rs`), and the tree is grown with it at dawn and both are handed on in
 `DayStreets`; nothing grows a second tree.
 
 **A route to a park ends where it touches the park** *(inbox #1950 in lilac-koala, the player: route calculations
 stop when they touch a park, and a street adjacent to a park is not on a route)*. The park's edge is
 the cells outside it that touch it (`CalmEdge`); the park's streets are the streets holding a cell
 of the edge, and its junctions their ends. **One object a calm area says where it can be entered**, made once when
-the map is finished and handed to whoever asks (`CityMap.calm_edge()`): the edge, its ways in and where a route
+the map is finished and handed to whoever asks (`CityMap::calm_edge()`): the edge, its ways in and where a route
 that comes to a junction ends. A way in is a stretch of the area's sides she can step in along, read off the
 walkable ground, so an open park has one, its whole edge, and a court one at each archway. The day's tree, the
-tutorial route, the streets a calm area is entered from (`ClosurePlanner.CalmArea.access`), the regions
-(`RegionPlanner`, which keeps the streets round a calm area in one) and the fence that shuts a park (`ParkClosure`,
-which day 12's cordon tapes along) all ask it. A route to the park starts on a cell of the edge beside
+tutorial route, the streets a calm area is entered from (`CalmArea::access`), the regions
+(`game/crates/closures-and-regions/src/regions.rs`, which keeps the streets round a calm area in one) and the fence that
+shuts a park (`ParkFence`, which day 12's cordon tapes along) all ask it. A route to the park starts on a cell of the edge beside
 the box of one of its junctions, the **end cell**, steps into that box and leaves it, and from there
 stands on no cell of the park's ground, none of its edge or streets (either sidewalk), and in no box
-of another of its junctions (`RouteTree._is_barred()`). So a branch holds exactly one cell touching
+of another of its junctions (`Bars`, `game/crates/routes/src/growth_graph.rs`). So a branch holds exactly one cell touching
 its own park, its last junction is one of the park's, and the street the end cell stands on is **not
 on the walk**: the seal pass treats it as off the tree, the day's rules keep no walked sidewalk on it and
 the kerb tint stops at the box, while the end cell itself is route ground at the cell grain
-(`Corridor.carries_a_route()`). A route
+(`Corridor::carries_a_route()`). A route
 to a courtyard ends on the first cell of one of its archways, which touches the court from inside the block.
 **A route on its way to another park crosses no open park and runs along none** *(inbox #1950 in lilac-koala; R2)*:
 the ground of every open park and both sidewalks of every one of its streets are out of every probe's
-graph (`RouteTree._is_another_areas()`), so no street beside a park is on a route that is not on its
+graph (`keep_off_a_park()`), so no street beside a park is on a route that is not on its
 way to that park; a route still crosses a junction at a park's corner, since a box touches the park
-only diagonally. A park she has used this act and that the day's routes are taken off (`ClosurePlanner.calm_to_shut()`) is not open here: its
+only diagonally. A park she has used this act and that the day's routes are taken off (`calm_to_shut()`) is not open here: its
 ground is out of the graph as before and its streets are ordinary. **No route the game plans goes
 through a park** *(inbox #2390 in jolly-otter, the player: parks are not meant as cut through, a route
 shouldn't go through one in the first place)*, one she has used included: a used park that
@@ -1407,8 +1408,8 @@ another park.
 
 **Two ways may walk a street beside a park they are not going to: the trunk, which joins the doorstep to the
 tree, and the last night's way to the power station's door (the spur).** The door's own street is in every search for that
-way, since a door on a park's street has no way that does not start along it (`RouteTree._grow_a_spur_to()`).
-Beyond that each looks in one order (`RouteTree._path_by_the_rules()`): keeping off the main road and
+way, since a door on a park's street has no way that does not start along it (`grow_a_spur_to()`).
+Beyond that each looks in one order (`shortest_to_the_tree()`): keeping off the main road and
 every park's streets; where that finds nothing, with the parks' streets let in; and only where that finds
 nothing either, with the main road let in as well. *(PLAYTEST-22, the player: a path should never go alongside the
 main road, paths can only cross it.)* That the parks' streets come before the main road is a pick between two of
@@ -1416,10 +1417,10 @@ the player's words, open to their overturn. The other, "a street adjacent to a p
 of every route, with the first day's walk as its example; the orchestrating session's reading is that the main road
 weighs more, since a street beside a park costs her nothing on the last night. The
 tutorial route's own search has the parks' streets let in, since its ground is laid and runs along no other
-park; the escape's two chains (`FinalePlanner`) are grown under the same rule, a leg between two
+park; the escape's two chains (`game/crates/escape-building/src/city_walk.rs`) are grown under the same rule, a leg between two
 stops walking the ground of no calm area but the one it leaves and the one it goes to.
 A cell a probe cannot get home from without breaking this (a dead-end street off a box it cannot
-enter again) is neither a start nor a step. The lattice count (`StreetNetwork.route_count()`) ends a
+enter again) is neither a start nor a step. The lattice count (`StreetNetwork::route_count()`) ends a
 route at either junction of a street the area opens onto already, which is the same sentence at the
 level of junctions.
 
@@ -1427,7 +1428,7 @@ level of junctions.
 
 **The day's route tree, the escape's two chains and the floods of `ReachabilityGrid` walk cells, and a cell is one band of
 the street lattice each way** (`RouteCells`, which a map makes from its `StreetLattice` and hands out as
-`CityMap.route_cells()`): a whole sidewalk, a whole road, or two tiles of a block. On the game's
+`CityMap::route_cells()`): a whole sidewalk, a whole road, or two tiles of a block. On the game's
 streets every cell is two tiles square. A street with a road of three tiles has that road in one
 cell, three wide between its sidewalks of two, and a block with an odd side has one cell of three at
 its far end.
@@ -1462,13 +1463,13 @@ road back, only where they have no way without them:
   excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
   else, the street a destination's door stands on excepted. The trunk and the spur take the streets back, never
   the ground, before they take the main road;
-- **every through-alley** (`CityMap.is_in_a_through_alley()`), which no search takes back, so a route runs
+- **every through-alley** (`CityMap::is_in_a_through_alley()`), which no search takes back, so a route runs
   along streets alone and goes on at every corner *(inbox #2668 in fluffy-panda, the player: "if you exit an
   alley there is no obvious next direction to go"; "let's take the alleys out of the route planning")*. An
   alley is a shortcut she takes by choice and the place of the chalk marks, and every check of what can be
   reached counts it. A courtyard's archway is no through-alley, so a route still ends in one. The escape's two
-  chains keep out of them too (`FinalePlanner.route()`), which is a reading and no word of the player's. The
-  generator's sample tree (`RouteTree.for_the_run()`) may take one: it is no route of hers, and the hard
+  chains keep out of them too (`grow()` in `city_walk.rs`), which is a reading and no word of the player's. The
+  generator's sample tree (`routes_for_the_run()`) may take one: it is no route of hers, and the hard
   blockers are placed against it.
 
 **A junction box is kept whole**, all nine cells of it, and is out of none of the four. No cell is
@@ -1520,11 +1521,11 @@ has to go back the way it came.
 
 So **her line is followed from a junction the day's routes cross onto the sidewalks she walks to it
 and from it** — a box with a route cell in it, of the junctions at each end of every street the tree runs
-along and any the tree cuts through from a square (`RouteTree.junctions()`), and the ends of the
+along and any the tree cuts through from a square (`RouteTree::junctions()`), and the ends of the
 home street; a route that leaves a street by a square's cut or a courtyard's archway before its far box, or ends beside it,
 guards neither that box nor the stretch past where it left, and a sidewalk is ground of her line only as
 far as a route runs on along it from the box — and the box and those sidewalks
-are flooded as one piece of ground (`RouteLineRule`). A row is refused ground where its reach,
+are flooded as one piece of ground (`RouteLine`). A row is refused ground where its reach,
 together with everything the morning has already put down, would leave no free walk from the far
 end of one route street meeting the box, through the box, to the far end of every other, and to
 every square's cut, archway or end cell of a route to a park a route runs into beside the box or a
@@ -1565,7 +1566,6 @@ box* would accept both of them.
 **One case is left open, as the player's condition on it has it** (inbox #1461 in silky-lemur): two rows in units at
 the two ends of one walked sidewalk, neither standing on that street, each reaching far into it
 from opposite sides, are never judged together, since neither unit's draw sees the other's.
-`tests/probes/m129_zero_cost_line.gd` measures whether it ever happens.
 
 Six kinds of row are outside it, and each for a reason it already had. **A mast**, the six fixed ones and the two day 11 adds, is a fixture of the street it stands on and its field reaches the junction box at the end of any street, so none of the line rules is asked of it. **Scenery** (a flock) is free already. **A pursuer, and anything
 the director sites in front of her**, pay the telegraph contract instead and have no tile the day
@@ -1585,11 +1585,9 @@ other events out of a lethal field) and is untouched.
 **What it costs is the wide rows' corridor ground**, and that is the intended trade rather than a
 side effect. Every corridor street has a route junction at each of its ends, so a row whose reach
 covers a whole crossing loses most of the corridor; a row narrower than a junction box's own half
-width loses none of it. `tests/test_events_placement.gd` asserts the first half, the corridor's
-overall share of the friction, and that the days it samples place rows narrow enough to stand
-beside a crossing; no suite holds that those rows keep their whole share of the corridor.
+width loses none of it. No test holds that those rows keep their whole share of the corridor.
 
-**A way across the street stays at every junction her routes cross** (`WayAcrossRule`; inbox #2139 in
+**A way across the street stays at every junction her routes cross** (`WayAcross`; inbox #2139 in
 curly-bison: a dog walker and a leaf blower cannot be placed so that no valid path is left while she
 is on the path). The dog walker walks her own line, to the pixel, down a sidewalk she walks, slower than
 she does, and she steps across at the box behind or ahead of her, waits out of his reach and comes back, so at every junction box a route crosses, or an end of the street her door opens onto,
@@ -1597,7 +1595,7 @@ she does, and she steps across at the box behind or ahead of her, waits out of h
 across**: a tile of the column against the buildings across the street (the far column: the box's two far
 corners' two tiles and the first two tiles of the far sidewalk of each route street on the line), free of
 everything placed that counts against a line and joined over free tiles to the free ground her own line
-survives on (`RouteLineGround`, which `RouteLineRule` and `WayAcrossRule` ask, one flood a candidate; a dawn derives it once and hands it to the judge of its rows and the judge of its scars and spoilers alike).
+survives on (`RouteLineGround`, which `RouteLine` and `WayAcross` ask, one flood a candidate; a dawn derives it once and hands it to the judge of its rows and the judge of its scars and spoilers alike).
 A candidate is refused only where it takes the last way across of a line that had one among what
 stands, so a line the city's own ground leaves none refuses nothing. The column against the buildings is
 the one place out of his bark from every line of hers (a place on her own side round the corner is no way
@@ -1605,9 +1603,9 @@ across, since the player met the dog walker where one stood); a box a route does
 Every row a unit draws, a dawn phase offers or her walk sites is asked, and so are the park spoilers and the
 scars; the loudspeaker masts stay exempt (inbox #684 in coral-lark), the region doors deny nothing
 (a door costs by design), and the seals and the region wall's bodies are stood before any row is judged, so they are
-part of what a row is judged among. `EventDef.validate()` holds the catalogue to the far column's distance: a
+part of what a row is judged among. `EventDef::validate()` holds the catalogue to the far column's distance: a
 row that comes down a sidewalk toward her on foot, slower than she walks, has a line reach under the distance
-from a sidewalk's curb edge to the far column (`EventDef.is_heard_at_the_far_column()`).
+from a sidewalk's curb edge to the far column (`EventDef::is_heard_at_the_far_column()`).
 
 ### Nothing takes the sidewalk a route is walked along
 
@@ -1651,7 +1649,7 @@ reason a beat answers by itself.
 branch she is walking and the engine parks across from it for the rest of the day: *"you're not
 supposed to go past it"*, *"when you see the fire the reaction should be to take a different route"*
 (PLAYTEST-119). Asking whether a line survives along that sidewalk would refuse every site the beat
-of the day is made of, so `EventDef.has_a_line_to_avoid()` leaves an `OnHerWay` one-shot
+of the day is made of, so `EventDef::has_a_line_to_avoid()` leaves an `OnHerWay` one-shot
 out of the line rules altogether. (A poster crew is sited from her walk too, and is not exempt: it
 closes nothing.) **What replaces the guarantee is stated over the day rather than over
 the street**, and it is the stronger statement of the two: a site is accepted only where, from where
@@ -1669,13 +1667,13 @@ required to keep one; the streets that already are, her routes' own streets, kee
 construction. On a day's walk a body (a row she cannot pass, or one that ends the day, at the disc
 it blocks with) is refused where, for a street of her routes it reaches, neither sidewalk could then
 be walked from one junction to the other past the bodies standing round it, and one could without
-it (`OneSidewalkOpenRule`). A street draws all its locations at once and its touching units draw
+it (`OneSidewalkOpen`, `game/crates/street-judge/src/rules/sidewalks.rs`). A street draws all its locations at once and its touching units draw
 before or after it with what it drew in view, so the rule holds both ways round: a street's own
 second wall is refused, and so is a body in the box at its end reaching its last open sidewalk. It
 asks a body, never a cost: a row whose field alone covers the street is the line rules' question. A
 street a closure, a seal or the region wall already closes keeps no sidewalk to refuse anything for.
 The streets beside the routes and off them keep their blocking events all over (PLAYTEST-17), and
-the escape keeps its own, stricter rule (`DaySpec.keeps_her_walk_open()`).
+the escape keeps its own, stricter rule (`DaySpec::keeps_her_walk_open()`).
 
 **The streets a tutorial route leaves open are asked by the corridor's own view**: the route's lesson
 streets are on the day's tree on both tutorial days, so the rule asks them as it asks any route's
@@ -1697,11 +1695,11 @@ them, and leaves the far sidewalk whole, so it is refused where a body already c
 sidewalk ("one sidewalk must be open if they're en-route", inbox #747 in woolly-penguin; "okay
 let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road",
 inbox #1465 in spry-plover). Every reading of a body here takes it where it stands
-(`BodyStance.of_plan()`): a roadblock's band on its kerb, and a sidewalk body on the middle of its
+(`BodyStance::of_plan()`): a roadblock's band on its kerb, and a sidewalk body on the middle of its
 pavement band, half a tile across from the lane tile the draw chose, where the half tile decides
 whether the sidewalk beside it stays walkable. **The band is the disc every rule reads at every
 heat.** Its guard catches at a man's 28px, inside its band, so the ground its catch shuts
-(`EventDef.catch_shuts_within()`) never reaches past the band, and a hunting roadblock stands on a
+(`EventDef::catch_shuts_within()`) never reaches past the band, and a hunting roadblock stands on a
 route's street wherever a cold one does; the escape reads the same hunting roadblock at its band
 (`WalkGround`). The robber and the dog have no body and are read at their catch, which takes one
 sidewalk. Day 13's roadblock phase stands its roadblocks in sections beside the routes, which the
@@ -1709,12 +1707,12 @@ rule does not cover, and the task's own swap, which puts a roadblock across such
 the day placed none close by, is not judged by the day's rules, so neither loses one.
 
 **The closing roadblock is refused on her routes' streets by the same rule.** `closing_roadblock`
-stands on the middle of its street (`EventDef.stands_mid_street()`,
-`StreetLattice.street_middle_beside()`) with a band reaching half the street either way, all 240px or 288px of it
-("close the street fully", PLAYTEST-135 7), so read at its middle (`BodyStance.of_plan()`) it closes
+stands on the middle of its street (`EventDef::stands_mid_street()`,
+`StreetLattice::street_middle_beside()`) with a band reaching half the street either way, all 240px or 288px of it
+("close the street fully", PLAYTEST-135 7), so read at its middle (`BodyStance::of_plan()`) it closes
 both sidewalks and the rule refuses it on any street of her routes where a sidewalk could be kept;
 the route rules refuse it where it would cut a route. So the bags of her routes' streets hold no
-marble of it (`EventDef.stands_off_the_route()`, `UnitFills`), and what those streets place is
+marble of it (`EventDef::stands_off_the_route()`, `Fills`), and what those streets place is
 what they place without it. It stands on the streets beside and off her routes, where a closed
 street costs her a detour and never the day, and it may stand on a street a seal or a closure
 already shuts, where it adds nothing to the route decision; day 13's roadblock phase and the task's
@@ -1797,9 +1795,9 @@ Three things, and the third is the one that resolves it:
   costly on its own — so they are separated *by the map*, and nothing has to be placed. The
   constraint on the **tree** is untouched; this is about a **placement** in one specific street.
 
-Nothing here changes how the tree is grown. `RouteTree.gaps()` is a question asked of the finished
+Nothing here changes how the tree is grown. `RouteTree::gaps()` is a question asked of the finished
 thing, and both answers to it are weights on placements that already exist: `CLOSURE_GAP_BIAS` aims
-the day's closure quota at a gap, and `EVENT_WALL_GAP_WEIGHT` offers a gap's pavement more often to
+the day's closure quota at a gap, and `GAP_WEIGHT` offers a gap's pavement more often to
 a **very costly** wall. Not to a lethal one — a gap is on the rim, which is the costly end of the
 range, and a thing that ends the day one turning off a route she is being guided down is the
 gradient inverted.
@@ -1807,7 +1805,7 @@ gradient inverted.
 **And a strand is a stretch of corridor rather than a branch.** A single branch that runs out along
 one street and home along the next one down is two parallel lines with a free step between them, and
 the player switching between them cannot see — and has no reason to care — that they are the same
-colour. What tells two *routes* apart is `RouteTree.branches_on()`, and that is the telemetry's
+colour. What tells two *routes* apart is `RouteTree::branches_on()`, and that is the telemetry's
 question: the trace has to be able to say she left one path and joined another.
 
 **Placement follows the tree, not one number for the city.** Plan the tree first and place from it —
@@ -1835,7 +1833,7 @@ steered onto her on purpose: *"the fire needs to spawn on the current path the p
 **Something she must meet exists wherever she goes**, since she can take either way: things are to
 be accounted for as potentially in one of two places at the very least
 (M50-the-city-points-somewhere). So a row she must meet is sited on her way, and
-`EventDef.validate()` refuses a one-shot that is not (`on_her_way`): placed at dawn it would stand in
+`EventDef::validate()` refuses a one-shot that is not (`on_her_way`): placed at dawn it would stand in
 one place and be met only if she walked there. Her walk lays it on a location of the next unit on
 her way that has not drawn (`docs/EVENTS.md`, "A set piece happens where she is going").
 
@@ -1862,7 +1860,7 @@ one. What siting it from her walk changes is *when* the tile is chosen, never wh
 
 **No invariant forbids any of this**, which is worth stating because it is easy to assume
 otherwise. The route rules keep only the day's routes open, which reach the calm, not the city
-connected, so a sealed quarter is legal. `ClosurePlanner`'s
+connected, so a sealed quarter is legal. The closure planner's
 two-distinct-routes rule is likewise about reaching calm rather than about global connectivity.
 
 So the honest summary: **the city permits routes to calm and protects them from becoming
@@ -1873,20 +1871,19 @@ precisely because the question is whether it stays under that threshold.
 
 > **At least two distinct calm areas can still be walked to.**
 
-`ClosurePlanner` checks it *before* accepting each closure rather than repairing the day
+The closure planner checks it *before* accepting each closure rather than repairing the day
 afterwards, so the set it produces always satisfies it and there is no order-dependent
 unwinding to reason about. Reachability is asked of `ReachabilityGrid` — a flood fill over the
 day's tiles, with a candidate's barrier tiles added on top — rather than of the junction graph:
 the graph only knows a street is an edge, and cannot see that a park or an alley beside a closed
-street offers a way round it. `StreetNetwork.route_count()`'s unit-capacity max flow on the
+street offers a way round it. `StreetNetwork::route_count()`'s unit-capacity max flow on the
 junction graph still stands behind the structural guarantee below, which is a fact about the fixed
 lattice rather than something asked fresh of every candidate.
 
 **It is not *"two distinct routes to two distinct calm areas"*, and the difference matters.**
 Edge-disjointness — two routes sharing no street — is a **stand-in** for winnability: by Menger,
-two routes means no single street is a cut. The sentence it stands in for is asserted directly, and
-about the city rather than about each area: **no one street cuts off all the calm**
-(`tests/test_routes_lattice.gd`). The second route to any given area is an offer the day makes
+two routes means no single street is a cut. The sentence it stands in for is stated directly, and
+about the city rather than about each area: **no one street cuts off all the calm**. The second route to any given area is an offer the day makes
 when the map allows one.
 
 **The count of areas is two**, because one of the reachable areas may be spoiled with events.
