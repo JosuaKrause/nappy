@@ -71,9 +71,9 @@ outside.
 
 **The root does the timing** (`the-game`): it calls every part one after the other, enters the part's
 bucket on the `FrameTiming` it is handed (`base/src/frame_timing.rs`, whose `NoFrameTiming` counts
-nothing) and leaves it after the call, so no part wraps its body (the builder's reading; where
-something inside a part has to be timed, the keeper of the contracts decides how). No part reads a
-clock, which the lints hold: the one that does is the shell's.
+nothing) and leaves it after the call, so no part wraps its body (the builder's reading, which leaves
+open how something inside a part would be timed). No part reads a clock, which the lints hold: the one
+that does is the shell's.
 
 - **A new bucket** is a variant of `Bucket` and its `name()` in `base/src/frame_timing.rs`, its place in
   `BUCKETS` and its short name in `frame-figures/src/ledger.rs`, the root's charge to it, and a row in
