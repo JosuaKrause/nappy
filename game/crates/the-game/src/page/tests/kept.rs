@@ -392,3 +392,33 @@ fn a_day_a_fault_stopped_is_there_again_at_no_cost() {
     desk.show(&mut page, 1, 0.0, &[]);
     assert!(is_said(&page, "Day 5") && !is_said(&page, "Left before"));
 }
+
+fn lying_in_the_store(text: &str) -> (Page, Desk) {
+    let browser = Browser::default();
+    let mut kept = browser.kept.borrow_mut();
+    kept.insert(SAVE.to_owned(), text.to_owned());
+    drop(kept);
+    visit(&browser)
+}
+
+/// What lies in the store may have been cut short.
+#[test]
+fn a_text_that_is_no_save_begins_a_new_run() {
+    let whole = file_text(&a_run(5, 3, false), Walk::Nothing, "v1");
+    for text in [&whole[..300], "", "[]"] {
+        let (mut page, mut desk) = lying_in_the_store(text);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(stands(&page), (1, ALL), "{text}");
+        assert!(asks_for_the_mode(&page));
+    }
+}
+
+/// Or written by hand. A day no run has is taken as it stands, as the old game takes it, and stops no page.
+#[test]
+fn a_save_of_a_day_no_run_has_stops_no_page() {
+    for (day, nerves) in [(99, 3), (0, 3), (-4, 3), (5, 0), (5, 600)] {
+        let text = file_text(&a_run(day, nerves, false), Walk::Day, "v1");
+        let (mut page, mut desk) = lying_in_the_store(&text);
+        walks_out(&mut page, &mut desk);
+    }
+}
