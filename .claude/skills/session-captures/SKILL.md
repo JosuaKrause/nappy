@@ -38,7 +38,7 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
   40-hex run, and does not check that the commit is reachable (the same check must pass in CI and
   locally), so the why and the how are what a review reads. Folders from before 2026-12-12 are not
   held to it.
-- **A capture that aborts, or a headless display, is reported**, never replaced by a made-up frame.
+- **A capture that aborts is reported**, never replaced by a made-up frame.
 - **A short clip is committed only when a pull request needs it to show motion; a recording of a
   whole run never is** (PLAYTEST-139 11; woolly-finch 30).
 - **An agent's sparse worktree leaves `docs/evidence/` out**: a new file there is committed with
@@ -50,14 +50,13 @@ Everything a run or a rig leaves as evidence, the folders under
 `docs/evidence/archive/session-captures/` included, is dated runtime evidence. It records a
 particular build, seed, route and presentation state; it is not an approved visual reference.
 
-For a new capture, use a display-capable session and a bounded command such as:
+For a new capture, use a bounded command such as:
 
 ```sh
-tools/shot.sh /private/tmp/nappy-shot.webp 4 --seed 4242 --spawn arterial --walk 2s3e
+tools/game.sh shot /private/tmp/nappy-shot.webp 4 --seed 4242 --walk 2s3e
 ```
 
-A still of the new game in Rust is `tools/game.sh shot /private/tmp/nappy-shot.webp 4 --seed 4242 --walk 2s3e`,
-from a headless Chrome, so it opens no window; it writes the same format and takes no burst.
+It plays the game in a headless Chrome, so it opens no window; it writes a still and takes no burst.
 
 New evidence goes in `docs/evidence/<words>-<slug>-<date>/`, a folder named for the queue entry or
 the playtest it belongs to (polite-sparrow). `<words>` are the two words of the queue entry
@@ -68,8 +67,8 @@ the same way (`playtest-144-phone-v0.18.0-2026-09-26/`). The slug says what it s
 folders for one entry differ by their slugs. When selected artifacts come from a telemetry run,
 keep them under that run folder's original name (polite-sparrow).
 `docs/evidence/archive/session-captures/<date>/` holds earlier captures only, so nothing new goes
-there (polite-sparrow). Update every in-repo link when moving one. If capture aborts or the display
-is headless, report it instead of fabricating a frame.
+there (polite-sparrow). Update every in-repo link when moving one. If a capture aborts, report it
+instead of fabricating a frame.
 
 **Retain what the run or rig was meant to show, not everything it happened to write.** Keep the
 stills, burst frames, timing sidecars, maps or log excerpts that support the intended claim and its
@@ -77,7 +76,7 @@ limits. Keep relevant primary player evidence, contradictory results and failed 
 must not turn mixed evidence into a clean success. What is kept is also small: a log is gzipped where
 a `.gz` serves and only what is relevant is kept (inbox #2137 in azure-kestrel). Leave unrelated
 automatic screenshots, generic boot output, irrelevant logs and redundant copies in scratch space. A
-complete `run.log` belongs only when its ordered behavior, non-replayable player input, diagnostics
+complete run log belongs only when its ordered behavior, non-replayable player input, diagnostics
 or otherwise unrecorded provenance supports the claim.
 
 A new evidence folder carries a README or manifest that names the claim and its limits and records
@@ -99,7 +98,7 @@ one statement of how.
 - **A clip is an animated WebP named `<name>.clip.webp`**, at most 1 MB. The name is how the check
   tells a clip from a still, since it never reads a picture.
 - **A clip runs at the game's own pace**, since a motion's speed is judged by it. Each kept picture is shown
-  as long as the pictures it stands for: from Godot's movie (`--write-movie`, 60 pictures a second) every
+  as long as the pictures it stands for: of a recording of 60 pictures a second every
   third for 50 ms is the usual choice, and a burst keeps its own frame times. A clip over 1 MB is made
   shorter, cut smaller or thinned (every sixth picture for 100 ms), never sped up. `cut.py` in
   `docs/evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/` does the cutting; a sparse worktree
@@ -112,7 +111,7 @@ one statement of how.
   stands in backticks, and a pattern in backticks, such as `` `frames/*.png` ``, names a set.
 - **It carries only what shows it**: its pixels, its times and a color profile its colors need, never
   camera data, a place, XMP, a comment or a thumbnail, since the repository is public.
-- **The tools write this.** `tools/shot.sh`, `tools/game.sh shot`, `tools/scene-recipes.sh` and `tools/svg-preview.sh`'s
+- **The tools write this.** `tools/game.sh shot` and `tools/svg-preview.sh`'s
   ruled sheets write WebP, with `--png` where pixels are compared (`svg-preview.sh`'s raw renders are
   a tool's input and stay PNG). `tools/clip.sh` writes the `.clip.webp` of a burst, and `--mp4` a
   video to watch. `tools/evidence_picture.py` converts and crops any other picture, writes a moving
@@ -150,14 +149,14 @@ bouncy-bunny).
 
 ## Animation sequences
 
-Motion is a burst. What it writes and how `tools/clip.sh` converts it to a clip is in
-`docs/TELEMETRY.md`, "Animation bursts". Judge speed from `burst.json`'s frame times, never the
-12fps target; capture and encode overhead is not an animation defect.
+Motion is a burst, and no command of the game writes one yet (**verify**, "Dev flags"). `tools/clip.sh`
+converts a burst folder to a clip. Judge speed from `burst.json`'s frame times, never from a target rate;
+capture and encode overhead is not an animation defect.
 
 **A short clip is committed only when a pull request needs it to show motion; a recording of a whole
 run never is** (PLAYTEST-139 11; woolly-finch 30). A burst's clip belongs in an evidence folder when
 a still cannot show what the PR changed — a turn, a gait, a pursuer arriving. A review video of a
-rig run and the trailer are made and watched locally and stay out of the repository.
+rig run and a trailer are watched locally and stay out of the repository.
 
 ## Proposed, not asked for
 
@@ -168,7 +167,7 @@ rig run and the trailer are made and watched locally and stay out of the reposit
 - **The date in a folder's name is the day the evidence is made** is the filer's reading: the
   player's wording gives the name a date and does not say which day (polite-sparrow).
 
-- **That a clip runs at the game's own pace, and how** (the movie's every third picture, what gives way at
+- **That a clip runs at the game's own pace, and how** (a recording's every third picture, what gives way at
   1 MB, the pace in the README, the check of her walk) is the orchestrating session's, open to the player's
   overturn.
 
