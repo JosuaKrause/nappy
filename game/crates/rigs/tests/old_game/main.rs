@@ -7,6 +7,7 @@
 mod lent;
 mod rows_of;
 mod walked;
+mod words;
 
 use std::path::PathBuf;
 

@@ -1,7 +1,9 @@
 //! What the old rig was lent, as far as the lines of a recording have told it (`game/recordings/rigs/book.gd`).
 
 use crate::rows_of::{at, list, made, row, whole};
-use base::{Cell, CityExit, CitySizes, Json, OrderedMap, RunTrace, StreetLattice, Vec2};
+use base::{
+    Cell, CityExit, CitySizes, Json, OrderedMap, RunTrace, StreetLattice, UnshortenedGround, Vec2,
+};
 use facts::{
     BodyOwner, BodyStance, CityMap, CityNow, CityState, DawnWishes, EventId, EventPlan, GateId,
     PlanId, Standing, Today,
@@ -56,9 +58,9 @@ impl Spawns for NoSpawns {
 }
 
 pub struct Lent {
-    pub words: Vec<String>,
-    pub day: i64,
-    pub map: CityMap,
+    words: Vec<String>,
+    day: i64,
+    map: CityMap,
     today: Today,
     rows: EventCatalogue,
     plans: FakePlans,
@@ -136,6 +138,20 @@ impl Lent {
             day_length: 0.0,
             is_invincible: false,
         }
+    }
+
+    /// The words of `--route`.
+    pub fn words(&self) -> &[String] {
+        &self.words
+    }
+
+    pub fn day(&self) -> i64 {
+        self.day
+    }
+
+    /// How her keys are turned to the screen.
+    pub fn travel(&self) -> &UnshortenedGround {
+        self.map.ground_rule().travel()
     }
 
     pub fn seen(&self, her: Vec2) -> Seen<'_> {

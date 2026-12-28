@@ -3,6 +3,8 @@
 //! [`script`] is what `--walk` asks for, pressed for its times, [`planner`] finds the way to calm ground and home as the
 //! old rig did and [`rig`] walks it. Both say what is held as a [`Press`], which whoever runs the game turns into her keys.
 
+#[cfg(test)]
+mod drawn;
 mod keys;
 pub mod planner;
 pub mod rig;

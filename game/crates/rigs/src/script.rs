@@ -3,7 +3,7 @@
 //! `src/dev/walk_plan.gd`.
 
 use crate::Press;
-use base::{UnshortenedGround, Vec2, angles, held_way, tuning};
+use base::{UnshortenedGround, Vec2, angles, held_way, tuning, words};
 
 /// How long a smooth turn takes where both neighboring steps have room for it.
 const TURN_SECONDS: f64 = 0.8;
@@ -55,10 +55,7 @@ pub fn parse(word: &str) -> Option<Vec<Step>> {
                 .trim_start_matches(|c: char| c.is_ascii_digit() || c == '.')
                 .len();
         let (number, after) = rest.split_at(digits);
-        if number.matches('.').count() > 1 {
-            return None;
-        }
-        let seconds: f64 = number.parse().ok()?;
+        let seconds = words::float_in(number)?;
         let letter = after.chars().next()?;
         if seconds <= 0.0 {
             return None;
@@ -73,7 +70,7 @@ pub fn parse(word: &str) -> Option<Vec<Step>> {
                     return None;
                 }
                 after = &after[end + 1..];
-                bearing(degrees.parse().ok()?)
+                bearing(words::float_in(degrees)?)
             }
             'p' => Vec2::ZERO,
             _ => {

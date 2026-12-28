@@ -170,7 +170,8 @@ impl Rig {
         self.held
     }
 
-    /// Whether every target has been reached or left out, or the day is over: the run may end.
+    /// Whether every target has been reached or left out, or the day is over: the run may end. Where the last target is left
+    /// out on the way, [`Rig::press`] still holds a key, as the old rig's quitting game did.
     pub fn is_done(&self) -> bool {
         self.is_done
     }

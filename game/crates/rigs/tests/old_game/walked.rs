@@ -128,7 +128,7 @@ fn compare(
     let said = std::mem::take(&mut old.said);
     differs(at, "what it said", &said.join(" | "), &new.join(" | "))?;
     differs(at, "its way", &old.way.join(" "), &said_places(rig.ways()))?;
-    let keys = rig.press().keys(lent.map.ground_rule().travel());
+    let keys = rig.press().keys(lent.travel());
     let held = format!("{} {}", said_place(keys.way), u8::from(keys.runs));
     differs(at, "what is held", &old.held, &held)
 }
@@ -141,7 +141,7 @@ pub fn replay(text: &str) -> Result<String, String> {
     let walk = lines.next().expect("the walk");
     let ground = lines.next().expect("its ground");
     let mut lent = Lent::begin(&walk[1..], ground[1]);
-    let mut rig = Rig::new(lent.words.clone());
+    let mut rig = Rig::new(lent.words().to_vec());
     let mut asked = Asked::default();
     let mut trace = RunTrace::new();
     let mut old = Old::default();
@@ -158,7 +158,7 @@ pub fn replay(text: &str) -> Result<String, String> {
         match kind {
             "start" => {
                 let seen = &lent.seen(place(said[0]));
-                rig.start_day(lent.day, seen);
+                rig.start_day(lent.day(), seen);
                 asked.planner.start_day(seen);
                 is_due = true;
             }
