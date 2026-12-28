@@ -156,7 +156,7 @@ impl WhoSends<'_> {
 
 /// The judge of what is laid while she walks: today's rules of the street over the calm she has not used and the doors,
 /// asked for the first tile no rule refuses. Replaces `src/events/simulation/siting_maker.gd`.
-fn judge_of_the_walk(
+pub(crate) fn judge_of_the_walk(
     city: CityNow<'_>,
     day: &Day,
     run: &RunState,
