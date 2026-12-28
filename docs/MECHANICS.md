@@ -1744,7 +1744,7 @@ chase within `tuning::PURSUIT_TIME`'s 30s; running shakes him off; **his catch e
 ([merry-stork](playtests/2026-10-10-merry-stork.md): "Ends the day (Recommended)"). The tears' bag and the day's
 event bags never cross: a tear draws no event marble and moves no event's turn, and nothing an event does draws
 a tear's marble ("nothing influences across them"). A pursuit marble drawn while he is on his way or after her
-sends nobody more. The same class is the bag her route's events are drawn from (`docs/EVENTS.md`, "What she
+sends nobody more. The same type is the bag her route's events are drawn from (`docs/EVENTS.md`, "What she
 meets on her route is drawn from a marble bag").
 
 ## Telegraphing
@@ -1754,10 +1754,12 @@ Every event has a `telegraphs_for()` (default `2.5 s`, longer for big events) du
 - The event is **visible** (sprite, audio cue).
 - It emits at most `TELEGRAPH_INTENSITY_FRACTION` (default `0.15`) of its full intensity.
 
-A telegraph the player cannot perceive is not a telegraph. **Every cue must be legible with
-the sound off** — audio reinforces the warning, it never carries it (see docs/EVENTS.md,
-"Audio is never the only channel"), and the wider rule it is one case of: everything the game tells the player reaches them through at least two channels that work with the sound off (that sound is never one of the two is the orchestrator's reading, open to the player's overturn). `Tuning.validate_event()` checks the geometry and cannot
-tell whether the player was actually warned, so that part is on the author.
+A telegraph the player cannot perceive is not a telegraph. **Every cue must be legible with the sound off** —
+audio reinforces the warning, it never carries it (see docs/EVENTS.md, "Audio is never the only channel"), and
+the wider rule it is one case of: everything the game tells the player reaches them through at least two
+channels that work with the sound off (that sound is never one of the two is the orchestrator's reading, open to
+the player's overturn). `EventDef::validate()` checks the geometry and cannot tell whether the player was
+actually warned, so that part is on the author.
 
 The design contract: *from the moment an event becomes visible, the player must have enough
 time to walk out of its outer radius at normal walking speed.* Event authoring must satisfy
@@ -1773,22 +1775,21 @@ escape_distance = outer − inner     for anything at or below walking pace
                 = outer                    for anything FASTER than walking
 ```
 
-The split matters for a row that is in the world while it telegraphs. A row warned of before it
-exists is not one: it is created with its telegraph spent and held to the floor below, the escape's
-`military_convoy` trucks among them, which are sent ahead of her as a day's convoy is. A stationary
-event, or one slower than the player (a dog walker at 32 px/s), only has to be walked away from, so
-clearing the falloff band is enough. Something faster than the player cannot be outwalked at all; it sweeps its entire outer
-radius along the street, and the only escape is getting off its line, so it must give enough
-warning to clear the *full* radius. A row warned of before it exists is held to a different floor
-instead: the flat `Tuning.OFFSCREEN_WARNING_MIN` (a second) from its screen-edge badge to the
-earliest it can reach her, since its place follows her and there is no field to walk out of during
-the badge, and its badge alone is at most `Tuning.WARNING_ALONE_MAX` (a second; as long once more where
-there is no place for it when that is up, which only lengthens the warning). The fire engine,
-warned first this way, is created just out of sight with its field already on her when she is on its
-street, so its one-second badge is the whole of its warning.
+The split matters for a row that is in the world while it telegraphs. A row warned of before it exists is not
+one: it is created with its telegraph spent and held to the floor below, the escape's `military_convoy` trucks
+among them, which are sent ahead of her as a day's convoy is. A stationary event, or one slower than the player
+(a dog walker at 32 px/s), only has to be walked away from, so clearing the falloff band is enough. Something
+faster than the player cannot be outwalked at all; it sweeps its entire outer radius along the street, and the
+only escape is getting off its line, so it must give enough warning to clear the *full* radius. A row warned of
+before it exists is held to a different floor instead: the flat `tuning::OFFSCREEN_WARNING_MIN` (a second) from
+its screen-edge badge to the earliest it can reach her, since its place follows her and there is no field to
+walk out of during the badge, and its badge alone is at most `tuning::WARNING_ALONE_MAX` (a second; as long once
+more where there is no place for it when that is up, which only lengthens the warning). The fire engine, warned
+first this way, is created just out of sight with its field already on her when she is on its street, so its
+one-second badge is the whole of its warning.
 
-`Tuning.validate_event()` asserts this on load, and `tests/test_events_catalogue.gd` checks it
-over the whole catalogue, so an unfair event fails loudly rather than quietly ruining a run.
+`EventDef::validate()` asserts this as the catalogue is built, and the tests of `game/crates/rows` check it over
+the whole catalogue, so an unfair event fails loudly rather than quietly ruining a run.
 
 **Coming warnings and in-world telegraphs have distinct contracts.** A thing telegraphs its coming only if it goes
 fast, comes toward her, and carries a heavy penalty — it can end the day or hit her hard
@@ -1812,24 +1813,23 @@ Parks, quiet squares, forests and courtyards are `CALM` tiles. Inside them:
   third seconds of walking under the trees, which is fast enough to be worth the walk and slow
   enough that a park is a place rather than a switch.
 
-**And the excitement half is a rate everywhere**, not calm-or-not:
-`WorldContext.decay_multiplier()` answers with what this ground does, and the order is
+**And the excitement half is a rate everywhere**, not calm-or-not: the ground under her answers with what it
+does, and the order is
 
     calm 2.0  >  precinct 1.5  >  ordinary street 1.0  >  alley 0.58  >  main road 0.02
 
-so a route is a **recovery rate** and not only a set of things to walk past. Three consequences
-worth holding on to. A precinct is worth walking to although it is loud — a retail street is busy,
-and it is still the best ground outside a park to bring a meter down on. An alley is the shortcut
-that is not recovery, which is what keeps the fast route a real choice rather than a free one. And
-the main road is the calm zone's sentence inverted: it is the one ground in the city that is
-actively bad at letting her recover, which is what *"a main road is crossed, not walked"* means
-arithmetically. Walking its length loses a day in about seventeen seconds at act I density; that is
-the intent, measured over three seeds with `tests/probes/m117_decay.gd`.
+so a route is a **recovery rate** and not only a set of things to walk past. Three consequences worth holding on
+to. A precinct is worth walking to although it is loud — a retail street is busy, and it is still the best
+ground outside a park to bring a meter down on. An alley is the shortcut that is not recovery, which is what
+keeps the fast route a real choice rather than a free one. And the main road is the calm zone's sentence
+inverted: it is the one ground in the city that is actively bad at letting her recover, which is what *"a main
+road is crossed, not walked"* means arithmetically. Walking its length loses a day in about seventeen seconds at
+act I density; that is the intent, measured over three seeds.
 
-But calm zones are contested — see `docs/CITY.md` (spoiling) and `docs/EVENTS.md`. The spoiling
-remembers a whole **act** rather than a night, and the city has one calm area per day of the longest
-act plus one in reserve (`Tuning.calm_areas_needed()`), so finding a new one is the work of an act
-and the parks go quiet again when it turns.
+But calm zones are contested — see `docs/CITY.md` (spoiling) and `docs/EVENTS.md`. The spoiling remembers a
+whole **act** rather than a night, and the city has one calm area per day of the longest act plus one in reserve
+(`tuning::calm_areas_needed()`), so finding a new one is the work of an act and the parks go quiet again when it
+turns.
 
 ## Alleys
 
@@ -1837,42 +1837,37 @@ Alley tiles apply a constant `+3.0/s` excitement trickle. They are shortcuts, an
 where the resistance meets. Both facts are the point: the fastest route and the story route
 are the ones that cost you the baby's calm.
 
-A resistance pickup's chalk mark follows her rather than sitting still: it counts as noticed only
-once she has been within `ResistanceDirector.SEEN_DISTANCE` (150px, kept under the visible world's
-own 180px vertical half-extent so a mark ahead of her or beside her is well inside the camera's view,
-never right at the screen's own edge) of it, and in sight — what she can see, `VisibleView`: behind
-her as she walks up the screen the view reaches less far than that, and in the joystick scheme a mark
-down and to one side can be under a corner its controls cover, and where it is not in sight its dwell
-does not run — continuously, for `ResistanceDirector.SEEN_DWELL_SECONDS` (1.0s) — near enough,
-for long enough, that walking past it rather than to it is a choice, not the instant its tile merely
-swept across the camera on the way to somewhere else. Until then, walking more than
-`ResistanceDirector.NOTICE_RADIUS` (400px) away from it moves it to the nearest reachable alley
-mouth within that radius of her instead, once none of its picture is in her view, which reaches
-further than that ahead of her — a mark is only ever chosen at an alley's mouth, at dawn as
-on every move (*"Mouth only"*, 2026-10-03, inbox #486 in
-[quiet-yak](playtests/2026-10-03-quiet-yak.md)), and stands one tile in from it (a courtyard's
-one-tile passage puts it on the courtyard tile just past), 48px in from the street's edge, so that
-touching it, within the 36px touch reach of its centre, takes her at least 12px inside the alley,
-never from the pavement at the mouth (*"let's move the chalk mark one tile into the alley so I
-actually have to enter the alley to activate it"*, 2026-10-10, azure-puffin, inbox #664), on the
-path rather than off it, and never where any part of the mark's picture, or of the guard standing
-two-thirds through that alley (or at the courtyard's inner end, past a courtyard's passage), would
-be on her screen — the camera's whole view, a corner the joystick's controls cover included, since
-what stands under the controls is still drawn there — so neither is ever planted in front of her —
-skipping an alley a completed step's mark already stood at as long as some other one is still in
-reach. Its guard moves with it, to two-thirds of the way through that alley from the end nearer
-wherever the mark lands, plus the tile the mark stands in from that end so he keeps the distance
-from it he had when it stood on the mouth, never within 62px of the mark (the courtyard's inner end,
-for a courtyard's passage), the same rule as at dawn (`docs/NARRATIVE.md`, "Risk"), and never within
-his own `EventDef.notice_within()` of her or in view when he is placed. A move never lands where
-that spot would be within his notice of her, as it never lands where he would be in view, so a moved
-mark always has its guard — so where that spot is 261px or more from the mark (his notice, 225px as
-shipped, and her 36px reach), entering the alley from the mark's own end, reading it and leaving the
-same way never wakes him, and in a shorter alley reading it may. The mark does not move while its
-guard is awake or any part of him is on her screen, since the move retires him and he would vanish
-in front of her or out of a chase; once read, the mark never moves and its guard stays until the day
-ends. The guard a task stands at its own contact, placed the instant she reads its mark, is never
-placed in view of her either.
+A resistance pickup's chalk mark follows her rather than sitting still: it counts as noticed only once she has
+been within `SEEN_DISTANCE` (150px, kept under the visible world's own 180px vertical half-extent so a mark
+ahead of her or beside her is well inside the camera's view, never right at the screen's own edge) of it, and in
+sight — what she can see, `SeenGround`: behind her as she walks up the screen the view reaches less far than
+that, and in the joystick scheme a mark down and to one side can be under a corner its controls cover, and where
+it is not in sight its dwell does not run — continuously, for `SEEN_DWELL_SECONDS` (1.0s) — near enough, for
+long enough, that walking past it rather than to it is a choice, not the instant its tile merely swept across
+the camera on the way to somewhere else. Until then, walking more than `NOTICE_RADIUS` (400px) away from it
+moves it to the nearest reachable alley mouth within that radius of her instead, once none of its picture is in
+her view, which reaches further than that ahead of her — a mark is only ever chosen at an alley's mouth, at dawn
+as on every move (*"Mouth only"*, 2026-10-03, inbox #486 in [quiet-yak](playtests/2026-10-03-quiet-yak.md)), and
+stands one tile in from it (a courtyard's one-tile passage puts it on the courtyard tile just past), 48px in
+from the street's edge, so that touching it, within the 36px touch reach of its centre, takes her at least 12px
+inside the alley, never from the pavement at the mouth (*"let's move the chalk mark one tile into the alley so I
+actually have to enter the alley to activate it"*, 2026-10-10, azure-puffin, inbox #664), on the path rather
+than off it, and never where any part of the mark's picture, or of the guard standing two-thirds through that
+alley (or at the courtyard's inner end, past a courtyard's passage), would be on her screen — the camera's whole
+view, a corner the joystick's controls cover included, since what stands under the controls is still drawn there
+— so neither is ever planted in front of her — skipping an alley a completed step's mark already stood at as
+long as some other one is still in reach. Its guard moves with it, to two-thirds of the way through that alley
+from the end nearer wherever the mark lands, plus the tile the mark stands in from that end so he keeps the
+distance from it he had when it stood on the mouth, never within 62px of the mark (the courtyard's inner end,
+for a courtyard's passage), the same rule as at dawn (`docs/NARRATIVE.md`, "Risk"), and never within his own
+`EventDef::notice_within()` of her or in view when he is placed. A move never lands where that spot would be
+within his notice of her, as it never lands where he would be in view, so a moved mark always has its guard — so
+where that spot is 261px or more from the mark (his notice, 225px as shipped, and her 36px reach), entering the
+alley from the mark's own end, reading it and leaving the same way never wakes him, and in a shorter alley
+reading it may. The mark does not move while its guard is awake or any part of him is on her screen, since the
+move retires him and he would vanish in front of her or out of a chase; once read, the mark never moves and its
+guard stays until the day ends. The guard a task stands at its own contact, placed the instant she reads its
+mark, is never placed in view of her either.
 
 Neither the mark nor its guard is ever offered ground she cannot reach that day: a held
 segment, a sealed alley, or the ground behind a region wall's band — including a crossing
@@ -1881,83 +1876,78 @@ never on the closed-street list and never on a `StreetNetwork` segment.
 
 ## Day timer
 
-Each day runs for `Tuning.day_length()`'s length of in-game dusk — `DAY_LENGTH_SECONDS` (210 s) on
-an ordinary day, `CURFEW_DAY_LENGTH_SECONDS` (180 s) once curfew starts (day 6 on) — and is aimed
-at being won in about a third of that.
-Running out is a day loss. The timer is shown as a light-level shift rather than a number,
-with an explicit clock in the HUD corner, `m:ss` through `RunState.format_clock_seconds()`. The street
-lamps come on as the clock passes its middle (`StreetLamps.LIT_BELOW_DAYLIGHT`; docs/CITY.md, "A street
-lamp stands at one corner"), and nothing she does or feels depends on them.
+Each day runs for `tuning::day_length()`'s length of in-game dusk — `DAY_LENGTH_SECONDS` (210 s) on an ordinary
+day, `CURFEW_DAY_LENGTH_SECONDS` (180 s) once curfew starts (day 6 on) — and is aimed at being won in about a
+third of that. Running out is a day loss. The timer is shown as a light-level shift rather than a number, with
+an explicit clock in the HUD corner, `m:ss` through `RunState::format_clock_seconds()`. The street lamps come on
+as the clock passes its middle (`LAMPS_LIT_BELOW`, `game/crates/paint/src/now.rs`; docs/CITY.md, "A street lamp
+stands at one corner"), and nothing she does or feels depends on them.
 
-**The day's clock is frame locked** (inbox #866 in minty-dolphin): it counts down one 30 Hz physics
-tick at a time, on the same ticks the run clock below counts — a tick on which she walked the day,
-with the tree unpaused and no screen in front of the walk (`DayController.tick()`, run by
-`main._physics_process()`). A frame drawn late adds only the ticks the engine stepped in it, a lag
-spike past the engine's steps per frame slows the clock with the game, and a faster machine reads
-no lower time. The resistance's clocks — a task's deadline, the note's lingering rider, the mark's
-sight dwell, the red arrow's choice and its sweep, the day's happenings and the park cordon — run on
-the same tick (`ResistanceDirector.tick()`), before the day's, as the tree ordered them. The events
-step on every physics tick the city runs, which on a day includes the ticks behind the title screen,
-where the street plays on, and so does the crowd: every walker and car moves, gives way, sounds its
-horn and is bumped once a tick, on every machine, and is drawn interpolated between two ticks, as
-she is. Inside the tick the traffic is spaced out, the doors held and she is met first, and then
-every agent steps, so a strike, a horn or a bump reads where the last tick left the cars. What an agent's picture does besides move is redrawn on the tick, thirty times a second: a
-car's rolling wheels, the bob over them and a walker's gait step at that rate even on a faster
-screen, while a marked car's caret, a danger cue, breathes with its horn on every drawn frame. The escape's clock,
-which reads to the hundredth, is drawn between two ticks as the tick's countdown advanced by how far
-the frame is into the next one (`Engine.get_physics_interpolation_fraction()`), so its label moves
-on every drawn frame without the countdown itself moving off the tick.
+**The day's clock is frame locked** (inbox #866 in minty-dolphin): it counts down one 30 Hz tick at a time, on
+the same ticks the run clock below counts — a tick on which she walked the day, with the day not paused and no
+screen in front of the walk (`Clock::run()`, `game/crates/day-flow/src/clock.rs`). A frame drawn late adds only
+the ticks the game stepped in it, a lag spike past the game's steps per frame slows the clock with the game, and
+a faster machine reads no lower time. The resistance's clocks — a task's deadline, the note's lingering rider,
+the mark's sight dwell, the red arrow's choice and its sweep, the day's happenings and the park cordon — run on
+the same tick (`StepPart::Resistance`), before the day's (`StepPart::Day`). The events step on every tick the
+city runs, which on a day includes the ticks behind the title screen, where the street plays on, and so does the
+crowd: every walker and car moves, gives way, sounds its horn and is bumped once a tick, on every machine, and
+is drawn interpolated between two ticks, as she is. Inside the tick the traffic is spaced out, the doors held
+and she is met first, and then every walker and car steps, so a strike, a horn or a bump reads where the last
+tick left the cars. What a walker's or a car's picture does besides move is redrawn on the tick, thirty times a
+second: a car's rolling wheels, the bob over them and a walker's gait step at that rate even on a faster screen,
+while a marked car's caret, a danger cue, breathes with its horn on every drawn frame. The escape's clock, which
+reads to the hundredth, is drawn between two ticks as the tick's countdown advanced by how far the frame is into
+the next one (`Clock::seconds_shown()`), so its label moves on every drawn frame without the countdown itself
+moving off the tick.
 
-The summary between days (`SummaryModel.day_over()`) names the same clock at the instant the day
-ended, as its own title: a won day reads *"She fell asleep after 1:24."*, a lost day reads its
-own reason with the clock worked into it — *"She started crying after 1:24. There is no settling
-her now."* for a crying loss, the reason then the clock as its own sentence for a hard fail —
-and a day lost to running out of daylight shows only its reason, since dusk already is the whole
-day and printing the day's own length back would only repeat it.
-`RunState.format_clock_seconds()` is the shared `m:ss` formatter the HUD clock and this line
-both read through, so the two can never disagree; the ending screen's *"Time played"* line stays
-on `RunState.format_clock()`'s millisecond form, over the whole run rather than one day — see
-"The run clock" below.
+The summary between days (`day_over()`, `game/crates/the-game/src/evening.rs`) names the same clock at the
+instant the day ended, as its own title: a won day reads *"She fell asleep after 1:24."*, a lost day reads its
+own reason with the clock worked into it — *"She started crying after 1:24. There is no settling her now."* for
+a crying loss, the reason then the clock as its own sentence for a hard fail — and a day lost to running out of
+daylight shows only its reason, since dusk already is the whole day and printing the day's own length back would
+only repeat it. `RunState::format_clock_seconds()` is the shared `m:ss` formatter the HUD clock and this line
+both read through, so the two can never disagree; the ending screen's *"Time played"* line stays on
+`RunState::format_clock()`'s millisecond form, over the whole run rather than one day — see "The run clock"
+below.
 
-**A title, brief or body of more than one sentence breaks onto more than one line only where its
-own width needs it to**, at whichever sentence end splits the text most evenly and never inside a
-sentence — a short one stays on one line, and a single sentence too long for the width still wraps
-inside itself word by word. `SentenceLines.break_for_label()` (`src/ui/sentence_lines.gd`) is the
-one helper this title, the day briefs, the finale's own body, the endings, the pause screen's
-walking instructions and the big message shown when a chalk mark is touched are all broken
-through, rather than a line break typed into each string. The small HUD task line is never broken: it
-is the short version (`out there:` and the step's header) and stays on one line.
+**A title, brief or body of more than one sentence breaks onto more than one line only where its own width needs
+it to**, at whichever sentence end splits the text most evenly and never inside a sentence — a short one stays
+on one line, and a single sentence too long for the width still wraps inside itself word by word.
+`break_at_sentences()` (`game/crates/screens/src/text.rs`) is the one function this title, the day briefs, the
+finale's own body, the endings, the pause screen's walking instructions and the big message shown when a chalk
+mark is touched are all broken through, rather than a line break typed into each string. The small HUD task line
+is never broken: it is the short version (`out there:` and the step's header) and stays on one line.
 
-**The label is wide enough for each sentence on its own line.** A sentence the label's width cannot
-hold wraps word by word, and the last word of an otherwise full line (`her.`) drops onto a line of
-its own although the screen has room. The day summary's labels are 900 px wide (the longest
-sentence in them measures about 830 px at the title's size) and the pause screen's body is 1120 px
-wide (its longest sentence, 1042 px at the body's size); `tests/test_sentence_lines_render.gd`
-renders every caller's text at its label's width and asserts that each sentence fits and that the
-label's own line count is the number of lines `SentenceLines` returned.
+**The label is wide enough for each sentence on its own line.** A sentence the label's width cannot hold wraps
+word by word, and the last word of an otherwise full line (`her.`) drops onto a line of its own although the
+screen has room. The day summary's labels are 900 px wide (the longest sentence in them measures about 830 px at
+the title's size) and the pause screen's body is 1120 px wide (its longest sentence, 1042 px at the body's
+size); `game/crates/the-game/tests/every_text_fits.rs` lays every text of the game on its screen and asserts
+that no line runs out of its box or off the screen.
 
-**Everything below that one line is the coming day's, not the day that just ended.** The day
-number, the nerves carried into it and the morning's own line (`Texts.DAY_BRIEF`, below) all read off
-`run.header().day()` — the day about to start, whether that is tomorrow (a win moves the calendar) or
-today again (a loss with nerves left retries the same day) — never off the day that just ended.
-The day brief a resumed run opens on (`SummaryModel.brief_for()`) is built the same way, since
-it is the same screen showing what a load already charged rather than what a day just did.
+**Everything below that one line is the coming day's, not the day that just ended.** The day number, the nerves
+carried into it and the morning's own line (`texts::DAY_BRIEF`, below) all read off `run.header().day()` — the
+day about to start, whether that is tomorrow (a win moves the calendar) or today again (a loss with nerves left
+retries the same day) — never off the day that just ended. The day brief a resumed run opens on
+(`game/crates/the-game/src/evening.rs`) is built the same way, since it is the same screen showing what a load
+already charged rather than what a day just did.
 
 ## A lost day shows what caused it
 
-A lost day (the baby crying, a hard fail or the clock running out) is not followed at once by its summary: the world
-stops on the frame of the loss, and for about two and a half seconds the game shows the cause, with
-the loss's sentence over it (`LossHold`, `Main._show_the_day_over()`), in three beats:
+A lost day (the baby crying, a hard fail or the clock running out) is not followed at once by its summary: the
+world stops on the frame of the loss, and for about two and a half seconds the game shows the cause, with the
+loss's sentence over it (`LossHold`, `game/crates/day-flow/src/loss.rs`), in three beats:
 
-1. **The flash.** The frame freezes and one white flash goes up over the whole screen, the HUD
-   included (0.6 opacity, fading out over 0.15 s: `LossFlash`). Under it the world cuts to grey, with
-   no fade (`LossDrain`, a shader that reads the screen), and every halo, caret, her exclamation
-   mark and the screen-edge badge comes down (`LossFocus`). The one thing that caused the loss, when one thing did, stays: its
-   own picture is drawn over the grey in colour (`LossCauseCopy`) and its halo is a neutral white
-   rim at full strength, even if it was faint. The HUD and the summary keep their colour (the meters are the screen's, not the world's: the
-   orchestrator's pick, open to the player's overturn); the thought bubble over her and the baby's
-   sign over the pram stay up, in grey. One
-   flash, never repeated, white and not red, since red already means danger in the cue vocabulary.
+1. **The flash.** The frame freezes and one white flash goes up over the whole screen, the HUD included (0.6
+   opacity, fading out over 0.15 s: `LossHold::flash()`). Under it the world cuts to grey, with no fade
+   (`LossHold::draw()`), and every halo, caret, her exclamation mark and the screen-edge badge comes down
+   (`LossMarks`). The one thing that caused the loss, when one thing did, stays: its own picture is drawn over
+   the grey in colour (`lay_over_the_grey()`, `game/crates/paint/src/looks.rs`) and its halo is a neutral white
+   rim at full strength, even if it was faint. The HUD and the summary keep their colour (the meters are the
+   screen's, not the world's: the orchestrator's pick, open to the player's overturn); the thought bubble over
+   her and the baby's sign over the pram stay up, in grey. One flash, never repeated, white and not red, since
+   red already means danger in the cue vocabulary.
 2. **The still beat**, 0.35 s on that frame, which the flash fades out inside.
 3. **The framing**: the camera eases (0.7 s) from her view to a framing of her and the cause
    together, closing in to at most 1.25 times her own zoom, and holds (1.5 s) before the summary
@@ -1972,70 +1962,86 @@ the loss's sentence over it (`LossHold`, `Main._show_the_day_over()`), in three 
    no single cause). When no one thing caused the loss,
    the same beats run on her: grey, every cue down, nothing marked, and the same zoom in on her.
 
-**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player does not want a skip. **The loss's reason is on screen through it** (a crying day no one thing caused says what wore her down: the crowd, the traffic or her own running, one sentence each from `Texts.CRYING_BY_GROUP`, the builder's wording, open to the player's overturn), in the day-over screen's own title (`SummaryModel.day_over()`'s, laid out by the screen's own label: `DaySummary.echo_the_title()`, `LossReason`), where the screen puts it, in the title's cream colour with a dark outline the screen does not need, up once the flash has faded and kept through the hold, so a scene the picture does not explain still is, and the words do not move when the screen comes up. It stands in the 1280x720 box the screens are laid out in and is turned with them in a portrait phone window, and again if the phone is turned during the beat, when the beat's camera turns with it and the framing is worked out again for the new screen shape, carrying on from where the zoom had got to (`LossHold.turn()`). For a loss no one thing caused, her thought bubble (the second channel for that cause) stays visible: the beat frames her below the sentence's band rather than at the middle (`LossHold.hold_on_her()`; the orchestrator's pick, open to the player's overturn), so the sentence covers nothing of her. When it ends, under the summary, the vignette, the cause's picture and every cue go back as they were, while **the framing stays behind the screen** (the beat's camera keeps the view) until the next day or the retried section starts, when her own camera takes the view back and follows her (`LossHold.hand_the_view_back()`); **the world stays grey behind the loss's screen until it is dismissed** (a lost day's, a lost section's and `GAME OVER`, `Main._keep_the_world_grey_behind_a_loss()`), the screen-edge badge staying down with it, while the screen's own words and buttons and the HUD keep their colour. A loss's screen darkens the world behind it less than a won day's does (`DaySummary.LOSS_DIM`), so that the grey is seen, and `GAME OVER`'s red heading is a step lighter inside a black outline there. Every constant of the beat is on `LossHold`.
+**Nothing skips the beat**: a tap, a key, Esc and the window losing focus leave it running to its end, since she
+is walked by taps and keys and one in flight when the day ends would skip it on its first frame, and the player
+does not want a skip. **The loss's reason is on screen through it** (a crying day no one thing caused says what
+wore her down: the crowd, the traffic or her own running, one sentence each from `texts::CRYING_BY_GROUP`, the
+builder's wording, open to the player's overturn), in the day-over screen's own title (`day_over()`'s, laid out
+as the screen lays it out: `draw_the_reason()`, `game/crates/screens/src/summary.rs`), where the screen puts it,
+in the title's cream colour with a dark outline the screen does not need, up once the flash has faded and kept
+through the hold, so a scene the picture does not explain still is, and the words do not move when the screen
+comes up. It stands in the 1280x720 box the screens are laid out in and is turned with them in a portrait phone
+window, and again if the phone is turned during the beat, when the beat's camera turns with it and the framing
+is worked out again for the new screen shape, carrying on from where the zoom had got to (`LossHold::turn()`).
+For a loss no one thing caused, her thought bubble (the second channel for that cause) stays visible: the beat
+frames her below the sentence's band rather than at the middle (`LossFraming::words_end`; the orchestrator's
+pick, open to the player's overturn), so the sentence covers nothing of her. When it ends, under the summary,
+the vignette, the cause's picture and every cue go back as they were, while **the framing stays behind the
+screen** (the beat's camera keeps the view) until the next day or the retried section starts, when her own
+camera takes the view back and follows her (`Moment::LossShown` holds the beat until then); **the world stays
+grey behind the loss's screen until it is dismissed** (a lost day's, a lost section's and `GAME OVER`), the
+screen-edge badge staying down with it, while the screen's own words and buttons and the HUD keep their colour.
+A loss's screen darkens the world behind it less than a won day's does (`LOSS_DIM`), so that the grey is seen,
+and `GAME OVER`'s red heading is a step lighter inside a black outline there. Every constant of the beat is in
+`game/crates/day-flow/src/loss.rs`.
 
-What the cause is, one thing or none, is read in the frame the day ends (`DayDirector.finish_day()`,
-handed on in `DayEnd`), from the name the loss already carries (`LossCause`):
+What the cause is, one thing or none, is read in the step the day ends (`finish_day()`,
+`game/crates/day-flow/src/end.rs`, handed on in `DayEnd`), from the name the loss already carries (`LossCause`):
 
-- **A car strike**: the car that struck her (`Crowd.car_that_struck_her()`).
-- **A hard fail by an event**: the instance whose reach struck her, remembered when it struck
-  (`EventManager.check_hard_fails()`), and nothing once it is gone.
-- **A crying day lost to a catalogue row**: the live instance of that row with the largest landed
-  share of its own, the share the cause's group is summed from, so the camera goes to the one that
-  did the most and never to the nearest, which may have done little
-  (`EventManager.the_instance_behind()`).
+- **A car strike**: the car that struck her (`car_that_struck_her()`).
+- **A hard fail by an event**: the instance whose reach struck her, remembered when it struck (`struck_by()`,
+  `game/crates/the-event-manager/src/manager.rs`), and nothing once it is gone.
+- **A crying day lost to a catalogue row**: the live instance of that row with the largest landed share of its
+  own, the share the cause's group is summed from, so the camera goes to the one that did the most and never to
+  the nearest, which may have done little (`behind_the_loss()`).
 - **A crying day lost to the crowd, the traffic as a whole, or herself**, a cause that no longer
   stands in the world, and **a day lost to the clock**: no one thing, so the beat zooms in on her
   where she is.
 
-A won day has no beat. The escape's sections lose the same way. The
-window losing focus inside the beat opens no pause over it, as it opens none over the summary the
-beat leads to (`Main._pause_on_focus_lost()`); Esc in the beat does nothing (`Main._unhandled_input()` takes it), as no key skips it.
+A won day has no beat. The escape's sections lose the same way. The window losing focus inside the beat opens no
+pause over it, as it opens none over the summary the beat leads to (`LossHold::is_running()`); Esc in the beat
+does nothing, as no key skips it.
 
 ## The run clock
 
-`run.header().play_ticks()` is a second clock, over the whole run rather than one day: the
-physics ticks on which she walked a day — a section of the escape included — `WALKING` or
-`RETURNING`, with the tree unpaused and no screen in front of the walk and no scene reload on its
-way, read in seconds at the 30 Hz tick (`play_seconds()`). **Frame locked**
-(inbox #866 in minty-dolphin): it counts the ticks the game stepped, never a drawn frame's length, so a machine that
-draws a frame late spends no extra time on the clock — a lag spike past the engine's steps per
-frame slows the game instead — and a faster machine reads no lower time. The save holds it in
-seconds and loads it to the nearest tick, whatever seconds an older save holds. Not wall time, and not
-the day timer above, which resets every day — a retried day's first attempt counts toward it, and
-neither the pause screen, the day summary nor the title screen do. It only ever grows during a run
-(inbox #920 in plaid-penguin): going back to a checkpoint, day 1's included, keeps it and does not put it back to
-that dawn's reading (see "Two modes"); only a new game from the title starts it at zero.
+`run.header().play_ticks()` is a second clock, over the whole run rather than one day: the ticks on which she
+walked a day — a section of the escape included — out or on the way home (`Leg::Out`, `Leg::Home`), with the day
+not paused and no screen in front of the walk, read in seconds at the 30 Hz tick (`play_seconds()`). **Frame
+locked** (inbox #866 in minty-dolphin): it counts the ticks the game stepped, never a drawn frame's length, so a
+machine that draws a frame late spends no extra time on the clock — a lag spike past the game's steps per frame
+slows the game instead — and a faster machine reads no lower time. The save holds it in seconds and loads it to
+the nearest tick, whatever seconds an older save holds. Not wall time, and not the day timer above, which resets
+every day — a retried day's first attempt counts toward it, and neither the pause screen, the day summary nor
+the title screen do. It only ever grows during a run (inbox #920 in plaid-penguin): going back to a checkpoint,
+day 1's included, keeps it and does not put it back to that dawn's reading (see "Two modes"); only a new game
+from the title starts it at zero.
 
-It is hidden throughout play — no HUD, no pause screen, no day summary — and two screens
-show it, once each: every ending alike (bad, neutral and good) carries a line under its body text
-reading the run's length as `%d:%02d.%03d`, to the millisecond, and the escape's last screen carries
-the same total beside its own section's time.
-`RunState.format_clock()` is the one place that format is written, so a second clock reading to
-the millisecond calls it rather than carrying a second copy of the string.
+It is hidden throughout play — no HUD, no pause screen, no day summary — and two screens show it, once each:
+every ending alike (bad, neutral and good) carries a line under its body text reading the run's length as
+`%d:%02d.%03d`, to the millisecond, and the escape's last screen carries the same total beside its own section's
+time. `RunState::format_clock()` is the one place that format is written, so a second clock reading to the
+millisecond calls it rather than carrying a second copy of the string.
 
-**A reload in the middle of a walk makes that total short, and the screens that show it say so.**
-A run resumed from a save written while a walk was under way (`day_under_way: true` for a day,
-`section_under_way: true` for a section of the escape; see "Saving and resuming") lost the stretch
-walked since that write, so `RunFacts.total_time_is_short()`
-is set for the rest of the run: it is saved with the run, kept by a lost day and by a return to a
-checkpoint, and cleared only by a new game. Under the total on the ending and on the escape's last
-screen a line reads *"Inaccurate: the game was reloaded mid-day"*. A save written at a day brief,
-a day's summary or a section's brief resumes with no flag, since nothing was walked, and an older
-save follows the same rule: flagged where it was written mid-walk, unflagged where it was written
-between walks. A day's own clock (the
-HUD's countdown, the day summary's *"She fell asleep after 1:24."*, the last day's time beside the
-total, the escape's own time) restarts whole with its day and is never marked. The player's note
-asks for exactly this: displayed times marked inaccurate after a reload that interrupted a running
-game, none for a reload from a day brief (inbox #965 in brisk-pelican).
+**A reload in the middle of a walk makes that total short, and the screens that show it say so.** A run resumed
+from a save written while a walk was under way (`day_under_way: true` for a day, `section_under_way: true` for a
+section of the escape; see "Saving and resuming") lost the stretch walked since that write, so
+`total_time_is_short()` is set for the rest of the run: it is saved with the run, kept by a lost day and by a
+return to a checkpoint, and cleared only by a new game. Under the total on the ending and on the escape's last
+screen a line reads *"Inaccurate: the game was reloaded mid-day"*. A save written at a day brief, a day's
+summary or a section's brief resumes with no flag, since nothing was walked, and an older save follows the same
+rule: flagged where it was written mid-walk, unflagged where it was written between walks. A day's own clock
+(the HUD's countdown, the day summary's *"She fell asleep after 1:24."*, the last day's time beside the total,
+the escape's own time) restarts whole with its day and is never marked. The player's note asks for exactly this:
+displayed times marked inaccurate after a reload that interrupted a running game, none for a reload from a day
+brief (inbox #965 in brisk-pelican).
 
 **The `BAD` ending's own line names the day the run reached** — *"You made it to day %d."*,
 beside "Time played" — the last day played rather than the last day completed, so a hard run that
 loses its last nerve on day 1 reads day 1, not 0, and one that loses it in the escape reads day
-14. `run.header().day()` already holds it: the calendar
-is never advanced past the day nerves ran out on, or past the day a load spent the last one on
-(`RunCalendar.finish_day()` ends the run before it would move the calendar). The neutral and good
-endings say nothing about the day, since both are reached by finishing day 14.
+14. `run.header().day()` already holds it: the calendar is never advanced past the day nerves ran out on, or
+    past the day a load spent the last one on (`RunCalendar::finish_day()` ends the run before it would move the
+    calendar). The neutral and good endings say nothing about the day, since both are reached by finishing day
+    14.
 
 ## The escape, which is the run's ending
 
