@@ -7,13 +7,13 @@
 //   tools/game.sh page
 //   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--pictures FOLDER]
 //
-// It serves game/target/page/game itself, on a port the system gives, and needs nothing but Node 22 or later.
+// It serves game/target/page/game itself (serve.mjs), on a port the system gives, and needs nothing but Node 22 or later.
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { servePage } from './serve.mjs';
 
 const USAGE = `usage: node kept.mjs [--help|-h] --browser CHROME [--pictures FOLDER]
 
@@ -31,16 +31,8 @@ if (!asked.browser) { console.error(`kept.mjs: --browser is missing\n${USAGE}`);
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const page = join(root, 'target/page/game');
 const [oldDatabase] = JSON.parse(await readFile(join(root, 'recordings/shell/old-database.json'), 'utf8'));
-const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', txt: 'text/plain' };
-const server = createServer(async (request, answer) => {
-  const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
-  try {
-    const file = await readFile(join(page, name.replaceAll('..', '')));
-    answer.writeHead(200, { 'content-type': KINDS[name.split('.').pop()] ?? 'image/webp', 'cache-control': 'no-store' }).end(file);
-  } catch { answer.writeHead(404).end(); }
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const here = `http://127.0.0.1:${server.address().port}`;
+const server = await servePage(page);
+const here = server.address;
 
 const SAVE = 'nappy-rust-trial/save';
 const EARLIER = 'nappy-rust/save';

@@ -10,7 +10,7 @@ use city_dressing::{Dressing, WindowDeals};
 use dawn_phases::mast_sites_of;
 use facts::plan::placing::MastSite;
 use facts::{
-    CityDraft, CityMap, CityNow, FallPlaces, LessonWalk, RouteTree, RunState, Today,
+    CityDraft, CityMap, CityNow, CityState, FallPlaces, LessonWalk, RouteTree, RunState, Today,
     TrafficSignals, TutorialRoute,
 };
 use houses::Houses;
@@ -133,7 +133,11 @@ impl City {
             .map_err(|why| format!("the houses of the scene: {}", why.join("; ")))?;
         let shades = shades_of(&houses, &map, made);
         let signals = TrafficSignals::new(&map);
-        let today = Today::new(&map);
+        // The old game asks about its city as the generator painted it for the first day. The tiles here are laid so
+        // already, but a new `Today` names no calm area until it has read the blocks' plans, and a mast kept out of none
+        // would be heard in one.
+        let mut today = Today::new(&map);
+        today.recompute_calm(&map, &CityState::new());
         let timing = EventCatalogue::shipped_charger_timing();
         let rows = Rc::new(EventCatalogue::new(
             &timing,
@@ -201,3 +205,6 @@ impl City {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

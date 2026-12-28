@@ -128,7 +128,7 @@ it, runs only when named, and CI requires it to go red.
 player's script editor with their indentation converted to the player's setting (tabs).** The tabs come
 from `.godot/editor/editor_layout.cfg`, which only a checkout whose editor was used has. `godot_import`
 (`tools/lib_godot_import.sh`) runs the pass with an editor-settings directory of its own that turns
-`convert_indent_on_save` off. `tools/check.sh`, `test.sh`, `cost-table.sh`, `bake-atlases.sh` and
+`convert_indent_on_save` off. `tools/check.sh`, `test.sh`, `bake-atlases.sh` and
 `field_to_method.py` all import through it, and `tools/test_cli_help.sh` fails a tool that names
 `--import` anywhere else. `tools/export-web.sh` stamps `project.godot` with the build's version and commit
 for the export's duration and puts it back from a copy on every exit. The cause and its reproduction are in

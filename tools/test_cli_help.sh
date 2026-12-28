@@ -545,6 +545,10 @@ assert_exit "record.sh (small, stray word)" nonzero ./game/recordings/steps/reco
 assert_exit "record.sh (alone, no walk)" nonzero ./game/recordings/steps/record.sh alone
 assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
 # What follows `scenes` is its program's to refuse as well (crates/scene-recipes, cli/tests.rs).
+assert_exit "game.sh costs (no file)"    nonzero ./tools/game.sh costs
+assert_exit "game.sh placements (not a number)" nonzero ./tools/game.sh placements many
+assert_exit "game.sh placements (no city)" nonzero ./tools/game.sh placements 0
+assert_exit "game.sh placements (stray word)" nonzero ./tools/game.sh placements 3 4
 assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
 assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
 assert_exit "ci-local.sh --jobs (no value)" nonzero ./tools/ci-local.sh --jobs
@@ -1890,7 +1894,7 @@ check_that "godot_import returns a failing Godot's exit status" '[[ $gi_status -
 check_that "no tool names --import outside godot_import" \
     '! grep -nH -e "--import" "$root"/tools/*.sh "$root"/tools/*.py | grep -v -e "/lib_godot_import\.sh:" -e "/test_[^:]*:" | grep -Ev "^[^:]*:[0-9]+:[[:space:]]*#" | grep -q .'
 gi_call='godot_import "$GODOT" '
-for gi_script in check test cost-table bake-atlases; do
+for gi_script in check test bake-atlases; do
     check_that "$gi_script.sh sources lib_godot_import.sh and calls godot_import" \
         'grep -Fq "tools/lib_godot_import.sh\"" "$root/tools/$gi_script.sh" \
          && grep -Fq -e "$gi_call" "$root/tools/$gi_script.sh"'

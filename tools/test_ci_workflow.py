@@ -8,6 +8,7 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 - `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
 - the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and
   not a push to main, and the deploy builds and tries it before it keeps it
+- the job `rust` runs in two legs that hold each of its checks once between them
 - main takes twelve shards at once and is never canceled by a newer commit, a pull request six
 - tools/ci-local.sh has a step for every script CI runs
 - tools/request-ci.sh asks, or leaves alone, as the head stands; tools/land-prs.sh asks by itself;
@@ -16,6 +17,7 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -224,6 +226,68 @@ class WhatTestSaysTests(unittest.TestCase):
         for name in ("game", "plan", "shards", "browser"):
             self.assertEqual(JOBS[name]["if"], "needs.classify.outputs.skips_old_game != 'true'", name)
         self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
+
+
+def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
+    """What the legs of `rust` leave out between them or run twice, and whether `test` would miss one of them."""
+    job = jobs["rust"]
+    halves = [leg["half"] for leg in job["strategy"]["matrix"]["include"]]
+    ran: dict[str, list[str]] = {}
+    for step in job["steps"]:
+        if "run" not in step:
+            continue
+        condition = step.get("if")
+        for half in halves:
+            if condition is None or condition == f"matrix.half == '{half}'":
+                ran.setdefault(step["run"], []).append(half)
+    wanted = {
+        "./tools/game.sh check": ["check"],
+        "./tools/test_game.sh": ["breaks-and-bake"],
+        "./tools/bake-atlases.sh --test-without-godot": ["breaks-and-bake"],
+        "./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check": [
+            "breaks-and-bake"
+        ],
+    }
+    faults = [f"{command}: in {ran.get(command, [])}" for command, legs in wanted.items() if ran.get(command) != legs]
+    faults += [f"{command}: a step this list does not know" for command in ran if command not in wanted]
+    # A leg is no job of its own to `needs`: `test` sees every leg through the job's one result, or none of them.
+    if "rust" not in jobs["test"]["needs"]:
+        faults.append("test does not wait for rust")
+    if "needs.rust.result" not in str(jobs["test"]["steps"][0]["env"]):
+        faults.append("test does not read what rust came to")
+    if "continue-on-error" in job or any("continue-on-error" in step for step in job["steps"]):
+        faults.append("a failure in rust is let by")
+    return faults
+
+
+class RustLegTests(unittest.TestCase):
+    """The new game's checks run in two legs of one job, side by side."""
+
+    def test_the_two_legs_hold_every_check_once_and_test_waits_for_both(self) -> None:
+        self.assertEqual(rust_faults(JOBS), [])
+
+    def test_a_planted_fault_is_noticed(self) -> None:
+        for command in ("./tools/game.sh check", "./tools/test_game.sh"):
+            jobs = copy.deepcopy(JOBS)
+            jobs["rust"]["steps"] = [step for step in jobs["rust"]["steps"] if step.get("run") != command]
+            self.assertNotEqual(rust_faults(jobs), [], f"{command} left out")
+        jobs = copy.deepcopy(JOBS)
+        next(step for step in jobs["rust"]["steps"] if "if" in step)["if"] = "matrix.half == 'chek'"
+        self.assertNotEqual(rust_faults(jobs), [], "a step no leg runs")
+        jobs = copy.deepcopy(JOBS)
+        del jobs["rust"]["strategy"]["matrix"]["include"][1]
+        self.assertNotEqual(rust_faults(jobs), [], "a leg left out")
+        jobs = copy.deepcopy(JOBS)
+        jobs["test"]["needs"].remove("rust")
+        self.assertNotEqual(rust_faults(jobs), [], "test does not wait")
+
+    def test_each_leg_checks_out_the_folders_its_steps_read(self) -> None:
+        legs = {leg["half"]: leg["checkout"].split() for leg in JOBS["rust"]["strategy"]["matrix"]["include"]}
+        for folders in legs.values():
+            self.assertLessEqual({"art", "assets/atlases", "game", "tools"}, set(folders))
+        # The tests of the crates that lay a scene run with the whole check alone.
+        self.assertIn("scene-recipes", legs["check"])
+        self.assertEqual(JOBS["rust"]["steps"][0]["with"]["sparse-checkout"], "${{ matrix.checkout }}")
 
 
 class NewPageTests(unittest.TestCase):

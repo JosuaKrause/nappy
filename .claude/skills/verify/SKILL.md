@@ -116,6 +116,14 @@ between passes (a `static var`, an autoload field) before CI does.
 
 ## The game in Rust
 
+**The new game is played with `tools/game.sh serve` and photographed with `tools/game.sh shot`**, as
+`run.sh` and `shot.sh` do the old one. Both take the old flags and turn them into words of the page's
+address. `shot` opens no window: a headless Chrome plays the page (it needs Chrome and Node), its
+seconds count the game's steps from when she can walk, and `--walk` holds the page's keys, so a
+bearing is one of eight. `--force` stages an event and `--start-escape [word]` opens the escape, as on
+the old game. A flag the new page does not act on yet (`--spawn`, `--follow`, `--press`, `--flee`,
+`--ending` among them) is refused by name, so a capture of the new game has no burst.
+
 **`tools/game.sh check` is the whole local check of `game/`**, and the commands that start
 Godot say nothing about it, since Godot does not read that folder. `check <part>` is a part's own,
 takes seconds and is green before the part is handed in; `tools/game.sh --help` lists the rest. GitHub's
@@ -194,7 +202,7 @@ suite in shards, and the browser check, which exports the release build and play
 is skipped where only documents and the game in Rust change. The job `rust` runs on every
 one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
-cost table's check (`tools/cost-table.sh --check`, the one that needs Godot), and the pull
+cost table's check (`tools/cost-table.sh --check`, which builds with the pinned Rust), and the pull
 request's own checks, which read its files and its description:
 
 - no file it adds is a handoff file (`tools/ci_no_handoff.py`);
