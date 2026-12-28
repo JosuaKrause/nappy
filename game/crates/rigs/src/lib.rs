@@ -4,7 +4,12 @@
 //! old rig did and [`rig`] walks it. Both say what is held as a [`Press`], which whoever runs the game turns into her keys.
 
 mod keys;
+pub mod planner;
 pub mod script;
+mod seen;
+pub mod weighted;
 
 pub use keys::Press;
+pub use planner::Planner;
 pub use script::{Plan, Step, Walk, Walker};
+pub use seen::{Offer, Seen, Spawns, Tasks};
