@@ -175,6 +175,39 @@ class ClassifyTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(ci_classify.classify(["game/Cargo.toml", path]).skips_old_game)
 
+    def test_the_new_games_page_is_tried_where_it_is_built_from_or_tried_by_a_change(self) -> None:
+        for path in (
+            "game/crates/her/src/lib.rs",
+            "game/crates/the-game/page/try.mjs",
+            "art/icon_stroller.svg",
+            "assets/atlases/membership.json",
+            ".github/workflows/ci.yml",
+            ".github/actions/new-page/action.yml",
+            "tools/game.sh",
+            "tools/lib_baker_cargo.sh",
+            "tools/bake-without-godot/src/pack.rs",
+            "tools/page-files.py",
+            "tools/ci_classify.py",
+            "uv.lock",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(ci_classify.classify(["docs/CITY.md", path]).skips_new_page)
+
+    def test_documents_and_what_the_page_does_not_read_leave_it_unbuilt(self) -> None:
+        for path in (
+            "docs/CITY.md",
+            "game/README.md",
+            "art/illustrated/notes.md",
+            "src/main.gd",
+            "tests/test_x.gd",
+            ".github/workflows/deploy.yml",
+            "tools/lint.sh",
+            "tools/game.sh.txt",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(ci_classify.classify([path]).skips_new_page)
+        self.assertFalse(ci_classify.classify([]).skips_new_page)
+
     def test_a_folder_named_like_a_prefix_is_not_inside_it(self) -> None:
         self.assertEqual(self.flags("docs/todo-notes/x.txt"), (False, True, False))
         self.assertEqual(self.flags("srcs/x.gd"), (False, False, False))
