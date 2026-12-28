@@ -269,7 +269,7 @@ off: a set of sources that holds her alone is the whole of what charges her (`ev
 `game/crates/ports/src/her.rs`), and the events' set holds her alone exactly while `door_holding_her_at()` finds
 a door. She is in the gatehouse for those two seconds, not on the pavement, so what happens to stand beside that
 particular door is not part of what the crossing costs — *"it works in both directions with the same cost each
-time"*. Nothing gives back either, since `EXCITEMENT_DECAY_IDLE` is zero for a player held still, so the hold is
+time"*. Nothing gives back either, since `DECAY_IDLE` is zero for a player held still, so the hold is
 exactly the toll. `chatting_mother` is deliberately not in this: her conversation happens on the pavement with
 both of them still drawn, so a lorry reversing beside them is part of what it costs.
 
@@ -340,11 +340,11 @@ decay side of the meter already ages out of `LANDED_WINDOW`. Two constants, both
    └─────────┘
 ```
 
-The same edge — excitement at 100 and a push at the cap, described above — reaches `CRYING` from
-`ASLEEP` as well, checked before the wake transition below: a push while asleep ends the day
+The same edge — excitement at 100 and a push at the cap, described above — reaches `Crying` from
+`Asleep` as well, checked before the wake transition below: a push while asleep ends the day
 directly rather than waking her first.
 
-While `ASLEEP`:
+While `Asleep`:
 
 - Sleepiness is pinned at 100.
 - Excitement still accumulates, but from a *lower* baseline — a sleeping baby is harder to disturb. Incoming
@@ -744,7 +744,7 @@ The rules, and they are separable:
 - **Where her stroller, turned to the road, is out over the curb of a crosswalk in a car's way, that lane waits for as long as she
   stands there**, over the main road from her green on. She looks like somebody about to cross.
 - **A crowd car goes by somebody who stands along the very edge of the curb, the stroller along it, and touches her nowhere**
-  (`LaneBerth`). On its
+  (`berth_beside()`, `game/crates/finding-the-way/src/past_her.rs`). On its
   lane's line its side is under 10px from the curb, so it keeps over toward the middle inside its own lane, by up to 7.6px on a
   street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. **It begins 0.6 s before she is beside it**, from where
   she then is along the street and across it: it slows for somebody who runs up on it from behind, and once it stands it cannot steer. It does so
@@ -1838,13 +1838,13 @@ where the resistance meets. Both facts are the point: the fastest route and the 
 are the ones that cost you the baby's calm.
 
 A resistance pickup's chalk mark follows her rather than sitting still: it counts as noticed only once she has
-been within `SEEN_DISTANCE` (150px, kept under the visible world's own 180px vertical half-extent so a mark
+been within `SEEN_WITHIN` (150px, kept under the visible world's own 180px vertical half-extent so a mark
 ahead of her or beside her is well inside the camera's view, never right at the screen's own edge) of it, and in
 sight — what she can see, `SeenGround`: behind her as she walks up the screen the view reaches less far than
 that, and in the joystick scheme a mark down and to one side can be under a corner its controls cover, and where
-it is not in sight its dwell does not run — continuously, for `SEEN_DWELL_SECONDS` (1.0s) — near enough, for
+it is not in sight its dwell does not run — continuously, for `SEEN_AFTER` (1.0s) — near enough, for
 long enough, that walking past it rather than to it is a choice, not the instant its tile merely swept across
-the camera on the way to somewhere else. Until then, walking more than `NOTICE_RADIUS` (400px) away from it
+the camera on the way to somewhere else. Until then, walking more than `MOVES_WITHIN` (400px) away from it
 moves it to the nearest reachable alley mouth within that radius of her instead, once none of its picture is in
 her view, which reaches further than that ahead of her — a mark is only ever chosen at an alley's mouth, at dawn
 as on every move (*"Mouth only"*, 2026-10-03, inbox #486 in [quiet-yak](playtests/2026-10-03-quiet-yak.md)), and
@@ -2035,13 +2035,12 @@ the escape's own time) restarts whole with its day and is never marked. The play
 displayed times marked inaccurate after a reload that interrupted a running game, none for a reload from a day
 brief (inbox #965 in brisk-pelican).
 
-**The `BAD` ending's own line names the day the run reached** — *"You made it to day %d."*,
-beside "Time played" — the last day played rather than the last day completed, so a hard run that
-loses its last nerve on day 1 reads day 1, not 0, and one that loses it in the escape reads day
-14. `run.header().day()` already holds it: the calendar is never advanced past the day nerves ran out on, or
-    past the day a load spent the last one on (`RunCalendar::finish_day()` ends the run before it would move the
-    calendar). The neutral and good endings say nothing about the day, since both are reached by finishing day
-    14.
+**The `BAD` ending's own line names the day the run reached** — *"You made it to day %d."*, beside "Time played"
+— the last day played rather than the last day completed, so a hard run that loses its last nerve on day 1 reads
+day 1, not 0, and one that loses it in the escape reads day 14. `run.header().day()` already holds it: the
+calendar is never advanced past the day nerves ran out on, or past the day a load spent the last one on
+(`RunCalendar::finish_day()` ends the run before it would move the calendar). The neutral and good endings say
+nothing about the day, since both are reached by finishing day 14.
 
 ## The escape, which is the run's ending
 
