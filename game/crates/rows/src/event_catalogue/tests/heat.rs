@@ -361,7 +361,7 @@ fn every_charger_is_built_from_the_runs_charger_timing() {
 }
 
 /// The flag refuses a warning under the off-screen minimum and a radius factor outside its range, which promises that
-/// every row and copy is fair anywhere inside. The catalogue refuses an unfair row as it is built.
+/// every row and copy is fair anywhere inside.
 #[test]
 fn every_timing_the_flag_accepts_keeps_every_row_fair() {
     let lattice = game();

@@ -274,8 +274,8 @@ impl ManOutOf {
     }
 }
 
-/// Every event in the game, defined in code: reviewable in a diff, validated on load, and assertable over the
-/// whole catalogue in a test. See docs/EVENTS.md for the catalogue table and the reasoning behind each row.
+/// Every event in the game, defined in code: reviewable in a diff and assertable over the whole catalogue in a
+/// test. See docs/EVENTS.md for the catalogue table and the reasoning behind each row.
 #[derive(Clone, Debug)]
 pub struct EventCatalogue {
     /// **How this catalogue plays every charger's warning and notice** (`ChargerTiming`): what every row below
@@ -308,7 +308,8 @@ impl EventCatalogue {
     /// band across a street is as wide as the street. The explosion is handed the catalogue's own crater,
     /// so the row it leaves is the row `by_id()` answers.
     ///
-    /// It stops the program on a row that `EventDef::validate()` has anything to say of.
+    /// **Nothing here asks a row for its faults** (`EventDef::validate()`): a row is written by us, so whether each is
+    /// fair is asked by the test `every_row_the_catalogue_holds_is_fair`, of every row this holds.
     pub fn new(chargers: &ChargerTiming, lattice: &Rc<StreetLattice>) -> Self {
         let lattice = Rc::clone(lattice);
         let lane_crater = catalogue_rows::build_lane_crater(&lattice);
@@ -400,8 +401,8 @@ impl EventCatalogue {
 
     /// **The run's catalogue for `timing` on `lattice`**: `held` when it is built from both already, a new one
     /// otherwise. `main.configure()` asks it, so that a recipe's boot, which configures a second time at the
-    /// same timing, keeps the catalogue the first built and validated, and every reader of a row is handed the
-    /// one catalogue.
+    /// same timing, keeps the catalogue the first built, and every reader of a row is handed the one
+    /// catalogue.
     pub fn of_run(
         held: Option<EventCatalogue>,
         timing: &ChargerTiming,
@@ -438,7 +439,7 @@ impl EventCatalogue {
         tuning::RESISTANCE_GOAL + 1
     }
 
-    /// Every row, built and validated once, in catalogue order: what `tools/cost_table.gd` walks, its table's
+    /// Every row, built once, in catalogue order: what `tools/cost_table.gd` walks, its table's
     /// fixed row order being this one. The game asks per day (`available_on()`, `of_kind()`, `by_id()`), and so
     /// does a suite (`CatalogueRows::every()`).
     pub fn all(&self) -> &[Rc<EventDef>] {
@@ -475,7 +476,7 @@ impl EventCatalogue {
     /// getting grabbed"; the escape has no people, so nobody is there to take). It is the row at full heat
     /// redrafted with no rung, so it answers to no heat (`EventDef::answers_to_heat()`) and `heated()` hands it
     /// back as it is whatever the run's resistance, the cache keyed on a row's id and the level never reaching
-    /// it. A derived copy, built once and validated in `all()`.
+    /// it. A derived copy, built once.
     pub fn escape_van(&self) -> &Rc<EventDef> {
         &self.escape_van
     }
@@ -641,7 +642,7 @@ impl EventCatalogue {
     /// whatever she does, and first shows that he is about to: he stands where he got out in his alert pose
     /// (`PursuitSpec::stands_for_its_notice()`) for `tuning::WARNING_ALONE_MAX`, the second an off-screen
     /// charger's badge is up alone, his lunge never firing early, and then he chases under the pursuit contract
-    /// (`tuning::unfair_in_pursuit()`, which `all()` holds this copy to on load). Every other number is his own
+    /// (`tuning::unfair_in_pursuit()`, which the test of the whole catalogue holds this copy to). Every other number is his own
     /// row's.
     ///
     /// **Out of a vehicle whose hunt keeps his least gap** (`EventDef::keeps_its_mens_least_gap()`, the

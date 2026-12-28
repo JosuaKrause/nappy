@@ -10,6 +10,7 @@ mod abilities;
 mod handed_on;
 mod old_game;
 mod those_to_come;
+mod whole_lives;
 
 /// A row with a warning of its own that waits for nobody, moves nowhere and holds nobody.
 fn is_plain(row: &EventDef) -> bool {

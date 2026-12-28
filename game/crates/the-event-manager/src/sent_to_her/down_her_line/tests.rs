@@ -2,6 +2,9 @@
 
 use super::*;
 use crate::sent_to_her::testing::{Starts, Street, at, crossroads};
+use facts::CityDraft;
+use ports::FakeCity;
+use std::rc::Rc;
 
 const RIDER: &str = "cyclist";
 
@@ -204,4 +207,141 @@ fn no_badge_goes_up_where_the_line_is_shut_before_the_place_it_may_be_moved_to()
     let open = Starts::but_where(|_, _| false);
     assert_eq!(both_come_past(&[500.0], &open), [None, None]);
     assert!(both_come_past(&[3000.0], &open).iter().all(Option::is_some));
+}
+
+// Carried from `tests/test_pending_warning.gd`, on ground drawn for the case.
+
+/// The street of fakes on a map of 60 by 60 tiles of the game's lattice, each of the letter `letter` gives it.
+fn standing_on(letter: impl Fn(&base::StreetLattice, i32, i32) -> char) -> Street {
+    let mut street = Street::new();
+    let lattice = Rc::clone(street.rows.lattice());
+    let rows: Vec<String> = (0..60)
+        .map(|y| (0..60).map(|x| letter(&lattice, x, y)).collect())
+        .collect();
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let map = CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    street.ground = FakeCity::new(map.finish());
+    street
+}
+
+/// The place is moved sideways as far as the widest street is wide: from the lane against the buildings on one side it
+/// reaches the one on the other, the only ground there is here.
+#[test]
+fn it_is_moved_to_the_far_lane_of_the_widest_street() {
+    let mut street = standing_on(|lattice, x, _| {
+        if i64::from(x) == lattice.up().end_of(1) - 1 {
+            '.'
+        } else {
+            '#'
+        }
+    });
+    let row = street.row(RIDER);
+    let lattice = Rc::clone(street.rows.lattice());
+    let lane = |x: i64| street.ground.tile_to_world(Cell::new(x as i32, 10)).x();
+    let (near, far) = (
+        lane(lattice.up().start_of(1)),
+        lane(lattice.up().end_of(1) - 1),
+    );
+    let her = Vec2::new(near, 400.0);
+    street.stand_her_at(her);
+    let starts = Starts::but_where(|_, _| false);
+    let mut around = street.around();
+    around.starts = &starts;
+    let place = down_her_line(&row, her, Vec2::DOWN, &around).expect("a place");
+    assert_eq!(place.x(), far);
+    assert!(place.y() > her.y(), "{place:?}");
+}
+
+/// The sidewalk chosen as the badge goes up is kept however she goes while it is up, and the place moves along it only
+/// as her going that way asks, out of her sight from where she then stands.
+#[test]
+fn the_sidewalk_the_badge_chose_is_kept_however_she_goes() {
+    for id in [RIDER, "charging_dog"] {
+        let mut street = crossroads(true);
+        let row = street.row(id).as_warned();
+        let warned_at = street.her.place;
+        street.stand_her_at(warned_at);
+        let asked_at = |street: &mut Street, chosen, her| {
+            let around = street.around();
+            further_along_the_line(
+                &row,
+                chosen,
+                warned_at,
+                her,
+                Vec2::DOWN,
+                around.view,
+                &around,
+            )
+            .expect("open")
+        };
+        let line = warned_at + Vec2::DOWN * 400.0;
+        let chosen = asked_at(&mut street, line, warned_at);
+        for way in [Vec2::DOWN, Vec2::UP, Vec2::LEFT, Vec2::RIGHT] {
+            let her = warned_at + way * 100.0;
+            street.stand_her_at(her);
+            let place = asked_at(&mut street, chosen, her);
+            assert_eq!(place.x(), chosen.x(), "{id} gone {way:?}");
+            assert!(place.y() > street.view.picture.end().y(), "{id} {way:?}");
+            let moved = place.y() - chosen.y();
+            assert!(
+                way.y() == 0.0 || base::floats::signf(moved) == way.y(),
+                "{id} gone {way:?}: {moved}"
+            );
+        }
+    }
+}
+
+/// A square laid over the street is no carriageway: with both lanes of her sidewalk shut, the rider comes down the
+/// paving beside them, where he would not come down the road.
+#[test]
+fn he_is_moved_over_a_square_laid_on_the_street() {
+    for (road, comes) in [('s', true), ('=', false)] {
+        let mut street = standing_on(|lattice, x, _| {
+            let up = lattice.up();
+            let offset = i64::from(x) - up.start_of(1);
+            if !(0..up.width()).contains(&offset) {
+                '#'
+            } else if up.is_road(offset) {
+                road
+            } else {
+                '.'
+            }
+        });
+        let row = street.row(RIDER);
+        let up = street.rows.lattice().up().clone();
+        let her = street
+            .ground
+            .tile_to_world(Cell::new(up.start_of(1) as i32, 3));
+        street.stand_her_at(her);
+        let grid = street.ground.map.grid().clone();
+        let comes_from = |street: &mut Street, shut: &[Cell]| {
+            let starts = Starts::but_where(|rule, place| {
+                rule == StartRule::OpenToIt && shut.contains(&grid.tile_at(place))
+            });
+            street.ways.shut = shut.to_vec();
+            let mut around = street.around();
+            around.starts = &starts;
+            down_her_line(&row, her, Vec2::DOWN, &around).map(|place| grid.tile_at(place))
+        };
+        let plain = comes_from(&mut street, &[]).expect("open");
+        let tile = comes_from(&mut street, &[plain, plain + Cell::RIGHT]);
+        let paved = Cell::new((up.start_of(1) + up.road_start()) as i32, plain.y);
+        if comes {
+            assert_eq!(tile, Some(paved));
+        } else {
+            assert_ne!(tile.map(|tile| tile.x), Some(paved.x), "{tile:?}");
+        }
+    }
+}
+
+/// One on a line that passes her view by never comes to her, which the search answers when it is asked with the way the
+/// thing goes: toward her, against her walk.
+#[test]
+fn whether_it_comes_to_her_is_asked_with_the_way_it_goes() {
+    let starts = Starts::but_where(|_, _| false);
+    let places = both_come_from(&starts);
+    assert!(places.iter().all(Option::is_some));
+    let asked = starts.asked_ways.borrow();
+    assert!(!asked.is_empty());
+    assert!(asked.iter().all(|&way| way == Vec2::LEFT), "{asked:?}");
 }
