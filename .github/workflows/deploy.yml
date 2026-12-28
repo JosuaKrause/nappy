@@ -1,30 +1,30 @@
-# Builds the Web exports and publishes them to GitHub Pages, which is already on for this repo with
+# Builds the game's pages and publishes them to GitHub Pages, which is already on for this repo with
 # the custom domain https://nappy.josuakrause.com/ set as a repository setting — nothing here
-# may write to that setting, and nothing in an export may assume a `/nappy/` path prefix, since
+# may write to that setting, and nothing in a page may assume a `/nappy/` path prefix, since
 # the site is served from the domain's root rather than from a project-pages subpath.
 #
-# **Every push to `main` publishes the whole site**, since Pages keeps nothing between deploys: the
-# release `tools/root-release.txt` names at the root, exported and played in Chrome from its own
-# tag's commit with that commit's own recipe, and the build of `main` itself at `/rc/`, the release
-# candidate (speckled-elk #1811: the rc is always main, not a tag). `tools/release-tags.py site`
-# says which release and what main's build is called; `tools/assemble-site.py` lays the two out,
-# with the root page forwarding `?rc=1` to `/rc/`. main's export is made with `CHANNEL=rc`
-# (`tools/export-web.sh`): its page carries no `count.js`, and the game reads the channel to count
-# nothing and to keep a save of its own. **The root's export is cached** by its tag and commit, so
-# an unchanged root is exported once, not at every push. **A build of main that fails never holds
-# the root back**: on a push that moved the root, the root is published alone, `/rc/` forwarding to
-# it, and the `assemble` job's summary says so; on any other push nothing new is published, so the
-# live site, its `/rc/` the last build of main that worked, stays as it was.
+# **Every push to `main` publishes the whole site**, since Pages keeps nothing between deploys:
+# the release `tools/root-release.txt` names at the root, the build of `main` itself at `/rc/`, the
+# release candidate (speckled-elk #1811: the rc is always main, not a tag), and the old game, from the
+# tag `tools/old-game.txt` names, at `/old/`. `tools/release-tags.py site` says which two tags and what
+# main's build is called; `tools/assemble-site.py` lays the three out, with the root page forwarding
+# `?rc=1` to `/rc/` and `/rc/next/` forwarding to `/rc/`.
+#
+# **Each of the three is built and played in Chrome from its own commit with that commit's own recipe**,
+# the action .github/actions/web-browser-check as that commit has it, which takes a name and a channel and
+# leaves the page in `build/web`. A tag of the game in Godot and a tag of the game in Rust are built by the
+# same steps here, so **going back is one line in tools/root-release.txt**. main's build is made with
+# `channel: rc`: it counts nothing and keeps a save of its own. **The root's build and the old game's are
+# cached** by tag and commit, so an unchanged one is built once, not at every push, and a root that goes
+# back to the old game's tag finds it built. **A build of main that fails never holds the root back**: on a
+# push that moved the root, the root is published without it, `/rc/` forwarding to the root, and the
+# `assemble` job's summary says so; on any other push nothing new is published, so the live site, its
+# `/rc/` the last build of main that worked, stays as it was. **A build of the old game that fails holds
+# nothing back**: `/old/` is left out of that publication, the summary says so and the job is red.
 #
 # **A release tag (`vX.Y.Z`, `tools/release.sh`) publishes its GitHub Release and nothing else**: it
 # does not move the root, which serves what `tools/root-release.txt` names until a pull request
 # changes it, and that pull request's merge is the push that publishes the new root.
-#
-# The Godot binary, the custom Web template, the export and the browser check come from
-# .github/actions/web-browser-check, the one recipe ci.yml's `browser` job and web-template.yml
-# run too. The Godot version is tools/web-template/pins.env's, the pin the template is built
-# against: a template that does not match the binary's own version is the failure that looks like
-# a broken export rather than like a missing download.
 name: deploy
 
 on:
@@ -130,8 +130,8 @@ jobs:
             waited=$(( waited + 30 ))
           done
 
-  # Which release the root serves, the commit its tag points at, and the name of the build of main
-  # (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
+  # Which release the root serves and which tag the old game is built from, each with the commit it points
+  # at, the name of the build of main (`tools/release-tags.py site`), and whether this push moved the root. Full history and every
   # tag, since main's name is `git describe`'s against the newest release reachable from it and the
   # move is asked of the commit Pages was last successfully deployed from, which is not the pushed
   # commit's first parent: a push whose deploy failed, was skipped by a failed `verify` or was
@@ -141,11 +141,11 @@ jobs:
   # Pages' own deployments are the record of what was published; runs of this workflow are not,
   # since a run can be green and publish nothing new.
   #
-  # **The step fails rather than hand on an empty or unknown release name.** An empty `ref` would
-  # check out main itself for the root, with no `CHANNEL=rc`. So the step runs under `pipefail`,
-  # the script refuses a file that names no release or a tag that does not exist, its answer goes
+  # **The step fails rather than hand on an empty or unknown tag.** An empty `ref` would
+  # check out main itself for the root or for `/old/`, under the release's channel. So the step runs under
+  # `pipefail`, the script refuses a file that names no tag or a tag that does not exist, its answer goes
   # to a file that is checked line by line before anything reaches `$GITHUB_OUTPUT`, and
-  # `build-release` refuses an empty name again on its own side.
+  # `build-release` and `build-old` refuse an empty name again on their own side.
   plan:
     needs: verify
     if: github.ref_type == 'branch'
@@ -157,6 +157,8 @@ jobs:
     outputs:
       release: ${{ steps.site.outputs.release }}
       release_commit: ${{ steps.site.outputs.release_commit }}
+      old: ${{ steps.site.outputs.old }}
+      old_commit: ${{ steps.site.outputs.old_commit }}
       main: ${{ steps.site.outputs.main }}
       root_moved: ${{ steps.site.outputs.root_moved }}
     steps:
@@ -213,6 +215,7 @@ jobs:
           uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" --since "$SINCE" > "$answer"
           cat "$answer"
           for line in 'release=v[0-9]+\.[0-9]+\.[0-9]+' 'release_commit=[0-9a-f]{40}' \
+              'old=[A-Za-z0-9._-]+' 'old_commit=[0-9a-f]{40}' \
               'main=[A-Za-z0-9._-]+' 'root_moved=(true|false)'; do
             if ! grep -Eqx "$line" "$answer"; then
               echo "refusing: the plan's answer has no line matching $line" >&2
@@ -221,48 +224,44 @@ jobs:
           done
           cat "$answer" >> "$GITHUB_OUTPUT"
 
-  # The root's release, exported and played in Chrome from its own tag's commit with that commit's
-  # own recipe (.github/actions/web-browser-check as that commit has it, which ci.yml's `browser`
-  # job ran on it before it could be tagged), or restored from the cache of an earlier deploy's
-  # export of the same tag at the same commit: the export is a function of that commit alone, so
-  # it is built once and reused at every push to main until tools/root-release.txt names another.
-  # It needs only the plan, never main's build, so main failing to build cannot hold it back.
+  # The root's release, built and played in Chrome from its own tag's commit with that commit's
+  # own recipe (.github/actions/web-browser-check as that commit has it, which ci.yml ran on it
+  # before it could be tagged), or restored from the cache of an earlier deploy's build of the same
+  # tag at the same commit: the build is a function of that commit alone, so it is built once and
+  # reused at every push to main until tools/root-release.txt names another. It needs only the plan,
+  # never main's build, so main failing to build cannot hold it back. The 180 minutes are for a tag
+  # of the game in Godot whose engine template is compiled anew.
   #
-  # RELEASE_TAG does two jobs in tools/export-web.sh. It names the build/web/<tag>/ directory
-  # index.js, index.wasm and index.pck move into, so their URLs change with every build and
-  # GitHub Pages' Cache-Control: max-age=600 — which nothing in this repo can turn off — can no
-  # longer serve a stale or, worse, mixed build inside that window (docs/playtests/PLAYTEST-27.md
-  # finding 1). And it is the version the script bakes into the export as
-  # `application/config/version`, beside HEAD's hash as `application/config/source_commit` --
-  # Godot's own settings mechanism, read at runtime by `BuildInfo.version_text()` where an export
-  # has no repository to ask -- so the page names the actual build rather than the placeholder
-  # project.godot carries in the repository.
+  # `release-tag` is the version the build names itself by, and for a tag of the game in Godot also
+  # the directory its engine files move into, so their URLs change with every release and GitHub
+  # Pages' Cache-Control: max-age=600 — which nothing in this repo can turn off — cannot serve a
+  # mixed build inside that window (docs/playtests/PLAYTEST-27.md finding 1). The page of the game
+  # in Rust does the same file by file (tools/page-files.py).
   build-release:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       # An empty ref would check out the pushed commit, which is main, not the root's release.
-      - name: Refuse an empty release name
+      - name: Refuse an empty name
         env:
-          RELEASE: ${{ needs.plan.outputs.release }}
-          RELEASE_COMMIT: ${{ needs.plan.outputs.release_commit }}
+          TAG: ${{ needs.plan.outputs.release }}
+          TAG_COMMIT: ${{ needs.plan.outputs.release_commit }}
         run: |
-          if [[ -z "$RELEASE" || -z "$RELEASE_COMMIT" ]]; then
-            echo "refusing: the plan named no release, or no commit, for the root" >&2
+          if [[ -z "$TAG" || -z "$TAG_COMMIT" ]]; then
+            echo "refusing: the plan named no tag, or no commit, for the root's release" >&2
             exit 1
           fi
 
-      - name: Restore the release's export
+      - name: Restore the tag's build
         id: cached
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/site-release
           key: site-release-${{ needs.plan.outputs.release }}-${{ needs.plan.outputs.release_commit }}
 
-      # Same partial clone and sparse checkout as ci.yml's `shards` job: the boot check and the
-      # Web export read nothing under docs/evidence/ (docs/ carries a .gdignore, so the import
-      # pass never sees it either). docs/DECISIONS.md, M201, a CI job does not download the evidence.
+      # Same partial clone and sparse checkout as ci.yml's jobs: nothing a page is built from lies under
+      # docs/evidence/. docs/DECISIONS.md, M201, a CI job does not download the evidence.
       - uses: actions/checkout@v7
         if: steps.cached.outputs.cache-hit != 'true'
         with:
@@ -273,7 +272,7 @@ jobs:
             /*
             !/docs/evidence/
 
-      - name: Export the release's Web build and verify it in Chrome before publishing
+      - name: Build the tag's page and verify it in Chrome before publishing
         if: steps.cached.outputs.cache-hit != 'true'
         uses: ./.github/actions/web-browser-check
         with:
@@ -287,73 +286,100 @@ jobs:
           path: ${{ runner.temp }}/browser-result
           if-no-files-found: warn
 
-      - name: Set the export aside for the cache
+      - name: Set the build aside for the cache
         if: steps.cached.outputs.cache-hit != 'true'
         shell: bash
         run: cp -R build/web "$RUNNER_TEMP/site-release"
 
-      - name: Cache the release's export
+      - name: Cache the tag's build
         if: steps.cached.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/site-release
           key: site-release-${{ needs.plan.outputs.release }}-${{ needs.plan.outputs.release_commit }}
 
-      - name: Keep the release's export for the site
+      - name: Keep the tag's build for the site
         uses: actions/upload-artifact@v7
         with:
           name: site-release
           path: ${{ runner.temp }}/site-release
           if-no-files-found: error
 
-  # The build of main, the pushed commit, the same way with this commit's own recipe and
-  # `CHANNEL=rc`: its export carries no count.js, and the game reads the channel to count nothing
-  # and to keep a save of its own, apart from the root's on the one origin. Its name, `git
-  # describe`'s form (`v0.29.3-27-gab12cd3`), is its versioned directory and the version its
-  # title screen shows.
-  build-main:
+  # The old game at /old/, the same steps for the tag tools/old-game.txt names. The key and the path
+  # are build-release's own, since the build of a tag is the same wherever it is served: GitHub finds a
+  # cache only under the path it was saved from. **Nothing waits for this job's success** (`assemble`).
+  build-old:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v7
+      # An empty ref would check out the pushed commit, which is main, not the old game.
+      - name: Refuse an empty name
+        env:
+          TAG: ${{ needs.plan.outputs.old }}
+          TAG_COMMIT: ${{ needs.plan.outputs.old_commit }}
+        run: |
+          if [[ -z "$TAG" || -z "$TAG_COMMIT" ]]; then
+            echo "refusing: the plan named no tag, or no commit, for the old game" >&2
+            exit 1
+          fi
+
+      - name: Restore the tag's build
+        id: cached
+        uses: actions/cache/restore@v6
         with:
-          ref: ${{ github.sha }}
+          path: ${{ runner.temp }}/site-release
+          key: site-release-${{ needs.plan.outputs.old }}-${{ needs.plan.outputs.old_commit }}
+
+      # Same partial clone and sparse checkout as ci.yml's jobs: nothing a page is built from lies under
+      # docs/evidence/. docs/DECISIONS.md, M201, a CI job does not download the evidence.
+      - uses: actions/checkout@v7
+        if: steps.cached.outputs.cache-hit != 'true'
+        with:
+          ref: ${{ needs.plan.outputs.old_commit }}
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/docs/evidence/
 
-      - name: Export main's Web build and verify it in Chrome before publishing
+      - name: Build the tag's page and verify it in Chrome before publishing
+        if: steps.cached.outputs.cache-hit != 'true'
         uses: ./.github/actions/web-browser-check
         with:
-          release-tag: ${{ needs.plan.outputs.main }}
-          channel: rc
+          release-tag: ${{ needs.plan.outputs.old }}
 
       - name: Keep browser verification evidence
-        if: always()
+        if: always() && steps.cached.outputs.cache-hit != 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: main-web-browser
+          name: old-web-browser
           path: ${{ runner.temp }}/browser-result
           if-no-files-found: warn
 
-      - name: Keep main's export for the site
+      - name: Set the build aside for the cache
+        if: steps.cached.outputs.cache-hit != 'true'
+        shell: bash
+        run: cp -R build/web "$RUNNER_TEMP/site-release"
+
+      - name: Cache the tag's build
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/site-release
+          key: site-release-${{ needs.plan.outputs.old }}-${{ needs.plan.outputs.old_commit }}
+
+      - name: Keep the tag's build for the site
         uses: actions/upload-artifact@v7
         with:
-          name: site-main
-          path: build/web
+          name: site-old
+          path: ${{ runner.temp }}/site-release
           if-no-files-found: error
 
-  # The page of the new game in Rust, for rc/next/: beside the game and never in its way. It is built and played in
-  # Chrome by the recipe ci.yml's `page` job runs (.github/actions/new-page), and **a page that does not start or cannot
-  # be played is not published**: the job fails before the page is kept. **The last page that passed stays up
-  # instead**, since the player plays there: each page that passes is also saved in the workflow's cache, under a key
-  # that names its build, and `assemble` lays out the newest one where this deploy has none of its own. **Nothing
-  # waits for this job's success**, so a fault here holds neither the root nor /rc/ back; its `timeout-minutes` bounds
-  # how long they wait for it. It needs no Godot.
-  build-new-game:
+  # The build of main, the pushed commit, with this commit's own recipe and `channel: rc`: it
+  # counts nothing and keeps a save of its own, apart from the root's on the one origin. Its name,
+  # `git describe`'s form (`v0.29.3-27-gab12cd3`), is the version it names itself by.
+  build-main:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -367,52 +393,41 @@ jobs:
             /*
             !/docs/evidence/
 
-      - name: Build the page of the new game and play it in Chrome
-        uses: ./.github/actions/new-page
+      - name: Build main's page and verify it in Chrome before publishing
+        uses: ./.github/actions/web-browser-check
         with:
-          build-name: ${{ needs.plan.outputs.main }}
-          size-may-exceed: 'true'
+          release-tag: ${{ needs.plan.outputs.main }}
+          channel: rc
 
-      - name: Keep what the player would have seen
-        if: failure() || cancelled()
+      - name: Keep browser verification evidence
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: new-game-page-result
-          path: ${{ runner.temp }}/new-page-result
+          name: main-web-browser
+          path: ${{ runner.temp }}/browser-result
           if-no-files-found: warn
 
-      - name: Keep the page for the site
+      - name: Keep main's build for the site
         uses: actions/upload-artifact@v7
         with:
-          name: site-new-game
-          path: game/target/page/game
+          name: site-main
+          path: build/web
           if-no-files-found: error
 
-      # For a later deploy whose own page does not pass. A cache that cannot be saved must not cost this deploy the
-      # page it has just kept.
-      - name: Keep it as the last page that passed
-        continue-on-error: true
-        uses: actions/cache/save@v6
-        with:
-          path: game/target/page/game
-          key: new-game-page-${{ needs.plan.outputs.main }}
-
   # One Pages artifact: the root's release at the root, the build of main under rc/ or a page
-  # there that forwards to the root (tools/assemble-site.py, whose dry run
-  # tools/test_assemble_site.py is). It runs whenever the release built. When main's build did not
-  # succeed (`--main-build`), the script lays out the root alone on a push that moved the root
-  # (`--root-moved`), said in this job's summary, and otherwise refuses, so `deploy` is skipped and
-  # the live `/rc/` stays.
+  # there that forwards to the root, a forward of rc/next/ to rc/, and the old game under old/
+  # (tools/assemble-site.py, whose dry run tools/test_assemble_site.py is). It runs whenever the
+  # release built. When main's build did not succeed (`--main-build`), the script lays out the
+  # site without it on a push that moved the root (`--root-moved`), said in this job's summary, and
+  # otherwise refuses, so `deploy` is skipped and the live `/rc/` stays. A build of the old game
+  # that did not succeed leaves `/old/` out, said there too.
   #
-  # og:image/twitter:image in export_presets.cfg's html/head_include point at social-card.png
-  # beside index.html, and the assembly is what puts it there — art/social-card.png, a copy of the
-  # art/logo.png wordmark already flattened onto an opaque background
-  # (docs/playtests/PLAYTEST-27.md finding 5: logo.png's transparent pixels carry RGB (0,0,0), so a
-  # client that ignores alpha paints the card black rather than showing nothing). It has to be
-  # copied at all because art/ carries a .gdignore: the export never sees it, so the card is not in
-  # the .pck and could not be served out of one anyway.
+  # The social card beside the root's index.html is art/social-card.png, a copy of the art/logo.png
+  # wordmark already flattened onto an opaque background (docs/playtests/PLAYTEST-27.md finding 5:
+  # logo.png's transparent pixels carry RGB (0,0,0), so a client that ignores alpha paints the card
+  # black rather than showing nothing). A page's og:image names it by its address.
   assemble:
-    needs: [plan, build-release, build-main, build-new-game]
+    needs: [plan, build-release, build-main, build-old]
     if: ${{ !cancelled() && needs.build-release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -430,61 +445,25 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Fetch the release's export
+      - name: Fetch the release's build
         uses: actions/download-artifact@v8
         with:
           name: site-release
           path: build/release
 
-      - name: Fetch main's export
+      - name: Fetch main's build
         if: needs.build-main.result == 'success'
         uses: actions/download-artifact@v8
         with:
           name: site-main
           path: build/main
 
-      - name: Fetch the page of the new game
-        id: new_game
-        if: needs.build-new-game.result == 'success'
-        continue-on-error: true
+      - name: Fetch the old game's build
+        if: needs.build-old.result == 'success'
         uses: actions/download-artifact@v8
         with:
-          name: site-new-game
-          path: game/target/page/game
-
-      # No page of this deploy's own: the last one that passed, since Pages keeps nothing between deploys and
-      # leaving it out would take rc/next/ away. The cache finds it only under the path it was saved from. GitHub drops
-      # a cache nothing has read for 7 days, or the longest unread once the repository's caches are full, and then
-      # there is none until a page passes again.
-      - name: Restore the last page of the new game that passed
-        id: kept_page
-        if: steps.new_game.outcome != 'success'
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: game/target/page/game
-          key: new-game-page-${{ needs.plan.outputs.main }}
-          restore-keys: new-game-page-
-
-      # A restore that names no key has given nothing that can be trusted, and what a broken download or restore
-      # left behind is not published.
-      - name: Say which page of the new game is shown
-        if: steps.new_game.outcome != 'success'
-        continue-on-error: true
-        shell: bash
-        env:
-          KEPT: ${{ steps.kept_page.outputs.cache-matched-key }}
-          CAME_TO: ${{ needs.build-new-game.result }}
-        run: |
-          set -euo pipefail
-          if [[ -n "$KEPT" && -f game/target/page/game/index.html ]]; then
-            line="rc/next/ shows build ${KEPT#new-game-page-} of the new game, the last page that passed: this deploy has none of its own (build-new-game: $CAME_TO)."
-          else
-            rm -rf game/target/page/game
-            line="rc/next/ is left out: this deploy has no page of the new game (build-new-game: $CAME_TO) and no page that passed is kept."
-          fi
-          echo "::warning::$line"
-          echo "$line" >> "$GITHUB_STEP_SUMMARY"
+          name: site-old
+          path: build/old
 
       - name: Lay out the site
         shell: bash
@@ -493,8 +472,8 @@ jobs:
           ROOT_MOVED: ${{ needs.plan.outputs.root_moved }}
         run: |
           set -euo pipefail
-          args=(--release build/release --main build/main --main-build "$MAIN_BUILD"
-            --trial trials/rust-and-typescript/built --new-game game/target/page/game --social-card art/social-card.png --out build/site)
+          args=(--release build/release --main build/main --main-build "$MAIN_BUILD" --old build/old
+            --trial trials/rust-and-typescript/built --social-card art/social-card.png --out build/site)
           if [[ "$ROOT_MOVED" == true ]]; then
             args+=(--root-moved)
           fi

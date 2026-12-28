@@ -7,7 +7,9 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
   `run-tests` run everything; any other label reports no check named `test`
 - `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
 - the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and
-  not a push to main, and the deploy builds and tries it before it keeps it
+  not a push to main
+- the deploy builds each page of the site by the action of the tree it builds, keeps only what passed, hands a page its
+  version, commit and channel in one place, and lets the old game hold nothing back
 - main takes twelve shards at once and is never canceled by a newer commit, a pull request six
 - tools/ci-local.sh has a step for every script CI runs
 - tools/request-ci.sh asks, or leaves alone, as the head stands; tools/land-prs.sh asks by itself;
@@ -23,7 +25,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml  # type: ignore[import-untyped]
 
@@ -226,112 +228,143 @@ class WhatTestSaysTests(unittest.TestCase):
         self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
 
 
-class NewPageTests(unittest.TestCase):
-    """The page of the new game is built and tried by one recipe, in CI and before the deploy keeps it."""
+class DeployTests(unittest.TestCase):
+    """What the deploy builds and lays out, from the workflow and the two actions."""
 
     DEPLOY: dict[str, dict[str, Any]] = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"]
-    ACTION = "./.github/actions/new-page"
+    ACTIONS = ROOT / ".github" / "actions"
+    RECIPE = "./.github/actions/web-browser-check"
+    PAGE = "./.github/actions/new-page"
+    # The three builds of the site, and under which name each is handed to `assemble`.
+    BUILDS: ClassVar[dict[str, str]] = {
+        "build-release": "site-release",
+        "build-old": "site-old",
+        "build-main": "site-main",
+    }
+
+    def action(self, name: str) -> dict[str, Any]:
+        read: dict[str, Any] = yaml.safe_load((self.ACTIONS / name / "action.yml").read_text())
+        return read
 
     def steps(self, job: dict[str, Any]) -> list[str]:
         return [str(step.get("uses", "")) for step in job["steps"]]
 
-    def test_ci_and_the_deploy_run_the_same_recipe(self) -> None:
-        self.assertIn(self.ACTION, self.steps(JOBS["page"]))
-        self.assertIn(self.ACTION, self.steps(self.DEPLOY["build-new-game"]))
-
-    def test_the_deploy_keeps_the_page_only_after_it_was_tried(self) -> None:
-        job = self.DEPLOY["build-new-game"]
-        steps = self.steps(job)
-        tried = steps.index(self.ACTION)
-        kept = [n for n, step in enumerate(job["steps"]) if step.get("with", {}).get("name") == "site-new-game"]
-        self.assertEqual(len(kept), 1)
-        self.assertGreater(kept[0], tried)
-        # A step that runs after a failure would keep a page that did not pass.
-        for step in (job["steps"][tried], job["steps"][kept[0]]):
-            self.assertNotIn("if", step)
-            self.assertNotIn("continue-on-error", step)
-        self.assertNotIn("continue-on-error", job)
-
-    def test_the_game_that_is_played_is_published_whatever_the_new_page_came_to(self) -> None:
-        assemble = self.DEPLOY["assemble"]
-        self.assertNotIn("build-new-game.result", assemble["if"])
-        fetch = [step for step in assemble["steps"] if step.get("with", {}).get("name") == "site-new-game"]
-        self.assertEqual(fetch[0]["if"], "needs.build-new-game.result == 'success'")
-        for step in assemble["steps"]:
-            if step.get("id") in ("new_game", "kept_page") or "new game" in step.get("name", ""):
-                self.assertTrue(step["continue-on-error"], step["name"])
-
-
-class KeptPageTests(unittest.TestCase):
-    """The last page of the new game that passed stays up where a deploy has none of its own."""
-
-    JOBS = NewPageTests.DEPLOY
-    PAGE = "game/target/page/game"
-
-    def step(self, job: str, uses: str) -> dict[str, Any]:
-        steps: list[dict[str, Any]] = self.JOBS[job]["steps"]
-        found = [step for step in steps if step.get("uses", "").startswith(uses)]
-        self.assertEqual(len(found), 1, uses)
+    def keeping(self, job: str) -> int:
+        """Where `job` hands its build to `assemble`."""
+        steps = self.DEPLOY[job]["steps"]
+        found = [n for n, step in enumerate(steps) if step.get("with", {}).get("name") == self.BUILDS[job]]
+        self.assertEqual(len(found), 1, job)
         return found[0]
 
-    def test_a_page_is_kept_only_after_it_passed_and_under_its_builds_name(self) -> None:
-        job = self.JOBS["build-new-game"]
-        save = self.step("build-new-game", "actions/cache/save@")
-        self.assertEqual(save["with"], {"path": self.PAGE, "key": "new-game-page-${{ needs.plan.outputs.main }}"})
-        tried = next(n for n, step in enumerate(job["steps"]) if step.get("uses") == NewPageTests.ACTION)
-        self.assertGreater(job["steps"].index(save), tried)
-        self.assertNotIn("if", save, "a step that runs after a failure would keep a page that did not pass")
-        self.assertTrue(save["continue-on-error"], "a cache that cannot be saved costs this deploy nothing")
+    def making(self, job: str) -> dict[str, Any]:
+        """The step of `job` that builds its page."""
+        step: dict[str, Any] = self.DEPLOY[job]["steps"][self.steps(self.DEPLOY[job]).index(self.RECIPE)]
+        return step
 
-    def test_the_kept_page_is_restored_where_it_was_saved_and_only_where_there_is_no_new_one(self) -> None:
-        save = self.step("build-new-game", "actions/cache/save@")
-        restore = self.step("assemble", "actions/cache/restore@")
-        self.assertEqual(restore["if"], "steps.new_game.outcome != 'success'")
-        # GitHub finds a cache only under the path it was saved from.
-        self.assertEqual(restore["with"]["path"], save["with"]["path"])
-        self.assertEqual(restore["with"]["restore-keys"], "new-game-page-")
-        self.assertTrue(save["with"]["key"].startswith(restore["with"]["restore-keys"]))
-        steps = self.JOBS["assemble"]["steps"]
-        fetch = next(step for step in steps if step.get("id") == "new_game")
-        self.assertEqual(fetch["with"], {"name": "site-new-game", "path": self.PAGE})
-        layout = next(step for step in steps if step.get("name") == "Lay out the site")
-        self.assertIn(f"--new-game {self.PAGE} ", layout["run"])
-        self.assertLess(steps.index(restore), steps.index(layout))
+    def test_every_build_is_made_by_the_action_of_its_own_tree_and_kept_only_after_it(self) -> None:
+        for name in self.BUILDS:
+            with self.subTest(name):
+                job = self.DEPLOY[name]
+                made = self.steps(job).index(self.RECIPE)
+                checkout = next(n for n, uses in enumerate(self.steps(job)) if uses.startswith("actions/checkout@"))
+                self.assertLess(checkout, made, "a local action is read from what is checked out")
+                self.assertGreater(self.keeping(name), made)
+                # A step that runs after a failure would keep a page that did not pass.
+                self.assertNotIn("continue-on-error", job["steps"][made])
+                self.assertNotIn("if", job["steps"][self.keeping(name)])
+                self.assertNotIn("continue-on-error", job)
 
-    def test_a_tags_deploy_neither_builds_lays_out_nor_keeps_a_page(self) -> None:
-        self.assertEqual(self.JOBS["plan"]["if"], "github.ref_type == 'branch'")
-        self.assertIn("plan", self.JOBS["build-new-game"]["needs"])
-        self.assertIn("build-release", self.JOBS["assemble"]["needs"])
-        self.assertEqual(self.JOBS["build-release"]["needs"], "plan")
+    def test_the_action_takes_a_name_and_a_channel_and_leaves_the_page_in_build_web(self) -> None:
+        recipe = self.action("web-browser-check")
+        self.assertEqual(list(recipe["inputs"]), ["release-tag", "channel"])
+        self.assertEqual(recipe["inputs"]["channel"]["default"], "release")
+        steps = recipe["runs"]["steps"]
+        self.assertEqual(steps[0]["uses"], self.PAGE)
+        self.assertEqual(
+            steps[0]["with"],
+            {
+                "build-name": "${{ inputs.release-tag }}",
+                "channel": "${{ inputs.channel }}",
+                "pictures": "${{ runner.temp }}/browser-result",
+            },
+        )
+        self.assertIn("cp -R game/target/page/game build/web", steps[1]["run"])
+        self.assertIn(self.PAGE, self.steps(JOBS["page"]), "CI builds and tries the page by the same recipe")
 
-    def say(self, kept: str, came_to: str, has_page: bool) -> tuple[str, bool]:
-        """Runs the step that names the page shown, and answers with its summary and whether a page is left."""
-        called = "Say which page of the new game is shown"
-        step = next(s for s in self.JOBS["assemble"]["steps"] if s.get("name") == called)
-        self.assertEqual(step["if"], "steps.new_game.outcome != 'success'")
+    def built_with(self, channel: str) -> dict[str, str]:
+        """Runs the page's build step of the action and answers with what the compile was told."""
+        steps = self.action("new-page")["runs"]["steps"]
+        step = next(s for s in steps if "game.sh page" in s.get("run", ""))
+        self.assertEqual(step["env"], {"NAPPY_BUILD": "${{ inputs.build-name }}", "CHANNEL": "${{ inputs.channel }}"})
         with tempfile.TemporaryDirectory() as folder:
-            page = Path(folder) / self.PAGE
-            if has_page:
-                page.mkdir(parents=True)
-                (page / "index.html").write_text("a page")
-            summary = Path(folder) / "summary"
-            env = {"PATH": os.environ["PATH"], "KEPT": kept, "CAME_TO": came_to, "GITHUB_STEP_SUMMARY": str(summary)}
-            ran = subprocess.run(["bash", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            tools = Path(folder) / "tools"
+            tools.mkdir()
+            (tools / "game.sh").write_text("#!/usr/bin/env bash\nenv | grep '^NAPPY_' > told\n")
+            (tools / "game.sh").chmod(0o755)
+            # A `git` that says which commit is asked about: the step asks nothing else of it.
+            stub = Path(folder) / "git"
+            stub.write_text('#!/usr/bin/env bash\n[[ "$*" == "rev-parse --short HEAD" ]] && echo ab12cd3\n')
+            stub.chmod(0o755)
+            env = {"PATH": f"{folder}:{os.environ['PATH']}", "NAPPY_BUILD": "v0.30.0", "CHANNEL": channel}
+            ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, ran.stderr)
-            self.assertIn("::warning::", ran.stdout)
-            return summary.read_text(), (page / "index.html").is_file()
+            return dict(line.split("=", 1) for line in (Path(folder) / "told").read_text().splitlines())
 
-    def test_the_kept_page_is_named_by_its_build(self) -> None:
-        said, is_shown = self.say("new-game-page-v0.30.0-4-gab12cd3", "failure", True)
-        self.assertIn("build v0.30.0-4-gab12cd3", said)
-        self.assertTrue(is_shown)
+    def test_a_page_is_told_its_version_commit_and_channel(self) -> None:
+        said = {"NAPPY_BUILD": "v0.30.0", "NAPPY_COMMIT": "ab12cd3"}
+        self.assertEqual(self.built_with("rc"), {**said, "NAPPY_CHANNEL": "rc"})
+        self.assertEqual(self.built_with(""), said, "no channel is said for a build that is not published")
 
-    def test_with_no_page_kept_or_a_cache_that_has_gone_the_page_is_left_out_and_said(self) -> None:
-        for has_leftovers in (False, True):
-            with self.subTest(has_leftovers=has_leftovers):
-                said, is_shown = self.say("", "cancelled", has_leftovers)
-                self.assertIn("left out", said)
-                self.assertFalse(is_shown, "what a broken download or restore left behind is not published")
+    def test_main_is_the_candidate_and_the_root_and_the_old_game_are_releases(self) -> None:
+        self.assertEqual(self.making("build-main")["with"]["channel"], "rc")
+        for name, output in (("build-release", "release"), ("build-old", "old")):
+            self.assertEqual(self.making(name)["with"], {"release-tag": f"${{{{ needs.plan.outputs.{output} }}}}"})
+
+    def test_the_old_games_build_is_the_roots_steps_with_its_own_tag(self) -> None:
+        def as_the_roots(step: dict[str, Any]) -> str:
+            text = json.dumps(step, sort_keys=True)
+            text = re.sub(r"outputs\.old\b", "outputs.release", text)
+            for old, root in (
+                ("outputs.old_commit", "outputs.release_commit"),
+                ("site-old", "site-release"),
+                ("old-web-browser", "release-web-browser"),
+                ("the old game", "the root's release"),
+            ):
+                text = text.replace(old, root)
+            return text
+
+        roots = [json.dumps(step, sort_keys=True) for step in self.DEPLOY["build-release"]["steps"]]
+        self.assertEqual([as_the_roots(step) for step in self.DEPLOY["build-old"]["steps"]], roots)
+
+    def test_an_unchanged_tag_is_built_once_and_found_by_either_job(self) -> None:
+        for name, output in (("build-release", "release"), ("build-old", "old")):
+            commit = f"{output}_commit"
+            key = f"site-release-${{{{ needs.plan.outputs.{output} }}}}-${{{{ needs.plan.outputs.{commit} }}}}"
+            with self.subTest(name):
+                caches = [s for s in self.DEPLOY[name]["steps"] if s.get("uses", "").startswith("actions/cache/")]
+                expected = {"path": "${{ runner.temp }}/site-release", "key": key}
+                self.assertEqual([c["with"] for c in caches], [expected, expected])
+
+    def test_the_old_game_holds_nothing_back(self) -> None:
+        assemble = self.DEPLOY["assemble"]
+        self.assertEqual(assemble["needs"], ["plan", "build-release", "build-main", "build-old"])
+        self.assertNotIn("build-old", assemble["if"])
+        fetch = next(s for s in assemble["steps"] if s.get("with", {}).get("name") == "site-old")
+        self.assertEqual(fetch["if"], "needs.build-old.result == 'success'")
+        layout = next(s for s in assemble["steps"] if s.get("name") == "Lay out the site")
+        self.assertIn(f"--old {fetch['with']['path']}", layout["run"])
+
+    def test_a_tags_deploy_builds_no_page(self) -> None:
+        self.assertEqual(self.DEPLOY["plan"]["if"], "github.ref_type == 'branch'")
+        for name in self.BUILDS:
+            self.assertEqual(self.DEPLOY[name]["needs"], "plan", name)
+
+    def test_every_answer_a_job_reads_of_the_plan_is_one_the_plan_gives_and_checks(self) -> None:
+        text = (WORKFLOWS / "deploy.yml").read_text()
+        given = set(self.DEPLOY["plan"]["outputs"])
+        self.assertEqual(set(re.findall(r"needs\.plan\.outputs\.(\w+)", text)), given)
+        checked = next(s["run"] for s in self.DEPLOY["plan"]["steps"] if s.get("id") == "site")
+        self.assertEqual(set(re.findall(r"'(\w+)=", checked)), given)
 
 
 class LocalRunTests(unittest.TestCase):

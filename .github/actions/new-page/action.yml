@@ -1,7 +1,11 @@
-# The page of the new game in Rust, built and tried: the one recipe `ci.yml`'s `page` job and `deploy.yml`'s
-# `build-new-game` job both run, so the page CI passes is built and played the way the one the deploy publishes is.
-# The caller checks out the tree first and, where this fails, keeps `${{ runner.temp }}/new-page-result` (the pictures
-# and the page's log). The page is left in game/target/page/game.
+# The page of the game in Rust, built and tried: the one recipe `ci.yml`'s `page` job runs and the deploy runs through
+# .github/actions/web-browser-check, so the page CI passes is built and played the way the one the deploy publishes is.
+# The caller checks out the tree first and, where this fails, keeps the folder `pictures` names (the pictures and the
+# page's log). The page is left in game/target/page/game.
+#
+# **What the page is told of its build is handed over here and nowhere else**, as variables of the compile:
+# NAPPY_BUILD (the version), NAPPY_COMMIT (the short commit of the tree) and NAPPY_CHANNEL (the input `channel`,
+# unset where none is given).
 name: new-page
 description: Build the new game's page with tools/game.sh and play it in the runner's Chrome.
 
@@ -9,12 +13,17 @@ inputs:
   build-name:
     description: The name of the build, which the page's figures and faults carry.
     required: true
-  size-may-exceed:
+  channel:
     description: >-
-      `true` where a page that downloads more than its bound before she can walk is only said (the deploy:
-      it still starts), `false` where it fails (CI).
+      Where the page is published, `release` or `rc`; empty for a build that is not published.
     required: false
-    default: 'false'
+    default: ''
+  pictures:
+    description: >-
+      The folder for the pictures and the page's log; `new-page-result` in the runner's temporary folder where
+      it is left out.
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -46,22 +55,29 @@ runs:
       shell: bash
       env:
         NAPPY_BUILD: ${{ inputs.build-name }}
-      run: ./tools/game.sh page
+        CHANNEL: ${{ inputs.channel }}
+      run: |
+        NAPPY_COMMIT="$(git rev-parse --short HEAD)"
+        export NAPPY_COMMIT
+        if [[ -n "$CHANNEL" ]]; then
+          export NAPPY_CHANNEL="$CHANNEL"
+        fi
+        ./tools/game.sh page
 
     - name: Play the page of the new game in Chrome
       shell: bash
       env:
-        SIZE_MAY_EXCEED: ${{ inputs.size-may-exceed }}
+        PICTURES: ${{ inputs.pictures }}
       run: |
-        args=(--browser /usr/bin/google-chrome --pictures "$RUNNER_TEMP/new-page-result")
-        if [[ "$SIZE_MAY_EXCEED" == true ]]; then
-          args+=(--size-may-exceed)
-        fi
-        node game/crates/the-game/page/try.mjs "${args[@]}"
+        node game/crates/the-game/page/try.mjs --browser /usr/bin/google-chrome \
+          --pictures "${PICTURES:-$RUNNER_TEMP/new-page-result}"
 
     # What only a browser shows of a kept run: it is there after the page is closed (kept.mjs says the rest).
     - name: Close the page of the new game and open it again
       shell: bash
+      env:
+        PICTURES: ${{ inputs.pictures }}
       run: |
-        mkdir -p "$RUNNER_TEMP/new-page-result/kept"
-        node game/crates/the-game/page/kept.mjs --browser /usr/bin/google-chrome --pictures "$RUNNER_TEMP/new-page-result/kept"
+        kept="${PICTURES:-$RUNNER_TEMP/new-page-result}/kept"
+        mkdir -p "$kept"
+        node game/crates/the-game/page/kept.mjs --browser /usr/bin/google-chrome --pictures "$kept"
