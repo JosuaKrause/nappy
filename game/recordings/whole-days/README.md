@@ -11,15 +11,19 @@ game/recordings/whole-days/days.py compare FOLDER    # the new game plays them, 
 ```
 
 `compare` ends with 0 only where nothing differs but what `differs.tsv` has with its reason. The walks are too large for the
-repository, 5 to 25 MB packed each: `again` writes their sums into `large.sha256`, and `compare` refuses a walk that has none there. The three walks in `../steps/small`
-are played by every check.
+repository, 5 to 35 MB packed each: `again` writes their sums into `large.sha256`, and `compare` refuses a walk that has none there.
+**Every check plays `small/`**, which `days.py small` cuts out of them: `small.tsv` says after how many steps and what each is
+there for, and `runner-and-comparer/tests/small_walks/whole_days.rs` holds them.
 
 **Compared in every step:** she and the camera, the baby, the day, the orders to her, the walkers, the cars, the events, the
-warnings, what is told, what is drawn (by `../steps/seen.py`, as somebody who looks sees it), and the run's log.
+warnings, what is told, what is drawn (by `../steps/seen.py`, as somebody who looks sees it), and the run's log. At the day's
+end the run it leaves, number by number of the save.
 
 **Not compared:** the ground that is laid shut, the random draws and the answers at the seams, which the new game does not
 say; the light over the world, which is no quantity of what is drawn; sound, which the new game does not have.
 **That she, the camera and what is given are the same proves nothing**, since she is put where the recording has her.
 
-**A day is walked with `--invincible`**, so that she comes home: the clock stands, nothing charges the meter and nothing ends
-the day. How a day is lost is on none of them.
+**The fourteen days of the two cities are walked with `--invincible`**, so that she comes home: the clock stands, nothing charges
+the meter and nothing ends the day. **The walks named `lost-…` are not**: each ends in another loss, and the morning after one
+begins on the run it leaves, behind her door, in both games as a page opened again begins. How the next morning comes up in a
+page that stays open is on none.

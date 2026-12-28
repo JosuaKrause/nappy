@@ -5,6 +5,7 @@
     game/recordings/whole-days/days.py again FOLDER [NAME...]     # it walks them once more: both have to be the same
     game/recordings/whole-days/days.py sums FOLDER [NAME...]      # holds what FOLDER has to large.sha256
     game/recordings/whole-days/days.py compare FOLDER [NAME...]   # the new game plays them, her place given; the table
+    game/recordings/whole-days/days.py small FOLDER [NAME...]     # cuts those of small.tsv out, for every check
 
 `record` writes FOLDER/NAME.walk.gz with every step whole, FOLDER/NAME.log.gz, the lines of the run's log, and
 FOLDER/NAME.run.gz, the run the day leaves in the form of a save, on which a walk that comes after it begins. `again`
@@ -21,6 +22,7 @@ import gzip
 import hashlib
 import json
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -38,6 +40,7 @@ SUMS = HERE / "large.sha256"
 UNSAID = "ground written,draws,answers"
 OF_A_GROUP = re.compile(r'^  "(?P<group>[^"]+)": (?P<things>\d+) things in (?P<steps>\d+) steps(?P<rest>.*)$')
 DIFFERING = re.compile(r"; (?P<many>\d+) of \d+ steps differ, the first is (?P<first>\d+)")
+WIDTHS = {"u8": 1, "u32": 4, "i32": 4, "f32": 4, "f64": 8, "word": 4}
 ALL_STEPS = "1-99999"
 # The kinds of line in a log that measure the machine.
 OF_THE_CLOCK = b"texture", b"frame"
@@ -209,6 +212,65 @@ def log_of(said: str) -> Group:
     return Group(both, 0, max(old, new), 0, said.splitlines()[1:])
 
 
+@dataclass(frozen=True)
+class Cut:
+    name: str
+    steps: int
+    """After how many steps it is cut, 0 for the whole walk."""
+
+
+def cut(walk: bytes, most: int) -> bytes:
+    """A walk whose steps are all whole, made small: `given` whole, a fingerprint of each group both games say but the
+    picture, which is never the same to the last thing, and nothing of the rest (../steps/README.md has the form)."""
+    head_ends = 12 + struct.unpack_from("<I", walk, 8)[0]
+    lines = walk[12:head_ends].decode().split("\n")
+    rows = [line.split("\t") for line in lines if line.startswith("group\t")]
+    groups = [(row[1], sum(WIDTHS[quantity.rsplit(":", 1)[1]] for quantity in row[2:])) for row in rows]
+    has = next(int(line.split("\t")[1]) for line in lines if line.startswith("steps\t"))
+    most = most or has
+    lines = [f"steps\t{most}" if line.startswith("steps\t") else line for line in lines]
+    head = "\n".join(lines).encode()
+    made = bytearray(walk[:8] + struct.pack("<I", len(head)) + head)
+    at, written = head_ends, 0
+    while walk[at : at + 1] != b"E" and written < most:
+        if walk[at : at + 1] == b"W":
+            at += 7 + struct.unpack_from("<H", walk, at + 5)[0]
+            continue
+        made += walk[at : at + 5]
+        at += 5
+        written += 1
+        for name, size in groups:
+            kept, many = walk[at], struct.unpack_from("<I", walk, at + 1)[0]
+            if kept != 1:
+                raise RuntimeError(f"{name} is not whole in step {written}")
+            whole = walk[at + 1 : at + 5 + many * size]
+            at += 5 + many * size
+            if name == "given":
+                made += b"\x01" + whole
+            elif name in (*UNSAID.split(","), "drawn"):
+                made += b"\x02"
+            else:
+                made += b"\x00" + whole[:4] + hashlib.md5(whole).digest()[:8]
+    if written < most:
+        raise RuntimeError(f"it has {written} steps and not {most}")
+    made += b"E" + struct.pack("<I", written)
+    return bytes(made) + hashlib.md5(made).digest()
+
+
+def make_small(folder: Path, wanted: list[Day]) -> bool:
+    cuts = {row[0]: Cut(row[0], int(row[1])) for row in rows(HERE / "small.tsv")}
+    for day in wanted:
+        if (of_it := cuts.get(day.name)) is None:
+            continue
+        found = kept(folder, day)
+        found[f"{day.name}.walk"] = cut(found[f"{day.name}.walk"], of_it.steps)
+        for name, data in found.items():
+            # The log and the run left are of the whole day.
+            if name.endswith(".walk") or of_it.steps == 0:
+                (HERE / "small" / f"{name}.gz").write_bytes(gzip.compress(data, 9, mtime=0))
+    return True
+
+
 def told_flat(thing: object, name: str = "") -> dict[str, object]:
     """Each number and word of a save by its way through the save."""
     if isinstance(thing, dict):
@@ -310,6 +372,7 @@ COMMANDS: dict[str, Callable[[Path, list[Day]], bool]] = {
     "again": again,
     "sums": is_as_recorded,
     "compare": compare,
+    "small": make_small,
 }
 
 
