@@ -31,6 +31,7 @@ pub fn play(city_seed: i64, run_seed: i64, query: &str) -> Play {
         opens: Opens::OnHerWalk,
         clock: Rc::new(StandsStill),
         steps_before: STEPS_BEFORE_THE_FIRST_DAY,
+        log: Default::default(),
     };
     Play::begin(plays, config, made, run, city, query)
 }

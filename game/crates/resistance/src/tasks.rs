@@ -617,6 +617,11 @@ impl ResistanceTasks {
             .map(|offer| offer.at)
     }
 
+    /// Where she would touch what is on offer, the mark or its task, as it stands now, for the log.
+    pub fn contact_stands_at(&self) -> Option<Vec2> {
+        self.open().map(|offer| offer.at)
+    }
+
     /// How long the day's mark has been on offer, in seconds, which its picture's strength goes by.
     pub fn pulsed_for(&self) -> f64 {
         match &self.today {

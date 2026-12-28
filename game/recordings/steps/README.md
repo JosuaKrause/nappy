@@ -64,9 +64,8 @@ all of its lines, one after the other: turn, line and number, 13 bytes each.
 ## What the resistance sent
 
 Beside each recording lies `NAME.sent`: what the old game's resistance sent among the live events, the neighbor who leaves
-for work each morning and who waits at a task. **It stands in for the resistance's tasks as long as the new game has none**
-(`steps play WALK OUT --sent NAME.sent`), so that the crowd round who was sent and everything behind them can be compared,
-and goes with the first task of its own. The neighbor who leaves for work is the new game's own: the runner leaves him out. A line has four cells with tabs between: the step, 0 for the dawn; what was
+for work each morning and who waits at a task. The new game sends them itself, so nothing of
+it is handed to it: the file says whom to look for where two walks differ. A line has four cells with tabs between: the step, 0 for the dawn; what was
 done; a word; and places, each part the four bytes of an `f32` in hex, the lowest first.
 
 | What | Word | Places |
@@ -263,8 +262,8 @@ What it holds:
 | `coat` | 0 for a picture whose sheet holds numbers in place of colors, -1 for every other |
 | `tint` | the call's color times that of everything it is a part of. The rim round what excites her has its glow's; a picture that fades from corner to corner is as strong as at its strongest |
 
-- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) the feet, level where the engine
-  takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
+- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) and on `Warning`, where the
+  engine orders them the same way, the feet, level where the engine takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
   `CanvasLayer` stands in place of the feet. **On every other layer the order is the tree's**, though the engine lets a
   shadow follow its owner's feet: which of two shadows lies on the other shows nowhere, since all are one color.
   **The rim round what excites her lies right behind its owner, on the owner's layer** (`EntityHalo`), and not on `Halo`.
@@ -298,7 +297,7 @@ the fixtures and her stand there from the first page on, each with its place.
 
 ```sh
 game/recordings/steps/record.sh old.walk day-01 --whole 1-1201 --once -- --seed 4242 --day 1 --route calm,home --invincible
-tools/game.sh steps play old.walk new.walk --sent old.walk.sent --whole 1-1201
+tools/game.sh steps play old.walk new.walk --whole 1-1201
 game/recordings/steps/seen.py old.walk new.walk
 ```
 
@@ -551,3 +550,10 @@ and its answers whole would be some hundred. gzip takes it to a quarter. What is
 to 420 things in a step, up to 22 KB if it were whole, and as a fingerprint it is thirteen bytes; to put the list together
 takes a fifth of the time. The old game plays 12 to 15 steps a second while it writes, so such a day takes seven to nine
 minutes, and twice that since it is played twice.
+
+## The log of a walk
+
+`record.sh FILE NAME --log` writes the lines of the old game's run log beside the walk (`FILE.log.txt`), and `tools/game.sh
+steps play --log FILE` those of the new one. The walks of `small.tsv` have theirs packed in `small/NAME.log.gz`, and the test
+`small_walks` of `runner-and-comparer` holds the new game's to them, line for line, without the kinds the new log leaves out
+and what the old route rig says of itself. A section's head is laid out otherwise than in a real log.
