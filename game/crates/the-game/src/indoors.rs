@@ -1,11 +1,12 @@
 //! The escape's building as the root holds it: the other world she walks in, with its doors, its night and its rooms.
 //!
-//! It is made as she first goes in and kept for the sitting: a section lost in it begins again in the same one. **Once she is
+//! It is made each time she goes in: a section lost in it begins again with nothing of the last try on its ground. **Once she is
 //! out nothing asks it for walls, ground or a picture**, since it lies on the same places as the city's northern streets.
 //! What is left of it then is the black of its last door over the screen.
 
 use base::{Color, Vec2};
 use escape_building::{Building, Doors, Night, Rooms, ground_for_the_baby, light_over};
+use facts::WorldMap as _;
 use paint::{DrawList, Layer, Pictures, Shape};
 use ports::{GroundForTheBaby, Told};
 use rows::RunConfig;
@@ -33,8 +34,9 @@ impl Indoors {
         }
     }
 
-    /// She sets out in it, the first time or again.
+    /// She sets out in it, the first time or again. What stood in its way on the last try is gone.
     pub fn she_goes_in(&mut self) {
+        self.building = Building::new(self.building.ground_rule().clone());
         self.is_she_in = true;
         self.night.begin(self.seed);
         self.doors.clear();

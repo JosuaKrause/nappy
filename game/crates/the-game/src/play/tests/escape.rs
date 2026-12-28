@@ -457,18 +457,19 @@ fn a_bang_outside_is_seen_in_the_windows() {
     assert_ne!(picture(&mut play, 1.0).now().light, dark);
 }
 
-/// Everything in the building lives from the first step on, wherever in it she is.
+/// Everything in the building is there from the first step on, wherever in it she is: the rat of the basement runs while she
+/// stands at her door.
 #[test]
-fn the_steam_of_the_basement_goes_while_she_is_at_her_door() {
+fn what_is_in_the_basement_lives_while_she_is_at_her_door() {
     let mut play = escape("start-escape=1");
     continue_on(&mut play);
-    let mut steams = 0;
-    for _ in 0..90 {
-        go(&mut play, Vec2::ZERO, false);
-        let is_steam = |told: &&Told| matches!(told, Told::EventActivated(_, "basement_steam"));
-        steams += play.told().iter().filter(is_steam).count();
-    }
-    assert!(steams > 0);
+    let living = play.events.living();
+    let is_rat = |id: &facts::EventId| {
+        living
+            .now(*id)
+            .is_some_and(|event| event.row.id() == "alley_mouse")
+    };
+    assert!(living.ids().iter().any(is_rat));
 }
 
 /// The basement gives nothing back and the lobby does.
@@ -612,4 +613,18 @@ fn the_log_names_each_section() {
             "{lines:?}"
         );
     }
+}
+
+/// What comes again by its own clock does so in the building: the bombs fall outside while she stands at her door.
+#[test]
+fn the_bombs_fall_by_their_own_clock() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    let mut bombs = 0;
+    for _ in 0..1800 {
+        go(&mut play, Vec2::ZERO, false);
+        let is_bomb = |told: &&Told| matches!(told, Told::EventActivated(_, "finale_explosion"));
+        bombs += play.told().iter().filter(is_bomb).count();
+    }
+    assert!(bombs > 1, "{bombs} in a minute");
 }

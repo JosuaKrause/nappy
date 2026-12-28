@@ -5,6 +5,7 @@ use super::*;
 use crate::words::run_config;
 use facts::WorldMap as _;
 use paint::{FakePictures, PictureNow};
+use ports::HoldsGround as _;
 
 const PICTURE: f64 = 1.0 / 60.0;
 
@@ -67,6 +68,20 @@ fn a_try_goes_through_no_door_of_the_last_one() {
     here.she_goes_in();
     let start = here.building().start();
     fades(&mut here, start);
+}
+
+/// What a lost try left standing in the way is gone from the next one.
+#[test]
+fn a_try_finds_the_ground_free() {
+    let mut here = indoors();
+    let start = here.building().start();
+    let tile = here.building().world_to_tile(start);
+    let owner = facts::BodyOwner::Plan(facts::PlanId(0));
+    let building = here.walked_mut().expect("she is in it");
+    building.obstruct(owner, &[tile], None);
+    assert!(here.building().is_obstructed(tile));
+    here.she_goes_in();
+    assert!(!here.building().is_obstructed(tile));
 }
 
 /// A bang outside lights the windows of the part she is in, and nothing else that is told does.

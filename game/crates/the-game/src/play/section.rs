@@ -228,8 +228,6 @@ impl Play {
                 Told::CameThroughADoor { at, look, black } => {
                     let orders = [HerOrder::ResetAt(at, look), HerOrder::Detain(black)];
                     self.day.her.carry_out(&orders);
-                    // Drawn between two steps she would slide through the wall.
-                    self.moved = Moved::default();
                 }
                 Told::ReachedTheExit => {
                     self.day.flow.reach_the_exit();
