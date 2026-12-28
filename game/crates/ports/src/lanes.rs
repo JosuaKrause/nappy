@@ -178,6 +178,18 @@ pub struct Streets<'a> {
     pub moves: &'a mut Moves,
 }
 
+/// What keeps somebody of the crowd where they are.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct KeptBy {
+    /// He is on his way into a hut, in it or on his way out.
+    pub at_a_hut: bool,
+    pub inside_a_hut: bool,
+    /// He waits at a curb for a car or for the light.
+    pub at_a_curb: bool,
+    /// A car stands for her, or brakes to.
+    pub for_her: bool,
+}
+
 /// One body of the crowd, from its making until the crowd lets it go.
 ///
 /// Whatever changes it makes [`CrowdBody::now`] anew before it returns.
@@ -204,6 +216,9 @@ pub trait CrowdBody: Gives {
     /// ([`Traffic::stands_before_a_car`]). They have another velocity from now on, which the next car asked and what she
     /// gets of them go by.
     fn hear_of_the_cars(&mut self, streets: &Streets<'_>);
+    /// Every body has had its step, and the line before a hut may have moved up behind this walker's own: he goes on from
+    /// where he stood, which is his velocity from now on. It is what the baby hears of him before he steps again.
+    fn hear_of_the_line(&mut self, streets: &Streets<'_>);
     /// The caret over it is worked out ([`CrowdSeen::caret`]), for a car: from whether its way strikes her and from
     /// [`crate::expected_impact`], both for where she stood in the last picture ([`AllThatLands::her`]). The keeper calls
     /// it after its step; a body no picture has met yet is handed `None` and has no caret.
@@ -243,6 +258,10 @@ pub trait CrowdBody: Gives {
     /// It gives a burst of excitement: a bump, a horn, a crash. One under way is begun anew.
     fn startle(&mut self, burst: Burst);
     fn is_startled(&self) -> bool;
+    /// What keeps it where it is, for whoever writes a step down.
+    fn is_kept(&self) -> KeptBy {
+        KeptBy::default()
+    }
     fn sounds_its_horn_at(&mut self, her: Vec2, seconds: f64) -> bool;
     /// Another car ran into it: it stands, and its horn goes on for twice as long.
     fn be_crashed_into(&mut self);
@@ -607,6 +626,9 @@ impl CrowdBody for FakeLaneBody {
     }
     fn hear_of_the_cars(&mut self, _streets: &Streets<'_>) {
         self.asked.push("hear_of_the_cars");
+    }
+    fn hear_of_the_line(&mut self, _streets: &Streets<'_>) {
+        self.asked.push("hear_of_the_line");
     }
     fn mark(&mut self, _city: CityNow<'_>, lands: Option<&AllThatLands>) {
         self.asked

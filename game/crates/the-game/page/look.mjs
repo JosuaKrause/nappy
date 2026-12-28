@@ -21,7 +21,10 @@ const USAGE = `usage: node look.mjs --browser CHROME [options]
   --ratio NUMBER       px of the picture for each px of the page; 1 where it is left out
   --touch              a phone: the page is told of a touchscreen
   --walk KEYS          keys held one after another, each with its milliseconds, two at once with a + between them:
-                       "ArrowLeft:800,ArrowUp+ArrowRight:400"; aslant she slides along houses and gets far
+                       "ArrowLeft:800,ArrowUp+ArrowRight:400"; aslant she slides along houses and gets far. Stand:500 holds none.
+                       Space, Enter and Escape are pressed for a moment, and Tap@640@300:500 is a tap or a click on that place
+                       of the page, each followed by its milliseconds
+  --each FILE          a picture after each of them, FILE-01.png and on
   --long FILE.json     what each picture of the walk that took over 50 ms was busy with, and the browser's whole trace of
                        it in FILE.json, which chrome://tracing shows
   --first FILE.png     the picture before the walk
@@ -32,7 +35,7 @@ const USAGE = `usage: node look.mjs --browser CHROME [options]
                        some runs, whatever the page is
   --log                prints the page's log as well`;
 const refuse = (what) => { console.error(`look.mjs: ${what}\n${USAGE}`); process.exit(2); };
-const TAKE_A_VALUE = ['--browser', '--query', '--size', '--ratio', '--walk', '--first', '--picture', '--long'];
+const TAKE_A_VALUE = ['--browser', '--query', '--size', '--ratio', '--walk', '--first', '--picture', '--each', '--long'];
 const TAKE_NONE = ['--touch', '--slow', '--card', '--log'];
 const words = process.argv.slice(2), asked = {};
 if (words.includes('--help') || words.includes('-h')) { console.log(USAGE); process.exit(0); }
@@ -49,7 +52,10 @@ const ratio = Number(asked.ratio ?? 1);
 if (!(ratio > 0)) refuse(`no ratio: ${asked.ratio}`);
 const walk = (asked.walk ?? '').split(',').filter(Boolean).map((one) => {
   const [named, ms] = one.split(':'), keys = named.split('+');
-  return keys.every((key) => /^Arrow(Left|Right|Up|Down)$/.test(key)) && Number(ms) > 0 ? { keys, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
+  const tap = /^Tap@(\d+)@(\d+)$/.exec(named);
+  if (tap && Number(ms) > 0) return { keys: [], tap: [Number(tap[1]), Number(tap[2])], ms: Number(ms) };
+  if (/^(Space|Enter|Escape)$/.test(named) && Number(ms) > 0) return { keys, isBrief: true, ms: Number(ms) };
+  return (named === 'Stand' || keys.every((key) => /^Arrow(Left|Right|Up|Down)$/.test(key))) && Number(ms) > 0 ? { keys: named === 'Stand' ? [] : keys, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
 });
 
 const page = join(dirname(fileURLToPath(import.meta.url)), '../../../target/page/game');
@@ -170,11 +176,23 @@ try {
   if (asksForStartTimes !== /^Since the page opened: city [0-9.]+ s, walking [0-9.]+ s$/.test(line)) throw new Error(`the line of the start's seconds: ${line}`);
   if (line) console.log(`${line}\n${await saved('save-start-times')}`);
   if (asked.long) await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'toplevel', 'blink.user_timing', 'v8', 'disabled-by-default-v8.gc', 'gpu'] } });
-  for (const { keys, ms } of walk) {
-    const press = (type) => Promise.all(keys.map((key) => send('Input.dispatchKeyEvent', { type, key, code: key })));
+  for (const [at, { keys, ms, tap, isBrief }] of walk.entries()) {
+    const press = (type) => Promise.all(keys.map((key) => send('Input.dispatchKeyEvent', { type, key: key === 'Space' ? ' ' : key, code: key })));
     await press('keyDown');
+    if (tap && asked.touch) {
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tap[0], y: tap[1] }] });
+      await wait(80);
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else if (tap) {
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: tap[0], y: tap[1], button: 'left', clickCount: 1 });
+    }
+    if (isBrief) {
+      await wait(80);
+      await press('keyUp');
+    }
     await wait(ms);
-    await press('keyUp');
+    if (asked.each) await keepThePicture(`${asked.each}-${String(at + 1).padStart(2, '0')}.png`);
+    if (!isBrief) await press('keyUp');
   }
   if (asked.long) {
     const all = new Promise((done) => { traced = done; });
@@ -185,7 +203,7 @@ try {
   }
   if (asked.picture) await keepThePicture(asked.picture);
   // Keys held for less than a busy machine takes for a picture walk her nowhere, so only a longer walk is held to it.
-  if (walk.reduce((all, { ms }) => all + ms, 0) >= 1000) {
+  if (walk.reduce((all, { ms, keys }) => all + (keys[0]?.startsWith('Arrow') ? ms : 0), 0) >= 1000) {
     for (let tries = 0; await startLine(); tries++) {
       if (tries === 50) throw new Error('she walks and the line of the start is still there');
       await wait(100);

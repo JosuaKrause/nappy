@@ -78,3 +78,24 @@ func bodies_centred_on(stretch: Rect2) -> Array[EventInstance]:
 	if Notes.listens(0):
 		_tell_now(its)
 	return its
+
+
+## Overrides EventManager.spawn_extra.
+func spawn_extra(def: EventDef, at: Vector2, path := PackedVector2Array()) -> EventInstance:
+	var sent := super(def, at, path)
+	Notes.sends("spawns", def.id(), PackedVector2Array([at, sent.facing_now()]) + path)
+	Notes.were_sent.append(sent.get_instance_id())
+	return sent
+
+
+## Overrides EventManager.draw_the_ground_round.
+func draw_the_ground_round(at: Vector2, reach: float) -> bool:
+	Notes.sends("draws", str(reach), PackedVector2Array([at]))
+	return super(at, reach)
+
+
+## Overrides EventManager.retire.
+func retire(instance: EventInstance) -> void:
+	if instance != null and is_instance_valid(instance):
+		Notes.sends("retires", str(Notes.were_sent.find(instance.get_instance_id())), PackedVector2Array())
+	super(instance)

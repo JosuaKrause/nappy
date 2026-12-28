@@ -8,7 +8,7 @@ use ports::StartMoment;
 use rows::texts;
 
 /// What reads the page's clock: milliseconds since the browser began to open the page.
-pub(crate) type Clock = fn() -> f64;
+pub type Clock = fn() -> f64;
 
 /// **Counted only where the page's address asks for it**, else no clock is read and nothing is shown. The figures are the
 /// page's first start's: once that is over the line goes and none comes again.

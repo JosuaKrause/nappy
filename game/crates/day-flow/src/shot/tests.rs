@@ -77,9 +77,25 @@ fn it_rests_then_travels_at_one_speed_and_arrives_once() {
 }
 
 #[test]
+fn a_picture_between_two_steps_shows_the_way_between_them() {
+    let mut shot = shot();
+    assert_eq!(shot.drawn_from(0.5), at(0.0, 0.0), "before the first step");
+    shot.step(3.0);
+    shot.step(1.0);
+    let seen = [0.0, 0.25, 1.0].map(|between| shot.drawn_from(between));
+    assert_eq!(seen, [at(0.0, 0.0), at(75.0, 0.0), at(300.0, 0.0)]);
+    while !shot.step(1.0) {}
+    shot.step(1.0);
+    let seen = [0.0, 1.0].map(|between| shot.drawn_from(between));
+    assert_eq!(seen, [at(900.0, 300.0); 2], "it rests at her door");
+}
+
+#[test]
 fn a_press_cuts_to_her_door_once() {
     let mut shot = shot();
     assert!(shot.cut_to_her_door());
+    let seen = [0.0, 1.0].map(|between| shot.drawn_from(between));
+    assert_eq!(seen, [at(900.0, 300.0); 2], "a cut and no way there");
     assert_eq!(shot.looks_at(), at(900.0, 300.0));
     assert!(!shot.cut_to_her_door() && !shot.step(1.0));
 }

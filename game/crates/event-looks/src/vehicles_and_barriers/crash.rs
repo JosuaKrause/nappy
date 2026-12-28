@@ -1,10 +1,11 @@
 //! Two cars that have met, their drivers and two who look on, the steam from the hoods and what lies on the road. The
-//! cars and each person sort at their own feet, so that she walks between them. Replaces
+//! cars and each person sort at their own feet, so that she walks between them. **The cars alone are what is loud**: no glow
+//! is round the people, the steam or the road. Replaces
 //! `src/events/simulation/views/crash_look.gd`.
 
 use crate::common::Stage;
 use base::{Rect, Vec2, sort};
-use paint::{DrawList, Drawn, Layer, Look, Pictures, Shape};
+use paint::{DrawList, Drawn, Layer, Look, PartOf, Pictures, Shape};
 use ports::EventSeen;
 use rows::car_crash::{self, Scene};
 
@@ -50,9 +51,9 @@ fn road(stage: &mut Stage<'_>, scene: &Scene) {
         let size = stage.pictures.region(picture).size;
         let on = Rect::at(stage.at - scene.middle_of_the_road(), size);
         let feet = stage.at.y();
-        stage
-            .list
-            .add(Drawn::new(Layer::Ground, feet, Shape::picture(picture, on)));
+        let mut marks = Drawn::new(Layer::Ground, feet, Shape::picture(picture, on));
+        marks.of = PartOf::ItsSurroundings;
+        stage.list.add(marks);
     }
 }
 
@@ -78,12 +79,16 @@ fn slices(stage: &mut Stage<'_>, scene: &Scene, now: f64) {
         let node = body + foot;
         if who == CARS {
             lay(stage, node, &scene.picture(), -foot - scene.middle());
+            let from = stage.list.drawn().len();
             let steam = scene.steam();
             lay(stage, node, &steam.picture(now), -foot - steam.middle());
+            stage.list.all_are(from, PartOf::ItsSurroundings);
             stage.caret_over(node - foot, scene.mark_foot(), node.y());
         } else {
             let one = &scene.people()[who];
+            let from = stage.list.drawn().len();
             lay(stage, node, &one.picture(now), -foot - one.middle());
+            stage.list.all_are(from, PartOf::ItsSurroundings);
         }
     }
 }

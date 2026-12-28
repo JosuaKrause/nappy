@@ -5,6 +5,7 @@
 use super::super::super::tests::bare_streets;
 use super::super::Body;
 use crate::walkers::{ClearGround, Field, Huts, Kit, Walker};
+use base::crowd_numbers;
 use base::{Cell, Rect, Vec2};
 use facts::{
     BodyOwner, CityMap, CityNow, CrowdLanes, GateId, MoveId, MoveProposal, Moves, Today,
@@ -903,6 +904,23 @@ fn who_is_placed_elsewhere_keeps_no_step_of_his_plan_in_his_picture() {
     assert!(travelled.abs() < 1.5 * PACE * STEP, "{travelled}");
 }
 
+/// A car too near the one ahead is moved back before its step. Its picture glides on from where the last step left it, and
+/// does not jump back first.
+#[test]
+fn who_is_moved_back_in_a_queue_is_drawn_from_where_the_last_step_left_it() {
+    let mut street = Street::new();
+    let mut body = street.walker(60.0, true);
+    street.goes_for(&mut body, STEP);
+    let was = body.seen().place;
+    street.with(|streets| body.nudge_back(streets, 6.0));
+    assert!(body.lane().place.distance_to(was) > 5.0);
+    street.goes_for(&mut body, STEP);
+    assert_eq!(body.seen().place_before, was);
+    let was = body.seen().place;
+    street.goes_for(&mut body, STEP);
+    assert_eq!(body.seen().place_before, was);
+}
+
 /// A standing thing pushes him aside, and there is no ground beside it: he stays before it and is not pressed into it.
 #[test]
 fn he_is_held_before_a_standing_thing_where_no_ground_is_beside_it() {
@@ -988,6 +1006,36 @@ fn between_two_bodies_he_takes_a_stride_before_he_turns_again() {
         let soonest = soonest.fold(f64::INFINITY, f64::min);
         assert!(soonest > stride - 2.0 * STEP, "{soonest} s of {stride}");
     }
+}
+
+/// The first of a line may leave it in his own step, behind the one who waits after him: that one goes on from then, and
+/// what she hears of him before he steps again is of somebody who walks.
+#[test]
+fn who_waits_behind_another_goes_on_once_that_one_has_left_the_line() {
+    let hut = GateId(0);
+    let mut street = Street::new();
+    let place = Street::at(&street.map, 200.0);
+    let first = InLine::Walker(WalkerId(100));
+    let mut body = (1..50)
+        .find_map(|number| {
+            let mut body = street.walker_at(number, place, Vec2::RIGHT, true);
+            // As far off as the second of a line stands, and not the first.
+            let ahead =
+                crowd_numbers::WALKER_DOOR_STOP_DISTANCE + crowd_numbers::WALKER_DOOR_QUEUE_SPACING;
+            street
+                .huts
+                .open_for_the_day(&[(hut, place + Vec2::new(ahead, 0.0))]);
+            street.huts.join(hut, first);
+            body.see_a_hut_ahead(Some((hut, ahead)));
+            street.with(|streets| body.keep_in_the_huts_line(streets, STEP));
+            body.is_kept().at_a_hut.then_some(body)
+        })
+        .expect("most of them are held there");
+    street.with(|streets| body.hear_of_the_line(streets));
+    assert_eq!(body.now().velocity, Vec2::ZERO);
+    street.huts.leave(hut, first);
+    street.with(|streets| body.hear_of_the_line(streets));
+    assert_eq!(body.now().velocity, Vec2::RIGHT * PACE);
 }
 
 /// Three stand at a hut; who comes to it then goes another way.

@@ -1,0 +1,682 @@
+//! The live events of the day and who sends them to her, with everything they ask of the others, which is why they are
+//! joined here: the manager names no other part, and what it is lent for a call is made of the city, the day, the crowd,
+//! the ways and the judge of places.
+//!
+//! What a step hands them is `the_event_manager::AroundTheEvents`. **What the resistance's story puts in the street beside
+//! its tasks is one of who sends**: the neighbor who leaves for work, the raid, the market, the column. The tasks
+//! themselves are not walked yet, so no placard points at a park, and neither is the cordon ([`NoCordonYet`]). They are
+//! held all the same, since the resistance's warnings are answered for by one owner of the two
+//! ([`resistance::ResistanceWarnings`]).
+
+use crate::day::{Day, tree_of};
+use crate::ground::GroundNow;
+use crate::looks::EventLooks;
+use crate::people::People;
+use crate::{City, Made};
+use an_event::{EveryAbility, Kit, WayOn};
+use base::{Cell, CellRect, RunTrace, Vec2};
+use dawn_draws::DawnDraws;
+use dawn_phases::PartsOfADay;
+use facts::{CityNow, DayStreets, EventId, Mover, RunState, ThroughRoads, Today};
+use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
+use paint::{DrawList, HaloNow, Pictures, trace_halo};
+use park_people::ParkPeople;
+use picture_tables::PlacementPictures;
+use ports::{
+    AllThatLands, AroundHer, CameraWay, Cordon, CordonSeen, DawnsDraw, DayReach, EventWord,
+    EventsAtHand as _, FrontOrder, GroundForRows, HerOrder, JudgeAsk, KeptWalk, LiveEvents as _,
+    MakesTheDraw, MakesTheRules, ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer,
+    SourceId, Spawn, Told, WorkClock,
+};
+use resistance::{BesideHer, ResistanceHappenings, ResistanceTasks, ResistanceWarnings};
+use std::rc::Rc;
+use street_judge::{PlanBuilder, StreetRules};
+use the_event_manager::{AroundTheEvents, Director, EventManager, Living, PlannedBy, WalkPlans};
+
+/// The live events, the day's plans and what sends more of them to her.
+pub struct Events {
+    manager: EventManager,
+    sender: Director,
+    happenings: ResistanceHappenings,
+    /// No day of theirs is begun yet, so nobody of theirs is warned of.
+    tasks: ResistanceTasks,
+    plans: WalkPlans,
+    book: Box<dyn PlaceBook>,
+    ground_for_rows: Rc<dyn GroundForRows>,
+    draw: Box<dyn DawnsDraw>,
+    judge: Box<dyn PlaceJudge>,
+    reach: Box<dyn DayReach>,
+    looks: EventLooks,
+    legs: WayOn,
+    starts: SpawnSiting,
+    clock: Rc<dyn WorkClock>,
+    /// What the fronts and the cars are to do for what was laid since they were last told.
+    fronts_do: Vec<FrontOrder>,
+    cars_leave: Vec<Cell>,
+    heaps_moved: bool,
+}
+
+/// What of the rest a call of the events reads and what of it they change. Lent for that call.
+pub(crate) struct AmongTheOthers<'a> {
+    pub city: &'a mut City,
+    pub day: &'a mut Day,
+    pub run: &'a mut RunState,
+    pub people: &'a mut People,
+    pub made: &'a Made,
+    /// Not while she waits behind the title or her door.
+    pub is_she_here: &'a bool,
+    pub lands: Option<&'a AllThatLands>,
+    pub orders: &'a mut Vec<HerOrder>,
+    pub told: &'a mut Vec<Told>,
+    pub trace: &'a mut RunTrace,
+}
+
+/// Who brings events into the street, lent for one call: each is its own, so that one may ask another.
+struct WhoSends<'a> {
+    manager: &'a mut EventManager,
+    sender: &'a mut Director,
+    happenings: &'a mut ResistanceHappenings,
+    tasks: &'a mut ResistanceTasks,
+    folk: &'a mut ParkPeople,
+}
+
+impl WhoSends<'_> {
+    /// Has the happenings do something among all the others.
+    fn happen(
+        self,
+        around: &mut AroundTheEvents<'_>,
+        call: impl FnOnce(&mut ResistanceHappenings, &mut AroundHer<'_>, &mut BesideHer<'_>),
+    ) {
+        let (living, warnings) = self.manager.at_hand();
+        let mut beside = BesideHer {
+            sender: self.sender,
+            cordon: &mut NoCordonYet::default(),
+            folk: self.folk,
+            park_ground: &mut NoCordonYet::default(),
+        };
+        call(
+            self.happenings,
+            &mut around.around_her(living, warnings),
+            &mut beside,
+        );
+    }
+}
+
+/// **The cordon of day 12's park and the ground kept for its way round, as long as nobody has written them**
+/// (`the-cordon`): it goes up nowhere. Nothing asks it to before the task of that day can be done.
+#[derive(Default)]
+struct NoCordonYet {
+    seen: CordonSeen,
+}
+
+impl Cordon for NoCordonYet {
+    fn go_up(&mut self, _: CityNow<'_>, _: Cell, _: &[Cell]) {}
+    fn step(&mut self, _: f64, _: &mut AroundHer<'_>, _: &mut dyn ParkFolk) {}
+    fn come_down(&mut self, _: &mut Today) {}
+    fn is_closed(&self) -> bool {
+        false
+    }
+    fn seen(&self) -> &CordonSeen {
+        &self.seen
+    }
+    fn shuts(&self, _: Vec2) -> bool {
+        false
+    }
+    fn is_empty_of_people(&self) -> bool {
+        false
+    }
+}
+
+impl KeptWalk for NoCordonYet {
+    fn forget(&mut self) {}
+    fn lay(&mut self, _: Cell, _: &[Cell]) -> &[i32] {
+        &[]
+    }
+    fn outside(&mut self, _: CellRect, _: &[Cell]) -> &[i32] {
+        &[]
+    }
+}
+
+/// The judge of what is laid while she walks: today's rules of the street over the calm she has not used and the doors,
+/// asked for the first tile no rule refuses. Replaces `src/events/simulation/siting_maker.gd`.
+fn judge_of_the_walk(
+    city: CityNow<'_>,
+    day: &Day,
+    run: &RunState,
+    ground: &Rc<dyn GroundForRows>,
+    made: &Made,
+) -> Box<dyn PlaceJudge> {
+    let (plan, spec, streets) = (day.planned.plan(), &day.spec, &day.streets);
+    let corridor = streets.walk().corridor();
+    let rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(&made.sizes))));
+    let room = rules.room(
+        city,
+        &RulesAsk {
+            corridor,
+            leave_alone: &plan.calm().unused_ground(),
+            doors: plan.doors(),
+            notices_one_at_a_time: false,
+            keeps_her_walk_open: None,
+            keeps_the_main_road_open: !spec.seals_off_the_main_road(),
+            fires: Some(streets.fires()),
+            judges_what_is_drawn: true,
+        },
+    );
+    let number = spec.day_number();
+    let asked = JudgeAsk {
+        day: number,
+        corridor,
+        seed: run.day_rng(number, "siting").seed(),
+        keeps_routes_on_the_run: true,
+        ..JudgeAsk::default()
+    };
+    DawnDraws.judge(&asked, Rc::new(PlanBuilder), Rc::clone(ground), room)
+}
+
+fn way_on(city: CityNow<'_>, people: &People) -> WayOn {
+    let roads = ThroughRoads::over(city, Mover::vehicle(0.0));
+    WayOn::new(roads, Rc::new(Navigator), people.turns())
+}
+
+/// Draws the rim of what was put on `list` from line `from` on, if it is one of `glows`.
+pub(crate) fn trace_its_rim(
+    glows: &[(SourceId, HaloNow)],
+    whose: SourceId,
+    from: usize,
+    list: &mut DrawList,
+) {
+    let lit = (0..).zip(glows).find(|(_, (id, _))| *id == whose);
+    if let Some((number, (_, glow))) = lit {
+        trace_halo(*glow, number, from, list);
+    }
+}
+
+impl Events {
+    /// The events of a planned day whose streets are sealed and whose ground nobody has laid a heap on yet. Everything
+    /// round her is in the world when this is through.
+    pub(crate) fn begin(
+        parts: PartsOfADay,
+        clock: Rc<dyn WorkClock>,
+        among: &mut AmongTheOthers<'_>,
+    ) -> Self {
+        let (_, book, ground_for_rows, draw) = parts;
+        let (rows, now) = (Rc::clone(&among.city.rows), among.city.now());
+        let day = &*among.day;
+        let judge = judge_of_the_walk(now, day, among.run, &ground_for_rows, among.made);
+        let plans = WalkPlans::of_the_dawn(day.planned.plan().plans());
+        let reach = DawnDraws.reach(now, &plans.plans().iter().collect::<Vec<_>>());
+        let kit = Kit::new(Rc::clone(&among.made.sizes), Box::new(EveryAbility));
+        let mut events = Self {
+            manager: EventManager::new(
+                Box::new(kit),
+                || Box::new(ChaseWay::new()),
+                rows.charger_timing().warning(),
+                rows.door_guard(),
+            ),
+            sender: Director::default(),
+            happenings: ResistanceHappenings::new(),
+            tasks: ResistanceTasks::new(),
+            plans,
+            book,
+            ground_for_rows,
+            draw,
+            judge,
+            reach,
+            looks: EventLooks::of(&day.spec, &among.made.sizes),
+            legs: way_on(now, among.people),
+            starts: SpawnSiting::new(day.streets.siting_region().clone()),
+            clock,
+            fronts_do: Vec::new(),
+            cars_leave: Vec::new(),
+            heaps_moved: false,
+        };
+        events.lent(among, |WhoSends { manager, .. }, around| {
+            manager.living().write_the_bodies(&mut around.on());
+        });
+        // Made once the dawn's bodies are down, so that no through road leads into one.
+        events.legs = way_on(among.city.now(), among.people);
+        let spec = among.day.spec.clone();
+        events.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                manager.begin_day(&spec, PlannedBy::Dawn, sender, around);
+            },
+        );
+        // Yesterday's cars are gone and today's not there yet.
+        events.cars_leave.clear();
+        events
+    }
+
+    /// The units twice as far ahead of her start as they are drawn while she walks, so that none is drawn in her first
+    /// steps, and what stands round there. Once the heaps lie.
+    pub(crate) fn draw_round_her_start(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                let at = around.her.place;
+                let reach = manager.living().stream_radius() + around.draw.draw_ahead() * 2.0;
+                let (living, warnings) = manager.at_hand();
+                sender.ask(
+                    SendAsk::TheGroundRound(at, reach),
+                    &mut around.around_her(living, warnings),
+                );
+                manager.living_mut().stream_around(at, &mut around.on());
+            },
+        );
+        self.cars_leave.clear();
+    }
+
+    /// While nobody walks the events do not stream round her, and what stood in the street at dawn would play out and leave it
+    /// empty: they are brought in round `at` by themselves. Nothing that is owed ahead of her is placed.
+    pub(crate) fn stock_the_street(&mut self, at: Vec2, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |WhoSends { manager, .. }, around| {
+            manager.living_mut().stream_around(at, &mut around.on());
+        });
+    }
+
+    /// What the resistance's story puts in the street this morning, once the heaps lie and before the ground round her start is
+    /// drawn: her neighbor sets off for work, the raid is planned.
+    pub(crate) fn happenings_begin(&mut self, among: &mut AmongTheOthers<'_>) {
+        let day = among.day.spec.day_number();
+        self.lent(among, |who, around| {
+            who.happen(around, |happenings, around, beside| {
+                happenings.begin_day(day, true, around, beside);
+            });
+        });
+    }
+
+    /// [`ports::StepPart::Resistance`].
+    pub(crate) fn happen(&mut self, delta: f64, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |who, around| {
+            who.happen(around, |happenings, around, beside| {
+                happenings.step(delta, around, beside);
+            });
+        });
+    }
+
+    /// The units round `at` that are not drawn yet, before something is laid there.
+    pub(crate) fn draw_round(&mut self, at: Vec2, reach: f64, among: &mut AmongTheOthers<'_>) {
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                let (living, warnings) = manager.at_hand();
+                sender.ask(
+                    SendAsk::TheGroundRound(at, reach),
+                    &mut around.around_her(living, warnings),
+                );
+            },
+        );
+    }
+
+    /// Somebody outside the day's plan comes.
+    pub(crate) fn spawn(&mut self, asked: &Spawn, among: &mut AmongTheOthers<'_>) -> EventId {
+        self.lent(among, |WhoSends { manager, .. }, around| {
+            manager.living_mut().spawn(&mut around.on(), asked)
+        })
+    }
+
+    pub(crate) fn tell(&mut self, who: EventId, word: EventWord, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |WhoSends { manager, .. }, around| {
+            manager.living_mut().tell(&mut around.on(), None, who, word);
+        });
+    }
+
+    /// [`ports::StepPart::Events`].
+    pub(crate) fn step(&mut self, delta: f64, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |who, around| {
+            let WhoSends {
+                manager,
+                sender,
+                happenings,
+                tasks,
+                ..
+            } = who;
+            let mut warnings = ResistanceWarnings { tasks, happenings };
+            manager.step(delta, sender, &mut warnings, around);
+        });
+    }
+
+    /// The crossing of the last night to a city without power: [`ports::StepPart::Blackout`].
+    pub(crate) fn darken(&mut self, among: &mut AmongTheOthers<'_>) {
+        let is_sabotaged = among.run.resistance().sabotage_went_through();
+        let AmongTheOthers {
+            city,
+            day,
+            people,
+            told,
+            ..
+        } = among;
+        let City {
+            map,
+            today,
+            dressing,
+            signals,
+            blackout,
+            ..
+        } = &mut **city;
+        let Some(blackout) = blackout else {
+            return;
+        };
+        let others = people.lent_to_the_events();
+        let mut ground = GroundNow {
+            map,
+            today,
+            dressing,
+            cars_leave: &mut self.cars_leave,
+            heaps_moved: &mut self.heaps_moved,
+        };
+        let mut on = ports::GroundAndPlans {
+            ground: &mut ground,
+            ways: &Navigator,
+            plans: &mut self.plans,
+            moves: others.moves,
+            gates: others.gates,
+            told,
+        };
+        let her = day.her.now().place;
+        let living = self.manager.living_mut();
+        blackout.step(her, is_sabotaged, signals, living, &mut on);
+    }
+
+    /// The tiles a body was laid on since this was asked last, for the cars on them.
+    pub(crate) fn take_the_ground_cars_leave(&mut self) -> Vec<Cell> {
+        std::mem::take(&mut self.cars_leave)
+    }
+
+    /// What the fronts are to do since this was asked last.
+    pub(crate) fn take_what_the_fronts_do(&mut self) -> Vec<FrontOrder> {
+        std::mem::take(&mut self.fronts_do)
+    }
+
+    /// Whether a heap has given way since this was asked last.
+    pub(crate) fn has_moved_a_heap(&mut self) -> bool {
+        std::mem::take(&mut self.heaps_moved)
+    }
+
+    /// Everything that is over with the day: every charge that runs is cut short, every encounter still open is counted.
+    pub(crate) fn end_the_day(&mut self, told: &mut Vec<Told>) {
+        self.manager.end_the_charges_still_running(told);
+        told.extend(self.sender.end_day());
+    }
+
+    /// The baby sleeps and she turns home: the way back is owed its patrols.
+    pub(crate) fn owe_the_return(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                let (living, warnings) = manager.at_hand();
+                sender.ask(
+                    SendAsk::OweTheReturn,
+                    &mut around.around_her(living, warnings),
+                );
+            },
+        );
+    }
+
+    /// A sheet she tore brings somebody after her.
+    pub(crate) fn send_a_pursuer(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                let (living, warnings) = manager.at_hand();
+                sender.ask(SendAsk::APursuer, &mut around.around_her(living, warnings));
+            },
+        );
+    }
+
+    /// A fire her walk was owed and she never came by is lit where nobody is.
+    pub(crate) fn light_what_she_never_met(&mut self, her: Vec2, among: &mut AmongTheOthers<'_>) {
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                let (living, warnings) = manager.at_hand();
+                sender.ask(
+                    SendAsk::WhatSheNeverMet(her),
+                    &mut around.around_her(living, warnings),
+                );
+            },
+        );
+    }
+
+    /// One live event alone, for the beat on what ended the day.
+    pub(crate) fn draw_one(
+        &self,
+        id: EventId,
+        between: f64,
+        pictures: &dyn Pictures,
+        list: &mut DrawList,
+    ) {
+        if let Some(seen) = self.manager.living().seen(id) {
+            self.looks.draw(seen, between, pictures, list);
+        }
+    }
+
+    /// What the day has along `way` stands there for the camera of the opening shot, until [`Events::show_no_more`].
+    pub(crate) fn show_along(
+        &mut self,
+        way: &[Vec2],
+        camera: &dyn CameraWay,
+        among: &mut AmongTheOthers<'_>,
+    ) {
+        self.lent(
+            among,
+            |WhoSends {
+                 manager, sender, ..
+             },
+             around| {
+                manager.show_along(way, camera, sender, around);
+            },
+        );
+    }
+
+    pub(crate) fn show_no_more(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |WhoSends { manager, .. }, around| {
+            manager.show_no_more(&mut around.on());
+        });
+    }
+
+    /// Every live event `between` its last two steps, in the order they came: who stands before whom is the list's to say.
+    /// Each that has one of `glows` gets its rim.
+    pub(crate) fn draw(
+        &self,
+        between: f64,
+        glows: &[(SourceId, HaloNow)],
+        pictures: &dyn Pictures,
+        list: &mut DrawList,
+    ) {
+        let living = self.manager.living();
+        for id in living
+            .ids()
+            .iter()
+            .chain(self.manager.figures_of_the_shot())
+        {
+            if let Some(seen) = living.seen(*id) {
+                let from = list.drawn().len();
+                self.looks.draw(seen, between, pictures, list);
+                trace_its_rim(glows, SourceId::Event(*id), from, list);
+            }
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn looks(&self) -> &EventLooks {
+        &self.looks
+    }
+
+    pub fn living(&self) -> &Living {
+        self.manager.living()
+    }
+
+    pub(crate) fn living_mut(&mut self) -> &mut Living {
+        self.manager.living_mut()
+    }
+
+    pub fn manager(&self) -> &EventManager {
+        &self.manager
+    }
+
+    /// How many things her walk is still owed.
+    pub fn owed(&self) -> u32 {
+        self.sender.owed()
+    }
+
+    /// The day's plans of now, dawn's first.
+    pub fn plans(&self) -> &WalkPlans {
+        &self.plans
+    }
+
+    /// As whoever lays a plan while she walks does it.
+    #[cfg(test)]
+    pub(crate) fn lay(&mut self, plan: facts::EventPlan, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |_, around| {
+            around.on().lay(plan);
+        });
+    }
+
+    /// What the walk's judge offers of `row` on `tile`, in the place of the day that holds it.
+    #[cfg(test)]
+    pub(crate) fn offered_on(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<rows::EventDef>,
+        tile: Cell,
+    ) -> Option<facts::EventPlan> {
+        let id = self.book.holding(tile, city.tile_at(tile))?;
+        let location = self.book.get(id)?.clone();
+        self.judge.prepare();
+        self.judge.offer_on(city, row, &location, &[tile], &[])
+    }
+
+    /// The legs of what drives and leaves.
+    #[cfg(test)]
+    pub(crate) fn legs(&self) -> &WayOn {
+        &self.legs
+    }
+
+    /// Lends the manager and the sender all they ask for one call.
+    fn lent<T>(
+        &mut self,
+        among: &mut AmongTheOthers<'_>,
+        call: impl FnOnce(WhoSends<'_>, &mut AroundTheEvents<'_>) -> T,
+    ) -> T {
+        let AmongTheOthers {
+            city,
+            day,
+            run,
+            people,
+            made,
+            is_she_here,
+            lands,
+            orders,
+            told,
+            trace,
+        } = among;
+        let mut her = day.her.now().clone();
+        let on_the_street = people.what_she_is_to_a_car(&her, city.now());
+        let view = day.view();
+        let camera = day.flow.way_of_the_shot(&her);
+        let City {
+            map,
+            today,
+            dressing,
+            houses,
+            signals,
+            rows,
+            blackout,
+            park_people,
+            ..
+        } = &mut **city;
+        let blackout = blackout
+            .as_ref()
+            .expect("the city has its power since the day was planned");
+        let lamps = blackout.lamps(day.left());
+        let others = people.lent_to_the_events();
+        let mut ground = GroundNow {
+            map,
+            today,
+            dressing,
+            cars_leave: &mut self.cars_leave,
+            heaps_moved: &mut self.heaps_moved,
+        };
+        let streets: &DayStreets = &day.streets;
+        let mut around = AroundTheEvents {
+            her: &mut her,
+            she_is_here: is_she_here,
+            sends_on_her_way: &true,
+            lets_her_out: &mut day.her,
+            on_the_street: &on_the_street,
+            baby: day.baby.now(),
+            rows,
+            sizes: &made.sizes,
+            routes: tree_of(streets),
+            first_days_route: streets.tutorial(),
+            fires: streets.fires(),
+            run,
+            view: &view,
+            ways: &Navigator,
+            starts: &self.starts,
+            ground_for_rows: &*self.ground_for_rows,
+            builds: &PlanBuilder,
+            legs: &self.legs,
+            turns: others.turns,
+            past_her: &WayPastHer,
+            fronts: &*houses,
+            lamps: &lamps,
+            placards_point_at: None,
+            lands: *lands,
+            lights: signals,
+            clock: &*self.clock,
+            shot: camera.as_ref().map(|camera| camera as &dyn CameraWay),
+            ground: &mut ground,
+            plans: &mut self.plans,
+            moves: others.moves,
+            gates: others.gates,
+            told,
+            judge: &mut *self.judge,
+            book: &mut *self.book,
+            draw: &mut *self.draw,
+            reach: &mut *self.reach,
+            fronts_do: &mut self.fronts_do,
+            passers_by: others.passers_by,
+            huts: others.huts,
+            orders,
+            trace,
+        };
+        let who = WhoSends {
+            manager: &mut self.manager,
+            sender: &mut self.sender,
+            happenings: &mut self.happenings,
+            tasks: &mut self.tasks,
+            folk: park_people,
+        };
+        call(who, &mut around)
+    }
+}
+
+/// A clock that stands still, so that work done ahead never runs out of time and comes as far in every run: the proofs'.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct StandsStill;
+
+impl WorkClock for StandsStill {
+    fn now(&self) -> i64 {
+        0
+    }
+}

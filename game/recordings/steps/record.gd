@@ -160,6 +160,7 @@ func _begin_the_step() -> void:
 	if not _counts:
 		return
 	_steps += 1
+	Notes.step = _steps
 	if _steps == 1:
 		_day = _state.run().header().day()
 		_seed = _state.run().header().run_seed()
@@ -270,6 +271,10 @@ func _finish(how: String) -> void:
 	if not _book.close(head):
 		_fail("the file could not be closed")
 		return
+	var sent := FileAccess.open(OS.get_environment("STEPS_OUT") + ".sent", FileAccess.WRITE)
+	for line in Notes.sent:
+		sent.store_line(line)
+	sent.close()
 	for asked in UNHEARD:
 		print("steps: NOT HEARD: %s" % asked)
 	for laid: String in Canvas.surprises:

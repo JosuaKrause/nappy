@@ -28,15 +28,14 @@ pub(super) struct Lane {
 }
 
 impl Lane {
-    /// Where the row stands in it for `her`, out of her sight on the side it comes from.
+    /// Where in this lane `row` is made for `her`, just out of her sight on the side it comes from.
     pub(super) fn place_for(
         &self,
         row: &EventDef,
         her: Vec2,
         around: &AroundHer<'_>,
     ) -> Option<Vec2> {
-        let ends = (self.low, self.high);
-        ports::in_its_lane(row, her, self.at, self.going, ends, around)
+        ports::in_its_lane(row, her, self.at, self.going, (self.low, self.high), around)
     }
 }
 

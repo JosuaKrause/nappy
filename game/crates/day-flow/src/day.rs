@@ -650,10 +650,10 @@ impl Day {
     }
 
     /// The view the beat holds in place of her camera's, while it runs and behind the screen after it.
-    pub fn framed(&self) -> Option<LossView> {
+    pub fn framed(&self, between: f64) -> Option<LossView> {
         match &self.moment {
-            Moment::LossHeld(held) => Some(held.1.view()),
-            Moment::LossShown(shown) => Some(shown.1.view()),
+            Moment::LossHeld(held) => Some(held.1.drawn_from(between)),
+            Moment::LossShown(shown) => Some(shown.1.drawn_from(between)),
             _ => None,
         }
     }

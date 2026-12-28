@@ -150,18 +150,22 @@ impl Placed {
         Rect::at(self.at + covered.position, covered.size)
     }
 
-    fn body(&self) -> Vec<Rect> {
+    /// The rectangles that stop whoever meets it, each drawn out to the wall it leans on; none for what is walked
+    /// over.
+    pub(crate) fn solid(&self) -> impl Iterator<Item = Rect> + use<> {
+        let (at, wall) = (self.at, self.site.wall);
         let kit = thing(self.name);
-        let to_the_wall = vec_of(self.site.wall) * kit.from_the_wall;
-        kit.solid
-            .iter()
-            .map(|&(x, y, w, h)| {
-                let rect = Rect::new(x, y, w, h);
-                let back = rect.center() * vec_of(self.site.wall.abs());
-                let reached = rect.expand(rect.center() - back + to_the_wall);
-                Rect::at(self.at + reached.position, reached.size)
-            })
-            .collect()
+        let to_the_wall = vec_of(wall) * kit.from_the_wall;
+        kit.solid.iter().map(move |&(x, y, w, h)| {
+            let rect = Rect::new(x, y, w, h);
+            let back = rect.center() * vec_of(wall.abs());
+            let reached = rect.expand(rect.center() - back + to_the_wall);
+            Rect::at(at + reached.position, reached.size)
+        })
+    }
+
+    fn body(&self) -> Vec<Rect> {
+        self.solid().collect()
     }
 
     pub(crate) fn stops_her(&self) -> bool {
@@ -220,6 +224,14 @@ impl Sacks {
             .iter()
             .enumerate()
             .filter_map(|(at, placed)| Some((at, placed.as_ref()?)))
+    }
+
+    /// The large heaps that are out, which alone of all garbage stop anybody, each with its number, in the order they
+    /// were stood.
+    pub(crate) fn heaps(&self) -> impl Iterator<Item = (usize, &Placed)> {
+        self.large
+            .iter()
+            .map(|(&at, _)| (at, self.out[at].as_ref().expect("a large heap is out")))
     }
 
     /// Puts out the piles first, then the single sacks, each where there is room; the numbers of what now stands.

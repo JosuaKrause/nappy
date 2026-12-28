@@ -67,6 +67,22 @@ fn it_flashes_once_stands_eases_holds_and_gives_her_mark_back() {
 }
 
 #[test]
+fn a_picture_between_two_steps_shows_the_middle_gliding() {
+    let framing = framing(Some(Vec2::new(100.0, 0.0)));
+    let mut hold = LossHold::begin(framing, &mut Vec::new());
+    assert_eq!(hold.drawn_from(0.5), framing.drawn);
+    hold.step(0.3, &mut Vec::new());
+    hold.step(1.0, &mut Vec::new());
+    let seen = [0.0, 0.5, 1.0].map(|between| hold.drawn_from(between));
+    assert_eq!(seen.map(|view| view.center.x()), [0.0, 25.0, 50.0]);
+    assert_eq!(seen.map(|view| view.zoom), [1.25; 3]);
+    hold.step(0.1, &mut Vec::new());
+    assert_eq!(hold.drawn_from(0.0), hold.view(), "it stands");
+    hold.turn(0.0, framing.view_size);
+    assert_eq!(hold.drawn_from(0.0), hold.view(), "a turn is a cut");
+}
+
+#[test]
 fn a_turned_screen_is_framed_again_without_a_jump() {
     let mut hold = LossHold::begin(framing(Some(Vec2::new(400.0, 0.0))), &mut Vec::new());
     hold.step(0.7, &mut Vec::new());
