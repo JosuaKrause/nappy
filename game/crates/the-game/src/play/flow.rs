@@ -612,7 +612,7 @@ pub(super) fn go_on_dawning(
     let (mut orders, told_before) = (HerOrders::new(), told.len());
     let further = match dawning {
         Dawning::Painted(streets) => match streets.go_on(city, run, made, trace) {
-            Laid::MoreToCome(streets) => Dawning::Painted(Box::new(streets)),
+            Laid::MoreToCome(streets) => Dawning::Painted(streets),
             Laid::Whole(day) => Dawning::Begun(day),
         },
         Dawning::Begun(mut day) => {

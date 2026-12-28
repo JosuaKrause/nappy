@@ -69,7 +69,7 @@ impl Day {
         let mut streets = StreetsInTheMaking::begin(city, run, config, made, trace);
         let mut day = loop {
             match streets.go_on(city, run, made, trace) {
-                Laid::MoreToCome(further) => streets = further,
+                Laid::MoreToCome(further) => streets = *further,
                 Laid::Whole(day) => break day,
             }
         };
@@ -288,7 +288,7 @@ enum UpTo {
 
 /// What a piece of them came to.
 pub(crate) enum Laid {
-    MoreToCome(StreetsInTheMaking),
+    MoreToCome(Box<StreetsInTheMaking>),
     Whole(Box<DayInTheMaking>),
 }
 
@@ -375,7 +375,7 @@ impl StreetsInTheMaking {
                 return Laid::Whole(Box::new(day));
             }
         };
-        Laid::MoreToCome(self)
+        Laid::MoreToCome(Box::new(self))
     }
 }
 
