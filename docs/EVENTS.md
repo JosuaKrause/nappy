@@ -2148,7 +2148,8 @@ would close a route or reach calm ground nothing may reach (`StreetInvalidation`
 out of a draw makes empty likelier there, so the day places fewer events than its cells hold, and
 fewest on her route, whose rules refuse the most. That gap is the player's own design, a refused
 row out of the draw and the bag unchanged (inbox #1185 in gentle-owl), not a factor to correct.
-Measure what a day *places*, over several seeds (`tests/probes/placement_cells.gd`, by cell). The
+Measure what a day *places*, over several seeds (`tools/game.sh placements`, by row, view and kind of
+ground; in the old game `tests/probes/placement_cells.gd`, by cell). The
 moments she is owed take no location: the day owes her `PlacementDensity.moments_on()` of them, a
 number an act, so a day's `plan` line reads as *n sited, m ahead*.
 
@@ -3507,8 +3508,8 @@ rather than leaving it to follow from the `WALL` case by coincidence.
 **[`docs/COSTS.md`](COSTS.md) is the generated, checked-in table**: one line per catalogue row, its
 geometry and role, the net rate while walking a fixed distance from it, and the net points from a
 real pass at `Tuning.WALK_SPEED` — awake and asleep, at fixed distances and offsets identical for
-every row. `tools/cost-table.sh` regenerates it from the real `EventDef`/`EventInstance`/`Tuning`
-code the game charges with, never a hand-computed copy; `tools/cost-table.sh --check` (wired into
+every row. `tools/cost-table.sh` regenerates it from the rows, the constants and the live events of
+the game in Rust, never a hand-computed copy; `tools/cost-table.sh --check` (wired into
 CI) fails and names every row and column that moved when a balance change touched the catalogue or
 a decay constant without regenerating it. What follows here is the reasoning the table's own numbers
 rest on — regenerate the table itself, do not hand-edit numbers back into it.

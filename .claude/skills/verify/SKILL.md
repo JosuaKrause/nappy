@@ -194,7 +194,7 @@ suite in shards, and the browser check, which exports the release build and play
 is skipped where only documents and the game in Rust change. The job `rust` runs on every
 one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
-cost table's check (`tools/cost-table.sh --check`, the one that needs Godot), and the pull
+cost table's check (`tools/cost-table.sh --check`, which builds with the pinned Rust), and the pull
 request's own checks, which read its files and its description:
 
 - no file it adds is a handoff file (`tools/ci_no_handoff.py`);

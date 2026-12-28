@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Compare two trees' placement rows: every cell that moved by more than two standard deviations.
 
-Reads the logs `tests/probes/placement_rows.gd` prints (`RD day seeds placed moments`,
+Reads the logs `tools/game.sh placements` prints of the game in Rust, and those of the old game's
+`tests/probes/placement_rows.gd`, which have the same lines (`RD day seeds placed moments`,
 `RV day row view count`, `RK day row kind count`, each summed over a sample's cities), one pair per
-sample of cities, and a role table (`ROLE day row role`, role 1 a wall and 2 friction) that
-`tests/probes/placement_roles.gd` prints once for both trees, since an older tree has no
-`EventScheduler.role_for()`.
+sample of cities, and a role table (`ROLE day row role`, role 1 a wall and 2 friction): a log of
+`tools/game.sh placements` holds it, and for the old game `tests/probes/placement_roles.gd` prints it
+once for both trees, since an older tree has no `EventScheduler.role_for()`.
 
 Rule: a cell is a count summed over the samples' cities; z = (head - main) / sqrt(head + main).
 (b) lists every cell with |z| > 2 pooled over all samples; (c) every cell with |z| > 2 on at least

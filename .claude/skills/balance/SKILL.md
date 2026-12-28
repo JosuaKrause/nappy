@@ -43,13 +43,18 @@ places, and no number corrects another (`docs/EVENTS.md`, "The density, and why 
 table"). **`max_per_day` does not move a row the units draw**: no daily cap bounds one, a unit
 holding at most one of a row instead; it still bounds the moments, the director's marbles and the
 rows of a scene recipe that no unit draws, and is changed first for those, because **a share the
-catalogue cannot fill is not density**. Then **measure what a day places**, over several seeds
-(`tests/probes/placement_cells.gd` by cell, `tests/probes/placement_rows.gd` row by row, on main
-and on the branch), since the day's rules leave out whatever would close a route or reach unused
-calm (`StreetInvalidation`).
+catalogue cannot fill is not density**. Then **measure what a day places**, over several seeds,
+on main and on the branch, since the day's rules leave out whatever would close a route or reach
+unused calm (`StreetInvalidation`): **`tools/game.sh placements`** counts, in the game in Rust, how
+many of each row each day places over 18 cities (`placements CITIES` for another number), by view
+and by kind of ground, with every unit drawn; it takes minutes.
+`tools/compare-placement-rows.py` lays two such logs beside each other and names what moved by more
+than two standard deviations, the log itself being the role table it asks for:
+`tools/compare-placement-rows.py --roles head.log --sample 90210+31i 18 main.log head.log`. For the old game, while it
+is there, the same is `tools/test.sh probes/placement_rows.gd`, and
+`probes/placement_cells.gd` counts by cell of the declared table, per hundred draw locations.
 
-Each probe runs by its path, `tools/test.sh probes/placement_cells.gd`. A probe that prints
-per-day counts is the only honest way to set a density; where neither checked-in probe prints the
+A probe that prints per-day counts is the only honest way to set a density; where none prints the
 count in question, a temporary one takes two minutes to write. **Measure four things and not one:**
 
 - **placed per day**
@@ -103,8 +108,9 @@ is a car park in motion. The honest answer to "the main road is too quiet" can b
 **[`docs/COSTS.md`](../../../docs/COSTS.md) is the generated, checked-in table** — one line per
 catalogue row: its geometry and role, the net rate while walking a fixed distance away, and the
 net points from a real pass at `Tuning.WALK_SPEED`, awake and asleep. `tools/cost-table.sh` writes
-it from the real `EventDef`/`EventInstance`/`Tuning` code the game charges with, never a second
-copy of the falloff or the decay.
+it from the rows, the constants and the live events of the game in Rust (`game/crates/rigs`,
+`cost_table`), never a second copy of the falloff or the decay. **A number that moves in the old
+game alone does not show there.**
 
 **This is how a balance change is read and reviewed.** Regenerate the table in the *same commit*
 as any number that moves — `tools/cost-table.sh`, then `git diff docs/COSTS.md` — and read the
