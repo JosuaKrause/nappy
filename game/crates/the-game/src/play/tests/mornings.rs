@@ -139,3 +139,31 @@ fn nobody_walks_where_she_comes_out_until_she_is_off_it() {
         assert!(!is_kept(&play), "{query}: she is gone");
     }
 }
+
+/// Nobody presses anything: the first day's view goes to the park and home again, and her door opens for her as it comes
+/// there, before she can be walked.
+#[test]
+fn her_door_opens_as_the_first_days_view_comes_home() {
+    let mut play = behind_the_title("");
+    play.leave_the_title();
+    while !play.advance_the_fade(STEP) {}
+    assert!(play.day().flow().shot().is_some());
+    let door = play.city().map.stepping_out_position();
+    let is_open = |play: &mut Play| {
+        let list = picture(play, 1.0);
+        !places_of(play, &list, "illustrated/house-fronts/her_door_open").is_empty()
+    };
+    let mut farthest = 0.0_f64;
+    for _ in 0..1_800 {
+        walk(&mut play, Vec2::ZERO, 1);
+        let off = play.looks_at().distance_to(door);
+        if is_open(&mut play) {
+            assert!(farthest > 400.0, "the view has been away: {farthest}");
+            assert!(off < 100.0, "it opens where nobody sees it: {off}");
+            assert!(!play.is_she_walked());
+            return;
+        }
+        farthest = farthest.max(off);
+    }
+    panic!("her door never opened");
+}

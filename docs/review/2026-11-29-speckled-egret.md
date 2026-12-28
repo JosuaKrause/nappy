@@ -40,8 +40,7 @@ mark, *keep off* for the noise, *go back that way* for the barrier, *the route i
 its arrow, and nothing beside the picture for the park
 tree on its own?
 
-**Proposed, not asked for, each open to the player's overturn:** one cloud for every bubble, a sign
-beside the picture instead of a frame or a tint per purpose; the "?" and the sound lines as the only
+**Proposed, not asked for, each open to the player's overturn:** the "?" and the sound lines as the only
 signs and the two blue arrows (the U-turn beside a picture, and the slim one beside the tree of the way to the park); no "!" and no caret inside a bubble; the bubble's overall size (the frame is 66 by 46, ten pixels wider than before so a wide
 barrier is not cut to 18 pixels beside a sign; the alternative is a frame half as large again, which reads every picture clearer and covers about 2.6 by 2.1 tiles of the street ahead of her instead of 1.75 by 1.4); a picture too wide for a scale of 0.4 is cut to its middle (the alternative is shrinking it to a smudge); going the wrong way shows the park tree beside the U-turn arrow (the alternative is the arrow alone, or a picture of its own); turning back shows the barrier she is against, whatever it is, and the closure's barrier with its sign at a road closure (the alternative is that one picture for every dead end); the chalk mark in the ink of the outline, laid twice,
 where the alternative is chalk white with an ink edge; the sound lines in the amber of the caret.

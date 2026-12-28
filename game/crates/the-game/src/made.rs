@@ -2,6 +2,7 @@
 
 mod table_file;
 
+use crate::chalk_marks::ChalkMarks;
 use figures::{CrowdLook, HerLook, ThoughtLook};
 use houses::RoofSilhouettes;
 use paint::{DrawList, Drawn, Pictures, Shape, SheetId};
@@ -29,6 +30,7 @@ pub struct Made {
     pub(crate) crowd: CrowdLook,
     pub(crate) edge: EdgeLook,
     pub(crate) fountain: FountainWater,
+    pub(crate) chalk_marks: ChalkMarks,
     problems: Vec<String>,
 }
 
@@ -49,10 +51,12 @@ impl Made {
         let her = HerLook::new(&pictures);
         let crowd = CrowdLook::new(&pictures);
         let edge = EdgeLook::new(&pictures);
+        let chalk_marks = ChalkMarks::new(&pictures);
         let lacks = |name: &str| format!("no sheet has the picture {name}");
         problems.extend(her.missing().iter().map(|name| lacks(name)));
         problems.extend(crowd.missing().iter().map(|name| lacks(name)));
         problems.extend(edge.missing().map(lacks));
+        problems.extend(chalk_marks.missing().map(lacks));
         Ok(Self {
             fountain: FountainWater::new(FOUNTAIN, &pictures),
             sizes: Rc::new(sizes),
@@ -64,6 +68,7 @@ impl Made {
             pictures,
             crowd,
             edge,
+            chalk_marks,
             problems,
         })
     }

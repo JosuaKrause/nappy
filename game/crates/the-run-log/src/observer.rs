@@ -176,25 +176,19 @@ impl Observer {
         book.note("start", &text);
     }
 
+    /// A step begins. A strike is of the step it is told in: one that ended no day says nothing later.
+    pub fn a_step_begins(&mut self) {
+        self.struck = None;
+    }
+
     /// One step of `delta` seconds, after every part has had it. `told` is what the step told. What was told stands
     /// under the clock of the step before, as in the old game, where a signal came before the observer's own turn.
     ///
-    /// **In the step that ends the day, what was told before [`Told::DayEnded`] is heard as in a running day**: the old
-    /// game asked whether the day runs as each signal was sent, so a bump or a horn ahead of the strike has its line.
+    /// What was told may be handed over a piece at a time ahead of this ([`Observer::hear_what_is_told`]), so that the line
+    /// of a thing stands before those that others left on the trace after it. `told` is then what is left of it.
     pub fn step(&mut self, book: &mut Book, walk: &Walk<'_>, told: &[Told], delta: f64) {
-        if !book.is_open() {
-            return;
-        }
-        // A strike is of the step it is told in: one that ended no day says nothing later.
-        self.struck = None;
-        let ends = |told: &Told| matches!(told, Told::DayEnded { .. });
-        // A day can only end if it ran as the step began.
-        let mut is_running = walk.day.is_running || told.iter().any(ends);
-        for told in told {
-            is_running &= !ends(told);
-            self.hear(book, walk, told, is_running);
-        }
-        if !walk.day.is_running {
+        self.hear_what_is_told(book, walk, told);
+        if !book.is_open() || !walk.day.is_running {
             return;
         }
         book.set_clock(walk.day.seconds_total - walk.day.seconds_left);
@@ -205,6 +199,23 @@ impl Observer {
         self.near.watch(book, walk);
         self.chase.watch(book, walk, delta);
         self.sights.watch(book, walk);
+    }
+
+    /// What a part of the step has just told.
+    ///
+    /// **In the step that ends the day, what was told before [`Told::DayEnded`] is heard as in a running day**: the old
+    /// game asked whether the day runs as each signal was sent, so a bump or a horn ahead of the strike has its line.
+    pub fn hear_what_is_told(&mut self, book: &mut Book, walk: &Walk<'_>, told: &[Told]) {
+        if !book.is_open() {
+            return;
+        }
+        let ends = |told: &Told| matches!(told, Told::DayEnded { .. });
+        // A day can only end if it ran as the step began.
+        let mut is_running = walk.day.is_running || told.iter().any(ends);
+        for told in told {
+            is_running &= !ends(told);
+            self.hear(book, walk, told, is_running);
+        }
     }
 
     /// The end of the day, with what was around at that moment.
