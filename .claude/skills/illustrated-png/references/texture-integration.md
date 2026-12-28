@@ -24,27 +24,24 @@ corresponding `art/<family>/<name>.svg`. Keep the native canvas dimensions and p
 Authorized direct PNGs use a named `art/illustrated/<family>/` folder and direct atlas membership;
 their reviewed dimensions and anchors define registration without a placeholder SVG.
 Do not change draw offsets, camera scale or animation to compensate for a misregistered transfer.
-A PNG under `art/` has no `.import` sidecar (the **godot** skill, "Structure", owns that rule). Do
-not copy a worktree's `.godot/` cache.
 
 ## Verify the player's checkout
 
 Read the verify skill, then run from the folder the player will use:
 
 ```sh
-./tools/check.sh
-./tools/test.sh atlas visuals stroller player_presentation ground_layers orientation
+tools/bake-atlases.sh
+tools/bake-atlases.sh --test-without-godot
+tools/game.sh shot <out.webp> 4 --seed 4242 --walk 2s3e
 ./tools/lint.sh
 git diff --check
 git status --short
 ```
 
-Inspect every error, including resource import failures. The full suite runs in CI. Every tool that
-starts the engine (`check.sh`, `test.sh`, `shot.sh`, `run.sh`) rebakes in the default PNG mode, so
-an `--svg` bake cannot be tested or captured through them. Compare against the SVG with source
-previews at the same scale (**svg-art**, `references/drawing-and-rendering.md`, "Render with the
-baker's painter"). Keep captures bounded
-to one or two windowed runs. Preserve only the relevant artifacts with the provenance
+Inspect every error, the bake's included. The full suite runs in CI. The commands that build the
+page bake in the default PNG mode, so an `--svg` bake cannot be captured through them. Compare against
+the SVG with source previews at the same scale (**svg-art**, `references/drawing-and-rendering.md`,
+"Render with the baker's painter"). Keep captures bounded to one or two shots. Preserve only the relevant artifacts with the provenance
 session-captures requires, and record build, flags and coverage in the entry's decision record under
 `docs/decisions/`.
 
