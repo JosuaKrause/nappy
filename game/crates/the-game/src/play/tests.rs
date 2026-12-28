@@ -15,6 +15,7 @@ mod no_pop_in;
 mod shut_sidewalks;
 mod tasks;
 mod the_same_day_twice;
+mod thought_of_what_she_sees;
 mod thoughts;
 pub(crate) mod whole_days;
 
