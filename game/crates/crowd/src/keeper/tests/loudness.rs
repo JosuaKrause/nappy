@@ -129,9 +129,19 @@ fn large_a_busy_street_and_a_quiet_one_over_half_a_minute_and_eight_crossings() 
     floors(1800, 8);
 }
 
+/// The blocks laid as park, so that no house stands between a block's middle and the streets round it.
 #[test]
 fn the_middle_of_every_block_is_out_of_the_crowds_earshot() {
-    let mut street = Street::on_a_main_road(MAIN);
+    let (bare, _) = bare_streets();
+    let mut draft = Street::draft_of_the_streets();
+    draft.lay_main_road(MAIN);
+    for tile in CellRect::at(Cell::ZERO, bare.map_tiles()).cells() {
+        let at = bare.offsets_at(tile);
+        if at.x < 0 && at.y < 0 {
+            draft.set_tile(tile, TileType::Park);
+        }
+    }
+    let mut street = Street::on(bare, draft.finish());
     let lattice = street.map.lattice().clone();
     let middle = |block: i64| {
         let up = lattice.up();
@@ -145,10 +155,9 @@ fn the_middle_of_every_block_is_out_of_the_crowds_earshot() {
     for _ in 0..300 {
         street.a_step_of_the_day();
     }
-    let calm = tuning::EXCITEMENT_DECAY_WALKING * GroundForTheBaby::QUIETS_ON_CALM_GROUND;
     for block in 0..i64::from(tuning::CITY_BLOCKS.x) {
         let given = street.all_given(middle(block));
-        assert!(given < calm, "block {block}: {given} of {calm}");
+        assert_eq!(given, 0.0, "block {block}");
     }
 }
 

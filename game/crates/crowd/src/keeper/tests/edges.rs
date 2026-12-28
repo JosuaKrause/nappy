@@ -169,6 +169,15 @@ fn over_the_plain_edges(steps: u32) {
             .filter(|at| !street.is_on_the_map(**at))
             .count();
         assert_eq!(out, 0, "{edge}: of {}", places.len());
+        // Somebody came up to that edge, or nobody was there to cross it.
+        let size = street.size();
+        let is_near = |at: &&Vec2| match edge {
+            "north" => at.y() < 4.0 * tile,
+            "south" => at.y() > size.y() - 4.0 * tile,
+            "west" => at.x() < 4.0 * tile,
+            _ => at.x() > size.x() - 4.0 * tile,
+        };
+        assert!(places.iter().any(|at| is_near(&at)), "{edge}");
     }
 }
 
