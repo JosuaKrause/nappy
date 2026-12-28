@@ -697,44 +697,48 @@ zebra exists to offer.
 their own (`PeopleOnTheRoad`, `GapInTheTraffic`; [CITY.md](CITY.md), "Life on the streets"), in which she is nobody: what a
 car owes her is said here alone, and a car that waits for somebody of the crowd owes her no less for it.
 
-**A car gives way *at a place*.** Braking toward **zero speed** from wherever it noticed leaves a
-car stopped wherever the curve ran out — with four times the room it needs, most of a block short —
-and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
-somewhere to stop. A crowd car's nose stands 8px short of its line (`Tuning.CAR_STOP_LINE_SPARE`), just behind the
-painted stop line; an event's car, not yet at its real size, stands 34 short (`Tuning.CAR_STOP_LINE_SETBACK`).
+**A car gives way *at a place*.** Braking toward **zero speed** from wherever it noticed leaves a car stopped
+wherever the curve ran out — with four times the room it needs, most of a block short — and says nothing about
+not stopping on the paint. Both halves of that are the same missing thing: somewhere to stop. A crowd car's nose
+stands 8px short of its line (`tuning::CAR_STOP_LINE_SPARE`), just behind the painted stop line; an event's car,
+not yet at its real size, stands 34 short (`tuning::CAR_STOP_LINE_SETBACK`).
 
 The rules, and they are separable:
 
-- **A car asks one question of the way it will drive** (`WayPastHer`, asked of `DrivenWay`): could she touch it at a place
-  of its way before it could stand there? Its way is where its whole body goes from here on: its lane, or the straight up
-  to its turn, the arc and the lane it lands in, until it is past her. She is asked for on the ground she may go over
-  (`CrosswalkWish.crossings()`): the crosswalks near her, from as far off as she runs while the fastest car comes to a stand
-  (146 px off the street), and while she is on that road the road up to 56 px beside the paint, and 76 px where she
-  is going there, a third of a second of her run, to either side, so a corner she cuts is hers too, from her last steps to
-  the curb on where she walks to it aslant. Running along the road to a crosswalk she has that ground as she comes to it, before
-  she is within the 56 px. So a car that turns owes her the crosswalk it turns onto and the
-  one it turns off over, and not the one straight past the junction, where it never comes.
+- **A car asks one question of the way it will drive** (`WayPastHer`, asked of `DrivenWay`): could she touch it
+  at a place of its way before it could stand there? Its way is where its whole body goes from here on: its
+  lane, or the straight up to its turn, the arc and the lane it lands in, until it is past her. She is asked for
+  on the ground she may go over (`HerOnTheStreet::crossings`, from `CrosswalkWish`): the crosswalks near her,
+  from as far off as she runs while the fastest car comes to a stand (146 px off the street), and while she is
+  on that road the road up to 56 px beside the paint, and 76 px where she is going there, a third of a second of
+  her run, to either side, so a corner she cuts is hers too, from her last steps to the curb on where she walks
+  to it aslant. Running along the road to a crosswalk she has that ground as she comes to it, before she is
+  within the 56 px. So a car that turns owes her the crosswalk it turns onto and the one it turns off over, and
+  not the one straight past the junction, where it never comes.
 - **Whether she has the right there is a fact about her and her light, not about the car.** Over an ordinary street she
   always has it. Over the main road she has it from her green, and a car that is still driving counts the seconds until
   then, so it slows before the change and not at it. With the power out she has it only against a car that turns onto the
   main road: what drives along it owes her its horn alone. **Once she is on a road with the right, she keeps it until she
   is at a curb**, through amber and red, so she can stand on the main road and hold it.
 - **It drives no faster than it can stand from in the least time she needs to touch it**, at a run, at whatever
-  angle, her body and her stroller counted (`HerGround`, `VehicleThere`), until its tail is past her. It goes by at a crawl
-  (`CarStrategy.CRAWLS_AT`, 30 px/s) or not at all. So the lane beside her passes the slower the nearer she stands to the
-  road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
-  she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
-  stands on the paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
-- **One she runs up on from behind counts her before she is level with it.** She runs faster than any car drives, so she
-  is not left behind for its driving on. While any of it is over her crosswalk or still comes to it, it goes no faster than
-  it can stand from before she could be in front of its middle, which is where it strikes (`WayPastHer`,
-  `VehicleThere.seconds_until_in_front()`). At its full speed that begins with her some 70 px behind its middle; who stands
-  there or walks after it holds back only one she is all but level with. A car that is off the crosswalk drives on.
-- **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
-  its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the
-  box stops every street that meets in it, and then the junctions their queues reach back to. One already in the box goes
-  on past her while she only stands at the curb, and stands short of the ground she walks over, or where it is, when she
-  steps out. A car too fast to hold at the line drives on at its pace.
+  angle, her body and her stroller counted (`HerGround`, `VehicleThere`), until its tail is past her. It goes by
+  at a crawl (`CRAWLS_AT`, 30 px/s) or not at all. So the lane beside her passes the slower the nearer she
+  stands to the road, and the far one faster. Against the wall she holds nobody, and the cars beside her still
+  slow down a little. **If she steps out in front of it, it stops where it is, on the paint too**, and goes on
+  once she is out of its way. A car that stands on the paint for a moment is the lesser fault: the other way is
+  a car that reaches her with no warning she could use.
+- **One she runs up on from behind counts her before she is level with it.** She runs faster than any car
+  drives, so she is not left behind for its driving on. While any of it is over her crosswalk or still comes to
+  it, it goes no faster than it can stand from before she could be in front of its middle, which is where it
+  strikes (`WayPastHer`, `VehicleThere::seconds_until_in_front()`). At its full speed that begins with her some
+  70 px behind its middle; who stands there or walks after it holds back only one she is all but level with. A
+  car that is off the crosswalk drives on.
+- **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer`'s answer
+  `holds_before_the_junction`), at its line, which is also the near crosswalk's, and gives the junction up
+  meanwhile: one car standing in the box stops every street that meets in it, and then the junctions their
+  queues reach back to. One already in the box goes on past her while she only stands at the curb, and stands
+  short of the ground she walks over, or where it is, when she steps out. A car too fast to hold at the line
+  drives on at its pace.
 - **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
   as the main road's: her light tells her when. Walking to the road and being on it are.
 - **Where her stroller, turned to the road, is out over the curb of a crosswalk in a car's way, that lane waits for as long as she
@@ -752,10 +756,10 @@ The rules, and they are separable:
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit
   point the same instant, and then no car ever stops at all.
-- **An event car asks the same, once a step** (`EventCarDriving`): it stands at once from any speed, so its pace is all or
-  nothing.
-- **In a crowded junction the standing cars are asked in turns** (`Crowd.MOST_ASKED`): every car that drives is asked every
-  tick, and one that stands may keep its answer for a few ticks, so it stands that much longer.
+- **An event car asks the same, once a step** (`game/crates/an-event/src/that_drive_or_leave`): it stands at
+  once from any speed, so its pace is all or nothing.
+- **In a crowded junction the standing cars are asked in turns** (`MOST_ASKED`): every car that drives is asked
+  every tick, and one that stands may keep its answer for a few ticks, so it stands that much longer.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody
@@ -769,23 +773,23 @@ starts, drives its own lane up to where the arc begins, and then follows the cur
 so its position and its heading are continuous the whole way round, and it lands on the centre line
 of the lane it was turning into rather than steering across to it afterwards.
 
-**The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running
-up the screen at 0.643 of its length (`GroundRule.drawn()`, no setting), so a turn is drawn as a circle a little
+**The arc is a circle on the ground, and the screen shows its image.** The camera sees ground running up the
+screen at 0.643 of its length (`GroundRule::drawn()`, no setting), so a turn is drawn as a circle a little
 flattened, and a car slows on the screen as it swings up it while its wheels keep their pace. The slowing is not
 gradual at the ends of an arc that meets a street running up the screen: a car is seen at 0.643 of its pace
 heading up the screen in the arc and at its whole pace in the street, so the speed seen steps between the two in
 one frame (60 and 38.6px/s at the turn's own speed) as the arc begins or ends there. Its place and its heading
 stay continuous through the step.
 
-**The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free
-parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
-at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
-directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 32px, a street running up's. The
-far-side arm is a circle of 51.75px of ground there for a crowd car and of 70 for an event's, whose corners are laid for a
-shorter vehicle (`VehicleFootprint.EVENTS_VEHICLE_TURNING`). An about-face in a junction is half the ground between the two
-lanes, and one in the street the circle that keeps the whole car between the two curbs. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
-taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.39s —
-and the approach eases toward it from the moment the car knows it is turning.
+**The radius is the city's geometry rather than a dial.** An arc tangent to both lanes has one free parameter,
+and where the arc may lie fixes it: it begins and ends inside the junction it is taken at. The near-side arm
+takes the tightest circle the streets have, the distance of the nearer of the two directions' lanes from its own
+kerb (`StreetLattice::tightest_turn()`): 32px, a street running up's. The far-side arm is a circle of 51.75px of
+ground there for a crowd car and of 70 for an event's, whose corners are laid for a shorter vehicle
+(`EVENTS_VEHICLE_TURNING`). An about-face in a junction is half the ground between the two lanes, and one in the
+street the circle that keeps the whole car between the two curbs. `tuning::CAR_TURN_SPEED` (60px/s of ground) is
+the speed the arc is taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it
+in 0.39s — and the approach eases toward it from the moment the car knows it is turning.
 
 **A car's back swings to the outside of its turn**, which is why the two arms start in different
 places. Turning toward its own kerb, the tail swings into the far lane, which is road; turning away
@@ -793,15 +797,16 @@ from it, the tail swings over the pavement of the street it is still leaving, so
 begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
 the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
-**Nothing is committed to before it has been checked.** The car's whole ground (`VehicleFootprint`, not just its front-half strike box) swept along the curve is the
-footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
-edge of the map; the lane the car lands in must have a car's length free, and that place is *held*
-for every frame of the manoeuvre so nothing else turns or recycles into it; and there must be road
-past the end of the arc for the car to leave by. Where the street a car leaves ends at the junction, as at the city's
-edge, its nose would come 3px over the sidewalk ahead as it swings round into the far lane, so there it ends its turn a few px
-nearer the middle of the road it joins (`CarStrategy._try_an_arm()`), and a half turn there begins that much sooner. A turn that fails any of those is not taken, and
-the separation pass is never asked to repair one — `Crowd.space_out_the_traffic()` refuses to slide
-a car that is on an arc.
+**Nothing is committed to before it has been checked.** The car's whole ground (`VehicleFootprint`, not just its
+front-half strike box) swept along the curve is the footprint, and it is validated against the pavement,
+closures, seals, walls, precinct paving and the edge of the map; the lane the car lands in must have a car's
+length free, and that place is *held* for every frame of the manoeuvre so nothing else turns or recycles into
+it; and there must be road past the end of the arc for the car to leave by. Where the street a car leaves ends
+at the junction, as at the city's edge, its nose would come 3px over the sidewalk ahead as it swings round into
+the far lane, so there it ends its turn a few px nearer the middle of the road it joins (`try_an_arm()`,
+`game/crates/crowd/src/cars/car/planning.rs`), and a half turn there begins that much sooner. A turn that fails
+any of those is not taken, and the separation pass is never asked to repair one — `space_out_the_traffic()`
+refuses to slide a car that is on an arc.
 
 **A lane makes room for a car that is coming.** The room above is a fact about the frame the turn
 was committed in, and the car is not standing there until a run-up and a whole arc later; the
@@ -812,12 +817,13 @@ told anything, since they are driving away from it and a leader behind a car is 
 deadlocks. Nor is anybody until the turning car has its junction: the landing is inside the box, and a
 crossing car that stopped in the box behind it would be what the turning car is waiting for.
 
-**A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
-the least gap of a queue less half its length from it: 58px on a street running across and 42 on one running up. A half
-turn's body sweeps back past its landing further than that, about 75px and 45 in a junction and 76 and 63 in the street, so the lane keeps the difference free as well
-(`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
-whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
-the gap at the landing less that room, which a car behind it refuses.
+**A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a
+landing the least gap of a queue less half its length from it: 58px on a street running across and 42 on one
+running up. A half turn's body sweeps back past its landing further than that, about 75px and 45 in a junction
+and 76 and 63 in the street, so the lane keeps the difference free as well (`CarTurn::room_behind_landing()`),
+for the follower's headway and for the landing the car books. The booking asks the whole stretch
+(`has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and the gap at the
+landing less that room, which a car behind it refuses.
 
 **And the arrival is never moved off the end of its own arc.** A brake aims at a point and arrives
 late, so the follower that was holding back can settle a little inside the minimum gap rather than
@@ -828,27 +834,29 @@ the way a recycled car merges, is the one thing a turn may not rest on: off scre
 visible arc and then disappears backwards past every other car in it. **The room a turn needs is
 checked before the arc starts or the turn is not taken**, and the landing frame decides nothing.
 
-**What a car does when nothing fits is brake.** It aims to stop a half turn's worth of road short of
-whatever is in the way, plus a few px however wide the lane is (`CarStrategy.TURN_ROOM_MARGIN`), which is what
-leaves it somewhere it can still turn round with a little to spare. **A manoeuvre that fits exactly does not
-fit**: a brake arrives a frame late and a swept body is sampled rather than solved, so a car that
-stops with precisely the arc's own length in front of it finds its own turn refused.
+**What a car does when nothing fits is brake.** It aims to stop a half turn's worth of road short of whatever is
+in the way, plus a few px however wide the lane is (`TURN_ROOM_MARGIN`), which is what leaves it somewhere it
+can still turn round with a little to spare. **A manoeuvre that fits exactly does not fit**: a brake arrives a
+frame late and a swept body is sampled rather than solved, so a car that stops with precisely the arc's own
+length in front of it finds its own turn refused.
 
-Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
-about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
-reach — an about-face in the street. **No turn takes any part of a car over a kerb, that one included**: on the circle from
-lane to lane its corners would come up to 6.8px past both kerbs of a street running up the screen, so there it steers over
-gently first, turns on the widest circle round the middle of the road that keeps it between them, and straightens out
-as gently into the other lane. That takes 63px of road before its middle on a street running up and 76 on one across, and it is
-what the car leaves itself when it stops. A junction whose other arms are shut is turned round in the same way. Every hard blocker is
-refused too, so a car turning round in a dead end never touches what it stopped for. **And no car is put down, in the morning or
-as it comes in, where a road shut close before it leaves it no such room** (`CarStrategy.can_go_on_from_here()`), while there is another place.
+Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an about-face in
+the middle of the junction box, and — only when a barrier leaves it no junction to reach — an about-face in the
+street. **No turn takes any part of a car over a kerb, that one included**: on the circle from lane to lane its
+corners would come up to 6.8px past both kerbs of a street running up the screen, so there it steers over gently
+first, turns on the widest circle round the middle of the road that keeps it between them, and straightens out
+as gently into the other lane. That takes 63px of road before its middle on a street running up and 76 on one
+across, and it is what the car leaves itself when it stops. A junction whose other arms are shut is turned round
+in the same way. Every hard blocker is refused too, so a car turning round in a dead end never touches what it
+stopped for. **And no car is put down, in the morning or as it comes in, where a road shut close before it
+leaves it no such room** (`can_go_on_from_here()`, `game/crates/crowd/src/cars/car.rs`), while there is another
+place.
 
-**It never turns round into her.** The turn brings a car's corners to the very kerb, and somebody who stands at the edge
-reaches out over it with her stroller. So a car does not begin one while she stands where it would come within 3px of her
-however she turns her stroller, about 25px behind the kerb, or walks there (`CarStrategy._would_turn_into_her()`): it stands
-short of it for as long as she does, with its queue behind it. And one already on its arc stands before she and it meet, and
-does not set off again while she touches it.
+**It never turns round into her.** The turn brings a car's corners to the very kerb, and somebody who stands at
+the edge reaches out over it with her stroller. So a car does not begin one while she stands where it would come
+within 3px of her however she turns her stroller, about 25px behind the kerb, or walks there
+(`would_turn_into_her()`): it stands short of it for as long as she does, with its queue behind it. And one
+already on its arc stands before she and it meet, and does not set off again while she touches it.
 
 **And a car that finds no arc this frame waits, because most of the reasons an arc is refused go
 away on their own.** The lane a half turn lands in is the other side of the car's own carriageway
@@ -872,13 +880,13 @@ frame the camera is not on it, the same rule a body caught in a pocket already f
 
 ### Which side of the road
 
-**The city drives on the right**, and that is a rule about the side of the road relative to
-*travel*, so it flips with the axis. **Stating it over the lane offset is the trap**: "offset 3
-runs the positive way along the axis" is eastbound in the southern lane on an east-west street,
-which is right-hand traffic, and southbound in the eastern lane on a north-south street, which is
-left-hand traffic. `road_direction()` and `road_lane()` are a pair that both take the axis, and
-`tests/crowd_rig.gd` asserts it for both axes and both directions: the lane a car is in is the one
-on its own right.
+**The city drives on the right**, and that is a rule about the side of the road relative to *travel*, so it
+flips with the axis. **Stating it over the lane offset is the trap**: "offset 3 runs the positive way along the
+axis" is eastbound in the southern lane on an east-west street, which is right-hand traffic, and southbound in
+the eastern lane on a north-south street, which is left-hand traffic. `road_direction()` and `road_lane()` are a
+pair that both take the axis, and `a_carriageway_lane_and_a_direction_name_each_other`
+(`game/crates/facts/src/map/crowd_lanes/tests.rs`) holds it for both axes and both directions: the lane a car is
+in is the one on its own right.
 
 **Nothing in a suite or a screenshot can see that going wrong.** Separation, headway, capacity and
 noise are all true whichever side anybody drives on, and a stopped frame does not say which way a
@@ -891,18 +899,16 @@ costs none — assume somebody may be coming the other way in any lane.
 
 ### Traffic queues
 
-A car keeps `CAR_HEADWAY_TIME` seconds of clear road in front of it and never closes to less
-than its own length and 14px more, middle to middle (`VehicleFootprint.least_gap()`): 102.5px on a street running across
-the screen and 71 on one running up it. The two wants compose by taking
-the lower, so a queue at a zebra is the front car stopping and everybody behind it honouring
-the headway rather than a special case for queues.
+A car keeps `CAR_HEADWAY_TIME` seconds of clear road in front of it and never closes to less than its own length
+and 14px more, middle to middle (`VehicleFootprint::least_gap()`): 102.5px on a street running across the screen
+and 71 on one running up it. The two wants compose by taking the lower, so a queue at a zebra is the front car
+stopping and everybody behind it honouring the headway rather than a special case for queues.
 
-The **separation is positional**, not a brake, and that is the load-bearing part. A brake keeps
-a gap that already exists and cannot open one that does not: two cars inside each other both
-choose zero and stay there forever, and recycling puts a car into a lane at a point it cannot
-see. `Crowd.space_out_the_traffic()` resolves each lane from the front backwards, so a whole
-chain comes apart in one pass. It is the same shape as the player's bump, for the same reason —
-see the **events** skill.
+The **separation is positional**, not a brake, and that is the load-bearing part. A brake keeps a gap that
+already exists and cannot open one that does not: two cars inside each other both choose zero and stay there
+forever, and recycling puts a car into a lane at a point it cannot see. `space_out_the_traffic()` resolves each
+lane from the front backwards, so a whole chain comes apart in one pass. It is the same shape as the player's
+bump, for the same reason — see the **events** skill.
 
 The relationship, rather than the numbers: **the headway has to outlast the time it takes to
 brake from cruise**, or a car cannot physically honour the gap it is keeping and the queue
@@ -919,11 +925,11 @@ would end, because a refused nudge is a deferred one: the pair stays inside each
 overlap is paid in one jump on whichever later frame the leader has pulled far enough ahead for the
 whole slide to be legal — a frame nobody chooses, so possibly one she is watching.
 
-**A hard seal, a region wall, and the closed streets a car cannot see through, all read the same
-way to the traffic.** `CarStrategy.cannot_go_on()` treats a tile on a held segment (a hard seal's own
-ground, or a region wall's) exactly like a closed one: a car turns off at the last junction rather
-than driving into a barrier it has no physics against. A soft seal takes only the pavements, so a
-car still crosses it — the street reads quiet on foot and ordinary on the road.
+**A hard seal, a region wall, and the closed streets a car cannot see through, all read the same way to the
+traffic.** `cannot_go_on()` (`game/crates/crowd/src/cars/car.rs`) treats a tile on a held segment (a hard seal's
+own ground, or a region wall's) exactly like a closed one: a car turns off at the last junction rather than
+driving into a barrier it has no physics against. A soft seal takes only the pavements, so a car still crosses
+it — the street reads quiet on foot and ordinary on the road.
 
 **The same street is not shut to a walker, and the asymmetry is the manoeuvre rather than a
 policy.** *(2026-09-19: "pedestrians should only avoid the area if they cannot reach it physically.
@@ -955,59 +961,53 @@ street up for from a junction away, because turning back at a door is a decision
 rather than about the ground. A walker that crosses is held at the gatehouse on its own sidewalk, one at
 a time; see "A checkpoint" above.
 
-**And every other solid body diverts the crowd too, as far as avoiding it.** *(2026-09-12: "yes
-every solid body should do that -- not necessarily force a turn around but at least avoid the
-solid".)* A café's tables, a construction band, a parked van, a stall, a skip, a burnt-out car:
-`CityMap.obstructed_tiles` records the tiles each stationary solid body stands on — every piece of
-it, for the one row that is several (`docs/EVENTS.md`, "A row may be solid in parts") — filled from
-the day's plan rather than from the events in the world: the dawn's plan as the day starts, and
-each unit's rows as the unit draws, which is before any of its ground comes within the stream
-radius of her. The crowd is steered over ground wider than the reach an event exists within. Mobile rows are exempt, the way the
-catalogue's own solidity rule exempts them; so is a body on a segment that is held anyway, and so
-is a door, because a hard seal and a gatehouse each already have an answer.
+**And every other solid body diverts the crowd too, as far as avoiding it.** *(2026-09-12: "yes every solid body
+should do that -- not necessarily force a turn around but at least avoid the solid".)* A café's tables, a
+construction band, a parked van, a stall, a skip, a burnt-out car: `WorldMap::obstructed_tiles()` records the
+tiles each stationary solid body stands on — every piece of it, for the one row that is several
+(`docs/EVENTS.md`, "A row may be solid in parts") — filled from the day's plan rather than from the events in
+the world: the dawn's plan as the day starts, and each unit's rows as the unit draws, which is before any of its
+ground comes within the stream radius of her. The crowd is steered over ground wider than the reach an event
+exists within. Mobile rows are exempt, the way the catalogue's own solidity rule exempts them; so is a body on a
+segment that is held anyway, and so is a door, because a hard seal and a gatehouse each already have an answer.
 
-**A body stands on the tiles whose middle it covers, and shuts the car lanes whose line it covers or
-its own middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.**
-Every lane in the city is travelled down its own line — a car's is the middle of its half of the road,
-however wide the road is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a
-lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
-from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the
-crowd a whole lane of road as taken, and turn every car on that street for something standing on
-the pavement. The row of cones on the road beside the repair van stops her and shuts no lane: the cars pass it
-(`StandingPiece.leaves_its_lane_open()`).
+**A body stands on the tiles whose middle it covers, and shuts the car lanes whose line it covers or its own
+middle stands in (`ShutLanes`), and that is what keeps a row on the pavement out of the road.** Every lane in
+the city is travelled down its own line — a car's is the middle of its half of the road, however wide the road
+is, and a walker goes eight pixels either side of a sidewalk tile's middle — so a lane whose line a body leaves
+clear can still be walked or driven. A 22px body whose middle is 18px from the kerb overhangs the carriageway by
+four pixels: counting every tile it touches would hand the crowd a whole lane of road as taken, and turn every
+car on that street for something standing on the pavement. The row of cones on the road beside the repair van
+stops her and shuts no lane: the cars pass it (`StandingPiece::leaves_its_lane_open()`).
 
-**A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
-where the strip the body leaves there is narrower than she is wide.** Each lane of the sidewalk a body
-stands on whose line lies in a strip the body leaves free, between it and the sidewalk's edge, under her
-28px (`SidewalkStance.HER_WIDTH`), is shut to the crowd's walkers in the rows the body stands in
-(`BodyStance.lanes_beside_it_she_cannot_pass()`), as the tile under the body is, and a walker she
-pushes is not pushed into it. A van parked on a street running across stands with 27px free up the
-screen of it, so the lane in that strip is shut: the one
-along the houses on the north sidewalk, the one at the curb on the south. The footway is shut with it,
-and a walker turns round at the van as she must rather than slipping by. The same holds wherever a
-body leaves such a strip: at the nose of the reversing lorry, which leaves 27px toward the curb, and
-on both sides of the man with a leaf blower on a street running across, 25px each (on one running up he leaves 29). A strip she can pass leaves its lane open, and
-a figure with a body of its own (hers, a pursuer's) is stopped by the strip itself and never by this
-record.
+**A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it where
+the strip the body leaves there is narrower than she is wide.** Each lane of the sidewalk a body stands on whose
+line lies in a strip the body leaves free, between it and the sidewalk's edge, under her 28px (`HER_WIDTH`,
+`game/crates/rows/src/sidewalk_stance.rs`), is shut to the crowd's walkers in the rows the body stands in
+(`BodyStance::lanes_beside_it_she_cannot_pass()`), as the tile under the body is, and a walker she pushes is not
+pushed into it. A van parked on a street running across stands with 27px free up the screen of it, so the lane
+in that strip is shut: the one along the houses on the north sidewalk, the one at the curb on the south. The
+footway is shut with it, and a walker turns round at the van as she must rather than slipping by. The same holds
+wherever a body leaves such a strip: at the nose of the reversing lorry, which leaves 27px toward the curb, and
+on both sides of the man with a leaf blower on a street running across, 25px each (on one running up he leaves
+29). A strip she can pass leaves its lane open, and a figure with a body of its own (hers, a pursuer's) is
+stopped by the strip itself and never by this record.
 
-**A walker steps round it and a car turns at the junction, and the difference is that a walker has
-another lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the
-other one `WalkerStrategy.WALKER_BODY_SIDESTEP_TILES` (4 tiles, 128px or more) before it gets there and steers back
-once it is past — the same sidestep a bump gives it, aimed at a lane rather than away from a person.
-Only a body that takes **every** lane of one footway at the same point along the street shuts that
-footway, and then the walker walks up to it and about-faces in front of it — with the other footway
-and the carriageway still open, which is the whole difference between a body and a seal.
-A precinct is one footway as wide as its street, a lane to every tile across it: a body in some of its
-lanes is stepped round, and whatever leaves no way past, one body across all of them or several in
-neighbouring rows that no lane runs through, is a wall the walker turns round in front of. **A walker
-leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
-before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to
-it (`WalkerStrategy._leave_the_precinct_by_a_sidewalk()`), and nobody is put down on a middle lane there on
-the way out.
-A car has
-one lane per direction and the oncoming one is not an option, so a body on its own lane tile shuts
-that direction to it and it turns at the last junction; a car already past the last junction stops
-behind the body the way it stops behind a queue, and the oncoming lane keeps flowing.
+**A walker steps round it and a car turns at the junction, and the difference is that a walker has another
+lane.** A footway is two lanes wide, so a walker whose own lane is taken steers into the other one
+`BODY_SIDESTEP_TILES` (4 tiles, 128px or more) before it gets there and steers back once it is past — the same
+sidestep a bump gives it, aimed at a lane rather than away from a person. Only a body that takes **every** lane
+of one footway at the same point along the street shuts that footway, and then the walker walks up to it and
+about-faces in front of it — with the other footway and the carriageway still open, which is the whole
+difference between a body and a seal. A precinct is one footway as wide as its street, a lane to every tile
+across it: a body in some of its lanes is stepped round, and whatever leaves no way past, one body across all of
+them or several in neighbouring rows that no lane runs through, is a wall the walker turns round in front of.
+**A walker leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
+before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to it
+(`leaves_the_precinct_by_a_sidewalk()`, `game/crates/crowd/src/walkers/walker.rs`), and nobody is put down on a
+middle lane there on the way out. A car has one lane per direction and the oncoming one is not an option, so a
+body on its own lane tile shuts that direction to it and it turns at the last junction; a car already past the
+last junction stops behind the body the way it stops behind a queue, and the oncoming lane keeps flowing.
 
 **An about-face costs a stride before the next one may be taken, and that is what keeps a barrier
 from collecting a crowd that shakes its head at it.** A walker that turns is committed to its new
@@ -1025,39 +1025,40 @@ wedging against it.
 
 ### The car-free start
 
-Day 1 starts with no new cars (`DaySpec.starts_car_free()`, `CarFreeStart`, `src/crowd/car_free_start.gd`): the title keeps the
-traffic it drives today, the opening shot's pan keeps it too, with a patch held round her door (below), and from the
-hand-over that ends the shot (`Main._on_opening_shot_finished()`), or from the first tick
-of play where no shot plays, a car that would re-enter the crowd's box
-is **parked** instead (`Crowd.hold_new_cars()`: out of the simulation and the tree, drawn nowhere,
-holding no slot, since the traffic index, the junction boxes and the gates are rebuilt each tick
-from the cars in the crowd). Every car nobody can see is parked at once; one in her view keeps
-driving and is parked when it leaves the box, so nothing vanishes where she is looking. A day 1
-started with no title in front of it (a retry, a checkpoint) populates its morning with the cars
-parked.
+Day 1 starts with no new cars (`DaySpec::starts_car_free()`, `CarFreeStart`,
+`game/crates/crowd/src/cars/free_start.rs`): the title keeps the traffic it drives today, the opening shot's pan
+keeps it too, with a patch held round her door (below), and from the hand-over that ends the shot
+(`SceneNews::DayBegins`), or from the first tick of play where no shot plays, a car that would re-enter the
+crowd's box is **parked** instead (`hold_new_cars()`: out of the simulation, drawn nowhere, holding no slot,
+since the traffic index, the junction boxes and the gates are rebuilt each tick from the cars in the crowd).
+Every car nobody can see is parked at once; one in her view keeps driving and is parked when it leaves the box,
+so nothing vanishes where she is looking. A day 1 started with no title in front of it (a retry, a checkpoint)
+populates its morning with the cars parked.
 
-The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she is past the delivery van's street, from the
-junction at its far end on (`TutorialRoute.ground_where_the_cars_come_in()`), or she is a block's shorter side
-(`CarFreeStart.for_route()`) from the tutorial route's streets, wherever she left
-it: on the game's square blocks, the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
-the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
-back to the route holds nothing again. Every other day lets the cars in before its morning is
-populated. Day 2 lets its cars in from the first frame: it has no car-free start.
+The cars are let in once, for good (`let_cars_in()`), at whichever comes first: she is past the delivery van's
+street, from the junction at its far end on (`TutorialRoute::ground_where_the_cars_come_in()`), or she is a
+block's shorter side (`CarFreeStart::for_route()`) from the tutorial route's streets, wherever she left it: on
+the game's square blocks, the near sidewalk of the next street over, or a block down a side street. The parked
+cars re-enter through the ordinary recycle at the box's edge, one after another over `LET_IN_OVER` seconds.
+Coming back to the route holds nothing again. Every other day lets the cars in before its morning is populated.
+Day 2 lets its cars in from the first frame: it has no car-free start.
 
-**The delivery van's crossing is the first with cars: one at a time comes to it, and she sees it come before she steps off the curb**
-(`CarFreeStart.AtTheCrossing`). A car that re-enters at the box's edge takes any street and is five seconds away, so one of the held
-cars is put down for that crosswalk (`Crowd.wait_with_a_car_at()`, `CarsComingBy`): from when she comes to the dog walker's street it
-waits at the line before the crosswalk, on the van's street, out of her sight. It drives from the third of the dog walker's street nearer that crossing on
-(`TutorialRoute.ground_before_the_crossing_with_cars()`), which is soon enough for it to come into her picture before she is at the
-curb, and late enough that it does so only once the dog walker is behind her. The people of the crowd at that curb let it go at once
-(`LaneStrategy.has_stood_its_time_already()`): a car that waits for whoever steps out next would stand there, below the edge of her
-picture, until she is over. While she is before that crossing another is put down out of her sight once none is on its way there
-(`Crowd.send_cars_by()`), so whoever stands and looks sees cars come again; once she has stepped off the curb, none is.
-Coming again begins it anew: once she has turned back onto the dog walker's street, another waits at that line as the first did, and
-drives when she is near. Off that street nothing more is asked for until she is on it again. A car already sent drives on, so who
-turns back may see it on the first van's street. Where
-no car can be put down, the place is asked for again `Crowd.ASK_AGAIN_FOR_A_PLACE` later, never on the next tick.
-What a car does for her at the crosswalk is every car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
+**The delivery van's crossing is the first with cars: one at a time comes to it, and she sees it come before she
+steps off the curb** (`AtTheCrossing`). A car that re-enters at the box's edge takes any street and is five
+seconds away, so one of the held cars is put down for that crosswalk (`wait_with_a_car_at()`, `CarsComingBy`):
+from when she comes to the dog walker's street it waits at the line before the crosswalk, on the van's street,
+out of her sight. It drives from the third of the dog walker's street nearer that crossing on
+(`TutorialRoute::ground_before_the_crossing_with_cars()`), which is soon enough for it to come into her picture
+before she is at the curb, and late enough that it does so only once the dog walker is behind her. The people of
+the crowd at that curb let it go at once (`has_stood_its_time_already()`): a car that waits for whoever steps
+out next would stand there, below the edge of her picture, until she is over. While she is before that crossing
+another is put down out of her sight once none is on its way there (`send_cars_by()`), so whoever stands and
+looks sees cars come again; once she has stepped off the curb, none is. Coming again begins it anew: once she
+has turned back onto the dog walker's street, another waits at that line as the first did, and drives when she
+is near. Off that street nothing more is asked for until she is on it again. A car already sent drives on, so
+who turns back may see it on the first van's street. Where no car can be put down, the place is asked for again
+`Crowd.ASK_AGAIN_FOR_A_PLACE` later, never on the next tick. What a car does for her at the crosswalk is every
+car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
 
 **No other car drives on the van's street until she is past it.** Half way up it the thought about the man who shouts tells her to
 cross, and its arrow points straight over the road, where no crosswalk is: whoever does as it says there must not walk into
