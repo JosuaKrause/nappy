@@ -133,20 +133,31 @@ static func before(rig: RouteRig, delta: float) -> void:
 
 ## Whether the rig may ask where a thing stands in the step that begins.
 static func _looks(rig: RouteRig, delta: float) -> bool:
-	var flees := rig.get("_flees_from") != null
-	for event: EventInstance in (rig.get("_events") as EventManager).instances():
-		flees = flees or event.is_warning_by_his_raised_hand_alone()
+	if steps == 1 or asks_every > 0 and steps % asks_every == 1:
+		return true
 	var her := rig.get("_player") as Stroller
+	var here := her.global_position
 	var last: Vector2 = rig.get("_last_position")
-	var jumped := last != Vector2.INF and her.global_position.distance_to(last) > Tuning.TILE_SIZE
+	var is_put := last != Vector2.INF and here.distance_to(last) > Tuning.TILE_SIZE
 	var way: Array[Vector2] = rig.get("_waypoints")
-	return (flees or jumped or steps == 1 or asks_every > 0 and steps % asks_every == 1
-			or rig.get("_resolving") as bool
-			or rig.get("_held") as bool or her.is_detained() or way.is_empty()
-			or (rig.get("_waiting") as bool and rig.get("_wait_elapsed") as float + delta >= RouteRig._STUCK_WAIT_SECONDS)
-			or (rig.get("_unsticking") as bool and her.global_position.distance_to(rig.get("_unstick_anchor") as Vector2)
-				>= RouteRig._UNSTICK_CLEAR_DISTANCE)
-			or rig.get("_replan_elapsed") as float + delta >= RouteRig._REPLAN_INTERVAL)
+	if is_put or her.is_detained() or way.is_empty() or rig.get("_flees_from") != null:
+		return true
+	for state: String in ["_resolving", "_held"]:
+		var is_so: bool = rig.get(state)
+		if is_so:
+			return true
+	for event: EventInstance in (rig.get("_events") as EventManager).instances():
+		if event.is_warning_by_his_raised_hand_alone():
+			return true
+	var waits: bool = rig.get("_waiting")
+	var waited: float = rig.get("_wait_elapsed")
+	var tries: bool = rig.get("_unsticking")
+	var anchor: Vector2 = rig.get("_unstick_anchor")
+	var looked: float = rig.get("_replan_elapsed")
+	# Two steps of the clock, since a place passed runs it a second time in the same step.
+	return waits and waited + delta >= RouteRig._STUCK_WAIT_SECONDS \
+			or tries and here.distance_to(anchor) >= RouteRig._UNSTICK_CLEAR_DISTANCE \
+			or looked + 3.0 * delta >= RouteRig._REPLAN_INTERVAL
 
 
 static func after(rig: RouteRig) -> void:

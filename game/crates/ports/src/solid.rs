@@ -115,7 +115,7 @@ pub struct Slid {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Contact {
     pub of: SolidOf,
-    /// Where they touched.
+    /// Where they touched, on its edge.
     pub at: Vec2,
     /// Away from it, toward her, of length 1.
     pub normal: Vec2,

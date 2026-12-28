@@ -2,6 +2,7 @@
 //! step at a walk.
 
 mod old_steps;
+mod old_touches;
 
 use super::*;
 use base::{her_numbers::PRAM_BODY_RADIUS, tuning::PLAYER_BODY_RADIUS};
