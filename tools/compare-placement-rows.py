@@ -8,6 +8,10 @@ sample of cities, and a role table (`ROLE day row role`, role 1 a wall and 2 fri
 `tools/game.sh placements` holds it, and for the old game `tests/probes/placement_roles.gd` prints it
 once for both trees, since an older tree has no `EventScheduler.role_for()`.
 
+**Every log of a comparison is of one game**, the role table aside: the two games plan their days from other
+streams and are set up differently, so a log of one laid beside a log of the other names cells that no change moved.
+Nothing in the lines says which game wrote them.
+
 Rule: a cell is a count summed over the samples' cities; z = (head - main) / sqrt(head + main).
 (b) lists every cell with |z| > 2 pooled over all samples; (c) every cell with |z| > 2 on at least
 two samples with the same sign. Cells: row x kind of ground, row x view, row x day, view x day,

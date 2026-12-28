@@ -325,6 +325,15 @@ class TelemetryKindsTests(unittest.TestCase):
             {kind for kind in kinds if not kind.startswith("k")}, {"fault", "plan", "calm", "left", "save"}
         )
 
+    def test_a_call_written_by_its_types_path_is_read(self) -> None:
+        sources = written_new(
+            'RunTrace::note(trace, "odd", text);',
+            'Book::note(&mut self.book, if a { "calm" } else if b { "left" } else { "save" }, text);',
+        )
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertEqual({kind for kind in kinds if not kind.startswith("k")}, {"odd", "calm", "left", "save"})
+
     def test_a_kind_the_new_log_leaves_out_whole_is_not_written_by_it(self) -> None:
         sources = written_new('trace.note("frame", line);', 'trace.note("plan", line);')
         kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
@@ -335,7 +344,15 @@ class TelemetryKindsTests(unittest.TestCase):
         self.assertEqual(len(ci_telemetry_kinds.rust_kinds_written(sources)[1]), 1)
 
     def test_a_call_whose_kind_cannot_be_told_fails(self) -> None:
-        for call in ("book.note(entry, &text);", 'journal.note("odd", &text);', 'note("odd", &text);'):
+        for call in (
+            "book.note(entry, &text);",
+            'journal.note("odd", &text);',
+            'note("odd", &text);',
+            'book.note(if calm { "calm" } else { other }, &text);',
+            'book.note(if calm { "calm" } else if other { kind } else { "left" }, &text);',
+            "RunTrace::note(trace, entry, text);",
+            'Journal::note(journal, "odd", text);',
+        ):
             with self.subTest(call=call):
                 unread = ci_telemetry_kinds.rust_kinds_written(written_new(call))[1]
                 self.assertEqual(len(unread), 1)

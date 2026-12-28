@@ -50,7 +50,8 @@ many of each row each day places over 18 cities (`placements CITIES` for another
 and by kind of ground, with every unit drawn; it takes minutes.
 `tools/compare-placement-rows.py` lays two such logs beside each other and names what moved by more
 than two standard deviations, the log itself being the role table it asks for:
-`tools/compare-placement-rows.py --roles head.log --sample 90210+31i 18 main.log head.log`. For the old game, while it
+`tools/compare-placement-rows.py --roles head.log --sample 90210+31i 18 main.log head.log`. Both logs are of one
+game, since the two games' streams differ. For the old game, while it
 is there, the same is `tools/test.sh probes/placement_rows.gd`, and
 `probes/placement_cells.gd` counts by cell of the declared table, per hundred draw locations.
 

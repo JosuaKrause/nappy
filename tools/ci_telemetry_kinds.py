@@ -24,8 +24,10 @@ write one log, so a kind that either writes is written; a game whose folder is g
   (`tests/`, `tests.rs`, `testing.rs`, `fakes.rs`, `old_game.rs`) on a receiver that holds lines of the
   log (`trace`, `book`, `made`, or a name ending in one of them), across lines, the kind a text of
   `[a-z_]+` or a `const` that holds one (`FAULT`, the page's `OF_THE_PAGE`), every one the first argument
-  names. `note.kind` hands a line on and names none. **What cannot be read fails**: such a call whose
-  first argument is something else, and a `note` on any other receiver that names a kind, but for
+  names. A call written by its type's path (`RunTrace::note(trace, ...)`) takes its first argument for the
+  receiver and its second for the kind. `note.kind` hands a line on and names none. **What cannot be read
+  fails**: such a call whose kind is something else than one of these, or an `if` with an arm that is
+  something else, and a `note` on any other receiver that names a kind, but for
   `figures`, the page's own figures of what a frame cost, which are no log, as the file that keeps
   them is none (`shell`'s `figures.rs`). **A kind the new log leaves
   out whole** (`base::run_trace::is_left_out_of_the_log`, the arm that answers `true`) is not written by
@@ -60,6 +62,8 @@ LEFT_OUT = re.compile(r"fn is_left_out_of_the_log\b.*?\n\}", re.DOTALL)
 WHOLE_ARM = re.compile(r"((?:\"[a-z_]+\"\s*\|?\s*)+)=>\s*true\b")
 LEFT_OUT_IN = "game/crates/base/src/run_trace.rs"
 NAME = re.compile(r"\s*[A-Za-z_]\w*\s*")
+# A kind picked by a condition: each arm's text, and the rest of an `else if`.
+PICKED = re.compile(r"if [^{}]*\{([^{}]*)\} else (?:\{([^{}]*)\}|(if .*))")
 LITERAL = re.compile(r"\"([a-z_]+)\"")
 DOC_WORD = re.compile(r"`([a-z_]+)`")
 
@@ -94,8 +98,9 @@ def without_comments(text: str) -> str:
     return "\n".join(line for line in text.splitlines() if not line.strip().startswith("//"))
 
 
-def first_argument(text: str, start: int) -> str:
-    """What stands from `start`, behind a call's `(`, to the comma or `)` that ends its first argument."""
+def argument_from(text: str, start: int) -> tuple[str, int]:
+    """What stands from `start`, behind a call's `(` or a comma, to the comma or `)` that ends the argument, and
+    where that one stands."""
     depth = 0
     in_text = False
     at = start
@@ -117,7 +122,15 @@ def first_argument(text: str, start: int) -> str:
         elif char == "," and depth == 0:
             break
         at += 1
-    return " ".join(text[start:at].split())
+    return " ".join(text[start:at].split()), at
+
+
+def every_kind_is_told(argument: str, constants: dict[str, set[str]]) -> bool:
+    """Whether each kind the argument can come to is written in it, as a text or a `const` that holds one."""
+    picked = PICKED.fullmatch(argument)
+    if picked is not None:
+        return all(every_kind_is_told(arm.strip(), constants) for arm in picked.groups() if arm is not None)
+    return bool(LITERAL.fullmatch(argument)) or argument.rsplit("::", 1)[-1] in constants
 
 
 def left_out_whole(sources: dict[str, str]) -> tuple[set[str], list[str]]:
@@ -140,15 +153,19 @@ def rust_kinds_written(sources: dict[str, str]) -> tuple[set[str], list[str]]:
     for path, text in texts.items():
         for call in RUST_CALL.finditer(text):
             receiver = call.group(1) or ""
+            argument, end = argument_from(text, call.end())
+            # `Type::note(receiver, kind, ...)`: a path in front and a second argument behind.
+            if not receiver and text.endswith("::", 0, call.start()) and text.startswith(",", end):
+                receiver = re.split(r"[\s.&]", argument.removesuffix("()"))[-1]
+                argument, _ = argument_from(text, end + 1)
             if receiver in NOT_THE_LOG:
                 continue
-            argument = first_argument(text, call.end())
             named = set(LITERAL.findall(argument))
             for word in re.findall(r"[A-Za-z_]\w*", argument):
                 named.update(constants.get(word, ()))
             if receiver.endswith(LOG_HOLDERS):
                 kinds.update(named)
-                if not named and not argument.endswith(".kind"):
+                if not argument.endswith(".kind") and not every_kind_is_told(argument, constants):
                     unread.append(f"{path}: `{receiver}.note({argument}, ...)`: the kind cannot be read from the call")
             elif named:
                 who = f"{receiver}." if receiver else ""
