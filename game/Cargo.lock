@@ -608,6 +608,7 @@ dependencies = [
  "facts",
  "figures",
  "finding-the-way",
+ "frame-figures",
  "her",
  "hints",
  "houses",

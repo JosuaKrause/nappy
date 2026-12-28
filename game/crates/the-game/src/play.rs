@@ -9,7 +9,9 @@ use crate::run_log::{RunLog, Watched};
 use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
-use base::{BlockCause, Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
+use base::{
+    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
+};
 use day_flow::{
     DayOver, LossFraming, LossView, Mode, Moment, OpeningShot, RunFlow, SceneNews, StepOut,
     TheLoss, finish_day, what_ended_the_day,
@@ -30,6 +32,7 @@ use ports::{
 use rows::RunConfig;
 use rows::barrier_kit::force_on;
 use slide::BodySlide;
+use std::ops::Range;
 use std::rc::Rc;
 
 /// How far round her solid things are listed: farther than she comes in a step, with her body, the stroller and a shove.
@@ -120,6 +123,47 @@ impl Moved {
     }
 }
 
+/// Which system a part of a step is charged to in the frame's record: the ones the old game told apart, and what none of them
+/// claims under the step's own rest.
+fn bucket_of(part: StepPart) -> Bucket {
+    match part {
+        StepPart::Crowd
+        | StepPart::CarsMakeWay
+        | StepPart::CrowdsOrders
+        | StepPart::CarFreeStart => Bucket::Crowd,
+        StepPart::Baby => Bucket::Influence,
+        StepPart::Events => Bucket::Events,
+        StepPart::Resistance | StepPart::Contact | StepPart::TaskDone => Bucket::Resistance,
+        StepPart::Header
+        | StepPart::Her
+        | StepPart::Day
+        | StepPart::LedByAScene
+        | StepPart::BuildingClock
+        | StepPart::SolidNearHer
+        | StepPart::CameraDrawnTo
+        | StepPart::CameraPlace
+        | StepPart::FrontOrders
+        | StepPart::Posters
+        | StepPart::HerOrders
+        | StepPart::Blackout
+        | StepPart::Hints
+        | StepPart::Scenes
+        | StepPart::Observers
+        | StepPart::ToldIsRead => Bucket::PhysicsRest,
+    }
+}
+
+/// The picture as it lies on the list before anything of the developer's is on it, and what that is drawn from.
+pub(crate) struct Under<'a> {
+    pub list: &'a mut DrawList,
+    pub of: Watched<'a>,
+    pub made: &'a Made,
+    /// The lines of the list in which the things of the street, the events and the crowd cast their shadows.
+    pub cast: [Range<usize>; 3],
+    /// The last picture of a day that is over stands for the city, where the next one dawns already.
+    pub is_still: bool,
+}
+
 /// Where of a step a thing is drawn that has `moved` in the last one or not.
 fn drawn_at(moved: bool, between: f64) -> f64 {
     if moved { between } else { 1.0 }
@@ -168,6 +212,8 @@ pub struct Play {
     named_as_missing: Vec<String>,
     /// Filled anew for each picture.
     list: DrawList,
+    /// The lines of it the things of the street, the events and the crowd wrote.
+    cast: [Range<usize>; 3],
     /// Everything live, wherever it is, for the sheets it will need.
     ahead: DrawList,
     /// What ended the day, for its colors over the grey of a loss.
@@ -285,6 +331,7 @@ impl Play {
             log: plays.log,
             named_as_missing: Vec::new(),
             list,
+            cast: Default::default(),
             ahead: DrawList::default(),
             cause: DrawList::default(),
             flow,
@@ -318,6 +365,11 @@ impl Play {
         self.step_to(delta, keys, None);
     }
 
+    /// As [`Play::step`], each part charged to its system in `timing`.
+    pub fn step_timed(&mut self, delta: f64, keys: HerKeys, timing: &mut dyn FrameTiming) {
+        self.take_a_step(delta, (keys, None), timing);
+    }
+
     /// A step was due and a screen over the game kept it from being taken.
     pub fn stand_still(&mut self) {
         self.moved = Moved::default();
@@ -325,6 +377,15 @@ impl Play {
 
     /// As [`Play::step`], with her and the camera put where `at` says if it says so.
     pub fn step_to(&mut self, delta: f64, keys: HerKeys, at: Option<&Placed>) {
+        self.take_a_step(delta, (keys, at), &mut NoFrameTiming);
+    }
+
+    fn take_a_step(
+        &mut self,
+        delta: f64,
+        (keys, at): (HerKeys, Option<&Placed>),
+        timing: &mut dyn FrameTiming,
+    ) {
         self.told_before
             .extend(self.told.drain(..).skip(self.handed_on));
         self.handed_on = 0;
@@ -349,7 +410,9 @@ impl Play {
             let told_before = self.told.len();
             let was_a_morning = pause == Pause::HerAndTheCity;
             self.moved.note(part);
+            let before = timing.enter(bucket_of(part));
             self.take_the_part(part, delta, (keys, at));
+            timing.leave(before);
             if part == StepPart::LedByAScene && was_a_morning && self.pause() == Pause::No {
                 // She was handed over: the step is one of her walk from here on, and what went by as a morning is made up. The
                 // day's own tick is the flow's.
@@ -802,8 +865,10 @@ impl Play {
         made.edge.draw(&city.edge, between, &made.pictures, list);
         city.houses
             .draw(&city.windows, &city.shades, &made.pictures, list);
+        let from = list.drawn().len();
         city.things
             .draw(&city.signals, between, &made.pictures, list);
+        let of_the_street = from..list.drawn().len();
         // The water lies on the fountain's stone, so it is written after it.
         for fountain in &day.fountains {
             made.fountain.draw(fountain, between, &made.pictures, list);
@@ -822,14 +887,22 @@ impl Play {
             }
         }
         list.count_as(DrawKind::Events);
+        let from = list.drawn().len();
         if !self.config.leaves_out_the_events() {
             self.events
                 .draw(of_the_events, &glows, &made.pictures, list);
         }
+        let of_the_day = from..list.drawn().len();
         list.count_as(DrawKind::Crowd);
         if !self.config.leaves_out_the_crowd() {
             self.people.draw(of_the_crowd, &glows, made, list);
         }
+        self.cast = [
+            of_the_street,
+            of_the_day.clone(),
+            of_the_day.end..list.drawn().len(),
+        ];
+        list.count_as(DrawKind::Other);
         day.flow.draw(view, screen, list);
         // What ended the day keeps its colors while all round it is grey.
         if let Some(cause) = day.flow.loss_marks().and_then(|marks| marks.cause) {
@@ -877,6 +950,30 @@ impl Play {
                 marks.cause.map(|cause| (cause, full)).into_iter().collect()
             }
         }
+    }
+
+    /// The list of the last picture before it is in its order, and what the developer's lines on it are drawn from.
+    pub(crate) fn under_the_debug_view(&mut self) -> Under<'_> {
+        Under {
+            list: &mut self.list,
+            of: Watched {
+                city: &self.city,
+                now: self.city.now(),
+                day: &self.day,
+                events: &self.events,
+                people: &self.people,
+                run: &self.run,
+            },
+            made: &self.made,
+            cast: self.cast.clone(),
+            is_still: self.still.is_some(),
+        }
+    }
+
+    /// Everything is written on the last picture's list: it is put in its order.
+    pub(crate) fn finish_the_picture(&mut self) -> &mut DrawList {
+        self.list.sort();
+        &mut self.list
     }
 
     /// The list of the last picture, as [`Play::draw`] and whoever sorted it left it.

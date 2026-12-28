@@ -14,6 +14,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod day_change;
+mod debug_view;
 mod kept;
 mod log;
 mod meters;

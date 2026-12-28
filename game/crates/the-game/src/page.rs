@@ -1,14 +1,17 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
+use crate::debug_view::{self, DebugView, Keeps, Took};
 use crate::front::{Front, Laid, Stands, lay_the_picture, paper};
 use crate::kept_run::{KeptRun, counted};
 use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
 use crate::run_log::RunLog;
+use crate::words::names_the_readout;
 use crate::{City, Made, Opens, Play, Plays, comers, run_config};
 use base::screen::DESIGN_SIZE;
-use base::{BuildInfo, Rect, RunTrace, THE_NEW_GAME_HAS_TAKEN_OVER, tuning};
+use base::{Bucket, BuildInfo, FrameTiming, Rect, RunTrace, THE_NEW_GAME_HAS_TAKEN_OVER, tuning};
 use controls::{Asked, Controls, Glass, Now, ReturnWindow, Side, SoftArrival};
 use facts::RunState;
+use frame_figures::{Counter, Ledger};
 use paint::card::CardWork;
 use paint::{DrawList, SheetId};
 use painter::Painter;
@@ -122,6 +125,7 @@ pub struct Page {
     work: CardWork,
     clock: Rc<dyn WorkClock>,
     front: Front,
+    debug: DebugView,
     /// What the screens lay over the world, filled anew for each picture.
     over: DrawList,
     /// For how many pictures the evening's screen has stood.
@@ -196,6 +200,7 @@ impl Page {
         let gate = Gate::of(has_taken_over, &config, &BUILD, true);
         let page = Self {
             front: front_of(&config, &controls),
+            debug: DebugView::new(&config, build, names_the_readout(&start.query)),
             seed,
             // Who it is comes with the run, in the first picture.
             parent: "mother",
@@ -380,6 +385,7 @@ impl Page {
                     play.owe_the_dawn();
                 }
                 self.keep(&mut play, lent);
+                self.debug.a_walk_begins(&play);
                 match opens {
                     Opens::AtTheTitle => {
                         let since = self.restarted_at.map(|at| (*lent.now - at) / 1000.0);
@@ -448,6 +454,7 @@ impl Page {
                 }
                 self.play_on(&mut play, true, lent);
                 if let Some(leads_to) = self.leads_to {
+                    self.debug.a_run_ends((lent.clock)(), &mut play, lent.page);
                     self.front = front_of(&self.config, &self.controls);
                     let (run, log) = play.into_run();
                     self.log = log;
@@ -490,6 +497,8 @@ impl Page {
     /// The input, the steps that are due, and the picture.
     fn play_on(&mut self, play: &mut Play, may_step: bool, lent: &mut Lent<'_>) {
         self.controls.turn(lent.fit.is_turned);
+        let from_the_first = (lent.clock)();
+        let mut steps_ms = 0.0;
         if may_step {
             self.note_how_far_apart(play, lent);
         }
@@ -506,17 +515,29 @@ impl Page {
                     self.come_to(StartMoment::IsOver, lent);
                 }
                 let from = (lent.clock)();
-                play.step(1.0 / STEPS_A_SECOND, keys);
-                lent.figures.note("a_step_ms", (lent.clock)() - from);
+                self.debug.on_record(Ledger::physics_step, lent.clock);
+                let timing = &mut self.debug.timing(lent.clock);
+                play.step_timed(1.0 / STEPS_A_SECOND, keys, timing);
+                let took = (lent.clock)() - from;
+                steps_ms += took;
+                lent.figures.note("a_step_ms", took);
+                let keeps = Keeps {
+                    page: &mut *lent.page,
+                    now: from + took,
+                    can_draw: true,
+                };
+                self.debug.a_step_was_taken(took, play, keeps);
                 self.front.hear(play);
                 if play.told().contains(&Told::LetOutOfTheHold) {
                     self.controls.stand_still_after_the_hold();
                 }
             }
+            self.debug.on_record(Ledger::steps_done, lent.clock);
             play.stock_the_street();
             self.greet_the_day(play, lent);
             self.front.show_the_evening(play);
-            if let Some(asked) = self.front.step(lent.turn.seconds, play) {
+            let timing = &mut self.debug.timing(lent.clock);
+            if let Some(asked) = self.front.step(lent.turn.seconds, play, timing) {
                 self.carry_out(asked, play, lent);
             }
             // Behind the screens, so that the picture in which the title is left is the fade's first.
@@ -529,7 +550,10 @@ impl Page {
             self.controls.match_the_pause(is_stopped);
             // They are the game's, which the pause stops.
             if self.front.stands() != Stands::Pause {
+                let mut timing = self.debug.timing(lent.clock);
+                let before = timing.enter(Bucket::Cues);
                 play.light_the_rims(lent.turn.seconds);
+                timing.leave(before);
             }
             let [out, seen] = play.counted();
             let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
@@ -547,14 +571,26 @@ impl Page {
             self.keep(play, lent);
             self.write_the_log(Some(play), lent);
         }
-        play.work_ahead();
+        let mut timing = self.debug.timing(lent.clock);
+        let before = timing.enter(Bucket::Scenery);
+        let pieces = play.work_ahead();
+        timing.leave(before);
+        let stands = self.front.stands();
+        self.debug.follow_the_screens(stands, play);
+        if may_step {
+            self.debug
+                .see_the_picture(lent.turn.seconds, play, *lent.fit);
+            self.debug
+                .note_the_moment((stands, *lent.picture), pieces, play);
+        }
         let from = (lent.clock)();
+        self.debug.on_record(Ledger::draw, lent.clock);
         let laid = Laid {
             between: lent.turn.into,
             share: self.arrival.share(),
             fit: *lent.fit,
         };
-        let screens = (&mut self.front, &self.controls);
+        let screens = (&mut self.front, &self.controls, Some(&mut self.debug));
         let list = lay_the_picture(play, screens, laid, &self.made, &mut self.over);
         self.kept.draw(&paper(&self.made), list);
         let sheets = self.made.sheets_of(list);
@@ -565,6 +601,8 @@ impl Page {
         }
         lent.figures.reach("the_card_is_ready", *lent.now);
         let glass = glass_of(lent.fit);
+        let lines = list.drawn().len();
+        self.debug.on_record(Ledger::render, lent.clock);
         self.painter.paint(
             list,
             &glass,
@@ -573,8 +611,30 @@ impl Page {
             &mut self.work,
         );
         lent.surface.carry_out(&self.work);
+        let calls = self.work.calls.len();
+        self.debug.on_record(
+            |record, now| {
+                record.drawn(now);
+                record.set(Counter::DrawCalls, calls as i64);
+            },
+            lent.clock,
+        );
         if may_step {
-            lent.figures.note("a_picture_ms", (lent.clock)() - from);
+            let now = (lent.clock)();
+            lent.figures.note("a_picture_ms", now - from);
+            let took = Took {
+                seconds: lent.turn.seconds,
+                work_ms: now - from_the_first - steps_ms,
+                calls,
+                lines,
+                quads: self.work.count(),
+            };
+            let keeps = Keeps {
+                page: &mut *lent.page,
+                now,
+                can_draw: true,
+            };
+            self.debug.a_picture_is_drawn(took, play, keeps);
         }
     }
 
@@ -653,6 +713,17 @@ impl Page {
             }
             let is_heard = self.returned.hears(*lent.now);
             let now = self.now_of(play, lent);
+            let keeps = Keeps {
+                page: &mut *lent.page,
+                now: (lent.clock)(),
+                can_draw: lent.surface.is_ready(),
+            };
+            let of_the_debug_view =
+                self.debug
+                    .hears((input, is_heard && may_press), *lent.fit, play, keeps);
+            if of_the_debug_view {
+                continue;
+            }
             let ground = play.config().ground_rule();
             let asked = self.controls.take(*input, is_heard, &now, ground);
             if !may_press || !is_heard {
@@ -737,6 +808,7 @@ impl Page {
             Pressed::GoOn { raised_in } => match play.go_on_from(raised_in) {
                 day_flow::Step::CarryToCheckpoint => self.leads_to = Some(Anew::ItsCheckpoint),
                 day_flow::Step::NextDay => {
+                    self.debug.a_walk_begins(play);
                     self.front.put_the_summary_down();
                     self.wait_at_her_door();
                 }
@@ -805,6 +877,7 @@ impl shell::Game for Page {
             self.page_notes.push(fault.line());
             self.has_broken = true;
         }
+        self.debug.begin_the_picture(lent.clock, lent.figures);
         self.page_notes.extend(lent.sheets.take_problems());
         self.kept.step(lent.turn.seconds);
         self.kept.settle(lent.settled, lent.page);
@@ -820,6 +893,21 @@ impl shell::Game for Page {
 
     fn log_file(&self, store: &dyn Store) -> Option<String> {
         self.keeping.as_ref().map(|keeping| keeping.file(store))
+    }
+
+    fn file_link(&self) -> Option<&'static str> {
+        self.debug.keeps_a_record().then_some(debug_view::LINK)
+    }
+
+    fn file(&mut self, time_of_day: &str) -> Option<(String, String)> {
+        let run = match &self.stage {
+            Some(Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play)) => {
+                Some(play.run())
+            }
+            Some(Stage::Asking(_) | Stage::Told) | None => self.run.as_ref(),
+        };
+        let seed = run.map_or(self.seed, |run| run.header().run_seed());
+        self.debug.file(seed, time_of_day)
     }
 
     fn surface_is_new(&mut self) {

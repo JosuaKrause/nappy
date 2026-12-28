@@ -15,10 +15,12 @@ use crate::people::People;
 use crate::tasks_ask::TasksAsk;
 use crate::{City, Made};
 use an_event::{EveryAbility, Kit, WayOn};
-use base::{Cell, CellRect, RunTrace, Vec2};
+use base::{Cell, CellRect, DrawKind, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
-use facts::{CityNow, DayStreets, EventId, Mover, Moves, RegionPlan, RunState, ThroughRoads, Today};
+use facts::{
+    CityNow, DayStreets, EventId, Mover, Moves, RegionPlan, RunState, ThroughRoads, Today,
+};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use park_people::ParkPeople;
@@ -210,16 +212,19 @@ fn way_on(city: CityNow<'_>, people: &People) -> WayOn {
     WayOn::new(roads, Rc::new(Navigator), people.turns())
 }
 
-/// Draws the rim of what was put on `list` from line `from` on, if it is one of `glows`.
+/// Draws the rim of what was put on `list` from line `from` on, if it is one of `glows`. It counts as a rim, and what comes
+/// after it as `kind` again.
 pub(crate) fn trace_its_rim(
     glows: &[(SourceId, HaloNow)],
     whose: SourceId,
-    from: usize,
+    (from, kind): (usize, DrawKind),
     list: &mut DrawList,
 ) {
     let lit = (0..).zip(glows).find(|(_, (id, _))| *id == whose);
     if let Some((number, (_, glow))) = lit {
+        list.count_as(DrawKind::Halos);
         trace_halo(*glow, number, from, list);
+        list.count_as(kind);
     }
 }
 
@@ -607,7 +612,7 @@ impl Events {
             if let Some(seen) = living.seen(*id) {
                 let from = list.drawn().len();
                 self.looks.draw(seen, between, pictures, list);
-                trace_its_rim(glows, SourceId::Event(*id), from, list);
+                trace_its_rim(glows, SourceId::Event(*id), (from, DrawKind::Events), list);
             }
         }
     }

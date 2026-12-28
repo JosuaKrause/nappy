@@ -1,9 +1,11 @@
 //! The screens before the game, joined: which one hears a press, and what each is handed of the game as a value. No screen
 //! asks the game anything, and what a press asks for is answered for the page to carry out.
 
+use crate::debug_view::DebugView;
 use crate::evening::standing_line;
 use crate::{Made, Play};
 use base::screen::DESIGN_SIZE;
+use base::{Bucket, DrawKind, FrameTiming, NoFrameTiming};
 use controls::Controls;
 use day_flow::{Mode, Moment};
 use facts::RunState;
@@ -142,8 +144,14 @@ impl Front {
         }
     }
 
-    /// One picture, `delta` seconds after the last. A button that was shown pressed answers now.
-    pub fn step(&mut self, delta: f64, play: &Play) -> Option<Pressed> {
+    /// One picture, `delta` seconds after the last, the badges charged to the cues in `timing`. A button that was shown
+    /// pressed answers now.
+    pub fn step(
+        &mut self,
+        delta: f64,
+        play: &Play,
+        timing: &mut dyn FrameTiming,
+    ) -> Option<Pressed> {
         let spec = play.day().flow().spec();
         if !self.has_told_the_day && play.flow().mode() != Mode::Title {
             self.has_told_the_day = true;
@@ -160,8 +168,10 @@ impl Front {
         let her = play.day().her();
         let view = play.day().view();
         let badges = events.manager().warnings().badges();
+        let before = timing.enter(Bucket::Cues);
         self.edge
             .measure(delta, her.now().place, events.living(), &badges, &view);
+        timing.leave(before);
         match self.stands() {
             Stands::Title => self.title.step(delta),
             Stands::Pause => self.pause.step(delta),
@@ -232,7 +242,9 @@ impl Front {
             ..self.hud_now(play)
         };
         if self.shows_the_badges(play) {
+            list.count_as(DrawKind::Badges);
             self.edge.draw(now.camera, fit, &paper, list);
+            list.count_as(DrawKind::Other);
         }
         // The meters keep their colors over a loss and lie under the evening's screen.
         let is_over = play.end().is_some();
@@ -264,10 +276,11 @@ pub(crate) struct Laid {
     pub fit: ScreenFit,
 }
 
-/// One picture whole, in its order: the world, the screens over it, and the controls. `over` is filled anew.
+/// One picture whole, in its order: the world, the screens over it, the controls, and what `debug` has on. `over` is filled
+/// anew.
 pub(crate) fn lay_the_picture<'a>(
     play: &'a mut Play,
-    (front, controls): (&mut Front, &Controls),
+    (front, controls, debug): (&mut Front, &Controls, Option<&mut DebugView>),
     laid: Laid,
     made: &Made,
     over: &mut DrawList,
@@ -275,14 +288,18 @@ pub(crate) fn lay_the_picture<'a>(
     let her = play.day().her().now().clone();
     let rule = play.config().ground_rule().clone();
     over.begin(play.last_drawn().now());
+    over.count_as(DrawKind::Other);
     front.draw(play, (laid.between, laid.share), laid.fit, made, over);
     let list = play.draw(laid.between);
     for drawn in over.drawn() {
         list.add(drawn.clone());
     }
     controls.draw(Some(&her), &rule, laid.share, list);
-    list.sort();
-    list
+    if let Some(debug) = debug {
+        debug.count_what_is_drawn(over, list);
+        debug.draw(play);
+    }
+    play.finish_the_picture()
 }
 
 /// The screens over a day that is played with no page: what a recorded walk is compared with. On the old game's own window,
@@ -310,7 +327,7 @@ impl Shown {
     pub fn follow(&mut self, delta: f64, play: &mut Play) {
         self.front.hear(play);
         self.front.show_the_evening(play);
-        self.front.step(delta, play);
+        self.front.step(delta, play, &mut NoFrameTiming);
         let made = play.made();
         let laid = Laid {
             between: 1.0,
@@ -318,7 +335,13 @@ impl Shown {
             fit: self.fit,
         };
         let over = &mut self.over;
-        lay_the_picture(play, (&mut self.front, &self.controls), laid, &made, over);
+        lay_the_picture(
+            play,
+            (&mut self.front, &self.controls, None),
+            laid,
+            &made,
+            over,
+        );
         // In the old game's recordings a rim is a picture behind what it is for.
         play.light_the_rims(delta);
     }

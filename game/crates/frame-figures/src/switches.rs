@@ -68,6 +68,12 @@ impl Switches {
         switches
     }
 
+    /// The readout waits for its key: a page that players open too shows it only to whoever asks.
+    pub fn start_without_the_readout(&mut self) {
+        self.on[DebugLayer::Readout as usize] = false;
+        self.readout_is_up = false;
+    }
+
     fn gate(&self) -> bool {
         self.debug || self.asked
     }

@@ -8,7 +8,7 @@ use crate::{City, Day};
 use base::RunTrace;
 use base::tuning::act_for_day;
 use facts::{CityNow, RunState};
-use ports::Told;
+use ports::{Page, Told};
 use rows::RunConfig;
 use screens::DangerEdge;
 use the_run_log::{BadgeSeen, Book, Observer, Walk, session};
@@ -80,6 +80,16 @@ impl RunLog {
     /// Something the page alone knows.
     pub(crate) fn note_of_the_page(&mut self, line: &str) {
         self.book.note(OF_THE_PAGE, line);
+    }
+
+    /// A picture a person asked for at what `context` says, kept by the page under `name`. A page with no log keeps none.
+    pub(crate) fn picture_asked(&mut self, context: &str, name: &str, page: &mut dyn Page) {
+        session::picture_asked(&mut self.book, context, name, page);
+    }
+
+    /// How the names of this attempt's pictures say which it is, the first one too.
+    pub(crate) fn attempt_in_a_name(&self) -> String {
+        format!("-attempt{}", self.book.attempt())
     }
 
     /// What was left on `trace` since it was taken last.

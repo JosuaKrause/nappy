@@ -9,6 +9,7 @@ mod city;
 mod comers;
 mod dawn;
 mod day;
+mod debug_view;
 mod edge_walls;
 mod evening;
 mod events;

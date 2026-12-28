@@ -497,6 +497,9 @@ impl Page {
                 let _ = download(&document, &format!("{name}.png"), &address);
             }
         }
+        for (name, text) in self.sent_home.take_files() {
+            self.save(&name, &text);
+        }
     }
 
     fn save(&self, name: &str, text: &str) {
