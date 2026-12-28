@@ -85,7 +85,7 @@ impl Street {
             let mut walker = start;
             let mut paid = 0.0;
             while walker.x() < to {
-                walker = walker + Vec2::RIGHT * (tuning::WALK_SPEED * STEP);
+                walker += Vec2::RIGHT * (tuning::WALK_SPEED * STEP);
                 self.focus = Some(walker);
                 self.a_step_of_the_day();
                 paid += (self.all_given(walker) - self.gives_back(walker)) * STEP;
