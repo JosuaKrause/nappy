@@ -4180,7 +4180,8 @@ Three rules run while a day is planned, and none after it:
 - **At least one park is left unspoiled.** This has work to do in exactly one case: she has settled
   in every calm area there is, so the placement rule protects nothing. Before the spoilers are
   placed, the area she used longest ago that nothing spoils yet, or else the one the fewest rows
-  spoil, joins the ground nothing may reach (`DawnCalmKeptClean`), so the spoilers
+  spoil, joins the ground nothing may reach (`keep_one_calm_area_clean()`,
+  `game/crates/dawn-phases/src/kept_clean.rs`), so the spoilers
   pass over it — and where there is a choice, the park it keeps is **not** the one she used
   yesterday.
 - **A park stays reachable on foot.** See "Keeping a late day walkable".
@@ -4195,8 +4196,8 @@ game.
 So the calm block the baby actually fell asleep in is remembered — by the run (its `SettledState`), not by
 reading the telemetry; see docs/TELEMETRY.md — and the next day plans something loud into it.
 
-**And the day's route tree plans around every area this remembers** (`ClosurePlanner.
-calm_to_shut()`; docs/CITY.md, "Shutting a spent park"): the tree neither grows a branch to a used
+**And the day's route tree plans around every area this remembers** (`calm_to_shut()` in
+`game/crates/facts/src/map/today.rs`; docs/CITY.md, "Shutting a spent park"): the tree neither grows a branch to a used
 area nor routes through it, checked before it is accepted the way a street closure is. **One used
 area, at most once a run and never before act III, is fenced instead of spoiled** — the first one
 `calm_to_shut()` accepts once the run is that far along, closed the way a street is for the rest of
@@ -4223,7 +4224,8 @@ the destination was not a decision, this one that *which* destination was not on
 
 #### It has to cover the ground, not stand in it
 
-**What denies calm ground is not reaching it, it is out-emitting `DawnSpoilers.CALM_ZONE_DENIAL_RATE`**,
+**What denies calm ground is not reaching it, it is out-emitting `DENIAL_RATE`
+(`dawn-phases/src/spoilers.rs`)**,
 7.7/s — so a busker at intensity 19.3 is useless past 157px however far his 190px
 field reaches, in a lot that is 928px across. One spoiler is a small share of a four-block calm
 zone: the day rolls its spoiler for the block she used, and she settles in that same block anyway.
@@ -4231,9 +4233,9 @@ zone: the day rolls its spoiler for the block she used, and she settles in that 
 denial radius — which is why a row that stands on calm ground is raised no further than it has to
 be.
 
-`DawnSpoilers._denial_radius()` is that arithmetic, and a spoiler is a **crowd** laid out on a grid
+`denial_radius()` there is that arithmetic, and a spoiler is a **crowd** laid out on a grid
 over the calm ground, sized from what each of them actually denies and capped at
-`DawnSpoilers.SPOILERS_TO_DENY_A_PARK`. Two details that are not incidental:
+`MOST_IN_A_PARK`. Two details that are not incidental:
 
 - **Each cell rolls its own def**, so a spoiled park is a busker *and* a leaf blower *and* a market
   stall. A park that is busy today is busy with several different things, and nine copies of one
@@ -4259,19 +4261,19 @@ and a leg on, so it crosses the junction at the corner of day 1's park (`Tutoria
 is that park's calm ground, `remembered_park_junction()` the tiles of the box). The grid of a
 one-block park asks one to four things, the nearest of which can stand four tiles in, out of view of
 the far side of that box, where the line crosses, so the phase **stands one thing more in
-sight of it**: `DawnContext.seen_from(block)` answers the box's tiles for the one park the day's route
-remembers and none for any other park, and for the park it names `DawnSpoilers` rolls one more spoiler
+sight of it**: `Given::seen_from(block)` (`dawn-phases/src/given.rs`) answers the box's tiles for the one park the day's route
+remembers and none for any other park, and for the park it names the spoilers' phase rolls one more spoiler
 from the same pool on the same stream after the grid's rolls, so the grid is the grid it would be
 without it, and stands it on the open tile of the park nearest the box that the day's routes allow
-(`DawnContext.keeps_the_routes()`). It is left out where a grid spoiler already stands within
-`DawnSpoilers.SIGHT_STRIP` (two tiles) of that tile. It is a row like any other of the pool, nothing
+(`Made::keeps_the_routes()`). It is left out where a grid spoiler already stands within
+`SIGHT_STRIP` (two tiles) of that tile. It is a row like any other of the pool, nothing
 that moves or ends the day, and it stands on no route tile.
 
 **It costs the line nothing.** The line crosses the box on its two columns farthest from the park. A
 spoiler at the corner of the lot is out of the reach of every row of the pool from the line in most
 cities and inside the reach of the busker and the leaf blower (190 px) in some, where the line passes
 at 182 px, at the edge of their fields, which charge there less than walking decays the meter: walking the line at `tuning::WALK_SPEED` nets the meter nothing from the park in both, while walking
-from the box into the corner of the park nets it points (`tests/test_remembered_park.gd` holds both). A park she
+from the box into the corner of the park nets it points. A park she
 did not settle in is not spoiled and has no such spoiler, and a park she settled in that the route does
 not remember (another park than day 1's) is spoiled by its grid alone.
 
