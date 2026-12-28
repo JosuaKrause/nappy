@@ -250,7 +250,10 @@ impl Lent {
     }
 
     fn lay(&mut self, said: &[&str]) {
-        let row = row(&self.rows, self.map.lattice(), self.day, said[1]);
+        let row = match said[1].split(' ').collect::<Vec<_>>()[..] {
+            [id, heard, shuts] => made(&self.rows, self.day, id, bits(heard), bits(shuts)),
+            _ => row(&self.rows, self.map.lattice(), self.day, said[1]),
+        };
         let mut plan = EventPlan::new(&row, place(said[2]), &[]);
         plan.face(place(said[3]));
         if said[4] == "1" {
@@ -294,6 +297,8 @@ impl Lent {
             "of" => Rc::clone(self.plans.plan(self.plan_of[&number(said[2])]).row()),
             "as" => row(&self.rows, self.map.lattice(), self.day, said[2])
                 .on_the_street_at(place(said[3])),
+            // A body put down as the catalogue has it is as long as the longest it may be.
+            "wide" => row(&self.rows, self.map.lattice(), self.day, said[2]),
             _ => made(&self.rows, self.day, said[2], bits(said[3]), bits(said[4])),
         };
         self.row_of.insert(number(said[0]), row);

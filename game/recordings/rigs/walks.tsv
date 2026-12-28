@@ -17,3 +17,8 @@ large	1-13	0	900	--seed 1 --day 13 --route mark,task,calm,home --invincible
 large	132-9	0	900	--seed 132 --day 9 --route calm,home --invincible
 large	90-4	0	900	--seed 90 --day 4 --route mark,task,calm,home
 large	90-7	0	900	--seed 90 --day 7 --route mark,task,calm,home --invincible
+large	4242-7	0	900	--seed 4242 --day 7 --route mark,task,calm,home --invincible
+large	4242-10	0	900	--seed 4242 --day 10 --spawn event:night_raid --route calm,home --invincible
+large	4242-12-protest	0	900	--seed 4242 --day 12 --spawn event:protest --route calm,home --invincible
+small	4242-6	0	900	--seed 4242 --day 6 --route mark,task,calm,home
+small	4242-14	560	400	--seed 4242 --day 14 --tasks 5 --route mark,task,calm,home --invincible

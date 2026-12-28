@@ -191,17 +191,18 @@ static func _the_ground(rig: RouteRig) -> void:
 
 static func _the_plans(rig: RouteRig) -> void:
 	var file := DawnFile.new()
-	var rows := RowForm.new((rig.get("_events") as EventManager).world.rows())
+	var catalogue := (rig.get("_events") as EventManager).world.rows()
 	var order := PackedStringArray()
 	for plan in (rig.get("_events") as EventManager).plans():
 		var id := id_of(plan)
 		order.append(str(id))
 		if _known.get("laid %d" % id, -1) != plan.line_version():
 			_known["laid %d" % id] = plan.line_version()
-			var row := rows.written(file, plan, _day)
+			var rows := RowForm.new(catalogue)
+			var row := "{%s}" % ",".join(rows.written(file, plan, _day))
 			if not rows.fault().is_empty():
-				push_error("rigs: %s" % rows.fault())
-			say("plan", [id, "{%s}" % ",".join(row), place(plan.placed_at()), place(plan.faces()), flag(plan.is_door()),
+				row = " ".join(_made(plan.get("_declared") as EventDef))
+			say("plan", [id, row, place(plan.placed_at()), place(plan.faces()), flag(plan.is_door()),
 					flag(plan.gate() != null), flag(plan.is_in_the_wall())])
 		var is_in := plan.is_in_the_world()
 		say_new("today %d" % id, "today", [id, flag(is_in), flag(plan.is_spent()), flag(is_in and plan.its_event_is_gone()),
@@ -229,8 +230,9 @@ static func _the_events(rig: RouteRig) -> void:
 	say_new("events", "events", [" ".join(order)])
 
 
-## What a live event is: the plan it came of, or its row as the catalogue has it, or, for one the catalogue makes on the
-## side, its name and how far it is heard and shuts the ground.
+## What a live event is: the plan it came of; or its row as it stands on its street, `wide` for one put down as the
+## catalogue has it, as long as the longest vehicle it may be; or, for one the catalogue makes on the side, its name and
+## how far it is heard and shuts the ground.
 static func _the_row(events: EventManager, event: EventInstance, id: int) -> void:
 	for plan in events.plans():
 		var standing: Object = plan.get("_standing")
@@ -241,9 +243,15 @@ static func _the_row(events: EventManager, event: EventInstance, id: int) -> voi
 	var rows := RowForm.new(events.world.rows())
 	var row := rows.written(DawnFile.new(), EventPlan.new(def, event.global_position), _day)
 	if rows.fault().is_empty():
-		say("row", [id, "as", "{%s}" % ",".join(row), place(event.global_position)])
+		var is_fitted := def.on_the_street_at(event.global_position) == def
+		say("row", [id, "as" if is_fitted else "wide", "{%s}" % ",".join(row), place(event.global_position)])
 	else:
-		say("row", [id, "made", event.row_id(), num(def.heard_within()), num(def.catch_shuts_within())])
+		say("row", [id, "made"] + _made(def))
+
+
+## A row the catalogue makes on the side: its name and how far it is heard and shuts the ground.
+static func _made(def: EventDef) -> Array:
+	return [def.id(), num(def.heard_within()), num(def.catch_shuts_within())]
 
 
 static func _the_touch(rig: RouteRig, her: Stroller) -> void:

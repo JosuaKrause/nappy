@@ -56,7 +56,7 @@ play() {
     RIGS_OUT="$file" RIGS_LAST="$steps" RIGS_ASKS="$asks" timeout 1800 "${GODOT:-godot}" --headless --path "$root" \
         --fixed-fps 30 --log-file "$file.godot.log" res://game/recordings/rigs/$scene.tscn -- --no-save --no-telemetry "$@" \
         >"$file.log" 2>&1 || code=$?
-    if [[ $code -ne 0 || ! -s "$file" ]] || grep -qE 'SCRIPT ERROR|Parse Error|rigs: \[' "$file.log"; then
+    if [[ $code -ne 0 || ! -s "$file" ]] || grep -qE 'SCRIPT ERROR|Parse Error' "$file.log"; then
         echo "ask.sh: the walk was not written (exit $code):" >&2
         grep -E -A4 'ERROR|Error' "$file.log" | head -30 >&2
         return 1
