@@ -11,3 +11,8 @@ mod step_out;
 mod car_past_the_curb;
 mod crosswalk_step_out;
 mod crosswalk_step_out_past_a_junction;
+mod crowd_on_streets;
+mod event_car_past_the_curb;
+mod event_car_step_out;
+mod events;
+mod police_car;

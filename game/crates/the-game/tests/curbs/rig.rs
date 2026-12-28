@@ -89,6 +89,43 @@ fn painted(main_road: i64) -> CityMap {
     draft.finish()
 }
 
+/// The middle of the first crosswalk tile on a road lane across the screen, at a junction off the main road
+/// (`StreetMap.a_zebra()`).
+pub fn a_crosswalk(map: &CityMap) -> Vec2 {
+    let lattice = map.lattice();
+    let (up, across) = (lattice.up(), lattice.across());
+    let size = map.size_in_tiles();
+    for y in 1..size.y - 1 {
+        let offset = across.offset_at(y.into());
+        if offset < 0 || !across.is_road(offset) {
+            continue;
+        }
+        for x in 12..size.x - 16 {
+            let tile = Cell::new(x, y);
+            if map.laid_tile(tile) == TileType::Crossing
+                && map.laid_tile(tile - Cell::new(5, 0)) == TileType::Road
+                && !map.is_main_road(true, up.index_at(i64::from(x) + 2))
+            {
+                return map.grid().middle_of(tile);
+            }
+        }
+    }
+    panic!("a map of streets has a crosswalk");
+}
+
+/// The row of the first road lane that comes to the main road from the west (`StreetMap.lane_to_the_main_road()`).
+pub fn lane_to_the_main_road(map: &CityMap) -> i32 {
+    let lattice = map.lattice();
+    let (up, across) = (lattice.up(), lattice.across());
+    (1..map.size_in_tiles().y - 1)
+        .find(|&y| {
+            let before = up.start_of(map.main_road_corridor()) - 4;
+            across.offset_at(y.into()) == across.road_start()
+                && map.laid_tile(Cell::new(before as i32, y)) == TileType::Road
+        })
+        .expect("a lane comes to the main road")
+}
+
 /// The pictures' sizes the bake measured, which an event's car is as large as.
 pub fn sizes() -> Rc<PictureSizes> {
     SIZES.with(|sizes| Rc::clone(sizes.get_or_init(read_the_sizes)))
@@ -180,8 +217,9 @@ pub struct Street {
     moves: Moves,
     huts: Huts,
     turns: Arcs,
-    /// Whether a car struck her in any step so far.
+    /// Whether a car struck her in any step so far, and how often one sounded its horn at her.
     struck: bool,
+    horns: u32,
 }
 
 impl Street {
@@ -202,6 +240,7 @@ impl Street {
             huts: Huts::new(&lattice),
             turns: Arcs::new(&lattice),
             struck: false,
+            horns: 0,
             map,
         }
     }
@@ -259,14 +298,21 @@ impl Street {
         }
     }
 
-    /// One step of the whole crowd.
+    /// One step of the whole crowd, whose field lies round her.
     pub fn step(&mut self, her: Option<&HerNow>, delta: f64) {
+        self.step_looking_at(her, her.map(|her| her.place), delta);
+    }
+
+    /// One step of the whole crowd with its field round `focus`.
+    pub fn step_looking_at(&mut self, her: Option<&HerNow>, focus: Option<Vec2>, delta: f64) {
         let (mut orders, mut told) = (Vec::new(), Vec::new());
-        let focus = her.map(|her| her.place);
         self.lent(focus, |keeper, around| {
             keeper.step(around, her, delta, &mut orders, &mut told);
         });
-        self.struck |= told.iter().any(|told| matches!(told, Told::HardFail(_)));
+        for told in &told {
+            self.struck |= matches!(told, Told::HardFail(_));
+            self.horns += u32::from(matches!(told, Told::CarNearMiss(..)));
+        }
     }
 
     /// The crowd has followed her standing there for `seconds`, with no car on the street yet: what the old suites did by
@@ -285,6 +331,10 @@ impl Street {
 
     pub fn was_struck(&self) -> bool {
         self.struck
+    }
+
+    pub fn horns(&self) -> u32 {
+        self.horns
     }
 
     /// Shuts every arm of `junction` but those that lead `open` ways, so that a car there must take one of them.
