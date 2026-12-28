@@ -35,6 +35,16 @@ fn filled_in(list: &DrawList, color: Color) -> Vec<Rect> {
     .collect()
 }
 
+/// The height of the screen's design over the narrow side of a phone held upright, both in px: what a length of the
+/// design is left with there.
+const ON_A_PHONE: f64 = 390.0 / DESIGN_SIZE.y();
+
+/// The player asked for this key by name (inbox #3023).
+#[test]
+fn the_key_is_m() {
+    assert_eq!(MAP_KEY, Key::Sign('M'));
+}
+
 #[test]
 fn her_mark_is_where_she_is_and_points_the_way_she_faces() {
     let mut rig = Rig::new();
@@ -60,6 +70,28 @@ fn her_mark_is_where_she_is_and_points_the_way_she_faces() {
         .map(|one| one.tint)
         .collect();
     assert_eq!(tints, [Color::BLACK, HER]);
+}
+
+#[test]
+fn her_way_her_mark_and_the_backdrop_are_to_be_seen() {
+    let mut rig = Rig::new();
+    let mut map = DayMap::default();
+    for (tile, run) in [(9, 0.0), (10, 0.4)] {
+        rig.her.place = rig.middle(tile, 4);
+        rig.her.run_excess = run;
+        map.walked(&rig.her);
+    }
+    let list = pictured(&mut map, &rig);
+    for x in [9, 10] {
+        let tile = frame(&map).rect(CellRect::new(x, 4, 1, 1));
+        let on_the_way = |one: &&Drawn| one.what == Shape::Filled(tile);
+        let topmost = list.drawn().iter().rfind(on_the_way).expect("her way");
+        assert!(topmost.tint.a >= 0.5, "the way on column {x}");
+    }
+    assert!(list.drawn()[0].tint.a >= 0.5, "the backdrop");
+    let corners = mark(&list);
+    let across = corners[1].distance_to(corners[2]) * ON_A_PHONE;
+    assert!(across >= 6.0, "her mark is {across} px wide on a phone");
 }
 
 #[test]
@@ -239,50 +271,92 @@ fn the_order_is_backdrop_ground_marks_way_fixed_points_words_and_her_on_top() {
     assert!(home < words && words < drawn.len() - 2);
 }
 
+/// What a line of the words shows before its text.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Swatch {
+    /// One square of a color of the map.
+    Square(Color),
+    /// Her mark's shape.
+    Point(Color),
+    /// Two bars over each other, as what costs her is drawn.
+    Cross,
+}
+
+/// Each line of the words as the player reads it: what stands before it, what it says, where and how large.
+fn read_the_words(list: &DrawList) -> Vec<(Swatch, &str, Vec2, f64)> {
+    let drawn = list.drawn();
+    let first = drawn
+        .iter()
+        .position(|one| matches!(one.what, Shape::Text { .. }))
+        .expect("words");
+    let mut before: Vec<&Drawn> = Vec::new();
+    let mut read = Vec::new();
+    // The first line's swatch is the one shape before the first text, and her mark is the last two.
+    for one in &drawn[first - 1..drawn.len() - 2] {
+        let Shape::Text {
+            words, at, size, ..
+        } = &one.what
+        else {
+            before.push(one);
+            continue;
+        };
+        let swatch = match before.as_slice() {
+            [square] if matches!(square.what, Shape::Filled(_)) => Swatch::Square(square.tint),
+            [point] => Swatch::Point(point.tint),
+            [_, _] => Swatch::Cross,
+            other => panic!("before {words}: {other:?}"),
+        };
+        read.push((swatch, words.as_str(), *at, *size));
+        before.clear();
+    }
+    read
+}
+
 #[test]
-fn every_color_of_the_map_has_its_line_of_words_beside_it() {
+fn each_line_says_what_its_color_or_shape_means_in_letters_a_phone_reads() {
+    use Swatch::{Cross, Point, Square};
     let rig = Rig::new();
     let mut map = DayMap::default();
     let list = pictured(&mut map, &rig);
-    let beside = frame(&map).map().end().x();
-    let words: Vec<&str> = list
+    let lines = read_the_words(&list);
+    // What ends the day is a filled block in the words' own color.
+    let ink = list
         .drawn()
         .iter()
-        .filter_map(|one| match &one.what {
-            Shape::Text { words, at, .. } => {
-                assert!(at.x() > beside && at.y() < DESIGN_SIZE.y());
-                Some(words.as_str())
-            }
-            _ => None,
-        })
+        .find(|one| matches!(one.what, Shape::Text { .. }))
+        .expect("words")
+        .tint;
+    let said: Vec<(Swatch, &str)> = lines
+        .iter()
+        .map(|&(swatch, words, ..)| (swatch, words))
         .collect();
-    assert_eq!(words.len(), legend::lines().len());
-    // Her point, and the two shapes of what the day placed.
-    for before in [
-        legend::Before::Point(HER),
-        legend::Before::Cross,
-        legend::Before::Block,
-    ] {
-        assert!(legend::lines().iter().any(|line| line.0 == before));
-    }
-    for color in [
-        still::TRAIL,
-        still::TRAIL_RUNNING,
-        still::HOME,
-        still::CALM,
-        still::CORRIDOR,
-        still::SPINE,
-        still::CLOSURE,
-        still::DEAD_END,
-        still::WALL,
-        still::FRICTION,
-        still::SET_PIECE,
-        still::NO_ROLE,
-    ] {
-        let named = legend::lines()
-            .iter()
-            .any(|line| line.0 == legend::Before::Square(color));
-        assert!(named, "{color:?}");
+    assert_eq!(
+        said,
+        [
+            (Point(HER), "you, facing"),
+            (Square(still::TRAIL), "walked"),
+            (Square(still::TRAIL_RUNNING), "ran"),
+            (Square(still::HOME), "home"),
+            (Square(still::CALM), "calm place"),
+            (Square(still::CORRIDOR), "today's routes"),
+            (Square(still::SPINE), "main road"),
+            (Square(still::CLOSURE), "closed street"),
+            (Square(still::DEAD_END), "built over"),
+            (Square(still::WALL), "wall"),
+            (Square(still::FRICTION), "friction"),
+            (Square(still::SET_PIECE), "set piece"),
+            (Square(still::NO_ROLE), "other event"),
+            (Cross, "costs you"),
+            (Square(ink), "ends the day"),
+        ]
+    );
+    let beside = frame(&map).map().end().x();
+    let mut above = f64::NEG_INFINITY;
+    for &(_, words, at, size) in &lines {
+        assert!(at.x() > beside && at.y() < DESIGN_SIZE.y(), "{words}");
+        assert!(size * ON_A_PHONE >= 10.0, "{words} is {size} px");
+        assert!(at.y() - above >= size, "{words} lies on the line above");
+        above = at.y();
     }
 }
 

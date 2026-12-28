@@ -698,6 +698,10 @@ fn the_map_is_named_among_the_layers() {
     ] {
         assert!(named.asks_for_the_map());
         assert_eq!(named.layers_override(), numbers);
+        assert!(
+            named.refused_flags().is_empty(),
+            "the map's name is no typo"
+        );
     }
     for not_named in [
         page("?debug=1&layers=1,3"),

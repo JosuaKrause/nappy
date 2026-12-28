@@ -1310,11 +1310,11 @@ fn zoom(raw: &str, refused: &mut Vec<String>) -> f64 {
     to_float(raw)
 }
 
-/// A malformed entry (not a number, or outside the valid indices, `4` included) is dropped rather than failing the
-/// whole flag: a rig's one typo should not turn off the layers it did ask for.
 /// The day's map by its name among the layers.
 const MAP_LAYER: &str = "map";
 
+/// A malformed entry (not a number, or outside the valid indices, `4` included) is dropped rather than failing the
+/// whole flag: a rig's one typo should not turn off the layers it did ask for.
 fn layers(raw: &str, refused: &mut Vec<String>) -> Vec<i64> {
     let mut found = Vec::new();
     if raw.is_empty() {
