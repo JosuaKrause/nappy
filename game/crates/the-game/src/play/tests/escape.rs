@@ -752,3 +752,25 @@ fn what_is_round_her_stands_there_behind_the_brief() {
     assert!(living.ids().len() >= near, "{near} are planned there");
     assert_eq!(play.events().undrawn_within(her, reach), 0);
 }
+
+/// **The curbs of the walk's streets are yellow**, so the way out is read from the ground, and again on the section's next
+/// try.
+#[test]
+fn the_curbs_of_the_way_out_are_yellow_on_every_try() {
+    let mut play = run_in(Section::City, |_| {});
+    for tried in 0..2 {
+        continue_on(&mut play);
+        let list = picture(&mut play, 1.0);
+        let curbs = names(&play, &list, "illustrated/ground/curb");
+        let marked = curbs.iter().any(|name| name.ends_with("_on_the_route"));
+        assert!(marked, "try {tried}: {curbs:?}");
+        lose_to_crying(&mut play);
+        for _ in 0..600 {
+            if play.flow().mode() != Mode::Walking {
+                break;
+            }
+            walk(&mut play, Vec2::ZERO, 1);
+        }
+        play.begin_the_section(Section::City);
+    }
+}
