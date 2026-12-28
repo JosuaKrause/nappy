@@ -658,7 +658,7 @@ A calm **area** is one place to go, and it is either a single block or a **zone*
 with the streets between them absorbed, painted as one unbroken piece of ground. Every city has one
 or two zones.
 
-A zone's footprint is one of `Tuning.CALM_ZONE_SHAPES` — **2×2**, **2×1** or **1×2** — and the
+A zone's footprint is one of `tuning::CALM_ZONE_SHAPES` — **2×2**, **2×1** or **1×2** — and the
 first one a city places is always the square, so the guarantee the shapes were added under survives
 word for word: **every city has somewhere with a route through it rather than a lap round it.**
 
@@ -690,7 +690,7 @@ calm block is ten tiles across and twelve up; and progress-requires-motion plus 
 sufficient for a lap. A shorter day changes how many laps there are and cannot remove the lap, and
 no balance pass will.
 
-The numbers are the table above, and `tests/test_generator.gd` asserts them as relationships
+The numbers are the table above, and they are held as relationships
 rather than as values, on the px of the streets she walks: a traverse is worth a real share of a full meter and **not** the whole of
 it — if arriving filled the meter, arriving would be the whole game — and the four shapes are
 within half of each other in traverses-per-meter.
@@ -700,8 +700,8 @@ single block is paid for its size, so *which* calm area to head for is a questio
 rather than about how big it is. The curve pays for the lap; it does not make the block bigger, and
 the geometry is untouched — a block is a lap and a zone is a route.
 
-**A lot is one lot to its rim** (`CityMap.lot_holding()`): the rate, and which park she settled in, are asked of
-the lot whose ground she stands on. The lot with the nearest middle (`CityMap.block_at()`, which is for what
+**A lot is one lot to its rim** (`CityMap::lot_holding()`): the rate, and which park she settled in, are asked of
+the lot whose ground she stands on. The lot with the nearest middle (`CityMap::block_at()`, which is for what
 happens on a street) is a house block across the street along much of a zone's rim, so a zone's edge would fill
 at a single block's rate, and a park she settled at the edge of would not be the one tomorrow spoils.
 
@@ -713,7 +713,7 @@ city of nothing but zones would flatten it again.
 ### Where calm ground may go
 
 **One question, asked of a footprint**, so a single block, a zone and a courtyard obey one rule
-rather than three that drift apart — `CityGenerator._calm_may_sit_here`. Three clauses:
+rather than three that drift apart — `calm_may_lie_here()` (`game/crates/city-making/src/calm_ground.rs`). Three clauses:
 
 - **Never near the home.** The oldest of the three: the walk out has to be worth walking, and with
   the home pinned to the middle block this is where that is settled. See "The home".
@@ -751,7 +751,7 @@ calm inside its 5–7 band throughout. Generation retries per city are **0.00**,
 home clearance stated as a distance instead: a courtyard cut beside the front door fails the
 home-distance guarantee and rolls the whole map again, where the clearance refuses the block.
 
-**The spine clause is stated over `map.main_road_corridor()`** and nothing else. `CrowdLanes.arterial_index` is
+**The spine clause is stated over `CityMap::main_road_corridor()`** and nothing else. `CrowdLanes::arterial_index()` is
 the *default* a map is built from, and **asking it where the spine is is the trap**: it answers for
 both axes, which is how a phantom east-west arterial gets into a busyness curve and a zone that
 would absorb the middle east-west corridor gets refused. There is one main road, it runs north to
@@ -791,7 +791,7 @@ street that does not go through. What stands *in* a street for the day is a seco
 two kinds are asked it at different distances: a car reads a held segment and any body on its own
 lane from the last junction, because its turn needs a junction box, while a walker walks into a
 street that is shut further along and turns where it meets the body itself — a soft seal's
-sidewalks, or the tiles whose middle a stationary solid body covers (`CityMap.obstructed_tiles`) and the
+sidewalks, or the tiles whose middle a stationary solid body covers (`WorldMap::obstructed_tiles()`) and the
 sidewalk lanes beside it whose line lies in a strip it leaves narrower than she is wide.
 See docs/MECHANICS.md, "The crowd goes round a seal".
 
@@ -802,10 +802,10 @@ and the road is there, and only the arm of the junction beyond has gone. What do
 diverting turns on the junction's own road band, a tile earlier) and nothing has to cross. That
 becomes pavement, so the road visibly ends at the junction instead of poking into the park.
 
-**A dead end's plug and a big building's mass leave the same stub**, and `CityGenerator` seals it
+**A dead end's plug and a big building's mass leave the same stub**, and `game/crates/city-making` seals it
 the same way — over "ground that just stopped being a street" rather than three times, once for a
 zone, once for a wall built right at a junction's mouth, and once for a mass that swallows a whole
-street. `_seal_stub_crossings` is the one function every hard blocker calls after it takes its
+street. `seal_the_stubs()` (`zones.rs`) is the one function every hard blocker calls after it takes its
 street: no zebra leads to ground that is no longer a street, whatever took it.
 
 ### Route redundancy
@@ -834,8 +834,7 @@ The count of *areas* is two because one may be spoiled with events while its gro
 walkable. A physically fenced area is removed from `calm_blocks_now()` before this count; it
 cannot satisfy the guarantee. Routing exclusion alone also leaves an area's ground walkable.
 
-`tests/test_generator.gd` checks it directly by closing each street segment in turn and
-confirming a park is still reachable — with one exemption. **The street outside the home is
+The guarantee is that with any one street segment closed a park is still reachable — with one exemption. **The street outside the home is
 a genuine single point of failure**: the home is a notch in a block with one exit, so
 sealing that segment seals the player in, however well connected the rest of the city is.
 That is a constraint on where Act IV may place a barricade, not a flaw in the layout.
@@ -849,14 +848,14 @@ the street and decide about. *(PLAYTEST-140, statement 8: "a used park is shut b
 in it, as before".)* `DawnSpoilers` is the mechanism; its measurements
 are in `docs/EVENTS.md`, "The city remembers where she went".
 
-**And the day's route tree plans around every one of them.** `ClosurePlanner.calm_to_shut()`, called
-from `CityMap.repaint()` before the day's route tree is grown, decides which used areas the tree
-neither grows a branch to nor routes through — `CityMap.shut_calm()` names which, `CityMap.is_shut()`
+**And the day's route tree plans around every one of them.** `calm_to_shut()`, called
+from `Today::repaint()` (`game/crates/facts/src/map/today.rs`) before the day's route tree is grown, decides which used areas the tree
+neither grows a branch to nor routes through — `Today::shut_calm()` names which, `Today::is_shut()`
 which tiles — so the tree, the region plan and the street closures all plan around them. *(PLAYTEST-
 140, statement 8: "no route of the day goes through it".)* **A day's path ends in an available calm
 area**, which is why the tree refuses a branch that ends at a used area as well as one that passes
 through it. *(2026-09-26, brisk-heron statement 2: "a path should end in an available calm zone".)* This costs the area nothing physical: it
-stays exactly as open as any other calm ground, in `CityMap.calm_blocks_now()`, reachable by anyone who
+stays exactly as open as any other calm ground, in `Today::calm_blocks_now()`, reachable by anyone who
 walks there without a route pointing the way.
 
 - **It is the ones she used, not a roll over the map.** A calm area she has never settled in is
@@ -874,36 +873,36 @@ walks there without a route pointing the way.
   candidate is judged against, so the day keeps two calm areas the tree can still reach with the
   fence standing.
 - **The day 12 swing is never taken off the tree or fenced on its day**, whatever she has settled in:
-  the day's own task is in it, and `CityState.is_forced_open()` is what `CityMap.repaint()` reads to
+  the day's own task is in it, and `CityState::is_forced_open()` is what `Today::repaint()` reads to
   protect it.
-- **One used area, at most once a run, is fenced instead of spoiled** — `CityMap.fenced_park_block()`, the
+- **One used area, at most once a run, is fenced instead of spoiled** — `Today::fenced_park_block()`, the
   first used area `calm_to_shut()` accepts on a day in act III or later, closed the way a street is
   for the rest of that act and never chosen again. *(PLAYTEST-140, statement 9: "doing it for one
-  park, sure, more towards the later stages of the game once but not for regular".)* `ParkClosure`
-  stands amber-and-white barrier rails and a mounted `park_sign.svg` at every entrance to
+  park, sure, more towards the later stages of the game once but not for regular".)* The closures' pictures
+  (`game/crates/street-things/src/closures.rs`) stand amber-and-white barrier rails and a mounted `park_sign.svg` at every entrance to
   the fenced area's own ground; nothing is spoiled inside it, since its fence is the whole of what it
-  shows. `ParkFenceMarker` draws both rails above one ground line: side runs show their narrow top
+  shows. Both rails are drawn above one ground line: side runs show their narrow top
   surfaces mounted inward of visible upright poles, and corners share one pole with rail collars.
   Each run's `park_sign.svg` is mounted on a support at its exact midpoint. **The night escape
   needs no fence in a park**: its repaint comes with no handover and shuts nothing, so a fence
   chosen on day 13 or 14 is dropped there. *(2026-09-26, brisk-heron statement 3: "night escape
   doesn't need a fence in a park".)*
-  The run (`run.facts()`) retains the first fenced block and its act for the whole run, including saves;
-  `CityMap` exposes a physical fence only during that act. An expired fence spends the run's
+  The run retains the first fenced block and its act for the whole run, including saves;
+  the day's map (`Today`) has a physical fence only during that act. An expired fence spends the run's
   allowance even when no barrier stands today.
 - **At least one calm area is always usable.** On the day she has settled in every calm area there
   is, the one the spoilers pass over joins the ground nothing may reach
-  (`DawnCalmKeptClean`). The player has to find out which.
+  (`keep_one_calm_area_clean()`). The player has to find out which.
 
-**Day 2 walks its own tutorial route, to the second park** (`DaySpec.tutorial_walk()`, the second walk;
-`City.start_day()` hands the day's route on to `DayStreets`, the tree, the seals, the dawn and
+**Day 2 walks its own tutorial route, to the second park** (`DaySpec::tutorial_walk()`, the second walk;
+the day's route is handed on as `DayStreets`, to the tree, the seals, the dawn and
 the director). The route is the remembered streets, day 1's four lesson streets, and the leg, one
 street more to a junction at the second park's near corner, the tree's branch to that park and the
 line she walks. **Where she settled in the first park on day 1** it is spoiled and off day 2's tree like
 any used area, and where she settled anywhere but the second park the same route is handed and the first
 park is clean, off nothing. The first walk's park street, the spur, is left open with the second park's own
 street: the seals skip both, the closures refuse both and the dawn records their units empty, no row
-standing on either (`TutorialRoute.leaves_open()`), so the same walk still shows the first park, spoiled
+standing on either (`TutorialRoute::leaves_open()`), so the same walk still shows the first park, spoiled
 where she settled there, to a player who goes on past it. A path, not a route: the spur carries no kerb tint.
 **Only a route whose park she has not settled in is handed**: where she settled in the second park on
 day 1, day 2's route would end at a spoiled park, no branch could be grown along it, and the day is an
@@ -920,8 +919,7 @@ leaves one sidewalk open and a car accident's gaps can be walked, so neither is 
 words. Her thoughts call the accident's street shut all the same, by its noise ("And it shuts its street to
 her by that noise", below). Nothing builds one on purpose, so a city can have none; the record
 grassy-beaver-rosy-trout holds how many a city has, counted when day 2 had no route of its own, and
-`tests/probes/grassy_beaver_day_two.gd` measures what day 2 leaves on its route instead (the record
-merry-lark-gray-owl holds what it printed).
+the record merry-lark-gray-owl holds what day 2 leaves on its route instead.
 
 ## Road closures
 
@@ -961,7 +959,7 @@ shut**, readable from a block away. That was not designed, it fell out of making
 respect closures, and it is better than the thing it fell out of.
 
 **A hard seal, a region wall and a soft seal carry the same tell**, on the same predicate a
-closure does (each kind's `cannot_go_on()`, `CarStrategy` and `WalkerStrategy`): a hard seal or a wall stands bodies kerb to kerb, so
+closure does (each kind's `cannot_go_on()`, in `game/crates/crowd`'s `cars/car.rs` and `walkers/walker.rs`): a hard seal or a wall stands bodies kerb to kerb, so
 both walkers and cars turn off at the last junction the same way they do for a closure; a soft
 seal takes both pavements and leaves the carriageway, so a walker turns away while a car drives
 straight through, reading as a street quiet on foot and ordinary on the road. A region **door** is
@@ -969,16 +967,16 @@ the one crossing this mostly does not apply to — a car brakes and queues for t
 diverting, because a door is a crossing the day's own structure means to keep open.
 
 **A walker's answer at a door is its own**, drawn once when it is placed so that it cannot change
-halfway down a street. One in four (`WalkerStrategy.WALKER_DOOR_TURN_BACK_FRACTION`) turns back at the last
+halfway down a street. One in four (`DOOR_TURN_BACK_FRACTION` in `game/crates/crowd/src/walkers/walker.rs`) turns back at the last
 junction exactly the way it would at a wall — it gets no carve-out, so the door reads to it as the
-wall either side of it does. One in eight (`WalkerStrategy.WALKER_DOOR_PASS_FRACTION`) walks straight
+wall either side of it does. One in eight (`DOOR_PASS_FRACTION`) walks straight
 through. Everybody else is **held at the gatehouse on their own sidewalk**, the way she is held at it,
 in four states: *walking* up to it, *waiting* stopped beside it in their last facing while whoever
 is inside is seen to, *inspection* inside the gatehouse and not drawn for
-`WalkerStrategy.WALKER_DOOR_HOLD_SECONDS` (1s, under her own two), and *emerging* on the far side on the
+`crowd_numbers::WALKER_DOOR_HOLD_SECONDS` (1s, under her own two), and *emerging* on the far side on the
 same lane, carrying a cooldown that keeps that gatehouse from taking them again until they have left its
 area. One walker inside a gatehouse at a time, and the line behind it never grows past
-`WalkerStrategy.WALKER_DOOR_QUEUE_MAX`: a walker whose lookahead first sees a door that is already that
+`DOOR_QUEUE_MAX`: a walker whose lookahead first sees a door that is already that
 busy turns back at the last junction instead of joining it, so a busy door never grows a queue down
 the sidewalk.
 
@@ -996,26 +994,26 @@ question below:
 | | |
 |---|---|
 | how many | 5–7 areas, derived as an act's worth of days **plus one** |
-| how far | at least `CityGenerator._min_home_to_park_tiles()` (30 on the game's lattice) of **walking** distance from home — the calm is earned |
+| how far | at least `min_home_to_park_tiles()` (30 on the game's lattice) of **walking** distance from home — the calm is earned |
 | how spread | no two calm areas anywhere in each other's eight-block ring, corners included |
 | where not | never at the map edge, never beside the spine — see "Where calm ground may go" |
 | what shape | mostly single-block, with one or two zones of 2×2, 2×1 or 1×2 — the first zone is always the square |
 
 **Each day — what is protected:**
 
-- `ClosurePlanner.calm_to_shut()` takes the calm areas she has already settled in this act off the
+- `calm_to_shut()` takes the calm areas she has already settled in this act off the
   day's route tree, at the repaint and before anything grows it, wherever that leaves at least
   `MIN_CALM_AREAS_REACHABLE` calm areas fully on it and cuts nothing off the doorstep — see "Shutting
   a spent park" above.
-- `ClosurePlanner` shuts 1 street a day in act I, rising to 4, and accepts a candidate **only if
+- The closure planner shuts 1 street a day in act I, rising to 4, and accepts a candidate **only if
   at least two distinct calm areas are still reachable after it**.
-- `CalmAreas.unused_ground()` is the ground `EventScheduler` refuses: **nothing is placed near a
+- `CalmAreas::unused_ground()` is the ground the day's draw (`game/crates/dawn-phases`) refuses: **nothing is placed near a
   calm area she has not used this act**, so those stay clean rather than being cleaned up
   afterwards.
-- `DawnCalmKeptClean` covers the day she has used every calm area there is: the one
+- `keep_one_calm_area_clean()` covers the day she has used every calm area there is: the one
   area the spoilers pass over joins the ground nothing may reach.
-- `DawnSpoilers` spoils every area she has already settled in **this act** — what stops
-  her going back to the same bench every day — except the currently active `CityMap.fenced_park_block()`,
+- The spoilers (`game/crates/dawn-phases/src/spoilers.rs`) spoil every area she has already settled in **this act** — what stops
+  her going back to the same bench every day — except the currently active `Today::fenced_park_block()`,
   the run's single physical fence, which stands for the remainder of its chosen act.
 - Every body the day places, the scars and the spoilers included, is judged by the rules that keep
   the routes open, so nothing seals the city or the one place the resistance sends her to that day
@@ -1032,19 +1030,20 @@ a shut street is the street with nobody on it, and that is legible from a block 
   be, and that is all anybody knows.
 - **There is no cue of any kind toward calm, except one faint trial.** No marker, no map, no HUD
   line, nothing on the ground — bar M145, which tints the route's own curbstones, the stone strip
-  along the pavement's edge, a faint yellow (`Palette.ROUTE_KERB_TINT`, blended in by
-  `GroundLayers.ROUTE_KERB_TINT_ALPHA`). The tint marks the whole street the day's route tree runs
-  along, both kerb lines, from intersection to intersection (`Corridor.depth() == 0`) — never a
+  along the pavement's edge, a faint yellow (`palette::ROUTE_KERB_TINT`, blended in by
+  0.45 where the ground's tinted pictures are baked, `game/crates/atlas-and-ground`). The tint marks the whole street the day's route tree runs
+  along, both kerb lines, from intersection to intersection (`Corridor::depth() == 0`) — never a
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
-  (`StreetNetwork.segment_containing`). **One case ends short of the street's end, on trial**
+  (`StreetNetwork::segment_containing()`). **One case ends short of the street's end, on trial**
   (inbox #2690 in azure-sparrow, `ArchwayTintEnd`): a route to a courtyard turns off its street at
   the court's archway, and where no route walks on past it, the yellow runs from the end the route leaves
   toward home to the archway's far jamb, so the opening itself has yellow before it, on both curb
   lines, and the rest of the street is plain. A route that walks past the archway keeps the street
   whole, and so does a second one that turns in from the other end. A way to a park never ends
   partway along a street (below), so nothing else is cut. In the escape the tint marks the streets
-  the two chains run through, whole. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
-  marks (`RouteSource.marks_the_kerb_at()`). **It is drawn on every day, day 1's included**
+  the two chains run through, whole. Both are one tint, laid by the ground
+  (`game/crates/atlas-and-ground/src/source.rs`), asking the walk it is handed which curbs it
+  marks (`marks_the_curb_at()`). **It is drawn on every day, day 1's included**
   ("The streets point the way on days 1 and 2"). The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
   legibility" is named a paragraph above as not existing.
@@ -1122,14 +1121,14 @@ player learns while the closures re-cut the map every morning.
 **The ground stops, and that is the whole difference from a zone's absorbed street.** An absorbed
 corridor is *calm ground rather than a closure* — the tiles are park and she walks over them, which
 is exactly right for a shortcut and exactly wrong for a hard blocker.
-`CityMap.streets_built_over()` (the dead ends' and the landmarks' streets, each with the rect
+`CityMap::streets_built_over()` (the dead ends' and the landmarks' streets, each with the rect
 built over) is kept separate from the absent streets for that reason: the two are absent for
 opposite reasons, and anything reasoning about **why** a street is missing has to tell them
 apart. Anything asking *can a route go this way* wants `blocked_segments()`, which is both and
 does not care.
 
 **They are placed against a tree rather than before one**, so that no combination of them can seal
-a region off. `RouteTree.for_the_run` is that tree, and it is a **witness**: it reaches every calm area the
+a region off. The run's reference tree (`CityChecks::runs_routes()`, `game/crates/ports/src/checks.rs`) is that tree, and it is a **witness**: it reaches every calm area the
 run will ever use, so a blocker that takes no street off it cannot have made any of them
 unreachable. Candidates therefore exclude the tree rather than the reachability gate merely
 rejecting them afterwards — and day 1's calm is all the calm there will ever be, because an arc
@@ -1147,7 +1146,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
   park down one side is a street you walk into and step sideways out of, whatever the graph says.
   It is the absorbed-corridor rule read backwards: calm ground beside a dead end makes the dead end
   a doorway.
-- **A marked street of the tutorial's ground** (`TutorialGround.marks()`): the walks' lesson streets,
+- **A marked street of the tutorial's ground** (`TutorialGround::marks()`): the walks' lesson streets,
   the park streets and the side streets meeting the walks, on which no lasting hard barrier stands.
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
@@ -1167,8 +1166,8 @@ the street between them — rather than only the street being removed.
 of it, and that is a constraint on where a footprint may land rather than a repair once it has.** A
 calm zone obeys the identical rule for the identical reason: an open zone would only ever repaint a
 precinct's corridor as park, but an apartment complex absorbs its streets *solid*, the same as a big
-building's mass, so both are checked before their footprint is accepted. `CityGenerator.
-_touches_a_precinct` is the one place either question is asked.
+building's mass, so both are checked before their footprint is accepted.
+`touches_a_precinct()` (`game/crates/city-making/src/street_kinds.rs`) is the one place either question is asked.
 
 **A landmark that took the whole ring around its two blocks would be an island in the lattice** —
 four streets removed by one roll of the dice, where this removes one. The four-sided kind is a
@@ -1195,20 +1194,20 @@ holds for the whole run: a day can be bad, a run cannot be dead.
 ### The power station
 
 **One big building on every city is the power station**, and any other is an ordinary landmark.
-`CityGenerator.MIN_BIG_BUILDINGS` to `MAX_BIG_BUILDINGS` counts it, so the ordinary ones are one fewer
+`MIN_BIG_BUILDINGS` to `MAX_BIG_BUILDINGS` (`game/crates/city-making/src/hard_blockers.rs`) counts it, so the ordinary ones are one fewer
 than the roll. The last day's task is its front door, so what is guaranteed is where it stands as
 well as that it does, and every clause is **checked when the footprint is accepted, never repaired
-afterwards** (`CityGenerator._place_power_station`):
+afterwards** (`place()`, `game/crates/city-making/src/power_station.rs`):
 
 - **Two blocks wide, never two deep.** The front door is on its long south side, the one face the
-  2.5D view draws — `Building` draws no east or west face at all, so a door on the long side of a
+  2.5D view draws — a house draws no east or west face at all, so a door on the long side of a
   mass two blocks deep could not be seen.
 - **Every rule an ordinary landmark obeys**: the exclusions above and the calm-reachability gate.
 - **A front door on a real street**: the south street of one of its two blocks, still in the
-  lattice, with that block at least `CityGenerator.POWER_STATION_MIN_BLOCKS_FROM_HOME` blocks from the
+  lattice, with that block at least `POWER_STATION_MIN_BLOCKS_FROM_HOME` blocks from the
   home block in lattice (Manhattan) distance. A reasonable walk rather than the edge of the map:
   her routes need not pass it before the day she is sent there.
-- **Not in the home's region.** The door's street ground (`RegionPlanner.ground_region_of`)
+- **Not in the home's region.** The door's street ground (`CityMap::ground_region_of()`)
   belongs to another region than the home street's, so once the wall stands, reaching the door
   takes a door crossing — which the story needs.
 
@@ -1223,14 +1222,14 @@ streets. Generation grows the regions once more afterwards, as it always does, a
 answer.
 
 **Industrial where it can be.** Candidates are tried with both blocks `INDUSTRIAL` first, then one,
-then the pair nearest industrial ground (`CityGenerator.power_station_rank`), the seed's own shuffle
+then the pair nearest industrial ground (`rank()` in `power_station.rs`), the seed's own shuffle
 breaking ties. The industrial district is six blocks placed one at a time, so a free two-wide
 industrial pair that is also far enough out and outside the home's region is rare, and the station
 usually stands on one industrial block or beside the district.
 
 **On the day she is sent there, the corridor reaches the door, and on no other day.** On
-`Tuning.POWER_STATION_DAY` — the last day — `RouteTree.for_day` joins the door's pavement to the
-day's tree with a spur: the shortest way from the door to the nearest cell already on the tree,
+`tuning::POWER_STATION_DAY` — the last day — `grow_a_spur_to()` (`game/crates/routes/src/growing.rs`) joins the door's
+pavement to the day's tree with a spur: the shortest way from the door to the nearest cell already on the tree,
 grown after the branches and the trunk and rolling nothing, so the rest of the day's corridor is
 exactly what it would have been without the station. The spur keeps off the main road and off every open park's ground
 and streets like any other route, bar the street the door stands on, which may be a park's (the door
@@ -1245,24 +1244,23 @@ and no body the day places closes a route to it (the route rules, `RouteGroundRu
 since it is the last night's narrow resistance target and the day's routes run to it (see
 "Guarantees").
 Because the door is outside the home's region, every way there crosses a region door;
-`tests/test_power_station.gd` plans the day with its walls, seals and closures standing, finds the
-door reachable, and finds it out of reach again with the doors shut. On every other day the tree
+With the day's walls, seals and closures standing the door is reachable, and it is out of reach again
+with the region doors shut. On every other day the tree
 ignores the station, so nothing leads her there before she is sent.
 
-A city where no candidate passes has no station, and `CityGenerator.validation_problems()` refuses
-it like any other broken guarantee, so `generate` rolls the next seed. `CityMap.power_station_blocks()` is
+A city where no candidate passes has no station, and `validation_problems()` refuses
+it like any other broken guarantee, so `generate()` rolls the next seed. `CityMap::power_station_blocks()` is
 the pair, `power_station_door_tiles()` the pavement in front of the door,
 `power_station_door_street()` the street it faces and `power_station_door_position()` the point she
 stands on to reach it.
 
 **The station is where the city's power comes from, and the last night takes it away.** Once the
-sabotage is done (`run.resistance().sabotage_went_through()`) and she is `Blackout.BLACKOUT_DISTANCE` (512px) from the
+sabotage is done (`sabotage_went_through()`, asked of the run) and she is `BLACKOUT_DISTANCE` (512px) from the
 station's lot — far enough that no part of it, stacks included, is on screen whichever way she
-leaves — `Blackout` puts out everything that runs on it in one frame: every lit window
-(`Building.switch_power()`), every traffic light on the spine (`TrafficSignals.use_power()`, see "Traffic
-signals"), every street lamp (`StreetLamps.switch_power()`), the lamps of every checkpoint
-(`EventManager.switch_power()`) and every loudspeaker mast
-(`EventManager.silence_all_masts()`). *(The player,
+leaves — `Blackout` (`game/crates/the-event-manager/src/manager/blackout.rs`) puts out everything that runs on it in
+one step: every traffic light on the spine (`TrafficSignals::use_power()`, see "Traffic
+signals"), every loudspeaker mast (`silence_every_mast()`), and, through its `has_power()`, which the day's picture and the
+events read, every lit window, every street lamp and the lamps of every checkpoint. *(The player,
 2026-09-20: "just wait until a certain distance away -- then everything is off at once".)* The
 station's own hall goes with them: on the last night its clerestory is dimly lit while the power
 is on and dark after, so the hall is seen to go out; on every other day it is unlit. The city stays
@@ -1287,7 +1285,7 @@ scale, it is a different thing:
 | **impassable** | stops passage, does not kill | road closures |
 | **costly** | passable at a price she can read before committing | restaurant, dog walker, yeller |
 
-**Role — what the scheduler is placing it *for*.** `GameEnums.BlockerRole`, recorded on the thing
+**Role — what the scheduler is placing it *for*.** `BlockerRole`, recorded on the thing
 that was placed rather than derived from it: the same `cyclist` row is
 a wall on a day it is rolled onto a street and nothing at all when the director sites one in front
 of her.
@@ -1296,7 +1294,7 @@ of her.
   walls for a day; so is anything very costly, **and so is anything that cannot be walked past
   where it stands** — a row whose body and charging disc leave no lane of a sidewalk free is a wall
   at any price, because *"a wall is also when you physically cannot walk through"*. That last
-  reading splits into two: a row wide or loud enough to also cost her something (`EventDef.line_reach()`
+  reading splits into two: a row wide or loud enough to also cost her something (`EventDef::line_reach()`
   crossing the sidewalk's own far lane) is a wall **by cost**; a silent, narrow body that leaves no
   lane purely by where it stands (`delivery_van`, parked across its sidewalk) is a wall **by fit**, and
   the two are weighted differently below. For a row that **paces**, "where it stands" is its beat,
@@ -1306,16 +1304,16 @@ of her.
   rim's own pull. **Never on ground a route runs along**, which is asked per sidewalk rather than
   per street, so the far side of a route's own street is legal for one and the side the tree walks
   never is. A wall by cost is preferentially on the **rim**, which is where a wall can be seen from
-  and therefore where it bounds anything (`EVENT_WALL_RIM_WEIGHT`), and which is two kinds of
+  and therefore where it bounds anything (`RIM_WEIGHT` in `game/crates/street-judge/src/row_ground.rs`), and which is two kinds of
   ground: a turning off the corridor, and the far side of the street the route is already on. A
-  lethal wall is pulled past both (`WALL_DEEP_WEIGHT`). **A wall by fit alone gets none of that
+  lethal wall is pulled past both (`DEEP_WEIGHT` there). **A wall by fit alone gets none of that
   pull** *(2026-09-19, the player, asked whether `delivery_van` should also be weighted toward
   junction rims: "A. No (my recommendation). -- do that")* — nothing about it is the big, noisy,
   seen-from-a-distance thing the rim exists for, so beyond the one rule above it is weighted
   exactly as friction is, landing on the far side of a route street through
-  `EVENT_CORRIDOR_WEIGHT` rather than through the rim.
+  `ON_THE_ROUTES_WEIGHT` rather than through the rim.
 - **friction** — placed *inside* the corridor, on the route she is meant to take, to make the route
-  worth thinking about. Costly blockers. A weight (`EVENT_CORRIDOR_WEIGHT`) rather than a rule,
+  worth thinking about. Costly blockers. A weight (`ON_THE_ROUTES_WEIGHT`) rather than a rule,
   because a city whose off-route streets are empty reads as a set.
 - **set piece** — an authored one-shot placed so that she actually **meets** it, rather than so it
   exists somewhere. See the fire engine below.
@@ -1325,7 +1323,7 @@ of her.
   placement nothing made.
 
 The three are stated relative to the corridor and none of them means anything without one.
-`Corridor` is the one translation from the tree's cells to the tile a placement actually happens
+`Corridor` (`game/crates/facts/src/ways/corridor.rs`) is the one translation from the tree's cells to the tile a placement actually happens
 on — *inside*, *rim* or *away* — so an event, a closure and the telemetry picture all mean the
 same thing by the words.
 
@@ -1509,7 +1507,7 @@ free, and everything louder than the rim is checked like any other row's ground.
 
 Two rows are outside the arithmetic. A **lethal** row keeps its whole radius: its price is not a
 rate, and nothing about being quiet at the rim makes walking into it survivable. A row with no field
-at all — a hoarding, a parked van — denies exactly its body. `EventDef.line_reach()` is
+at all — a hoarding, a parked van — denies exactly its body. `EventDef::line_reach()` is
 the one place the answer lives, and `tests/probes/m129_zero_cost_line.gd` asks it rather than
 keeping a second copy, so what the probe measures is what the rules refuse.
 
