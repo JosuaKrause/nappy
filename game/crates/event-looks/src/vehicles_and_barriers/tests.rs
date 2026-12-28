@@ -2,7 +2,7 @@
 //! picture it is asked for.
 
 use super::*;
-use crate::tests::seen;
+use crate::tests::{hunting, seen};
 use base::{Color, Rect, Vec2};
 use facts::BodyStance;
 use paint::{
@@ -2088,4 +2088,83 @@ fn the_cars_of_a_crash_sort_below_the_middle_of_the_road() {
             "{axis:?}"
         );
     }
+}
+
+#[test]
+fn a_roadblocks_man_with_his_hand_up_is_over_the_street_with_his_carets_and_nothing_else_of_it_is()
+{
+    for row in ["roadblock", "closing_roadblock"] {
+        let mut one = standing(row);
+        one.row = hunting(row);
+        one.posts = Some(PostsSeen {
+            chaser_side: -1,
+            posted: vec![1],
+            far_guard: Some(FarGuardSeen {
+                place: Vec2::new(300.0, 300.0),
+                place_before: Vec2::new(300.0, 300.0),
+                heading: Vec2::RIGHT,
+                travelled: 4.0,
+                way: 0,
+            }),
+        });
+        one.caret = Some(Caret {
+            is_lethal: true,
+            is_hollow: true,
+            strength: 1.0,
+        });
+        one.is_telegraphing = true;
+        let calm = laid(&roadblock(), &one);
+        assert!(calm.iter().all(|(_, d)| d.layer != Layer::Warning), "{row}");
+        one.is_standing_for_its_notice = true;
+        let up = laid(&roadblock(), &one);
+        assert_eq!(up.len(), calm.len());
+        let (mut men, mut marks) = (0, 0);
+        for ((name, now), (_, before)) in up.iter().zip(&calm) {
+            if now.layer == before.layer {
+                assert_eq!(now, before);
+                continue;
+            }
+            assert_eq!(now.layer, Layer::Warning);
+            assert_eq!((before.layer, now.feet), (Layer::Entities, one.place.y()));
+            if name.is_empty() {
+                marks += 1;
+            } else {
+                assert!(
+                    name.contains("police") && !name.contains("barrier"),
+                    "{name}"
+                );
+                men += 1;
+            }
+        }
+        // He, and the two carets of what may end the day.
+        assert_eq!(men, 1, "{row}");
+        let mut alone = DrawList::default();
+        paint::carets(Vec2::ZERO, 10.0, Color::WHITE, true, true, 0.0, &mut alone);
+        assert_eq!(marks, alone.drawn().len(), "{row}");
+        // The posted guard and the far one stay where they were.
+        let police = |(name, d): &&(String, Drawn)| {
+            d.layer == Layer::Entities && name.contains("police") && !name.contains("barrier")
+        };
+        assert_eq!(up.iter().filter(police).count(), 2, "{row}");
+    }
+}
+
+#[test]
+fn a_man_of_a_row_that_does_not_say_so_stands_with_his_hand_up_among_the_street() {
+    let look = crate::PursuerLook::new(|_, _| FigurePose::Alert);
+    let mut one = seen("alley_robbery");
+    one.row = hunting("alley_robbery");
+    one.caret = Some(Caret {
+        is_lethal: true,
+        is_hollow: true,
+        strength: 1.0,
+    });
+    one.is_telegraphing = true;
+    one.is_standing_for_its_notice = true;
+    let all = laid(&look, &one);
+    assert!(!all.is_empty());
+    assert!(
+        all.iter().all(|(_, d)| d.layer != Layer::Warning),
+        "{all:?}"
+    );
 }

@@ -6,6 +6,10 @@ extends RefCounted
 ## new look the same and compares line by line.
 ##
 ## Numbers are written by their bits: a `float` as 16 hex digits, a part of a place or a color as 8.
+##
+## The last cases are a roadblock's row as the streets hunt with it (`hunting=1`): before its guard has noticed her,
+## while he stands with his hand up (`notice=1`) and once he is after her. There the event is asked which layer its
+## own node lies on (`EventInstance._take_the_layer_it_warns_on()`), as its drawn frame asks it.
 
 const Heard := preload("res://game/recordings/event-looks/people_heard.gd")
 const Sinks := preload("res://game/recordings/street-things/sinks.gd")
@@ -18,6 +22,8 @@ const MINE: Array[String] = ["DELIVERY_VAN", "FIRE_ENGINE", "ICE_CREAM_VAN", "LO
 const STATES := ["goes", "warns", "stands", "leaves", "special"]
 ## Moments of the large set for each row, way and state.
 const MOMENTS := 6
+## The moments of a guard who comes after her: he waits, he stands with his hand up, he runs.
+enum Hunt { NONE = -1, WAITS, NOTICES, RUNS }
 
 
 ## The stand-in as a node of the tree, which draws itself through its look as a live event does.
@@ -134,6 +140,7 @@ class Case extends RefCounted:
 	var look: EventLook
 	var words: PackedStringArray = []
 	var post: Post
+	var is_hunting := false
 
 
 var _rng := RandomNumberGenerator.new()
@@ -175,6 +182,13 @@ func record(tree: SceneTree, folder: String, large: bool) -> void:
 					count += 1
 					if batch.size() == 48:
 						await _draw(batch)
+	for id: String in ["roadblock", "closing_roadblock"]:
+		var row := Shipped.rows().heated(Shipped.rows().by_id(id), EventDef.HEAT_HUNTS_LEVEL)
+		for way: int in [0, 2]:
+			for hunt: int in [Hunt.WAITS, Hunt.NOTICES, Hunt.RUNS]:
+				_rng.seed = hash("hunting/%s/%d/%d" % [id, way, hunt])
+				batch.append(_case(row, way, "stands", 1, hunt))
+				count += 1
 	await _draw(batch)
 	_write(folder)
 	print("vehicles: %d cases" % count)
@@ -238,8 +252,9 @@ func _place(reach: float) -> Vector2:
 
 # --------------------------------------------------------------------------- a case ---
 
-func _case(row: EventDef, way: int, state: String, moment: int) -> Case:
+func _case(row: EventDef, way: int, state: String, moment: int, hunt := Hunt.NONE) -> Case:
 	var one := Case.new()
+	one.is_hunting = hunt != Hunt.NONE
 	var event := Answering.new()
 	one.event = event
 	var picture := row.look().picture()
@@ -254,9 +269,13 @@ func _case(row: EventDef, way: int, state: String, moment: int) -> Case:
 				and not GroundShadow.WAYS[EightDirection.nearest(face)] in kit.headings():
 			face = EightDirection.way(GroundShadow.WAYS.find(kit.headings()[way % kit.headings().size()]))
 	event.of_row = row
+	if one.is_hunting:
+		event.set("_def", row)
 	event.heading = face
 	event.telegraphing = state == "warns" or (special and _rng.randf() < 0.4)
 	event.on_its_way_out = state == "leaves" or (special and _rng.randf() < 0.2)
+	if one.is_hunting:
+		event.telegraphing = hunt == Hunt.NOTICES
 	var covered: float = 0.0 if state in ["warns", "stands"] else [1.07, 0.53, 1.9][moment % 3]
 	if special and _rng.randf() < 0.5:
 		covered = 0.0
@@ -279,6 +298,8 @@ func _case(row: EventDef, way: int, state: String, moment: int) -> Case:
 	event.field_peak = 1.0
 	event.emitting = 0.93 if _rng.randf() < 0.25 else _rng.randf()
 	var caret := (way + moment + STATES.find(state)) % 3
+	if one.is_hunting:
+		caret = 2
 	event.excitement.caret = caret
 	event.pulse_length = row.pulses_every()
 	event.telegraph_length = row.telegraphs_for()
@@ -301,6 +322,8 @@ func _case(row: EventDef, way: int, state: String, moment: int) -> Case:
 			"idle=" + _d(event.idle_start), "intensity=" + _d(event.emitting), "caret=%d" % caret,
 			"on_a_call=%d" % int(event.on_a_call), "variant=%d" % event.variant, "facing=" + _v(face),
 			"axis=" + _v(event.solid_direction), "at=" + _v(at)])
+	if one.is_hunting:
+		words.append_array(PackedStringArray(["hunting=1", "notice=%d" % int(hunt == Hunt.NOTICES)]))
 
 	var post: Post = null
 	var force := BarrierKit.Force.POLICE
@@ -327,6 +350,11 @@ func _case(row: EventDef, way: int, state: String, moment: int) -> Case:
 			event.standing_for_its_notice = special and _rng.randf() < 0.3
 			event.at_her = special and _rng.randf() < 0.2
 			event.stopped_her = special and _rng.randf() < 0.2
+			if one.is_hunting:
+				post.set("_chaser_side", 0 if hunt == Hunt.WAITS else -1)
+				post.left = hunt != Hunt.WAITS
+				event.waiting = hunt == Hunt.WAITS
+				event.standing_for_its_notice = hunt == Hunt.NOTICES
 
 	if picture == EventDef.Look.CHECKPOINT_HUT:
 		var map := DoorMap.new()
@@ -497,6 +525,8 @@ func _draw(batch: Array[Case]) -> void:
 	Heard.forget()
 	for one in batch:
 		_shake(one)
+		if one.is_hunting:
+			one.event._take_the_layer_it_warns_on()
 	for i in 3:
 		await _tree.process_frame
 	for one in batch:
@@ -600,11 +630,13 @@ func _say_the_case(one: Case) -> void:
 
 ## What `canvas` and its children laid, on a node that stands at `at`. A crash's mark is drawn on its cars' front from
 ## where the event stands, which the front's own place is taken off for. The layer's letter: `E` among the things of the
-## street, `S` a shadow, `G` on the road, `O` in its own color, `N` with colors by number.
+## street, `W` over them while he warns, `S` a shadow, `G` on the road, `O` in its own color, `N` with colors by number.
 func _say(canvas: CanvasItem, at: Vector2, is_crash: bool) -> void:
 	var feet := at.y
 	var layer := "E"
-	if canvas.name == "Shine":
+	if DrawLayer.is_drawn_on(canvas, DrawLayer.Layer.WARNING):
+		layer = "W"
+	elif canvas.name == "Shine":
 		layer = "O"
 	elif canvas.name == "OnTheRoad":
 		layer = "G"
