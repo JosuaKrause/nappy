@@ -484,17 +484,23 @@ fn a_barrier_out_of_sight_is_not_written() {
     };
     let street = *rig.map.street_network().by_key(key).expect("a street");
     let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, street);
-    let far = closure
-        .mouth_centers(&rig.map)
-        .iter()
-        .map(|mouth| mouth.y())
-        .fold(0.0, f64::max);
+    let mouths = closure.mouth_centers(&rig.map);
+    let lower =
+        mouths.iter().copied().fold(
+            mouths[0],
+            |low, mouth| {
+                if mouth.y() > low.y() { mouth } else { low }
+            },
+        );
     // Just past the sight of the nearer barrier, along the street.
-    rig.her.place = Vec2::new(rig.her.place.x(), far + 200.5);
+    rig.her.place = lower + Vec2::new(0.0, 200.5);
     rig.closures = vec![closure];
     let mut walk = Walking::on(rig);
     walk.step(0.1);
     assert!(walk.words("closure").is_empty());
+    walk.rig.her.place = lower + Vec2::new(0.0, 199.5);
+    walk.step(0.1);
+    assert_eq!(walk.words("closure").len(), 1);
 }
 
 #[test]
@@ -713,6 +719,7 @@ fn a_warning_by_how_near_she_is_says_how_it_ended() {
         event(&mut walk.rig, id).place = here + Vec2::new(70.0, 0.0);
         walk.step(0.1);
         event(&mut walk.rig, id).place = here + Vec2::new(80.0, 0.0);
+        walk.step(0.1);
         match ending {
             "charge" => event(&mut walk.rig, id).is.telegraphing = false,
             "waits" => event(&mut walk.rig, id).is.waiting = true,
@@ -725,7 +732,7 @@ fn a_warning_by_how_near_she_is_says_how_it_ended() {
         assert!(lines[0].starts_with(&format!("{row} warned her at (")));
         assert_eq!(
             lines[1],
-            format!("{row}'s warning {how} after 0.2s — closest 70px | {METERS}")
+            format!("{row}'s warning {how} after 0.3s — closest 70px | {METERS}")
         );
     }
 }

@@ -89,6 +89,20 @@ fn a_line_that_just_fits_is_kept() {
 }
 
 #[test]
+fn a_line_that_does_not_fit_with_its_end_is_left_out() {
+    let mut store = FakeStore::default();
+    let mut run = Keeping::open(&store);
+    run.keep(&mut store, &["w".repeat(MOST)]);
+    assert_eq!(run.file(&store), "1 lines more were left out\n");
+}
+
+#[test]
+fn the_logs_leave_the_browsers_room_to_the_saves() {
+    // About five million characters are an address's, the old game's page's and the saves' among them.
+    const { assert!(MOST * 5 <= 5_000_000) };
+}
+
+#[test]
 fn a_page_that_keeps_nothing_still_hands_out_this_run() {
     let mut store = Deaf;
     let mut run = Keeping::open(&store);
