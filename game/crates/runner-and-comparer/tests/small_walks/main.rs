@@ -10,8 +10,8 @@
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
 
 use runner_and_comparer::{
-    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare,
-    compare_logs, group_named, play,
+    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, compare_logs,
+    group_named, play,
 };
 use std::path::{Path, PathBuf};
 use std::process::Command;

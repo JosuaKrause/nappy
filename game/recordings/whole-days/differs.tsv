@@ -7,3 +7,17 @@ walk	group	first	most	why
 *	drawn, *: props/industrial_vent_rotor*	1	400	a fan on a roof turns by its house's own clock, which the old game starts as the house is loaded, the new one with the day
 *	drawn, *: illustrated/charging-dog/*	1	60	the legs of the dog that charges at her are up to two of 24 pictures apart: the old game reckons a turn of it in the pictures it draws alone, the new one from where it is put down
 *	drawn, *: illustrated/long-shadows/charging-dog_*	1	60	the same of its shadow
+*	told	1	12	a hut lets her out: the new game tells of the door, which the old recorder does not hear (#3028)
+*	orders to her	1	12	the same step: the old recorder lists the three orders of the door, which the new game has carried out at once and does not list
+4242-day-09	orders to her	1	330	the same, and from step 1447 on two men who come for her raise the mark over her head twice in one step, which the new game does once: the mark is the same
+*	given	1	12	the same step, and the one in which she is put down before her door
+4242-day-09	log	0	1	`released on the west side` stands above the two lines of the crossing and not below them (#3028)
+*	drawn	1	400	which of two level things of the walls lies in front, a window's bars and what moves in the room behind it, or two that stand at one depth
+*	drawn, *: line	1	600	the rim of an arrow's circle is told a sixth of a px smaller
+*	drawn, *: rectangle	1	1500	the head of the same arrow
+*	drawn, *: *. *	1	400	a line of words over the street begins 1 px beside: the new painter measures a line of an odd width otherwise
+*	drawn, *: illustrated/guard/stand_*	1	3000	who stands shifts his weight and breathes by a clock that the old game starts as he is first drawn, the new one as he is put down
+*	drawn, *: illustrated/robber/stand_*	1	3000	the same
+*	drawn, *: barrier-kit/boom_up_*	1	30	a boom goes up or down one of its pictures sooner
+*	drawn, *: illustrated/barrier-kit/boom_up_*	1	30	the same
+*	drawn, *: illustrated/crowd-car/car_*	1	4	a car at the picture's edge comes in a step sooner

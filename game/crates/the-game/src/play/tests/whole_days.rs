@@ -232,7 +232,12 @@ fn a_mark_an_event_leaves_is_a_line_of_the_log() {
     play.with_the_events(|_, among| among.told.push(Told::ScarLeft(BURNT, at)));
     walk(&mut play, Vec2::ZERO, 1);
     let lines = play.take_lines();
-    assert!(lines.iter().any(|line| line.ends_with("burnt_shell left at (8,13) by burning_building")), "{lines:?}");
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.ends_with("burnt_shell left at (8,13) by burning_building")),
+        "{lines:?}"
+    );
 }
 
 /// The dawns to come are planned by it.

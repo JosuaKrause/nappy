@@ -144,7 +144,9 @@ fn is_said(drawn: &Drawn, pictures: &dyn Pictures) -> bool {
         };
         pictures.name(picture).starts_with(OF_AN_ACCIDENT)
     };
-    drawn.layer != Layer::Ground || matches!(drawn.what, Shape::Harbor { .. }) || is_of_an_accident()
+    drawn.layer != Layer::Ground
+        || matches!(drawn.what, Shape::Harbor { .. })
+        || is_of_an_accident()
 }
 
 /// Of a halo's rounds of its thing the first is said, as of the old game's: which of its lines have come so far, by the

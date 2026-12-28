@@ -11,8 +11,8 @@ use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
 use base::{
-    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, run_trace,
-    tuning,
+    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2,
+    run_trace, tuning,
 };
 use day_flow::{
     DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews,
@@ -31,8 +31,8 @@ use ports::{
     HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
     TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
-use rows::{EventCatalogue, RunConfig};
 use rows::barrier_kit::force_on;
+use rows::{EventCatalogue, RunConfig};
 use screens::BlastLight;
 use slide::BodySlide;
 use std::ops::Range;
@@ -1180,7 +1180,13 @@ fn keep_for_the_days_to_come(
                 if *kind == BURNT {
                     let (day, block) = (run.day(), city.map.block_at(*place));
                     let arcs = run.attempt_spend_mut().block_arcs_mut();
-                    arcs.apply_cause(city.map.plans_by_block(), block, BlockCause::Fire, day, trace);
+                    arcs.apply_cause(
+                        city.map.plans_by_block(),
+                        block,
+                        BlockCause::Fire,
+                        day,
+                        trace,
+                    );
                 }
             }
             Told::OneShotSpent(row) => run.attempt_spend_mut().consume_one_shot(row),

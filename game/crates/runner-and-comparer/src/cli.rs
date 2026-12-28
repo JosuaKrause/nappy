@@ -281,7 +281,9 @@ fn compare_two_logs(words: &[&str], out: &mut dyn Write) -> Result<u8, Refusal> 
     let (old_log, new_log) = (read(old)?, read(new)?);
     for (name, log) in [(old, &old_log), (new, &new_log)] {
         if lines_of_both(log).is_empty() {
-            return Err(Fault::new("no line of it is one of a run's log").of_file(name).into());
+            return Err(Fault::new("no line of it is one of a run's log")
+                .of_file(name)
+                .into());
         }
     }
     let report = compare_logs(&old_log, &new_log);

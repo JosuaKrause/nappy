@@ -24,7 +24,12 @@ fn what_one_game_alone_says_does_not_count() {
         "   3.1  day      over",
     ];
     assert_eq!(lines_of_both(OLD), said);
-    let new = of(&[said[0], "   0.0  page     drawn by the card", said[1], said[2]]);
+    let new = of(&[
+        said[0],
+        "   0.0  page     drawn by the card",
+        said[1],
+        said[2],
+    ]);
     let report = compare_logs(OLD, &new);
     assert!(report.is_the_same());
     assert_eq!(report.both, 3);
