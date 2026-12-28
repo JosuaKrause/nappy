@@ -1,5 +1,6 @@
 use super::*;
 use base::Json;
+use base::work_budgets::WORK_AHEAD_BUDGET_USEC;
 
 /// A display of 10 ms: slow after 15.
 fn ledger(rows: usize) -> Ledger {
@@ -41,6 +42,13 @@ fn the_buckets_of_a_picture_add_up_to_it() {
     assert_eq!(row.work(), 200);
     assert_eq!(row.counter(Counter::PhysicsSteps), 2);
     assert_eq!(row.counter(Counter::Drawn), 1);
+    // The next picture begins in the rest of its own work and not in the wait the one before ended in.
+    ledger.keep_this_picture(true);
+    ledger.switch_to(Bucket::Crowd, 1130);
+    ledger.drawn(1150);
+    ledger.begin_picture(2000);
+    let next = ledger.rows().nth(1).expect("two");
+    assert_eq!(next.spent[Bucket::ProcessRest as usize], 30);
 }
 
 #[test]
@@ -169,6 +177,9 @@ fn the_file_says_the_percentiles_the_means_and_the_causes_apart_by_scenery() {
     assert_eq!(cause(all, "outside_callbacks"), Some(1.0));
     let mean = cause("mean_ms_per_frame", "crowd").expect("a mean");
     assert!((mean - 16.0 / 3.0).abs() < 1e-9);
+    assert_eq!(cause("mean_ms_per_slow_frame", "crowd"), Some(7.5));
+    assert_eq!(at(&["schema"]).as_str(), Some("nappy-frame-record"));
+    assert_eq!(at(&["schema_version"]).as_f64(), Some(3.0));
     let columns = at(&["columns"]);
     let rows = at(&["rows"]);
     let width = |list: &Json| list.as_list().expect("a list").len();
@@ -278,4 +289,55 @@ fn each_value_of_a_row_stands_under_its_own_name_and_the_next_picture_is_not_kep
     };
     assert_eq!(value("jobs_scenery"), Some(3.0));
     assert_eq!(value("drawn"), Some(1.0));
+}
+
+#[test]
+fn a_long_picture_nobody_asked_to_keep_is_not_kept_nor_counted_slow() {
+    let mut ledger = ledger(8);
+    ledger.begin_picture(0);
+    ledger.begin_picture(100_000);
+    assert_eq!(ledger.count(), 0);
+    assert_eq!(ledger.readout_line(&|_| true), "slow  none yet");
+    let file = Json::parse(&ledger.report(&[])).expect("a file");
+    assert_eq!(
+        file.get("slow_frames_ever").and_then(Json::as_f64),
+        Some(0.0)
+    );
+}
+
+#[test]
+fn the_times_by_system_are_told_once_for_a_kept_picture_and_not_again_while_none_is_kept() {
+    let mut ledger = ledger(8);
+    assert!(ledger.last_by_system().is_none());
+    let at = picture(&mut ledger, 0, 3_000, 10_000);
+    ledger.begin_picture(at);
+    let crowd = ledger
+        .last_by_system()
+        .and_then(|mut all| all.find(|(name, _)| *name == "crowd"));
+    assert_eq!(crowd, Some(("crowd", 3.0)));
+    // The game is paused: this picture and the ones after it are timed and not kept.
+    ledger.begin_picture(at + 10_000);
+    assert!(ledger.last_by_system().is_none());
+    ledger.begin_picture(at + 20_000);
+    assert!(ledger.last_by_system().is_none());
+}
+
+#[test]
+fn a_picture_whose_unit_draws_take_just_their_budget_is_not_over_it() {
+    let mut ledger = ledger(8);
+    let mut at = 0;
+    for spent in [WORK_AHEAD_BUDGET_USEC, WORK_AHEAD_BUDGET_USEC + 1] {
+        ledger.begin_picture(at);
+        ledger.keep_this_picture(true);
+        ledger.switch_to(Bucket::UnitDraw, at);
+        ledger.drawn(at + spent);
+        at += 100_000;
+    }
+    ledger.begin_picture(at);
+    let file = Json::parse(&ledger.report(&[])).expect("a file");
+    let summary = file.get("summary").expect("a summary");
+    let figure = |name: &str| summary.get(name).and_then(Json::as_f64);
+    assert_eq!(figure("unit_draw_frames_over_budget"), Some(1.0));
+    let most = (WORK_AHEAD_BUDGET_USEC + 1) as f64 / 1000.0;
+    assert_eq!(figure("unit_draw_max_ms"), Some(most));
 }

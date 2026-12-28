@@ -164,6 +164,8 @@ pub struct Ledger {
     is_open: bool,
     /// Whether the open picture is kept when it closes: a paused one, the title and a summary are timed and not kept.
     keep: bool,
+    /// Whether the picture that closed last was kept, so that the newest row is its.
+    just_kept: bool,
     /// The readout's line and the slow picture it was written for.
     line: (u64, String),
 }
@@ -186,6 +188,7 @@ impl Ledger {
             since: 0,
             is_open: false,
             keep: false,
+            just_kept: false,
             line: (0, String::new()),
         }
     }
@@ -200,6 +203,7 @@ impl Ledger {
 
     /// The page asks for a picture: the one before closes, and what follows is this one's.
     pub fn begin_picture(&mut self, now: i64) {
+        self.just_kept = self.is_open && self.keep;
         if self.is_open {
             self.switch_to(self.current, now);
             if self.keep {
@@ -316,9 +320,14 @@ impl Ledger {
         row.top_costs(1)[0].0.name()
     }
 
-    /// The last picture's time of each bucket in milliseconds, under the names the page's figures take
-    /// ([`Bucket::name`]), so that what a picture costs by system stands in the file the page already saves.
+    /// The time of each bucket, in milliseconds, of the picture that closed as this one began, under the names the
+    /// page's figures take ([`Bucket::name`]), so that what a picture costs by system stands in the file the page
+    /// already saves. `None` where that picture was not kept (paused, the title, a summary), so that the root, asking
+    /// once a picture, is never told one picture twice.
     pub fn last_by_system(&self) -> Option<impl Iterator<Item = (&'static str, f64)>> {
+        if !self.just_kept {
+            return None;
+        }
         let newest = (self.next + self.capacity - 1) % self.capacity;
         let row = self.rows.get(newest)?;
         Some(

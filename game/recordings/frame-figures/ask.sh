@@ -9,7 +9,7 @@
 # Everything is asked twice, and written down only when both answers are the same. Then the tests are held to it, in
 # game/, with the angles of the machine that answered:
 #
-#   cargo test --release -p frame-figures --features base/old-game-angles --test old_game
+#   cargo test -p frame-figures --lib --features base/old-game-angles,old-game-angles old_game
 #
 # Godot is started without a window, once for each subject and time; GODOT names it, `godot` by default. The project has
 # to have been imported and its sheets baked (tools/check.sh does both). No save and no log of the game is written.

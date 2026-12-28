@@ -33,7 +33,25 @@ fn only_a_thing_that_walks_has_its_way_drawn() {
     event_ways(&mut list, &events);
     let way = vec![Vec2::ZERO, Vec2::new(50.0, 0.0)];
     assert_eq!(lines(&list), [(way, EVENT_WAY)]);
-    assert_eq!(list.drawn().len(), 3);
+    // The start is marked by a dot and the end by a square, each about its own end of the way.
+    let marks: Vec<&Vec<Vec2>> = list
+        .drawn()
+        .iter()
+        .filter_map(|drawn| match &drawn.what {
+            Shape::Outline(points) => Some(points),
+            _ => None,
+        })
+        .collect();
+    let [dot, square] = marks.as_slice() else {
+        panic!("two marks: {}", marks.len());
+    };
+    assert!(dot.len() > 4);
+    for point in *dot {
+        assert!((point.length() - MARK).abs() < 1e-3, "{point:?}");
+    }
+    let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)];
+    let around_the_end = corners.map(|(x, y)| Vec2::new(50.0 + x * MARK, y * MARK));
+    assert_eq!(square[..], around_the_end);
 }
 
 #[test]
@@ -320,4 +338,31 @@ fn the_stroller_beside_her_has_its_own_circle_and_a_walker_no_strike_box() {
     let widest = |line: &[Vec2]| line[0].x();
     assert_eq!(widest(&drawn[0].0), 50.0 + tuning::PLAYER_BODY_RADIUS);
     assert_eq!(widest(&drawn[1].0), 70.0 + PRAM_BODY_RADIUS);
+}
+
+#[test]
+fn a_bird_of_a_flock_is_heard_as_far_as_its_flock_less_the_spread_and_its_walls_are_asked_from_the_flock()
+ {
+    let of = |heard: f64, spread: f64| {
+        let mut draft = a_row(|row| row.flock().spread() > 0.0).redraft();
+        draft.field = rows::FieldSpec::of(1.0, 40.0, heard);
+        draft.flock = rows::FlockSpec::of(1, spread);
+        draft.build()
+    };
+    let (place, bird) = (Vec2::new(5.0, 0.0), Vec2::new(20.0, 0.0));
+    let radii = |row: &Rc<rows::EventDef>, walls: &Walls| -> Vec<f64> {
+        let drawn = fields_of(&one_event(row, place, &[bird]), &[], walls, 2000.0);
+        drawn
+            .iter()
+            .map(|(points, _)| (points[0] - place - bird).length().round())
+            .collect()
+    };
+    assert_eq!(radii(&of(200.0, 30.0), &open()), [40.0, 170.0]);
+    // Never inside its own core.
+    assert_eq!(radii(&of(60.0, 30.0), &open()), [40.0, 41.0]);
+    let asked = Walls::new(move |from, _| {
+        assert_eq!(from, place);
+        false
+    });
+    assert_eq!(radii(&of(200.0, 30.0), &asked).len(), 2);
 }

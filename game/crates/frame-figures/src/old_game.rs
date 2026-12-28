@@ -359,7 +359,7 @@ fn the_run_log_gets_the_old_frame_and_spike_lines() {
                 let scene = move || (tile, events);
                 let picture = Pictured {
                     seconds: d(&words[1]),
-                    steps_ms: d(&words[5]),
+                    longest_step_ms: d(&words[5]),
                     work_ms: d(&words[6]),
                     draws: int(&words[7]),
                     objects: int(&words[8]),

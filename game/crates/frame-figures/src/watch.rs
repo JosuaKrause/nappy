@@ -11,8 +11,9 @@ use base::{Cell, RunTrace, run_trace};
 pub struct Pictured {
     /// Since the picture before.
     pub seconds: f64,
-    /// What the steps of this picture took, and what the rest of its work took.
-    pub steps_ms: f64,
+    /// What the longest of this picture's steps took, not their sum: the old `physics` figure is the worst single
+    /// step of a second. And what the rest of its work took.
+    pub longest_step_ms: f64,
     pub work_ms: f64,
     /// Calls to the card, lines on the list, triangles drawn.
     pub draws: i64,
@@ -28,7 +29,7 @@ pub struct Costs {
     pub draws: i64,
     pub objects: i64,
     pub primitives: i64,
-    /// The longest work of one picture beside its steps, and the longest its steps took.
+    /// The longest work of one picture beside its steps, and the longest single step.
     pub process_ms: f64,
     pub physics_ms: f64,
 }
@@ -39,7 +40,7 @@ pub struct FrameWatch {
     since: f64,
     worst: f64,
     pictures: i64,
-    steps_worst: f64,
+    step_worst: f64,
     work_worst: f64,
     costs: Costs,
     /// The mean of the pictures already seen this second, and the worst one past twice it.
@@ -74,7 +75,7 @@ impl FrameWatch {
             self.watch_for_a_spike(picture.seconds, tile, events);
         }
         self.pictures += 1;
-        self.steps_worst = self.steps_worst.max(picture.steps_ms);
+        self.step_worst = self.step_worst.max(picture.longest_step_ms);
         self.work_worst = self.work_worst.max(picture.work_ms);
         self.since += picture.seconds;
         if self.since < INTERVAL {
@@ -86,7 +87,7 @@ impl FrameWatch {
             objects: picture.objects,
             primitives: picture.primitives,
             process_ms: self.work_worst,
-            physics_ms: self.steps_worst,
+            physics_ms: self.step_worst,
         };
         if let Some((delta, mean, what)) = self.spike.take() {
             let text = format!(
@@ -123,7 +124,7 @@ impl FrameWatch {
         self.since = 0.0;
         self.worst = 0.0;
         self.pictures = 0;
-        self.steps_worst = 0.0;
+        self.step_worst = 0.0;
         self.work_worst = 0.0;
         self.sum = 0.0;
         self.seen = 0;

@@ -21,7 +21,7 @@ fn a_line_a_second_has_the_worst_picture_and_the_worst_work() {
     let mut trace = RunTrace::new();
     let first = Pictured {
         seconds: 0.5,
-        steps_ms: 3.0,
+        longest_step_ms: 3.0,
         work_ms: 9.0,
         ..Pictured::default()
     };
@@ -29,7 +29,7 @@ fn a_line_a_second_has_the_worst_picture_and_the_worst_work() {
     assert!(lines(&mut trace).is_empty());
     let second = Pictured {
         seconds: 0.5,
-        steps_ms: 1.0,
+        longest_step_ms: 1.0,
         work_ms: 2.0,
         draws: 7,
         objects: 8,
@@ -78,7 +78,7 @@ fn second(watch: &mut FrameWatch, pictures: &[(f64, i32, usize)]) -> Vec<(&'stat
         let scene = move || (Cell::new(x, 0), events);
         let picture = Pictured {
             seconds,
-            steps_ms: 4.0,
+            longest_step_ms: 4.0,
             work_ms: 5.0,
             ..Pictured::default()
         };
