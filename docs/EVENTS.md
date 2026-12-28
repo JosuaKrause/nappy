@@ -2033,42 +2033,43 @@ Each item quotes the code on this branch.
 ## Scheduling
 
 ```
-EventScheduler.build_day(context):
-    the context (DawnContext) holds the day's inputs and gives each phase its own stream off the
-    day's seed
-    the dawn's phases are the thirteen phase classes under src/events/model/dawn_phases/ (beside their
-    base, DawnPhase, and RuledRoadblockGround), run in the order of EventScheduler._phases(); steps 2 to 9 below are the phases, step 2 being four of them, with
-    DawnCalmKeptClean (which calm area the spoilers leave alone) between steps 2 and 3 and
-    DawnRoadblockCount (the run-log count of route tiles day 13's roadblocks leave uncovered) after 9
-    1. the day's locations (DayLocations, laid out by the context the first time a phase asks), each
-       told its view; no phase does it
-    2. add all AMBIENT events for the current act, the scars, the masts at the run's sites;
+plan_the_dawn(given):
+    what the dawn is planned from (Given) holds the day's inputs and gives each phase its own stream
+    off the day's seed
+    the dawn's phases are the fourteen entries of PHASES (game/crates/dawn-phases/src/order.rs), run
+    in that order; steps 2 to 9 below are the phases, step 2 being four of them, with
+    kept_clean (which calm area the spoilers leave alone) between steps 2 and 3, the lessons
+    (tutorial) between steps 3 and 4 and
+    roadblocks::count_the_route_without_one (the run-log count of route tiles day 13's roadblocks
+    leave uncovered) after 9
+    1. the day's locations (the book of places, game/crates/dawn-draws), each told its view; no
+       phase does it
+    2. add all Ambient events for the current act, the scars, the masts at the run's sites;
        the region wall's bodies (standing), the masts and the ambient rows that take their
        ground each hold the location under it; the seals stand, and hold none
-       (DawnAmbient, DawnScars, DawnMasts, DawnWallBodies)
-    3. day 13: the roadblock phase (DawnRoadblocks, which runs RoadblockPhase)
-    4. the SCRIPTED events whose day == day_index, each drawing a location
-       (DawnScripted, which runs ScriptedPhase)
-    5. owe her walk the ONE_SHOT events not yet consumed this run, gated by
-       first_day/last_day, each sited later on her way (DawnOneShots)
-    6. spoil the parks she used  (docs/CITY.md) (DawnSpoilers)
-    7. owe her the day's moments (the rows the director sites in front of her) (DawnMoments)
-    8. prepare the draw of every open location, a unit at a time, and draw none: each street,
-       junction box, alley, park or square draws as she comes near it (EventsAhead), on its own
+       (ambient, scars, masts)
+    3. day 13: the roadblock phase (roadblocks)
+    4. the Scripted events whose day == day_index, each drawing a location (scripted)
+    5. owe her walk the OneShot events not yet consumed this run, gated by
+       first_day/last_day, each sited later on her way (owed)
+    6. spoil the parks she used  (docs/CITY.md) (spoilers)
+    7. owe her the day's moments (the rows the director sites in front of her) (owed)
+    8. prepare the draw of every open location, a unit at a time, and draw none (draw): each street,
+       junction box, alley, park or square draws as she comes near it
+       (the-event-manager's sent_to_her/units_ahead.rs), on its own
        stream, from one fresh bag of its most permissive view, a marble drawn before it is placed
        and the unit's rows laid out together, at most one of a row in it (the designer's proposal, not
        asked for), after every touching
        unit of lower rank, so the day is what drawing every unit in rank order gives whatever her
-       path (DawnDraw, which holds the day's UnitDraw in the context; the walk carries it, and it
-       runs MarbleDraw)
-    9. on the day the run is taught, a pursuit added where the day owes none (DawnLesson)
-   The roadblock phase, the scripted rows and the draw are asked all the day's rules
-   (StreetInvalidation), the route rules and the ground the seals and the wall's bodies take
-   (SharedGroundRule) among them; the scars and the spoilers are asked,
-   as each body is placed, whether it covers a tile a route runs along (RouteGroundRule,
-   the streets counted) and whether her line and a way across the street survive it among
-   what stands (RouteLineRule, WayAcrossRule); the region wall, the seals, the masts and the ambient rows stand by
-   their own planners' guarantees. Nothing is checked or repaired after.
+       path (the day's UnitDraw, which the walk carries)
+    9. on the day the run is taught, a pursuit added where the day owes none (owed)
+    The roadblock phase, the scripted rows and the draw are asked all the day's rules
+    (Judge), the route rules and the ground the seals and the wall's bodies take
+    (SharedGround) among them; the scars and the spoilers are asked,
+    as each body is placed, whether it covers a tile a route runs along (RouteGround,
+    the streets counted) and whether her line and a way across the street survive it among
+    what stands (RouteLine, WayAcross); the region wall, the seals, the masts and the ambient rows stand by
+    their own planners' guarantees. Nothing is checked or repaired after.
 ```
 
 **Nobody stands where a parked vehicle covers them** (`NobodyHidden`). The camera looks down and up the
@@ -2093,11 +2094,11 @@ whom nothing covers since the street a crash shuts has no other event in it; and
 walks by the resistance or a fire's engine. The truck crane of a shut street is not asked about as a vehicle
 that could cover somebody: it is the closure's and no plan, and stands on closed ground where nobody is put.
 
-**The day's density is the declared table** (`PlacementDensity`; "The density, and why it is a
+**The day's density is the declared table** (`placement_density`; "The density, and why it is a
 declared table", below): for each view, kind of ground and act, how many events a unit's bag holds
 for every hundred draw locations (a street's sidewalk locations, a junction box, a third of an
 alley, a cell of a park or a square). A unit draws from one fresh bag of the fill of its view and
-its kind of ground (`UnitFills.of()`): the cell's events in a hundred as row marbles and empty
+its kind of ground (`Fills`, `dawn-draws/src/fills.rs`): the cell's events in a hundred as row marbles and empty
 marbles for the rest, so a day's count varies more from seed to seed than one bag for the whole
 city would make it, and the empty marble takes one location of the unit's room. **No cell's last act
 is under its first, but the cells do not climb act by act, and neither do the days**: five cells
@@ -2110,12 +2111,11 @@ day 1, and day 14 placed only a little more than day 1, where the tree the cells
 stood on 2026-11-09) ramped more steeply (the ratios are in the record
 `docs/decisions/2026-11-11-polite-tapir-coral-owl.md`). **The rows share a cell's events by
 weight**: a row's own `weight`, times its weight on the unit's kind of ground (`EventDef::weight_on()`),
-times what the view is to its role on the day (the role-by-view weights `EVENT_CORRIDOR_WEIGHT`,
-`EVENT_WALL_RIM_WEIGHT` and `WALL_DEEP_WEIGHT`, which the day's ground hands the fill,
-`RowGround.Weights`), times the draw locations its marble speaks for (two for a row that takes a
+times what the view is to its role on the day (the role-by-view weights `ON_THE_ROUTES_WEIGHT`,
+`RIM_WEIGHT` and `DEEP_WEIGHT` of `street-judge/src/row_ground.rs`, which the day's ground hands the fill), times the draw locations its marble speaks for (two for a row that takes a
 section, since a section is its two sidewalk locations; one for every other). Inside a unit a
 row's share is scaled again by the largest weight among the locations it may stand on
-(`RuledLocationGround.scale()`, `MarbleDraw`): a precinct's four times over, the street between two
+(`dawn-draws/src/ground.rs`, `job.rs`): a precinct's four times over, the street between two
 strands of the routes six times over for a costly wall, an alley beside a sack pile five times over
 for the mouse, which stands on the alley's tiles beside the pile where it can. *(The player: "yes"
 to a weight per location that scales its view bag's weights, inbox #1185 in gentle-owl.)*
@@ -2131,30 +2131,29 @@ than a factor of two. `EventDef::validate()` refuses a weight on ground the row 
 bag; inbox #1185 in gentle-owl.)*
 
 A cell is **what the bag holds, not what the day places**: the day's rules leave out whatever
-would close a route or reach calm ground nothing may reach (`StreetInvalidation`), and a row left
+would close a route or reach calm ground nothing may reach (`Judge`), and a row left
 out of a draw makes empty likelier there, so the day places fewer events than its cells hold, and
 fewest on her route, whose rules refuse the most. That gap is the player's own design, a refused
 row out of the draw and the bag unchanged (inbox #1185 in gentle-owl), not a factor to correct.
-Measure what a day *places*, over several seeds (`tests/probes/placement_cells.gd`, by cell). The
+Measure what a day *places*, over several seeds, by cell. The
 moments she is owed take no location: the day owes her `placement_density::moments_on()` of them, a
 number an act, so a day's `plan` line reads as *n sited, m ahead*.
 
 ### Where in the city, and why
 
 **The pool is narrower than "every tile of the right type" before a single weight is applied.**
-Which tiles a row may stand on is the day's ground's answer (`RowGround`, `src/events/model/row_ground.gd`):
-one object a walk, made at dawn by the dawn's context (`DawnContext.ground()`, with
-`EventScheduler.row_ground()`), which scans the map once for each
+Which tiles a row may stand on is the day's ground's answer (`RowGround`, `game/crates/street-judge/src/row_ground.rs`):
+one object a walk, made at dawn (`street-judge/src/maker.rs`), which scans the map once for each
 question a row asks and keeps the answer, and is handed to every placement that asks: the dawn's
-phases, and, with the walk (`WalkEvents.ground()`), whatever is sited while she walks, so nothing
+phases, and, with the walk, whatever is sited while she walks, so nothing
 scans the city for it again and both stand their rows on the same ground. A scene recipe makes the
-same one object for its scene (`SceneRecipeRuntime`), hands it to each authored row's placement and
-to its walk (`EventManager.start_recipe()`), and makes it where the install judges the map, so a
+same one object for its scene (`game/crates/scene-recipes`), hands it to each authored row's placement and
+to its walk, and makes it where the install judges the map, so a
 bounded scene's or a stretch's walk keeps the answers the install asked.
-`RowGround.tiles_for()` refuses five kinds of ground outright, by construction rather than
+`RowGround::offers_for()` refuses five kinds of ground outright, by construction rather than
 as a check on what a roll came back with:
 
-- a tile closed today (`CityMap.is_closed`);
+- a tile closed today (`CityNow::is_closed()`);
 - **a tile a standing street tree occupies or reaches over, or a crossing's lamp stands on** (`CityFixtures::refused_tiles()`, for a
   tree its own ground shape — the one the shadow is drawn from). *(2026-09-12, the player: "events
   can only be placed where no trees are (except for the fallen tree which must empty out one tree
@@ -2162,10 +2161,10 @@ as a check on what a roll came back with:
   day is what yields, and a van, a café, a market stall, a yeller or a dog walker is never in or
   behind one. `docs/CITY.md`, "Street trees", is why they are rare enough for this to cost the day
   almost nothing;
-- the street the front door opens onto (`ClosurePlanner.home_street()` — a notch with one exit is not
+- the street the front door opens onto (`CityMap::home_street()` — a notch with one exit is not
   a route decision, it is a tax);
-- a tile whose street segment is **held** today (`CityMap.is_held_at`) — a hard seal's own segment,
-  a region wall or door, or a segment bordering the home block, all in `CityMap.held_streets()`; a
+- a tile whose street segment is **held** today (`CityNow::is_held_at()`) — a hard seal's own segment,
+  a region wall or door, or a segment bordering the home block, all in `Today::held_streets()`; a
   soft seal is not held, since its carriageway is still walkable and a café standing on it is the
   price of that route, standing two tiles or more from the seal's own two bodies ("Separation", below);
 - a tile inside the home block's own lot (`CityMap::is_on_home_block`), the same exemption stated
@@ -2186,7 +2185,7 @@ this is the one refusal a street's far side cannot answer; see `docs/CITY.md`, "
 followed through a route's junctions", for the rule and for the kinds of row that are outside it.
 
 **The stretch between two junctions is asked the same way, of the sidewalk the route is walked
-along.** `RouteSidewalk._leaves_the_routes_sidewalk_open` refuses a counted **standing** row whose
+along.** The `RouteSidewalk` rule (`street-judge/src/rules/sidewalks.rs`) refuses a counted **standing** row whose
 reach, together with everything already down, would leave no walk from one of that street's
 junctions to the other along that band. The far side of a street is the answer to a van; nothing
 answers a van on the side the route is drawn down. See `docs/CITY.md`, "Nothing takes the sidewalk a
@@ -2199,23 +2198,23 @@ kinds: a **junction box**, the ground every crosswalk in the city is painted on,
 the zebra while he is at the far end of his loop; or a **side route** — ground off the street
 opening off the sidewalk's own side, an alley mouth, a park or square edge, a courtyard — which she
 leaves by without crossing anything. A beat with neither leaves her nothing but walking through him.
-`StreetInvalidation._a_pacing_beat_walls_a_sidewalk` is that question, asked of the candidate in the
+`a_beat_walls_a_sidewalk()` (`street-judge/src/judge.rs`) is that question, asked of the candidate in the
 placement loop, and a beat that fails it is a wall and may not stand on the sidewalk a route walks.
 
 **And a pacing row's opening is ground.** A pacing route (`RouteSpec::pacing()`) is a beat rather than a journey, so
 what it denies is the ground the loop never leaves free and the rest is passed by waiting — which
-makes the one end it is away from worth protecting. `PacingOpening._leaves_a_pacing_beats_opening`
-asks the rows reaching a route street that carries a pacing row whether a walk along that street
+makes the one end it is away from worth protecting. The `PacingOpening` rule
+(`street-judge/src/rules/pacing_opening.rs`) asks the rows reaching a route street that carries a pacing row whether a walk along that street
 survives all of them together, and refuses the placement that would close it, in both directions:
 the pacing row that would land in a closed street and the standing row that would close an opening.
 **A body is counted as she meets it**, where it stands and with her own 14px beside it, as her walked sidewalk's
-rule counts it (`RouteSidewalk.bodies_of()`): a delivery van across one sidewalk shuts that sidewalk, and with
+rule counts it (`street-judge/src/rules/sidewalks.rs`): a delivery van across one sidewalk shuts that sidewalk, and with
 the beat over the other one she has no way along the street, so the van is refused there.
 See `docs/CITY.md`, "A pacing row is passed by waiting, or left at a crossing".
 
-**A seal is checked the same way in a different place.** `SealPlanner` puts a body on the
+**A seal is checked the same way in a different place.** The `seals` crate puts a body on the
 off-tree streets it seals whether or not the scheduler would have offered that tile, so it never asks
-`RowGround.tiles_for()` at all; `SealPlanner._seal_along_tile` applies the tree refusal at the one place
+`RowGround::offers_for()` at all; `along_tile()` (`seals/src/sites.rs`) applies the tree refusal at the one place
 a seal's site is chosen, stepping along the street from its midpoint to the nearest cross-section
 with no pit in it. The single exception in the whole game is `fallen_tree_seal`, which stands *on*
 a pit and empties it — see `docs/CITY.md`, "What closes a street". See `docs/CITY.md`,
@@ -2227,16 +2226,16 @@ by whether the tile is in a precinct and by what the day is placing the thing **
 **role**, in the vocabulary `docs/CITY.md` fixes — against the day's **corridor**, which is the ways
 from the doorstep to the calm areas still worth reaching.
 
-`EventScheduler.role_for` answers it off the def and nothing else has to be written per row:
+`event_rules::role_for()` answers it off the def and nothing else has to be written per row:
 
 | kind of row | role | where it may go |
 | --- | --- | --- |
-| a row that ends the day (`ends_the_day()`), or a walk-through cost of `WALL_WORTH_OF_COST` or more | **wall by cost** | never on ground a route runs along; `EVENT_WALL_RIM_WEIGHT` toward a turning off the corridor |
+| a row that ends the day (`ends_the_day()`), or a walk-through cost of `WALL_WORTH_OF_COST` or more | **wall by cost** | never on ground a route runs along; `RIM_WEIGHT` toward a turning off the corridor |
 | a standing row that leaves no line past it along a sidewalk it may stand on, by cost (`cafe_tables`, `construction`, `market_stall`, `ice_cream_van`) | **wall by cost** | the same, which includes the far sidewalk of a route's own street |
 | a standing row that leaves no line past it along a sidewalk it may stand on, by physical fit alone (`delivery_van` and `repair_van`) | **wall by fit** | never on ground a route runs along; otherwise weighted like friction — no pull toward a rim, since nothing about it is the noisy, seen-from-a-distance thing the rim exists for |
 | a **pacing** row that leaves no line past it and whose beat passes no way off its sidewalk (`homeless_yeller`, where its beat is truncated short of one) | **wall** | the same, decided per placement rather than per row |
-| a **pacing** row whose beat passes a junction's crosswalk or a side route (`homeless_yeller`, almost everywhere) | **friction** | `EVENT_CORRIDOR_WEIGHT` toward the corridor, the route's own sidewalk included |
-| everything else placed on a tile, `food_cart` among them (a standing row at the kerb that leaves her the frontage lane) | **friction** | `EVENT_CORRIDOR_WEIGHT` toward the corridor |
+| a **pacing** row whose beat passes a junction's crosswalk or a side route (`homeless_yeller`, almost everywhere) | **friction** | `ON_THE_ROUTES_WEIGHT` toward the corridor, the route's own sidewalk included |
+| everything else placed on a tile, `food_cart` among them (a standing row at the kerb that leaves her the frontage lane) | **friction** | `ON_THE_ROUTES_WEIGHT` toward the corridor |
 | a `EventKind::OneShot` | **set piece** | one placement with no position (`OnHerWay`, which `EventDef::validate()` requires of a one-shot), put on a tile of its own ground ahead of her (a building face for day 3's fire) once her heading for the day is clear |
 | `EventKind::Ambient`, `SpawnMode::AheadOfPlayer`, a scar, a park spoiler, `Role::Scenery` (`pigeon_flock`) | **none** | wherever its own rule says |
 
@@ -2264,14 +2263,13 @@ the 80px band of a street running up, the only kind it stands on, one more than 
 the frontage lane's tile it spans 9-31px of the band from that edge and leaves 49px to the kerb, which the row says it
 does (`leaves_a_lane()`).
 
-**A pinned row is a sidewalk row, because a square has no sides.** `CityMap.pavement_inward`
-answers nothing on a square, so `RowGround._wants_this_side()` refuses every square tile to a
+**A pinned row is a sidewalk row, because a square has no sides.** `CityMap::sidewalk_inward()`
+answers nothing on a square, so `RowGround` refuses every square tile to a
 row carrying `Pavement::Parked`, `Pavement::AtTheKerb` or `Pavement::AgainstTheBuilding` — which means a `placement` listing that
 ground is listing ground the row can never be offered. `poster_crew_square` is the poster crew's
 answer to it: the same event on the ground the pinned row cannot take, standing at the free-standing
 advertising column a square has instead of a wall. *(2026-09-19: "we need a separate square poster
-crew entity for this".)* `tests/test_events_placement.gd` holds the whole catalogue to it, so
-the next row given a pavement side cannot quietly lose a kind of ground the same way.
+crew entity for this".)*
 
 Both readings are read off the row's own numbers rather than a list of ids, and asked of *a*
 sidewalk rather than of the tile — the role is decided before a tile is chosen, so a row that may
@@ -2286,7 +2284,7 @@ the line past a man walking one is the same at every phase of his loop — but t
 never a wider sidewalk. It is somewhere his beat passes that she can **leave** by: a junction box,
 where she takes the zebra while he is at the far end of his loop, or a side route off the sidewalk's
 own side. So the same numbers are friction where the beat passes one and a wall where it passes
-neither, and `StreetInvalidation._a_pacing_beat_walls_a_sidewalk` asks it of the candidate inside the
+neither, and `a_beat_walls_a_sidewalk()` asks it of the candidate inside the
 placement loop, where the beat exists. A junction box is where every crosswalk in the city is
 painted, so *crosses a crosswalk* and *reaches a junction* are one question — and it is the crossing
 this whole design counts on, since a mid-block crossing exists in play and is never planned around.
@@ -2320,12 +2318,12 @@ the other side of the street where for some reason no event was chosen".)*
 (`Corridor::depth() == 0`) instead, since the mark says *this street*, not *this sidewalk*.
 
 **It is also where a very costly wall wants to be — a wall by cost, not a wall by fit.** The
-**rim** — the ground `EVENT_WALL_RIM_WEIGHT` pulls a costly wall toward — has two members: a
+**rim** — the ground `RIM_WEIGHT` pulls a costly wall toward — has two members: a
 turning off the corridor, one street out, and the far side of the street the route is already on.
 The second is the nearer of the two and the one she can read without leaving her own line, so a
 street with a route down one side of it is a street with the day's cafés and stalls down the
 other. The **lethal** half of the band keeps its own gradient and is pulled past the rim by
-`WALL_DEEP_WEIGHT`, so nothing that ends the day is drawn to the other side of her street in
+`DEEP_WEIGHT`, so nothing that ends the day is drawn to the other side of her street in
 particular.
 
 **A wall by fit alone gets none of that pull.** *(2026-09-19, the player, asked whether
@@ -2333,15 +2331,15 @@ particular.
 recommendation). -- do that")* The rim is for the big, noisy things meant to be seen from a
 distance before she commits to a street; `delivery_van` is silent and a wall only because its own
 body leaves no lane, which the
-cost clause never sees (`EventScheduler._is_a_wall_by_cost` is the question the day's ground is
-handed, and `RowGround._times_for_role()` asks it before choosing a `BlockerRole::Wall`'s weight). So a wall by fit keeps only the one consequence every wall
+cost clause never sees (`is_a_wall_by_cost()` is the question the day's ground is
+handed, and `RowGround` asks it before choosing a `BlockerRole::Wall`'s weight). So a wall by fit keeps only the one consequence every wall
 gets — zero copies of a route-carrying cell — and is weighted everywhere else exactly as friction
-is, landing on the far side of a route street through `EVENT_CORRIDOR_WEIGHT` rather than through
+is, landing on the far side of a route street through `ON_THE_ROUTES_WEIGHT` rather than through
 the rim. A pacing wall's own reach is wide enough that it answers the cost question too, so its own
 landing on the far side (above) is unchanged.
 
 The role weighting moves *where* the events stand and never how many there are, since how many
-events a bag holds is the declared table's to set (`PlacementDensity`): the count of lethal rows is
+events a bag holds is the declared table's to set (`placement_density`): the count of lethal rows is
 unaffected too —
 the one the rule could have broken, since a lethal event must clear its whole outer radius of
 everything else with no fallback, and refusing it a quarter of the city could have quietly stopped
@@ -2354,7 +2352,7 @@ share drifting down over the run as it fills up and the day's rules push the ove
 the hard blocking events in that case"; "fewer of all three", to a question that listed the
 wall-type events.)* On a day the region wall stands (`DaySpec::region_wall_stands()`), every
 wall-role row's weight in every view's bag is scaled by `DaySpec::wall_row_share`
-(`day_spec::GATEHOUSE_DAY_WALL_ROW_SHARE`; `UnitFills`), so a unit draws one that much less often.
+(`day_spec::GATEHOUSE_DAY_WALL_ROW_SHARE`; `Fills`), so a unit draws one that much less often.
 A fill's row marbles are measured against the walls weighed in full, so what a wall gives up goes
 to empty and is not respent on friction: the day holds fewer walls. Only the bags' walls are scaled; a scripted
 row, a one-shot and the spoilers in a park she used are placed for a reason that is not density. The
