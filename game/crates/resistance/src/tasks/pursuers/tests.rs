@@ -199,7 +199,7 @@ fn he_is_looked_for_above_and_below_her_first_and_along_her_street_last() {
     assert!(
         drawn
             .iter()
-            .all(|bearing| bearing.x().abs() <= CONE.sin() + 1e-6)
+            .all(|bearing| bearing.x().abs() <= angles::sin(CONE) + 1e-6)
     );
     assert!(
         drawn.iter().any(|bearing| bearing.y() > 0.0)

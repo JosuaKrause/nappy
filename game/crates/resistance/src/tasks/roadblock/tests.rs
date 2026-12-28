@@ -281,7 +281,7 @@ fn a_section_takes_no_roadblock_without_a_way_in_her_picture_or_over_what_stands
     let (mut stage, at) = one_section();
     assert!(takes_the_section(&mut stage, true));
     assert!(!takes_the_section(&mut stage, false), "no way stands to it");
-    let nowhere = stage.view.clone();
+    let nowhere = stage.view;
     stage.view.picture = base::Rect::at(at, Vec2::new(1.0, 1.0));
     assert!(!takes_the_section(&mut stage, true), "in her picture");
     stage.view = nowhere;
