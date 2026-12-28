@@ -241,3 +241,21 @@ fn the_neighbor_never_begins_within_400_px_of_her() {
         assert_eq!(found.contains(&tile), offered, "{away}");
     }
 }
+
+/// The walk laid is taken only where its length is the deadline's: eight tiles more or less, and not a px past them.
+#[test]
+fn a_walk_is_as_long_as_asked_to_within_eight_tiles_either_way() {
+    let stage = Stage::on(town());
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let asked = Walk {
+        px: 1000.0,
+        tile: 32.0,
+    };
+    // Across the screen, which the ground does not shorten.
+    let takes = |px: f64| asked.is_as_long(&[Vec2::ZERO, Vec2::new(px, 0.0)], city);
+    assert!(takes(1256.0) && takes(744.0));
+    assert!(!takes(1257.0) && !takes(743.0));
+}

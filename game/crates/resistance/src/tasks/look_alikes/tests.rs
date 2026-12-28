@@ -27,8 +27,10 @@ fn the_note_goes_to_the_nearest_shouting_man_in_reach_and_only_where_she_can_sta
     let mut stage = Stage::on(town());
     let her = stage.her.place;
     let first = a_man(&mut stage, her + Vec2::new(300.0, 0.0));
+    // Three in reach, the nearest neither the first nor the last of them.
     let far = a_man(&mut stage, her + Vec2::new(-30.0, 0.0));
     let near = a_man(&mut stage, her + Vec2::new(20.0, 0.0));
+    let last = a_man(&mut stage, her + Vec2::new(0.0, 35.0));
     let start = her + Vec2::new(300.0, 0.0);
     let mut offer = OnOffer::of_a_place(the_note(), start, Default::default(), Touch::Near, REACH);
     offer.rider = Some(first);
@@ -39,6 +41,7 @@ fn the_note_goes_to_the_nearest_shouting_man_in_reach_and_only_where_she_can_sta
     assert_eq!(offer.at, her + Vec2::new(20.0, 0.0));
     // The other one alone within reach, and then nobody: it stays with the last.
     stage.events.live.take(near);
+    stage.events.live.take(last);
     follow(&mut stage, &mut offer, true);
     assert_eq!(offer.rider, Some(far));
     stage.her.place = her + Vec2::new(0.0, 400.0);

@@ -25,9 +25,11 @@ fn a_man_with_the_note_shouts_on_for_two_and_a_half_seconds_and_leaves_once() {
     for _ in 0..4 {
         bench.lend(&mut stage, |lent| errand.after(0.5, lent));
     }
+    // Two seconds and seven sixteenths: still short of it.
+    bench.lend(&mut stage, |lent| errand.after(0.4375, lent));
     assert!(stage.events.told.is_empty());
     for _ in 0..2 {
-        bench.lend(&mut stage, |lent| errand.after(0.5, lent));
+        bench.lend(&mut stage, |lent| errand.after(0.0625, lent));
     }
     let told: Vec<EventId> = stage.events.told.iter().map(|(id, _)| *id).collect();
     assert_eq!(told, [man]);

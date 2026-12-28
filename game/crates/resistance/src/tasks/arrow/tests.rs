@@ -132,12 +132,12 @@ fn a_place_she_can_no_longer_walk_to_is_left_for_one_she_can() {
 #[test]
 fn it_chooses_twice_a_second_and_at_once_when_its_place_is_gone() {
     let mut walk = Walk::with(10, 40);
-    walk.steps(1, 0.4);
+    walk.steps(1, 0.484375);
     assert!(
         walk.bench.sweeps[0][1].begun_from.is_empty(),
         "not yet time"
     );
-    walk.steps(1, 0.1);
+    walk.steps(1, 0.015625);
     assert!(!walk.bench.sweeps[0][1].begun_from.is_empty());
     walk.steps(4, 0.01);
     assert_eq!(walk.arrow.at, Some(mast(2)));

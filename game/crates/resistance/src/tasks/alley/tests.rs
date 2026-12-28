@@ -36,6 +36,9 @@ fn an_alley_that_leads_through_ends_at_its_two_tiles_the_nearer_first() {
         32.0
     );
     assert_eq!(depth_of_the_mark(city, first, edges.near, axis), 0.0);
+    // Deeper than a tile past the first counts as one tile.
+    let deeper = first + down * 2.0;
+    assert_eq!(depth_of_the_mark(city, deeper, edges.near, axis), 32.0);
 }
 
 #[test]

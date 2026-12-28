@@ -20,8 +20,10 @@ fn a_mark_is_seen_after_a_whole_second_near_and_in_view_and_a_break_starts_over(
     // Out of view for a step: the same.
     assert!(!notice.look(0.25, AT, near(0.0), false));
     assert!(!notice.look(0.5, AT, near(0.0), true));
+    // A sixteenth short of the second, and then the whole of it.
+    assert!(!notice.look(0.4375, AT, near(0.0), true));
     assert!(!notice.is_seen());
-    assert!(notice.look(0.5, AT, near(0.0), true));
+    assert!(notice.look(0.0625, AT, near(0.0), true));
     assert!(notice.is_seen());
 }
 
