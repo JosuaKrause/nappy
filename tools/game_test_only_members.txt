@@ -1,0 +1,179 @@
+# The `pub` items of the new game that nothing outside tests names, which tools/lib_game_members.py lets stand:
+# one `<file under game/crates> <name>` a line, sorted within a group. Its header says what counts as naming an item.
+# A group starts at a comment whose first word is its tag in brackets.
+
+# [after the switch] To go through after the switch: each is deleted, or its test hands in a fake or reads what the
+# game shows, or the game gets its caller (many are heads the root does not wire yet). This group only shrinks: a
+# line added to it fails, and so does a line whose item the game names now or that is gone. The pull request that does
+# either deletes the line.
+base/build_info.rs RELEASE
+base/color.rs TRANSPARENT
+base/crowd_numbers.rs STANDS_IN_THE_BOX
+base/crowd_numbers.rs hits
+base/drawn_step.rs show_between_ticks
+base/marble_bag.rs ran_empty
+base/rect.rs with_end
+base/tile_axis.rs starts_to
+base/tuning.rs FINALE_DISTANT_FLASH_MEAN_SECONDS
+base/tuning.rs OUT_OF_SIGHT_SPARE
+base/tuning.rs calm_areas_needed
+base/tuning.rs required_horn_time
+base/tuning.rs sleepiness_gain_calm
+base/tuning.rs unfair_in_pursuit
+base/tuning.rs unfair_warning_before_it_is_there
+base/tuning.rs unfair_warning_for
+base/whole.rs shift_left
+base/whole.rs wrapi
+crowd/keeper.rs add_an_actor
+dawn-phases/order.rs plan_the_dawn
+day-flow/clock.rs seconds_shown
+day-flow/day.rs reach_the_exit
+day-flow/day.rs screen_turned
+day-flow/day.rs walk_into_the_way_out
+day-flow/flow.rs escape_from_a_run
+day-flow/flow.rs escape_won
+day-flow/flow.rs reload
+day-flow/flow.rs section_lost
+day-flow/flow.rs set_opening
+day-flow/shot.rs point_in
+day-flow/start.rs start_of_a_walk
+escape-building/building.rs camera_bounds
+escape-building/building.rs start_in
+escape-building/doors.rs picture_outside
+escape-building/light.rs ground_for_the_baby
+escape-building/light.rs light_over
+escape-building/night.rs Night
+escape-building/rooms.rs firelight_on
+event-looks/people_and_animals/vents_and_rats.rs steam_puffs
+facts/map/city_map.rs laid_tiles_of_type
+facts/map/crowd_lanes.rs arterial_index
+facts/map/crowd_lanes.rs arterial_sidewalk
+facts/map/fixtures.rs tiles_walked_round
+facts/map/held_streets.rs duplicate
+facts/map/today.rs repaint_for_the_escape
+facts/map/today.rs shut_as_recorded
+facts/map/today.rs tile_types
+facts/map/world_map.rs OpenGround
+facts/moves/proposed_moves.rs is_on_the_list
+facts/plan/day_plan.rs of_the_escape
+facts/plan/placing.rs room_around
+facts/record/dawn.rs city_now
+facts/record/forms.rs RESULTS
+facts/record/forms.rs TODAY_MOMENTS
+facts/record/mod.rs read_file
+facts/record/mod.rs write_file
+facts/run/day_end.rs cause_stands_at
+facts/run/day_end.rs ends_a_section
+facts/run/day_end.rs has_a_cause_in_view
+facts/run/shown.rs shown_under
+facts/ways/day_streets.rs replace_region_plan
+facts/ways/route_tree.rs node_depths
+facts/ways/route_tree.rs segment_depths
+facts/ways/tutorial_route.rs sidewalks_ahead
+finding-the-way/spawn_siting.rs use_region
+frame-figures/burst.rs restart_schedule
+frame-figures/graph.rs classes
+frame-figures/switches.rs stand_ready
+frame-figures/trace.rs Trace
+her/camera.rs stays_within
+her/mother.rs press_for
+her/mother.rs rest_the_look_ahead
+houses/houses.rs furnish_a_roof
+paint/now.rs lit_by_a_blast
+picture-tables/sheets.rs can_paint_faded
+picture-tables/thought.rs thought_picture_of
+ports/answers.rs say_at
+ports/around.rs ResistanceNow
+ports/fingerprint.rs StepWriter
+ports/her.rs everything_at
+ports/modelled_figure.rs shadow_filled
+ports/order.rs BUILDING_STEP
+ports/order.rs PicturePart
+resistance/happenings.rs bring_the_column_at
+resistance/happenings.rs every_days_pages
+resistance/neighbor_starts.rs prime
+resistance/tasks.rs guard_of_the_mark
+rows/city_kit.rs stands_beside_corner_stones
+rows/city_kit.rs stands_in_a_surround
+rows/city_kit.rs wall_machine
+rows/city_kit/drawn_art.rs drawn_rect
+rows/city_kit/drawn_art.rs every_window_look
+rows/city_kit/drawn_art.rs has_picture
+rows/city_kit/drawn_art.rs luminance
+rows/city_kit/drawn_art.rs members_of
+rows/city_kit/drawn_art.rs pictures_in
+rows/day_spec.rs for_section
+rows/day_spec.rs owes_her_a_return
+rows/day_spec.rs runs_the_daylight_down
+rows/day_spec.rs use_exits
+rows/dev_flags.rs parse_nerves
+rows/dev_flags.rs parse_tasks
+rows/dev_flags.rs parse_zoom
+rows/event_catalogue.rs of_run
+rows/event_pictures.rs GUARD_SHADOW_RADIUS
+rows/event_pictures.rs VEHICLE_PAGES
+rows/park_bin.rs ATLAS
+rows/park_things.rs BREATH_EVERY
+rows/park_things.rs BREATH_STEP
+rows/park_things.rs REEDS
+rows/park_things.rs RIPPLE_FRAMES
+rows/park_things.rs gatepost_at
+rows/park_things.rs hedge
+rows/park_things.rs hedge_shadow
+rows/park_things.rs reeds
+rows/park_things.rs ripple
+rows/picture_names.rs CONTROLS_GROUP
+rows/picture_names.rs CROWD_ATLAS
+rows/picture_names.rs FIXTURE_SPRITE_GROUP
+rows/resistance_steps.rs sits_on_a_bare_point
+rows/run_config.rs asks_for_a_frame_trace
+rows/run_config.rs asks_for_a_reloaded_run
+rows/run_config.rs asks_for_the_overview
+rows/run_config.rs draws_cyclists_as_the_pelican
+rows/run_config.rs draws_shadows_as_polygons
+rows/run_config.rs escape_section_length
+rows/run_config.rs leaves_out_the_motion
+rows/run_config.rs leaves_out_the_shadows
+rows/run_config.rs plays_the_recipe_scripted
+rows/run_config.rs previews_the_web
+rows/run_config.rs quits_when_still
+rows/run_config.rs records_a_movie
+rows/run_config.rs rig_quit_seconds
+rows/run_config.rs runs_as_a_rig
+rows/run_config.rs starts_in_the_escape
+rows/run_config.rs validates_the_recipe
+rows/run_config.rs warms_the_canvas_shaders
+rows/run_config.rs with_recipe
+rows/texts.rs ESCAPE_BUILDING
+rows/texts.rs ESCAPE_CITY
+rows/texts.rs FINALE_BODY
+rows/texts.rs FINALE_HEADING
+rows/texts.rs FINALE_OUT_IN
+rows/texts.rs FINALE_TITLE
+rows/texts.rs START_TIMES_SAVE
+rows/trash_kit.rs is_out_on
+rows/tree_pictures.rs trunk_size
+runner-and-comparer/draws.rs draws_between
+scene-recipes/city.rs emptied_pits
+scene-recipes/lib.rs Recipe
+screens/blast.rs BlastLight
+screens/blast.rs see_it_go_off
+screens/blast.rs stop_the_night
+screens/summary.rs shows_a_loss
+screens/words.rs every_line
+the-cordon/cordon.rs ParkCordon
+the-cordon/cordon.rs use_ground
+the-cordon/look.rs CordonHands
+the-cordon/look.rs CordonLook
+the-event-manager/manager.rs behind_the_loss
+the-event-manager/manager/posters.rs cells_for_tags
+the-event-manager/manager/streaming.rs stream_by
+
+# [meeting] To go through after the switch, as above, and held apart for one reason: what the pull requests open
+# beside this list add or give a caller, so that neither they nor the list turn red when they meet. A line here may
+# name an item that is not there yet, or one the game names by now. This group only shrinks; delete it once those
+# pull requests have landed, moving what only tests name still to the group above.
+
+# [kept] Kept for a reason of its own: the information cannot be had another way and the test needs it to confirm the
+# behavior (inbox #1095 in curly-rabbit), or what names it is nothing this look can read. A new line carries its
+# reason after a '#'.

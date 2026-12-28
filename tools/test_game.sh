@@ -157,9 +157,10 @@ same "before anything is downloaded" "" "$(cat "$work/fetched")"
 real="$work/real"
 mkdir -p "$real/tools"
 cp "$root/tools/game.sh" "$root/tools/lib_platform.sh" "$root/tools/lib_disk_headroom.sh" \
-    "$root/tools/lib_game_crates.py" "$real/tools/"
+    "$root/tools/lib_game_crates.py" "$root/tools/lib_game_members.py" "$root/tools/game_test_only_members.txt" \
+    "$real/tools/"
 cp "$root/pyproject.toml" "$root/uv.lock" "$root/.python-version" "$real/"
-(cd "$root" && tar -cf - --exclude game/target game) | tar -xf - -C "$real"
+(cd "$root" && tar -cf - --exclude '*/target' game tools/bake-without-godot tools/painter-page) | tar -xf - -C "$real"
 
 # verdict CRATE: what the check of one crate says, in $work/out, and how it ended.
 verdict() { "$real/tools/game.sh" check "$1" > "$work/out" 2>&1; }
@@ -316,6 +317,11 @@ caught "a street shut past the closure planner" "shuts a street; a street is shu
 pub fn shut(today: &mut facts::Today, map: &facts::CityMap) {
     today.close_streets(map, &[], &[]);
 }
+RUST
+caught "an item only a test names" 'nothing outside tests names the `pub` item only_a_test_asks' her src/lib.rs <<'RUST'
+
+/// Nothing of the game calls it.
+pub fn only_a_test_asks() {}
 RUST
 caught "a size read past the lattice" 'constant `ROAD_PX_UP` is private' her src/lib.rs <<'RUST'
 

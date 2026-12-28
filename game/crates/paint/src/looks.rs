@@ -15,18 +15,6 @@ pub trait Look<Seen: ?Sized> {
     fn draw(&self, seen: &Seen, between: f64, pictures: &dyn Pictures, list: &mut DrawList);
 }
 
-/// A look that lays the pictures it is given at the place it is told, for whoever is handed a look.
-#[derive(Clone, Debug, Default)]
-pub struct FakeLook(pub Vec<Drawn>);
-
-impl<Seen: ?Sized> Look<Seen> for FakeLook {
-    fn draw(&self, _seen: &Seen, _between: f64, _pictures: &dyn Pictures, list: &mut DrawList) {
-        for drawn in &self.0 {
-            list.add(drawn.clone());
-        }
-    }
-}
-
 /// A shadow on the ground: always in one color, and always on [`crate::Layer::Shadows`]. Two that lie on each other are
 /// darker there, as in the old game.
 #[derive(Clone, Copy, Debug, PartialEq)]

@@ -196,9 +196,12 @@ callers, code nobody reaches deleted, the architecture questions answered. What 
     them open or none, and on a struct made only of borrows, which is lent for one call and never kept;
   - a method named without its parentheses does not compile as a condition, so one that replaces a yes-or-no
     field may keep its name.
+- **"Fields are not API" is held by review where the compiler leaves a field open**: privacy is by module, so a
+  `pub(crate)` or `pub(super)` field is read by others, and two types of one module read each other's. One object
+  still asks another through its methods (inbox #1173 in gray-dolphin).
 - **Code nothing reaches** is the compiler's to find where it is private or `pub(crate)`, what only tests reach
-  included, and `tools/game.sh check` fails on the warning. A `pub` item it does not see: its name is searched
-  for (`rg -w NAME game/crates`), in place of `tools/dead_code.py`, which reads the old game and the tools.
+  included, and `tools/game.sh check` fails on the warning. A `pub` item that nothing outside tests names fails it
+  too, by `tools/lib_game_members.py`, which looks by name (**writing-tests**, "In Rust").
 - **There are no subclasses.** What the old code shares through `super` is a value the others hold, or a
   function they call. A trait says what a caller asks and carries no state for those who implement it.
 - **An ability is a value beside the core, not inside it**: the holder keeps both in separate fields and hands
