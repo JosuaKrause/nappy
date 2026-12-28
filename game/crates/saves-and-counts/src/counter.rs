@@ -183,8 +183,9 @@ impl VisitCounter {
             | Told::ScarLeft(..)
             | Told::OneShotSpent(_)
             | Told::BangOutside
-            | Told::CrowdBumped(_)
-            | Told::CarNearMiss(_)
+            | Told::CrowdBumped(..)
+            | Told::CarNearMiss(..)
+            | Told::CarStruck(_)
             | Told::ResistanceProgress(_)
             | Told::CityWentQuiet
             | Told::CameThroughADoor { .. }

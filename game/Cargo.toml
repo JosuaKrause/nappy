@@ -41,6 +41,7 @@ routes = { path = "crates/routes" }
 saves-and-counts = { path = "crates/saves-and-counts" }
 screens = { path = "crates/screens" }
 seals = { path = "crates/seals" }
+the-run-log = { path = "crates/the-run-log" }
 shadows = { path = "crates/shadows" }
 shell = { path = "crates/shell" }
 slide = { path = "crates/slide" }

@@ -62,7 +62,7 @@ fn a_closed_gate_counts_nothing() {
         channel: base::BuildInfo::RELEASE,
     };
     let mut counter = VisitCounter::new(Gate::of(
-        crate::THE_NEW_GAME_HAS_TAKEN_OVER,
+        base::THE_NEW_GAME_HAS_TAKEN_OVER,
         &config,
         &build,
         true,
@@ -226,7 +226,9 @@ fn what_nobody_counts_sends_nothing() {
         Told::EventLitUnmet("dog_walker"),
         Told::DayPlanned,
         Told::NervesChanged(1),
-        Told::CrowdBumped(Vec2::ZERO),
+        Told::CrowdBumped(Vec2::ZERO, None),
+        Told::CarNearMiss(Vec2::ZERO, 1.0),
+        Told::CarStruck(1.0),
         Told::ReachedTheExit,
         Told::TutorialPlaceEntered(WalkPlace::None),
     ] {

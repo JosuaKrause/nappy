@@ -11,9 +11,6 @@ use base::BuildInfo;
 use ports::Page;
 use rows::RunConfig;
 
-/// Whether the new game has taken the old one's place. The switch sets it, once.
-pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
-
 /// Whether a page with no save of its own asks for the old game's. **Not before the switch**: until then the new game keeps
 /// its own save beside it, and the old one is neither offered nor read into a run. It is nobody's to write, move or delete
 /// at any time. The switch sets this, and has to see to it that a run which ended under the new name does not come back

@@ -535,8 +535,8 @@ fn order_line(order: &HerOrder) -> String {
 
 fn told_line(told: &Told) -> String {
     match told {
-        Told::CrowdBumped(at) => format!("bumped {} {}", bits(at.x()), bits(at.y())),
-        Told::CarNearMiss(at) => format!("nearmiss {} {}", bits(at.x()), bits(at.y())),
+        Told::CrowdBumped(at, _) => format!("bumped {} {}", bits(at.x()), bits(at.y())),
+        Told::CarNearMiss(at, _) => format!("nearmiss {} {}", bits(at.x()), bits(at.y())),
         Told::HardFail(why) => format!("hardfail {why}"),
         other => format!("{other:?}"),
     }
@@ -838,7 +838,11 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             return Some(format!("{}: {how}", at()));
         }
         let ours: Vec<String> = orders.iter().map(order_line).collect();
-        let happened: Vec<String> = told.iter().map(told_line).collect();
+        // A strike's figure is for the run log, and the old game told it by no signal.
+        let signals = told
+            .iter()
+            .filter(|told| !matches!(told, Told::CarStruck(_)));
+        let happened: Vec<String> = signals.map(told_line).collect();
         if !step.told.is_empty() || !step.body_lines.is_empty() {
             let how = apart("what she is told", &step.orders, &ours)
                 .or_else(|| apart("what happened", &step.told, &happened));
