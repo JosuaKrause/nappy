@@ -3,6 +3,19 @@
 use crate::{HarborPicture, Layer, Overhangs, PictureId, PictureNow, Pictures, SheetId, Shine};
 use base::{Color, DrawKind, Rect, Vec2, sort};
 
+/// What a line is of the thing whose look writes it: whether the glow round what costs her traces it, and whether it keeps
+/// its colors over the grey of a loss the thing brought about.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PartOf {
+    /// The thing itself, traced and in color.
+    #[default]
+    TheThing,
+    /// Somebody who comes with it and costs her nothing: in color with it, and no glow is his.
+    ItsCompany,
+    /// What it stirs up and who stands about it: neither.
+    ItsSurroundings,
+}
+
 /// One thing to draw.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Drawn {
@@ -18,6 +31,7 @@ pub struct Drawn {
     /// one. The old game draws so: a steam vent's whole drawing and its last puffs, the burning stairwell's smoke, and all of
     /// a thought bubble; the harbor's water is smooth by itself. Whoever draws one of those says so on each line.
     pub is_smooth: bool,
+    pub of: PartOf,
 }
 
 impl Drawn {
@@ -30,6 +44,7 @@ impl Drawn {
             tint: Color::WHITE,
             shine: Shine::Plain,
             is_smooth: false,
+            of: PartOf::TheThing,
         }
     }
 
@@ -183,6 +198,8 @@ pub struct DrawList {
     now: PictureNow,
     drawn: Vec<Drawn>,
     overhangs: Overhangs,
+    /// Nothing has its caret: the beat on a loss picks out its cause and no danger.
+    hides_carets: bool,
     /// From which line on what is drawn counts as what.
     kinds: Vec<(usize, DrawKind)>,
     /// What [`DrawList::sort`] orders in the place of the lines themselves, empty at any other time and kept for its room.
@@ -230,6 +247,13 @@ impl DrawList {
     /// old game kept as pieces of scenery near the view, laid out and let go of again, is this question.
     pub fn shows(&self, area: Rect) -> bool {
         self.now.view.intersects(area)
+    }
+
+    /// Everything written from line `from` on is this of its thing. Its look says so, behind what it wrote.
+    pub fn all_are(&mut self, from: usize, of: PartOf) {
+        for drawn in &mut self.drawn[from..] {
+            drawn.of = of;
+        }
     }
 
     /// What is added from now on counts as this in the frame's record. The root says it before each look.
@@ -342,6 +366,15 @@ impl DrawList {
     }
 
     /// Empties it for the next picture and keeps its room.
+    /// Whether what is written from now on has its caret. The root says it for each picture.
+    pub fn show_carets(&mut self, shows: bool) {
+        self.hides_carets = !shows;
+    }
+
+    pub(crate) fn hides_carets(&self) -> bool {
+        self.hides_carets
+    }
+
     pub fn clear(&mut self) {
         self.drawn.clear();
         self.kinds.clear();

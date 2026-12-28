@@ -6,7 +6,8 @@
 #   game/recordings/steps/record.sh small [FOLDER]    # the walks of small.tsv, packed, in place of those checked in
 #   game/recordings/steps/record.sh alone NAME [--steps N] -- DEV FLAGS...
 #
-# FILE is written, NAME stands in its head as the walk's. The dev flags are the game's own (tools/run.sh --help lists
+# FILE is written, and beside it FILE.sent, what the resistance sent among the live events (README.md).
+# NAME stands in FILE's head as the walk's. The dev flags are the game's own (tools/run.sh --help lists
 # them); one it does not know is refused. The walk goes from the first step of the day to the one in which the day ends.
 #
 #   --steps N         end the walk after N steps
@@ -29,7 +30,7 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,27s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,28s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 refuse() { echo "record.sh: $1" >&2; usage >&2; exit 2; }
 
 last=0 whole="" of=0 times=2
@@ -93,12 +94,13 @@ record() {
     play "$work/first" "$name"
     if [[ $times -eq 2 ]]; then
         play "$work/second" "$name" >/dev/null
-        if ! cmp "$work/first" "$work/second"; then
+        if ! cmp "$work/first" "$work/second" || ! cmp "$work/first.sent" "$work/second.sent"; then
             echo "record.sh: the old game walked $name otherwise the second time; nothing was written down" >&2
             return 1
         fi
     fi
     mv "$work/first" "$file"
+    mv "$work/first.sent" "$file.sent"
     echo "record.sh: $file, $(wc -c <"$file") bytes"
 }
 
@@ -117,6 +119,7 @@ case "${1:-}" in
             read -ra flags <<<"$how"
             record "$work/$name.walk" "$name" </dev/null
             gzip -9 -n -c "$work/$name.walk" >"$folder/$name.walk.gz"
+            mv "$work/$name.walk.sent" "$folder/$name.sent"
         done <"$here/small.tsv"
         ;;
     alone)

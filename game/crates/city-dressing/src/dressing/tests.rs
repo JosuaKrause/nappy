@@ -4,7 +4,9 @@ use base::tuning::RUN_LENGTH_DAYS;
 use base::{CellRect, Json, Random};
 use facts::map::city_draft::{AuthoredScene, Stretch};
 use facts::{EventPlan, Mover, ShutGround};
-use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
+use ports::{
+    DaysPlans, Dressing as _, FakePlans, Solid, SolidOf, SolidShape, SolidThings, WhatComesToStand,
+};
 use rows::EventCatalogue;
 
 pub(crate) mod large;
@@ -595,6 +597,96 @@ fn a_large_heap_is_solid_until_it_gives_way_and_no_longer() {
     );
 }
 
+/// What `dressing` puts on the list of what is solid near her.
+fn solid_of(dressing: &Dressing, within: Rect) -> Vec<Solid> {
+    let mut out = Vec::new();
+    dressing.solid_within(within, &mut out);
+    out
+}
+
+/// More than any city.
+fn everywhere() -> Rect {
+    Rect::at(Vec2::ZERO, Vec2::new(100_000.0, 100_000.0))
+}
+
+/// Her slide is stopped by the large heaps alone: by each rectangle of each that stands, where it reaches into what is
+/// asked about, and by none that has given way.
+#[test]
+fn she_is_stopped_by_every_rectangle_of_every_large_heap_that_stands() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = of_a_run(&map);
+    assert!(solid_of(&dressing, everywhere()).is_empty());
+    dressing.lay_the_day(&mut today, sacks::LARGE_DAY - 1, &[], &[], &[]);
+    assert!(
+        solid_of(&dressing, everywhere()).is_empty(),
+        "heaps, none large"
+    );
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let bodies = |dressing: &Dressing| -> Vec<Solid> {
+        let garbage = dressing.garbage.as_ref().expect("a day's garbage");
+        let large = garbage.sacks.placed().filter(|(_, one)| one.stops_her());
+        large
+            .flat_map(|(_, heap)| heap.solid())
+            .map(|rect| Solid {
+                at: rect.position + rect.size * 0.5,
+                axis: Vec2::RIGHT,
+                shape: SolidShape::Rectangle(rect.size * 0.5),
+                of: SolidOf::StreetThing,
+            })
+            .collect()
+    };
+    let all = solid_of(&dressing, everywhere());
+    assert!(all.len() > 6, "{}", all.len());
+    assert_eq!(all, bodies(&dressing));
+
+    let SolidShape::Rectangle(half) = all[0].shape else {
+        panic!("a heap is rectangles");
+    };
+    let left = all[0].at - half;
+    let beside = |into: f64| {
+        let corner = left - Vec2::new(10.0 - into, 0.0);
+        solid_of(&dressing, Rect::at(corner, Vec2::new(10.0, 1.0)))
+    };
+    assert!(beside(1.0).contains(&all[0]));
+    assert!(!beside(-1.0).contains(&all[0]));
+
+    let mut out = vec![all[0].clone()];
+    dressing.solid_within(
+        Rect::at(left - Vec2::new(9000.0, 9000.0), Vec2::ONE),
+        &mut out,
+    );
+    assert_eq!(out.len(), 1, "what others put there stays");
+
+    let plans = FakePlans::default();
+    let large: Vec<Vec2> = dressing
+        .laid()
+        .iter()
+        .filter(|(name, _)| name.contains("heap_large"))
+        .map(|&(_, at)| at)
+        .collect();
+    let mut were = all.len();
+    for at in large {
+        let stands = EventPlan::as_it_stands(&row, at, Vec2::RIGHT);
+        dressing.make_way_for(WhatComesToStand::WithNoPlan(&stands), &plans, &mut today);
+        let now = solid_of(&dressing, everywhere());
+        assert!(now.len() <= were, "none anew as a large one");
+        assert_eq!(now, bodies(&dressing));
+        were = now.len();
+    }
+    assert_eq!(were, 0);
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    dressing.begin_the_day(&mut today);
+    assert!(
+        solid_of(&dressing, everywhere()).is_empty(),
+        "yesterday's are gone"
+    );
+}
+
 /// A scene that shows a window of its city has the litter in it alone, and the garbage of the whole city, which leans on
 /// no edge of the window. What gives way while she walks stands anew only where the scene shows it.
 #[test]
@@ -700,6 +792,14 @@ fn a_stretch_shows_and_stops_her_with_nothing_beyond_its_edge() {
     };
     let solid = solid.obstructed_tiles();
     assert!(!solid.is_empty() && solid.iter().all(|(tile, _)| tile.y < half));
+    let stops = solid_of(&dressing, everywhere());
+    assert!(!stops.is_empty() && stops.iter().all(|one| row_of(one.at) < half));
+    let garbage = dressing.garbage.as_ref().expect("a day's garbage");
+    let large = garbage.sacks.placed().filter(|(_, one)| one.stops_her());
+    assert!(
+        { large }.any(|(_, one)| row_of(one.at) >= half),
+        "one lies where the scene shows nothing"
+    );
 }
 
 /// Ground the day is handed as kept free, or that a plan of its dawn stands on, gets no garbage, though something lies

@@ -221,6 +221,10 @@ impl Street {
         self.around(|around| event.hear(word, Some(&her), &mut around.on));
     }
 
+    pub fn put_her(&mut self, at: Vec2) {
+        self.her = HerNow::standing(at, Vec2::new(1.0, 0.0));
+    }
+
     /// The same word lent the crowd and her picture.
     pub fn tell_in_the_crowd(&mut self, event: &mut Event, word: &EventWord) {
         let her = self.her.clone();
@@ -237,10 +241,6 @@ impl Street {
             told: &mut self.told,
         };
         event.hear_in_the_crowd(word, Some(&her), &crowd, &mut on);
-    }
-
-    pub fn put_her(&mut self, at: Vec2) {
-        self.her = HerNow::standing(at, Vec2::new(1.0, 0.0));
     }
 }
 

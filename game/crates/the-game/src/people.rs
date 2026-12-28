@@ -1,19 +1,23 @@
 //! The people and the cars of the day with everything they ask of the others, which is why they are joined here: the
 //! crowd names no other part, and what it is lent for a call is made of the city, the lights, the ways and the picture.
 //!
-//! What a step hands them is `ports::AroundTheCrowd`. **No opening shot, no booms, no huts and no event is there yet**, so
-//! the lists of those are empty and the camera of a shot is nobody's; each is handed in here once its part is.
+//! What a step hands them is `ports::AroundTheCrowd`.
 
 use crate::Made;
+use crate::events::trace_its_rim;
+use base::hash::hash_text;
 use base::screen::{DESIGN_SIZE, ROTATED_SIZE};
-use base::{Random, Rect, Vec2, tuning};
+use base::{Cell, Random, Rect, Vec2, tuning};
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{CityMap, CityNow, DayStreets, Gates, Moves, TrafficSignals};
+use figures::PanTimetable;
 use finding_the_way::{Navigator, WayPastHer};
+use paint::HaloNow;
 use paint::{DrawList, Look};
 use ports::{
-    AllThatLands, AroundTheCrowd, Crowd, CrowdId, CrowdView, ExcitementSources, HerNow, HerOrder,
-    Told,
+    AllThatLands, AroundTheCrowd, CameraWay, CarsMakeWay, Crowd, CrowdId, CrowdView,
+    ExcitementSources, HeldGround, HerNow, HerOnTheStreet, HerOrder, HutLines, PassersBy, SourceId,
+    Told, Turns,
 };
 use rows::{DaySpec, EventCatalogue};
 use std::rc::Rc;
@@ -28,6 +32,15 @@ pub struct Counted {
     pub cars: usize,
 }
 
+/// What of the crowd the events ask and what of it both write on. Lent for one call.
+pub(crate) struct OfTheCrowd<'a> {
+    pub passers_by: &'a mut dyn PassersBy,
+    pub huts: &'a mut dyn HutLines,
+    pub moves: &'a mut Moves,
+    pub gates: &'a Gates,
+    pub turns: &'a dyn Turns,
+}
+
 /// The crowd of one city, joined with what it is lent.
 pub struct People {
     keeper: Keeper,
@@ -35,7 +48,7 @@ pub struct People {
     gates: Gates,
     moves: Moves,
     huts: Huts,
-    turns: Arcs,
+    turns: Rc<Arcs>,
 }
 
 /// What of the city a call of the crowd reads and what of it the crowd moves on.
@@ -74,16 +87,67 @@ impl People {
             gates: Gates::default(),
             moves: Moves::default(),
             huts: Huts::new(&lattice),
-            turns: Arcs::new(&lattice),
+            turns: Rc::new(Arcs::new(&lattice)),
             kit,
         }
+    }
+
+    /// So many steps of the city went by before its first day.
+    pub(crate) fn nobody_was_out_for(&mut self, steps: u32) {
+        self.keeper.nobody_was_out_for(steps);
+    }
+
+    /// Before a day's events begin: nobody means to step anywhere yet, and the booms are the day's.
+    pub(crate) fn clear_for_the_day(&mut self, gates: Gates) {
+        self.moves = Moves::default();
+        self.gates = gates;
+    }
+
+    pub(crate) fn lent_to_the_events(&mut self) -> OfTheCrowd<'_> {
+        OfTheCrowd {
+            passers_by: &mut self.keeper,
+            huts: &mut self.huts,
+            moves: &mut self.moves,
+            gates: &self.gates,
+            turns: &*self.turns,
+        }
+    }
+
+    pub(crate) fn turns(&self) -> Rc<dyn Turns> {
+        self.turns.clone()
+    }
+
+    /// What she is to a vehicle by what the crowd's cars wait for: the events' cars, which step before them, read what was
+    /// followed in the step before.
+    pub(crate) fn what_she_is_to_a_car(&self, her: &HerNow, city: CityNow<'_>) -> HerOnTheStreet {
+        self.keeper.crosswalk_wish().her_on_the_street(her, &city)
+    }
+
+    /// The cars on `tiles`, where a body was laid, are taken off where she does not see it.
+    pub(crate) fn clear_of_cars(
+        &mut self,
+        streets: Streets<'_>,
+        (view, focus): (&CrowdView, Vec2),
+        tiles: &[Cell],
+    ) {
+        if tiles.is_empty() {
+            return;
+        }
+        self.lent(
+            streets,
+            (view, Some(focus), None),
+            None,
+            |keeper, around| {
+                keeper.recycle_cars_on(around, tiles);
+            },
+        );
     }
 
     /// Lends the keeper all it asks for one call.
     fn lent<T>(
         &mut self,
         streets: Streets<'_>,
-        (view, focus): (&CrowdView, Option<Vec2>),
+        (view, focus, shot): (&CrowdView, Option<Vec2>, Option<&dyn CameraWay>),
         lands: Option<&AllThatLands>,
         call: impl FnOnce(&mut Keeper, &mut AroundTheCrowd<'_>) -> T,
     ) -> T {
@@ -94,11 +158,11 @@ impl People {
             moves: &mut self.moves,
             huts: &mut self.huts,
             ways: &Navigator,
-            turns: &self.turns,
+            turns: &*self.turns,
             past_her: &WayPastHer,
             view,
             focus: focus.as_ref(),
-            shot: None,
+            shot,
             lands,
             makes: &self.kit,
         };
@@ -106,20 +170,19 @@ impl People {
     }
 
     /// The day's whole crowd round `at`, as dense as the day says, or nobody at all. A day that begins without cars on
-    /// its lesson's way has them taken aside before anybody is made, since no title with traffic stands before it.
-    /// Replaces `DayDirector._start_the_crowd()`.
+    /// its lesson's way has them taken aside before anybody is made, but where it `keeps_cars` until she sets out: the
+    /// street behind the title has its traffic. Replaces `DayDirector._start_the_crowd()`.
     pub(crate) fn begin_the_day(
         &mut self,
         streets: Streets<'_>,
-        (day, spec): (&DayStreets, &DaySpec),
+        (day, spec, keeps_cars): (&DayStreets, &DaySpec, bool),
         (at, view): (Vec2, &CrowdView),
         draws: &mut Random,
     ) {
         let (map, share) = (streets.city.map, spec.crowd_share());
-        self.moves = Moves::default();
         let route = day.tutorial().filter(|_| spec.starts_car_free());
         if share > 0.0 {
-            self.keeper.use_car_free_start(route, map, true);
+            self.keeper.use_car_free_start(route, map, !keeps_cars);
         }
         let crowd = DayOfTheCrowd {
             day: spec.day_number(),
@@ -130,7 +193,7 @@ impl People {
             walkers_by: share,
             cars_by: share,
         };
-        self.lent(streets, (view, None), None, |keeper, around| {
+        self.lent(streets, (view, None, None), None, |keeper, around| {
             keeper.forget_her(around);
             if share > 0.0 {
                 keeper.start_day(around, Some(day), &crowd, draws);
@@ -140,23 +203,93 @@ impl People {
         });
     }
 
-    /// One step of the lights and of everybody on the street, with her as she is now. The crowd's field lies round her.
+    /// One step of the lights and of everybody on the street, with her as she is now once she walks among them. The crowd's
+    /// field lies round `focus`: she, or where the camera of an opening shot is.
     pub(crate) fn step(
         &mut self,
         streets: Streets<'_>,
-        her: &HerNow,
+        (her, focus, shot): (Option<&HerNow>, Vec2, Option<&dyn CameraWay>),
         (view, lands): (&CrowdView, Option<&AllThatLands>),
         delta: f64,
         (orders, told): (&mut Vec<HerOrder>, &mut Vec<Told>),
     ) {
-        self.lent(streets, (view, Some(her.place)), lands, |keeper, around| {
-            keeper.step(around, Some(her), delta, orders, told)
+        self.lent(
+            streets,
+            (view, Some(focus), shot),
+            lands,
+            |keeper, around| keeper.step(around, her, delta, orders, told),
+        );
+    }
+
+    /// No car comes on this ground, or none anywhere, and those out of sight there are parked.
+    pub(crate) fn hold_new_cars(
+        &mut self,
+        streets: Streets<'_>,
+        looks_at: Vec2,
+        on: Option<HeldGround>,
+    ) {
+        let view = &seen_from(looks_at);
+        self.lent(streets, (view, None, None), None, |keeper, around| {
+            keeper.hold_new_cars(around, on);
+        });
+    }
+
+    /// The opening shot begins: the streets round its camera get their people, and cars drive where it will look.
+    pub(crate) fn go_along(
+        &mut self,
+        streets: Streets<'_>,
+        looks_at: Vec2,
+        camera: &dyn CameraWay,
+    ) {
+        let seed = streets.city.map.city_seed();
+        let draws = |stream: &str| Random::new(hash_text(&format!("{stream}:{seed}")));
+        let places = self.kit.places_of_cars();
+        let lent = (&seen_from(looks_at), Some(looks_at), Some(camera));
+        self.lent(streets, lent, None, |keeper, around| {
+            keeper.seat_walkers_for_the_shot(around, draws("opening_shot_walkers"));
+            let timetable = Box::new(PanTimetable::default());
+            let draws = draws("opening_shot_cars");
+            keeper.seat_cars_for_the_shot(around, camera, timetable, &places, draws);
+        });
+    }
+
+    /// The view has jumped there: the cars in it are parked and every walker has a new place.
+    pub(crate) fn cut_to(&mut self, streets: Streets<'_>, looks_at: Vec2) {
+        let view = &seen_from(looks_at);
+        self.lent(streets, (view, None, None), None, |keeper, around| {
+            keeper.park_cars_in(around, view.shown);
+            keeper.place_the_walkers_anew(around);
+        });
+    }
+
+    /// Her own camera has the view back: the shot's cars go, no other comes in, and the walkers are the day's number again.
+    pub(crate) fn let_go_of_the_shot(&mut self, streets: Streets<'_>, looks_at: Vec2) {
+        let view = &seen_from(looks_at);
+        self.lent(streets, (view, None, None), None, |keeper, around| {
+            keeper.let_go_of_the_shot_cars(around);
+            keeper.hold_new_cars(around, None);
+            keeper.let_go_of_the_shot_walkers(around);
         });
     }
 
     /// Everybody's picture `between` their last two steps.
-    pub(crate) fn draw(&self, between: f64, made: &Made, list: &mut DrawList) {
+    pub(crate) fn draw(
+        &self,
+        between: f64,
+        glows: &[(SourceId, HaloNow)],
+        made: &Made,
+        list: &mut DrawList,
+    ) {
         for seen in self.keeper.seen() {
+            let from = list.drawn().len();
+            made.crowd.draw(seen, between, &made.pictures, list);
+            trace_its_rim(glows, SourceId::Crowd(seen.id), from, list);
+        }
+    }
+
+    /// One of them alone, for the beat on what ended the day.
+    pub(crate) fn draw_one(&self, id: CrowdId, between: f64, made: &Made, list: &mut DrawList) {
+        if let Some(seen) = self.keeper.seen().into_iter().find(|seen| seen.id == id) {
             made.crowd.draw(seen, between, &made.pictures, list);
         }
     }

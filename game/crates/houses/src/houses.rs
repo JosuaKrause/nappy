@@ -408,25 +408,11 @@ impl Fronts for Houses {
 
     /// Before every sheet that hangs whole: a strip up the middle of the sidewalk's tile, with which free half the tile and all
     /// of the next are hers to stand on. Asked once the dawn has pasted.
-    fn sheet_ground(&self) -> Vec<Rect> {
+    fn sheet_ground(&self, posters: &PosterState) -> Vec<Rect> {
         let mut found = Vec::new();
         for (_, one) in self.houses() {
-            let posters = &one.house.today.hung.posters;
-            if posters.is_empty() {
-                continue;
-            }
-            let places = self.places_on(one);
-            let hangs_whole = |place: &PastePlace| {
-                posters.iter().any(|(column, cell)| {
-                    *column == place.column && cell.tear == PosterState::INTACT
-                })
-            };
-            let whole: Vec<Cell> = places
-                .iter()
-                .filter(|place| hangs_whole(place))
-                .map(|place| place.tile)
-                .collect();
-            for place in places.iter().filter(|place| whole.contains(&place.tile)) {
+            let places = self.places_on(one).into_iter();
+            for place in places.filter(|place| posters.has_intact_sheet(place.tile)) {
                 let tile = CellRect {
                     position: place.tile,
                     size: Cell::new(1, 1),
