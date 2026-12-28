@@ -64,11 +64,11 @@ fn a_piece_reaches_over_its_part_of_the_street() {
     ] {
         for runs_up in [false, true] {
             let road = matches!(of_it, Piece::Road | Piece::RoadOpen);
-            let length = match (road, runs_up) {
-                (true, true) => tuning::ROAD_PX_UP,
-                (true, false) => tuning::ROAD_PX_ACROSS,
-                (false, true) => tuning::SIDEWALK_PX_UP,
-                (false, false) => tuning::SIDEWALK_PX_ACROSS,
+            let street = base::CitySizes::of_the_game().streets(runs_up);
+            let length = if road {
+                street.road_px()
+            } else {
+                street.sidewalk_px()
             } as f64;
             for force in [Force::Police, Force::Army] {
                 let its = piece(force, of_it, runs_up);
