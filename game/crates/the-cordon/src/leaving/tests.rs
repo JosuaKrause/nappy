@@ -216,3 +216,21 @@ fn one_of_the_parks_people_is_seen_walking_the_way_he_goes_and_standing_where_hi
     assert_eq!((stood.place, stood.clock), (now.place, now.clock));
     assert_eq!(stood.facing, now.facing);
 }
+
+#[test]
+fn a_taper_is_not_gone_while_he_is_seen_where_he_stands_nor_while_his_round_is() {
+    use crate::trail::Trail;
+    let gone = |walk_is_seen: bool, he_is_seen: bool| {
+        let mut park = Closing::new();
+        park.step();
+        let (seen, unseen) = (park.her.place, park.her.place + Vec2::new(900.0, 0.0));
+        let officer = &mut park.cordon.officers[0];
+        officer.phase = Phase::Leaving;
+        officer.at = if walk_is_seen { seen } else { unseen };
+        officer.trail = Trail::new(if he_is_seen { seen } else { unseen });
+        park.lend(|cordon, around, _| cordon.maybe_gone(0, around));
+        park.cordon.officers[0].phase == Phase::Gone
+    };
+    assert!(!gone(true, true) && !gone(false, true) && !gone(true, false));
+    assert!(gone(false, false));
+}

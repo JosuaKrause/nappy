@@ -636,12 +636,17 @@ impl Closing {
 
     /// One step: the camera on her, the persons walked, the cordon stepped.
     pub fn step(&mut self) {
+        self.step_by(STEP);
+    }
+
+    /// The same for a step of `delta` seconds.
+    pub fn step_by(&mut self, delta: f64) {
         let half = base::tuning::VIEW_HALF_EXTENT;
         self.starts
             .view
             .set(Rect::at(self.her.place - half, half * 2.0));
-        self.events.walk(STEP);
-        self.lend(|cordon, around, folk| cordon.step(STEP, around, folk));
+        self.events.walk(delta);
+        self.lend(|cordon, around, folk| cordon.step(delta, around, folk));
     }
 
     /// Lends everything round the cordon to `what`, as a step of the game does.

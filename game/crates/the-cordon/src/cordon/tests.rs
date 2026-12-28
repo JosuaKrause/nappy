@@ -210,7 +210,8 @@ fn each_officer_out_is_a_body_on_the_days_moves_that_stands_where_he_stands() {
         let id = officer.on_the_list.expect("out");
         let the_move = park.moves.proposed.the_move(id).expect("on the list");
         assert_eq!(the_move.stands_at(), officer.trail.stands_at());
-        assert!(the_move.body_radius() > 0.0);
+        let radius = the_move.body_radius();
+        assert!(radius > 8.0 && radius < 20.0, "as wide as a man: {radius}");
     }
     assert_eq!(park.moves.proposed.size(), 2);
 }

@@ -6,6 +6,8 @@ use paint::{FakePictures, PictureNow, Shape};
 use std::cell::RefCell;
 use std::rc::Rc;
 
+mod placed;
+
 fn file(path: &str) -> String {
     let path = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
     std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{path}: {why}"))
@@ -93,7 +95,7 @@ fn every_picture_of_an_officer_with_the_poles_is_baked_and_his_hand_has_its_plac
     let hands = hands();
     for is_right in [false, true] {
         for way in [0, 2, 4, 6] {
-            for arm in FIRST_WITH_A_POLE..=6 {
+            for arm in 4..=6 {
                 let at = arm_at(ports::CordonCarries { is_right, arm }, way);
                 let name = &look.arm_names[at];
                 for frame in 0..=STANDING {
@@ -303,7 +305,7 @@ fn loose(to: CordonRibbonEnd, out: f64, sunk: f64) -> CordonSeen {
 }
 
 /// How high the tape runs on a pole, to the middle of the band of its picture.
-const AT_THE_HOUSING: f64 = -HOUSING - ACROSS_MIDDLE;
+const AT_THE_HOUSING: f64 = -15.3 - 6.7;
 
 #[test]
 fn the_loose_tape_runs_from_a_poles_housing_sagging_as_far_as_it_has_run_out() {
@@ -315,7 +317,7 @@ fn the_loose_tape_runs_from_a_poles_housing_sagging_as_far_as_it_has_run_out() {
         assert!(pair[0].1.distance_to(pair[1].0) < 0.01, "no gap");
     }
     let low = whole.iter().map(|p| p.0.y()).fold(f64::MIN, f64::max);
-    assert!((low - AT_THE_HOUSING - SAG).abs() < 0.1, "{low}");
+    assert!((low - AT_THE_HOUSING - 1.5).abs() < 0.1, "{low}");
 
     let half = pieces(&loose(CordonRibbonEnd::Pole(1), 0.5, 0.0));
     assert!((half[half.len() - 1].1.x() - 32.0).abs() < 0.1);
@@ -323,19 +325,19 @@ fn the_loose_tape_runs_from_a_poles_housing_sagging_as_far_as_it_has_run_out() {
     // Sunk, its middle lies on the ground and its ends stay up.
     let sunk = pieces(&loose(CordonRibbonEnd::Pole(1), 1.0, 1.0));
     let low = sunk.iter().map(|p| p.0.y()).fold(f64::MIN, f64::max);
-    assert!((low - AT_THE_HOUSING - HOUSING).abs() < 0.1, "{low}");
+    assert!((low - AT_THE_HOUSING - 15.3).abs() < 0.1, "{low}");
     assert!(sunk[0].0.distance_to(Vec2::new(0.0, AT_THE_HOUSING)) < 0.1);
 }
 
 #[test]
 fn in_his_hand_it_ends_where_his_hand_is_in_the_picture_shown() {
     let hands = FakeHands::default();
-    for (arm, up) in [(0, 0.0), (6, HOUSING - GRIP)] {
+    for (arm, up) in [(0, 0.0), (6, 5.9)] {
         let mut seen = loose(CordonRibbonEnd::Hand(0), 1.0, 0.0);
         seen.officers.push(officer(Some(arm), true));
         let drawn = pieces(&seen);
         let end = drawn[drawn.len() - 1].1;
-        let hand = Vec2::new(40.0, -ACROSS_MIDDLE - up) + HAND;
+        let hand = Vec2::new(40.0, -6.7 - up) + HAND;
         assert!(end.distance_to(hand) < 0.1, "{arm}: {end:?} {hand:?}");
     }
     let mut seen = loose(CordonRibbonEnd::Hand(0), 1.0, 0.0);
@@ -378,7 +380,7 @@ fn a_pole_falls_from_his_grip_to_stand_on_its_place() {
         assert_eq!(drawn[0].feet, 40.0, "it sorts by its place all the way");
         on.position + Vec2::new(on.size.x() / 2.0, on.size.y())
     };
-    let start = from.place + HAND + Vec2::new(0.0, GRIP);
+    let start = from.place + HAND + Vec2::new(0.0, 9.4);
     assert!(foot(0.0).distance_to(start) < 0.1, "{:?}", foot(0.0));
     let halfway = foot(0.15);
     assert!(halfway.x() > start.x() && halfway.x() < 130.0);

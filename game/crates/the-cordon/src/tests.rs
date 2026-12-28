@@ -7,6 +7,8 @@ use base::{Rect, Vec2, polygons, tuning};
 use facts::WorldMap;
 use ports::{Cordon, LiveEvents, SolidOf, SolidShape, SolidThings};
 
+mod slow_ones;
+
 /// How far her shape reaches from her middle: the pram's circle out along her facing, half the tape and a margin.
 const HER_REACH: f64 = tuning::PLAYER_BODY_RADIUS + base::her_numbers::PRAM_BODY_RADIUS + 4.0 + 2.0;
 /// The same for anybody else on foot.

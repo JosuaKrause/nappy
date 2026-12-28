@@ -212,3 +212,81 @@ fn an_officer_comes_from_the_nearer_way_out_of_sight_and_from_far_along_where_ne
 fn area_tiles(park: &Closing) -> base::CellRect {
     park.city.map.calm_area_rect(PARK)
 }
+
+/// The day shuts these rows of tiles outside the park, counted out from its edge, on every side but the north one.
+fn shut_but_the_north(park: &Closing) -> Vec<Cell> {
+    let area = area_tiles(park);
+    let around = area.grow(3).cells();
+    around
+        .filter(|tile| !area.has_cell(*tile) && tile.y >= area.position.y)
+        .collect()
+}
+
+#[test]
+fn a_gap_that_leads_home_past_a_body_comes_before_a_clear_one_that_leads_nowhere() {
+    let mut park = Closing::new();
+    let area = park.area();
+    // She stands nearest the south side, whose ground is clear and shut in.
+    park.her.place = area.center() + Vec2::new(0.0, 100.0);
+    let mut x = area.position.x() + 16.0;
+    while x < area.end().x() {
+        barricade_beyond(&mut park, Vec2::new(x, area.position.y()));
+        x += 32.0;
+    }
+    let shut = shut_but_the_north(&park);
+    park.go_up_on_a_day_that_shuts(&shut);
+    park.step();
+    let gap = park.cordon.last_gap;
+    assert!(
+        gap.y() < area.position.y() + 16.0,
+        "{gap:?} is on the north side"
+    );
+    let said = park.notes.join("\n");
+    assert!(
+        said.contains("reaches home: true, clear of bodies and fields: false"),
+        "{said}"
+    );
+}
+
+#[test]
+fn the_very_tile_the_way_out_steps_onto_leads_home() {
+    let open = gap(|_| {});
+    let mut stepped_onto = Cell::ZERO;
+    let moved = gap(|park| {
+        let tile = park.city.world_to_tile(open);
+        // Beside it the sidewalk stays open on both sides.
+        stepped_onto = Cell::new(tile.x, area_tiles(park).position.y - 1);
+        park.go_up_on_a_day_that_shuts(&[stepped_onto]);
+    });
+    assert_ne!(open, moved);
+    let park = Closing::new();
+    assert_ne!(
+        park.city.world_to_tile(moved).x,
+        stepped_onto.x,
+        "{moved:?}"
+    );
+}
+
+#[test]
+fn the_round_ends_off_the_park_where_a_taper_had_only_its_own_edge_to_walk() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(0.0, -100.0);
+    let area = area_tiles(&park);
+    // The whole street before the north side is shut: he walks on the park's own edge row there.
+    for x in -5..area.size.x + 5 {
+        for y in 1..=5 {
+            park.shut(area.position + Cell::new(x, -y));
+        }
+    }
+    park.step();
+    let mut walks_on_the_park = false;
+    for officer in &park.cordon.officers {
+        let round = ParkCordon::round_path(officer);
+        let end = park.city.world_to_tile(*round.last().expect("a round"));
+        assert!(!area.has_cell(end), "{end:?} is in the park");
+        walks_on_the_park |= round
+            .iter()
+            .any(|&p| area.has_cell(park.city.world_to_tile(p)));
+    }
+    assert!(walks_on_the_park, "else the case is another");
+}

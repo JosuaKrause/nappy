@@ -162,3 +162,75 @@ fn a_taper_stops_beside_the_gap_at_the_end_of_his_walk_to_it_and_never_on_the_pa
     assert!(is_there(&mut park, 2, 100.0, false));
     assert!(!is_there(&mut park, 2, 100.0, true));
 }
+
+#[test]
+fn a_stretch_waits_for_her_and_the_pram_and_for_everybody_on_their_way_out_as_far_as_each_reaches()
+{
+    let mut park = set_out();
+    let stretch = park.cordon.line.stretches[S].clone();
+    let middle = (stretch.a + stretch.b) * 0.5;
+    let inward = Vec2::new(0.0, 1.0);
+    let far = park.her.place;
+    let waits = |park: &mut Closing| park.lend(|cordon, around, _| cordon.in_the_way(S, around));
+    assert!(!waits(&mut park));
+    // Her body and the pram before it reach 14 and 8 px, the tape 4 and a margin 2.
+    for (off, is_there) in [(27.0, true), (29.0, false)] {
+        park.her.place = middle + inward * off;
+        assert_eq!(waits(&mut park), is_there, "she at {off}");
+    }
+    park.her.place = far;
+    // Anybody else is a body of 14.
+    for (off, is_there) in [(19.0, true), (21.0, false)] {
+        let at = middle + inward * off;
+        let person = park.events.stand("busker", at);
+        assert!(
+            !waits(&mut park),
+            "a person nobody walks out is none of its business"
+        );
+        // Before the escort has reached him, sent off, and gone.
+        let mut escort = Officer::new(Job::Escort, middle + inward * 200.0, true);
+        escort.person = Some(person);
+        park.cordon.officers.push(escort);
+        assert_eq!(waits(&mut park), is_there, "his person at {off}");
+        park.cordon.leaving.push(person);
+        assert_eq!(waits(&mut park), is_there, "one leaving at {off}");
+        park.cordon.officers.pop();
+        assert_eq!(waits(&mut park), is_there, "one leaving alone at {off}");
+        park.events.remove(person);
+        assert!(!waits(&mut park));
+        park.cordon.leaving.clear();
+        // The escort himself, while he is out.
+        for phase in [
+            Phase::Approach,
+            Phase::Escorting,
+            Phase::Leaving,
+            Phase::Gone,
+        ] {
+            let mut escort = Officer::new(Job::Escort, at, true);
+            escort.phase = phase;
+            park.cordon.officers.push(escort);
+            assert_eq!(
+                waits(&mut park),
+                is_there && phase != Phase::Gone,
+                "{phase:?} at {off}"
+            );
+            park.cordon.officers.pop();
+        }
+    }
+}
+
+#[test]
+fn a_stretch_beside_the_gap_whose_ground_the_way_out_crosses_waits_with_it() {
+    let park = set_out();
+    let gap = park.cordon.gap.clone();
+    let crossed: Vec<Cell> = park.cordon.exit_crossing.clone();
+    let outward = park.cordon.line.stretches[gap[0]].outward.to_vec2();
+    let there = park
+        .city
+        .world_to_tile(park.cordon.last_gap - outward * 4.0);
+    assert!(crossed.contains(&there), "{there:?} {crossed:?}");
+    let elsewhere =
+        (gap[0] + park.cordon.line.stretches.len() / 2) % park.cordon.line.stretches.len();
+    assert!(gap.iter().all(|&s| park.cordon.on_the_way_out(s)));
+    assert!(!park.cordon.on_the_way_out(elsewhere));
+}
