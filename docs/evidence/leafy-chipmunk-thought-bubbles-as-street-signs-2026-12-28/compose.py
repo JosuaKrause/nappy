@@ -15,6 +15,7 @@ BUBBLES = {
     "cross-the-street": ["crossing", "go"],
     "the-man-who-shouts": ["shouting", "go"],
     "the-dog-that-barks": ["dog", "go"],
+    "the-loose-dog": ["dog_loose"],
     "keep-away-from-the-crash": ["crash"],
     "the-way-to-the-park": ["park", "go"],
     "the-park-is-there": ["park"],

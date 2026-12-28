@@ -30,8 +30,19 @@ Wikimedia Commons:
 
 The other open ones were held against the table and keep their symbols. Cross the street: Zeichen 350-10, 101-11 and 293 and Sinnbild
 Fußgängerüberweg show a walker alone over the stripes, and she with the stroller is the player's choice. The chalk mark: Zeichen
-386.1 is brown with a white border, as ours is, and holds words; the table has no paper boat. The pigeons and the loud machine: the
-table has neither a bird nor anything loud but the word on Zusatzzeichen 1012-36.
+386.1 is brown with a white border, as ours is, and holds words; the table has no paper boat. The pigeons: the table has no bird.
+
+**The dog and the loud machine, asked for:** "https://en.wikipedia.org/wiki/Road_signs_in_the_United_States RS-017 for the leash dog
+shape. For the loud noise use a loudspeaker with arc lines not perpendicular straight lines" (inbox #3062). RS-017 is "Pets on leash"
+of the US manual; its file at Wikimedia Commons, "MUTCD RS-017.svg", is marked public domain and is not in the repository. Taken over:
+the dog stands from the side, blocky, head and snout one raised wedge, a short tail, three legs, the leash up from its neck.
+`the-dog-that-barks.webp` is the dog the man walks; `the-loose-dog.webp` is the same dog without the leash and with no arrow, since
+that thought is to keep away.
+
+What gave way so that leash and sound strokes both fit: the leash stands steeper than on the sign, because at the sign's slant it is
+short and looks like a second ear; the gap at the collar is closed, because it is lost when small; the tail points up. The loudspeaker
+has two arcs: with three, the outer one ran into the rim and the inner one into the loudspeaker. Whether the straight strokes of the
+shouting man, the van and the dog become arcs too is asked and open.
 
 **The loud people, asked and answered:** three drawings were shown for whatever people are loud: A, a
 head with ear defenders over a strip of shoulders; D, two people face to face; E, two speech bubbles. The player: "Loud people A is
@@ -61,7 +72,8 @@ drawings and their pictures. "Before" is 7b70202211d8cb1b5fd8ecb7a713ac650ea9389
 | Outline of the cloud | 2.2, and 1.8 on its two dots | 2.2 (`OUTLINE`) |
 | White border of the brown sign | 1.9 | 2.2 (`OUTLINE`) |
 | Arms, bands, stems, tail, the bicycle | 2.2 to 3.1 | 3 (`THIN`) |
-| Sound strokes | 3.7, and 3 over the crash | 3.7 (`LINE`) |
+| Sound strokes, straight or in arcs | 3.7, and 3 over the crash | 3.7 (`LINE`) |
+| Arcs of sound | none | 7 and 13.7 from their middle, 37 degrees to either side (`ARCS`, `ARC_REACH`) |
 | Legs | 3.3 and 3.4 | 3.7 (`LINE`), the small child's 3 |
 | Trunks, the door's frame, the question mark | 4 to 4.7 | 4.6 (`BODY`), the small child's trunk 3.7 |
 | Shaft of the arrow; of the U-turn | 6.2; 4.6 | 5.4 for both (`ARROW`): at 6.2 the U-turn's hook fills up |
@@ -72,7 +84,7 @@ drawings and their pictures. "Before" is 7b70202211d8cb1b5fd8ecb7a713ac650ea9389
 
 Changed for this in what the player had said yes to, with no symbol and no layout changed: every cloud (its dots' outline); the
 arrow and the U-turn (their shafts) wherever they stand; every red rim (its foot); the crosswalk (arm, trunk and legs, and the two
-stripes on the right about 1 px nearer, so that the four stand in the middle); the dog (its tail, and its upper stroke, which ran over the rim); the crash
+stripes on the right about 1 px nearer, so that the four stand in the middle); the crash
 (its strokes thicker and shorter, and all of it 1.3 px lower, since a stroke touched the rim); the street musician's notes (1.3 px to
 the left and 0.9 lower, since a corner ran over the rim, and their stems); the head with ear defenders (its band, by a hair). The
 shouting man, the park, the home and the red round are as they were.

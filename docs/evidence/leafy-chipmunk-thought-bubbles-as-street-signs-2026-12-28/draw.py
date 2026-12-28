@@ -4,6 +4,7 @@ Run at the repository's root: `python3 <this folder>/draw.py`. One file so that 
 measure. The signs are what is drawn; `compose.py` beside it puts them into the bubbles.
 """
 import re
+from math import cos, radians, sin
 from pathlib import Path
 
 UI = Path("art/ui")
@@ -18,6 +19,9 @@ THIN = 3  # an arm, a band, a stem; nothing is thinner, since it is lost when sm
 LINE = 3.7  # a leg, and every sound stroke
 BODY = 4.6  # a trunk, a door's frame, the question mark
 ARROW = 5.4  # the shaft of either arrow
+# The two arcs of sound round a loudspeaker's mouth: how far out each stands, in px of the world, and how far it reaches to
+# either side of straight ahead, in degrees. They are LINE wide, as every sound stroke is.
+ARCS, ARC_REACH = (7, 13.7), 37
 
 
 def write(name, size, box, about, body):
@@ -52,6 +56,18 @@ def box(x, y, width, height, r, color=INK):
 
 def sound(*lines):
     return [stroke(line, LINE) for line in lines]
+
+
+def arcs(x, y):
+    """The arcs of sound in a triangle, round (x, y)."""
+    out = [(r * 60 / 55, r * 60 / 55 * cos(radians(ARC_REACH)), r * 60 / 55 * sin(radians(ARC_REACH))) for r in ARCS]
+    return [stroke(f"M{x + a:.2f} {y - b:.2f} A{r:.2f} {r:.2f} 0 0 1 {x + a:.2f} {y + b:.2f}") for r, a, b in out]
+
+
+def dog(*leash):
+    return [shape("M17 34.8 H27 L29.2 27.8 L36.2 32.4 L35 35.6 H31 V41 H17 Z"), stroke("M18.8 36.4 L17.2 33.4", THIN),
+            stroke("M18.8 38 V44.8", THIN), stroke("M20.8 39.6 L24 44.8", THIN), stroke("M29.2 38 V44.8", THIN), *leash,
+            *sound("M38.6 30.4 L40 29.7", "M38.4 36.6 L42.6 37.9")]
 
 
 def triangle(name, about, *inner):
@@ -118,9 +134,9 @@ def tutorial():
     triangle("thought_shouting", "A person who shouts: head, shoulders and two sound strokes.",
              dot(25, 30.4, 5.4), shape("M12.8 46.6 C13.4 40.8 18.6 38.6 25 38.6 C31.4 38.6 35.6 40.8 36.2 46.6 Z"),
              *sound("M34.2 27.2 L37.6 25", "M35 34.6 L41.6 36.2"))
-    triangle("thought_dog", "A dog that barks: it sits, from the side, with two sound strokes.",
-             shape("M15.4 46.6 C14 40.6 17 37.8 20.4 36 C22.8 34.4 23.4 31.4 23.8 28.8 L24.8 23.8 L28.6 26.8 L34.6 29 V33 L30 34.2 L30.2 46.6 Z"),
-             stroke("M15 44.8 L13.6 41.6", THIN), *sound("M38.2 30.2 L40 29.4", "M36.8 37 L42 39.6"))
+    triangle("thought_dog", "A dog on its leash that barks, two sound strokes before it: it stands, from the side, after the symbol\n     of the US sign RS-017.",
+             *dog(stroke("M26.4 35.4 L24.4 21.6", THIN)))
+    triangle("thought_dog_loose", "A loose dog that barks: the dog of thought_dog.svg without the leash.", *dog())
     triangle("thought_crash", "A crash that honks: two cars nose to nose, three sound strokes over them.",
              car("translate(12.6 33.2)"), car("translate(47.4 33.2) scale(-1 1)"),
              *OVER)
@@ -153,9 +169,8 @@ def later_days():
              shape("M17.2 43 V32.2 Q17.2 30.4 19 30.4 H29.6 Q30.8 30.4 31.4 31.6 L33.6 36.4 L35 37 Q36 37.4 36 38.6 V43 Z"),
              shape("M27.8 32.8 H29.8 L31.6 36.8 H27.8 Z", WHITE), *[dot(x, 43.4, r, color) for x in (22, 31.2) for r, color in ((4, WHITE), (3.2, INK))],
              *sound("M38.4 32.8 L40 32", "M39.8 38.8 L43.8 39.8"))
-    triangle("thought_loud", "A machine that is loud: a loudspeaker and two sound strokes.",
-             shape("M15.6 33.6 H20.8 L30 23.4 V46.8 L20.8 40.4 H15.6 Z"),
-             *sound("M34.6 30.4 L37.8 28.4", "M34.8 38 L42 39.8"))
+    triangle("thought_loud", "A machine that is loud: a loudspeaker and two arcs of sound.",
+             shape("M15.8 32.8 H19.6 L25.4 26.2 V45 L19.6 38.4 H15.8 Z"), *arcs(24.2, 35.6))
     triangle("thought_music", "Music that is loud: two notes on one beam.",
              shape("M23 23 L36.6 19.6 V26 L23 29.4 Z"), stroke("M24.6 26 V42", THIN), stroke("M35 23 V39", THIN),
              '<ellipse cx="21.2" cy="42.6" rx="5.2" ry="4" transform="rotate(-18 21.2 42.6)" fill="' + INK + '"/>',

@@ -1,4 +1,4 @@
-"""Prints what the signs of the thought bubbles are made of: colors, line widths, corners and margins, in px of the world.
+"""Prints what the signs of the thought bubbles are made of: colors, line widths, the radii of arcs, and margins, in px of the world.
 
 Run at the repository's root: `uv run python <this folder>/measure.py RAW`. RAW holds the PNGs that
 `tools/svg-preview.sh --out RAW --scale 8 --png art/ui/thought_*.svg` writes; the margins are read off those, the rest off
@@ -34,7 +34,8 @@ for file in sorted(Path("art/ui").glob("thought_*.svg")):
     k = width / 2 / units
     colors = sorted({NAMES.get(c, f"?{c}") for c in re.findall(r'"#(\w{6})"', text)})
     lines = sorted({(NAMES[c], round(float(w) * k / (1 + (NAMES[c] == "red")), 1)) for c, w in re.findall(r'stroke="#(\w{6})" stroke-width="([\d.]+)"', text)})
-    row = f"{file.stem[8:]:11} {'+'.join(colors):18} lines {', '.join(f'{c} {w}' for c, w in lines) or '-':46}"
+    rounds = [round(float(r) * k, 1) for r in re.findall(r' A([\d.]+) [^"]*" fill="none"', text)]
+    row = f"{file.stem[8:]:11} {'+'.join(colors):18} lines {', '.join(f'{c} {w}' for c, w in lines) or '-':46} arcs {', '.join(map(str, rounds)) or '-':9}"
     if "cloud" not in file.stem:
         kind = "triangle" if units == 60 else "border" if "brown" in colors else "square" if units == 52 else "disc"
         ink = (27, 25, 32) if kind == "triangle" else (251, 249, 242)

@@ -602,6 +602,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   their rules hold, a red rim for danger and what to avoid, blue for what is good, and an arrow is an arrow sign of its own
   beside the thing's (inbox #3056 in mossy-elk); brown is a place of interest, as the US manual of road signs has it. A figure's symbol (which it is, its stance, how it is
   simplified) is looked up in the table of German signs, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
+  or of US ones, https://en.wikipedia.org/wiki/Road_signs_in_the_United_States,
   and drawn anew after a file marked public domain; the style and the colors stay the set's own, since the player's references are meant for
   the symbols (inbox #3062). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
   widths** (inbox #3062), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`;
