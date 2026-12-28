@@ -7,9 +7,7 @@
 use super::{Opens, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY};
 use crate::city::shades_of;
 use crate::dawn::Planned;
-use crate::day::{
-    PaintedDay, WalkToBegin, clear_the_ground, paint_the_day, show_what_is_shut,
-};
+use crate::day::{PaintedDay, WalkToBegin, clear_the_ground, paint_the_day, show_what_is_shut};
 use crate::events::AmongTheOthers;
 use crate::people::{Streets, seen_from};
 use crate::{City, Day, Events, Made, People};

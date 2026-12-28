@@ -367,6 +367,7 @@ impl StreetsInTheMaking {
 // what a morning gains there the last night has too.
 
 /// The ground of the run's day, before a street of it is planned.
+#[derive(Clone, Debug)]
 pub(crate) struct PaintedDay {
     pub spec: DaySpec,
     /// The calm ground she has settled in this act.
