@@ -7,7 +7,7 @@ priority: next
 **The band `next`** is the filer's proposal.
 
 **Items.**
-1. [the-write-guard-lets-a-read-pass-when-it-cannot-check-it.md](the-write-guard-lets-a-read-pass-when-it-cannot-check-it.md)
+1. [the-write-guard-does-not-fail-on-a-harmless-command.md](the-write-guard-does-not-fail-on-a-harmless-command.md)
 2. [the-recurring-check-of-helpers-runs-into-its-limit.md](the-recurring-check-of-helpers-runs-into-its-limit.md)
 3. [the-usage-report-prices-every-model.md](the-usage-report-prices-every-model.md)
 4. [a-torn-line-is-reported-once.md](a-torn-line-is-reported-once.md)

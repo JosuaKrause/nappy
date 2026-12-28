@@ -62,6 +62,8 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 
 **The band `now`** is the filer's proposal, the player having named none.
 
+**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), and, after the switch, lilac-osprey (faults of the old game carried over).
+
 **Items,** in the plan's order.
 1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0
 2. [people-cars-and-traffic-lights.md](people-cars-and-traffic-lights.md), step 2
