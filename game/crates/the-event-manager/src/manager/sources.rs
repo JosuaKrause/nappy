@@ -45,11 +45,15 @@ impl ExcitementSources for Living {
         if let Some(door) = self.door_holding_her_at(at) {
             return vec![(source(door), gives(door))];
         }
+        self.loud_at(world, at)
+    }
+
+    fn loud_at(&self, world: &dyn WorldMap, at: Vec2) -> Vec<(SourceId, f64)> {
         let mut found = Vec::new();
         let mut strongest = None;
         let mut most = 0.0;
         for id in LiveEvents::ids(self) {
-            let gives = gives(*id);
+            let gives = self.gives_alone(*id, world, at);
             if gives <= 0.0 {
                 continue;
             }

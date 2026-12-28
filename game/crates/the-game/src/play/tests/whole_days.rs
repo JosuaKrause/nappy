@@ -232,7 +232,6 @@ fn a_mark_an_event_leaves_is_a_line_of_the_log() {
     play.with_the_events(|_, among| among.told.push(Told::ScarLeft(BURNT, at)));
     walk(&mut play, Vec2::ZERO, 1);
     let lines = play.take_lines();
-    let said = "burnt_shell left at (10,15) by burning_building";
     assert!(lines.iter().any(|line| line.ends_with("burnt_shell left at (8,13) by burning_building")), "{lines:?}");
 }
 
@@ -835,4 +834,27 @@ fn a_roadblock_has_the_men_and_the_barriers_of_its_day() {
             assert!(there, "{day}: no {name}");
         }
     }
+}
+
+/// Nothing outside reaches her meter while a hut looks her over, and what is loud there keeps its rim all the same.
+#[test]
+fn what_is_loud_keeps_its_rim_while_a_hut_holds_her() {
+    let mut play = play("day=6&tile=60,20");
+    stand_a_gatehouse_before_her(&mut play);
+    let holds = |play: &Play| play.day().her().now().hold.detained_for > 0.0;
+    for _ in 0..200 {
+        walk(&mut play, Vec2::RIGHT, 1);
+        if holds(&play) {
+            break;
+        }
+    }
+    assert!(holds(&play), "the hut takes her");
+    let beside_the_hut = place(&play) + Vec2::new(0.0, 60.0);
+    let loud = comes(&mut play, LOUD, beside_the_hut);
+    walk(&mut play, Vec2::ZERO, 20);
+    play.light_the_rims(1.0);
+    assert!(holds(&play), "it has not let her out");
+    let rims = play.rims_now();
+    let is_its = |rim: &(SourceId, HaloNow)| rim.0 == SourceId::Event(loud) && rim.1.strength > 0.1;
+    assert!(rims.iter().any(is_its), "{rims:?}");
 }
