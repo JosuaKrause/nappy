@@ -148,7 +148,7 @@ fn posts_of(things: &StreetThings, row: &Row) -> SolidNearHer {
     found
 }
 
-/// The posts, the pavement beside them and the pavement across, walked at straight.
+/// The posts, the sidewalk beside them and the sidewalk across, walked at straight.
 #[test]
 fn a_row_of_posts_stops_her_and_the_sidewalks_beside_it_do_not() {
     let made = rig::made();
@@ -170,9 +170,9 @@ fn a_row_of_posts_stops_her_and_the_sidewalks_beside_it_do_not() {
             (row.across[0] + row.across[1]) * 0.5,
             false,
         ),
-        ("the pavement beside the row", band_starts - tile, true),
+        ("the sidewalk beside the row", band_starts - tile, true),
         (
-            "the pavement on the other side",
+            "the sidewalk on the other side",
             band_starts + band + tile,
             true,
         ),

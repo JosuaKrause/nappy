@@ -3,7 +3,7 @@
 //! running underneath her.
 
 use crate::rig;
-use base::{BabyState, Vec2, tuning};
+use base::{BabyState, DayResult, Vec2, tuning};
 use facts::{CrowdLanes, RunState, WorldMap as _};
 use ports::ExcitementSources as _;
 use std::rc::Rc;
@@ -99,6 +99,14 @@ fn the_main_road_never_settles_her() {
     };
     let (play, settled) = settles(&run, street, ARTERIAL_WINDOW, &made);
     assert_eq!(settled, None, "she settled on the main road");
+    // Nothing but the crying ends the walk early, so what the meter reads is what the road left of it.
+    let cut_short = play
+        .end()
+        .filter(|over| over.result != DayResult::LostCrying);
+    assert!(
+        cut_short.is_none(),
+        "the walk ended otherwise: {cut_short:?}"
+    );
     let meter = play.day().baby().now().sleepiness;
     // The noise stops the meter within seconds: with nothing to hear the street alone would have carried it on for
     // the whole window.
@@ -119,6 +127,7 @@ fn every_day_keeps_a_park_quiet_enough_to_settle_in() {
         vec![8, 9]
     };
     let mut run = rig::run(RUN_SEED, days[0]);
+    let mut yesterdays = None;
     for day in days {
         assert_eq!(run.header().day(), day, "the run is on its day");
         let park = quietest_park(&run, &made);
@@ -128,9 +137,13 @@ fn every_day_keeps_a_park_quiet_enough_to_settle_in() {
             "day {day} has a park she can settle in, at {park:?}: {:?}",
             play.end()
         );
+        if day == 9 {
+            assert_ne!(Some(park), yesterdays, "day 8's park is spoiled for day 9");
+        }
+        yesterdays = Some(park);
         run = play.into_run().0;
         run.finish_day(
-            base::DayResult::Won,
+            DayResult::Won,
             None,
             &mut Vec::new(),
             &mut base::RunTrace::new(),

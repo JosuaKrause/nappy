@@ -301,6 +301,8 @@ const OFFSETS: [f64; 11] = [
 ];
 const A_FEW_OFFSETS: [f64; 3] = [-16.0, 0.0, 16.0];
 const DEAD_ON: f64 = 12.0;
+/// How far off her line she has to be pushed for the trunk to have met her, when she comes by.
+const MET: f64 = 1.0;
 
 /// One tree of each kind, with its own body and nothing else.
 fn one_of_each_tree(made: &the_game::Made) -> Vec<(String, Vec2, SolidNearHer)> {
@@ -326,6 +328,8 @@ fn one_of_each_tree(made: &the_game::Made) -> Vec<(String, Vec2, SolidNearHer)> 
     found
 }
 
+/// Dead on, along one axis, she stands at it as at anything solid; anywhere near its middle it is in her way, so she is
+/// held or pushed off her line; and no walk at it holds her once she leans.
 #[test]
 fn she_slides_by_every_trunk_and_is_never_held_by_it() {
     let made = rig::made();
@@ -363,7 +367,9 @@ fn she_slides_by_every_trunk_and_is_never_held_by_it() {
                 } else {
                     Vec2::new(x, 0.0)
                 };
+                // Whether she comes by, and how far off her line the trunk pushed her.
                 let mut walk = |keys_way: Vec2| {
+                    let mut off = 0.0_f64;
                     for _ in 0..(LONGEST / STEP) as u32 {
                         let keys = HerKeys {
                             way: keys_way,
@@ -371,13 +377,27 @@ fn she_slides_by_every_trunk_and_is_never_held_by_it() {
                         };
                         let now = her.step(STEP, &keys, &world, &BodySlide, body);
                         her.end_the_step();
+                        off = off.max((now.place - start).dot(onward.orthogonal()).abs());
                         if (now.place - *trunk).dot(onward) > BEFORE * 0.8 {
-                            return true;
+                            return (true, off);
                         }
                     }
-                    false
+                    (false, off)
                 };
-                if walk(way) {
+                let (came_by, off) = walk(way);
+                if aside == 0.0 && (x == 0.0 || y == 0.0) {
+                    assert!(
+                        !came_by,
+                        "{kind} walking {way:?} dead on: not held, {off} px off"
+                    );
+                }
+                if aside.abs() <= DEAD_ON {
+                    assert!(
+                        !came_by || off > MET,
+                        "{kind} walking {way:?}: never met it, {aside} px aside"
+                    );
+                }
+                if came_by {
                     continue;
                 }
                 assert!(
@@ -385,7 +405,7 @@ fn she_slides_by_every_trunk_and_is_never_held_by_it() {
                     "{kind} walking {way:?}: held {aside} px aside"
                 );
                 assert!(
-                    walk(leaned),
+                    walk(leaned).0,
                     "{kind} walking {way:?}: held after leaning, {aside} px aside"
                 );
             }
