@@ -35,10 +35,16 @@ pub(crate) struct FakeRoom {
     pub west: u32,
     /// What it builds, wherever it is asked to.
     pub plan: Option<EventPlan>,
+    /// What it builds on each of these tiles and no other, where any is named.
+    pub table: Vec<(Cell, EventPlan)>,
 }
 
 impl BuildsPlans for FakeRoom {
-    fn build(&self, _: CityNow<'_>, _: &BuildAsk, _: &mut base::Random) -> Option<EventPlan> {
+    fn build(&self, _: CityNow<'_>, ask: &BuildAsk, _: &mut base::Random) -> Option<EventPlan> {
+        if !self.table.is_empty() {
+            let built = self.table.iter().find(|(tile, _)| *tile == ask.tile);
+            return built.map(|(_, plan)| plan.clone());
+        }
         self.plan.clone()
     }
     fn room_along(&self, _: CityNow<'_>, _: Cell, way: Cell) -> u32 {
@@ -467,6 +473,7 @@ impl Stage {
                 east: 200,
                 west: 100,
                 plan: None,
+                table: Vec::new(),
             },
             legs: FakeLegs::default(),
             fronts: FakeFronts::default(),
