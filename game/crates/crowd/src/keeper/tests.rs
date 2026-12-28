@@ -6,6 +6,7 @@ use crate::walkers::Kit;
 use crate::{Arcs, Curbs};
 use base::{CitySizes, GroundShape, HerGround, StreetId};
 use facts::{CityDraft, GateState, Gates, Moves, Today, TrafficSignals};
+use ports::ExcitementSources;
 use ports::{
     AllThatLands, FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, Gives, HerOnTheStreet, Landed,
     LaneNow, PastHer, PastHerAnswer, Pockets, RoadBefore,
@@ -221,6 +222,16 @@ impl Street {
         self.keeper.bodies[line].now()
     }
 
+    /// What all the crowd's sources give at `at`, one after another.
+    fn all_given(&self, at: Vec2) -> f64 {
+        let world = CityNow {
+            map: &self.map,
+            today: &self.today,
+        };
+        let each = self.keeper.sources_at(&world, at);
+        each.iter().fold(0.0, |sum, (_, gives)| sum + gives)
+    }
+
     fn step_her(&mut self, her: &HerNow) -> (Vec<HerOrder>, Vec<Told>) {
         let (mut orders, mut told) = (Vec::new(), Vec::new());
         self.keeper
@@ -405,6 +416,22 @@ fn an_event_is_given_the_nearest_walker_the_later_of_two_as_near_and_no_other_ta
 }
 
 #[test]
+fn a_bump_is_told_with_what_the_crowd_gives_her_once_he_is_startled() {
+    let mut street = Street::new();
+    let at = street.in_a_lane(false);
+    let here = at - Vec2::new(4.0, 0.0);
+    street.stands(false, at, Vec2::RIGHT, 60.0);
+    // Somebody she does not touch, whom her baby hears all the same: the figure is all of them together.
+    let other = street.stands(false, at + Vec2::new(20.0, 0.0), Vec2::RIGHT, 60.0);
+    assert!(street.gives(other, here) > 0.0, "he is heard");
+    let before = street.all_given(here);
+    let (_, told) = street.step_her(&HerNow::standing(here, Vec2::UP));
+    let after = street.all_given(here);
+    assert!(after > before, "his start is heard: {before} and {after}");
+    assert_eq!(told, [Told::CrowdBumped(here, Some(after))]);
+}
+
+#[test]
 fn walking_into_somebody_shoves_her_once_and_him_out_of_her() {
     let mut street = Street::new();
     let here = Vec2::new(500.0, 1000.0);
@@ -412,7 +439,7 @@ fn walking_into_somebody_shoves_her_once_and_him_out_of_her() {
     street.push(walker);
     let her = HerNow::standing(here, Vec2::UP);
     let (orders, told) = street.step_her(&her);
-    assert_eq!(told, [Told::CrowdBumped(here)]);
+    assert_eq!(told, [Told::CrowdBumped(here, Some(0.0))]);
     let shove = Vec2::LEFT * Keeper::BUMP_SHOVE_SPEED;
     assert!(orders.contains(&HerOrder::Shove(shove)));
     assert!(street.now(0).place.x() > here.x() + 4.0, "he is pushed off");
@@ -453,7 +480,11 @@ fn a_car_kills_only_somebody_on_the_road_before_it_while_it_drives() {
     let least = tuning::CAR_STRIKE_MIN_SPEED;
     let hit = run_at(least, 20.0, true);
     assert_eq!(hit.0, Some(CarId(3)));
-    assert_eq!(hit.1, [Told::HardFail(Keeper::CAR_STRIKE.to_owned())]);
+    let ends = [
+        Told::CarStruck(0.0),
+        Told::HardFail(Keeper::CAR_STRIKE.to_owned()),
+    ];
+    assert_eq!(hit.1, ends);
     assert_eq!(run_at(least - 1.0, 20.0, true).0, None, "it crawls");
     assert_eq!(run_at(least, -20.0, true).0, None, "it has passed");
     assert_eq!(run_at(least, 20.0, false).0, None, "she is off the road");
