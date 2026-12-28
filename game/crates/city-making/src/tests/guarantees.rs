@@ -282,3 +282,37 @@ fn a_seed_plans_the_same_arcs_again() {
     assert_eq!(arcs(8919), arcs(8919));
     assert!(arcs(8919) != arcs(16838));
 }
+
+/// A calm area is a route and no lap: one walk across it does not fill the meter, a walk across a zone fills a
+/// quarter of it or more, and a small area costs about as many walks across as a big one.
+#[test]
+fn a_calm_zone_is_a_route_rather_than_a_lap() {
+    let lattice = sizes_named("even");
+    let shapes = [Cell::ONE]
+        .into_iter()
+        .chain(tuning::CALM_ZONE_SHAPES.iter().copied());
+    let walks_to_fill: Vec<f64> = shapes
+        .map(|shape| {
+            let tiles = lattice.blocks_rect(CellRect::at(Cell::ONE, shape));
+            let mut way = lattice.grid().rect_of(tiles).size;
+            if shape.x > shape.y {
+                way.y = 0.0;
+            } else if shape.y > shape.x {
+                way.x = 0.0;
+            }
+            let area = f64::from(shape.x * shape.y);
+            let fill = tuning::METER_MAX / tuning::sleepiness_gain_calm(area);
+            let across = way.length() / tuning::WALK_SPEED;
+            assert!(across < fill, "{shape:?}: {across} s of {fill}");
+            assert!(shape == Cell::ONE || across > fill * 0.25, "{shape:?}");
+            fill / across
+        })
+        .collect();
+    let most = walks_to_fill
+        .iter()
+        .fold(0.0_f64, |most, &one| most.max(one));
+    let least = walks_to_fill
+        .iter()
+        .fold(most, |least, &one| least.min(one));
+    assert!(most / least < 1.5, "{walks_to_fill:?}");
+}
