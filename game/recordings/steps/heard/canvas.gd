@@ -18,7 +18,7 @@ const CALLS: Array[String] = ["texture_rect_region", "texture_rect", "texture", 
 		"line", "circle", "arc", "string", "set_transform_matrix", "set_transform"]
 const SCREEN := 12
 ## The layers whose order is the feet, by `DrawLayer.Layer`.
-const BY_FEET: Array[int] = [DrawLayer.Layer.BUILDINGS, DrawLayer.Layer.ENTITIES]
+const BY_FEET: Array[int] = [DrawLayer.Layer.BUILDINGS, DrawLayer.Layer.ENTITIES, DrawLayer.Layer.WARNING]
 const WHOLE := Rect2()
 const FILLED := "rectangle"
 const OUTLINE := "outline"
