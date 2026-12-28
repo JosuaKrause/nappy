@@ -5,11 +5,13 @@
 
 mod keys;
 pub mod planner;
+pub mod rig;
 pub mod script;
 mod seen;
 pub mod weighted;
 
 pub use keys::Press;
 pub use planner::Planner;
+pub use rig::Rig;
 pub use script::{Plan, Step, Walk, Walker};
-pub use seen::{Offer, Seen, Spawns, Tasks};
+pub use seen::{Moment, Offer, Seen, Spawns, Tasks};

@@ -1,0 +1,19 @@
+# The walks of the two sets. set: small, which stands beside the tests, or large. steps: after how many steps of the rig the walk
+# ends, 0 for where the rig quits. asks: after how many steps the planner is asked beside the walk each time.
+# set	name	steps	asks	dev flags
+large	4242-1	0	900	--seed 4242 --day 1 --route calm,home --invincible
+large	4242-3	0	900	--seed 4242 --day 3 --route calm:home,home --invincible
+large	4242-6	0	900	--seed 4242 --day 6 --route mark,task,calm,home
+large	4242-8	0	900	--seed 4242 --day 8 --route mark,task,calm,home --invincible
+large	4242-9	0	900	--seed 4242 --day 9 --route calm,home --invincible
+large	4242-12	0	900	--seed 4242 --day 12 --route mark,task,calm,home --invincible
+large	4242-14	0	900	--seed 4242 --day 14 --tasks 5 --route mark,task,calm,home --invincible
+large	11-5	0	900	--seed 11 --day 5 --route mark,task,calm,home --invincible
+large	11-11	0	900	--seed 11 --day 11 --route mark,task,calm,home --invincible
+large	11-12	0	900	--seed 11 --day 12 --route mark,task,calm,home --invincible
+large	1-2	0	900	--seed 1 --day 2 --route calm,home
+large	1-10	0	900	--seed 1 --day 10 --route mark,task,calm,home --invincible
+large	1-13	0	900	--seed 1 --day 13 --route mark,task,calm,home --invincible
+large	132-9	0	900	--seed 132 --day 9 --route calm,home --invincible
+large	90-4	0	900	--seed 90 --day 4 --route mark,task,calm,home
+large	90-7	0	900	--seed 90 --day 7 --route mark,task,calm,home --invincible

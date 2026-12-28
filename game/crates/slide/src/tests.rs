@@ -5,7 +5,7 @@ mod old_steps;
 
 use super::*;
 use base::{her_numbers::PRAM_BODY_RADIUS, tuning::PLAYER_BODY_RADIUS};
-use ports::{Solid, SolidShape};
+use ports::{Solid, SolidOf, SolidShape};
 
 const EAST: Vec2 = Vec2::new(1.0, 0.0);
 const NORTH: Vec2 = Vec2::new(0.0, -1.0);
@@ -27,6 +27,11 @@ fn wall() -> Solid {
     thing(Vec2::new(0.0, -50.0), EAST, SolidShape::Rectangle(half))
 }
 
+/// Whose the things were that she met, each time she met one.
+fn whose(slid: &Slid) -> Vec<SolidOf> {
+    slid.met.iter().map(|contact| contact.of).collect()
+}
+
 /// `steps` steps of `by` from `from`, her stroller `off` beside her.
 fn walk(from: Vec2, off: Option<Vec2>, by: Vec2, steps: usize, solid: &SolidNearHer) -> Vec2 {
     (0..steps).fold(from, |at, _| {
@@ -39,7 +44,7 @@ fn with_nothing_in_the_way_she_goes_the_whole_way_to_the_bit() {
     let (from, by) = (Vec2::new(1000.1, 70.3), Vec2::new(2.71, -3.17));
     let slid = BodySlide.slide(from, Some(NORTH * 14.0), by, &vec![wall()], IN_THE_CITY);
     assert_eq!(slid.to, from + by);
-    assert!(slid.touched.is_empty());
+    assert!(slid.met.is_empty());
 }
 
 #[test]
@@ -53,7 +58,7 @@ fn straight_into_a_wall_she_stands_at_it_and_says_what_it_was() {
     );
     assert!(slid.to.y() >= PLAYER_BODY_RADIUS, "{:?}", slid.to);
     assert!(slid.to.y() < PLAYER_BODY_RADIUS + 0.2, "{:?}", slid.to);
-    assert_eq!(slid.touched, [SolidOf::StreetThing]);
+    assert_eq!(whose(&slid), [SolidOf::StreetThing]);
 }
 
 #[test]
@@ -195,7 +200,7 @@ fn a_shove_ends_at_the_first_touch_and_never_goes_along() {
         slid.to.x() < 1.2 && slid.to.y() >= PLAYER_BODY_RADIUS,
         "{slid:?}"
     );
-    assert_eq!(slid.touched, [SolidOf::StreetThing]);
+    assert_eq!(whose(&slid), [SolidOf::StreetThing]);
 }
 
 /// She stands a hair within the margin of a wall she is shoved along, and what that presses her out is not gone.

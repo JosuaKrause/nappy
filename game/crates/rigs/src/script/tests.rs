@@ -93,7 +93,7 @@ fn end_of(plan: &Plan, ticks: i64) -> (Vec2, Vec<Vec2>) {
     for tick in 0..ticks {
         let input = plan.input_at(tick);
         let speed = speed_of(input.runs);
-        let held = plan.press(input).keys().way;
+        let held = plan.press(input).keys(&plan.ground).way;
         velocity = plan.ground.eased(velocity, held, speed, delta);
         place += velocity * delta;
         ways.push(held);

@@ -8,8 +8,8 @@ use base::her_numbers::PRAM_BODY_RADIUS;
 use base::{GroundShape, HerGround, Rect, UnshortenedGround, Vec2, rolling_wheels, tuning};
 use facts::WorldMap;
 use ports::{
-    Alert, AlertSource, BabyCue, HerFigure, HerKeys, HerNow, HerOrder, HerPlaced, HerSeen, Slide,
-    SolidNearHer, TakesHerPlace, TakesOrders,
+    Alert, AlertSource, BabyCue, Contact, HerFigure, HerKeys, HerNow, HerOrder, HerPlaced, HerSeen,
+    Slide, SolidNearHer, TakesHerPlace, TakesOrders,
 };
 
 /// How quickly a push runs out, in px a second each second: a bump moves her under 3 px.
@@ -84,6 +84,8 @@ pub struct Her {
     mark: Mark,
     camera: Camera,
     seen: HerSeen,
+    /// What her last slide met.
+    met: Vec<Contact>,
     /// The seconds of the last step.
     delta: f64,
 }
@@ -122,6 +124,7 @@ impl Her {
             mark: Mark::default(),
             camera: Camera::new(place, makeup.lead_grows),
             seen,
+            met: Vec::new(),
             delta: a_step(),
         };
         her.refresh();
@@ -152,10 +155,9 @@ impl Her {
         // Nothing solid stops one who is led: the escape's end walks her past the map's edge.
         let nothing = SolidNearHer::new();
         let solid = if is_led { &nothing } else { solid };
-        let to = slide
-            .slide(before, stroller, by, solid, world.goes_along_a_wall_from())
-            .to;
-        self.came_to(to, before, delta);
+        let slid = slide.slide(before, stroller, by, solid, world.goes_along_a_wall_from());
+        self.met = slid.met;
+        self.came_to(slid.to, before, delta);
         // The push is moved apart from her velocity, so that what the baby asks of her is not answered for the crowd.
         if self.shove != Vec2::ZERO {
             let pushed = slide.push(self.now.place, stroller, self.shove * delta, solid);
@@ -209,7 +211,8 @@ impl Her {
 
     /// The way she is steered in this step, on the screen, and the pace she is to have.
     fn steered(&mut self, delta: f64, keys: &HerKeys, world: &dyn WorldMap) -> (Vec2, f64) {
-        let mut way = world.ground_rule().travel().heading_seen(keys.way);
+        // What is held is turned to the screen by whoever makes the keys, once.
+        let mut way = keys.way;
         self.now.keys = way;
         let hold = &mut self.now.hold;
         if hold.detained_for > 0.0 {
@@ -295,6 +298,11 @@ impl Her {
 
     pub fn now(&self) -> &HerNow {
         &self.now
+    }
+
+    /// What her last own step met on its way, for a walker nobody steers. A push of the crowd's is not in it.
+    pub fn met(&self) -> &[Contact] {
+        &self.met
     }
 
     /// What her look is drawn from.
