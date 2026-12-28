@@ -234,7 +234,7 @@ impl Ability for Bump {
             self.touched = true;
             self.startled_when = core.age();
             self.startled_at = nearest;
-            around.on.told.push(Told::CrowdBumped(her));
+            around.on.told.push(Told::CrowdBumped(her, None));
         }
         Some(-out * overlap)
     }

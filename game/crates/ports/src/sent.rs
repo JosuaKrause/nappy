@@ -178,6 +178,9 @@ pub enum Sent {
     Nothing,
     /// It is owed and will come.
     Owed,
+    /// The next things on her route are these, each by its name in the log, as they lie in the bag they are drawn from. An answer to
+    /// [`SendAsk::OnHerRoute`], for whoever asked writes that line.
+    NextOnHerRoute(Vec<String>),
     Placed(Vec<PlanId>),
 }
 
@@ -186,6 +189,8 @@ pub enum Sent {
 pub struct FakeSender {
     pub asked: Vec<SendAsk>,
     pub answer: Option<Sent>,
+    /// The plan it lays on the next ask for a mast or in a section, which it then answers with, in place of `answer`.
+    pub lays: Option<EventPlan>,
     pub steps: u32,
     pub warnings_due: Vec<WarningId>,
     pub caught_by: Vec<EventId>,
@@ -252,8 +257,12 @@ impl SendsToHer for FakeSender {
     fn owed(&self) -> u32 {
         0
     }
-    fn ask(&mut self, ask: SendAsk, _around: &mut AroundHer<'_>) -> Sent {
+    fn ask(&mut self, ask: SendAsk, around: &mut AroundHer<'_>) -> Sent {
+        let is_for_a_plan = matches!(ask, SendAsk::AMast(_) | SendAsk::InASection(..));
         self.asked.push(ask);
+        if is_for_a_plan && let Some(plan) = self.lays.take() {
+            return Sent::Placed(vec![around.on.plans.add(plan)]);
+        }
         self.answer.clone().unwrap_or(Sent::Nothing)
     }
 }

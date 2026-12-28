@@ -555,6 +555,8 @@ pub struct FakeReach {
     pub shut: Vec<Cell>,
     pub laid: Vec<EventPlan>,
     pub kept: Vec<Cell>,
+    /// The paths answered for a circle of each radius; for one not named, the tiles asked from alone.
+    pub paths: Vec<(f64, Vec<(Cell, f64)>)>,
 }
 
 impl DayReach for FakeReach {
@@ -597,7 +599,11 @@ impl DayReach for FakeReach {
         center: base::Vec2,
         radius: f64,
     ) -> Vec<(Cell, f64)> {
-        straight_from(city, from, center, radius, &self.shut)
+        let named = |line: &&(f64, Vec<(Cell, f64)>)| line.0.to_bits() == radius.to_bits();
+        self.paths.iter().find(named).map_or_else(
+            || straight_from(city, from, center, radius, &self.shut),
+            |line| line.1.clone(),
+        )
     }
     fn path_reaches_within(
         &mut self,

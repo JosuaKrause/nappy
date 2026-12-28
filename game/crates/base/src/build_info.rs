@@ -1,5 +1,9 @@
 //! Replaces `src/build_info.gd`: which build of the game this is.
 
+/// **Whether the new game has taken the old one's place.** Until it has, its page is one for trying out: it counts
+/// nothing and keeps its run log without being asked. The switch sets it, once, here.
+pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
+
 /// The build, as three words written into the program when it is built. The game never asks a machine for them: the
 /// build puts them in, and the shell hands the value to whoever shows or sends it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
