@@ -1,6 +1,6 @@
 //! What a look is, and the shapes every look shares: a shadow, a halo, a caret, a slice.
 
-use crate::{DrawList, Drawn, Layer, Pictures, Shape, Shine};
+use crate::{DrawList, Drawn, Layer, PartOf, Pictures, Shape, Shine};
 use base::{Color, Rect, Vec2, angles, floats, palette};
 use rows::picture_sizes::HALO_MARGIN;
 
@@ -142,7 +142,8 @@ impl HaloNow {
 /// Draws everything a thing has put on `list` from line `from` on once more, as its halo: every picture of it at each of
 /// [`HALO_PLACES`] places round it, in the glow's color, **right behind it on its own layer**: over what stands farther off, and
 /// under the thing and all that stands nearer. Traced from what is drawn, so a rim
-/// is never the wrong shape and says nothing about a reach (**cues**). `number` tells one halo from the next.
+/// is never the wrong shape and says nothing about a reach (**cues**). What a look says is only with its thing or round it
+/// ([`PartOf`]) has none. `number` tells one halo from the next.
 /// Replaces `src/ui/entity_halo.gd`.
 pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) {
     if glow.strength <= 0.0 {
@@ -151,7 +152,8 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
     let tint = glow.color.faded_to(glow.strength * HALO_MOST);
     let to = list.drawn().len();
     // Of a thing drawn in slices each has its own feet: the rim goes behind the farthest, or it would lie over it.
-    let of_the_thing = |drawn: &&Drawn| traced(drawn, Vec2::ZERO).is_some();
+    let is_loud = |drawn: &Drawn| drawn.of == PartOf::TheThing;
+    let of_the_thing = |drawn: &&Drawn| is_loud(drawn) && traced(drawn, Vec2::ZERO).is_some();
     let feet = list.drawn()[from..].iter().filter(of_the_thing);
     let feet = feet.map(|drawn| drawn.feet).reduce(floats::minf);
     let Some(feet) = feet else {
@@ -161,6 +163,9 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
         let angle = std::f64::consts::TAU * place as f64 / HALO_PLACES as f64;
         let by = Vec2::new(angles::cos(angle), angles::sin(angle)) * HALO_MARGIN;
         for line in from..to {
+            if !is_loud(&list.drawn()[line]) {
+                continue;
+            }
             let Some(what) = traced(&list.drawn()[line], by) else {
                 continue;
             };
@@ -179,11 +184,12 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
 }
 
 /// Lays the pictures of the one thing that `thing` holds over the whole world of `list`, and over the grey a loss lays on it: a
-/// thing in its own colors while all else has lost them. Its caret, its shadow and the light it gives stay where they are.
+/// thing in its own colors while all else has lost them. What is only round it ([`PartOf`]) stays grey; its caret, its shadow and the light it gives stay where they are.
 /// Replaces `src/run/loss_cause_copy.gd`.
 pub fn lay_over_the_grey(thing: &DrawList, list: &mut DrawList) {
     let pictures = thing.drawn().iter();
-    for drawn in pictures.filter(|drawn| traced(drawn, Vec2::ZERO).is_some()) {
+    let is_its = |drawn: &&Drawn| drawn.of != PartOf::ItsSurroundings;
+    for drawn in pictures.filter(|drawn| is_its(drawn) && traced(drawn, Vec2::ZERO).is_some()) {
         let shine = match drawn.shine {
             Shine::Plain => Shine::InItsOwnColor,
             kept => kept,

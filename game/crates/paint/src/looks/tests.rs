@@ -2,7 +2,7 @@ use super::{
     HALO_MOST, HALO_PLACES, HaloNow, Overhangs, SHADOW_OVAL_PICTURE, SHADOW_WAYS, Shadow, caret,
     carets, carets_rect, cast, lay_over_the_grey, slice_feet, trace_halo,
 };
-use crate::{DrawList, Drawn, FakePictures, Layer, Pictures, Shape, Shine};
+use crate::{DrawList, Drawn, FakePictures, Layer, PartOf, Pictures, Shape, Shine};
 use base::{Color, Rect, Vec2, palette};
 use rows::picture_sizes::HALO_MARGIN;
 
@@ -84,6 +84,38 @@ fn only_the_pictures_of_the_thing_itself_have_a_rim() {
         assert_eq!(drawn.shine, Shine::Halo(3));
         assert_eq!(drawn.tint, palette::HALO_STRONG.faded_to(HALO_MOST));
         assert_eq!(drawn.feet, 32.0);
+    }
+}
+
+/// The noise is the thing's own: the air it blows and whoever stands about it have no rim and are grey after a loss, and who
+/// comes with it has no rim but his colors.
+#[test]
+fn what_is_only_with_a_thing_or_round_it_has_no_rim() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let glow = HaloNow {
+        color: palette::HALO_STRONG,
+        strength: 1.0,
+    };
+    for (of, rims, in_color) in [
+        (PartOf::TheThing, 2, 2),
+        (PartOf::ItsCompany, 1, 2),
+        (PartOf::ItsSurroundings, 1, 1),
+    ] {
+        let mut thing = DrawList::default();
+        thing.stand(man, Vec2::new(8.0, 32.0), &table);
+        thing.stand(man, Vec2::new(8.0, 20.0), &table);
+        thing.all_are(1, of);
+        let mut over = DrawList::default();
+        lay_over_the_grey(&thing, &mut over);
+        assert_eq!(over.drawn().len(), in_color, "{of:?}");
+        trace_halo(glow, 0, 0, &mut thing);
+        let traced = thing.drawn().iter();
+        let traced: Vec<_> = traced.filter(|one| one.shine == Shine::Halo(0)).collect();
+        assert_eq!(traced.len(), rims * HALO_PLACES, "{of:?}");
+        // It stands behind what it traces, whoever stands farther off beside it.
+        let feet = if rims == 2 { 20.0 } else { 32.0 };
+        assert!(traced.iter().all(|one| one.feet == feet), "{of:?}");
     }
 }
 

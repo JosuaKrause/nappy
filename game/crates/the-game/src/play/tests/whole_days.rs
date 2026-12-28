@@ -691,3 +691,134 @@ fn a_dawn_is_told_what_has_come_once_already() {
     });
     assert!(!planned(&play), "it burns a second time");
 }
+
+/// A gatehouse's boom shuts the road from curb to curb while it is down: she cannot walk by beside its middle.
+#[test]
+fn a_lowered_boom_shuts_the_road_from_curb_to_curb() {
+    let mut play = play("day=9&invincible");
+    let plans = play.events().plans().plans().iter();
+    let booms: Vec<_> = plans.filter(|plan| plan.is_a_boom()).cloned().collect();
+    assert!(!booms.is_empty());
+    let mut stopped = 0;
+    for boom in &booms {
+        let (at, on) = (boom.body_at(), boom.faces());
+        for beside in [-34.0, 34.0] {
+            play.put_her(at - on * 60.0 + on.orthogonal() * beside);
+            for _ in 0..60 {
+                let before = (place(&play) - at).dot(on);
+                walk(&mut play, on, 1);
+                let living = play.events().living();
+                let mut here = living.ids().iter().filter_map(|id| living.now(*id));
+                let is_down = here.any(|event| event.body_place == at && event.solid.is_some());
+                let now = (place(&play) - at).dot(on);
+                assert!(
+                    !(is_down && before < 0.0 && now >= 0.0),
+                    "through the boom at {at:?}, {beside} px beside its middle"
+                );
+                stopped += u32::from(is_down && now == before);
+            }
+        }
+    }
+    assert!(stopped > 0, "none was down");
+}
+
+/// Whoever comes in at her side is drawn where he is between two steps, or he jerks against a camera that glides.
+#[test]
+fn an_event_is_drawn_between_the_last_two_steps() {
+    let mut play = play("parent=mother");
+    walk(&mut play, Vec2::ZERO, 60);
+    let on = |play: &mut Play, between: f64| {
+        let list = picture(play, between);
+        let his = places_of(play, &list, "events/neighbor");
+        his.first().expect("the neighbor leaves with her").center()
+    };
+    let [from, half, to] = [0.0, 0.5, 1.0].map(|between| on(&mut play, between));
+    assert!(from.distance_to(to) > 1.0, "he walks: {from:?} and {to:?}");
+    assert!(
+        half.distance_to((from + to) * 0.5) < 0.6,
+        "{half:?} is not half way"
+    );
+}
+
+/// Who stands where feet are level is who was written first: she, what happens, the crowd.
+#[test]
+fn she_is_written_before_what_happens_and_that_before_the_crowd() {
+    let mut play = play("parent=mother");
+    walk(&mut play, Vec2::ZERO, 10);
+    let list = play.draw(1.0).clone();
+    let line = |begins: &str| {
+        let is_it = |drawn: &paint::Drawn| match drawn.what {
+            Shape::Picture { picture, .. } | Shape::Part { picture, .. } => {
+                play.made.pictures.name(picture).starts_with(begins)
+            }
+            _ => false,
+        };
+        let line = list.drawn().iter().position(is_it);
+        line.unwrap_or_else(|| panic!("no {begins}"))
+    };
+    let [her, his, crowd] = [
+        "illustrated/mother/",
+        "events/neighbor",
+        "illustrated/crowd-",
+    ]
+    .map(line);
+    assert!(her < his && his < crowd, "{her}, {his}, {crowd}");
+}
+
+/// The dog that caught her keeps its colors over the grey.
+#[test]
+fn the_event_that_ended_the_day_keeps_its_colors() {
+    let mut play = play("day=6");
+    let at = place(&play) + Vec2::new(30.0, 0.0);
+    comes(&mut play, "charging_dog", at);
+    let mut steps = 0;
+    while play.end().is_none() && steps < 90 {
+        walk(&mut play, Vec2::ZERO, 1);
+        steps += 1;
+    }
+    assert!(play.end().is_some(), "it catches her");
+    let list = picture(&mut play, 1.0);
+    let is_the_dog = |drawn: &paint::Drawn| match drawn.what {
+        Shape::Picture { picture, .. } => {
+            let name = play.made.pictures.name(picture);
+            name.starts_with("illustrated/charging-dog/")
+        }
+        _ => false,
+    };
+    let mut in_color = list.drawn().iter();
+    assert!(in_color.any(|drawn| drawn.shine == paint::Shine::InItsOwnColor && is_the_dog(drawn)));
+}
+
+/// Policemen hold a street before the region wall stands and guards after, behind the barriers of who sends them.
+#[test]
+fn a_roadblock_has_the_men_and_the_barriers_of_its_day() {
+    let days = [
+        (
+            "day=5",
+            "illustrated/policeman/",
+            "illustrated/barrier-kit/police_",
+        ),
+        (
+            "day=9",
+            "illustrated/guard/",
+            "illustrated/barrier-kit/police_",
+        ),
+        (
+            "day=14",
+            "illustrated/guard/",
+            "illustrated/barrier-kit/army_",
+        ),
+    ];
+    for (day, man, barrier) in days {
+        let mut play = play(day);
+        let at = place(&play) + Vec2::new(150.0, 40.0);
+        comes(&mut play, "roadblock", at);
+        walk(&mut play, Vec2::ZERO, 1);
+        let list = picture(&mut play, 1.0);
+        for name in [man, barrier] {
+            let there = places_of(&play, &list, name);
+            let there = there.iter().any(|on| on.grow(20.0).has_point(at));
+            assert!(there, "{day}: no {name}");
+        }
+    }
+}
