@@ -90,6 +90,8 @@ enum Anew {
     ARun,
     /// The run is back at its checkpoint, and nothing that happened to the city after it may stand there.
     ItsCheckpoint,
+    /// The last day was won with every task done, and the run goes on in the escape.
+    TheEscape,
 }
 
 /// The game as the page holds it.
@@ -369,6 +371,10 @@ impl Page {
                 let again = self.leads_to.take();
                 let opens = if again == Some(Anew::ItsCheckpoint) {
                     Opens::AtHerDoor
+                } else if again == Some(Anew::TheEscape)
+                    || self.config.starts_in_the_escape() && !self.config.skips_the_title()
+                {
+                    Opens::AtItsBrief
                 } else if self.config.skips_the_title() {
                     Opens::OnHerWalk
                 } else {
@@ -394,6 +400,7 @@ impl Page {
                         self.arrival.hold_back();
                     }
                     Opens::AtHerDoor => self.wait_at_her_door(),
+                    Opens::AtItsBrief => self.arrival.hold_back(),
                     Opens::OnHerWalk => {}
                 }
                 self.controls.match_the_pause(opens != Opens::OnHerWalk);
@@ -472,6 +479,10 @@ impl Page {
                             self.run = Some(run);
                             self.taken_up = None;
                         }
+                        Anew::TheEscape => {
+                            self.run = Some(run);
+                            self.taken_up = None;
+                        }
                     }
                     lent.loading.say("the city", 0, 1);
                     return Stage::Told;
@@ -529,6 +540,10 @@ impl Page {
                 }
             }
             self.debug.on_record(Ledger::steps_done, lent.clock);
+            if self.front.stands() != Stands::Pause && play.go_through_the_doors(lent.turn.seconds)
+            {
+                self.debug.a_walk_begins(play);
+            }
             play.stock_the_street();
             self.greet_the_day(play, lent);
             self.front.show_the_evening(play);
@@ -818,9 +833,13 @@ impl Page {
                     }
                     self.wait_at_her_door();
                 }
+                day_flow::Step::ReloadScene => self.leads_to = Some(Anew::TheEscape),
+                day_flow::Step::RetrySection => {
+                    self.debug.a_walk_begins(play);
+                    self.front.put_the_summary_down();
+                    self.front.show_the_evening(play);
+                }
                 day_flow::Step::Nothing
-                | day_flow::Step::RetrySection
-                | day_flow::Step::ReloadScene
                 | day_flow::Step::RetryAuthored
                 | day_flow::Step::ShowOutcome => {}
             },

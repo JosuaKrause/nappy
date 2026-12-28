@@ -108,3 +108,81 @@ fn a_last_nerve_names_the_day_she_goes_back_to() {
     let back = filled(texts::SUMMARY_BACK_TO_CHECKPOINT, &["8"]);
     assert!(said.body.contains(&back), "{}", said.body);
 }
+
+/// Carried from `tests/test_summary_model.gd`: once she has joined, the errands run are counted out on the last line of
+/// a day's summary, with the contacts lost, until she has done enough.
+#[test]
+fn the_tally_counts_errands_and_contacts_lost() {
+    let tally = |run: &RunState| {
+        let end = DayEnd::new(DayResult::Won, "", 83.0, -1);
+        let said = day_over(run, &end);
+        said.body.lines().last().map(str::to_owned).expect("lines")
+    };
+    let mut run = run_on(6);
+    run.resistance_mut().set_progress(1);
+    assert_eq!(tally(&run), "Errands run: 1 of 5");
+    run.fail_resistance_step(4, &mut Vec::new());
+    assert_eq!(tally(&run), "Errands run: 1 of 5   (1 contact lost)");
+    run.fail_resistance_step(7, &mut Vec::new());
+    assert_eq!(tally(&run), "Errands run: 1 of 5   (2 contacts lost)");
+    run.resistance_mut().set_progress(RESISTANCE_GOAL);
+    assert_eq!(tally(&run), texts::SUMMARY_TALLY_DONE);
+}
+
+fn ending_of(which: base::Ending) -> (RunState, Summary) {
+    let mut run = run_on(9);
+    run.header_mut().set_play_ticks(22620);
+    run.header_mut().set_ending(which);
+    let said = ending(&run);
+    (run, said)
+}
+
+/// The run's last screen has its ending's heading, title and paragraph and no way on. Only the bad one says the day she
+/// reached and tells of a loss.
+#[test]
+fn the_runs_last_screen_says_its_ending_and_only_the_bad_one_the_day_reached() {
+    use base::Ending;
+    for which in [Ending::Bad, Ending::Neutral, Ending::Good] {
+        let (run, said) = ending_of(which);
+        assert_eq!(Some(said.heading), under(texts::ENDING_HEADING, which));
+        assert_eq!(Some(said.title), under(texts::ENDING_TITLE, which));
+        assert_eq!(Some(said.body_prose), under(texts::ENDING_BODY, which));
+        let played = RunState::format_clock(run.header().play_seconds());
+        assert!(
+            said.body.contains(&format!("Time played: {played}")),
+            "{}",
+            said.body
+        );
+        let is_bad = which == Ending::Bad;
+        assert_eq!(said.body.contains("You made it to day 9."), is_bad);
+        assert_eq!(said.tells_of_a_loss, is_bad);
+        assert!(!said.offers_to_continue);
+    }
+}
+
+/// The ending shows the last day's own length beside the total; a total a reload in the middle of a day made short says
+/// so under it, and the day's own length does not.
+#[test]
+fn an_ending_says_the_last_days_length_and_that_a_reload_made_the_total_short() {
+    let (mut run, without) = ending_of(base::Ending::Bad);
+    assert!(!without.body.contains("Inaccurate") && !without.body.contains("The last day"));
+    run.facts_mut().set_last_day_seconds(84.5);
+    let last = format!("\nThe last day: {}", RunState::format_clock(84.5));
+    let total = RunState::format_clock(run.header().play_seconds());
+    assert!(
+        ending(&run)
+            .body
+            .contains(&format!("Time played: {total}{last}"))
+    );
+    run.facts_mut().note_a_reload_mid_day();
+    let marked = format!(
+        "Time played: {total}{}{last}",
+        texts::TIME_PLAYED_INACCURATE
+    );
+    let body = ending(&run).body;
+    assert!(body.contains(&marked), "{body}");
+    assert!(!body.contains(&format!("{last}{}", texts::TIME_PLAYED_INACCURATE)));
+    // A day's summary, whose clock is whole, is not marked.
+    let end = DayEnd::new(DayResult::Won, "", 83.0, -1);
+    assert!(!day_over(&run, &end).body.contains("Inaccurate"));
+}

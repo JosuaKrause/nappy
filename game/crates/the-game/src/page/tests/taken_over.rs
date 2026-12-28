@@ -4,9 +4,17 @@
 
 use super::kept::*;
 use super::*;
+use rows::day_spec::Section;
 
-/// Day 5 of a run, closed between two days, with all its nerves.
-const BETWEEN_DAYS: &str = include_str!("old_save/between-days.json");
+/// Day 5 of a run, closed between two days, with all its nerves. The file fills every field, the escape's section too, which
+/// a run on its fifth day is not in; [`IN_THE_ESCAPES_CITY`] is that file as it is.
+fn between_days() -> String {
+    let (is_in_it, is_not) = (r#""escape_section":2"#, r#""escape_section":0"#);
+    assert!(IN_THE_ESCAPES_CITY.contains(is_in_it));
+    IN_THE_ESCAPES_CITY.replace(is_in_it, is_not)
+}
+/// Closed between two walks, in the escape's city.
+const IN_THE_ESCAPES_CITY: &str = include_str!("old_save/between-days.json");
 /// Day 7, closed while it was walked, with all its nerves.
 const DAY_UNDER_WAY: &str = include_str!("old_save/day-under-way.json");
 /// A hard run on its last nerve, closed while a day was walked.
@@ -41,7 +49,7 @@ fn released_save(browser: &Browser) -> Option<(RunState, bool)> {
 
 #[test]
 fn a_run_left_behind_is_there_to_go_on_with() {
-    let browser = of_the_old_game(BETWEEN_DAYS);
+    let browser = of_the_old_game(&between_days());
     for _ in 0..2 {
         let (page, desk) = visit(&browser);
         assert_eq!(desk.asked_for, ["save.json"]);
@@ -59,7 +67,7 @@ fn a_run_left_behind_is_there_to_go_on_with() {
     let (page, desk) = visit(&browser);
     assert!(desk.asked_for.is_empty(), "it has a run of its own");
     assert_eq!(stands(&page), (5, ALL - 1));
-    assert_eq!(browser.old_game.borrow()["save.json"], BETWEEN_DAYS);
+    assert_eq!(browser.old_game.borrow()["save.json"], between_days());
 }
 
 /// The nerve is charged once, however often the page is closed before she walks again.
@@ -91,7 +99,7 @@ fn an_ended_run_does_not_come_back_out_of_the_old_save() {
     assert_eq!(stands(&page), (1, ALL));
 
     // Thrown away after it was gone on with.
-    let browser = of_the_old_game(BETWEEN_DAYS);
+    let browser = of_the_old_game(&between_days());
     let (mut page, mut desk) = visit(&browser);
     walks_out(&mut page, &mut desk);
     desk.press(&mut page, Key::Escape);
@@ -105,7 +113,7 @@ fn an_ended_run_does_not_come_back_out_of_the_old_save() {
 /// Where there is no old game, or what it left cannot be read, the page starts a new run all the same.
 #[test]
 fn a_browser_with_no_old_save_to_read_begins_a_new_run() {
-    for browser in [Browser::default(), of_the_old_game(&BETWEEN_DAYS[..300])] {
+    for browser in [Browser::default(), of_the_old_game(&between_days()[..300])] {
         let (page, desk) = visit(&browser);
         assert_eq!(desk.asked_for, ["save.json"]);
         assert!(asks_for_the_mode(&page));
@@ -126,4 +134,18 @@ fn a_fault_told_while_the_old_save_is_fetched_costs_no_nerve() {
     });
     to_the_title(&mut page, &mut desk);
     assert_eq!(stands(&page), (7, ALL));
+}
+
+/// A game the old one closed in the escape's city opens there, at that section's own brief and at no cost.
+#[test]
+fn a_run_left_in_the_escape_goes_on_in_it() {
+    let browser = of_the_old_game(IN_THE_ESCAPES_CITY);
+    let (mut page, mut desk) = visit(&browser);
+    walks_out(&mut page, &mut desk);
+    let play = play_of(&page);
+    assert_eq!(play.day().flow().spec().section_kind(), Section::City);
+    assert_eq!(play.run().header().nerves(), ALL);
+    let (run, is_under_way) = released_save(&browser).expect("she walks");
+    assert!(!is_under_way, "a section costs nothing to leave");
+    assert_eq!(run.facts().escape_section(), Section::City as i64);
 }

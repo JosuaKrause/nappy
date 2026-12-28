@@ -180,3 +180,22 @@ fn the_bake_of_the_tree_puts_each_under_its_name_on_the_grounds_page() {
         );
     }
 }
+
+/// Carried over from `tests/test_visuals.gd`: the grass and the forest, put together from their layers, are floors
+/// and cover their cell, each of the eight.
+#[test]
+fn every_tile_of_grass_put_together_covers_its_cell() {
+    let made = made(&members()).unwrap();
+    let grass: Vec<_> = made
+        .pictures
+        .iter()
+        .filter(|(names, _)| names.iter().any(|name| name.starts_with("tiles/grass_")))
+        .collect();
+    assert_eq!(grass.len(), 8);
+    for (names, picture) in grass {
+        assert!(
+            picture.data.iter().skip(3).step_by(4).all(|&a| a >= 253),
+            "{names:?}: a hole in it"
+        );
+    }
+}

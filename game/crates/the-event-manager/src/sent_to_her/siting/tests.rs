@@ -1,7 +1,8 @@
 //! Where her walk lays a place, on a drawn street whose judge says yes to the places it is given.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, Watched, at, sidewalk};
+use crate::sent_to_her::testing::{Street, Watched, at, open_ground, routes_through, sidewalk};
+use base::CellRect;
 use ports::DaysPlans;
 
 const CREW: &str = "poster_crew";
@@ -278,4 +279,277 @@ fn a_place_is_judged_among_what_the_day_had_laid_before_the_look() {
     // The other crew, which the book of fakes gave the same place.
     assert_eq!(among, [vec![], vec![], vec![at(Cell::new(40, 2))]]);
     assert_eq!(street.plans.plan(first).faces(), Vec2::UP, "at the wall");
+}
+
+// Carried from `tests/test_walk_siting.gd`.
+
+/// The tiles of a row of the open ground from `first` up to `last`, the far end of the route first.
+fn row_of_tiles(y: i32, first: i32, last: i32) -> Vec<Cell> {
+    (first..=last).rev().map(|x| Cell::new(x, y)).collect()
+}
+
+/// Says to the judge that nothing of `row` may stand on the place.
+fn refuse(street: &mut Street, row: &Rc<EventDef>, place: LocationId) {
+    let tiles = street.book.places[place.0 as usize].0.tiles();
+    street.judge.offers.say((row.id(), tiles), None);
+}
+
+/// The judge that writes down what it is asked, answering as the street's own does.
+fn watched(street: &Street) -> Watched {
+    Watched {
+        judge: street.judge.clone(),
+        ..Watched::default()
+    }
+}
+
+/// A place the judge refuses passes the row to the next one, and a plan that stands somewhere keeps its place while it
+/// is refused everywhere.
+#[test]
+fn a_refused_place_passes_to_the_next_and_a_plan_refused_everywhere_keeps_its_own() {
+    let mut street = Street::new();
+    let row = row(&street);
+    let places = [40, 50, 60].map(|x| street.a_place_for(&row, x, false));
+    refuse(&mut street, &row, places[0]);
+    let mut siting = Siting::default();
+    let id = lay(&mut street, &mut siting, &new(&row)).expect("the second takes it");
+    assert_eq!(street.plans.plan(id).placed_at(), at(Cell::new(50, 2)));
+    for place in [places[1], places[2]] {
+        refuse(&mut street, &row, place);
+    }
+    assert_eq!(lay(&mut street, &mut siting, &ToLay::Listed(id)), None);
+    assert_eq!(street.plans.plan(id).placed_at(), at(Cell::new(50, 2)));
+    let held: Vec<Option<PlanId>> = street.book.places.iter().map(|it| it.1).collect();
+    assert_eq!(held, [None, Some(id), None]);
+}
+
+/// The front with a good road that the judge refuses leaves the fire to one short of road, and the fire at dusk, which
+/// she never met, is never lit on such a front.
+#[test]
+fn a_front_short_of_road_is_a_second_choice_and_never_one_at_dusk() {
+    let mut street = Street::new();
+    let fire = street.row("burning_building");
+    let good = street.a_place_for(&fire, 50, false);
+    a_front_short_of_road(&mut street, &fire, 40);
+    street.dawn.stops.push(ports::FrontStop(Vec::new()));
+    refuse(&mut street, &fire, good);
+    assert_eq!(lay_new(&mut street, &fire), Some(40));
+
+    let mut street = Street::new();
+    let fire = street.row("burning_building");
+    a_front_short_of_road(&mut street, &fire, 60);
+    street.dawn.stops.push(ports::FrontStop(Vec::new()));
+    let id = street.plans.add(EventPlan::new(&fire, Vec2::INF, &[]));
+    let her = street.her.place;
+    let draw = &mut |low, _| low;
+    assert!(!Siting::default().lay_off_her_path(id, her, draw, &mut street.around()));
+}
+
+/// The day is over when a fire is lit at dusk: no place is taken for it.
+#[test]
+fn the_fire_at_dusk_takes_no_place() {
+    let mut street = Street::new();
+    let fire = street.row("burning_building");
+    street.a_place_for(&fire, 60, false);
+    street.dawn.posters.push(Cell::new(60, 2));
+    let id = street.plans.add(EventPlan::new(&fire, Vec2::INF, &[]));
+    let her = street.her.place;
+    let draw = &mut |low, _| low;
+    assert!(Siting::default().lay_off_her_path(id, her, draw, &mut street.around()));
+    assert_eq!(street.book.writes, 0);
+    assert_eq!(street.book.places[0].1, None);
+}
+
+/// An offer to the judge is the dear part of a look, so one row is offered so many places and no more: those of units
+/// not drawn yet and those left empty together.
+#[test]
+fn one_look_offers_a_row_a_bounded_number_of_places() {
+    for drawn_from in [10, 5] {
+        let mut street = Street::new();
+        let row = row(&street);
+        for nth in 0..10 {
+            let place = street.a_place_for(&row, 36 + 4 * nth, nth >= drawn_from);
+            refuse(&mut street, &row, place);
+        }
+        let mut judge = watched(&street);
+        let her = street.her.place;
+        let mut around = street.around();
+        around.judge = &mut judge;
+        let mut siting = Siting::default();
+        siting.begin_look(her, Vec2::RIGHT);
+        assert_eq!(siting.lay_ahead(&new(&row), &mut around), None);
+        siting.end_look();
+        assert_eq!(judge.asked.len(), LOCATIONS_A_LOOK);
+    }
+}
+
+/// Nothing took the row, so another copy of it is not judged in the same look: it is once something was laid, and in the
+/// next look.
+#[test]
+fn a_row_nothing_took_is_not_judged_again_until_something_is_laid_or_the_look_ends() {
+    let mut street = Street::new();
+    let (row, other) = (row(&street), street.row("homeless_yeller"));
+    let places = [40, 50].map(|x| street.a_place_for(&row, x, false));
+    for place in places {
+        refuse(&mut street, &row, place);
+    }
+    let tiles = street.book.places[0].0.tiles();
+    let stands = EventPlan::new(&other, at(Cell::new(40, 2)), &[]);
+    street.judge.offers.say((other.id(), tiles), Some(stands));
+    let tiles = street.book.places[1].0.tiles();
+    street.judge.offers.say((other.id(), tiles), None);
+    let mut judge = watched(&street);
+    let her = street.her.place;
+    let mut around = street.around();
+    around.judge = &mut judge;
+    let mut siting = Siting::default();
+    siting.begin_look(her, Vec2::RIGHT);
+    assert_eq!(siting.lay_ahead(&new(&row), &mut around), None);
+    assert_eq!(siting.lay_ahead(&new(&row), &mut around), None);
+    assert!(siting.lay_ahead(&new(&other), &mut around).is_some());
+    assert_eq!(siting.lay_ahead(&new(&row), &mut around), None);
+    siting.end_look();
+    siting.begin_look(her, Vec2::RIGHT);
+    assert_eq!(siting.lay_ahead(&new(&row), &mut around), None);
+    siting.end_look();
+    let asked: Vec<&str> = judge.asked.iter().map(|ask| ask.0).collect();
+    // Both places once, not again for the next copy; after the other row was laid both again, and again in the next
+    // look (the fake's book marks no place taken).
+    let (it, taker) = (row.id(), other.id());
+    assert_eq!(asked, [it, it, taker, it, it, it, it]);
+}
+
+#[test]
+fn off_the_days_routes_a_row_waits_and_says_so() {
+    let mut street = open_ground();
+    let row = row(&street);
+    street.routes = routes_through(&street.ground.map, &[row_of_tiles(30, 0, 79)]);
+    a_spot(&mut street, &row, Cell::new(50, 30));
+    street.her.place = middle(&street, Cell::new(10, 40));
+    let mut siting = Siting::default();
+    assert_eq!(lay(&mut street, &mut siting, &new(&row)), None);
+    let why: Vec<&str> = siting.waits().keys().copied().collect();
+    assert_eq!(why, [OFF_THE_ROUTES]);
+}
+
+// A row a mark put on her way, on open ground.
+
+/// The middle of a tile of the street's own map, whose tiles are not all 32 px.
+fn middle(street: &Street, tile: Cell) -> Vec2 {
+    street.ground.map.grid().middle_of(tile)
+}
+
+/// A free place of one tile, which the judge gives `row`.
+fn a_spot(street: &mut Street, row: &Rc<EventDef>, tile: Cell) {
+    let ground = CellRect::new(tile.x, tile.y, 1, 1);
+    let (view, kind) = (rows::PlacementView::OnTheRoute, sidewalk(0).kind());
+    let here = middle(street, tile);
+    let place = Location::new(None, 0, ground, here, view, true, kind, ground);
+    let stands = EventPlan::new(row, here, &[]);
+    street.judge.offers.say((row.id(), ground), Some(stands));
+    street.dawn.offers.push((tile, 1.0));
+    street.book.places.push((place, None));
+}
+
+/// Lays `row` just ahead of her as she walks `heading`, and says on which tile.
+fn lay_ahead_of(street: &mut Street, row: &Rc<EventDef>, heading: Vec2) -> (Option<Cell>, u32) {
+    let her = street.her.place;
+    let mut siting = Siting::default();
+    siting.begin_look(her, heading);
+    let laid = siting.lay_just_ahead(&new(row), &mut street.around());
+    siting.end_look();
+    let place = laid.map(|id| {
+        let place = street.plans.plan(id).placed_at();
+        street.ground.map.grid().tile_at(place)
+    });
+    let no_ground = siting.waits().get(&NO_GROUND_JUST_AHEAD).copied();
+    (place, no_ground.unwrap_or(0))
+}
+
+/// Her path reaches from the outer lane of her street to the outer lane across it, 248 px on the game's streets, and no
+/// further, though her view is wider.
+#[test]
+fn her_path_ends_at_the_far_sidewalk_of_her_street() {
+    for (aside, is_hers) in [(248.0, true), (252.0, false)] {
+        let mut street = open_ground();
+        let row = row(&street);
+        street.draw_the_walker_as_a_figure();
+        let tile = Cell::new(18, 44);
+        a_spot(&mut street, &row, tile);
+        let her = Vec2::new(
+            middle(&street, tile).x() - aside,
+            middle(&street, Cell::new(10, 30)).y(),
+        );
+        street.her.place = her;
+        let column = street.ground.map.grid().tile_at(her).x;
+        street.routes = routes_through(&street.ground.map, &[column_of_tiles(column, 10, 59)]);
+        let (laid, waited) = lay_ahead_of(&mut street, &row, Vec2::DOWN);
+        assert_eq!(laid, is_hers.then_some(tile), "{aside} px aside");
+        assert_eq!(waited, u32::from(!is_hers), "{aside} px aside");
+    }
+}
+
+fn column_of_tiles(x: i32, first: i32, last: i32) -> Vec<Cell> {
+    (first..=last).rev().map(|y| Cell::new(x, y)).collect()
+}
+
+/// A place her picture never reaches as she walks past it is not on her way: below her, a place in her path that is out
+/// of her view the whole way is passed over for one further on that she walks up to.
+#[test]
+fn a_place_she_would_walk_past_unseen_is_passed_over() {
+    let mut street = open_ground();
+    let row = row(&street);
+    street.draw_the_walker_as_a_figure();
+    street.routes = routes_through(&street.ground.map, &[row_of_tiles(30, 10, 79)]);
+    // Below her line by more than the 180 px her view ends at, and within her path.
+    let (below, ahead) = (Cell::new(26, 37), Cell::new(30, 30));
+    let aside = middle(&street, below).y() - middle(&street, Cell::new(10, 30)).y();
+    assert!(
+        aside > tuning::VIEW_HALF_EXTENT.y() && aside < 248.0,
+        "{aside}"
+    );
+    street.her.place = middle(&street, Cell::new(10, 30));
+    a_spot(&mut street, &row, below);
+    assert_eq!(lay_ahead_of(&mut street, &row, Vec2::RIGHT), (None, 1));
+    a_spot(&mut street, &row, ahead);
+    assert_eq!(lay_ahead_of(&mut street, &row, Vec2::RIGHT).0, Some(ahead));
+}
+
+/// Nothing is laid for a mark beyond the reach of her walk ahead, or behind her.
+#[test]
+fn what_is_laid_just_ahead_is_ahead_of_her_and_within_reach() {
+    for (ahead, is_hers) in [
+        (JUST_AHEAD - 160.0, true),
+        (JUST_AHEAD + 96.0, false),
+        (-224.0, false),
+    ] {
+        let mut street = open_ground();
+        let row = row(&street);
+        street.draw_the_walker_as_a_figure();
+        // Her route runs both ways from her.
+        street.routes = routes_through(&street.ground.map, &[row_of_tiles(30, 0, 79)]);
+        street.her.place = middle(&street, Cell::new(20, 30));
+        let there = street.her.place + Vec2::new(ahead, 0.0);
+        let tile = street.ground.map.grid().tile_at(there);
+        a_spot(&mut street, &row, tile);
+        let laid = lay_ahead_of(&mut street, &row, Vec2::RIGHT).0;
+        assert_eq!(laid, is_hers.then_some(tile), "{ahead} px ahead");
+    }
+}
+
+/// Ahead along the route is not ahead of her where the route bends back: the man is not laid behind her, though his place
+/// is down her way, within her path and out of her view, and the look says it found no ground.
+#[test]
+fn a_route_that_bends_back_lays_nothing_behind_her() {
+    let mut street = open_ground();
+    let row = row(&street);
+    street.draw_the_walker_as_a_figure();
+    // Far end first: on to the right of her, down, and back to the left below her.
+    let below = (2..=22).map(|x| Cell::new(x, 34));
+    let down = (31..=33).rev().map(|y| Cell::new(22, y));
+    let to_her = (20..=22).rev().map(|x| Cell::new(x, 30));
+    let route: Vec<Cell> = below.chain(down).chain(to_her).collect();
+    street.routes = routes_through(&street.ground.map, &[route]);
+    street.her.place = middle(&street, Cell::new(20, 30));
+    a_spot(&mut street, &row, Cell::new(4, 34));
+    assert_eq!(lay_ahead_of(&mut street, &row, Vec2::RIGHT), (None, 1));
 }

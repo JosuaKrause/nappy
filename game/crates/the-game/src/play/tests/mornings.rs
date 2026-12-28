@@ -167,3 +167,37 @@ fn her_door_opens_as_the_first_days_view_comes_home() {
     }
     panic!("her door never opened");
 }
+
+/// How many units of the streets are still to be drawn in the dawn that is under way, `None` where it has no events yet.
+fn still_to_be_drawn(play: &Play) -> Option<usize> {
+    match play.dawning.as_ref()? {
+        Dawning::Draws(both) | Dawning::DrawsAhead(both) => {
+            Some(both.1.undrawn_within(Vec2::ZERO, f64::INFINITY))
+        }
+        Dawning::Painted(_)
+        | Dawning::Begun(_)
+        | Dawning::Planned(_)
+        | Dawning::Happens(_)
+        | Dawning::Heaped(_)
+        | Dawning::Peopled(_)
+        | Dawning::Laid(_)
+        | Dawning::Done(_) => None,
+    }
+}
+
+/// The next day dawns behind the evening's screen a piece a picture, and no piece draws more than a few of its streets.
+#[test]
+fn no_picture_of_the_evening_waits_for_all_that_stands_round_her() {
+    let mut play = play("day=8");
+    win(&mut play);
+    let (mut before, mut drawing) = (None, 0);
+    while play.dawn_behind_the_evening() {
+        let now = still_to_be_drawn(&play);
+        if let (Some(before), Some(now)) = (before, now) {
+            assert!(before - now <= 16, "{before} to {now} in one piece");
+            drawing += usize::from(before > now);
+        }
+        before = now;
+    }
+    assert!(drawing > 2, "all of it in {drawing} pieces");
+}

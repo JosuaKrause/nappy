@@ -1068,3 +1068,56 @@ fn no_purpose_a_block_can_take_moves_a_walkable_tile() {
         );
     }
 }
+
+/// Carried from `tests/routes_closures_rig.gd`: a court with two archways is entered from both their streets, which the
+/// day's closures keep open as they keep every way into calm.
+#[test]
+fn a_court_with_two_archways_is_entered_from_both_their_streets() {
+    let block = Cell::new(3, 3);
+    let lot = game_lattice().block_rect(block);
+    let court = CellRect::at(lot.position + Cell::new(4, 4), Cell::new(4, 4));
+    let west = CellRect::new(lot.position.x, court.position.y + 1, 4, 1);
+    let east = CellRect::new(
+        court.end().x,
+        court.position.y + 1,
+        lot.end().x - court.end().x,
+        1,
+    );
+    let lattice = game_lattice();
+    let mut draft = streets(&lattice);
+    draft.plan_block(block, BlockPlan::of(BlockPurpose::Courtyard));
+    let mut layout = BlockLayout::new();
+    layout.carve_open_ground(court);
+    layout.carve_passage(west);
+    layout.carve_passage(east);
+    draft.carve_block(block, layout);
+    draft.fill_rect(lot, TileType::Building);
+    draft.fill_rect(court, TileType::Courtyard);
+    draft.fill_rect(west, TileType::Alley);
+    draft.fill_rect(east, TileType::Alley);
+    draft.repaint();
+    let map = draft.finish();
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &CityState::new());
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let areas = now.calm_areas();
+    let court_area = areas.iter().find(|area| area.block == block);
+    let access: Vec<StreetId> = court_area
+        .expect("the court is calm")
+        .access
+        .iter()
+        .map(Segment::key)
+        .collect();
+    let beside = |x| StreetId {
+        junction: Cell::new(x, 3),
+        runs_up: true,
+    };
+    assert_eq!(access.len(), 2, "{access:?}");
+    assert!(
+        access.contains(&beside(3)) && access.contains(&beside(4)),
+        "{access:?}"
+    );
+}

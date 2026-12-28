@@ -647,3 +647,28 @@ fn a_release_answers_no_key_and_shows_no_map() {
     }
     assert!(desk.page.pictures.is_empty() && page.file_link().is_none());
 }
+
+/// `?frame-trace=1` keeps the time between any two pictures while she walks, and none of a pause; the record's link saves it.
+#[test]
+fn the_trace_is_kept_where_the_address_asks_for_it_and_only_while_she_walks() {
+    let (mut page, mut desk) = walked("day=5&frame-trace=1");
+    assert_eq!(page.file_link(), Some("Save the frames"));
+    let kept = |page: &mut Page| {
+        let (name, text) = page.file("2026-01-31T17-05-09").expect("it keeps one");
+        assert_eq!(name, "nappy-frame-trace-seed4242-2026-01-31T17-05-09.json");
+        let file = base::Json::parse(&text).expect("a trace");
+        file.get("retained").and_then(base::Json::as_f64)
+    };
+    // Its first five seconds are left out, by a clock that goes on by a millisecond as it is asked.
+    for _ in 0..1500 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let walked = kept(&mut page).expect("a number");
+    assert!(walked > 50.0, "{walked}");
+    desk.press(&mut page, Key::Escape);
+    for _ in 0..200 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let paused = kept(&mut page).expect("a number");
+    assert!(paused - walked < 5.0, "{walked} to {paused}");
+}

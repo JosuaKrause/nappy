@@ -85,6 +85,9 @@ fn who(rows: &EventCatalogue, spec: &DaySpec) -> Vec<ModelledFigure> {
     who
 }
 
+/// Where the pictures of an officer who puts up day 12's cordon lie.
+const WITH_THE_POLES: &str = "illustrated/policeman-carrying/";
+
 /// How the names of the figure's pictures begin, and those of his long shadow.
 fn beginnings(figure: ModelledFigure) -> [String; 2] {
     let picture = figure.picture(FigurePose::Standing, 0, 0.0, None);
@@ -106,7 +109,12 @@ pub(crate) fn sheets_of<'a>(
     spec: &DaySpec,
     pictures: impl Iterator<Item = (&'a str, &'a Region)>,
 ) -> Vec<SheetId> {
-    let wanted: Vec<String> = who(rows, spec).into_iter().flat_map(beginnings).collect();
+    let mut wanted: Vec<String> = who(rows, spec).into_iter().flat_map(beginnings).collect();
+    // Who carries the poles of the cordon is drawn from pictures of his own, which no row names.
+    if spec.day_number() == resistance_steps::swing_day() {
+        wanted.extend(beginnings(ModelledFigure::Policeman));
+        wanted.push(WITH_THE_POLES.to_owned());
+    }
     let held: BTreeSet<SheetId> = pictures
         .filter(|(name, _)| wanted.iter().any(|one| name.starts_with(one.as_str())))
         .map(|(_, region)| region.sheet)
