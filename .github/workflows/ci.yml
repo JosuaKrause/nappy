@@ -512,6 +512,9 @@ jobs:
       - name: The bake without Godot, its tests
         run: ./tools/bake-atlases.sh --test-without-godot
 
+      - name: The bake without Godot, and the check of it
+        run: ./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check
+
   # The new game's page, which no other job opens: `rust` checks the code and builds no page. It is built the way the
   # deploy builds it, played in the runner's Chrome as a player meets it (game/crates/the-game/page/try.mjs says
   # what that holds; kept.mjs beside it, what becomes of a run when the page is closed), and the shell's try-out page

@@ -184,6 +184,7 @@ class ClassifyTests(unittest.TestCase):
             ".github/workflows/ci.yml",
             ".github/actions/new-page/action.yml",
             "tools/game.sh",
+            "tools/lib_baker_cargo.sh",
             "tools/bake-without-godot/src/pack.rs",
             "tools/page-files.py",
             "tools/ci_classify.py",

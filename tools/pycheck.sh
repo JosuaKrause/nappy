@@ -77,6 +77,7 @@ run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
 run uv run python tools/test_ci_workflow.py
 run uv run python tools/test_cli_help.py
+run uv run python tools/test_bake_atlases.py
 run uv run python tools/test_machine_quiet.py
 run uv run python tools/test_lib_platform.py
 run uv run python tools/test_lib_machine_setup.py

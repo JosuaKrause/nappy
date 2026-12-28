@@ -1206,7 +1206,11 @@ tools/
   bake-atlases.sh         bake the atlas pages when a source hash moved or a page outlived its
                           group; --check asks, --svg is the custom local SVG build, and every
                           tool that starts the engine (check, test, run, shot, export-web)
-                          calls it first
+                          calls it first; its word BAKER says which of the two bakes below a
+                          plain call takes, and --without-godot takes the second
+  bake-without-godot/     the second bake, a Rust program of our machines' own: the same pages
+                          into build/ for the new game's page, and svg-preview, which draws
+                          tools/svg-preview.sh's renders with the same painter
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
                           with the engine's own rasterizer, cuts a sprite to the part of its
                           canvas that is not empty, and packs it into its page with a

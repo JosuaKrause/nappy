@@ -66,6 +66,7 @@ PAGE_PARTS = (
     "tools/game.sh",
     "tools/lib_platform.sh",
     "tools/lib_disk_headroom.sh",
+    "tools/lib_baker_cargo.sh",
     "tools/bake-atlases.sh",
     "tools/bake-without-godot",
     "tools/page-files.py",

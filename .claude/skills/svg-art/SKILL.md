@@ -40,9 +40,9 @@ work those checks cannot judge.
 
 `references/drawing-and-rendering.md` is read before drawing or revising an SVG and before
 rendering one for review: silhouette first, the projections of a vehicle, fixed points across
-modular states, one character across every facing, contact shadows, partial motion, the scratch
-script that renders with the game's own SVG parser, and validating the XML apart from rendering:
-an XML comment cannot contain a double hyphen, and a forgiving Godot import is not XML validation.
+modular states, one character across every facing, contact shadows, partial motion, rendering with
+the baker's painter (`tools/svg-preview.sh`) and where the old game's Godot reads a drawing
+otherwise, and validating the XML apart from rendering: an XML comment cannot contain a double hyphen.
 
 ## Establish the picture's contract
 
