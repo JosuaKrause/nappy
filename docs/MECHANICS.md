@@ -1066,200 +1066,197 @@ traffic in the first minute with cars.
 
 ### Her door opens at every day's start
 
-**Every day that starts at her door opens it first** (inbox #2153 in misty-llama): her street door shows
-its open picture (`City.HomeDoor.swing_open()`) and stands open for `DoorOpening.OPEN_SECONDS` (0.5 s)
-with her still inside. **Then she walks out of it with the stroller**, seen from the doorway on, at her own
-walking pace, and is never put down before it at once (inbox #2742 in amber-marten: "no getting out of the home is
-the point"). She waits behind the wall (`DoorStepOut.wait_behind()`); as long as her feet are inside, she is drawn over the house but only where the
-doorway shows her (`Stroller.come_from_behind()`, `assets/shaders/doorway.gdshader`), dark in the hall and lit by the time she is
-through. **The door shuts in the first picture in which nothing of her or the stroller is drawn over the doorway**
-(`Stroller.draws_over()` asked of `City.HomeDoor.doorway()`), behind her and never over her: a door somebody comes out of
-shuts as soon as they are out
-(inbox #2673), and out is what one sees, since she is drawn upright and her feet pass the door's sill well before her head
-does. Where play begins on the sidewalk (days 1 and 2) that is on her way out; where it begins just below the door (day 3
-on) she is still drawn over the doorway there, so **the door stands open behind her into play** and shuts as she steps off
-it, staying open while she stands before it or walks back up to it. A walk cut short by a press is held to the same. An
-open door is only a picture: coming home is decided by where she stands, nothing reads the door's state, and every dawn, a
-loaded save's included, puts it shut. **The view rests on the spot play begins on from before the door opens
-until she takes a step of her own**, so nothing in the picture moves but her. When she stands there the day
-begins and she is the player's. **A finger or a mouse button that goes down while her door holds the start and is still down
-when control begins walks her at once**, where it then is, without being lifted (`TouchControls.walk_with_the_held_finger()`);
-the press that dismissed a screen before the door, and the one that cut the shot short into play, walk nobody. **The meters, the clock and the pause button come in after that**, `SoftArrival.WAITS` (0.35 s)
-later and over `SoftArrival.COMES_IN` (0.6 s). No door sound plays.
-The sequence is one class (`DoorOpening`, `src/day/door_opening.gd`), held once: day 1's opening shot
-ends in it (below) and `Main._open_her_door_for_the_day()` runs it at every other start at her door: the
-title's press on a later day, a resumed day's brief continued, a checkpoint carried on, the summary's
-continue into the next day. **All fourteen days start at her door** (`DaySpec.Start.DOORSTEP`; day 14's
-station is its goal, not its start), so none is left out; the escape's two sections start inside the
-building and at its service exit (`Start.FLAT`, `Start.SERVICE_EXIT`) and have no door of hers to open.
-So do the rigs: a `--no-title` boot, an authored scene and the developer's `--spawn` away from her door
-start the day at once, as before. During the beat on a day with no shot the day waits as it waits behind day 1's
-shot (the day's clock, the meters and the resistance are paused with the tree, the city runs on: cars, walkers and
-pigeons move, the walkers going round the sidewalk below her door), she is out of the world until it begins, and the HUD waits; Esc is taken and does
-nothing, and a window losing focus opens its pause when the day begins. There is no skip on such a day: the whole takes
-a little over a second. **On days 1 and 2 she walks on down to the sidewalk and turns to the way the route goes**
-(below); from day 3 on play begins right below the door, she facing south. **A sealed door (day 11 on) opens too**, in its own picture
-(`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the notice and its red stamp on the leaf and the seal strips torn) and shuts back to the sealed
-one, by the same rule. A save of a continued day is written as she steps out, when the day is engaged.
+**Every day that starts at her door opens it first** (inbox #2153 in misty-llama): her street door shows its
+open picture (`HomeDoor::swing()`, `game/crates/houses/src/home_door.rs`) and stands open for `OPEN_SECONDS`
+(0.5 s) with her still inside. **Then she walks out of it with the stroller**, seen from the doorway on, at her
+own walking pace, and is never put down before it at once (inbox #2742 in amber-marten: "no getting out of the
+home is the point"). She waits behind the wall (`StepOut::wait_behind()`); as long as her feet are inside, she
+is drawn over the house but only where the doorway shows her (`HerOrder::ComeFromBehind`, the painter's
+doorway), dark in the hall and lit by the time she is through. **The door shuts in the first picture in which
+nothing of her or the stroller is drawn over the doorway** (`HerPicture::covers()` asked of
+`HomeDoor::doorway()`), behind her and never over her: a door somebody comes out of shuts as soon as they are
+out (inbox #2673), and out is what one sees, since she is drawn upright and her feet pass the door's sill well
+before her head does. Where play begins on the sidewalk (days 1 and 2) that is on her way out; where it begins
+just below the door (day 3 on) she is still drawn over the doorway there, so **the door stands open behind her
+into play** and shuts as she steps off it, staying open while she stands before it or walks back up to it. A
+walk cut short by a press is held to the same. An open door is only a picture: coming home is decided by where
+she stands, nothing reads the door's state, and every dawn, a loaded save's included, puts it shut. **The view
+rests on the spot play begins on from before the door opens until she takes a step of her own**, so nothing in
+the picture moves but her. When she stands there the day begins and she is the player's. **A finger or a mouse
+button that goes down while her door holds the start and is still down when control begins walks her at once**,
+where it then is, without being lifted (`TouchControls::walk_with_the_held_finger()`); the press that dismissed
+a screen before the door, and the one that cut the shot short into play, walk nobody. **The meters, the clock
+and the pause button come in after that**, `SoftArrival`'s `WAITS` (0.35 s) later and over its `COMES_IN` (0.6
+s). No door sound plays. The sequence is one struct (`DoorOpening`, `game/crates/day-flow/src/door.rs`), held
+once: day 1's opening shot ends in it (below) and `Day::open_the_door()` runs it at every other start at her
+door: the title's press on a later day, a resumed day's brief continued, a checkpoint carried on, the summary's
+continue into the next day. **All fourteen days start at her door** (`Start::Doorstep`; day 14's station is its
+goal, not its start), so none is left out; the escape's two sections start inside the building and at its
+service exit (`Start::Flat`, `Start::ServiceExit`) and have no door of hers to open. So do the rigs: a
+`--no-title` boot, an authored scene and the developer's `--spawn` away from her door start the day at once, as
+before. During the beat on a day with no shot the day waits as it waits behind day 1's shot (the day's clock,
+the meters and the resistance are paused, the city runs on: cars, walkers and pigeons move, the walkers going
+round the sidewalk below her door), she is out of the world until it begins, and the HUD waits; Esc is taken and
+does nothing, and a window losing focus opens its pause when the day begins. There is no skip on such a day: the
+whole takes a little over a second. **On days 1 and 2 she walks on down to the sidewalk and turns to the way the
+route goes** (below); from day 3 on play begins right below the door, she facing south. **A sealed door (day 11
+on) opens too**, in its own picture (`sealed_open`: the open door with the notice and its red stamp on the leaf
+and the seal strips torn) and shuts back to the sealed one, by the same rule. A save of a continued day is
+written as she steps out, when the day is engaged.
 
 ### The opening shot
 
-A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
-1, when its brief is continued) the view cuts to the tutorial park (a new game's press under the morning fade below), rests there, follows the
-tutorial route back at one pace to her door, her door opens, she walks out of it, it shuts once she is clear of it, and once she stands on the sidewalk the view goes to her own
-camera and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
-the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
-at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs
-along a street or straight across to one, never diagonally** (inbox #2579 in plush-magpie): out of the park straight to
-the street beside it, along that to the junction on the park's near corner where the route ends, home by the lesson
-streets, along her own street until it is level with her door, then straight up or down to the door. Its corners at the junctions are
-quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk; the last one, from her street to her
-door, is square, along and then up. A tap or a key cuts to her door, which she comes out of; a second one starts play at once
-(one tap is one press: the mouse click a phone sends beside a touch is not a second, and of a mouse's buttons only the left
-one presses). It is part of day 1, with
-no flag (inbox #2588 in tiny-pelican; inbox #2601 in misty-hare): `OpeningShot`, its crowd focus
-`CameraFocus` and `Main._play_the_opening_shot()`; the door's sequence is every day's, and the shot
-ends in it.
+A day 1's first attempt (`DaySpec::opens_on_a_shot()`: day 1 alone) does not start on her. When the title is
+dismissed (or, for a resumed day 1, when its brief is continued) the view cuts to the tutorial park (a new
+game's press under the morning fade below), rests there, follows the tutorial route back at one pace to her
+door, her door opens, she walks out of it, it shuts once she is clear of it, and once she stands on the sidewalk
+the view goes to her own camera and play begins (`OpeningShot`, `game/crates/day-flow/src/shot.rs`; the route's
+line, the park's centre and the junctions the route passes back to the one it leaves the doorstep's street at,
+is `OpeningShot::line_for()`, and `OpeningShot::begin()` ends it on her own camera's view). **Every leg of it
+runs along a street or straight across to one, never diagonally** (inbox #2579 in plush-magpie): out of the park
+straight to the street beside it, along that to the junction on the park's near corner where the route ends,
+home by the lesson streets, along her own street until it is level with her door, then straight up or down to
+the door. Its corners at the junctions are quarter circles of `CORNER_RADIUS` (120 px), so the view turns and
+does not jerk; the last one, from her street to her door, is square, along and then up. A tap or a key cuts to
+her door, which she comes out of; a second one starts play at once (one tap is one press: the mouse click a
+phone sends beside a touch is not a second, and of a mouse's buttons only the left one presses). It is part of
+day 1, with no flag (inbox #2588 in tiny-pelican; inbox #2601 in misty-hare): `OpeningShot` and what the root
+puts in the city for it; the door's sequence is every day's, and the shot ends in it.
 
 - **It plays on day 1 alone, from a title's start**: day 1's first attempt, and a
   resumed day 1 as well, which plays it when its brief's continue hands her the day (a save of day 1
   is what a game closed on the first day leaves, and the day starts at her door at dawn either way).
   **Day 2 opens on no shot** (inbox #1954 in cozy-squirrel). A retry, a checkpoint carried on and a resumed later day start on her; so does a city with no
   tutorial route, an authored scene's (every generated city has one).
-- **The park it rests on has its people in it from the first frame**: they stand before the
-  first frame of the day (`City.people_the_parks()`, `docs/CITY.md`, "Life on the streets") and are
-  drawn with the scenery prepared round the park, and the same people stand when the shot hands
-  her the view, none added and none taken away (`tests/test_main.gd`).
-- **The camera rests on the park for `REST_SECONDS` (2 s), counted from when the picture is whole** (inbox #2355 in
-  woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's `IN_SECONDS`
-  first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels at one speed,
-  `TRAVEL_SPEED` (300 px a second, about two and a half times her walk), however long the way is** (inbox #2493 in mossy-lark), so
-  a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. Her door's own sequence is held once, by every day's (above). The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
-  retired as play begins (`CameraHandover`), which hands the view back to hers.
+- **The park it rests on has its people in it from the first frame**: they stand before the first frame of the
+  day (`ParkPeople::dress()`, `docs/CITY.md`, "Life on the streets") and are drawn with the scenery prepared
+  round the park, and the same people stand when the shot hands her the view, none added and none taken away.
+- **The camera rests on the park for `REST_SECONDS` (2 s), counted from when the picture is whole** (inbox #2355
+  in woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's
+  `IN_SECONDS` first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels
+  at one speed, `TRAVEL_SPEED` (300 px a second, about two and a half times her walk), however long the way is**
+  (inbox #2493 in mossy-lark), so a longer way takes longer. Her door's own sequence is held once, by every
+  day's (above). The shot has a view of its own, retired as play begins, which hands the view back to her
+  camera.
 - **The shot ends on the picture play begins with, to the pixel, centred on where play begins** (inbox #2078 in
-  dappled-otter, inbox #2099 in tiny-swan, inbox #2742 in amber-marten): the sidewalk below her door, the door in the picture above it. Her own camera
-  rests there with no look-ahead from before the shot begins (`DoorStepOut.wait_behind()`), and the line ends on
-  that camera's screen centre, its limits applied. The camera stands still while she comes out to the middle of its picture
-  and is hers without a movement. It goes to her softly with her own first step (`Stroller.release_camera_focus()`),
-  its look-ahead easing in after that; a step the game leads her brings none.
+  dappled-otter, inbox #2099 in tiny-swan, inbox #2742 in amber-marten): the sidewalk below her door, the door
+  in the picture above it. Her own camera rests there with no look-ahead from before the shot begins
+  (`StepOut::wait_behind()`), and the line ends on what that camera shows in its middle. The camera stands still
+  while she comes out to the middle of its picture and is hers without a movement. It goes to her softly with
+  her own first step (`HerOrder::ReleaseCameraFocus`), its look-ahead easing in after that; a step the game
+  leads her brings none.
 - **Her door opens, she comes out, and the door shuts** (inbox #2081 in dappled-otter), as at every day's start (above),
   the shot's view held until she stands where play begins. A press on the way back cuts the view to her door, the
   street in that picture already laid and peopled, and she comes out of it all the same; a press then has her stand where
   play begins at once.
-- **Cars drive the pan for most of its travel, and none is in the home block's picture from the
-  moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
-  the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
-  outruns traffic (it travels faster than the fastest car), so a
-  car is in it for a second or two: the morning's own density leaves most of the pan with none. So the shot supplies cars.
-  **Laid out once**: the camera's way is known when the shot begins (`CameraWay`, `OpeningShot.way_past_the_cars()`), and so
-  are the lanes and how fast a car goes, so under the black the whole way's cars are laid out
-  (`Crowd.seat_cars_for_the_shot()`, `PanTimetable`): for every fifth of a second, cars that are in the picture then, up to
-  `PLANNED_AT_A_MOMENT` (5), each drawn on a stretch of its lane where a car may be put down today (`LanePlaces`),
-  driving straight on over open road, on a road that does not lead to the picture the shot ends on in the time left,
-  and never where the patch below would park it before the view has it. **Put down as its moment comes**: the ones the way
-  begins with stand before the first frame, and each later one is put down out of sight (`UNSEEN_ROOM` outside the view),
-  short of a junction, as late as that allows. What nobody can know ahead is asked then, once: whether fewer than
-  `CARS_IN_VIEW` (2) of the shot's cars will be in view as it comes in, and whether another car is on the spot or in
-  the junction. A car left out is not looked for again; a later one of the timetable stands for the same seconds, and one
-  that a hold takes or a light keeps back is made up for the same way. A car that has been through the picture goes, out of
-  sight. **Kept out of the picture**: the picture the shot ends on, her own camera's
-  view, and every place a car could drive to it from in the time left, at the fastest a car goes and
-  with `CAR_PATCH_ROOM` over (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
-  (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
-  of sight of the box's own centre, so the box moves first). That drive is measured by road, across and
-  then along (`HeldGround`), so a street the view travels a block or two aside from her home keeps its
-  cars, which have the corner to go round. The patch shrinks to the picture as the
-  hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
-  it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
-  view is left driving, so nothing appears or vanishes in view.
-  **What it does not promise**: the view is on the picture for the shot's last two seconds or so, when no
-  car can be in it, and a seated car's road is predicted as a straight line, so a car that turns is
-  not where it was placed for. **At the hand-over every car seated for the shot goes**
-  (`Crowd.let_go_of_the_shot_cars()`: in sight or not, since the crowd's radius reaches past her
-  screen and one left just off it would drive into her first picture while the door stands open), and
-  with it the timetable and the crowd's questions to the shot, which is freed a moment later. The cars standing in her first picture are parked first
-  (`Crowd.park_cars_in()`), so a skip, which reaches the hand-over from the middle of the pan,
-  leaves none at her door. Then the whole city's hold takes over (`Crowd.hold_new_cars()`, which
-  replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
-  goes on. `StrollerFocus` replaces the shot's focus when she is handed to the crowd at
-  play's start (`WorldSimulation.meet_her()`).
+- **Cars drive the pan for most of its travel, and none is in the home block's picture from the moment it comes
+  into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows the shot's camera (the
+  crowd is told where the shot looks), and the view outruns traffic (it travels faster than the fastest car), so
+  a car is in it for a second or two: the morning's own density leaves most of the pan with none. So the shot
+  supplies cars. **Laid out once**: the camera's way is known when the shot begins (`CameraWay`,
+  `Day::way_of_the_shot()`), and so are the lanes and how fast a car goes, so under the black the whole way's
+  cars are laid out (`seat_cars_for_the_shot()`, `PanTimetable`): for every fifth of a second, cars that are in
+  the picture then, up to `PLANNED_AT_A_MOMENT` (5), each drawn on a stretch of its lane where a car may be put
+  down today (`LanePlaces`), driving straight on over open road, on a road that does not lead to the picture the
+  shot ends on in the time left, and never where the patch below would park it before the view has it. **Put
+  down as its moment comes**: the ones the way begins with stand before the first frame, and each later one is
+  put down out of sight (`UNSEEN_ROOM` outside the view), short of a junction, as late as that allows. What
+  nobody can know ahead is asked then, once: whether fewer than `CARS_IN_VIEW` (2) of the shot's cars will be in
+  view as it comes in, and whether another car is on the spot or in the junction. A car left out is not looked
+  for again; a later one of the timetable stands for the same seconds, and one that a hold takes or a light
+  keeps back is made up for the same way. A car that has been through the picture goes, out of sight. **Kept out
+  of the picture**: the picture the shot ends on, her own camera's view, and every place a car could drive to it
+  from in the time left, at the fastest a car goes and with `CAR_PATCH_ROOM` over (`car_patch()`), is held for
+  new cars from the first frame and on every step (`hold_new_cars()`, handed on through `SceneNews::HoldCarsOn`;
+  the hold parks the cars out of sight of the box's own centre, so the box moves first). That drive is measured
+  by road, across and then along (`HeldGround`), so a street the view travels a block or two aside from her home
+  keeps its cars, which have the corner to go round. The patch shrinks to the picture as the hand-over nears, a
+  car outside it cannot reach the picture in time, and a car out of sight inside it is parked, a seated car
+  being let go of rather than parked for later. A car in view is left driving, so nothing appears or vanishes in
+  view. **What it does not promise**: the view is on the picture for the shot's last two seconds or so, when no
+  car can be in it, and a seated car's road is predicted as a straight line, so a car that turns is not where it
+  was placed for. **At the hand-over every car seated for the shot goes** (`let_go_of_the_shot_cars()`: in sight
+  or not, since the crowd's radius reaches past her screen and one left just off it would drive into her first
+  picture while the door stands open), and with it the timetable and the crowd's questions to the shot, which is
+  freed a moment later. The cars standing in her first picture are parked first (`park_cars_in()`), so a skip,
+  which reaches the hand-over from the middle of the pan, leaves none at her door. Then the whole city's hold
+  takes over (`hold_new_cars()`, which replaces the patch's), the day's own cars in view drive on and leave, and
+  the car-free start above goes on. Her view replaces the shot's when she is handed to the crowd at play's
+  start.
 - **As many people walk the streets of the way as walk a street in play, and none comes or goes in view** (inbox
-  #2566 in fluffy-koala). The camera outruns the walkers too, so left to re-enter at the edge of the crowd's box they
-  would never reach the picture as it travels, and would all gather where it stops. So while the shot runs **the
-  walkers belong to the ground** (`Crowd.seat_walkers_for_the_shot()`): under the black every street of the box gets
-  its people, and from then on each piece of street gets its own when the box comes to it, well before it is in view,
-  as many as a morning puts on it (`StreetsComingIn`: a street's share by how busy it is). A walker the box has left
-  waits where it is to be seated again (`CrowdField.outrun_the_walkers()`), and a few are made over the day's count
-  while none is free. At the hand-over a walker re-enters at the edge again and those over the count go, out of sight
-  only (`Crowd.let_go_of_the_shot_walkers()`). **Nobody walks where she comes out**: the crowd goes round the sidewalk
-  below her door (`CityMap.doorstep_tiles()`) until she has walked off it, so nobody walks into her while she still
-  stands where the game put her (`DoorstepHold`). A skip cuts the view, so the box goes to her with it
-  and everybody is placed anew there (`Crowd.place_the_walkers_anew()`).
-- **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked
-  vehicles, works, closures, stalls and people of the day's events, the lesson's own first, each at its
-  place and past its warning, as she meets it that morning. Her streaming leaves them out of the world, since
-  she is at her door, so `ShotEvents` (`EventManager.show_along()`) stands a figure of each for the shot
-  alone: what the first picture holds stands before its first frame, the park's squirrels among it (inbox
-  #2088 in freckled-owl), and the rest is met by a front that runs 1.5 seconds before the camera on the same
-  way and is stood while still out of its sight, one a tick, so nothing comes into view or goes in it. A
-  figure is taken down once the camera has left it as far behind as she leaves a streamed event.
-  The first picture's stand before the crowd's people and cars are put down, so nobody is put on their ground.
-  **What her walk will be sent on the way is there too**: the lesson's dog walker, whom the director sends
-  and no plan of the day holds, comes down his street from its far end
-  (`EventDirector.what_the_route_will_send()`, which draws and spends nothing), and she is sent him as she
-  would have been. Where along the street he is when she meets him is her walk's to decide, and so is
-  everything her bag hands out off the route and on her walk home: none of that is in the shot.
-  **The day is not touched by it.** A plan is only read, and a unit of the day's locations that has not drawn
-  is worked out and not recorded; a figure charges nothing, notices nobody, is not in the day's live events
-  and says nothing to the run log or the counter. So she meets each new, at its place and its beginning, a
-  dog walker too. At the shot's end or a skip every figure goes, all of them out of her first picture; what
-  stands round her door is the day's own and stays, and has run since the title as the rest of the street
-  there has. The tutorial park has its group on every
-  city: where it has no open grass tile three tiles in, `DawnAmbient` stands the group two tiles in
-  (`SQUIRRELS_LEAST_INSET_TILES`, the nearest that still leaves the group's own ground inside the
-  calm ground), which every tutorial park has, on the days the shot plays (`DaySpec.opens_on_a_shot()`)
-  and in that park only: every other park keeps the inset of three, and its group. That park's people
-  stand clear of the group (`EventManager.ambient_ground()`, asked of that park's ground and handed to
-  `City.people_the_parks()`): the people yield, since the animals' place is the day's and theirs is
-  the city's, and every other park's people stand where they stood before. The group leaves that park
-  a bench with somebody on it: `DawnAmbient` draws its tile from the park's open lawn, where no bench
-  stands (`ParkFurniture.is_on_the_open_lawn()`).
-- **A morning fade takes the title into the park** (inbox #2098 and #2102 in tiny-swan). A new
-  game's press on the title starts a fade (`MorningFade`, `src/day/morning_fade.gd`, timed by
-  `MorningFadeClock`, `src/day/morning_fade_clock.gd`) that runs in two phases: the title goes to
-  black over `OUT_SECONDS` (0.4 s), then the park comes up from black over `IN_SECONDS` (1.2 s), the
-  cover turning from black to a warm morning colour by half way and falling to nothing, so the picture
-  ends as it normally looks and no tint is ever laid over one already showing normally. Under the black,
-  once it is whole, the title closes and the shot begins, so the park's first frame, its cars, its
-  squirrels and its scenery are all in place before any of it shows and nothing appears during the fade;
-  the camera holds still until the park has come up whole, and for its rest after that.
-  A press that skips the shot lands on the normal picture at once. A press on the title while it goes
-  to black starts nothing twice and skips nothing, since no shot is running yet. The fade holds no
-  clock of the day and no input: play begins on the frame it would without it. A resumed day 1's cut
-  from its brief to the shot, a retry, a checkpoint and any later day have no fade.
-- **She appears where stepping out of her door facing south puts her, on every day, and the game
-  walks her out on days 1 and 2** (inbox #2099 and #2101 in tiny-swan). Every day she is put down just
-  below the door, centred under it, half a tile below its foot on the first row of the two-tile notch her
-  door stands at the back of (`CityMap.stepping_out_position()`), facing south. The sidewalk below
-  the notch, `CityMap.doorstep_world_position()`, stays the anchor of everything else about her door's
-  street: the day's end, the flood from home, the routes and closures, the placements, the scenery kept
-  resident round her door. On the days that walk a tutorial route (`DaySpec.walks_the_tutorial()`, days 1
-  and 2) the game then leads her (`Stroller.lead()`) straight down at her walking pace onto the
-  sidewalk and turns her on the spot to the way the route goes (`TutorialRoute.facing_from()`)
-  before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`): the same walk that brings her out of
-  her door, before the day begins and with its clock still. A start with no door sequence (a rig's) has her
-  stand before the door and leads her down in the running day (`Main._step_her_out_of_the_door()`), the camera following. The developer's `--spawn`
-  starts her elsewhere and the walk, and day 1's shot, are left out. Every other day play begins before her door, she facing
-  south, and the view's look-ahead stays at nothing while she stands, so the view holds still, centred on her;
-  it eases in on her first step (turning on the spot is not one), as it does on days 1 and 2.
-- **The day does not run during the shot.** She is handed to the day once she stands where play begins, so the clock, the
-  save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
-  shot, because no HUD line's clock runs while the tree is paused.
+  #2566 in fluffy-koala). The camera outruns the walkers too, so left to re-enter at the edge of the crowd's box
+  they would never reach the picture as it travels, and would all gather where it stops. So while the shot runs
+  **the walkers belong to the ground** (`seat_walkers_for_the_shot()`): under the black every street of the box
+  gets its people, and from then on each piece of street gets its own when the box comes to it, well before it
+  is in view, as many as a morning puts on it (`StreetsComingIn`: a street's share by how busy it is). A walker
+  the box has left waits where it is to be seated again (`outrun_the_walkers()`), and a few are made over the
+  day's count while none is free. At the hand-over a walker re-enters at the edge again and those over the count
+  go, out of sight only (`let_go_of_the_shot_walkers()`). **Nobody walks where she comes out**: the crowd goes
+  round the sidewalk below her door (`CityMap::doorstep_tiles()`) until she has walked off it, so nobody walks
+  into her while she still stands where the game put her (`DoorstepHold`). A skip cuts the view, so the box goes
+  to her with it and everybody is placed anew there (`place_the_walkers_anew()`).
+- **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked vehicles,
+  works, closures, stalls and people of the day's events, the lesson's own first, each at its place and past its
+  warning, as she meets it that morning. Her streaming leaves them out of the world, since she is at her door,
+  so `ShotEvents` (`show_along()`) stands a figure of each for the shot alone: what the first picture holds
+  stands before its first frame, the park's squirrels among it (inbox #2088 in freckled-owl), and the rest is
+  met by a front that runs 1.5 seconds before the camera on the same way and is stood while still out of its
+  sight, one a tick, so nothing comes into view or goes in it. A figure is taken down once the camera has left
+  it as far behind as she leaves a streamed event. The first picture's stand before the crowd's people and cars
+  are put down, so nobody is put on their ground. **What her walk will be sent on the way is there too**: the
+  lesson's dog walker, whom the director sends and no plan of the day holds, comes down his street from its far
+  end (`what_the_route_will_send()`, which draws and spends nothing), and she is sent him as she would have
+  been. Where along the street he is when she meets him is her walk's to decide, and so is everything her bag
+  hands out off the route and on her walk home: none of that is in the shot. **The day is not touched by it.** A
+  plan is only read, and a unit of the day's locations that has not drawn is worked out and not recorded; a
+  figure charges nothing, notices nobody, is not in the day's live events and says nothing to the run log or the
+  counter. So she meets each new, at its place and its beginning, a dog walker too. At the shot's end or a skip
+  every figure goes, all of them out of her first picture; what stands round her door is the day's own and
+  stays, and has run since the title as the rest of the street there has. The tutorial park has its group on
+  every city: where it has no open grass tile three tiles in, the dawn's ambient placing
+  (`game/crates/dawn-phases/src/ambient.rs`) stands the group two tiles in (`LEAST_INSET_TILES`, the nearest
+  that still leaves the group's own ground inside the calm ground), which every tutorial park has, on the days
+  the shot plays (`DaySpec::opens_on_a_shot()`) and in that park only: every other park keeps the inset of
+  three, and its group. That park's people stand clear of the group (`ground_of_the_park_shown()`, asked of that
+  park's ground and handed to `ParkPeople::dress()`): the people yield, since the animals' place is the day's
+  and theirs is the city's, and every other park's people stand where they stood before. The group leaves that
+  park a bench with somebody on it: the dawn draws its tile from the park's open lawn, where no bench stands
+  (`ParkFurniture::is_on_the_open_lawn()`).
+- **A morning fade takes the title into the park** (inbox #2098 and #2102 in tiny-swan). A new game's press on
+  the title starts a fade (`MorningFade`, timed by `MorningFadeClock`, both in
+  `game/crates/day-flow/src/fade.rs`) that runs in two phases: the title goes to black over `OUT_SECONDS` (0.4
+  s), then the park comes up from black over `IN_SECONDS` (1.2 s), the cover turning from black to a warm
+  morning colour by half way and falling to nothing, so the picture ends as it normally looks and no tint is
+  ever laid over one already showing normally. Under the black, once it is whole, the title closes and the shot
+  begins, so the park's first frame, its cars, its squirrels and its scenery are all in place before any of it
+  shows and nothing appears during the fade; the camera holds still until the park has come up whole, and for
+  its rest after that. A press that skips the shot lands on the normal picture at once. A press on the title
+  while it goes to black starts nothing twice and skips nothing, since no shot is running yet. The fade holds no
+  clock of the day and no input: play begins on the frame it would without it. A resumed day 1's cut from its
+  brief to the shot, a retry, a checkpoint and any later day have no fade.
+- **She appears where stepping out of her door facing south puts her, on every day, and the game walks her out
+  on days 1 and 2** (inbox #2099 and #2101 in tiny-swan). Every day she is put down just below the door, centred
+  under it, half a tile below its foot on the first row of the two-tile notch her door stands at the back of
+  (`CityMap::stepping_out_position()`), facing south. The sidewalk below the notch,
+  `CityMap::doorstep_world_position()`, stays the anchor of everything else about her door's street: the day's
+  end, the flood from home, the routes and closures, the placements, the scenery kept resident round her door.
+  On the days that walk a tutorial route (`DaySpec::walks_the_tutorial()`, days 1 and 2) the game then leads her
+  (`HerOrder::Lead`) straight down at her walking pace onto the sidewalk and turns her on the spot to the way
+  the route goes (`TutorialRoute::facing_from()`) before the first press is hers (`StepOut`,
+  `game/crates/day-flow/src/step_out.rs`): the same walk that brings her out of her door, before the day begins
+  and with its clock still. A start with no door sequence (a rig's) has her stand before the door and leads her
+  down in the running day, the camera following. The developer's `--spawn` starts her elsewhere and the walk,
+  and day 1's shot, are left out. Every other day play begins before her door, she facing south, and the view's
+  look-ahead stays at nothing while she stands, so the view holds still, centred on her; it eases in on her
+  first step (turning on the spot is not one), as it does on days 1 and 2.
+- **The day does not run during the shot.** She is handed to the day once she stands where play begins, so the
+  clock, the save and the walking line wait for it: the walking line said at the title's choice waits whole
+  behind the shot, because no HUD line's clock runs while the day is paused.
 - **The window losing focus during it opens no pause over it** (the shot takes any key as its skip);
   the loss is remembered and the pause opens when she steps out and play begins. Like the walking
   line's wait for the end, this goes beyond the player's words and is open to overturn.
-- **The boot's first frame and the title rest on where she appears** (`CityMap.stepping_out_position()`,
-  just below her door): only the cut after the title's press moves the view.
+- **The boot's first frame and the title rest on where she appears** (`CityMap::stepping_out_position()`, just
+  below her door): only the cut after the title's press moves the view.
 
 ## The world near you
 
