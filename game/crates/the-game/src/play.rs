@@ -5,6 +5,7 @@ use crate::evening::day_over;
 use crate::events::AmongTheOthers;
 use crate::kept_run::{Due, told_of};
 use crate::people::{Streets, seen_from};
+use crate::run_log::{RunLog, Watched};
 use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
@@ -58,6 +59,8 @@ pub struct Plays {
     pub clock: Rc<dyn WorkClock>,
     /// How many steps the city stood there before the day was put down in it, with nobody out. The scenery's clock ran.
     pub steps_before: u32,
+    /// The log the run writes, open where this run keeps one.
+    pub log: RunLog,
 }
 
 /// She and the camera as a recorded walk had them, handed in in place of her own step and of the camera's.
@@ -160,6 +163,7 @@ pub struct Play {
     orders: HerOrders,
     carried_out: HerOrders,
     trace: RunTrace,
+    log: RunLog,
     /// The pictures the log has been told that no sheet has.
     named_as_missing: Vec<String>,
     /// Filled anew for each picture.
@@ -278,6 +282,7 @@ impl Play {
             orders: Vec::new(),
             carried_out: Vec::new(),
             trace,
+            log: plays.log,
             named_as_missing: Vec::new(),
             list,
             ahead: DrawList::default(),
@@ -296,6 +301,7 @@ impl Play {
             has_been_met: is_on_her_walk,
             dawned_at,
         };
+        play.log_the_walk_that_begins();
         play.begin_to_think();
         match plays.opens {
             Opens::AtTheTitle => {}
@@ -322,6 +328,7 @@ impl Play {
         self.told_before
             .extend(self.told.drain(..).skip(self.handed_on));
         self.handed_on = 0;
+        self.log.a_step_begins();
         self.carried_out.clear();
         self.moved = Moved::default();
         let mut pause = self.pause();
@@ -361,6 +368,9 @@ impl Play {
                 if turned_home && self.end().is_none() {
                     self.with_the_events(Events::owe_the_return);
                 }
+            }
+            if self.told.len() > told_before {
+                self.with_the_log(|log, watched, _, told, trace| log.hear(watched, told, trace));
             }
         }
         if pause == Pause::No && self.end().is_some() {
@@ -448,7 +458,9 @@ impl Play {
             }
             StepPart::Events => {
                 self.day.look();
+                let told_before = self.told.len();
                 self.with_the_events(|events, among| events.step(delta, among));
+                self.say_what_the_crowd_gives_her(told_before);
                 self.stand_the_heaps_anew();
             }
             StepPart::Contact => self.with_the_events(|events, among| events.touch(delta, among)),
@@ -488,9 +500,50 @@ impl Play {
             StepPart::CarFreeStart
             // Nobody is there yet who steps in these.
             | StepPart::BuildingClock
-            | StepPart::ToldIsRead
-            | StepPart::Observers => {}
+            | StepPart::ToldIsRead => {}
+            StepPart::Observers => self.see_the_step(delta),
         }
+    }
+
+    /// An event that bumps her has told nothing of the crowd, which it cannot ask: what the crowd gives her then is said
+    /// before the crowd goes on.
+    fn say_what_the_crowd_gives_her(&mut self, told_before: usize) {
+        let place = self.day.her.now().place;
+        for told in &mut self.told[told_before..] {
+            if let Told::CrowdBumped(_, given @ None) = told {
+                let each = self.people.sources().sources_at(&self.city.now(), place);
+                *given = Some(each.iter().fold(0.0, |sum, (_, rate)| sum + rate));
+            }
+        }
+    }
+
+    /// Lends the log what it watches a walk with.
+    fn with_the_log(
+        &mut self,
+        call: impl FnOnce(&mut RunLog, Watched<'_>, &RunConfig, &[Told], &mut RunTrace),
+    ) {
+        let watched = Watched {
+            city: &self.city,
+            now: self.city.now(),
+            day: &self.day,
+            events: &self.events,
+            people: &self.people,
+            run: &self.run,
+        };
+        let (config, told) = (&self.config, &self.told);
+        call(&mut self.log, watched, config, told, &mut self.trace);
+    }
+
+    /// A day is planned and she stands where it begins.
+    fn log_the_walk_that_begins(&mut self) {
+        self.with_the_log(|log, watched, config, _, trace| {
+            log.a_walk_begins(watched, config, trace);
+        });
+    }
+
+    /// [`StepPart::Observers`].
+    fn see_the_step(&mut self, delta: f64) {
+        self.with_the_log(|log, watched, _, told, trace| log.see(watched, told, delta, trace));
     }
 
     /// The crews and the sheets she tears.
@@ -644,9 +697,23 @@ impl Play {
         &self.run
     }
 
-    /// The run alone, for the city it goes on in.
-    pub fn into_run(self) -> RunState {
-        self.run
+    /// The run and its log, for the city it goes on in.
+    pub fn into_run(mut self) -> (RunState, RunLog) {
+        self.write_down();
+        (self.run, self.log)
+    }
+
+    /// The log of this run, for what the page alone knows.
+    pub fn log_mut(&mut self) -> &mut RunLog {
+        &mut self.log
+    }
+
+    /// Puts into the log what was noted since. **Not while the next day dawns behind the evening's screen**: its lines stand
+    /// under its own header.
+    fn write_down(&mut self) {
+        if self.dawning.is_none() {
+            self.log.take(&mut self.trace);
+        }
     }
 
     /// What of everything lands on her now, for the carets and the halos of the steps that come: done once a picture, before
@@ -877,22 +944,20 @@ impl Play {
         self.city.ground.harbor()
     }
 
-    /// What was noted since the last call, a line each, for the log: asked in every picture, in most of which it is nothing. A
-    /// picture no sheet has is named once in a run.
-    pub fn take_notes(&mut self) -> Vec<String> {
-        let notes = self.trace.take().into_iter();
-        let mut lines: Vec<String> = notes
-            .map(|note| format!("{} {}", note.kind, note.text))
-            .collect();
+    /// The lines of the log since the last call: asked in every picture, in most of which there are none. A picture no sheet
+    /// has is named once in a run.
+    pub fn take_lines(&mut self) -> Vec<String> {
+        self.write_down();
         let missing = self.city.things.missing_pictures().iter();
         let missing = missing.chain(self.city.park_people.missing_pictures());
         for name in missing {
             if !self.named_as_missing.contains(name) {
                 self.named_as_missing.push(name.clone());
-                lines.push(format!("no sheet has the picture {name}"));
+                self.log
+                    .note_of_the_page(&format!("no sheet has the picture {name}"));
             }
         }
-        lines
+        self.log.take_lines()
     }
 }
 

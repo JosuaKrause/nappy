@@ -52,6 +52,7 @@ street-judge.workspace = true
 street-things.workspace = true
 text-and-menus.workspace = true
 the-event-manager.workspace = true
+the-run-log.workspace = true
 water-and-edge.workspace = true
 
 [dev-dependencies]

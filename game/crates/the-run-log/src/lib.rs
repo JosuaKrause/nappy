@@ -27,5 +27,5 @@ mod tests;
 
 pub use book::Book;
 pub use gate::keeps_a_log;
-pub use keeping::Keeping;
+pub use keeping::{Keeping, is_a_name_of_the_log};
 pub use observer::{BadgeSeen, Observer, Strands, Walk};

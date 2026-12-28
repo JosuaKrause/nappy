@@ -628,6 +628,7 @@ dependencies = [
  "street-things",
  "text-and-menus",
  "the-event-manager",
+ "the-run-log",
  "water-and-edge",
 ]
 

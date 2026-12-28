@@ -28,6 +28,7 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
   play WALK OUT        Plays the walk of a recording again and writes OUT, which may not be there yet.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
+    --log FILE         Writes the lines of the run's log to FILE, as record.sh --log writes the old game's.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
   answers              Prints the table of the questions that are written down, as game/recordings/steps/answers.tsv has
                        it.
@@ -229,11 +230,19 @@ fn play_file(
     game: Option<&mut dyn Game>,
     out: &mut dyn Write,
 ) -> Result<u8, Refusal> {
-    let taken = take("play", words, &["--by", "--whole"], &["--by"])?;
+    let taken = take(
+        "play",
+        words,
+        &["--by", "--whole", "--log"],
+        &["--by", "--log"],
+    )?;
     let mut moved_by = MovedBy::Places;
     let mut whole = Vec::new();
+    let mut log_to = None;
     for (flag, value) in taken.flags {
-        if flag == "--by" {
+        if flag == "--log" {
+            log_to = Some(value);
+        } else if flag == "--by" {
             moved_by = MovedBy::of_word(value)
                 .ok_or_else(|| Refusal::Words(format!("--by takes `keys` or `places`: {value}")))?;
         } else {
@@ -251,6 +260,10 @@ fn play_file(
             // It was made here a moment ago, and half of it would only stand in the way of the next try.
             let _ = std::fs::remove_file(to);
         })?;
+    if let Some(log_to) = log_to {
+        let log = game.log().join("\n") + "\n";
+        std::fs::write(log_to, log).map_err(|error| in_file(log_to, error))?;
+    }
     writeln!(
         out,
         "{to}: {played} of the walk's {} steps",

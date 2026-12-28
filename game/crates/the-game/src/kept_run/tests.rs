@@ -15,6 +15,14 @@ struct Around {
 }
 
 impl Around {
+    /// What it noted for the log since this was asked last.
+    fn notes(&mut self) -> Vec<String> {
+        let notes = self.kept.notes().take().into_iter();
+        notes
+            .map(|note| format!("{} {}", note.kind, note.text))
+            .collect()
+    }
+
     fn with(store: FakeStore) -> Self {
         let config = RunConfig::parse(&[], "", false, false, None, false);
         let build = BuildInfo {
@@ -96,7 +104,7 @@ fn a_day_the_page_was_closed_in_costs_its_nerve_and_the_file_waits_for_the_dawn(
     assert!(taken_up.cost_a_nerve && taken_up.writes_the_dawn);
     assert_eq!(around.saved().map(str::to_owned), before);
     assert_eq!(around.page.counts, ["nappy-run-resumed-day-5"]);
-    assert!(around.page.lines[0].starts_with("nerve spent a nerve on day 5"));
+    assert!(around.notes()[0].starts_with("nerve spent a nerve on day 5"));
 }
 
 #[test]
@@ -213,7 +221,7 @@ fn a_change_the_browser_keeps_shows_the_disk_until_it_answered_and_a_while_after
         "save wrote the save (day under way)",
         "save the browser kept the save",
     ];
-    assert_eq!(around.page.lines, lines);
+    assert_eq!(around.notes(), lines);
 }
 
 /// A window in which nothing is kept: she plays on, the disk is struck through, and the log has the browser's own words.
@@ -226,7 +234,7 @@ fn a_change_the_browser_refuses_is_said_once() {
     assert_eq!(sign(&around), ["ui/save_unavailable"]);
     around.settle(false, Some("it is full"));
     let refused = |line: &&String| line.contains("did not keep the save (it is full)");
-    assert_eq!(around.page.lines.iter().filter(refused).count(), 1);
+    assert_eq!(around.notes().iter().filter(refused).count(), 1);
 }
 
 #[test]

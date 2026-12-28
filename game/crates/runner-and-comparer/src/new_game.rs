@@ -15,7 +15,7 @@ use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPla
 use rows::RunConfig;
 use std::rc::Rc;
 use the_game::{
-    City, Made, Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, Shown, StandsStill,
+    City, Made, Opens, Placed, Play, Plays, RunLog, STEPS_BEFORE_THE_FIRST_DAY, Shown, StandsStill,
     run_config, run_of,
 };
 
@@ -147,10 +147,13 @@ impl Game for NewGame {
             run_of_a_save(&saved)?
         };
         let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
+        let mut log = RunLog::default();
+        log.open(false, "-", "-", &config);
         let plays = Plays {
             opens: Opens::OnHerWalk,
             clock: Rc::new(StandsStill),
             steps_before: STEPS_BEFORE_THE_FIRST_DAY,
+            log,
         };
         self.shown = Some(Shown::new(&config, &made));
         let play = Play::begin(plays, config, made, run, city, &query);
@@ -179,6 +182,10 @@ impl Game for NewGame {
         let shown = shown.expect("made with the day");
         shown.follow(self.delta, play);
         play.end().is_none()
+    }
+
+    fn log(&mut self) -> Vec<String> {
+        self.play.as_mut().map_or_else(Vec::new, Play::take_lines)
     }
 
     fn tell(&self, book: &mut StepBook) {

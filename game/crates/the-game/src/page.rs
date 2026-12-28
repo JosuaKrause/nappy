@@ -3,6 +3,7 @@
 use crate::front::{Front, Laid, Stands, lay_the_picture, paper};
 use crate::kept_run::{KeptRun, counted};
 use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
+use crate::run_log::RunLog;
 use crate::{City, Made, Opens, Play, Plays, comers, run_config};
 use base::screen::DESIGN_SIZE;
 use base::{BuildInfo, Rect, RunTrace, THE_NEW_GAME_HAS_TAKEN_OVER, tuning};
@@ -11,13 +12,14 @@ use facts::RunState;
 use paint::card::CardWork;
 use paint::{DrawList, SheetId};
 use painter::Painter;
-use ports::{Key, ScreenFit, ScreenInput, StartMoment, Told, WorkClock};
+use ports::{Key, ScreenFit, ScreenInput, StartMoment, Store, Told, WorkClock};
 use rows::controls_mode::Mode;
 use rows::{EventCatalogue, RunConfig};
 use saves_and_counts::{Gate, TakenUp, old_file_to_ask_for};
 use screens::Pressed;
 use shell::{Asks, Clock, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
+use the_run_log::{Keeping, keeps_a_log};
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
 pub const FILES: [&str; 1] = ["pictures.txt"];
@@ -91,8 +93,15 @@ pub struct Page {
     seed: i64,
     /// What is there again after the page was closed.
     kept: KeptRun,
-    /// The run, from its beginning until there is a city to play it in.
+    /// The run, from its beginning until there is a city to play it in, and its log.
     run: Option<RunState>,
+    log: RunLog,
+    /// Where the browser keeps the log of the open run, `None` where this page keeps none.
+    keeping: Option<Keeping>,
+    /// What the page alone knows, a line each, until the log takes it.
+    page_notes: Vec<String>,
+    /// The build, as a file names it.
+    build: String,
     /// What became of the saved run this city was made for, `None` for a run that is new or goes on.
     taken_up: Option<TakenUp>,
     /// The sheet of who walks.
@@ -178,6 +187,10 @@ impl Page {
             comers: None,
             kept: KeptRun::new(&BUILD, build.to_owned(), &config, gate),
             run: None,
+            log: RunLog::default(),
+            keeping: None,
+            page_notes: Vec::new(),
+            build: build.to_owned(),
             taken_up: None,
             config,
             made: Rc::new(made),
@@ -220,6 +233,45 @@ impl Page {
         };
         self.run = Some(run);
         self.taken_up = taken_up;
+        self.log = RunLog::default();
+        self.keeping = None;
+        if keeps_a_log(&self.config, true) {
+            // The shell's time is a file's name; the log's is the old game's.
+            let mut stamp = (lent.time_of_day)();
+            if let Some(at) = stamp.find('T') {
+                let time = stamp.split_off(at).replace('-', ":");
+                stamp += &time;
+            }
+            self.log.open(true, &stamp, &self.build, &self.config);
+            self.keeping = Some(Keeping::open(&*lent.store));
+        }
+        self.write_the_log(None, lent);
+    }
+
+    /// What was noted since goes into the log of the run that is open, and from there to the page and the browser's store.
+    fn write_the_log(&mut self, play: Option<&mut Play>, lent: &mut Lent<'_>) {
+        let mut lines = match play {
+            Some(play) => {
+                let mut lines = play.take_lines();
+                note(play.log_mut(), &mut self.page_notes, self.kept.notes());
+                lines.append(&mut play.log_mut().take_lines());
+                lines
+            }
+            None => {
+                note(&mut self.log, &mut self.page_notes, self.kept.notes());
+                self.log.take_lines()
+            }
+        };
+        if self.keeping.is_none() {
+            // With no log the page's own list is all there is to save.
+            lines.append(&mut self.page_notes);
+        }
+        for line in &lines {
+            lent.page.log(line);
+        }
+        if let Some(keeping) = &mut self.keeping {
+            keeping.keep(lent.store, &lines);
+        }
     }
 
     /// What the play told and owes since this was asked last goes to whoever keeps it.
@@ -280,9 +332,7 @@ impl Page {
                 let seed = run.header().run_seed();
                 let city = City::of_a_seed(seed, &self.config, &self.made, &mut trace)
                     .unwrap_or_else(|why| panic!("{why}"));
-                for note in trace.take() {
-                    lent.page.log(&format!("{} {}", note.kind, note.text));
-                }
+                self.log.take(&mut trace);
                 let made = Rc::clone(&self.made);
                 let again = self.leads_to.take();
                 let opens = if again == Some(Anew::ItsCheckpoint) {
@@ -296,6 +346,7 @@ impl Page {
                     opens,
                     clock: Rc::clone(&self.clock),
                     steps_before: STEPS_BEFORE_THE_FIRST_DAY,
+                    log: std::mem::take(&mut self.log),
                 };
                 let mut play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
                 if self.taken_up.is_some_and(|run| run.writes_the_dawn) {
@@ -321,17 +372,16 @@ impl Page {
                 if !left {
                     return Stage::Laying(play);
                 }
-                for line in self.made.problems().iter().chain(&play.take_notes()) {
-                    lent.page.log(line);
-                }
+                self.page_notes.extend_from_slice(self.made.problems());
                 lent.loading.say("the city", 1, 1);
                 lent.figures.reach("the_city_is_made", *lent.now);
                 let sheets = play.sheets_in_view();
                 lent.sheets.need(&sheets, *lent.now);
                 let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
                 let names: Vec<&str> = names.collect();
-                lent.page
-                    .log(&format!("the first picture needs {}", names.join(", ")));
+                self.page_notes
+                    .push(format!("the first picture needs {}", names.join(", ")));
+                self.write_the_log(Some(&mut play), lent);
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
                 Stage::Waiting(play)
@@ -372,12 +422,14 @@ impl Page {
                 self.play_on(&mut play, true, lent);
                 if let Some(leads_to) = self.leads_to {
                     self.front = front_of(&self.config, &self.controls);
-                    let run = play.into_run();
+                    let (run, log) = play.into_run();
+                    self.log = log;
                     match leads_to {
                         Anew::ARun => {
                             self.restarted_at = Some(*lent.now);
                             self.kept
                                 .throw_away(&run, (&mut *lent.store, &mut *lent.page));
+                            self.write_the_log(None, lent);
                             self.begin_a_run(lent);
                         }
                         Anew::ItsCheckpoint => {
@@ -414,7 +466,6 @@ impl Page {
                     play.stand_still();
                     break;
                 }
-                let was_over = play.end().is_some();
                 let keys = self.controls.her_keys(play.config().ground_rule());
                 if keys.way != base::Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
@@ -425,10 +476,6 @@ impl Page {
                 self.front.hear(play);
                 if play.told().contains(&Told::LetOutOfTheHold) {
                     self.controls.stand_still_after_the_hold();
-                }
-                if let Some(end) = play.end().filter(|_| !was_over) {
-                    lent.page
-                        .log(&format!("the day is over: {:?} {}", end.result, end.cause));
                 }
             }
             play.stock_the_street();
@@ -462,10 +509,8 @@ impl Page {
                 lent.figures.note(what, many as f64);
             }
             self.arrival.pass(lent.turn.seconds);
-            for line in play.take_notes() {
-                lent.page.log(&line);
-            }
             self.keep(play, lent);
+            self.write_the_log(Some(play), lent);
         }
         play.work_ahead();
         let from = (lent.clock)();
@@ -690,6 +735,16 @@ impl Page {
     }
 }
 
+/// What the page and the save noted goes into an open log.
+fn note(log: &mut RunLog, of_the_page: &mut Vec<String>, of_the_save: &mut RunTrace) {
+    if log.is_open() {
+        for line in of_the_page.drain(..) {
+            log.note_of_the_page(&line);
+        }
+    }
+    log.take(of_the_save);
+}
+
 /// The screens, whose words say how she is steered.
 fn front_of(config: &RunConfig, controls: &Controls) -> Front {
     let mut front = Front::new(config);
@@ -712,11 +767,9 @@ impl shell::Game for Page {
     fn picture(&mut self, lent: &mut Lent<'_>) {
         // The shell lends it in the first picture alone.
         if let Some(fault) = lent.fault {
-            lent.page.log(&fault.line());
+            self.page_notes.push(fault.line());
         }
-        for problem in lent.sheets.take_problems() {
-            lent.page.log(&problem);
-        }
+        self.page_notes.extend(lent.sheets.take_problems());
         self.kept.step(lent.turn.seconds);
         self.kept.settle(lent.settled, lent.page);
         // Before the picture's own sheets are named, which stay the last that are.
@@ -727,6 +780,10 @@ impl shell::Game for Page {
             .expect("put back at the end of each picture");
         let stage = self.go_on(stage, lent);
         self.stage = Some(stage);
+    }
+
+    fn log_file(&self, store: &dyn Store) -> Option<String> {
+        self.keeping.as_ref().map(|keeping| keeping.file(store))
     }
 
     fn surface_is_new(&mut self) {

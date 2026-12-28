@@ -252,7 +252,7 @@ fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
 
 impl Desk {
     fn take_what_was_kept(&mut self, picture: usize, kept: &mut Vec<KeptThen>) {
-        for (name, text) in self.browser.changes.borrow_mut().drain(..) {
+        for (name, text) in self.browser.changes_of_the_save() {
             assert_eq!(name, SAVE);
             let what = if text.is_some() { "save" } else { "gone" };
             kept.push(KeptThen {

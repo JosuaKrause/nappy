@@ -500,6 +500,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
   `switched routes` stay), `plan regions:`, `plan hint shows left:`, a thought bubble's `obsolete`, `seen` and
   `taken down`, `replaced` or `withheld` lines (the line as it goes up stays), and the second of two
   identical `nerve` lines that name the run's mode.
+- **One kind of line is its own, `page`**: what the page alone knows. A picture that did not load, one no sheet has, what
+  the first picture is drawn from, and the fault that stopped the page before.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
 - **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
   `?telemetry=1` is asked of it only from then on.

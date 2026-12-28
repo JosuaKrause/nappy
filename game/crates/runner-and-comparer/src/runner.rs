@@ -23,6 +23,11 @@ pub trait Game {
 
     /// Says everything about the step just taken, every group of [`crate::GROUPS`] once.
     fn tell(&self, book: &mut StepBook);
+
+    /// The lines of the run's log since this was asked last.
+    fn log(&mut self) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// What a step is handed. In the last step of a recording, where the day ended before she took hers, it is what the step

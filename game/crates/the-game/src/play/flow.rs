@@ -336,6 +336,7 @@ impl Play {
             what_ended_the_day(&over, &loss)
         };
         self.loss_behind = behind;
+        self.log.take(&mut self.trace);
         let mut news = Vec::new();
         let end = finish_day(
             &mut self.day.flow,
@@ -352,6 +353,10 @@ impl Play {
         let Some(end) = end else {
             return;
         };
+        let reason = end.loss_reason().to_owned();
+        self.with_the_log(|log, watched, _, told, trace| {
+            log.the_day_ends(watched, told, &reason, trace);
+        });
         self.run
             .facts_mut()
             .set_last_day_seconds(end.lasted_seconds());
@@ -550,6 +555,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
+        self.log_the_walk_that_begins();
         self.begin_to_think();
         self.begin_the_morning(false);
     }
