@@ -71,7 +71,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="write nothing, and fail where the file is another")
     asked = parser.parse_args()
-    bake = subprocess.run([str(BAKER), "--without-godot"], capture_output=True, text=True, check=False)
+    bake = subprocess.run([str(BAKER), "--without-godot", "--force"], capture_output=True, text=True, check=False)
     if bake.returncode != 0:
         sys.stderr.write(bake.stdout + bake.stderr)
         print("picture_sizes.py: the sheets could not be baked", file=sys.stderr)
