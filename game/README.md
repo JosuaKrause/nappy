@@ -32,7 +32,28 @@ tools/game.sh check crowd      # the same for one crate
 tools/game.sh test crowd       # its tests alone
 ```
 
-The game in a browser, and the shell tried out alone:
+The game played and photographed:
+
+```sh
+tools/game.sh serve --open                                  # builds what is stale, serves it, opens the browser
+tools/game.sh serve --day 6 --seed 4711 --invincible        # the old game's flags, as words of the address
+tools/game.sh shot door.webp 4 --seed 4242 --walk 2s3e      # one still from a headless Chrome
+```
+
+`serve` and `shot` build the page where its code or pictures have changed (`--no-build` takes it as it is), serve a
+copy of it to this machine alone. `--help` of each lists the flags
+it takes; one the page does not act on yet is refused.
+
+**What a Mac needs for them**, beside git:
+
+- uv: `brew install uv`
+- Node: `brew install node` (22 or later for `shot`)
+- Apple's command line tools, for their linker: `xcode-select --install`
+- for `shot` alone, Chrome: `brew install --cask google-chrome`
+
+The first start needs the network: it fetches Rust, its crates and Python, about 1 GB on disk.
+
+The page's own scripts, and the shell tried out alone:
 
 ```sh
 tools/game.sh page                                                 # into game/target/page/game
