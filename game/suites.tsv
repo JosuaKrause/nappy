@@ -31,7 +31,7 @@ test_building_rooms.gd	178	21	escape-building	her	without the tree	The escape bu
 test_building_shadows.gd	272	31	shadows	-	without the tree	Every building's shadow covers the ground behind it once, never darkening shaded ground twice.
 test_building_way_out.gd	54	11	escape-building	-	carried over	The escape building answers a way from her start to the exit that steps round blocked tiles and fire.
 test_bump.gd	21	10	ports	her,crowd	carried over	A contact with her begins and lasts by one geometry, and somebody walking is moved out of her way.
-test_burnt_door.gd	118	12	resistance	houses	without the tree	Carried: the facade stands in where no door is behind the shell, `resistance/src/tasks/burnt_door/tests.rs`. A door with no ground within reach is held by no rule.
+test_burnt_door.gd	118	12	resistance	houses	without the tree	Carried: the facade stands in where no door is behind the shell, `resistance/src/tasks/burnt_door/tests.rs`. A door with no ground within reach gives way to the facade, `resistance/src/tasks/burnt_door/tests.rs`.
 test_burst_capture.gd	301	26	frame-figures	the-run-log	without the tree	The capture keys record one burst at a time under unique names, and a release build ignores them.
 test_calm_areas.gd	80	14	facts	dawn-phases	carried over	Dawn works out once which ground each calm area is, which she has used this act and which the swing day sets aside. Carried: `facts/src/plan/day_events/tests.rs`.
 test_calm_edge.gd	279	46	facts	-	carried over	The cells that count as touching a calm area are exactly the walkable ground along its edge. Carried: `facts/src/ways/calm_edge/tests.rs`.

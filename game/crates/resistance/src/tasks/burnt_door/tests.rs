@@ -134,3 +134,29 @@ fn a_door_is_touched_from_below_it_else_from_beside_that_and_held_ground_will_do
     let all = [(shut, 0), (shut, -1), (shut, 1)];
     assert_eq!(sent_before_the_door(&all).0, None);
 }
+
+#[test]
+fn a_door_with_no_ground_within_reach_gives_way_to_the_facade_behind_the_shell() {
+    let mut stage = Stage::on(town());
+    stage.run.start_run(7);
+    let shell_at = stage.her.place;
+    stage.run.add_scar("burnt_shell", shell_at);
+    let row = stage.rows.by_id("burnt_shell").expect("a row");
+    stage.plans.add(EventPlan::new(&row, shell_at, &[]));
+    // A way in whose own sidewalk is shut, three tiles of it.
+    let door = shell_at + Vec2::new(320.0, -32.0);
+    stage.fronts.way_in = Some(door);
+    let below = stage.city.world_to_tile(door) + Cell::DOWN;
+    stage.reach.shut = [0, -1, 1]
+        .map(|across| below + Cell::new(across, 0))
+        .to_vec();
+    let offer = place(&mut stage).expect("a task");
+    let up = frontage::door_over_frontage(&crate::testing::lattice());
+    assert_eq!(offer.at, shell_at + Vec2::UP * up);
+    let said = stage.said();
+    assert!(
+        said.iter()
+            .any(|line| line.contains("has no ground within reach today")),
+        "{said:?}"
+    );
+}
