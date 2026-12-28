@@ -107,6 +107,9 @@ impl CrowdBody for Spy {
     fn landed(&self) -> Landed {
         CrowdBody::landed(&self.body)
     }
+    fn burst(&self) -> Option<ports::Burst> {
+        CrowdBody::burst(&self.body)
+    }
     fn past_her(&self) -> PastHerAnswer {
         PastHerAnswer::NOTHING
     }

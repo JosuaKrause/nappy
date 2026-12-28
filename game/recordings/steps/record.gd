@@ -9,6 +9,7 @@ extends Node
 ##   may stop behind the last whole one.
 ## - `STEPS_ALONE`: 1 to play the walk with nothing heard and nothing put on, and to read the last step alone: what
 ##   the last step says then is what it says with the recorder.
+## - `STEPS_LOG`: a file for the lines of the run log, where they are asked for.
 ##
 ## **It only reads, but for the machine's clocks**, which stand still, or a busy machine would play another walk than an idle
 ## one. What no state tells is heard by the subclasses in `heard/`, put on the living things as they come into the tree.
@@ -42,6 +43,7 @@ const NOT_TOLD: Array[String] = ["sleepiness_changed", "excitement_changed", "da
 const OF_A_KIND: Array[String] = ["baby_state_changed", "run_ended", "tutorial_place_entered", "escape_out"]
 
 var _main: MainScript
+var _silent: SilentLog
 var _book := Book.new()
 var _state: State
 var _steps := 0
@@ -73,11 +75,15 @@ class InItsTurn extends Node:
 		calls.call()
 
 
-## A run log that writes nothing on disk. It is open, so that the log's own look at the step asks what it asks.
+## A run log that writes nothing on disk by itself. It is open, so that the log's own look at the step asks what it asks. Its
+## lines are laid out as the real log lays them, and kept only where somebody asks for them.
 class SilentLog extends "res://tests/recording_log.gd":
+	var keeps := false
+
 	## Overrides Telemetry.note.
-	func note(_kind: String, _text: String) -> void:
-		pass
+	func note(kind: String, text: String) -> void:
+		if keeps:
+			lines.append("%6.1f  %-8s %s" % [clock(), kind, text])
 
 
 func _ready() -> void:
@@ -100,10 +106,11 @@ func _ready() -> void:
 		if not Canvas.listen():
 			_fail("not everything that draws can be heard")
 			return
-	var silent := SilentLog.new()
-	silent.begin_run(0)
+	_silent = SilentLog.new()
+	_silent.keeps = not OS.get_environment("STEPS_LOG").is_empty()
+	_silent.begin_run(0)
 	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
-	_main.use_run_log(silent)
+	_main.use_run_log(_silent)
 	_state = State.new(_main)
 	add_child(_main)
 
@@ -275,6 +282,11 @@ func _finish(how: String) -> void:
 	for line in Notes.sent:
 		sent.store_line(line)
 	sent.close()
+	if _silent.keeps:
+		var log_file := FileAccess.open(OS.get_environment("STEPS_LOG"), FileAccess.WRITE)
+		for line in _silent.lines:
+			log_file.store_line(line)
+		log_file.close()
 	for asked in UNHEARD:
 		print("steps: NOT HEARD: %s" % asked)
 	for laid: String in Canvas.surprises:

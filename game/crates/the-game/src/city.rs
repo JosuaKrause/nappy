@@ -1,6 +1,7 @@
 //! One city with all that stands in it, made once from its map.
 
 use crate::papered::Papered;
+use crate::tasks_ask::TasksAsk;
 use crate::{EdgeWalls, Made};
 use atlas_and_ground::Ground;
 use base::{Cell, Random, RunTrace, StreetLattice};
@@ -50,6 +51,7 @@ pub struct City {
     pub(crate) walls: EdgeWalls,
     /// What of the city's edge hangs over the street.
     pub(crate) overhangs: Overhangs,
+    pub(crate) tasks_ask: TasksAsk,
 }
 
 /// What the maker asks of a half-made city, by the parts that know it.
@@ -150,6 +152,7 @@ impl City {
             overhangs: Overhangs {
                 areas: made.edge.overhangs(&edge, &made.pictures),
             },
+            tasks_ask: TasksAsk::new(),
             dressing,
             walls: EdgeWalls::round(&map),
             today,
