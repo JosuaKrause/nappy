@@ -38,3 +38,4 @@ walk	group	first	most	why
 *-next-morning	drawn, *: illustrated/moving-rooms/*	1	100	what moves in a room goes by its house's own clock, which ran on while her door opened
 *-next-morning	drawn, *: props/chalk_mark	1	200	the mark brightens and dims by a clock that stands behind her door in the one game and runs on in the other
 *-next-morning	drawn, *: illustrated/house-fronts/window_lit_*	1	60	the light behind a window goes out by its house's own clock, which ran on while her door opened
+lost-to-the-clock	drawn, *: illustrated/house-fronts/window_dark_*	1	40	one room whose light goes on and off by itself has it off: that is counted from when the room was looked at first, and this day is begun near dusk by a flag, so the old game may have looked before the dusk was set
