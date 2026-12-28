@@ -154,8 +154,6 @@ impl Rig {
     /// The day has been planned: the targets begin anew.
     pub fn start_day(&mut self, day: i64, seen: &Seen<'_>) {
         let mut fresh = Self::new(std::mem::take(&mut self.targets));
-        // A man she runs from is let go of by the first step that finds him no longer there.
-        fresh.flees = self.flees;
         fresh.day = day;
         fresh.planner.start_day(seen);
         fresh.is_done = fresh.targets.is_empty();

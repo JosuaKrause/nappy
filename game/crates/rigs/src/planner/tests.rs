@@ -305,11 +305,14 @@ fn a_street_is_not_crossed_through_the_posts_of_a_precinct() {
     });
     let posts = posted.map.post_positions();
     assert!(!posts.is_empty(), "the precinct has posts");
-    let seen = posted.seen(at(2, 3));
-    let mut planner = planner(&posted, seen.her);
+    let mut seen = posted.seen(at(2, 3));
+    // Thicker than any post, so that its own reach takes in tiles her body's alone does not.
+    seen.post_radius = 40.0;
+    let mut planner = Planner::default();
+    planner.start_day(&seen);
     let near: Vec<Cell> = posts
         .iter()
-        .flat_map(|&post| tiles_near_point(&seen, post, BODY_CLEARANCE + 5.0))
+        .flat_map(|&post| tiles_near_point(&seen, post, BODY_CLEARANCE + 40.0))
         .collect();
     assert!(!near.is_empty());
     let blocked = planner.blocked(&seen, false, &CellSet::default());
@@ -335,10 +338,7 @@ fn a_doors_reach_is_kept_off_but_for_the_line_that_goes_through_it() {
     assert!(!near.has(&cell((10, 3))), "its own line");
     assert!(!near.has(&cell((15, 4))));
     assert!(near.has(&cell((12, 5))));
-    // Beside it the ten are left out, or she could not step off.
     let beside = town.seen(at(12, 5));
-    let close = planner.door_tiles(&beside).iter().count();
-    assert!(close <= near.iter().count());
     // One that has just let her out keeps nothing off while she is in its reach, and does again after.
     planner.latch_the_doors_round_her(&beside);
     assert!(planner.door_tiles(&beside).is_empty());
@@ -661,7 +661,12 @@ fn two_huts_side_by_side_leave_each_others_line_open_and_ten_px_round_their_reac
     );
     let far = town.seen(at(30, 3));
     // Its middle is 85 px off.
-    assert!(planner(&town, far.her).door_tiles(&far).has(&cell((14, 5))));
+    let mut planner = planner(&town, far.her);
+    assert!(planner.door_tiles(&far).has(&cell((14, 5))));
+    // She stands within those ten px herself: they are left out, or she could not step off.
+    let on_the_edge = town.seen(at(12, 5) + Vec2::new(8.0, 20.0));
+    let near = planner.door_tiles(&on_the_edge);
+    assert!(!near.has(&cell((14, 5))) && near.has(&cell((12, 5))));
 }
 
 #[test]
@@ -678,4 +683,114 @@ fn the_line_through_a_door_is_the_lanes_it_stands_on_along_the_way_it_faces() {
     let up = near(at(12, 3), Vec2::UP);
     assert!(!up.has(&cell((12, 2))) && !up.has(&cell((12, 4))));
     assert!(up.has(&cell((11, 3))) && up.has(&cell((13, 3))));
+}
+
+#[test]
+fn a_boom_keeps_her_off_as_far_as_she_arrives_from_a_place() {
+    let mut town = Town::new();
+    let id = town.lay("checkpoint_gate", at(12, 4), |plan| {
+        plan.stand_as_a_door();
+        plan.stand_as_the_boom_of(facts::GateId(0));
+    });
+    // The boom is laid again where the tile's middle is five px past her body's reach from it.
+    let reach = town.plans.plan(id).solid_reach() + tuning::PLAYER_BODY_RADIUS;
+    let beside = |more: f64| {
+        let mut town = Town::new();
+        let there = at(12, 4) - Vec2::new(reach + more, 0.0);
+        town.lay("checkpoint_gate", there, |plan| {
+            plan.stand_as_a_door();
+            plan.stand_as_the_boom_of(facts::GateId(0));
+        });
+        let seen = town.seen(at(30, 3));
+        let blocked = planner(&town, seen.her).blocked(&seen, false, &CellSet::default());
+        blocked.has(&cell((12, 4)))
+    };
+    assert_eq!(
+        (beside(5.0), beside(9.5), beside(10.5)),
+        (true, true, false)
+    );
+}
+
+#[test]
+fn calm_is_looked_for_along_the_sidewalk_first_and_then_over_the_road() {
+    // One park up the sidewalk, ten steps off, and one five steps off straight over the road.
+    let mut rows: Vec<String> = TOWN.map(str::to_owned).to_vec();
+    rows[1].replace_range(8..10, ",,");
+    rows[8].replace_range(17..18, ",");
+    let town = Town::of(&rows.iter().map(String::as_str).collect::<Vec<_>>(), |_| ());
+    assert_eq!(resolve(&town, at(17, 3), "calm"), at(9, 1));
+    // Without a crossing both of two lie over the road, and the nearer is behind a cart.
+    let mut rows: Vec<String> = TOWN.map(|row| row.replace('x', "=")).to_vec();
+    rows[8].replace_range(17..18, ",");
+    rows[8].replace_range(22..23, ",");
+    let mut town = Town::of(&rows.iter().map(String::as_str).collect::<Vec<_>>(), |_| ());
+    assert_eq!(resolve(&town, at(17, 3), "calm"), at(17, 8));
+    let cart = town.row("food_cart");
+    town.stand(&cart, at(17, 7));
+    assert_eq!(resolve(&town, at(17, 3), "calm"), at(22, 8));
+}
+
+#[test]
+fn off_open_ground_she_starts_from_a_tile_two_off_and_in_a_doors_reach_if_need_be() {
+    let shut = |open: &[Cell], round: i32| -> Vec<Cell> {
+        let all = (-round..=round).flat_map(|y| (-round..=round).map(move |x| (10 + x, 3 + y)));
+        all.map(cell).filter(|tile| !open.contains(tile)).collect()
+    };
+    let her = at(10, 3) + Vec2::new(0.0, 4.0);
+    let mut town = Town::new();
+    town.close(&shut(&[], 1));
+    let stands = |town: &Town| planner(town, her).standing_tile(&town.seen(her));
+    assert_eq!(stands(&town), cell((10, 5)));
+    // Nothing else is open round her, and it lies in the reach of a door.
+    town.close(&shut(&[cell((10, 5))], 2));
+    town.lay("checkpoint_hut", at(12, 6), |plan| plan.face(Vec2::RIGHT));
+    assert_eq!(stands(&town), cell((10, 5)));
+}
+
+#[test]
+fn a_task_with_no_clear_ground_round_it_is_walked_to_beside_the_body_and_six_tiles_off() {
+    let mut town = Town::of(&["#####", "#..##", "#####"], |_| ());
+    let cart = town.row("food_cart");
+    town.stand(&cart, at(1, 1));
+    let owner = facts::BodyOwner::Garbage(1);
+    town.today.obstruct_tiles(owner, &[cell((2, 1))], false);
+    town.offer(4, false, at(2, 1));
+    assert_eq!(resolve(&town, at(1, 1), "task"), at(1, 1));
+    let mut town = Town::of(&["##########", ".#########", "##########"], |_| ());
+    town.offer(4, false, at(6, 1));
+    assert_eq!(resolve(&town, at(0, 1), "task"), at(0, 1));
+    town.offer(4, false, at(7, 1));
+    assert_eq!(resolve(&town, at(0, 1), "task"), at(7, 1));
+}
+
+#[test]
+fn a_plan_that_has_no_place_yet_keeps_nothing_clear() {
+    let mut town = Town::new();
+    let rows: Vec<&str> = town.rows.all().iter().map(|row| row.id()).collect();
+    for row in rows {
+        town.lay(row, Vec2::INF, |_| ());
+    }
+    let seen = town.seen(at(2, 2));
+    assert!(planner(&town, seen.her).body_clear_tiles(&seen).is_empty());
+}
+
+#[test]
+fn between_a_live_body_and_a_wall_she_goes_where_both_leave_the_most_room() {
+    let mut town = Town::new();
+    let cart = town.row("food_cart");
+    town.stand(&cart, between_the_lanes() - Vec2::new(0.0, 0.5));
+    let mut shut: Vec<Cell> = (4..8).map(|y| cell((12, y))).collect();
+    shut.push(cell((12, 2)));
+    town.close(&shut);
+    let her = at(12, 3) + Vec2::new(3.0, 5.0);
+    let seen = town.seen(her);
+    let mut planner = planner(&town, her);
+    // 11 px from the wall below and 12 from the cart; a step up leaves 10 to the cart, a step down 8 to the wall.
+    assert_eq!(
+        roomiest_point(&seen, cell((12, 3))),
+        Vec2::new(385.0, 117.0)
+    );
+    // Where she stands in the room beside it herself, the way begins with her own place.
+    let path = planner.plan(&seen, cell((12, 3)), cell((16, 3)), &CellSet::default());
+    assert_eq!(planner.to_world(&seen, &path)[0], her);
 }

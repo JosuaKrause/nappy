@@ -116,6 +116,16 @@ fn a_smoothed_turn_sweeps_and_ends_where_the_abrupt_one_does() {
 }
 
 #[test]
+fn a_smoothed_script_runs_where_it_says_so_and_turns_in_eight_tenths_of_a_second() {
+    let steps = parse("3N3E").expect("a script");
+    let mut walker = Walker::new(Walk::Script(steps.clone()), ground(), true, 30);
+    assert!(presses(&mut walker, 170).iter().all(|press| press.runs));
+    let smooth = Plan::new(&steps, 30, true, ground());
+    let turns = (0..180).filter(|&tick| smooth.input_at(tick).is_blending);
+    assert!((23..=24).contains(&turns.count()));
+}
+
+#[test]
 fn a_smoothed_turn_goes_through_the_ways_between() {
     let steps = parse("2w2n").expect("a script");
     let smooth = Plan::new(&steps, 30, true, ground());

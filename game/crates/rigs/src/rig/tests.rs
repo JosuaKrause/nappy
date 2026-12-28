@@ -76,7 +76,12 @@ fn she_is_walked_to_each_target_in_turn_and_then_it_is_done() {
         "{}",
         walk.last()
     );
-    assert!(walk.last().ends_with("px walked"));
+    let walked = walk.last().split(", ").nth(1).expect("how far");
+    let far = walked
+        .strip_suffix("px walked")
+        .and_then(|px| px.parse().ok());
+    let far: i32 = far.expect("a whole number");
+    assert!((150..=160).contains(&far), "{}", walk.last());
     walk.go(&town, &mut her, |walk| walk.rig.is_done());
     assert!(her.distance_to(town.map.home_world_position()) <= planner::ARRIVE_RADIUS);
     assert!(walk.last().starts_with("day 4: route done, "));
@@ -429,7 +434,61 @@ fn a_mark_that_moves_is_followed_and_one_that_is_touched_is_reached() {
     );
 }
 
+/// What is said on an undisturbed way of `steps` steps, with a killer who takes his stand at `at` once she is on it.
+fn said_by_a_killer(at_: Vec2, steps: usize) -> Vec<String> {
+    let mut town = Town::new();
+    let mut walk = on_her_way(&town);
+    let robber = town.row("alley_robbery");
+    town.stand(&robber, at_);
+    for step in 1..steps {
+        walk.stand(&town, at(4, 2) + Vec2::new(step as f64 * 3.0, 0.0), 1);
+    }
+    walk.said
+}
+
+#[test]
+fn a_killer_over_the_place_she_is_at_or_over_the_target_alone_is_no_reason_to_plan_again() {
+    // His 40 px reach where she stands and the first place ahead, and in the second case the target alone.
+    assert!(said_by_a_killer(at(4, 1) + Vec2::new(16.0, 0.0), 24).is_empty());
+    assert!(said_by_a_killer(at(9, 2) + Vec2::new(0.0, -36.0), 30).is_empty());
+    // Over a place between them he is one.
+    assert!(!said_by_a_killer(at(7, 2), 8).is_empty());
+}
+
+#[test]
+fn a_task_that_is_done_ends_no_walk_to_calm_ground() {
+    let mut town = Town::new();
+    town.offer(1, true, at(30, 2));
+    let mut walk = Walk::new(&town, &["calm"], at(4, 7));
+    walk.stand(&town, at(4, 7), 2);
+    town.tasks.as_mut().expect("the day's tasks").completed = vec![1];
+    walk.stand(&town, at(4, 7), 1);
+    assert!(walk.said.is_empty(), "{:?}", walk.said);
+}
+
 // Doors.
+
+#[test]
+fn of_two_doors_as_near_as_each_other_the_first_counts_the_hold() {
+    let mut town = Town::new();
+    let hut = town.row("checkpoint_hut");
+    town.stand(&hut, at(6, 2));
+    town.stand(&hut, at(10, 2));
+    let mut walk = Walk::new(&town, &["home"], at(8, 2));
+    walk.stand(&town, at(8, 2), 2);
+    for _ in 0..3 {
+        town.is_detained = true;
+        walk.stand(&town, at(8, 2), 1);
+        town.is_detained = false;
+        walk.stand(&town, at(8, 2), 1);
+    }
+    let said = "against the door at (6,2), holding her 3 times";
+    assert!(
+        walk.said.iter().any(|line| line.contains(said)),
+        "{:?}",
+        walk.said
+    );
+}
 
 #[test]
 fn a_hold_is_no_stall_and_the_way_on_is_planned_from_where_the_door_puts_her() {
@@ -779,4 +838,20 @@ fn a_man_who_is_gone_is_not_run_from() {
     });
     walk.stand(&town, at(4, 2), 1);
     assert!(walk.said.is_empty(), "{:?}", walk.said);
+}
+
+#[test]
+fn a_new_day_begins_with_nobody_to_run_from() {
+    let mut town = Town::new();
+    let mut walk = on_her_way(&town);
+    let row = town.row("robber_giving_chase");
+    let man = town.stand(&row, at(7, 2));
+    town.change(man, |now| now.is.warning_by_his_hand_alone = true);
+    walk.stand(&town, at(4, 2), 1);
+    assert!(walk.rig.press().runs);
+    // The next day's events may take the numbers of the last one's.
+    town.change(man, |now| now.is.warning_by_his_hand_alone = false);
+    walk.rig.start_day(5, &town.seen(at(4, 2)));
+    walk.stand(&town, at(4, 2), 2);
+    assert!(!walk.rig.press().runs && walk.axis() != Vec2::ZERO);
 }
