@@ -344,3 +344,58 @@ fn a_restart_out_of_the_escape_leaves_no_section() {
     assert_eq!(section(&page), Section::None);
     assert_eq!(play_of(&page).run().day(), 1);
 }
+
+/// **The last night sends the counts the old game sends**: handed over from the last day, lost once, left by both its
+/// sections, each by its day's own names.
+#[test]
+fn the_last_night_is_counted_from_its_first_section_to_the_way_out() {
+    let mut run = a_run(14, ALL, false);
+    run.resistance_mut()
+        .set_progress(base::tuning::RESISTANCE_GOAL);
+    run.resistance_mut().record_the_sabotage();
+    let (mut page, mut desk) = visit_counted(&closed_with(&run, Walk::Nothing));
+    walks_out(&mut page, &mut desk);
+    crate::play::tests::win(play_in(&mut page));
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Summary);
+    desk.page.counts.clear();
+    go_on(&mut page, &mut desk);
+    until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_BUILDING);
+    go_on(&mut page, &mut desk);
+    lose_to_crying(play_in(&mut page));
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    go_on(&mut page, &mut desk);
+    go_on(&mut page, &mut desk);
+    let exit = the_exit(&Building::new(
+        play_of(&page).config().ground_rule().clone(),
+    ));
+    crate::play::tests::put(play_in(&mut page), exit);
+    until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_CITY);
+    go_on(&mut page, &mut desk);
+    let out = EscapeRoute::thresholds(&play_of(&page).city().map)[&CityExit::Tunnel];
+    crate::play::tests::put(play_in(&mut page), out);
+    until_it_says(&mut page, &mut desk, rows::texts::FINALE_TITLE);
+    // Each is a count of its own, so their order is nothing; what she walks past on the way is left out.
+    let counts = desk.page.counts.iter().map(String::as_str);
+    let mut counts: Vec<&str> = counts
+        .filter(|name| !name.starts_with("nappy-controls") && !name.contains("-seen-"))
+        .collect();
+    let mut sent = [
+        "nappy-escape-begun",
+        "nappy-day-15-began",
+        "nappy-day-15-lost-crying-self",
+        "nappy-escape-lost",
+        "nappy-day-15-began",
+        "nappy-day-15-won",
+        "nappy-escape-city",
+        "nappy-day-16-began",
+        "nappy-day-16-blackout",
+        "nappy-day-16-won",
+        "nappy-escape-out",
+        "nappy-ending-good",
+    ];
+    counts.sort_unstable();
+    sent.sort_unstable();
+    assert_eq!(counts, sent);
+}
