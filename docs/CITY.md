@@ -39,34 +39,34 @@ The numbers in this document are the game's.
 
 **One object owns that arithmetic**: `StreetLattice` is built from the city's sizes (`CitySizes`), and everything
 that asks where a street starts, how wide it is, what a tile is across it or where a block or a
-junction's box lies asks the lattice it is handed (`CityMap.lattice()` for whoever has a map). It
+junction's box lies asks the lattice it is handed (`CityMap::lattice()` for whoever has a map). It
 hands out a `StreetSection` for each direction, the cut across one street, so a reader names the
 street it means: `up()` for the streets running up the screen, `across()` for the ones running across
 it, `cross_streets()` for the ones that cross a street. A number that has to hold on any street takes
 the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
 stays under. A block's width is asked of the streets running up and its depth of the ones running across
-(`StreetSection.block()`), or both at once (`block_size()`). `tools/check_lattice_readers.py` fails one of the numbers
-read anywhere but in `CitySizes`, and a lattice made anywhere but in `main`.
+(`StreetSection::block()`), or both at once (`block_size()`). `CitySizes` is the one reader of these numbers,
+and the root (`game/crates/the-game/src/city.rs`) makes the run's lattice.
 
 **A width, a middle, a curb and a lane's line across a street are the section's answers in px**, since the tiles of a
 sidewalk or a road share its width out: alike on both sides of its middle, each a multiple of 4 px and what that leaves
 over on the two outer ones (`StreetSection`), so half a street's tile is not 16 px wherever the widths are not 32 a tile.
-**A width is refused with an engine error where one of its tiles would be under 32 px**, which a search that steps 32 px
+**A width is refused where one of its tiles would be under 32 px**, which a search that steps 32 px
 passes over, **or 56 px and over**, where she fits beside a body in one tile and "this tile is shut" no longer says there
-is no way past (`StreetSection.refusal_of()`). A tile along a street is as long as the blocks' tiles beside it.
+is no way past (`StreetSection::refusal_of()`). A tile along a street is as long as the blocks' tiles beside it.
 
 **Where a tile lies in px is one object's too, `TileGrid`**: two `TileAxis`, the columns along x and the rows along y,
-each a repeating pattern of integer tile sizes, which the lattice joins from its two sections' (`StreetLattice.grid()`)
-and a map hands out (`WorldMap.grid()`). A street's tiles need not be as wide as a block's, so no reader divides a
-place by `Tuning.TILE_SIZE` or multiplies a tile's number by it: it asks the grid (`world_to_tile()`, `tile_to_world()`,
-`tile_rect_to_world()`, `tile_at()`, `span_from()`, `size_beyond()`). `tools/check_tile_arithmetic.py` fails the arithmetic outside the
-grid, with a table of the sites that stay (a length counted in tiles inside a block) and of those a later step converts.
+each a repeating pattern of integer tile sizes, which the lattice joins from its two sections' (`StreetLattice::grid()`)
+and a map hands out (`WorldMap::grid()`). A street's tiles need not be as wide as a block's, so no reader divides a
+place by `tuning::TILE_SIZE` or multiplies a tile's number by it: it asks the map (`world_to_tile()`, `tile_to_world()`,
+`tile_rect_to_world()`) or the grid (`tile_at()`, `span_from()`, `size_beyond()`).
 
 ### The sizes are settings
 
 **The sizes that give the city its proportions are given when the game starts, so that they can be tried by
-playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same words in the page's address behind `?debug=1`
-(`?debug=1&block=10x13&streets-up=80,128`). They combine freely, and one left out is the game's own.
+playing** (inbox #2514 in olive-hawk): words in the page's address behind `?debug=1`
+(`?debug=1&block=10x13&streets-up=80,128`), and the same words as flags on a debug build's command line. They combine
+freely, and one left out is the game's own.
 
 | Flag | What it sets | The game's | What it takes |
 |---|---|---|---|
@@ -78,18 +78,19 @@ playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same wor
 | `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
 | `--roof-reach 24` | how far a roof is drawn over the sidewalk behind its building, in px | `16` | 0 to 32 |
 
-Three to try, on one seed so that only the sizes differ (`tools/run.sh --seed 7` is that city on the game's):
+Three to try, on one seed so that only the sizes differ (`?debug=1&seed=7` is that city on the game's):
 
-```sh
-tools/run.sh --seed 7 --block 10x10 --house-rows 2     # 10 wide and 10 deep, houses down to 2 rows
-tools/run.sh --seed 7 --block 12x12                    # square blocks, 12 by 12
-tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
+```text
+?debug=1&seed=7&block=10x10&house-rows=2     # 10 wide and 10 deep, houses down to 2 rows
+?debug=1&seed=7&block=12x12                  # square blocks, 12 by 12
+?debug=1&seed=7&block=10x13                  # 10 wide and 13 deep
 ```
 
-- **A choice no city can be laid out on is refused in one line**, before a city is made (`CitySizes.refusal()`): a
-  number outside its range (which `tools/run.sh` refuses before the game starts), a sidewalk so wide
+- **A choice no city can be laid out on is refused in one line**, before a city is made (`CitySizes::refusal()`): a
+  number outside its range, a sidewalk so wide
   that a parked van no longer shuts it, a road whose px its tiles cannot share out alike, buildings too deep for the
-  block. The game then ends; a page, which cannot end itself, says so in the readout and plays the game's sizes.
+  block. The game then plays its own sizes and says why in the developer readout; a run of the comparer
+  (`game/crates/runner-and-comparer`) is refused.
 - **What is set is shown** in the developer readout, a line each, and in the second line of the run log, where it is not the game's own. A run with any
   of them neither reads nor writes the player's save.
 - **A scene recipe is written for the game's sizes** and is refused with others.
@@ -101,29 +102,29 @@ tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 - A picture keeps its size whatever the tile's: a building is drawn in 32 px cells to its lot's edges, and the ground's
   floors go on repeating at their own size.
 
-One object holds them, **`CitySizes`** (`src/city/city_sizes.gd`): `RunConfig.city_sizes()` answers the run's own, `main`
-makes the run's one `StreetLattice` of them and hands it on, and a reader asks the lattice or, for what is no street's,
-its `sizes()`. A new size of the city is one more part of it: its default in `Tuning`, its name in
-`CitySizes.SETTINGS`, its range in `refusal()` and its lines in `DevFlags`' two tables. The command line and the page are read by
+One object holds them, **`CitySizes`** (`game/crates/base/src/city_sizes.rs`): `RunConfig::city_sizes()` answers the run's
+own, the root makes the run's one `StreetLattice` of them and hands it on, and a reader asks the lattice or, for what is
+no street's, its `sizes()`. A new size of the city is one more part of it: its default in `tuning`, its name in
+`city_sizes::SETTINGS`, its range in `refusal()` and its lines in `DevFlags`' two tables. The command line and the page are read by
 those names, and a page that names any of them is kept from the player's save by them, together with the one setting that is no
 size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on").
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
-finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
+finished (`CityDraft::lay_fixtures()`), and hands it out (`WorldMap::fixtures()`, which answers one that holds nothing on a map
 that is no city). It holds a `Fixture` for each, the street trees, the lamps at the crossings, and the main road's traffic lights
-(which stand where `TrafficSignals.heads()` says) and lights for people on foot (a precinct's posts are in the map's own record), and answers the ones of a kind, the tiles
+(which stand where `TrafficSignals::heads()` says) and lights for people on foot (a precinct's posts are in the map's own record), and answers the ones of a kind, the tiles
 the day is refused for them, whether a body reaches over a lamp's foot, whether a piece of ground may stand beside them, what a picture hides, the tiles the walkers go round, how far a figure steps aside, the streets that have one and the one nearest a place. Where a thing stands is decided by its
-placer (`StreetTrees`, `StreetFixturePlan`, `StreetSpots`), which only that object asks; the city's drawing, the closures, the seals, the
+placer (`trees.rs`, `fixtures.rs` and `spots.rs` of `game/crates/city-dressing`), which only `fixtures_for()` there asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
-street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
+street's ground**: its `Fixture` says it is on no street (`Fixture::is_on_a_street()`), so no street is counted as having one.
 
-**Every other street fixture has its place too, and the game lays none of them** (`FixtureKinds.laid()` names the kinds it
-lays): a lamp on each sidewalk of each block of the main road, the lamps along the sides and
+**Every other street fixture has its place too, and the game lays none of them** (`fixture_kinds::laid()`, in
+`game/crates/rows`, names the kinds it lays): a lamp on each sidewalk of each block of the main road, the lamps along the sides and
 the **spots**, where hydrants, mailboxes, newspaper boxes, bicycle stands and bins stand. A side, one sidewalk of a street
 between two crossings (`StreetSide`), has one spot at most, its third and fourth tile from one end; none is on her own
 street, the main road, a precinct, a lesson's street of the first two days, a side with a tree or within a tile of an alley or
 an archway. Sites are settled before kinds, so a kind the game starts to lay moves nothing. The rules are
-`docs/todo/2026-12-19-spotted-moose/plan.md`, section 1.1, and `tests/probes/spotted_moose_sites.gd` prints a city's list.
+`docs/todo/2026-12-19-spotted-moose/plan.md`, section 1.1.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
@@ -137,13 +138,13 @@ is the number the whole layout is sized around.
 ### Three kinds of street
 
 Every corridor is the same shape and they are not the same street. All of it is fixed for the run
-and decided before a tile is laid — see `CityGenerator._assign_street_kinds`.
+and decided before a tile is laid — see `street_kinds::assign()` (`game/crates/city-making/src/street_kinds.rs`).
 
 | Kind | How many | What it is |
 | --- | --- | --- |
 | `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody who wants to cross there (docs/MECHANICS.md, "The zebra is a negotiation"). Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
-| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **what drives along it does not give way**: what stops it is the light (what turns onto it does, `docs/MECHANICS.md`). Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
-| `PEDESTRIAN` | **two stretches of three blocks** | A retail precinct: paving frontage to frontage, no kerb, no cars, the busiest pavement in the city, and the best ground outside a park to bring a meter down on. `CityMap.precinct_stretches()`. |
+| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **what drives along it does not give way**: what stops it is the light (what turns onto it does, `docs/MECHANICS.md`). Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap::main_road_corridor()`. |
+| `PEDESTRIAN` | **two stretches of three blocks** | A retail precinct: paving frontage to frontage, no kerb, no cars, the busiest pavement in the city, and the best ground outside a park to bring a meter down on. `CityMap::precinct_stretches()`. |
 
 **With one kind of street the only route question is *which way*; with three it is also *which
 kind*, and that is the trade the whole game is made of.** A main road is quick to cross at a light,
@@ -169,7 +170,7 @@ at the paving's edge, so the street reads as closed on purpose rather than as th
 The pavements either side of the posts run straight past them onto the precinct's own paving — a
 pram walks past on the pavement, and nothing gets through the carriageway band between them, a car
 or her. **Each post is a body** (a circle of the post's shadow radius,
-4.8px, so the body is the drawn ground contact), and the posts stand `CityMap.BOLLARD_SPACING` (14px)
+4.8px, so the body is the drawn ground contact), and the posts stand `CityMap::BOLLARD_SPACING` (14px)
 apart. Her collision shape is her 28px-wide body plus the pram's 8px circle, 14px out along her
 facing, so a gap has to be narrower than her body to shut; 14px less two posts' radii leaves a
 4.4px slit, and the row (seven posts 6px in from either edge of a 96px road, ten 1px in from a 128px
@@ -177,13 +178,13 @@ one) is a wall to her at every facing. *(2026-10-10, the player: "it will make t
 from street to pedestrian road. that's okay. this is intended".)* The way from the street into the
 precinct is the pavement either side, so the row is a detour inside the junction box, never a cut. Every
 reader that asks where she or a pursuer can stand or step, and every flood that guarantees the
-city stays walkable, sees a post's tile as blocked (`CityMap.post_tiles()`, which holds a quiet
+city stays walkable, sees a post's tile as blocked (`CityMap::post_tiles()`, which holds a quiet
 square's statue or fountain footing too, "Block purposes"; folded into
 `is_walkable()`, `is_open()`, `walk_field()`, `ReachabilityGrid` and the red arrow's ground), so a
 pursuer goes round by the pavement as she does and a winnability check counts the row as shut.
 The tile's type stays paving, so the ground and the crowd read it as before. The one exception is
 the day's route tree (`RouteTree`), which grows on the lattice as the tile types lay it
-(`ReachabilityGrid.build()` over `Mover.ground()`): a route that crosses a mouth's row is a detour by the pavement
+(`ReachabilityGrid::build()` over `Mover::ground()`): a route that crosses a mouth's row is a detour by the pavement
 inside the same junction box, which the street it runs along keeps open for every closure, and
 growing it posts-blind keeps the corridor, and so the doors and masts and authored scenes placed
 against it, where they were. The route line is drawn from that tree, so it can cross a row's cell;
@@ -205,7 +206,7 @@ priority, the density, the recovery rate — and a drawing that says so.
 ### What the ground does to the meter
 
 The ground is not calm-or-not; it is a rate, and choosing a route is choosing a recovery rate.
-`WorldContext.decay_multiplier()` is the question and `City` answers it from the tile she is
+`GroundForTheBaby::of_the_city()` (`game/crates/ports/src/her.rs`) answers it from the tile she is
 standing on.
 
 | Ground | × decay | Walking decay |
@@ -214,15 +215,15 @@ standing on.
 | Precinct | 1.5 | 9.0/s |
 | Ordinary street | 1.0 | 6.0/s |
 | Alley | 0.58 | 3.5/s |
-| Main road | 0.35 | 2.1/s |
+| Main road | 0.02 | 0.12/s |
 
 A rate rather than a state is what makes a precinct worth walking to although it is loud.
-`CityMap.is_calm_zone()` stays a threshold beside it, because the *sleepiness* half genuinely is
+`CityNow::is_calm_zone()` stays a threshold beside it, because the *sleepiness* half genuinely is
 one: only calm ground puts a baby to sleep.
 
 **The multipliers are ratios; the absolute rates on the right are the design.** A change to the
 walking decay moves all five to keep each ground's own rate where it was put — which is why the
-main road still gives back 2.1/s and an alley 3.5/s after the walking rate went from 3.5 to 6.0.
+main road gives back 0.12/s and an alley 3.5/s at a walking rate of 6.0.
 An alley is worse ground than the street it cuts between and better than the spine, so the
 shortcut is pressured ground rather than a way of recovering faster than the streets either side
 of it; the `+3.0/s` of constant dread it adds sits just under its own 3.5, so an empty alley is
@@ -244,7 +245,7 @@ Tile types:
 
 ## Generation algorithm
 
-1. **Seed** a `RandomNumberGenerator` with `run_seed`.
+1. **Seed** a `Random` (`game/crates/base/src/random.rs`) with the run's seed.
 2. **Lay the street grid** — a regular lattice of blocks and streets, the main road first, then
    **the tutorial's ground** (below), then the two precincts, neither across the main road, the
    inland one also refusing any span whose paving touches the tutorial's streets.
@@ -264,8 +265,8 @@ Tile types:
 5. **Lay out the parks** — every `PARK` district is laid out from its paths (`ParkLayout`): a way in on each side (a park
    of one block leaves out its west or its east side), an open place near the middle, a path between the two, and one
    playground that lies along a path with one whole side, inset from the lot's edge: 8 by 6 tiles with swings, a slide, a seesaw
-   and a sandbox where the park is two blocks wide (`ParkLayout.LARGE`), 3 by 3 with the swings alone elsewhere. It is worked out once from the
-   lot and the seed, and `CityMap.park_layout()` hands the same object to whoever asks where a park's things are. What stands
+   and a sandbox where the park is two blocks wide (`LARGE` in `game/crates/facts/src/map/park_layout.rs`), 3 by 3 with the swings alone elsewhere. It is worked out once from the
+   lot and the seed, and `CityMap::park_layout()` hands the same object to whoever asks where a park's things are. What stands
    in its middle is drawn from the seed too and moves no path and no playground, so it changes no tile of a city.
 6. **Place home** — a 2×2 notch centred on the south edge of the **middle block**. The middle
    block is claimed as `RESIDENTIAL` before step 3, so nothing calm can be rolled into it and no
@@ -280,10 +281,10 @@ Tile types:
 the city that lasts**, so every later placement refuses their ground (`TutorialGround`, inbox #1838 in
 merry-wombat; inbox #1954 in cozy-squirrel). The ground is a pure function of the main road's corridor, the city's
 seed and the home's block, worked out once after the main road is rolled and held by the map
-(`CityMap.tutorial_ground()`); a recipe city, made from exact pins, lays none. Each walk is a value of
-the ground (`TutorialGround.walks()`, day 1's first): its junctions, lesson streets, park, park
+(`CityMap::tutorial_ground()`); a recipe city, made from exact pins, lays none. Each walk is a value of
+the ground (`TutorialGround::walks()`, day 1's first): its junctions, lesson streets, park, park
 street and that street's far junction. **Day 1 walks the first walk's route**, which
-`TutorialRoute.on()` reads off the map: nothing searches a city for one, and no city is drawn again
+`lesson_route()` (`game/crates/routes/src/lesson_walk.rs`) reads off the map: nothing searches a city for one, and no city is drawn again
 for want of one. The second walk's route is read by the generator's second opinion and the tests;
 nothing in play is handed it, and day 2 plays as an ordinary act-I day.
 
@@ -339,12 +340,12 @@ nothing in play is handed it, and day 2 plays as an ordinary act-I day.
   calm zones never absorb one. **Barriers placed at dawn are not kept off** (inbox #1838 in merry-wombat): seals, the
   day's closures, the region wall, the masts and every catalogue row stand there as anywhere.
 
-The ground's second opinion is `CityGenerator.validation_problems()`: every marked street is a
+The ground's second opinion is `validation_problems()` (`game/crates/city-making/src/validation.rs`): every marked street is a
 standing, ordinary street, every junction box of both walks and both park streets' far boxes are
 unpaved, every claimed block is a single plain residential block, and of each walk, its park is a
 one-block park with a playground where calm ground may go, its route is read off the map, and a calm
 area other than its park is reached from the doorstep's street with its route's ground taken out
-(`TutorialRoute.reaches_a_second_area()`). For the second walk the first park is taken as closed and
+(`TutorialRoute::reaches_a_second_area()`). For the second walk the first park is taken as closed and
 not counted as well, since on day 2 it is spoiled and off the tree, so the area found is one day 2's
 other branches can be grown to. A city that fails is refused and `generate()` rolls the next seed.
 
@@ -355,41 +356,42 @@ the same `_subtract(outer, hole)` operation, which returns the up-to-four rects 
 Holes compose without special cases, and the building rects are exact by construction.
 
 **No building is one tile high: every piece is at least its lot's least rows deep, which is the one
-number `Tuning.MIN_BUILDING_ROWS` (4: one floor of two rows and two rows of roof) unless the city's sizes say
-another (`CitySizes.house_rows()`; at 2, one row of wall and one of roof), courtyards and every other cut
+number `tuning::MIN_BUILDING_ROWS` (4: one floor of two rows and two rows of roof) unless the city's sizes say
+another (`CitySizes::house_rows()`; at 2, one row of wall and one of roof), courtyards and every other cut
 included**
 (the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
 roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
-narrow building. **A roof keeps at least three rows** (`City.LEAST_ROOF_ROWS`), 5.5 m, whatever height a district rolls, so that a room and a
-hallway fit behind the front, and the wall gives way to it but never its one floor (`City._wall_of()`), so a house of
+narrow building. **A roof keeps at least three rows** (`LEAST_ROOF_ROWS`, `game/crates/houses/src/put_up.rs`), 5.5 m, whatever height a district rolls, so that a room and a
+hallway fit behind the front, and the wall gives way to it but never its one floor (`wall_of()` there), so a house of
 four rows has two of each (the player: "the block sizes need to be bigger to fit some reasonable house size", inbox
 #2506 in olive-hawk; the three rows are a proposal). **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
 tiles with no building node over them — invisible walls the player walks straight through — so a cut
 that would leave a shallow piece is laid differently:
 
 - **An alley across a block** is cut on a multiple of half the least rows, at least that many rows
-  from the lot's north and south edges (`CityGenerator._alley_rect()`).
+  from the lot's north and south edges (`BlockLayout::alley_rect()`).
 - **The court's north and south bands.** A courtyard's court is rolled inside its lot, then moved
   if it leaves fewer rows of building along the lot's north or south edge than the lot leaves
-  (`CityGenerator._court_rect()`): what the lot leaves, `(rows - court) / 2`, and never more than the
+  (`court_rect()`, `game/crates/city-making/src/blocks.rs`): what the lot leaves, `(rows - court) / 2`, and never more than the
   least rows. Those bands span the whole lot with the court on one side and a street on the other, so
   nothing could take them over. On the single-block lot, twelve rows deep with a court four deep, the
   court therefore always sits with four rows of building north of it and four south; at a least of 4 on
   a block of 10 it keeps its four by four and sits with three and three, and the pieces beside it, as
-  deep as the block leaves, are the least rows of that lot (`CityGenerator._least_rows_in()`). The court of
+  deep as the block leaves, are the least rows of that lot (`least_rows_in()`,
+  `game/crates/city-making/src/pieces.rs`). The court of
   an apartment complex keeps the least rows north and south of it, on a multiple of half of them.
-- **A courtyard's archways, `CitySizes.archways()` of them (one in the game's cities).**
+- **A courtyard's archways, `CitySizes::archways()` of them (one in the game's cities).**
   Each is one tile wide, from the court to the nearest point on one of the lot's four edges. The first
   is on the side the block's roll gives; a second is on the side opposite it, so each opens onto a street
   of its own and a court with two is walked in by one street and out by the one across it. The opposite
-  side always has room, so no other side is tried (`CityGenerator._archway_sides()`): the court keeps
+  side always has room, so no other side is tried (`archway_sides()`): the court keeps
   the least rows north and south of it, and the strips west and east of it are as deep as the court, so an
   archway through one can leave a piece shallower than the lot's least, which the next bullet joins to
   its neighbor as it does beside any archway.
-  The number is asked of the lattice the city is laid out on, with the least rows; a court's own ways in are its layout's (`BlockLayout.passage_rects()`), a list in the order
+  The number is asked of the lattice the city is laid out on, with the least rows; a court's own ways in are its layout's (`BlockLayout::passage_rects()`), a list in the order
   they were cut.
 - **A shallow piece beside an archway, or any other hole.** After a block's cuts, every piece shallower
-  than its lot's least is joined to its neighbor above or below (`CityGenerator._without_shallow_pieces()`): a
+  than its lot's least is joined to its neighbor above or below (`without_shallow_pieces()`): a
   neighbor of the same columns is merged whole, and one that spans the row's columns and shares an
   edge with them gives it that strip of its own rows, so the corner is one taller piece and the
   neighbor is the narrower for it. The tiles are the same; only the pieces move.
@@ -401,21 +403,21 @@ and the front yards cover every `BUILDING` tile exactly once.
 **Every building casts a one-tile shadow to its south and west**, from a light standing to the
 north-east: a full tile where its own footprint sits at that tile's north-east corner, and a
 triangle cut on the 45° diagonal from a corner's north-east to its south-west, the building's own
-side filled, where only its north neighbour does. `BuildingShadows` works out the tile union
+side filled, where only its north neighbour does. `game/crates/shadows` (`ground.rs`) works out the tile union
 of every building's own footprint at once rather than one building at a time, so two buildings that
 share an edge shade as one and nothing is drawn on the seam between them — an alley beside a
 building therefore carries that building's own shadow band down its length, which is part of what
-makes an alley read as one. Drawn flat, under everything that stands on the ground, by the node
-between `Ground` and `Buildings` in `city.tscn`.
+makes an alley read as one. Drawn flat on the ground layer, under everything that stands on the
+ground.
 
 **What stands on a roof casts its shadow there too, and the part that passes the roof's edge is moved
 down the screen by the height of the building** *(inbox #2215 in woolly-lemur: "shadows *on* the roof need to be drawn
 and if they go over the side of the roof that part of the image needs to be moved vertically by the
-height of the building")*. `RoofShadows` works out where each shadow lies, for every roof and for the
-street:
+height of the building")*. `HousesShade` (`game/crates/shadows`) works out where each shadow lies, for
+every roof and for the street:
 
 - **A thing's shadow is its own picture's outline, pressed flat along the same light**
-  (`RoofSilhouettes`): for every px a point stands up the picture it falls 0.65 px west and 0.65 px
+  (`RoofSilhouettes`, `game/crates/houses/src/roof_outlines.rs`): for every px a point stands up the picture it falls 0.65 px west and 0.65 px
   south, as long as the modelled people's long shadow. A section of duct, a low box along the roof,
   casts the ground it covers.
 - **Past the edge it falls straight down**, by the wall's drawn height onto the street and by the
@@ -432,19 +434,19 @@ street:
   tile a taller building casts on a lower roof beside it starts as much farther up the screen as the taller
   roof's edge does. The buildings' shadows on the ground know nothing of the reach.
 - **No spot is darker than one shadow makes it**: every patch of shade is made of polygons that never
-  overlap (`ShadeArea`), and the street's is drawn only where no building's own shadow lies already.
+  overlap (`Shade`, `game/crates/paint/src/shade.rs`), and the street's is drawn only where no building's own shadow lies already.
   **So what falls from an ordinary roof is mostly not seen**: equipment stands a column in from the
   roof's sides, and what passes the edge lands inside the tile the building itself shades. The power
   station's two chimneys are tall enough for the far ends of their shadows to show on the street.
 
 Nothing on a roof moves, so each roof's shade is worked out once, when the roof is prepared or when a
 neighbor or the street beside it asks, and drawn by the building over its roof and under what stands on
-it. A roof furnished anew by a scene recipe has it all worked out again (`City.furnish_a_roof()`). No rule of the
+it. A roof furnished anew by a scene recipe has it all worked out again (`Houses::furnish_a_roof()`). No rule of the
 game asks about a shadow, and the chalk she reads, the halo, the people and the cars are all drawn over it.
 
 ### Guarantees
 
-Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd` across 200 seeds:
+Checked by `validation_problems()` and by the sweep of cities in `game/crates/city-making/src/tests.rs`:
 
 - Every walkable tile is reachable from the home.
 - Every calm area is somewhere calm ground may go: clear of the home, clear of the map's outer
@@ -455,7 +457,7 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
 - **The tutorial's ground holds** ("The tutorial's ground" above): both walks' streets stand, the
   blocks round them are plain, each park is a one-block park with a playground, and from the doorstep
   each walk's route leaves a calm area other than its park within reach, the second's with the first
-  park closed too. So **every generated city has both days' tutorial routes** (`TutorialRoute.on()`):
+  park closed too. So **every generated city has both days' tutorial routes** (`lesson_route()`):
   day 1's, the doorstep's street, four lesson streets and a park at the corner of the junction the
   last one ends at, and day 2's, the same four and the leg to the second park's corner; and the seals
   can close day 1's: no lesson street runs along or ends at the main road, none is a precinct, none borders the home
@@ -464,57 +466,57 @@ Checked by `CityGenerator.validation_problems()` and by `tests/test_generator.gd
   guarantee, not every lesson standing (a lesson can still miss for other reasons).
 - At least `MIN_CALM_ZONES` (1) of them is a **zone**, and at least one zone is the **2×2
   square** — the shape the lap argument is stated over.
-- The home is in the **middle block**, and is at least `CityGenerator._min_home_to_park_tiles()` (30 on
+- The home is in the **middle block**, and is at least `min_home_to_park_tiles()` (30 on
   the game's lattice) *walking* tiles from the nearest park. Both, together — see "The home".
 - Building rects tile the `BUILDING` tiles exactly, with no overlaps and no gaps.
 - Exactly one big building is the **power station**, its front door on a real street at least
-  `CityGenerator.POWER_STATION_MIN_BLOCKS_FROM_HOME` blocks from the home and outside the home's region.
+  `POWER_STATION_MIN_BLOCKS_FROM_HOME` blocks from the home and outside the home's region.
   See "The power station".
 - One **park with a playground is day 12's**, the park that day's task sends her to the swing of
-  (`CityGenerator._plan_the_swing_park`, `BlockPlan.forced_open_day()`). A park whose arc already
+  (`plan_the_swing_park()`, `BlockPlan::forced_open_day()`). A park whose arc already
   requisitions it is preferred; in a city whose arcs take no park, the chosen one gets a
-  `REQUISITIONED` step of its own on `BlockCause.TAKEN`, and the calm that lasts to the end is
+  `REQUISITIONED` step of its own on `BlockCause::Taken`, and the calm that lasts to the end is
   counted without it. Drawn from the seed's hash rather than the generator's stream, so no other
   draw moves. A city with no park is refused. See "Block purposes".
 
-**The city a run plays is a function of the run's seed alone**: `CityGenerator.generate()` walks to the
+**The city a run plays is a function of the run's seed alone**: `generate()` (`game/crates/city-making`) walks to the
 next valid seed deterministically, so a run resumed from a save is built on the city it played, and
 the facts beside the snapshot (the fenced park, the alley tiles) are blocks and tiles of that city.
 
 **Each day adds its own, planned with the day rather than checked of the city.** At least two calm
 areas stay reachable through the day's closures ("The invariant"), and some calm stays reachable
 through the day's events, since every body the day places is judged by the rules that keep its
-routes open (`StreetInvalidation`; the routes reach the calm). And on the three
+routes open (`game/crates/street-judge`; the routes reach the calm). And on the three
 days the resistance sends her to one narrow place — **day 9's region door, day 12's swing and the
-power station's front door on the last night** (`ResistanceSteps.narrow_target_on`) — **a route
+power station's front door on the last night** (`resistance_steps::narrow_target_on()`) — **a route
 from home to that place is kept open by construction**, so the day's own closures, seals and
 bodies never seal it off:
 
 - **The place is tree ground.** The station's front door is joined to the day's corridor by a spur
-  on the last day (`RouteTree.for_day`; see "The power station"); a region door is a boundary
+  on the last day (`grow_a_spur_to()`, `game/crates/routes/src/growing.rs`; see "The power station"); a region door is a boundary
   crossing the tree already uses, or a crossing of the main road, a door on every day whether or
   not the tree uses it ("The main road is never walled"), so the day's task can name a main-road
   guardhouse; a swing stands in a park, a calm area the tree already reaches.
   So no seal stands on the way to it, no closure is placed on it and no catalogue wall is sited on
   it, by the rules each already follows for the rest of the tree.
-- **`ClosurePlanner` asks for it before accepting each closure**, beside the calm: a closure that
+- **The closure planner (`plan_closures()`, `game/crates/closures-and-regions`) asks for it before accepting each closure**, beside the calm: a closure that
   would cut off every tile of it is refused. The second opinion, as it is for the calm.
 - **The catalogue's own bodies keep the tree open as they are placed**, since friction stands on the
   corridor: every body a day judges, at dawn or on her walk, is judged by the rules that keep her
   line through its junctions, a way across the street at each, its walked sidewalk and a pacing
-  beat's opening open (`RouteLineRule`, `WayAcrossRule`, `RouteSidewalkRule`, `PacingOpeningRule`) and by the one that keeps its ground off the streets
-  free (`RouteGroundRule`: no obstructing body's disc, no deadly row's catch round where it
+  beat's opening open (`RouteLine`, `WayAcross`, `RouteSidewalk`, `PacingOpening`, in `game/crates/street-judge/src/rules`) and by the one that keeps its ground off the streets
+  free (`RouteGround`: no obstructing body's disc, no deadly row's catch round where it
   holds its place and no counted row's line reach covers a tile a route runs along on a
   square or a courtyard's archway), asked against everything already down, the seals and the region wall's own
-  bodies included. The run's scars and the park spoilers are asked `RouteGroundRule`, with
+  bodies included. The run's scars and the park spoilers are asked `RouteGround`, with
   a street's route tiles and the street she starts on counted too, and the two line questions
-  (`RouteLineRule`, `WayAcrossRule`) among what is placed and stands so far, since they stand where
+  (`RouteLine`, `WayAcross`) among what is placed and stands so far, since they stand where
   they stand rather than where a draw put them; the spacing is not asked of them. So no body
   closes the tree, and nothing floods the city to see whether one has. A soft seal stands only off
   the tree, so its bands never cut the tree's way to the place.
 
 **What it promises is one tile of the place, not every tile of it and not a tile chosen ahead.** The
-pool is the tiles the contact may stand on (`NarrowTargetPool.tiles`) that pass the
+pool is the tiles the contact may stand on (`narrow_target_tiles()`, `game/crates/facts/src/plan/placing.rs`) that pass the
 director's own refusals of the tile — walkable, not closed, not held (a door excepted), not on the
 home block, not in a walled-off alley — and the director draws among them asking reachability of
 every draw, so the tile it picks is one the day kept. The contact itself stands on the thing the
@@ -523,24 +525,22 @@ which she crosses the door beside; on the last night the station's door on its f
 the pavement tile the day kept. Planned on the day number alone, never on
 the run, so the day is the same whether or not this run will be offered the step. **One thing it
 does not cover:** a moving event, which has no body to seal anything with (a hard-fail mover counts
-where it starts). `tests/test_resistance_reach_narrow.gd` plans the three days on cities whose narrow places the
-day's seals and bodies have been found to ring, and finds the place's tile reached and the contact
-reached from it.
+where it starts).
 
 **Nothing placed during the walk closes a route, so nothing is checked live** (inbox #1173). The
 day's routes are fixed at dawn, and everything drawn or sited while she walks — each unit's draw as
 she comes near it, day 3's fire, the poster crews, her route's bag, day 11's added mast — is what
 the day's own placement rules accept, none of it a body across her way. Day 13's task roadblock is one dawn already stood beside her routes, on a
-street no route runs along (`DawnRoadblocks`), or one put across the
+street no route runs along (`game/crates/dawn-phases/src/roadblocks.rs`), or one put across the
 nearest such section out of her sight in place of what it held
-(`ResistanceDirector._section_to_swap()`); either stands off the routes and closes none of them. Where the resistance may send her is worked out as the walk starts, from the dawn's plan, and
-learns each unit's draw as it is drawn (`DayReach`). **Every place it fixes for her to walk to is
+(`section_to_swap()`, `game/crates/resistance/src/tasks/roadblock.rs`); either stands off the routes and closes none of them. Where the resistance may send her is worked out as the walk starts, from the dawn's plan, and
+learns each unit's draw as it is drawn (`DayReach`, `game/crates/ports/src/placing.rs`). **Every place it fixes for her to walk to is
 asked one question wherever a contact is stood or moved, by where the place stands**
-(`ResistanceDirector._she_can_be_sent_to()`, `WayConfirmation`). A place inside the ground already
+(`lead_to()` in `game/crates/resistance/src/tasks/way.rs`, `WayConfirmation`). A place inside the ground already
 drawn round her stands as it is: her own paths reach it without coming within
-`WayConfirmation._clear_by()` of an undrawn unit. That ground is the stream radius the walk keeps drawn
+`clear_by()` (`game/crates/dawn-phases/src/way_confirmation.rs`) of an undrawn unit. That ground is the stream radius the walk keeps drawn
 round her, and, where she reads a mark, what a task looked for near her draws first, as far as it
-is looked for and `UnitDraw.draw_ahead()` beyond. A place beyond that ground has a way from home
+is looked for and `draw_ahead()` of the unit draw beyond. A place beyond that ground has a way from home
 confirmed, the units along the way and round the place drawn first, so nothing drawn later can
 shut the way or stand on the place. A place that is refused is no place: a search takes its next,
 a move is not made, and a step left with none has nowhere to go that day. Day 8's burnt building
@@ -551,21 +551,20 @@ choice, not a place fixed. A man shouting or a roadblock it points at is in the 
 streaming keeps to the ground drawn round her, and the contact stays where it was stood; a mast it
 moves day 11's contact to is asked the same question. Day 10's neighbor is given a walk
 home the units along which have drawn, laid again where one of them stood a body across it
-(`ResistanceDirector._send_the_neighbor_home()`). `tests/test_resistance_sent_places.gd` asks the
-outcome of whatever contact stands, on days 6 to 13.
+(`where_the_walk_begins()`, `game/crates/resistance/src/tasks/neighbor_walks_home.rs`).
 
 **Day 12's place is a park that is open whatever its state, and the day owes her a second one.**
 *(PLAYTEST-119: "we can just force open the park she needs to go to that day"; PLAYTEST-122: the
 day "guarantees a second open park she can reach from the swing".)* The swing's pool is the swing
 of the one park the city chose for the day — no other park's — and that park is a park on day 12
-whatever its arc has reached (`CityState.purpose_of`), so everything above plans around it as the
+whatever its arc has reached (`CityState::purpose_of()`), so everything above plans around it as the
 calm area it is that day. Once she has reached the swing it is taken, so the calm she settles the
 baby in has to be somewhere else, and the day plans for that too:
 
-- **`ClosurePlanner` already keeps two calm areas reachable**, so one of them is not the swing's.
+- **The closure planner already keeps two calm areas reachable**, so one of them is not the swing's.
 - **One other area is clean.** Day 12 is the first day of act IV, so every area is unused and the
-  calm rule has kept them clean (`CalmAreas.unused_ground()`); where she has used every area there
-  is, the one the spoilers pass over is kept clean the same way (`DawnCalmKeptClean`,
+  calm rule has kept them clean (`CalmAreas::unused_ground()`); where she has used every area there
+  is, the one the spoilers pass over is kept clean the same way (`keep_one_calm_area_clean()`,
   never the swing's park).
 - **A route to it is kept** by the day's route rules, which keep the tree open, and the tree reaches
   the calm. Reached from home, it is reached from the swing: the swing is kept reachable from home,
@@ -580,26 +579,26 @@ square settles the baby as well as a park does.
 block are a wall, and a city you can only leave two ways is smaller than the one that was generated.
 
 **Two rules compete for the same thing** — *the walk out has to be long enough to matter*: the home
-in the middle, and `CityGenerator._min_home_to_park_tiles()` between the doorstep and the nearest park. Settling that
+in the middle, and `min_home_to_park_tiles()` (`game/crates/city-making/src/calm_ground.rs`) between the doorstep and the nearest park. Settling that
 by walking the home **outward** from the centre until it is far enough from calm ground is what puts
 the front door against the boundary, one or two blocks off centre on most seeds.
 
 So the competition is settled somewhere else. The middle block is claimed before any purpose is
 assigned, and **calm ground is kept a clearance of blocks away from it**
-(`CityGenerator._too_near_the_home`) — so the distance guarantee holds where the home *is*, rather
-than deciding where it goes. The clearance is derived from `CityGenerator._min_home_to_park_tiles()` rather than
+(`is_too_near_the_home()`) — so the distance guarantee holds where the home *is*, rather
+than deciding where it goes. The clearance is derived from `min_home_to_park_tiles()` rather than
 authored beside it: a block `d` away starts `d × period()` tiles out, of which a block is the
 home's own lot, so the clearance is the smallest `d` clearing the guarantee. It is a floor, not the
-guarantee — walking is not straight-line — and `CityGenerator.validation_problems()` still checks
+guarantee — walking is not straight-line — and `validation_problems()` still checks
 the real thing.
 
 **And that is what the lattice size is for.** Both rules can only hold on a city whose centre is
-`CityGenerator._min_home_to_park_tiles()` of walking from every park — a 7×7 lattice is not, and 11×11 is, with the
+`min_home_to_park_tiles()` of walking from every park — a 7×7 lattice is not, and 11×11 is, with the
 home central on every seed and the guarantee satisfied with room to spare.
 
 **One consequence of a central doorstep is a difficulty change hiding inside a layout change, and it
 is not measured.** The crowd is a *field* of fixed population in a fixed-size box around the player,
-and `CrowdField.corridor_range` clamps that box to the city — so a doorstep near the boundary has
+and `CrowdField::corridors_in_the_box()` clamps that box to the city — so a doorstep near the boundary has
 the box hanging over the wall and the same agents spread across fewer streets, while one in the
 middle has the full set of corridors in range and the same population covering more of them. Day 1
 at the front door should therefore be *thinner* per street than a boundary doorstep, which is the
@@ -609,24 +608,24 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
-is a **front yard** (`CityMap.front_yard_lots()`), of which the game's own sizes have two, as buildings of six rows do, and
+is a **front yard** (`CityMap::front_yard_lots()`), of which the game's own sizes have two, as buildings of six rows do, and
 buildings of two rows none. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
-her is a body (she moves by `move_and_slide()` against physics bodies), and the only body over a lot is a `Building`, so
-`City` stands a low one on each yard as on each building lot (`City._lots_with_a_building()`), drawn as the front garden
-on that side of her steps (`Building.show_as_a_front_yard()`), whose picture has its own shade: she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
-(`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block_size()`) never rolls, so
+her is a body (she slides along solids, `game/crates/slide`), and the only body over a lot is a house's, so
+`put_up()` (`game/crates/houses/src/put_up.rs`) stands a low one on each yard as on each building lot, drawn as the front
+garden on that side of her steps, whose picture has its own shade: she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
+(`HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice::block_size()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
-only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
+only what a seed's own lattice puts around it does. `put_up()` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern
-(`City._variant_for()`, a hash of the lot's own position rather than of `map.city_seed()`) and a
-fixed height (`City._home_building_height()`): `HOME_BUILDING_FLOORS` (3) for the one lot the
+(`variant_for()`, a hash of the lot's own position rather than of the city's seed) and a
+fixed height (`height_for()`): `HER_FLOORS` (3) for the one lot the
 door's own world-space span stands in front of and one floor for the others, a yard two rows deep standing one row high,
 so the block reads the same however a run's own dice landed elsewhere. Her own building has three
 floors: she lives on the top one, the third as the street counts them (floor index 2, the ground floor is 0), where the
-escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
+escape begins (PLAYTEST-131). `House::neighbor_floor()` boards that same floor for the
 neighbor too, down the hall from her own door. Her own building's roof carries roof furniture as any
 other does, and the one row of each front yard's low building is under the three rows
-`Building._build_roof_furniture()` needs to place anything, so a yard carries none. Everything else about a home-block front (a
+`House::roof_interior()` needs to place anything, so a yard carries none. Everything else about a home-block front (a
 window in every bay of the ground floor, no fire escape, no extra entrance door, no sheet) is as "A front is put
 together from parts", below, says; this is only what decides its wall/roof color, its
 window style and pattern and its
@@ -636,21 +635,22 @@ does not.
 **Her own building has the escape's floors, and looks like an ordinary house** (inbox #1955 in the
 player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has three floors, as high as a house of
 the city goes, and as many as the escape's building has from the street up: the lobby on the ground and the two hallways above
-it (`HOME_BUILDING_FLOORS`), a count held equal. Its windows are drawn so the outside looks
+it (`HER_FLOORS`), a count held equal. Its windows are drawn so the outside looks
 right on its own: a window in every bay of every floor, the ground floor included, except the bays
-her street door stands in front of (`Building._bay_under_door()`), so a front as wide
+her street door stands in front of (`House::is_under_her_door()`), so a front as wide
 as her block (five bays) shows five windows on each upper floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
-a window, wall lamp and window three times (in the pictures of the hallways, `BuildingRooms`): eight windows
+a window, wall lamp and window three times (in the pictures of the hallways, `Rooms` in
+`game/crates/escape-building/src/rooms.rs`): eight windows
 to the front's five: the inside
 may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
 wall, the windows and the ground floor are the kit's own parts, as any house's, its bricks always brown
-(`Palette.her_wall()`); none of
-the escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
-door stands in front of (`City._is_door_lot()`, the lot whose world span overlaps the door's) and hands
-it to that building with the door's span (`Building.mark_as_her_building()`); the height and the
-neighbor's window read that one answer. `tests/test_home_block.gd` holds the front to its three floors, and that every
-bay but the door's draws a window.
+(`palette::her_wall()`); none of
+the escape's wall pieces is drawn on the outside of any building. `put_up()` works out once which lot the
+door stands in front of (`is_her_lot()`, the lot whose world span overlaps the door's) and hands
+it to that house with the door's span (`Whose::Hers`); the height and the
+neighbor's window read that one answer. `game/crates/houses/src/put_up/tests.rs` holds the front to its three floors, and
+`house/tests.rs` there that every bay but the door's draws a window.
 
 ## Calm zones
 
