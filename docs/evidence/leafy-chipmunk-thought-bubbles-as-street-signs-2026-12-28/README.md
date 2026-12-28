@@ -1,0 +1,16 @@
+# leafy-chipmunk — the thought bubbles as street signs, sharp, small and blurred · 2026-12-28
+
+**What it shows:** the drawings of the thought bubbles proposed for the game in Rust, each alone on a plain light ground and a
+plain dark one. In each picture, from left to right: sharp; in the pixels of the smallest phone, enlarged; blurred as a glance.
+Nothing in the game draws them yet.
+
+**Its limits:** a bubble here is a mockup put together by `compose.py`, not a picture of the running game. That a drawing reads
+is the drawer's own judgment, and nobody who had not seen the drawings was asked.
+
+**How:** at the repository's root, `draw.py` writes the signs `art/ui/thought_*.svg` and the two clouds, and `compose.py OUT` puts
+them into bubbles. `tools/svg-preview.sh --out RAW --scale 3.25 --png OUT/*.svg` paints those as a phone 390 CSS px high shows them
+(3 pixels to a CSS px), and `tools/glance_sheet.py --out SHEETS RAW/*.png`, whose help and header say what small and blurred
+are, lays each one out.
+
+**Where:** drawn on c7b010881fa09580cc671ef803aa8b2d214692dd; the drawings are in the commit that adds this file, kept under the
+pull request's `refs/pull/N/head`.

@@ -366,6 +366,15 @@ came by; pressed from a junction box (every road closure's barrier stands agains
 along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
 the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes, and no other sign is blue.
 
+### A small picture is judged small and blurred
+
+**Every small cue, a bubble's picture, a badge, a mark, an icon, is judged as a glance on a small screen gives it, never by its sharp
+picture alone** (inbox #3053 in mossy-elk): scaled down to the pixels of the smallest phone, and blurred, alone on a light and on a
+dark ground. What does not read in both is drawn again, with fewer and heavier parts. `tools/glance_sheet.py` lays the
+three out beside each other; its header says how small and how blurred. In practice, at the size a bubble has: a shape under
+4 world px wide and a gap under 3 is lost, lines beside each other run into one gray, and **an action laid on its thing
+is lost with it, so it stands beside the thing with paper round it** (inbox #3053 in mossy-elk).
+
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
 wins it, so a second one inside a cloud would be a second exclamation that means something else.
@@ -588,6 +597,14 @@ picture and layout runs, and the engine's own data before any drawing — is
   the arrow laid over the pram); one picture on every street, a signalled crossing on the main road
   included (the alternative is the main road's own dotted crossing in its bubble); and the stripes
   laid the way the street runs on the screen (the alternative is one layout on every street).
+
+- **The bubbles as street signs, drawn and not yet in the game** (the entry leafy-chipmunk): street signs are the style and
+  their rules hold, a red rim for danger and what to avoid, blue for what is good, and an arrow is an arrow sign of its own
+  beside the thing's. The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
+  drawings are installed: *no "!", no caret and no ring in a bubble; the cloud is one and paper-white, and the signs in it
+  carry the color: red says keep away or shut, blue says go here or this way. A sign in the cloud is never drawn over a thing
+  in the street, and no cue over a thing takes a sign's shape.* The numbers of "A small picture is judged small and blurred"
+  (4 and 3 world px) and that a plain light and a plain dark ground are looked at are the builder's.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

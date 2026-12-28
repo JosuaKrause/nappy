@@ -1,0 +1,6 @@
+<!-- A street sign of a thought bubble. Blue: go this way. Drawn pointing right, laid in quarter turns.
+     Canvas 72x72, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
+  <circle cx="21" cy="21" r="20" fill="#1d5fb4"/>
+  <path d="M5 17.4 H20 V8.4 L37.4 21 L20 33.6 V24.6 H5 Z" fill="#fbf9f2"/>
+</svg>

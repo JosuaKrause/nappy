@@ -1,0 +1,10 @@
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A dog that barks: it sits, from the side, with two sound strokes.
+     Canvas 110x99, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
+  <path d="M30 5.5 L55 48.5 L5 48.5 Z" fill="#d2232a" stroke="#d2232a" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
+  <path d="M15.4 46.6 C14 40.6 17 37.8 20.4 36 C22.8 34.4 23.4 31.4 23.8 28.8 L24.8 23.8 L28.6 26.8 L34.6 29 V33 L30 34.2 L30.2 46.6 Z" fill="#1b1920"/>
+  <path d="M15 44.8 L13.2 41.4" fill="none" stroke="#1b1920" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38.6 29.6 L41 28.6" fill="none" stroke="#1b1920" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36.8 37 L42 39.6" fill="none" stroke="#1b1920" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
