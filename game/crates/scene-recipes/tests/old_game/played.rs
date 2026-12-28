@@ -3,7 +3,7 @@
 
 use crate::{Checks, answers, file};
 use base::{RunTrace, StreetLattice};
-use ports::{EventPhase, LiveEvents as _};
+use ports::{Crowd as _, EventPhase, LiveEvents as _};
 use rows::{EventCatalogue, RunConfig};
 use scene_recipes::{BuiltWith, Playing, Recipe, ScriptedWalks};
 use std::fmt::Write as _;
@@ -410,9 +410,31 @@ fn only_somebody_who_hunts_her_and_has_begun_to_pursues_her() {
         ("dog", "visible", false),
         ("dog", "pursuing", false),
         ("player", "pursuing", false),
+        // Its sleep is full in the file, and it begins asleep.
+        ("player", "asleep", true),
     ];
     answers_of("trailer-dog", 0, &dog);
     answers_of("trailer-dog", 46, &[("dog", "pursuing", true)]);
     let shouting = [("shouting", "pursuing", false)];
     answers_of("walk-into-people", 60, &shouting);
+    answers_of("walk-into-people", 170, &shouting);
+}
+
+#[test]
+fn an_actor_begins_at_the_pace_its_file_says() {
+    with_changed("task-10-neighbor", &[], |playing| {
+        let at = base::Vec2::new(2708.0, 5615.17);
+        let bodies = playing.play().people().crowd().bodies();
+        let one = bodies.iter().find(|body| body.place.distance_to(at) < 1.0);
+        let pace = one.expect("the seventh walker").velocity.length();
+        assert!((pace - 59.897).abs() < 0.001, "{pace}");
+    });
+}
+
+#[test]
+fn a_stretch_has_no_sheets_but_those_of_its_file() {
+    with_changed("task-08-burnt-shell", &[], |playing| {
+        let sheets = playing.play().run().posters().cells();
+        assert_eq!(sheets.iter().count(), 2);
+    });
 }

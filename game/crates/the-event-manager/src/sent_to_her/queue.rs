@@ -195,8 +195,6 @@ impl Queue {
         self.route_rows = OrderedMap::new();
         self.kinds = OrderedMap::new();
         self.cold_copies = OrderedMap::new();
-        self.return_patrols_left = 0;
-        self.patrol_bag_left = 0;
         for row in bag.marbles.iter().chain(&bag.before) {
             let id = row.id().to_owned();
             if !self.route_rows.has(&id) {

@@ -67,11 +67,8 @@ fn stood(query: &str, lays: impl Fn(&mut CityDraft), says: impl Fn(&City, &mut B
     says(&city, &mut scene);
     let run = run_of(4242, &config);
     let begins = Play::of_a_scene(plays(), config, made, run, city, &scene);
-    begins
-        .map(SceneBegins::into_parts)
-        .ok()
-        .expect("it stands")
-        .0
+    let begins = begins.map(SceneBegins::into_parts);
+    begins.unwrap_or_else(|why| panic!("{why:?}")).0
 }
 
 fn as_it_is(_: &mut CityDraft) {}
@@ -162,9 +159,8 @@ fn a_stretch(draft: &mut CityDraft) {
 }
 
 #[test]
-fn a_stretch_ends_in_walls_and_has_no_sheets_but_the_scenes_own() {
+fn a_stretch_ends_in_walls() {
     let scene = stood("day=9", a_stretch, |_, _| {});
-    assert_eq!(scene.run.posters().pasted_through(), 9);
     let corner = scene.city.map.home_tile() - Cell::ONE * 12;
     let past = scene.city.map.grid().middle_of(corner + Cell::LEFT);
     let near = |at: Vec2| {
@@ -193,4 +189,24 @@ fn a_crowd_of_the_whole_city_is_out_everywhere_and_a_days_only_round_her() {
     };
     let round_her = farthest(false);
     assert!(farthest(true) > round_her * 1.5, "{round_her}");
+}
+
+/// Who leaves a stretch comes in again at one of its own ends, not at the edge of a picture that has no street there.
+#[test]
+fn the_crowd_of_a_stretch_goes_round_in_the_stretch() {
+    let mut scene = stood("day=1", a_stretch, |_, scene| {
+        scene.staged.crowd.is_out = true;
+    });
+    let home = scene.city.map.home_tile();
+    let shown = CellRect::at(home - Cell::ONE * 12, Cell::ONE * 24);
+    let reach = tuning::TILE_SIZE as f64 * 17.0;
+    let shown = scene.city.map.grid().rect_of(shown).grow(reach);
+    for _ in 0..600 {
+        scene.step(STEP, HerKeys::default());
+    }
+    let bodies = scene.people.crowd().bodies();
+    assert!(!bodies.is_empty());
+    let away: Vec<Vec2> = bodies.iter().map(|body| body.place).collect();
+    let away: Vec<_> = away.iter().filter(|at| !shown.has_point(**at)).collect();
+    assert!(away.is_empty(), "{away:?} of {}", bodies.len());
 }

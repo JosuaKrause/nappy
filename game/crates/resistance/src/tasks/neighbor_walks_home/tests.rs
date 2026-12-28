@@ -197,7 +197,18 @@ fn a_pinned_neighbor_sets_out_from_there_or_not_at_all() {
 
     // Off the tile's middle, and beside her own door, from where the walk is far too short.
     let door = stage.city.map.doorstep_world_position();
-    for pin in [start + Vec2::RIGHT, door] {
+    // The road beside it, about as long a walk away.
+    let now = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let ways = [Cell::UP, Cell::DOWN, Cell::LEFT, Cell::RIGHT];
+    let begins = now.world_to_tile(start);
+    let mut round = (1..=4).flat_map(|far| ways.map(|way| begins + way * far));
+    let roads = now.tiles_of_type(base::TileType::Road);
+    let road = round.find(|tile| roads.contains(tile));
+    let road = now.tile_to_world(road.expect("a street beside the start"));
+    for pin in [start + Vec2::RIGHT, door, road] {
         let (stage, offer, _, refused) = a_neighbor_from(Some(pin));
         assert!(offer.is_none(), "never the nearest in its place");
         assert!(stage.events.spawned.is_empty());
