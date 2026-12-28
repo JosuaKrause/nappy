@@ -1,6 +1,7 @@
 //! Replaces `src/unshortened_ground.gd`.
 
 use crate::Vec2;
+use crate::tuning;
 
 /// **The ground before it is shortened up the screen, by one share**: a length running up the screen is seen at
 /// the share of its length, and one running across it whole. A place in the world is a place as seen (a tile is
@@ -91,6 +92,16 @@ impl UnshortenedGround {
     /// shorter than one covers its own share of them, as a stick held part of the way walks her slower.
     pub fn step(&self, heading: Vec2, covered: f64) -> Vec2 {
         heading * (covered * self.pace(heading))
+    }
+
+    /// Her velocity as seen, one step on from `from`: toward `heading` at `speed` px of ground a second, or toward
+    /// standing. She goes the way she is steered on the screen, and speeds up and slows over the ground, so up the screen
+    /// she is seen to go slower and takes as long to get there. Her own step and a scripted walk's plan ask the same one.
+    pub fn eased(&self, from: Vec2, heading: Vec2, speed: f64, delta: f64) -> Vec2 {
+        let going = self.of_seen(from);
+        let speed = if heading == Vec2::ZERO { 0.0 } else { speed };
+        let wanted = self.of_seen(self.step(heading, speed));
+        self.seen(going.move_toward(wanted, tuning::quickness(going, wanted) * delta))
     }
 }
 
