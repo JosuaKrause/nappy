@@ -628,3 +628,40 @@ fn the_bombs_fall_by_their_own_clock() {
     }
     assert!(bombs > 1, "{bombs} in a minute");
 }
+
+/// The sheets of the days before still hang in the escape's streets, and she tears none of them down, so nobody comes for one.
+#[test]
+fn no_sheet_is_torn_in_the_escape() {
+    let mut run = super::play("day=14").run().clone();
+    run.facts_mut().set_escape_section(Section::City as i64);
+    let mut play = play_that(Opens::AtItsBrief, run, "");
+    continue_on(&mut play);
+    let walls = play.city().papered.tiles().into_iter();
+    let hung = walls.filter(|tile| play.run().posters().sheet_at(*tile).is_some());
+    let hung: Vec<_> = hung.take(4).collect();
+    assert_eq!(hung.len(), 4);
+    for tile in hung {
+        let before_it = play.city().map.grid().middle_of(tile);
+        put(&mut play, before_it);
+        for _ in 0..90 {
+            walk(&mut play, Vec2::UP, 1);
+            assert!(!play.told().contains(&Told::PosterTorn));
+        }
+    }
+    assert!(play.end().is_none());
+}
+
+/// The wall that lies in the street is gone from its house.
+#[test]
+fn a_fallen_wall_is_seen_in_its_house() {
+    let mut play = run_in(Section::City, |_| {});
+    let plans = play.events().plans().plans().iter();
+    let walls = plans.filter(|plan| plan.row_id() == "collapsed_frontage");
+    let places: Vec<Vec2> = walls.map(facts::EventPlan::placed_at).collect();
+    let shows_a_gap = |place: Vec2| {
+        put(&mut play, place);
+        let list = picture(&mut play, 1.0);
+        !names(&play, &list, "illustrated/house-falls/gap").is_empty()
+    };
+    assert!(places.into_iter().any(shows_a_gap));
+}

@@ -100,3 +100,13 @@ fn the_buildings_section_has_everything_that_lives_in_it() {
     assert_eq!(day.her.now().place, building.start());
     assert!(day.her.seen().is_carrying);
 }
+
+/// What shuts the streets off her two ways is a fixed part of the night's city and none of its events.
+#[test]
+fn what_shuts_the_streets_stands_as_a_seal() {
+    let (mut city, mut run, made) = last_night(|_| {});
+    let day = in_the_city(&mut city, &mut run, &made);
+    let plans = day.planned.plan().plans().iter();
+    let wrecks = plans.filter(|plan| plan.row_id() == "burnt_out_car");
+    assert!(wrecks.filter(|plan| plan.is_a_fixed_part()).count() > 10);
+}
