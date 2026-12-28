@@ -135,6 +135,81 @@ fn keeps_its_contracts(row: &EventDef) {
     assert!(faults.is_empty(), "{}: {faults:?}", row.id());
 }
 
+/// Nothing in play asks a row for its faults, so the run's catalogue is asked here, row by row, for every row it holds:
+/// the old game asked the same as it built them. The pattern names every field, so a row held in a new one does not
+/// compile until it is asked too.
+#[test]
+fn every_row_the_catalogue_holds_is_fair() {
+    let held = catalogue();
+    let EventCatalogue {
+        chargers: _,
+        lattice: _,
+        all,
+        hot,
+        building_fire,
+        building_rat,
+        explosion_outside,
+        escape_van,
+        lesson_dog,
+        task_guard,
+        men_out_of_vehicles,
+        task_guard_sent,
+    } = &held;
+    assert!(!all.is_empty() && !hot.is_empty() && !men_out_of_vehicles.is_empty());
+    let alone = [
+        building_fire,
+        building_rat,
+        explosion_outside,
+        escape_van,
+        lesson_dog,
+        task_guard,
+        task_guard_sent,
+    ];
+    // The quiet dog walker of lesson (3), with the numbers `the-event-manager` hands it.
+    let quiet = row(&held, "dog_walker")
+        .as_sent_ahead()
+        .as_coming_quietly(2.5, 32.0, "quiet_dog");
+    keeps_its_contracts(&quiet);
+    let heated = hot.iter().map(|(_, row)| row);
+    let men = men_out_of_vehicles.iter().map(|(_, row)| row);
+    for row in all.iter().chain(heated).chain(men).chain(alone) {
+        keeps_its_contracts(row);
+        // The copies what is sent to her is made from: a row the director sends ahead of her, and a row warned of.
+        keeps_its_contracts(&row.as_sent_ahead());
+        if row.pursues() || row.is_set_off_by_a_place() || row.is_warned_in_its_lane() {
+            keeps_its_contracts(&row.as_warned());
+        }
+        if let Some(called) = held.by_id(row.calls_in()) {
+            keeps_its_contracts(&called.as_warned());
+        }
+    }
+}
+
+/// Carried from `tests/finale_rig.gd`: the roadblock is its barrier and its guard, and what it gives her is nothing,
+/// cold on a day, hunting, and as the escape stands it, which is a day's at full resistance progress.
+#[test]
+fn a_roadblocks_band_has_no_field_on_a_day_or_in_the_escape() {
+    let rows = catalogue();
+    let cold = row(&rows, "roadblock");
+    let day = rows.heated(&cold, tuning::RESISTANCE_GOAL);
+    let escape = rows.escape_roadblock();
+    assert!(Rc::ptr_eq(&escape, &day), "one row");
+    assert!(escape.pursues() && escape.leaves_its_body() && escape.ends_the_day());
+    for one in [&cold, &escape] {
+        assert_eq!(one.peak(), 0.0);
+    }
+}
+
+/// Carried from `tests/test_events_chat.gd`: the woman who stops her to talk reaches the far lane of a two-tile
+/// sidewalk, and there is ground outside her reach where her field is at its strongest and no talk starts.
+#[test]
+fn a_talk_reaches_the_far_lane_and_stops_short_of_her_loudest_ground() {
+    let talker = row(&catalogue(), "chatting_mother");
+    assert!(talker.detains_for() > 0.0);
+    assert!(talker.detain_distance() >= tuning::TILE_SIZE as f64);
+    assert!(talker.detain_distance() < talker.core_within());
+}
+
 /// The days of a run on which `row` may appear.
 fn days_of(row: &EventDef) -> Vec<i64> {
     (1..=tuning::RUN_LENGTH_DAYS)

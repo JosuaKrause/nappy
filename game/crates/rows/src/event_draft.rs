@@ -14,7 +14,7 @@ use std::rc::Rc;
 /// (`EventDef::redraft()`), the parts it changes written over it, built again.
 ///
 /// **A draft is written one statement at a time and checks nothing**: `build()` does not validate.
-/// `EventCatalogue::all()` validates every shape of every row on load, and a suite builds a partial row on
+/// The catalogue's test asks `validate()` of every row it holds, and a suite builds a partial row on
 /// purpose (a field and a telegraph, no body declared), which a validating `build()` would refuse. What a
 /// writer is handed is the row's own value, so a part is never copied here.
 ///

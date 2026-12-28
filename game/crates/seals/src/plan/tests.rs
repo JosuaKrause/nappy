@@ -615,3 +615,61 @@ fn no_seal_stands_in_a_tree_pit_and_the_burst_main_before_no_door() {
     }
     assert!(looping > 0);
 }
+
+/// Now and then a soft pair stands with one body only, and most stand whole: the walls do not read as guardrails.
+#[test]
+fn a_walled_days_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole() {
+    let city = city();
+    let segment = city.street(3, 2, true);
+    let candidate = crate::pictures::candidates()
+        .iter()
+        .copied()
+        .find(|candidate| candidate.strength == Strength::Soft)
+        .expect("a soft picture");
+    let row = rows().by_id(candidate.def_ids[0]).expect("a row");
+    let count = 200;
+    let pairs = (0..count)
+        .map(|_| {
+            let bodies = vec![EventPlan::new(&row, Vec2::ZERO, &[]); 2];
+            SitedSeal::new(segment, candidate, bodies)
+        })
+        .collect();
+    let mut sealed = Sealed {
+        bodies: Vec::new(),
+        marks: SealMarks::default(),
+        emptied: Vec::new(),
+    };
+    thin_soft_pairs(city.now(), pairs, &mut Random::new(1), &mut sealed);
+    let taken = count * 2 - sealed.bodies.len();
+    assert!(taken > 0 && taken * 2 < count, "{taken} of {count}");
+}
+
+/// A van parked for a seal is headed the way of the lane beside it, on every side of a street.
+#[test]
+fn a_soft_pairs_vans_head_with_their_lanes() {
+    let city = city();
+    let walk = city.walk(&[]);
+    let rows = rows();
+    let ground = SealGround {
+        rows: &rows,
+        city: city.now(),
+        walk: &walk,
+        trees: city.map().fixtures().refused_tiles(),
+    };
+    let candidate = crate::candidate_named("delivery_pair").expect("a picture");
+    let mut headings = Vec::new();
+    for runs_up in [true, false] {
+        let segment = city.street(3, 2, runs_up);
+        let (seal, _) = crate::seal_street(ground, &segment, &candidate, true, &[]);
+        for body in seal.bodies() {
+            let tile = city.map().grid().tile_at(body.placed_at());
+            let way = facts::CrowdLanes::way_beside(&city.now(), tile);
+            assert_ne!(way, Vec2::ZERO);
+            assert_eq!(body.faces(), way, "{tile:?}");
+            headings.push((way.x(), way.y()));
+        }
+    }
+    headings.sort_by(|a, b| a.partial_cmp(b).expect("finite"));
+    headings.dedup();
+    assert_eq!(headings.len(), 4);
+}

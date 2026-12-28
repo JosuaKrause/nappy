@@ -441,3 +441,22 @@ fn another_mast_may_stand_on_a_sidewalk_the_mast_rule_allows() {
         "a day with no masts"
     );
 }
+
+/// The square's own poster crew stands on a square and on nothing else (PLAYTEST-107): a square is no sidewalk, so
+/// the sidewalk crew, which pastes against a wall, never comes onto one.
+#[test]
+fn the_squares_poster_crew_is_offered_the_squares_tiles_and_no_other() {
+    let lot = |map: &facts::CityMap| map.lattice().block_rect(Cell::new(3, 3));
+    let street = a_street_with(|draft| {
+        let square = lot(draft.so_far().map);
+        draft.fill_rect(square, TileType::Square);
+    });
+    let row = street.row("poster_crew_square");
+    let rows_ground = ground(&street);
+    let offers = rows_ground.offers_for(&row, None);
+    assert!(!offers.is_empty());
+    let square = lot(&street.map);
+    for (tile, _) in offers.iter() {
+        assert!(square.has_cell(*tile), "{tile:?}");
+    }
+}
