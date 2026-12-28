@@ -26,6 +26,17 @@ fn the_version_stands_on_the_title_and_heads_the_log_and_the_files_name_the_comm
     assert_eq!(asks.build, "v9.9.9 (abc1234)");
 }
 
+/// A run thrown away makes the screens anew, and the next one's title says the version as the first did.
+#[test]
+fn the_title_after_a_restart_says_the_version_too() {
+    let (mut page, mut desk, _) = built(None, false, "");
+    page.leads_to = Some(Anew::ARun);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(!matches!(page.stage, Some(Stage::Walked(_))), "a new city");
+    to_the_title(&mut page, &mut desk);
+    assert!(is_said(&page, "v9.9.9"));
+}
+
 /// The page tried out keeps its words and its links; the release's and the candidate's show neither, and their links
 /// come back for whoever asks for the readout.
 #[test]
