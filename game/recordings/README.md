@@ -32,6 +32,10 @@ classes, and change nothing of it.
   `crates/crowd/src/walkers/body/tests/old_game.rs` what is asked. Its cities are those of `facts/`.
   `crowd/day.sh` asks the whole crowd: a day of it as it is made, and her walk through it with the opening shot
   (`crowd/day.gd`, `crowd/her.gd`).
+- **`frame-figures/`** hands the old frame record, graph, run log lines, trace, bursts and shots the same drawn times
+  twice over, and stops three walked days to write down every line the old debug view draws of them and the readout's
+  text. `frame-figures/ask.sh --help` says how it is run; its whole set is
+  `crates/frame-figures/tests/old_game/answers/`.
 - **`steps/`** says what both games write of each step of a walked day and how two such walks are compared, and has the
   script by which the old game writes one ([steps/README.md](steps/README.md)).
 - **`sittings/`** plays the old game from its title on, by what a table says is pressed in which picture, and writes a line

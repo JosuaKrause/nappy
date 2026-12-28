@@ -55,6 +55,19 @@ pub trait Game {
     /// The browser gave the drawing surface back after it took it away: what the card was told has to be told again. The
     /// sheets come again by themselves.
     fn surface_is_new(&mut self) {}
+
+    /// The words of a link to a file the game keeps for the player, beside the page's own two, where it keeps one.
+    /// Asked once, as the page starts.
+    fn file_link(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// That file's name and text, asked when the link is tapped. `time_of_day` is the date and the time where the player
+    /// is, as a file's name can hold them (`2026-01-31T17-05-09`): no part reads a clock, and [`Lent`] tells the root
+    /// only how long the page has been open.
+    fn file(&mut self, _time_of_day: &str) -> Option<(String, String)> {
+        None
+    }
 }
 
 /// What the game is lent for one picture.
