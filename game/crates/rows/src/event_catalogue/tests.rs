@@ -165,6 +165,11 @@ fn every_row_the_catalogue_holds_is_fair() {
         task_guard,
         task_guard_sent,
     ];
+    // The quiet dog walker of lesson (3), with the numbers `the-event-manager` hands it.
+    let quiet = row(&held, "dog_walker")
+        .as_sent_ahead()
+        .as_coming_quietly(2.5, 32.0, "quiet_dog");
+    keeps_its_contracts(&quiet);
     let heated = hot.iter().map(|(_, row)| row);
     let men = men_out_of_vehicles.iter().map(|(_, row)| row);
     for row in all.iter().chain(heated).chain(men).chain(alone) {

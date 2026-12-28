@@ -1021,9 +1021,9 @@ impl EventDef {
     /// about what it is, and heat is no difficulty dial hidden inside the placement code.
     ///
     /// **The set of shapes is finite on purpose.** Progress has a known ceiling, so every heated shape of every
-    /// row exists at boot and `EventCatalogue::all()` validates all of them. A def that mutated mid-run would
-    /// be checked in the shape it booted in, and the fairness contract would not be stated about the dangerous
-    /// one.
+    /// row is made as the catalogue is built, and the catalogue's tests ask `validate()` of each. A def that
+    /// mutated mid-run would be checked in the shape it was built in, and the fairness contract would not be
+    /// stated about the dangerous one.
     ///
     /// **A row answers to heat exactly when it says how it hunts** (`_hunts`, a `HuntSpec` that carries its
     /// rung): `HuntSpec::pressing()` is the rung of more of them, more expensive to stand near, that
@@ -1253,7 +1253,7 @@ impl EventDef {
     /// Answers every clause the row breaks, each as the sentence that says why, and nothing for a fair one. **Nothing
     /// in play asks it**: neither building the catalogue nor making a copy of a row does. A row is written by us, so
     /// an unfair one is a fault that no player may meet, and the catalogue's tests ask it of every row the catalogue
-    /// holds and of the copies the game makes of them.
+    /// holds and of the copies a row makes of itself.
     pub fn validate(&self) -> Vec<String> {
         self.refusal().into_iter().collect()
     }
