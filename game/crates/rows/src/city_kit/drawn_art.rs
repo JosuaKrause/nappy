@@ -15,6 +15,9 @@ pub fn every_window_look() -> Vec<super::WindowLook> {
     looks
 }
 
+/// The least alpha that is more than half: a pixel a player sees as a thing and not as the air over its edge.
+pub const SOLID: u8 = 128;
+
 const ART: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../art/");
 
 /// One picture, four bytes a pixel, red, green, blue and alpha, row by row from the top.
@@ -62,10 +65,17 @@ impl Picture {
     /// The smallest rect round the pixels that are not clear, `None` for a picture with none: what a sheet
     /// keeps of it.
     pub fn drawn_rect(&self) -> Option<Rect> {
+        let whole = (0, 0, self.width, self.height);
+        self.rect_within(whole, 1)
+    }
+
+    /// The smallest rect round the pixels of `within` (left, top, width, height, which may reach past the
+    /// picture) whose alpha is `least` or more, `None` where there is none.
+    pub fn rect_within(&self, within: (i64, i64, i64, i64), least: u8) -> Option<Rect> {
         let mut found: Option<(i64, i64, i64, i64)> = None;
-        for y in 0..self.height {
-            for x in 0..self.width {
-                if self.pixel(x, y)[3] == 0 {
+        for y in within.1.max(0)..(within.1 + within.3).min(self.height) {
+            for x in within.0.max(0)..(within.0 + within.2).min(self.width) {
+                if self.pixel(x, y)[3] < least {
                     continue;
                 }
                 let (left, top, right, bottom) = found.unwrap_or((x, y, x + 1, y + 1));
