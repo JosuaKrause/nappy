@@ -113,6 +113,16 @@ impl People {
         }
     }
 
+    /// Every boom up, as a car that waits at one gets it: the crowd's cars do not come on a test's word.
+    #[cfg(test)]
+    pub(crate) fn raise_the_booms(&mut self) {
+        for gate in 0..self.gates.all().len() {
+            self.gates
+                .gate_to_move(facts::GateId(gate as u32))
+                .set_boom_up(true);
+        }
+    }
+
     pub(crate) fn turns(&self) -> Rc<dyn Turns> {
         self.turns.clone()
     }

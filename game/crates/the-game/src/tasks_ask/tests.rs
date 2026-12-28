@@ -57,3 +57,63 @@ fn a_held_walk_is_swept_anew_for_another_door_and_for_more_that_is_shut() {
         "what was shut is open again"
     );
 }
+
+/// A walk of five rows under one block of building at `wall`, on ground that has been painted as often as `painted`.
+fn a_street(wall: usize, painted: u32) -> (facts::CityMap, facts::Today) {
+    let lattice = std::rc::Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let open = ".".repeat(9);
+    let mut walled = open.clone();
+    walled.replace_range(wall..=wall, "#");
+    let rows = [&*walled, &*walled, &*walled, &*walled, &*open];
+    let map = facts::CityDraft::drawn(&lattice, &rows)
+        .expect("letters it knows")
+        .finish();
+    let mut today = facts::Today::new(&map);
+    for _ in 0..painted {
+        today.clear_day_holds();
+    }
+    (map, today)
+}
+
+/// The next day paints the ground anew, and a walk held over from the day before is not the walk over it.
+#[test]
+fn a_held_walk_is_swept_anew_once_the_ground_is_painted_again() {
+    let mut held = WalksHome::default();
+    let door = Cell::new(0, 0);
+    let (map, today) = a_street(3, 0);
+    let day = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let before = held.lay(day, door, &[]).to_vec();
+    let (map, today) = a_street(5, 1);
+    let next = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let after = held.lay(next, door, &[]).to_vec();
+    assert_ne!(after, before);
+    assert_eq!(after, WalksHome::default().lay(next, door, &[]));
+}
+
+/// What is walked round the cordon's ground is walked round it: nothing inside it is on the way.
+#[test]
+fn a_walk_kept_outside_a_ground_reaches_no_tile_of_it() {
+    let (city, mut asks) = (city(), TasksAsk::new());
+    let now = city.now();
+    let home = now.map.home_tile_rect().position;
+    let held = &mut asks.neighbors_walks[1];
+    let open = held.lay(now, home, &[]).to_vec();
+    let far = now
+        .tiles_of_type(TileType::Sidewalk)
+        .iter()
+        .copied()
+        .find(|&tile| now.map.distance_at(&open, tile) > 20)
+        .expect("a sidewalk away from home");
+    let ground = CellRect::new(far.x, far.y, 1, 1);
+    let outside = held.outside(now, ground, &[]);
+    assert_eq!(now.map.distance_at(outside, far), -1);
+}

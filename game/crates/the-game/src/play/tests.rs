@@ -88,6 +88,14 @@ pub(crate) fn send_a_pursuer(play: &mut Play) {
     play.with_the_events(Events::send_a_pursuer);
 }
 
+/// The run as a seventh day has it once she read the mark of the sixth and did its task.
+pub(crate) fn did_the_sixth_days_task(play: &mut Play) {
+    for step in [1, 2] {
+        play.run
+            .complete_resistance_step(step, step == 2, &mut Vec::new());
+    }
+}
+
 /// The baby is as excited as it can be.
 pub(crate) fn excite(play: &mut Play) {
     play.day.baby.set_meters(0.0, tuning::METER_MAX);
