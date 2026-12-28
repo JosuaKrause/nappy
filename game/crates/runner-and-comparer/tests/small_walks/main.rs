@@ -10,8 +10,7 @@
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
 
 use runner_and_comparer::{
-    Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, group_named,
-    play,
+    Asked, Bounds, GROUPS, MovedBy, NewGame, Report, WalkReader, compare, group_named, play,
 };
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -43,8 +42,6 @@ fn recorded(name: &str) -> Vec<u8> {
 fn played(name: &str) -> Report {
     let old = recorded(name);
     let mut game = NewGame::default();
-    let sent = std::fs::read_to_string(small(&format!("{name}.sent"))).expect("what was sent");
-    game.takes_what_was_sent(&sent).expect("it is read");
     let mut new = Vec::new();
     let mut walk = WalkReader::open("old", &old[..]).expect("a walk");
     play(&mut walk, &mut game, MovedBy::Places, Vec::new(), &mut new).expect("it is played");

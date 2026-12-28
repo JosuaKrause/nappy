@@ -15,7 +15,7 @@ use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPla
 use rows::RunConfig;
 use std::rc::Rc;
 use the_game::{
-    City, Made, Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, Sent, Shown, StandsStill,
+    City, Made, Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, Shown, StandsStill,
     run_config, run_of,
 };
 
@@ -76,68 +76,6 @@ pub struct NewGame {
     delta: f64,
     /// Whether the key to run is held in this step.
     runs: bool,
-    /// What the resistance sent, its tasks and the rest.
-    sent: Vec<(u32, Sent)>,
-}
-
-/// The lines of what was sent: the step, what was done, a word, and places by their bits, with tabs between.
-fn sent_of(text: &str) -> Option<Vec<(u32, Sent)>> {
-    let place = |bits: &str| {
-        let part = |from: usize| {
-            let part = u32::from_str_radix(bits.get(from..from + 8)?, 16).ok()?;
-            Some(f32::from_bits(part.swap_bytes()))
-        };
-        Some(Vec2 {
-            x: part(0)?,
-            y: part(8)?,
-        })
-    };
-    let line = |line: &str| {
-        let [step, what, word, places] = line.split('\t').collect::<Vec<_>>()[..] else {
-            return None;
-        };
-        let starts = (0..places.len()).step_by(16);
-        let places: Option<Vec<Vec2>> = starts.map(|from| place(places.get(from..)?)).collect();
-        let sent = match (what, &places?[..]) {
-            ("draws", &[at]) => Sent::Draws {
-                at,
-                reach: word.parse().ok()?,
-            },
-            ("spawns", &[at, facing, ref way @ ..]) => Sent::Spawns {
-                row: word.to_owned(),
-                at,
-                facing,
-                way: way.to_vec(),
-            },
-            ("goes in", []) => Sent::GoesIn(word.parse().ok()?),
-            ("retires", []) => Sent::Retires(word.parse().ok()?),
-            _ => return None,
-        };
-        Some((step.parse().ok()?, sent))
-    };
-    text.lines().map(line).collect()
-}
-
-/// What of `sent` stands in for the tasks: all but the neighbor who leaves for work on the mornings before he waits at one,
-/// whom the new game sends itself. He is the first who comes on such a day, up to the word that he goes in at a door.
-fn of_the_tasks(sent: Vec<(u32, Sent)>, day: i64) -> Vec<(u32, Sent)> {
-    if day >= rows::resistance_steps::NEIGHBOR_DAY {
-        return sent;
-    }
-    let goes_in = |(step, sent): &(u32, Sent)| *step == 0 && *sent == Sent::GoesIn(0);
-    let Some(his) = sent.iter().position(goes_in) else {
-        return sent;
-    };
-    let behind_him = sent.into_iter().skip(his + 1);
-    let numbered = behind_him.map(|(step, sent)| {
-        let sent = match sent {
-            Sent::GoesIn(who) => Sent::GoesIn(who - 1),
-            Sent::Retires(who) => Sent::Retires(who - 1),
-            Sent::Draws { .. } | Sent::Spawns { .. } => sent,
-        };
-        (step, sent)
-    });
-    numbered.collect()
 }
 
 impl NewGame {
@@ -196,11 +134,6 @@ fn query_of(settings: &str) -> String {
 }
 
 impl Game for NewGame {
-    fn takes_what_was_sent(&mut self, text: &str) -> Result<(), String> {
-        self.sent = sent_of(text).ok_or("a line in it is not one of what was sent")?;
-        Ok(())
-    }
-
     fn begin(&mut self, head: &Head) -> Result<(), String> {
         let (config, query) = settings_of(&head.settings)?;
         let made = Rc::new(Made::of(&the_game::table_of_the_checkout())?);
@@ -220,9 +153,7 @@ impl Game for NewGame {
             steps_before: STEPS_BEFORE_THE_FIRST_DAY,
         };
         self.shown = Some(Shown::new(&config, &made));
-        let mut play = Play::begin(plays, config, made, run, city, &query);
-        let sent = std::mem::take(&mut self.sent);
-        play.stand_in_for_the_tasks(of_the_tasks(sent, i64::from(head.day)));
+        let play = Play::begin(plays, config, made, run, city, &query);
         self.play = Some(play);
         self.delta = 1.0 / f64::from(head.steps_a_second);
         Ok(())

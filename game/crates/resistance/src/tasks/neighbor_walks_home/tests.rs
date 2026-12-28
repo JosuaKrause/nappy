@@ -112,14 +112,14 @@ struct LaidWalk {
 
 impl ports::KeptWalk for LaidWalk {
     fn forget(&mut self) {}
-    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32] {
+    fn lay(&mut self, _: CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
         self.order.borrow_mut().push(self.name);
         let shut = shut.iter().copied().filter(|tile| *tile != door).collect();
         let (map, today) = (&self.city.map, &self.city.today);
         self.field = CityNow { map, today }.walk_field(door, &shut);
         &self.field
     }
-    fn outside(&mut self, _: base::CellRect, _: &[Cell]) -> &[i32] {
+    fn outside(&mut self, _: CityNow<'_>, _: base::CellRect, _: &[Cell]) -> &[i32] {
         panic!("not asked")
     }
 }

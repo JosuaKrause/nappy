@@ -7,6 +7,7 @@ use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
 mod mornings;
+mod tasks;
 mod thoughts;
 pub(crate) mod whole_days;
 

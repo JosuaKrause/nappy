@@ -148,6 +148,12 @@ impl Front {
         if !self.has_told_the_day && play.flow().mode() != Mode::Title {
             self.has_told_the_day = true;
             self.hud.use_the_day(spec, self.is_joystick);
+            // It was put on offer as the day dawned, before there was a day to speak of.
+            if let Some(offer) = play.events().tasks().on_offer() {
+                let step = u32::try_from(offer.step.index).unwrap_or(0);
+                let told = Told::ResistanceContactAvailable(step);
+                self.hud.hear(&told, play.run(), &|_: &str| None);
+            }
         }
         self.hud.step(delta, &self.hud_now(play));
         let events = play.events();
@@ -191,7 +197,7 @@ impl Front {
             time_left: clock.seconds_left(),
             time_total: clock.seconds_total(),
             home: is_going_home.then(|| play.city().map.home_world_position()),
-            task: None,
+            task: play.events().arrow_points_at(),
             camera: camera_of(play, 1.0),
         }
     }

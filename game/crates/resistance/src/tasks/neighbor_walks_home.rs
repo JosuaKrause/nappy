@@ -185,7 +185,7 @@ impl NeighborWalksHome {
         let door = city.world_to_tile(city.map.doorstep_world_position());
         let mut shut = around.reach.shut().to_vec();
         shut.extend(standing_but_on(door, city).iter());
-        let field = lent.task.neighbors_walks[which].lay(door, &shut);
+        let field = lent.task.neighbors_walks[which].lay(city, door, &shut);
         let among = StartsAmong {
             city,
             view: around.view,

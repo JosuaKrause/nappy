@@ -638,9 +638,9 @@ pub struct LampsNow {
 pub trait KeptWalk {
     fn forget(&mut self);
     /// Tiles from the door, by the map's own numbering of tiles; -1 where none lead.
-    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32];
+    fn lay(&mut self, city: facts::CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32];
     /// As above from every tile round `ground`.
-    fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32];
+    fn outside(&mut self, city: facts::CityNow<'_>, ground: CellRect, shut: &[Cell]) -> &[i32];
 }
 
 /// The cordon as the resistance commands it. Implemented by `the-cordon`; the root holds it and lends it to the
@@ -1096,12 +1096,12 @@ impl KeptWalk for FakePark {
     fn forget(&mut self) {
         self.laid.clear();
     }
-    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32] {
+    fn lay(&mut self, _city: facts::CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
         self.laid.push((door, shut.to_vec()));
         &self.lengths
     }
-    fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32] {
-        self.lay(ground.position, shut)
+    fn outside(&mut self, city: facts::CityNow<'_>, ground: CellRect, shut: &[Cell]) -> &[i32] {
+        self.lay(city, ground.position, shut)
     }
 }
 

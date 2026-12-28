@@ -5,7 +5,6 @@ use crate::evening::day_over;
 use crate::events::AmongTheOthers;
 use crate::kept_run::{Due, told_of};
 use crate::people::{Streets, seen_from};
-use crate::stands_in::{Sent, StandsIn};
 use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
@@ -144,8 +143,6 @@ pub struct Play {
     events: Events,
     /// What the last picture found of all that excites the baby, `None` before the first of the day.
     pub(crate) lands: Option<AllThatLands>,
-    /// What the resistance's tasks sent, where a recorded walk brings it along.
-    stands_in: StandsIn,
     /// The scenery's clock.
     seconds: f64,
     solid: SolidNearHer,
@@ -270,7 +267,6 @@ impl Play {
             clock: plays.clock,
             events,
             lands: None,
-            stands_in: StandsIn::default(),
             seconds: f64::from(plays.steps_before) * A_STEP,
             solid: Vec::new(),
             moved: Moved::default(),
@@ -307,19 +303,6 @@ impl Play {
             Opens::OnHerWalk => play.set_the_meters_asked_for(),
         }
         play
-    }
-
-    /// Has `sent` stand in for the resistance's tasks, which are not written yet: what they sent at dawn is sent now, the rest
-    /// in their steps. Asked once, before the first step.
-    pub fn stand_in_for_the_tasks(&mut self, sent: Vec<(u32, Sent)>) {
-        self.stands_in = StandsIn::of(sent);
-        self.send_what_was_sent();
-    }
-
-    fn send_what_was_sent(&mut self) {
-        let mut stands_in = std::mem::take(&mut self.stands_in);
-        self.with_the_events(|events, among| stands_in.step(events, among));
-        self.stands_in = stands_in;
     }
 
     /// One step of a day: one walk over the order of `ports`, and the only one. **Once the day is over the parts of the same
@@ -462,12 +445,13 @@ impl Play {
             }
             StepPart::Resistance => {
                 self.with_the_events(|events, among| events.happen(delta, among));
-                self.send_what_was_sent();
             }
             StepPart::Events => {
                 self.with_the_events(|events, among| events.step(delta, among));
                 self.stand_the_heaps_anew();
             }
+            StepPart::Contact => self.with_the_events(|events, among| events.touch(delta, among)),
+            StepPart::TaskDone => self.with_the_events(Events::carry_out_the_touch),
             StepPart::Blackout => self.with_the_events(Events::darken),
             StepPart::Posters => self.step_the_posters(delta),
             StepPart::CarsMakeWay => {
@@ -503,8 +487,6 @@ impl Play {
             StepPart::CarFreeStart
             // Nobody is there yet who steps in these.
             | StepPart::BuildingClock
-            | StepPart::Contact
-            | StepPart::TaskDone
             | StepPart::ToldIsRead
             | StepPart::Observers => {}
         }
@@ -539,9 +521,7 @@ impl Play {
         self.day.her.hear_of_the_baby(is_awake, baby.cue());
     }
 
-    /// Lends her thoughts what they read of the game and what they write on. **No chalk mark is on offer as long as nobody
-    /// has written the resistance's tasks**: their director is who will say where today's is, and until then no thought is
-    /// about one.
+    /// Lends her thoughts what they read of the game and what they write on.
     fn with_her_thoughts(
         &mut self,
         call: impl FnOnce(&mut HintWatch, &hints::Around<'_>, &HerNow, &mut hints::Says<'_>),
@@ -553,7 +533,7 @@ impl Play {
             pictures: &self.made.pictures,
             sizes: &self.made.sizes,
             route: self.day.lesson_walked(),
-            mark: None,
+            mark: self.events.mark_on_offer(),
             force: force_on(self.day.spec.day_number()),
         };
         let mut says = hints::Says {
@@ -744,6 +724,8 @@ impl Play {
             },
             list,
         );
+        made.chalk_marks
+            .draw(self.events.marks(), &made.pictures, list);
         city.shades.draw_on_the_ground(list);
         made.edge.draw(&city.edge, between, &made.pictures, list);
         city.houses
