@@ -72,8 +72,8 @@ spec of its own, and its building is one more world behind the same traits.
 
 ## The crates
 
-The contracts are above. Each part is handed what it works on and fetches nothing, and `the-game` asks every one
-of them unless another is named here.
+The contracts are above. Each part is handed what it works on and fetches nothing. `the-game` makes and asks the
+parts; who else asks one, through a contract, is named with it.
 
 ### The city
 
@@ -202,7 +202,7 @@ conversions are written once in the trait, over each map's own answer about its 
   (a city that is still being made is a `CityDraft`, and a finished one cannot be written to), with `Today`,
   what the day paints, shuts and stands on it;
 - **the escape's building**, `escape_building::Building`, so that she, the camera and the events ask one
-  contract and nobody has an `if` for "inside";
+  contract whether she is inside or out;
 - **open ground**, `facts::OpenGround`, where nothing is walled and every way is straight.
 
 **`Today` is one value for as long as its city**, dawned again each day and never made anew: a new one would
@@ -238,8 +238,8 @@ her. Adding an event never touches the meter's code, and the meter's tests hand 
 
 **The sums stand once.** An event's core and a body of the crowd each implement `ports::Gives` (what it gives
 at a place now and some seconds on, how it moves, whether its own way strikes her), and `ports` works from that:
-`expected_impact()`, the number every caret shows, and `all_that_lands()`, the sum of the next seconds that the
-rims and carets take their share of what walking gives back from. Each source keeps what it has put on the
+`expected_impact()`, the number every caret shows, and `all_that_lands()`, all that will land on her in the next
+seconds, from which each source is given its share of what walking takes back. Each source keeps what it has put on the
 meter lately, which colors its rim, so a rim says what a source cost and never how far it reaches. No second
 table of costs stands anywhere. A wall between gives nothing, unless the row says its noise passes walls.
 
@@ -252,8 +252,8 @@ distance no field reaches past, so the sums are the same to the last bit.
 
 ## Determinism
 
-**A day is a function of the run's seed and of what she does.** The same seed and day give the same events, which
-is what "learn the run" needs. It rests on five things.
+**A day is a function of the run's seed and of what she does.** The same seed and day give the same city and the
+same plan, which is what "learn the run" needs. It rests on five things.
 
 **There is one kind of generator, `base::Random`, and no global one.** Whoever draws is handed one or makes it
 from a seed. The city is drawn from one stream begun by the seed, but for what has a stream of its own so that
@@ -295,7 +295,7 @@ blocks' arcs), `SettledState` (the calm block she settled in each day), `RunFact
 checkpoint of days 4, 8 and 12). **Each field is declared once, in the part that owns it, and every walk over
 the parts** (a new run, the photograph at dawn, what a lost day gives back, the save) **takes the struct apart
 by name with no `..`**, so a part that is added does not compile until each walk has said what it does with it.
-The root owns the run and lends it: a part that reads one fact is handed the value or the part that owns it.
+The root owns the run and lends it, or the one part or value of it that is asked for, to one call at a time.
 
 A normal run's last nerve carries it back to the checkpoint in a city made anew, so that nothing that happened
 to the city after it stands there; a run thrown away and the hand-over to the escape make a new city too. What
@@ -306,8 +306,8 @@ answer, the painter, the run log and the save.
 is the screen, `continued()` answers a press with the step it leads to, and a press from a screen the run has
 already left leads nowhere. A lost day, the escape's sections and an authored scene are its settings. The screens
 themselves are handed what to say and answer with a value (`screens::Pressed`); `Page` carries it out.
-`saves-and-counts` says when a save is written and what it holds, the run as JSON part by part, and counts the
-page's visits. The play says what is owed and when, since it alone sees the step a day begins or ends in, and a
+`saves-and-counts` holds the save, the run as JSON part by part, whether this run has one at all and the order it is
+written in. The play says what is owed and when, since it alone sees the step a day begins or ends in, and a
 save counts as kept only when the browser's store says so.
 
 ## A device that falls behind
@@ -391,13 +391,13 @@ where a heading is measured from. The browser page cannot close itself, so the t
 
 **Where a heading is measured from is the player's own choice**, `rows::controls_mode::Mode`, apart from the
 hardware: a mouse can have the joystick and a phone the tap. The title's three buttons choose it (a joystick on
-either side, the tap between them), a direction key or `space` begins in tap, since a key has told the screen
+either side, the tap between them), a walking key, `space` or `enter` begins in tap, since a key has told the screen
 nothing about a thumb, and `?controls=` names the one a page starts with. The choice is kept for as long as the
 page is open and is not saved.
 
 `controls::Controls` is the whole of the pointer scheme. With the tap the way is measured from herself, and a press
-near her feet stops her. With the joystick it is measured from the steering half's focus: a dead zone round it
-(not drawn, and no button) and a band where that half ends stop her, a press beyond the band holds the run and
+on her stops her. With the joystick it is measured from the steering half's focus: a dead zone round it
+(not drawn, and no button) and a band at the edge of that half stop her, a press past the edge holds the run and
 never steers, and a finger keeps the part its press gave it wherever it wanders. A press or a drag makes a heading
 of length 1, held with nothing pressed down until the next one, and pressed as the four directions she has to hold
 to walk that way on the screen (`GroundRule::travel()`). A second press soon after the first and near it runs.
@@ -418,7 +418,7 @@ address and none asks for a flag every step. A test builds the run it wants with
 `rows::DevFlags` is the parser and the manifest of every flag there is.
 
 **A flag answers only on a debug build.** A release page takes a smaller set behind `?debug=1`: where a run
-starts and how it is drawn (the day, invincibility, the debug view's layers, the controls, the escape, the
+starts and how it is drawn (such as the day, invincibility, the debug view's layers, the controls, the escape, the
 meters, the day's length, the ending, the settings below and `?dpr=`), never one that drives input or takes a
 picture. `?starttimes=1` answers on any build, since it only shows how long the page's start took, and
 `?no-telemetry` is a player's opt-out, not developer furniture. **A release page whose address actually used one
