@@ -328,7 +328,7 @@ impl Her {
 
     /// Where the stroller's circle is beside hers: on the edge of her own, so that she can stand close to a wall and the
     /// stroller still does not cut a corner. `None` with the baby on her arm.
-    fn stroller_off(&self) -> Option<Vec2> {
+    pub fn stroller_off(&self) -> Option<Vec2> {
         (!self.now.is_carrying).then_some(self.now.facing * tuning::PLAYER_BODY_RADIUS)
     }
 

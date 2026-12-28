@@ -22,7 +22,8 @@ const USAGE = `usage: node look.mjs --browser CHROME [options]
   --touch              a phone: the page is told of a touchscreen
   --walk KEYS          keys held one after another, each with its milliseconds, two at once with a + between them:
                        "ArrowLeft:800,ArrowUp+ArrowRight:400"; aslant she slides along houses and gets far. Stand:500 holds none.
-                       Space, Enter and Escape are pressed for a moment, and Tap@640@300:500 is a tap or a click on that place
+                       Space, Enter, Escape and the keys of the debug view (KeyM, KeyP, KeyB, Digit1 to Digit7) are pressed for
+                       a moment, and Tap@640@300:500 is a tap or a click on that place
                        of the page, each followed by its milliseconds
   --each FILE          a picture after each of them, FILE-01.png and on
   --long FILE.json     what each picture of the walk that took over 50 ms was busy with, and the browser's whole trace of
@@ -54,7 +55,7 @@ const walk = (asked.walk ?? '').split(',').filter(Boolean).map((one) => {
   const [named, ms] = one.split(':'), keys = named.split('+');
   const tap = /^Tap@(\d+)@(\d+)$/.exec(named);
   if (tap && Number(ms) > 0) return { keys: [], tap: [Number(tap[1]), Number(tap[2])], ms: Number(ms) };
-  if (/^(Space|Enter|Escape)$/.test(named) && Number(ms) > 0) return { keys, isBrief: true, ms: Number(ms) };
+  if (/^(Space|Enter|Escape|Key[MPB]|Digit[1-7])$/.test(named) && Number(ms) > 0) return { keys, isBrief: true, ms: Number(ms) };
   return (named === 'Stand' || keys.every((key) => /^Arrow(Left|Right|Up|Down)$/.test(key))) && Number(ms) > 0 ? { keys: named === 'Stand' ? [] : keys, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
 });
 
@@ -133,6 +134,16 @@ try {
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const says = 'document.getElementById("says").textContent';
 
+  const saved = async (link) => {
+    // The page hands a file over by clicking a link of its own: its address is the file.
+    const address = await ask(`new Promise((done) => {
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(this.href); };
+      document.getElementById(${JSON.stringify(link)}).dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    })`);
+    return decodeURIComponent(address.slice(address.indexOf(',') + 1));
+  };
+
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: ratio, mobile: Boolean(asked.touch) });
   if (asked.touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -150,19 +161,12 @@ try {
     if (now === '') break;
     if (now && (/broke|did not load/.test(now) || Date.now() - from > 180000)) {
       const kept = await ask('JSON.stringify(Object.entries(localStorage))').catch(String);
-      throw new Error(`the page says: ${now}\n  and has kept ${kept}`);
+      // A page that broke hands over no file any more.
+      const log = await Promise.race([saved('log').catch(String), wait(5000).then(() => 'no log')]);
+      throw new Error(`the page says: ${now}\n  and has kept ${kept}\n  after ${told.map((one) => `${(one.at / 1000).toFixed(1)} s ${one.now}`).join(', ')}\n${log}`);
     }
     await wait(20);
   }
-  const saved = async (link) => {
-    // The page hands a file over by clicking a link of its own: its address is the file.
-    const address = await ask(`new Promise((done) => {
-      const click = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(this.href); };
-      document.getElementById(${JSON.stringify(link)}).dispatchEvent(new MouseEvent('click', { cancelable: true }));
-    })`);
-    return decodeURIComponent(address.slice(address.indexOf(',') + 1));
-  };
   const keepThePicture = async (file) => {
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(file, Buffer.from(data, 'base64'));

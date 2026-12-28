@@ -17,6 +17,7 @@ mod old_files;
 mod pace;
 mod sent_home;
 mod sheets;
+mod silence;
 mod start_times;
 #[cfg(test)]
 mod tests;

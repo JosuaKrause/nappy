@@ -698,3 +698,30 @@ fn the_address_says_that_nothing_is_to_be_saved() {
     assert!(!asked("?nosave=0", true) && !asked("?nosave", true) && !asked("", true));
     assert!(!asked("?nosave=1", false));
 }
+
+/// The day's map is the one layer with a name and no number.
+#[test]
+fn the_map_is_named_among_the_layers() {
+    for (named, numbers) in [
+        (page("?debug=1&layers=map"), vec![]),
+        (page("?debug=1&layers=1,map,3"), vec![1, 3]),
+        (debug(&["--layers", "3,map"]), vec![3]),
+    ] {
+        assert!(named.asks_for_the_map());
+        assert_eq!(named.layers_override(), numbers);
+        assert!(
+            named.refused_flags().is_empty(),
+            "the map's name is no typo"
+        );
+    }
+    for not_named in [
+        page("?debug=1&layers=1,3"),
+        page("?debug=1&layers=maps"),
+        page("?layers=map"),
+        page("?debug=1&map=1"),
+        debug(&["--layers", "1"]),
+        debug(&[]),
+    ] {
+        assert!(!not_named.asks_for_the_map());
+    }
+}

@@ -295,6 +295,7 @@ impl Page {
             loading: &mut self.loading,
             says: &mut self.says_itself,
             clock: &|| clock(&window),
+            time_of_day: &time_of_day,
             figures: &mut self.figures,
             surface: &mut self.card,
         };
@@ -434,7 +435,11 @@ impl Page {
                         self.save(name, text);
                     }
                 }
-                _ => self.save("nappy-log.txt", &self.sent_home.log_text()),
+                _ => {
+                    let of_the_game = self.setup.game.log_file(&self.store);
+                    let log = of_the_game.unwrap_or_else(|| self.sent_home.log_text());
+                    self.save("nappy-log.txt", &log);
+                }
             }
         }
     }
@@ -491,6 +496,9 @@ impl Page {
             if let (Ok(address), Some(document)) = (address, self.window.document()) {
                 let _ = download(&document, &format!("{name}.png"), &address);
             }
+        }
+        for (name, text) in self.sent_home.take_files() {
+            self.save(&name, &text);
         }
     }
 

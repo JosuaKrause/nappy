@@ -223,6 +223,7 @@ impl Walking {
         let now = self.rig.now();
         let streets = self.rig.streets();
         let walk = self.rig.walk(&now, &streets);
+        self.observer.a_step_begins();
         self.observer.step(&mut self.book, &walk, told, delta);
     }
 

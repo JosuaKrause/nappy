@@ -43,6 +43,9 @@ pub(crate) fn shut_the_streets(
     let now = CityNow { map, today };
     let region = plan_walls_and_doors(day, rows, now, Some(fronts.house_doors()));
     let fires = plan_fire_streets(day, rows, now, &region);
+    if !fires.is_empty() {
+        trace.note("plan", fires.summary_words());
+    }
     let closures = plan_closures(day, map, today, &region, &fires, &mut draws, trace);
     Shut {
         region,

@@ -117,7 +117,7 @@ fn close_streets(
 }
 
 /// Whether, with `closed` shut, what she must reach today and enough calm areas can still be walked to from the door.
-fn invariant_holds(
+pub(super) fn invariant_holds(
     city: CityNow<'_>,
     grid: &ReachabilityGrid,
     areas: &[CalmArea],
@@ -171,7 +171,7 @@ fn barrier_tiles(city: CityNow<'_>, closed: &OrderedSet<StreetId>) -> OrderedSet
 
 /// The streets that may be closed, in the order they are tried: off the routes, the home street, the ways into calm
 /// ground, the region's boundary and the main road, drawn one after another by weight.
-fn shuffled_candidates(
+pub(super) fn shuffled_candidates(
     city: CityNow<'_>,
     home: &Segment,
     areas: &[CalmArea],

@@ -441,10 +441,21 @@ name = "scene-recipes"
 version = "0.1.0"
 dependencies = [
  "base",
+ "city-dressing",
+ "city-making",
+ "closures-and-regions",
+ "dawn-draws",
+ "dawn-phases",
+ "escape-building",
  "facts",
  "paint",
+ "picture-tables",
  "ports",
+ "resistance",
+ "routes",
  "rows",
+ "seals",
+ "street-judge",
 ]
 
 [[package]]
@@ -608,6 +619,7 @@ dependencies = [
  "facts",
  "figures",
  "finding-the-way",
+ "frame-figures",
  "her",
  "hints",
  "houses",
@@ -629,6 +641,7 @@ dependencies = [
  "street-things",
  "text-and-menus",
  "the-event-manager",
+ "the-run-log",
  "water-and-edge",
 ]
 

@@ -1,0 +1,19 @@
+{"name": "column-off-its-lane", "of": "trailer-trucks", "put": [["setup", "column", "direction", "south"]]}
+{"name": "chase-guard-off-its-tile", "of": "trailer-chase", "put": [["anchors", "guards", {"world": [3377, 768]}]]}
+{"name": "chase-row-outside-the-bag", "of": "trailer-chase", "put": [["setup", "events", 0, "row", "burning_building"]]}
+{"name": "chase-guard-off-the-ways", "of": "trailer-chase", "put": [["anchors", "guards", {"world": [3376, 2800]}]]}
+{"name": "chase-guard-beside-her", "of": "trailer-chase", "put": [["anchors", "guards", {"world": [3120, 768]}]]}
+{"name": "doorstep-off-every-street", "of": "task-07-package", "put": [["context", "home_rect", 1, 103]]}
+{"name": "no-home-rect", "of": "task-07-package", "put": [["context", "home_rect", [0, 0, 0, 0]]]}
+{"name": "two-events-off-their-tiles", "of": "task-11-two-masts", "put": [["setup", "events", 0, "at", [4317, 3104]], ["setup", "events", 1, "at", [4593, 2682]]]}
+{"name": "her-place-and-an-event", "of": "task-13-roadblock", "put": [["setup", "player", "at", [0, 0]], ["setup", "events", 0, "at", [3473, 2640]]]}
+{"name": "a-gate-and-an-event", "of": "trailer-choice", "put": [["setup", "gates", [{"segment": [5, 4, 0]}]], ["anchors", "blower", {"world": [2577, 3025]}]]}
+{"name": "two-posters-off-their-tiles", "of": "task-07-package", "put": [["setup", "posters", 0, "at", [3473, 3138]], ["setup", "posters", 1, "at", [3537, 3138]]]}
+{"name": "the-column-and-a-poster", "of": "trailer-trucks", "put": [["setup", "column", "direction", "south"], ["setup", "posters", 0, "at", [2193, 1266]]]}
+{"name": "a-way-through-nowhere", "of": "fire-truck", "put": [["setup", "events", 0, "path", ["nowhere"]]]}
+{"name": "a-way-through-nowhere-and-fire", "of": "fire-truck", "put": [["setup", "events", 0, "path", ["fire", "nowhere"]]]}
+{"name": "a-poster-s-place-unknown", "of": "task-07-package", "put": [["setup", "posters", 0, "at", "nowhere"], ["setup", "posters", 1, "at", [3537, 3138]]]}
+{"name": "off-street-with-a-roadblock", "of": "task-13-roadblock", "put": [["context", "home_rect", 1, 103]]}
+{"name": "off-street-with-two-masts", "of": "task-11-two-masts", "put": [["context", "home_rect", 1, 103]]}
+{"name": "off-street-with-a-gate", "of": "task-09-crossing", "put": [["context", "home_rect", 1, 103]]}
+{"name": "off-street-escape", "of": "task-14-last-night", "take": [["setup", "task"], ["setup", "route_bag"], ["playback", "observations"]], "put": [["kind", "escape"], ["context", "home_rect", 1, 103]]}

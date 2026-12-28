@@ -31,8 +31,10 @@ fn a_burst_runs_out_with_the_steps() {
     walker.advance(1.0);
     assert!(walker.is_startled());
     assert_eq!(walker.burst_left().lasts, 1.2);
+    assert_eq!(walker.burst(), Some(BUMP));
     walker.advance(1.0);
     assert!(!walker.is_startled());
+    assert_eq!(walker.burst(), None);
     assert_eq!(walker.burst_left().left, 0.0);
 }
 
