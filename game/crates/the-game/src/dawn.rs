@@ -7,7 +7,7 @@
 use base::{Cell, OrderedSet, RunTrace, StreetId, Vec2};
 use closures_and_regions::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
 use dawn_draws::DawnDraws;
-use dawn_phases::{Bags, Dawning, Given, PartsOfADay, Standing};
+use dawn_phases::{Bags, Dawn, Dawning, Given, PartsOfADay, Standing};
 use facts::plan::placing::MastSite;
 use facts::{
     CityMap, CityNow, DayPlan, DayStreets, EventPlan, FallPlaces, FireStreets, RegionPlan,
@@ -131,7 +131,7 @@ pub(crate) struct EventsToPlace {
     masts: Vec<MastSite>,
     sack_piles: Vec<Cell>,
     /// `None` until the first piece.
-    dawning: Option<Dawning>,
+    dawn: Option<Dawn>,
 }
 
 /// What of a day its events are placed by, the same for each piece.
@@ -167,7 +167,7 @@ impl EventsToPlace {
             builds: Rc::new(PlanBuilder),
             masts: sites.masts.to_vec(),
             sack_piles: dressing.alley_piles(by.city, day as u32),
-            dawning: None,
+            dawn: None,
         }
     }
 
@@ -207,13 +207,21 @@ impl EventsToPlace {
             makes_bags: &Bags,
             builds: &self.builds,
         };
-        let dawning = self.dawning.get_or_insert_with(|| Dawning::begin(&given));
-        dawning.go_on(&given)
+        let dawn = match self.dawn.take() {
+            None => Dawning::begin(&given).go_on(&given),
+            Some(Dawn::GoingOn(dawning)) => dawning.go_on(&given),
+            Some(whole) => whole,
+        };
+        let is_to_come = matches!(dawn, Dawn::GoingOn(_));
+        self.dawn = Some(dawn);
+        is_to_come
     }
 
     /// The day's plan, once no piece is to come.
     pub fn done(self, region: &RegionPlan, trace: &mut RunTrace) -> Planned {
-        let dawned = self.dawning.expect("a day has a first piece").done();
+        let Some(Dawn::Whole(dawned)) = self.dawn else {
+            unreachable!("a day is done once no piece of it is to come");
+        };
         for note in dawned.notes() {
             trace.note(note.kind, note.text.clone());
         }

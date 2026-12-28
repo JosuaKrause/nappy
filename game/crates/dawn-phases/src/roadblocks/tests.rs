@@ -1,5 +1,8 @@
 use super::{MOST, Roadblocks, count_the_route_without_one, draw};
-use crate::hand::{Day, PARK, city, lattice, location, segment, tiles_of, walk_along};
+use crate::hand::{
+    Day, PARK, city, lattice, location, roadblock_day, route, segment, stretch, tiles_of,
+    two_sections, walk_along,
+};
 use crate::{Given, Made};
 use base::{Cell, CellRect, Random, TileType, Vec2};
 use facts::{LocationKind, Segment, WorldMap};
@@ -35,20 +38,6 @@ fn a_section_twice_as_far_from_the_roadblocks_is_drawn_four_times_as_often() {
     assert!((the_first - 0.5).abs() < 0.03, "{the_first}");
 }
 
-/// The streets the routes of these tests run along: across the city, away from her door.
-fn route() -> Vec<Segment> {
-    (0..8).map(|x| segment((x, 5), true)).collect()
-}
-
-/// A stretch of the carriageway and sidewalks of a street, as long as a section.
-fn stretch(street: &Segment, along: i32) -> CellRect {
-    let ground = street.tile_rect();
-    CellRect::at(
-        ground.position + Cell::new(along, 0),
-        Cell::new(3, ground.size.y),
-    )
-}
-
 /// The road tile in the middle of a stretch.
 fn middle_of(day: &Day, ground: CellRect) -> Cell {
     let center = day
@@ -57,38 +46,6 @@ fn middle_of(day: &Day, ground: CellRect) -> Cell {
     let road = |tile: &Cell| day.now().tile_at(*tile) == TileType::Road;
     assert!(road(&center), "{center:?}");
     center
-}
-
-/// Day 13 with a section beside the routes on each of `grounds`, on the street of each, and a ground that offers the
-/// roadblock all of it.
-fn roadblock_day(map: facts::CityMap, grounds: &[(Segment, i32)]) -> Day {
-    let mut day = Day::on(13, map);
-    day.walk = walk_along(
-        &day.map,
-        &day.today,
-        &route(),
-        day.map.stepping_out_position(),
-    );
-    let places = grounds.iter().map(|(street, along)| {
-        location(
-            Some(*street),
-            LocationKind::Section,
-            PlacementView::RouteAdjacent,
-            stretch(street, *along),
-        )
-    });
-    let places: Vec<_> = places.collect();
-    let offered: Vec<Cell> = places
-        .iter()
-        .flat_map(|place| day.map.rect_tiles(place.tiles()))
-        .collect();
-    day.book(places);
-    day.offer(offered);
-    day
-}
-
-fn two_sections() -> [(Segment, i32); 2] {
-    [(segment((1, 5), true), 4), (segment((5, 5), true), 4)]
 }
 
 fn stood(day: &Day) -> Vec<Cell> {
