@@ -78,7 +78,11 @@ fn he_stops_at_what_stands_in_his_way_and_walks_through_it_only_after_thirty_ste
     let mut notes = Vec::new();
     let (from, to) = (sidewalk(&ground, 16.0), sidewalk(&ground, 150.0));
     let mut officer = officer_at(from, to);
-    for _ in 0..29 {
+    // His way up to it is cut by nothing, so the thirty count from the first step that is.
+    while officer.stuck == 0 {
+        officer.walk_path(5.0, &ground.read(), &mut notes);
+    }
+    for _ in 0..28 {
         officer.walk_path(5.0, &ground.read(), &mut notes);
         assert!(
             officer.at.x() < sidewalk(&ground, 64.0).x(),

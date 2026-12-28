@@ -102,8 +102,8 @@ impl WhoSends<'_> {
     }
 }
 
-/// **The cordon of day 12's park and the ground kept for its way round, as long as nobody has written them**
-/// (`the-cordon`): it goes up nowhere. Nothing asks it to before the task of that day can be done.
+/// **The cordon of day 12's park and the ground kept for its way round, as long as `the-cordon` is not wired in
+/// here**: it goes up nowhere. Nothing asks it to before the task of that day can be done.
 #[derive(Default)]
 struct NoCordonYet {
     seen: CordonSeen,
