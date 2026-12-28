@@ -23,8 +23,12 @@ impl CityChecks for Checks {
 }
 
 pub(crate) fn sizes() -> PictureSizes {
-    let file = include_str!("../../../rows/data/picture_sizes.json");
-    PictureSizes::read(&Json::parse(file).expect("JSON")).expect("the pictures' sizes")
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
+    let file = std::fs::read_to_string(file).expect("the bake's own file");
+    PictureSizes::read(&Json::parse(&file).expect("JSON")).expect("the pictures' sizes")
 }
 
 pub(crate) fn json(text: &str) -> Json {
