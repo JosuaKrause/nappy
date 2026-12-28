@@ -11,12 +11,6 @@ use base::BuildInfo;
 use ports::Page;
 use rows::RunConfig;
 
-/// **Whether the new game has taken the old one's place; `false` while its page is a trial.** The counts' gate is shut
-/// by it, the names the browser keeps things under are chosen by it (a trial keeps its own, which the released game
-/// never reads), and the old game's save is left alone by it ([`crate::GameSave`]). The switch sets it, once, among its
-/// other steps: docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md has them all.
-pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
-
 /// Whether this page may ever send a count. None of its parts changes while the page is open.
 #[derive(Clone, Copy, Debug)]
 pub struct Gate {
@@ -24,8 +18,8 @@ pub struct Gate {
 }
 
 impl Gate {
-    /// The gate of the page this build runs in. `has_taken_over` is [`THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web` is false
-    /// where the game runs outside a browser.
+    /// The gate of the page this build runs in. `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web`
+    /// is false where the game runs outside a browser.
     pub fn of(has_taken_over: bool, config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {
             may_send: has_taken_over

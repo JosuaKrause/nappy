@@ -358,7 +358,7 @@ fn a_switched_keeper(build: &BuildInfo) -> GameSave {
 fn before_the_switch_the_old_save_is_never_asked_for_and_only_the_save_is_kept() {
     for build in [release(), candidate()] {
         let mut around = Around::default();
-        let mut save = GameSave::new(&build, crate::THE_NEW_GAME_HAS_TAKEN_OVER);
+        let mut save = GameSave::new(&build, base::THE_NEW_GAME_HAS_TAKEN_OVER);
         save.configure(&config(&[], "", false));
         assert_eq!(save.old_file_to_ask_for(&around.store), None);
         around.write(&mut save, &a_run(), Walk::Day);

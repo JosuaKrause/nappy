@@ -4,7 +4,7 @@ use crate::{
     ground,
     live::{self, Recorded, Replayed},
 };
-use base::{Cell, Color, Rect, RunTrace, Vec2};
+use base::{Cell, Color, Rect, RunTrace, Vec2, run_trace::is_left_out_of_the_log};
 use facts::{BodyStance, CityMap, EventId, Today, ways::tutorial_route::TutorialRoute};
 use hints::{Around, HintWatch, Says};
 use paint::FakePictures;
@@ -361,6 +361,19 @@ fn of_kind(lines: &[String], kind: &str) -> Vec<String> {
         .collect()
 }
 
+/// The old run's trace lines that the new game's log still holds, by the one list of those it does not.
+fn still_said(lines: &[String]) -> Vec<String> {
+    let is_left_out = |line: &&String| {
+        let mut fields = line.split('\t');
+        match (fields.next(), fields.next(), fields.next()) {
+            (Some("trace"), Some(kind), Some(text)) => is_left_out_of_the_log(kind, text),
+            _ => false,
+        }
+    };
+    let kept = lines.iter().filter(|line| !is_left_out(line));
+    kept.cloned().collect()
+}
+
 fn traced(trace: &mut RunTrace) -> Vec<String> {
     trace
         .take()
@@ -496,7 +509,7 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
             differs(
                 "as the walk begins",
                 0,
-                &of_kind(&walk.begun, "trace"),
+                &still_said(&of_kind(&walk.begun, "trace")),
                 &traced(says.trace),
             )?;
         }
@@ -505,7 +518,12 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
             watch.begin_walk(&around, &mut says);
             let mut new: Vec<String> = says.told.drain(..).map(|one| said_told(&one)).collect();
             new.extend(traced(says.trace));
-            differs("as the walk begins again", at + 1, &done.said, &new)?;
+            differs(
+                "as the walk begins again",
+                at + 1,
+                &still_said(&done.said),
+                &new,
+            )?;
             acted += 1;
         }
         watch.step(&around, &her, delta, &mut says);
@@ -531,7 +549,7 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
         differs(
             "the run log",
             at + 1,
-            &of_kind(&step.said, "trace"),
+            &still_said(&of_kind(&step.said, "trace")),
             &traced(&mut trace),
         )?;
         differs(

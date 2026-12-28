@@ -1,6 +1,7 @@
 //! The rules of the gate and of the names that wait for the counter.
 
 use super::*;
+use base::THE_NEW_GAME_HAS_TAKEN_OVER;
 use ports::FakePage;
 
 fn build(channel: &'static str) -> BuildInfo {

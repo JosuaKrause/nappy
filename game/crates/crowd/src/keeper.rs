@@ -1144,11 +1144,12 @@ impl Keeper {
                     if let CrowdId::Car(car) = self.bodies[line].now().id {
                         self.car_that_struck_her = Some(car);
                     }
+                    told.push(Told::CarStruck(sources::given(&self.bodies, &city, here)));
                     told.push(Told::HardFail(Self::CAR_STRIKE.to_owned()));
                     return;
                 }
                 if distance <= self.horn_watch {
-                    is_closing |= self.horn(line, here, told);
+                    is_closing |= self.horn(&city, line, here, told);
                 }
             }
         }
@@ -1187,8 +1188,11 @@ impl Keeper {
         if !walker.is_touched() {
             walker.be_touched(true);
             walker.startle(Self::BUMP);
-            told.push(Told::CrowdBumped(here));
+            let given = sources::given(&self.bodies, &around.city, here);
+            told.push(Told::CrowdBumped(here, Some(given)));
         }
+        let walker = &mut self.bodies[line];
+        let streets = &mut self.grounds.streets(around);
         let (aside, seconds) = (tuning::BUMP_STEP_ASIDE, tuning::BUMP_STEP_ASIDE_TIME);
         walker.step_aside(streets, direction, aside, seconds);
         -direction * overlap
@@ -1201,14 +1205,24 @@ impl Keeper {
             && self.car.front_covers(now.place, now.heading, here, 1.0)
     }
 
-    fn horn(&mut self, line: usize, here: Vec2, told: &mut Vec<Told>) -> bool {
-        let car = &mut self.bodies[line];
-        if !car.sounds_its_horn_at(here, self.horn_seconds) {
+    fn horn(
+        &mut self,
+        world: &dyn WorldMap,
+        line: usize,
+        here: Vec2,
+        told: &mut Vec<Told>,
+    ) -> bool {
+        let seconds = self.horn_seconds;
+        if !self.bodies[line].sounds_its_horn_at(here, seconds) {
             return false;
         }
-        if !car.is_startled() {
-            told.push(Told::CarNearMiss(here));
+        if !self.bodies[line].is_startled() {
+            told.push(Told::CarNearMiss(
+                here,
+                sources::given(&self.bodies, world, here),
+            ));
         }
+        let car = &mut self.bodies[line];
         car.startle(Self::HORN);
         true
     }

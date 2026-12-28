@@ -103,7 +103,7 @@ pub struct GameSave {
 }
 
 impl GameSave {
-    /// `has_taken_over` is [`crate::THE_NEW_GAME_HAS_TAKEN_OVER`]: before the switch the new game keeps its own save
+    /// `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`]: before the switch the new game keeps its own save
     /// beside the old one, which is neither offered nor read into a run.
     pub fn new(build: &BuildInfo, has_taken_over: bool) -> Self {
         Self {

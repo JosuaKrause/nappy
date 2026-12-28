@@ -241,13 +241,53 @@ fn rigged(street: &mut Street, row: &str, just_ahead: bool) -> Director {
         size: 1,
         just_ahead,
     };
-    assert_eq!(director.ask(rig, &mut street.around()), Sent::Owed);
+    let next = Sent::NextOnHerRoute(vec![row.to_owned()]);
+    assert_eq!(director.ask(rig, &mut street.around()), next);
     street.she_walks();
     director.place_what_is_owed(1000.0, &mut street.around());
     for _ in 0..40 * 60 {
         director.site_what_is_on_her_way(STEP, &mut street.around());
     }
     director
+}
+
+#[test]
+fn who_rigs_her_route_is_told_every_row_that_comes_next() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 13);
+    let rig = SendAsk::OnHerRoute {
+        rows: vec![street.row("poster_crew")],
+        size: 3,
+        just_ahead: false,
+    };
+    let Sent::NextOnHerRoute(mut names) = director.ask(rig, &mut street.around()) else {
+        panic!("a day with a route");
+    };
+    assert_eq!(names.len(), 3);
+    assert!(names.iter().any(|name| name == "poster_crew"), "{names:?}");
+    // They are the next of her route itself.
+    let mut drawn = Vec::new();
+    for _ in 0..3 {
+        let next = director.queue.peek().expect("three are owed");
+        let row = director.queue.hand_out(&next, &street.rows);
+        drawn.push(row.id().to_owned());
+    }
+    // The bag is drawn from by chance, so which of them comes first is not said.
+    drawn.sort();
+    names.sort();
+    assert_eq!(drawn, names);
+    // No row, or a day with no route to rig: nothing comes.
+    let nothing = |rows| SendAsk::OnHerRoute {
+        rows,
+        size: 3,
+        just_ahead: false,
+    };
+    let crew = vec![street.row("poster_crew")];
+    let mut unbegun = Director::default();
+    assert_eq!(
+        unbegun.ask(nothing(crew), &mut street.around()),
+        Sent::Nothing
+    );
 }
 
 #[test]

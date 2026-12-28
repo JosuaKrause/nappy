@@ -1,0 +1,7556 @@
+floor 0,0 1 1
+floor 0,1 18 1
+floor 1,0 1 1
+floor 1,1 2 1
+floor 2,0 1 1
+floor 2,1 2 1
+floor 3,0 1 1
+floor 3,1 2 1
+floor 4,0 1 1
+floor 4,1 2 1
+floor 5,0 1 1
+floor 5,1 2 1
+floor 6,0 1 1
+floor 6,1 2 1
+floor 7,0 1 1
+floor 7,1 2 1
+floor 8,0 1 0
+floor 8,1 2 0
+floor 9,0 1 0
+floor 9,1 2 0
+floor 10,0 1 1
+floor 10,1 2 1
+floor 11,0 1 1
+floor 11,1 2 1
+floor 12,0 1 1
+floor 12,1 2 1
+floor 13,0 1 1
+floor 13,1 2 1
+floor 14,0 1 1
+floor 14,1 18 1
+floor 128,0 1 1
+floor 128,1 18 1
+floor 129,0 1 1
+floor 129,1 2 1
+floor 130,0 1 1
+floor 130,1 2 1
+floor 131,0 1 1
+floor 131,1 2 1
+floor 132,0 1 1
+floor 132,1 2 1
+floor 133,0 1 1
+floor 133,1 2 1
+floor 134,0 1 1
+floor 134,1 2 1
+floor 135,0 1 1
+floor 135,1 2 1
+floor 136,0 1 1
+floor 136,1 2 1
+floor 137,0 1 1
+floor 137,1 2 1
+floor 138,0 1 1
+floor 138,1 2 1
+floor 139,0 1 1
+floor 139,1 2 1
+floor 140,0 1 1
+floor 140,1 2 1
+floor 141,0 1 1
+floor 141,1 2 1
+floor 142,0 1 1
+floor 142,1 18 1
+floor 65,1 18 1
+floor 65,2 3 1
+floor 66,2 5 1
+floor 65,3 3 1
+floor 66,3 6 1
+floor 67,3 5 1
+floor 65,4 11 0
+floor 66,4 9 0
+floor 67,4 6 1
+floor 68,4 5 1
+floor 67,5 9 0
+floor 68,5 6 1
+floor 69,5 5 1
+floor 68,6 9 0
+floor 69,6 6 1
+floor 70,6 5 1
+floor 69,7 9 0
+floor 70,7 6 1
+floor 71,7 5 1
+floor 72,7 18 1
+floor 70,8 9 0
+floor 71,8 6 1
+floor 72,8 3 1
+floor 71,9 9 0
+floor 72,9 3 1
+floor 71,10 7 1
+floor 72,10 3 1
+floor 70,11 7 1
+floor 71,11 8 1
+floor 72,11 3 1
+floor 69,12 7 1
+floor 70,12 8 1
+floor 71,12 10 0
+floor 72,12 11 0
+floor 68,13 7 1
+floor 69,13 8 1
+floor 70,13 10 0
+floor 67,14 7 1
+floor 68,14 8 1
+floor 69,14 10 0
+floor 65,15 18 1
+floor 66,15 7 1
+floor 67,15 8 1
+floor 68,15 10 0
+floor 65,16 3 1
+floor 66,16 8 1
+floor 67,16 10 0
+floor 65,17 3 1
+floor 66,17 10 0
+floor 193,1 18 1
+floor 193,2 3 1
+floor 194,2 5 1
+floor 193,3 3 1
+floor 194,3 6 1
+floor 195,3 5 1
+floor 193,4 11 0
+floor 194,4 9 0
+floor 195,4 6 1
+floor 196,4 5 1
+floor 195,5 9 0
+floor 196,5 6 1
+floor 197,5 5 1
+floor 196,6 9 0
+floor 197,6 6 1
+floor 198,6 5 1
+floor 197,7 9 0
+floor 198,7 6 1
+floor 199,7 5 1
+floor 200,7 18 1
+floor 198,8 9 0
+floor 199,8 6 1
+floor 200,8 3 1
+floor 199,9 9 0
+floor 200,9 3 1
+floor 199,10 7 1
+floor 200,10 3 1
+floor 198,11 7 1
+floor 199,11 8 1
+floor 200,11 3 1
+floor 197,12 7 1
+floor 198,12 8 1
+floor 199,12 10 0
+floor 200,12 11 0
+floor 196,13 7 1
+floor 197,13 8 1
+floor 198,13 10 0
+floor 195,14 7 1
+floor 196,14 8 1
+floor 197,14 10 0
+floor 193,15 18 1
+floor 194,15 7 1
+floor 195,15 8 1
+floor 196,15 10 0
+floor 193,16 3 1
+floor 194,16 8 1
+floor 195,16 10 0
+floor 193,17 3 1
+floor 194,17 10 0
+floor 256,0 1 1
+floor 256,1 18 1
+floor 257,0 1 1
+floor 257,1 2 1
+floor 258,0 1 1
+floor 258,1 2 1
+floor 259,0 1 1
+floor 259,1 2 1
+floor 260,0 1 1
+floor 260,1 2 1
+floor 261,0 1 1
+floor 261,1 2 1
+floor 262,0 1 1
+floor 262,1 18 1
+floor 263,0 1 1
+floor 263,1 2 1
+floor 264,0 1 1
+floor 264,1 2 1
+floor 265,0 1 1
+floor 265,1 2 1
+floor 266,0 1 1
+floor 266,1 2 1
+floor 267,0 1 1
+floor 267,1 2 1
+floor 268,0 1 1
+floor 268,1 2 1
+floor 269,0 1 1
+floor 269,1 2 1
+floor 270,0 1 1
+floor 270,1 18 1
+floor 320,10 12 1
+floor 320,11 12 1
+floor 321,10 12 1
+floor 321,11 12 1
+floor 322,10 12 1
+floor 322,11 12 1
+floor 323,10 12 1
+floor 323,11 12 1
+floor 324,10 12 1
+floor 324,11 12 1
+floor 324,8 12 1
+floor 324,9 12 1
+floor 322,6 12 1
+floor 322,7 12 1
+floor 323,6 12 1
+floor 324,6 12 1
+floor 324,7 12 1
+floor 325,6 12 1
+floor 325,7 12 1
+floor 326,6 12 1
+floor 326,7 12 1
+floor 322,2 12 1
+floor 322,3 12 1
+floor 322,4 12 1
+floor 322,5 12 1
+floor 320,0 12 1
+floor 320,1 12 1
+floor 321,0 19 1
+floor 321,1 12 1
+floor 322,0 12 1
+floor 322,1 12 1
+floor 323,0 12 1
+floor 323,1 12 1
+floor 324,0 12 1
+floor 324,1 12 1
+floor 322,13 18 1
+floor 322,12 4 1
+wall 256,0 14
+wall 257,0 14
+wall 258,0 14
+wall 259,0 14
+wall 260,0 15
+wall 261,0 14
+wall 262,0 17
+wall 263,0 14
+wall 264,0 15
+wall 265,0 16
+wall 266,0 14
+wall 267,0 14
+wall 268,0 14
+wall 269,0 14
+wall 270,0 14
+door hallway_second:left 0,1 stairwell_left:landing_second 0000804100004042
+door hallway_second:right 14,1 stairwell_right:landing_second 0000e84300004042
+door hallway_first:left 128,1 stairwell_left:landing_first 0080804500004042
+door hallway_first:right 142,1 stairwell_right:landing_first 00808e4500004042
+door stairwell_left:landing_second 65,1 hallway_second:left 0000034500004042
+door stairwell_left:landing_first 72,7 hallway_first:left 0000114500007043
+door stairwell_left:landing_lobby 65,15 lobby:left 000003450000f843
+door stairwell_right:landing_second 193,1 hallway_second:right 0080c14500004042
+door stairwell_right:landing_first 200,7 hallway_first:right 0080c84500009543
+door stairwell_right:landing_lobby 193,15 lobby:right 0080c1450000f843
+door lobby:left 256,1 stairwell_left:landing_lobby 0040004600004042
+door lobby:right 270,1 stairwell_right:landing_lobby 0040074600004042
+door lobby:basement 262,1 basement:entry 0040034600004042
+door basement:entry 322,13 lobby:basement 004021460000d843
+part hallway_second 0000704300004042
+part stairwell_left 000003450000a042
+part hallway_first 0080874500004042
+part stairwell_right 0080c1450000a042
+part lobby 00c0034600004042
+part basement 004021460000b843
+part stairwell_right:landing_first 0080c84500008843
+part nowhere 0000704300004042
+start 0000704300004042 exit 321,0 size 327,18 rubble 8,0,2,2 entrance 262,0
+whole -1,-1
+whole 0,-1
+whole 1,-1
+whole 2,-1
+whole 3,-1
+whole 4,-1
+whole 5,-1
+whole 6,-1
+whole 7,-1
+whole 8,-1
+whole 9,-1
+whole 10,-1
+whole 11,-1
+whole 12,-1
+whole 13,-1
+whole 14,-1
+whole 15,-1
+whole 16,-1
+whole 17,-1
+whole 18,-1
+whole 19,-1
+whole 20,-1
+whole 21,-1
+whole 22,-1
+whole 23,-1
+whole 24,-1
+whole 25,-1
+whole 26,-1
+whole 27,-1
+whole 28,-1
+whole 29,-1
+whole 30,-1
+whole 31,-1
+whole 32,-1
+whole 33,-1
+whole 34,-1
+whole 35,-1
+whole 36,-1
+whole 37,-1
+whole 38,-1
+whole 39,-1
+whole 40,-1
+whole 41,-1
+whole 42,-1
+whole 43,-1
+whole 44,-1
+whole 45,-1
+whole 46,-1
+whole 47,-1
+whole 48,-1
+whole 49,-1
+whole 50,-1
+whole 51,-1
+whole 52,-1
+whole 53,-1
+whole 54,-1
+whole 55,-1
+whole 56,-1
+whole 57,-1
+whole 58,-1
+whole 59,-1
+whole 60,-1
+whole 61,-1
+whole 62,-1
+whole 63,-1
+whole 64,-1
+whole 65,-1
+whole 66,-1
+whole 67,-1
+whole 68,-1
+whole 69,-1
+whole 70,-1
+whole 71,-1
+whole 72,-1
+whole 73,-1
+whole 74,-1
+whole 75,-1
+whole 76,-1
+whole 77,-1
+whole 78,-1
+whole 79,-1
+whole 80,-1
+whole 81,-1
+whole 82,-1
+whole 83,-1
+whole 84,-1
+whole 85,-1
+whole 86,-1
+whole 87,-1
+whole 88,-1
+whole 89,-1
+whole 90,-1
+whole 91,-1
+whole 92,-1
+whole 93,-1
+whole 94,-1
+whole 95,-1
+whole 96,-1
+whole 97,-1
+whole 98,-1
+whole 99,-1
+whole 100,-1
+whole 101,-1
+whole 102,-1
+whole 103,-1
+whole 104,-1
+whole 105,-1
+whole 106,-1
+whole 107,-1
+whole 108,-1
+whole 109,-1
+whole 110,-1
+whole 111,-1
+whole 112,-1
+whole 113,-1
+whole 114,-1
+whole 115,-1
+whole 116,-1
+whole 117,-1
+whole 118,-1
+whole 119,-1
+whole 120,-1
+whole 121,-1
+whole 122,-1
+whole 123,-1
+whole 124,-1
+whole 125,-1
+whole 126,-1
+whole 127,-1
+whole 128,-1
+whole 129,-1
+whole 130,-1
+whole 131,-1
+whole 132,-1
+whole 133,-1
+whole 134,-1
+whole 135,-1
+whole 136,-1
+whole 137,-1
+whole 138,-1
+whole 139,-1
+whole 140,-1
+whole 141,-1
+whole 142,-1
+whole 143,-1
+whole 144,-1
+whole 145,-1
+whole 146,-1
+whole 147,-1
+whole 148,-1
+whole 149,-1
+whole 150,-1
+whole 151,-1
+whole 152,-1
+whole 153,-1
+whole 154,-1
+whole 155,-1
+whole 156,-1
+whole 157,-1
+whole 158,-1
+whole 159,-1
+whole 160,-1
+whole 161,-1
+whole 162,-1
+whole 163,-1
+whole 164,-1
+whole 165,-1
+whole 166,-1
+whole 167,-1
+whole 168,-1
+whole 169,-1
+whole 170,-1
+whole 171,-1
+whole 172,-1
+whole 173,-1
+whole 174,-1
+whole 175,-1
+whole 176,-1
+whole 177,-1
+whole 178,-1
+whole 179,-1
+whole 180,-1
+whole 181,-1
+whole 182,-1
+whole 183,-1
+whole 184,-1
+whole 185,-1
+whole 186,-1
+whole 187,-1
+whole 188,-1
+whole 189,-1
+whole 190,-1
+whole 191,-1
+whole 192,-1
+whole 193,-1
+whole 194,-1
+whole 195,-1
+whole 196,-1
+whole 197,-1
+whole 198,-1
+whole 199,-1
+whole 200,-1
+whole 201,-1
+whole 202,-1
+whole 203,-1
+whole 204,-1
+whole 205,-1
+whole 206,-1
+whole 207,-1
+whole 208,-1
+whole 209,-1
+whole 210,-1
+whole 211,-1
+whole 212,-1
+whole 213,-1
+whole 214,-1
+whole 215,-1
+whole 216,-1
+whole 217,-1
+whole 218,-1
+whole 219,-1
+whole 220,-1
+whole 221,-1
+whole 222,-1
+whole 223,-1
+whole 224,-1
+whole 225,-1
+whole 226,-1
+whole 227,-1
+whole 228,-1
+whole 229,-1
+whole 230,-1
+whole 231,-1
+whole 232,-1
+whole 233,-1
+whole 234,-1
+whole 235,-1
+whole 236,-1
+whole 237,-1
+whole 238,-1
+whole 239,-1
+whole 240,-1
+whole 241,-1
+whole 242,-1
+whole 243,-1
+whole 244,-1
+whole 245,-1
+whole 246,-1
+whole 247,-1
+whole 248,-1
+whole 249,-1
+whole 250,-1
+whole 251,-1
+whole 252,-1
+whole 253,-1
+whole 254,-1
+whole 255,-1
+whole 256,-1
+whole 257,-1
+whole 258,-1
+whole 259,-1
+whole 260,-1
+whole 261,-1
+whole 262,-1
+whole 263,-1
+whole 264,-1
+whole 265,-1
+whole 266,-1
+whole 267,-1
+whole 268,-1
+whole 269,-1
+whole 270,-1
+whole 271,-1
+whole 272,-1
+whole 273,-1
+whole 274,-1
+whole 275,-1
+whole 276,-1
+whole 277,-1
+whole 278,-1
+whole 279,-1
+whole 280,-1
+whole 281,-1
+whole 282,-1
+whole 283,-1
+whole 284,-1
+whole 285,-1
+whole 286,-1
+whole 287,-1
+whole 288,-1
+whole 289,-1
+whole 290,-1
+whole 291,-1
+whole 292,-1
+whole 293,-1
+whole 294,-1
+whole 295,-1
+whole 296,-1
+whole 297,-1
+whole 298,-1
+whole 299,-1
+whole 300,-1
+whole 301,-1
+whole 302,-1
+whole 303,-1
+whole 304,-1
+whole 305,-1
+whole 306,-1
+whole 307,-1
+whole 308,-1
+whole 309,-1
+whole 310,-1
+whole 311,-1
+whole 312,-1
+whole 313,-1
+whole 314,-1
+whole 315,-1
+whole 316,-1
+whole 317,-1
+whole 318,-1
+whole 319,-1
+whole 320,-1
+whole 321,-1
+whole 322,-1
+whole 323,-1
+whole 324,-1
+whole 325,-1
+whole 326,-1
+whole 327,-1
+whole -1,0
+whole 8,0
+whole 9,0
+whole 15,0
+whole 16,0
+whole 17,0
+whole 18,0
+whole 19,0
+whole 20,0
+whole 21,0
+whole 22,0
+whole 23,0
+whole 24,0
+whole 25,0
+whole 26,0
+whole 27,0
+whole 28,0
+whole 29,0
+whole 30,0
+whole 31,0
+whole 32,0
+whole 33,0
+whole 34,0
+whole 35,0
+whole 36,0
+whole 37,0
+whole 38,0
+whole 39,0
+whole 40,0
+whole 41,0
+whole 42,0
+whole 43,0
+whole 44,0
+whole 45,0
+whole 46,0
+whole 47,0
+whole 48,0
+whole 49,0
+whole 50,0
+whole 51,0
+whole 52,0
+whole 53,0
+whole 54,0
+whole 55,0
+whole 56,0
+whole 57,0
+whole 58,0
+whole 59,0
+whole 60,0
+whole 61,0
+whole 62,0
+whole 63,0
+whole 64,0
+whole 65,0
+whole 66,0
+whole 67,0
+whole 68,0
+whole 69,0
+whole 70,0
+whole 71,0
+whole 72,0
+whole 73,0
+whole 74,0
+whole 75,0
+whole 76,0
+whole 77,0
+whole 78,0
+whole 79,0
+whole 80,0
+whole 81,0
+whole 82,0
+whole 83,0
+whole 84,0
+whole 85,0
+whole 86,0
+whole 87,0
+whole 88,0
+whole 89,0
+whole 90,0
+whole 91,0
+whole 92,0
+whole 93,0
+whole 94,0
+whole 95,0
+whole 96,0
+whole 97,0
+whole 98,0
+whole 99,0
+whole 100,0
+whole 101,0
+whole 102,0
+whole 103,0
+whole 104,0
+whole 105,0
+whole 106,0
+whole 107,0
+whole 108,0
+whole 109,0
+whole 110,0
+whole 111,0
+whole 112,0
+whole 113,0
+whole 114,0
+whole 115,0
+whole 116,0
+whole 117,0
+whole 118,0
+whole 119,0
+whole 120,0
+whole 121,0
+whole 122,0
+whole 123,0
+whole 124,0
+whole 125,0
+whole 126,0
+whole 127,0
+whole 143,0
+whole 144,0
+whole 145,0
+whole 146,0
+whole 147,0
+whole 148,0
+whole 149,0
+whole 150,0
+whole 151,0
+whole 152,0
+whole 153,0
+whole 154,0
+whole 155,0
+whole 156,0
+whole 157,0
+whole 158,0
+whole 159,0
+whole 160,0
+whole 161,0
+whole 162,0
+whole 163,0
+whole 164,0
+whole 165,0
+whole 166,0
+whole 167,0
+whole 168,0
+whole 169,0
+whole 170,0
+whole 171,0
+whole 172,0
+whole 173,0
+whole 174,0
+whole 175,0
+whole 176,0
+whole 177,0
+whole 178,0
+whole 179,0
+whole 180,0
+whole 181,0
+whole 182,0
+whole 183,0
+whole 184,0
+whole 185,0
+whole 186,0
+whole 187,0
+whole 188,0
+whole 189,0
+whole 190,0
+whole 191,0
+whole 192,0
+whole 193,0
+whole 194,0
+whole 195,0
+whole 196,0
+whole 197,0
+whole 198,0
+whole 199,0
+whole 200,0
+whole 201,0
+whole 202,0
+whole 203,0
+whole 204,0
+whole 205,0
+whole 206,0
+whole 207,0
+whole 208,0
+whole 209,0
+whole 210,0
+whole 211,0
+whole 212,0
+whole 213,0
+whole 214,0
+whole 215,0
+whole 216,0
+whole 217,0
+whole 218,0
+whole 219,0
+whole 220,0
+whole 221,0
+whole 222,0
+whole 223,0
+whole 224,0
+whole 225,0
+whole 226,0
+whole 227,0
+whole 228,0
+whole 229,0
+whole 230,0
+whole 231,0
+whole 232,0
+whole 233,0
+whole 234,0
+whole 235,0
+whole 236,0
+whole 237,0
+whole 238,0
+whole 239,0
+whole 240,0
+whole 241,0
+whole 242,0
+whole 243,0
+whole 244,0
+whole 245,0
+whole 246,0
+whole 247,0
+whole 248,0
+whole 249,0
+whole 250,0
+whole 251,0
+whole 252,0
+whole 253,0
+whole 254,0
+whole 255,0
+whole 271,0
+whole 272,0
+whole 273,0
+whole 274,0
+whole 275,0
+whole 276,0
+whole 277,0
+whole 278,0
+whole 279,0
+whole 280,0
+whole 281,0
+whole 282,0
+whole 283,0
+whole 284,0
+whole 285,0
+whole 286,0
+whole 287,0
+whole 288,0
+whole 289,0
+whole 290,0
+whole 291,0
+whole 292,0
+whole 293,0
+whole 294,0
+whole 295,0
+whole 296,0
+whole 297,0
+whole 298,0
+whole 299,0
+whole 300,0
+whole 301,0
+whole 302,0
+whole 303,0
+whole 304,0
+whole 305,0
+whole 306,0
+whole 307,0
+whole 308,0
+whole 309,0
+whole 310,0
+whole 311,0
+whole 312,0
+whole 313,0
+whole 314,0
+whole 315,0
+whole 316,0
+whole 317,0
+whole 318,0
+whole 319,0
+whole 325,0
+whole 326,0
+whole 327,0
+whole -1,1
+whole 8,1
+whole 9,1
+whole 15,1
+whole 16,1
+whole 17,1
+whole 18,1
+whole 19,1
+whole 20,1
+whole 21,1
+whole 22,1
+whole 23,1
+whole 24,1
+whole 25,1
+whole 26,1
+whole 27,1
+whole 28,1
+whole 29,1
+whole 30,1
+whole 31,1
+whole 32,1
+whole 33,1
+whole 34,1
+whole 35,1
+whole 36,1
+whole 37,1
+whole 38,1
+whole 39,1
+whole 40,1
+whole 41,1
+whole 42,1
+whole 43,1
+whole 44,1
+whole 45,1
+whole 46,1
+whole 47,1
+whole 48,1
+whole 49,1
+whole 50,1
+whole 51,1
+whole 52,1
+whole 53,1
+whole 54,1
+whole 55,1
+whole 56,1
+whole 57,1
+whole 58,1
+whole 59,1
+whole 60,1
+whole 61,1
+whole 62,1
+whole 63,1
+whole 64,1
+cut 66,1 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 67,1
+whole 68,1
+whole 69,1
+whole 70,1
+whole 71,1
+whole 72,1
+whole 73,1
+whole 74,1
+whole 75,1
+whole 76,1
+whole 77,1
+whole 78,1
+whole 79,1
+whole 80,1
+whole 81,1
+whole 82,1
+whole 83,1
+whole 84,1
+whole 85,1
+whole 86,1
+whole 87,1
+whole 88,1
+whole 89,1
+whole 90,1
+whole 91,1
+whole 92,1
+whole 93,1
+whole 94,1
+whole 95,1
+whole 96,1
+whole 97,1
+whole 98,1
+whole 99,1
+whole 100,1
+whole 101,1
+whole 102,1
+whole 103,1
+whole 104,1
+whole 105,1
+whole 106,1
+whole 107,1
+whole 108,1
+whole 109,1
+whole 110,1
+whole 111,1
+whole 112,1
+whole 113,1
+whole 114,1
+whole 115,1
+whole 116,1
+whole 117,1
+whole 118,1
+whole 119,1
+whole 120,1
+whole 121,1
+whole 122,1
+whole 123,1
+whole 124,1
+whole 125,1
+whole 126,1
+whole 127,1
+whole 143,1
+whole 144,1
+whole 145,1
+whole 146,1
+whole 147,1
+whole 148,1
+whole 149,1
+whole 150,1
+whole 151,1
+whole 152,1
+whole 153,1
+whole 154,1
+whole 155,1
+whole 156,1
+whole 157,1
+whole 158,1
+whole 159,1
+whole 160,1
+whole 161,1
+whole 162,1
+whole 163,1
+whole 164,1
+whole 165,1
+whole 166,1
+whole 167,1
+whole 168,1
+whole 169,1
+whole 170,1
+whole 171,1
+whole 172,1
+whole 173,1
+whole 174,1
+whole 175,1
+whole 176,1
+whole 177,1
+whole 178,1
+whole 179,1
+whole 180,1
+whole 181,1
+whole 182,1
+whole 183,1
+whole 184,1
+whole 185,1
+whole 186,1
+whole 187,1
+whole 188,1
+whole 189,1
+whole 190,1
+whole 191,1
+whole 192,1
+cut 194,1 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 195,1
+whole 196,1
+whole 197,1
+whole 198,1
+whole 199,1
+whole 200,1
+whole 201,1
+whole 202,1
+whole 203,1
+whole 204,1
+whole 205,1
+whole 206,1
+whole 207,1
+whole 208,1
+whole 209,1
+whole 210,1
+whole 211,1
+whole 212,1
+whole 213,1
+whole 214,1
+whole 215,1
+whole 216,1
+whole 217,1
+whole 218,1
+whole 219,1
+whole 220,1
+whole 221,1
+whole 222,1
+whole 223,1
+whole 224,1
+whole 225,1
+whole 226,1
+whole 227,1
+whole 228,1
+whole 229,1
+whole 230,1
+whole 231,1
+whole 232,1
+whole 233,1
+whole 234,1
+whole 235,1
+whole 236,1
+whole 237,1
+whole 238,1
+whole 239,1
+whole 240,1
+whole 241,1
+whole 242,1
+whole 243,1
+whole 244,1
+whole 245,1
+whole 246,1
+whole 247,1
+whole 248,1
+whole 249,1
+whole 250,1
+whole 251,1
+whole 252,1
+whole 253,1
+whole 254,1
+whole 255,1
+whole 271,1
+whole 272,1
+whole 273,1
+whole 274,1
+whole 275,1
+whole 276,1
+whole 277,1
+whole 278,1
+whole 279,1
+whole 280,1
+whole 281,1
+whole 282,1
+whole 283,1
+whole 284,1
+whole 285,1
+whole 286,1
+whole 287,1
+whole 288,1
+whole 289,1
+whole 290,1
+whole 291,1
+whole 292,1
+whole 293,1
+whole 294,1
+whole 295,1
+whole 296,1
+whole 297,1
+whole 298,1
+whole 299,1
+whole 300,1
+whole 301,1
+whole 302,1
+whole 303,1
+whole 304,1
+whole 305,1
+whole 306,1
+whole 307,1
+whole 308,1
+whole 309,1
+whole 310,1
+whole 311,1
+whole 312,1
+whole 313,1
+whole 314,1
+whole 315,1
+whole 316,1
+whole 317,1
+whole 318,1
+whole 319,1
+whole 325,1
+whole 326,1
+whole 327,1
+whole -1,2
+whole 0,2
+whole 1,2
+whole 2,2
+whole 3,2
+whole 4,2
+whole 5,2
+whole 6,2
+whole 7,2
+whole 8,2
+whole 9,2
+whole 10,2
+whole 11,2
+whole 12,2
+whole 13,2
+whole 14,2
+whole 15,2
+whole 16,2
+whole 17,2
+whole 18,2
+whole 19,2
+whole 20,2
+whole 21,2
+whole 22,2
+whole 23,2
+whole 24,2
+whole 25,2
+whole 26,2
+whole 27,2
+whole 28,2
+whole 29,2
+whole 30,2
+whole 31,2
+whole 32,2
+whole 33,2
+whole 34,2
+whole 35,2
+whole 36,2
+whole 37,2
+whole 38,2
+whole 39,2
+whole 40,2
+whole 41,2
+whole 42,2
+whole 43,2
+whole 44,2
+whole 45,2
+whole 46,2
+whole 47,2
+whole 48,2
+whole 49,2
+whole 50,2
+whole 51,2
+whole 52,2
+whole 53,2
+whole 54,2
+whole 55,2
+whole 56,2
+whole 57,2
+whole 58,2
+whole 59,2
+whole 60,2
+whole 61,2
+whole 62,2
+whole 63,2
+whole 64,2
+cut 67,2 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 68,2
+whole 69,2
+whole 70,2
+whole 71,2
+whole 72,2
+whole 73,2
+whole 74,2
+whole 75,2
+whole 76,2
+whole 77,2
+whole 78,2
+whole 79,2
+whole 80,2
+whole 81,2
+whole 82,2
+whole 83,2
+whole 84,2
+whole 85,2
+whole 86,2
+whole 87,2
+whole 88,2
+whole 89,2
+whole 90,2
+whole 91,2
+whole 92,2
+whole 93,2
+whole 94,2
+whole 95,2
+whole 96,2
+whole 97,2
+whole 98,2
+whole 99,2
+whole 100,2
+whole 101,2
+whole 102,2
+whole 103,2
+whole 104,2
+whole 105,2
+whole 106,2
+whole 107,2
+whole 108,2
+whole 109,2
+whole 110,2
+whole 111,2
+whole 112,2
+whole 113,2
+whole 114,2
+whole 115,2
+whole 116,2
+whole 117,2
+whole 118,2
+whole 119,2
+whole 120,2
+whole 121,2
+whole 122,2
+whole 123,2
+whole 124,2
+whole 125,2
+whole 126,2
+whole 127,2
+whole 128,2
+whole 129,2
+whole 130,2
+whole 131,2
+whole 132,2
+whole 133,2
+whole 134,2
+whole 135,2
+whole 136,2
+whole 137,2
+whole 138,2
+whole 139,2
+whole 140,2
+whole 141,2
+whole 142,2
+whole 143,2
+whole 144,2
+whole 145,2
+whole 146,2
+whole 147,2
+whole 148,2
+whole 149,2
+whole 150,2
+whole 151,2
+whole 152,2
+whole 153,2
+whole 154,2
+whole 155,2
+whole 156,2
+whole 157,2
+whole 158,2
+whole 159,2
+whole 160,2
+whole 161,2
+whole 162,2
+whole 163,2
+whole 164,2
+whole 165,2
+whole 166,2
+whole 167,2
+whole 168,2
+whole 169,2
+whole 170,2
+whole 171,2
+whole 172,2
+whole 173,2
+whole 174,2
+whole 175,2
+whole 176,2
+whole 177,2
+whole 178,2
+whole 179,2
+whole 180,2
+whole 181,2
+whole 182,2
+whole 183,2
+whole 184,2
+whole 185,2
+whole 186,2
+whole 187,2
+whole 188,2
+whole 189,2
+whole 190,2
+whole 191,2
+whole 192,2
+cut 195,2 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 196,2
+whole 197,2
+whole 198,2
+whole 199,2
+whole 200,2
+whole 201,2
+whole 202,2
+whole 203,2
+whole 204,2
+whole 205,2
+whole 206,2
+whole 207,2
+whole 208,2
+whole 209,2
+whole 210,2
+whole 211,2
+whole 212,2
+whole 213,2
+whole 214,2
+whole 215,2
+whole 216,2
+whole 217,2
+whole 218,2
+whole 219,2
+whole 220,2
+whole 221,2
+whole 222,2
+whole 223,2
+whole 224,2
+whole 225,2
+whole 226,2
+whole 227,2
+whole 228,2
+whole 229,2
+whole 230,2
+whole 231,2
+whole 232,2
+whole 233,2
+whole 234,2
+whole 235,2
+whole 236,2
+whole 237,2
+whole 238,2
+whole 239,2
+whole 240,2
+whole 241,2
+whole 242,2
+whole 243,2
+whole 244,2
+whole 245,2
+whole 246,2
+whole 247,2
+whole 248,2
+whole 249,2
+whole 250,2
+whole 251,2
+whole 252,2
+whole 253,2
+whole 254,2
+whole 255,2
+whole 256,2
+whole 257,2
+whole 258,2
+whole 259,2
+whole 260,2
+whole 261,2
+whole 262,2
+whole 263,2
+whole 264,2
+whole 265,2
+whole 266,2
+whole 267,2
+whole 268,2
+whole 269,2
+whole 270,2
+whole 271,2
+whole 272,2
+whole 273,2
+whole 274,2
+whole 275,2
+whole 276,2
+whole 277,2
+whole 278,2
+whole 279,2
+whole 280,2
+whole 281,2
+whole 282,2
+whole 283,2
+whole 284,2
+whole 285,2
+whole 286,2
+whole 287,2
+whole 288,2
+whole 289,2
+whole 290,2
+whole 291,2
+whole 292,2
+whole 293,2
+whole 294,2
+whole 295,2
+whole 296,2
+whole 297,2
+whole 298,2
+whole 299,2
+whole 300,2
+whole 301,2
+whole 302,2
+whole 303,2
+whole 304,2
+whole 305,2
+whole 306,2
+whole 307,2
+whole 308,2
+whole 309,2
+whole 310,2
+whole 311,2
+whole 312,2
+whole 313,2
+whole 314,2
+whole 315,2
+whole 316,2
+whole 317,2
+whole 318,2
+whole 319,2
+whole 320,2
+whole 321,2
+whole 323,2
+whole 324,2
+whole 325,2
+whole 326,2
+whole 327,2
+whole -1,3
+whole 0,3
+whole 1,3
+whole 2,3
+whole 3,3
+whole 4,3
+whole 5,3
+whole 6,3
+whole 7,3
+whole 8,3
+whole 9,3
+whole 10,3
+whole 11,3
+whole 12,3
+whole 13,3
+whole 14,3
+whole 15,3
+whole 16,3
+whole 17,3
+whole 18,3
+whole 19,3
+whole 20,3
+whole 21,3
+whole 22,3
+whole 23,3
+whole 24,3
+whole 25,3
+whole 26,3
+whole 27,3
+whole 28,3
+whole 29,3
+whole 30,3
+whole 31,3
+whole 32,3
+whole 33,3
+whole 34,3
+whole 35,3
+whole 36,3
+whole 37,3
+whole 38,3
+whole 39,3
+whole 40,3
+whole 41,3
+whole 42,3
+whole 43,3
+whole 44,3
+whole 45,3
+whole 46,3
+whole 47,3
+whole 48,3
+whole 49,3
+whole 50,3
+whole 51,3
+whole 52,3
+whole 53,3
+whole 54,3
+whole 55,3
+whole 56,3
+whole 57,3
+whole 58,3
+whole 59,3
+whole 60,3
+whole 61,3
+whole 62,3
+whole 63,3
+whole 64,3
+cut 68,3 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 69,3
+whole 70,3
+whole 71,3
+whole 72,3
+whole 73,3
+whole 74,3
+whole 75,3
+whole 76,3
+whole 77,3
+whole 78,3
+whole 79,3
+whole 80,3
+whole 81,3
+whole 82,3
+whole 83,3
+whole 84,3
+whole 85,3
+whole 86,3
+whole 87,3
+whole 88,3
+whole 89,3
+whole 90,3
+whole 91,3
+whole 92,3
+whole 93,3
+whole 94,3
+whole 95,3
+whole 96,3
+whole 97,3
+whole 98,3
+whole 99,3
+whole 100,3
+whole 101,3
+whole 102,3
+whole 103,3
+whole 104,3
+whole 105,3
+whole 106,3
+whole 107,3
+whole 108,3
+whole 109,3
+whole 110,3
+whole 111,3
+whole 112,3
+whole 113,3
+whole 114,3
+whole 115,3
+whole 116,3
+whole 117,3
+whole 118,3
+whole 119,3
+whole 120,3
+whole 121,3
+whole 122,3
+whole 123,3
+whole 124,3
+whole 125,3
+whole 126,3
+whole 127,3
+whole 128,3
+whole 129,3
+whole 130,3
+whole 131,3
+whole 132,3
+whole 133,3
+whole 134,3
+whole 135,3
+whole 136,3
+whole 137,3
+whole 138,3
+whole 139,3
+whole 140,3
+whole 141,3
+whole 142,3
+whole 143,3
+whole 144,3
+whole 145,3
+whole 146,3
+whole 147,3
+whole 148,3
+whole 149,3
+whole 150,3
+whole 151,3
+whole 152,3
+whole 153,3
+whole 154,3
+whole 155,3
+whole 156,3
+whole 157,3
+whole 158,3
+whole 159,3
+whole 160,3
+whole 161,3
+whole 162,3
+whole 163,3
+whole 164,3
+whole 165,3
+whole 166,3
+whole 167,3
+whole 168,3
+whole 169,3
+whole 170,3
+whole 171,3
+whole 172,3
+whole 173,3
+whole 174,3
+whole 175,3
+whole 176,3
+whole 177,3
+whole 178,3
+whole 179,3
+whole 180,3
+whole 181,3
+whole 182,3
+whole 183,3
+whole 184,3
+whole 185,3
+whole 186,3
+whole 187,3
+whole 188,3
+whole 189,3
+whole 190,3
+whole 191,3
+whole 192,3
+cut 196,3 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 197,3
+whole 198,3
+whole 199,3
+whole 200,3
+whole 201,3
+whole 202,3
+whole 203,3
+whole 204,3
+whole 205,3
+whole 206,3
+whole 207,3
+whole 208,3
+whole 209,3
+whole 210,3
+whole 211,3
+whole 212,3
+whole 213,3
+whole 214,3
+whole 215,3
+whole 216,3
+whole 217,3
+whole 218,3
+whole 219,3
+whole 220,3
+whole 221,3
+whole 222,3
+whole 223,3
+whole 224,3
+whole 225,3
+whole 226,3
+whole 227,3
+whole 228,3
+whole 229,3
+whole 230,3
+whole 231,3
+whole 232,3
+whole 233,3
+whole 234,3
+whole 235,3
+whole 236,3
+whole 237,3
+whole 238,3
+whole 239,3
+whole 240,3
+whole 241,3
+whole 242,3
+whole 243,3
+whole 244,3
+whole 245,3
+whole 246,3
+whole 247,3
+whole 248,3
+whole 249,3
+whole 250,3
+whole 251,3
+whole 252,3
+whole 253,3
+whole 254,3
+whole 255,3
+whole 256,3
+whole 257,3
+whole 258,3
+whole 259,3
+whole 260,3
+whole 261,3
+whole 262,3
+whole 263,3
+whole 264,3
+whole 265,3
+whole 266,3
+whole 267,3
+whole 268,3
+whole 269,3
+whole 270,3
+whole 271,3
+whole 272,3
+whole 273,3
+whole 274,3
+whole 275,3
+whole 276,3
+whole 277,3
+whole 278,3
+whole 279,3
+whole 280,3
+whole 281,3
+whole 282,3
+whole 283,3
+whole 284,3
+whole 285,3
+whole 286,3
+whole 287,3
+whole 288,3
+whole 289,3
+whole 290,3
+whole 291,3
+whole 292,3
+whole 293,3
+whole 294,3
+whole 295,3
+whole 296,3
+whole 297,3
+whole 298,3
+whole 299,3
+whole 300,3
+whole 301,3
+whole 302,3
+whole 303,3
+whole 304,3
+whole 305,3
+whole 306,3
+whole 307,3
+whole 308,3
+whole 309,3
+whole 310,3
+whole 311,3
+whole 312,3
+whole 313,3
+whole 314,3
+whole 315,3
+whole 316,3
+whole 317,3
+whole 318,3
+whole 319,3
+whole 320,3
+whole 321,3
+whole 323,3
+whole 324,3
+whole 325,3
+whole 326,3
+whole 327,3
+whole -1,4
+whole 0,4
+whole 1,4
+whole 2,4
+whole 3,4
+whole 4,4
+whole 5,4
+whole 6,4
+whole 7,4
+whole 8,4
+whole 9,4
+whole 10,4
+whole 11,4
+whole 12,4
+whole 13,4
+whole 14,4
+whole 15,4
+whole 16,4
+whole 17,4
+whole 18,4
+whole 19,4
+whole 20,4
+whole 21,4
+whole 22,4
+whole 23,4
+whole 24,4
+whole 25,4
+whole 26,4
+whole 27,4
+whole 28,4
+whole 29,4
+whole 30,4
+whole 31,4
+whole 32,4
+whole 33,4
+whole 34,4
+whole 35,4
+whole 36,4
+whole 37,4
+whole 38,4
+whole 39,4
+whole 40,4
+whole 41,4
+whole 42,4
+whole 43,4
+whole 44,4
+whole 45,4
+whole 46,4
+whole 47,4
+whole 48,4
+whole 49,4
+whole 50,4
+whole 51,4
+whole 52,4
+whole 53,4
+whole 54,4
+whole 55,4
+whole 56,4
+whole 57,4
+whole 58,4
+whole 59,4
+whole 60,4
+whole 61,4
+whole 62,4
+whole 63,4
+whole 64,4
+whole 65,4
+cut 66,4 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+cut 69,4 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 70,4
+whole 71,4
+whole 72,4
+whole 73,4
+whole 74,4
+whole 75,4
+whole 76,4
+whole 77,4
+whole 78,4
+whole 79,4
+whole 80,4
+whole 81,4
+whole 82,4
+whole 83,4
+whole 84,4
+whole 85,4
+whole 86,4
+whole 87,4
+whole 88,4
+whole 89,4
+whole 90,4
+whole 91,4
+whole 92,4
+whole 93,4
+whole 94,4
+whole 95,4
+whole 96,4
+whole 97,4
+whole 98,4
+whole 99,4
+whole 100,4
+whole 101,4
+whole 102,4
+whole 103,4
+whole 104,4
+whole 105,4
+whole 106,4
+whole 107,4
+whole 108,4
+whole 109,4
+whole 110,4
+whole 111,4
+whole 112,4
+whole 113,4
+whole 114,4
+whole 115,4
+whole 116,4
+whole 117,4
+whole 118,4
+whole 119,4
+whole 120,4
+whole 121,4
+whole 122,4
+whole 123,4
+whole 124,4
+whole 125,4
+whole 126,4
+whole 127,4
+whole 128,4
+whole 129,4
+whole 130,4
+whole 131,4
+whole 132,4
+whole 133,4
+whole 134,4
+whole 135,4
+whole 136,4
+whole 137,4
+whole 138,4
+whole 139,4
+whole 140,4
+whole 141,4
+whole 142,4
+whole 143,4
+whole 144,4
+whole 145,4
+whole 146,4
+whole 147,4
+whole 148,4
+whole 149,4
+whole 150,4
+whole 151,4
+whole 152,4
+whole 153,4
+whole 154,4
+whole 155,4
+whole 156,4
+whole 157,4
+whole 158,4
+whole 159,4
+whole 160,4
+whole 161,4
+whole 162,4
+whole 163,4
+whole 164,4
+whole 165,4
+whole 166,4
+whole 167,4
+whole 168,4
+whole 169,4
+whole 170,4
+whole 171,4
+whole 172,4
+whole 173,4
+whole 174,4
+whole 175,4
+whole 176,4
+whole 177,4
+whole 178,4
+whole 179,4
+whole 180,4
+whole 181,4
+whole 182,4
+whole 183,4
+whole 184,4
+whole 185,4
+whole 186,4
+whole 187,4
+whole 188,4
+whole 189,4
+whole 190,4
+whole 191,4
+whole 192,4
+whole 193,4
+cut 194,4 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+cut 197,4 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 198,4
+whole 199,4
+whole 200,4
+whole 201,4
+whole 202,4
+whole 203,4
+whole 204,4
+whole 205,4
+whole 206,4
+whole 207,4
+whole 208,4
+whole 209,4
+whole 210,4
+whole 211,4
+whole 212,4
+whole 213,4
+whole 214,4
+whole 215,4
+whole 216,4
+whole 217,4
+whole 218,4
+whole 219,4
+whole 220,4
+whole 221,4
+whole 222,4
+whole 223,4
+whole 224,4
+whole 225,4
+whole 226,4
+whole 227,4
+whole 228,4
+whole 229,4
+whole 230,4
+whole 231,4
+whole 232,4
+whole 233,4
+whole 234,4
+whole 235,4
+whole 236,4
+whole 237,4
+whole 238,4
+whole 239,4
+whole 240,4
+whole 241,4
+whole 242,4
+whole 243,4
+whole 244,4
+whole 245,4
+whole 246,4
+whole 247,4
+whole 248,4
+whole 249,4
+whole 250,4
+whole 251,4
+whole 252,4
+whole 253,4
+whole 254,4
+whole 255,4
+whole 256,4
+whole 257,4
+whole 258,4
+whole 259,4
+whole 260,4
+whole 261,4
+whole 262,4
+whole 263,4
+whole 264,4
+whole 265,4
+whole 266,4
+whole 267,4
+whole 268,4
+whole 269,4
+whole 270,4
+whole 271,4
+whole 272,4
+whole 273,4
+whole 274,4
+whole 275,4
+whole 276,4
+whole 277,4
+whole 278,4
+whole 279,4
+whole 280,4
+whole 281,4
+whole 282,4
+whole 283,4
+whole 284,4
+whole 285,4
+whole 286,4
+whole 287,4
+whole 288,4
+whole 289,4
+whole 290,4
+whole 291,4
+whole 292,4
+whole 293,4
+whole 294,4
+whole 295,4
+whole 296,4
+whole 297,4
+whole 298,4
+whole 299,4
+whole 300,4
+whole 301,4
+whole 302,4
+whole 303,4
+whole 304,4
+whole 305,4
+whole 306,4
+whole 307,4
+whole 308,4
+whole 309,4
+whole 310,4
+whole 311,4
+whole 312,4
+whole 313,4
+whole 314,4
+whole 315,4
+whole 316,4
+whole 317,4
+whole 318,4
+whole 319,4
+whole 320,4
+whole 321,4
+whole 323,4
+whole 324,4
+whole 325,4
+whole 326,4
+whole 327,4
+whole -1,5
+whole 0,5
+whole 1,5
+whole 2,5
+whole 3,5
+whole 4,5
+whole 5,5
+whole 6,5
+whole 7,5
+whole 8,5
+whole 9,5
+whole 10,5
+whole 11,5
+whole 12,5
+whole 13,5
+whole 14,5
+whole 15,5
+whole 16,5
+whole 17,5
+whole 18,5
+whole 19,5
+whole 20,5
+whole 21,5
+whole 22,5
+whole 23,5
+whole 24,5
+whole 25,5
+whole 26,5
+whole 27,5
+whole 28,5
+whole 29,5
+whole 30,5
+whole 31,5
+whole 32,5
+whole 33,5
+whole 34,5
+whole 35,5
+whole 36,5
+whole 37,5
+whole 38,5
+whole 39,5
+whole 40,5
+whole 41,5
+whole 42,5
+whole 43,5
+whole 44,5
+whole 45,5
+whole 46,5
+whole 47,5
+whole 48,5
+whole 49,5
+whole 50,5
+whole 51,5
+whole 52,5
+whole 53,5
+whole 54,5
+whole 55,5
+whole 56,5
+whole 57,5
+whole 58,5
+whole 59,5
+whole 60,5
+whole 61,5
+whole 62,5
+whole 63,5
+whole 64,5
+whole 65,5
+whole 66,5
+cut 67,5 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+cut 70,5 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 71,5
+whole 72,5
+whole 73,5
+whole 74,5
+whole 75,5
+whole 76,5
+whole 77,5
+whole 78,5
+whole 79,5
+whole 80,5
+whole 81,5
+whole 82,5
+whole 83,5
+whole 84,5
+whole 85,5
+whole 86,5
+whole 87,5
+whole 88,5
+whole 89,5
+whole 90,5
+whole 91,5
+whole 92,5
+whole 93,5
+whole 94,5
+whole 95,5
+whole 96,5
+whole 97,5
+whole 98,5
+whole 99,5
+whole 100,5
+whole 101,5
+whole 102,5
+whole 103,5
+whole 104,5
+whole 105,5
+whole 106,5
+whole 107,5
+whole 108,5
+whole 109,5
+whole 110,5
+whole 111,5
+whole 112,5
+whole 113,5
+whole 114,5
+whole 115,5
+whole 116,5
+whole 117,5
+whole 118,5
+whole 119,5
+whole 120,5
+whole 121,5
+whole 122,5
+whole 123,5
+whole 124,5
+whole 125,5
+whole 126,5
+whole 127,5
+whole 128,5
+whole 129,5
+whole 130,5
+whole 131,5
+whole 132,5
+whole 133,5
+whole 134,5
+whole 135,5
+whole 136,5
+whole 137,5
+whole 138,5
+whole 139,5
+whole 140,5
+whole 141,5
+whole 142,5
+whole 143,5
+whole 144,5
+whole 145,5
+whole 146,5
+whole 147,5
+whole 148,5
+whole 149,5
+whole 150,5
+whole 151,5
+whole 152,5
+whole 153,5
+whole 154,5
+whole 155,5
+whole 156,5
+whole 157,5
+whole 158,5
+whole 159,5
+whole 160,5
+whole 161,5
+whole 162,5
+whole 163,5
+whole 164,5
+whole 165,5
+whole 166,5
+whole 167,5
+whole 168,5
+whole 169,5
+whole 170,5
+whole 171,5
+whole 172,5
+whole 173,5
+whole 174,5
+whole 175,5
+whole 176,5
+whole 177,5
+whole 178,5
+whole 179,5
+whole 180,5
+whole 181,5
+whole 182,5
+whole 183,5
+whole 184,5
+whole 185,5
+whole 186,5
+whole 187,5
+whole 188,5
+whole 189,5
+whole 190,5
+whole 191,5
+whole 192,5
+whole 193,5
+whole 194,5
+cut 195,5 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+cut 198,5 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 199,5
+whole 200,5
+whole 201,5
+whole 202,5
+whole 203,5
+whole 204,5
+whole 205,5
+whole 206,5
+whole 207,5
+whole 208,5
+whole 209,5
+whole 210,5
+whole 211,5
+whole 212,5
+whole 213,5
+whole 214,5
+whole 215,5
+whole 216,5
+whole 217,5
+whole 218,5
+whole 219,5
+whole 220,5
+whole 221,5
+whole 222,5
+whole 223,5
+whole 224,5
+whole 225,5
+whole 226,5
+whole 227,5
+whole 228,5
+whole 229,5
+whole 230,5
+whole 231,5
+whole 232,5
+whole 233,5
+whole 234,5
+whole 235,5
+whole 236,5
+whole 237,5
+whole 238,5
+whole 239,5
+whole 240,5
+whole 241,5
+whole 242,5
+whole 243,5
+whole 244,5
+whole 245,5
+whole 246,5
+whole 247,5
+whole 248,5
+whole 249,5
+whole 250,5
+whole 251,5
+whole 252,5
+whole 253,5
+whole 254,5
+whole 255,5
+whole 256,5
+whole 257,5
+whole 258,5
+whole 259,5
+whole 260,5
+whole 261,5
+whole 262,5
+whole 263,5
+whole 264,5
+whole 265,5
+whole 266,5
+whole 267,5
+whole 268,5
+whole 269,5
+whole 270,5
+whole 271,5
+whole 272,5
+whole 273,5
+whole 274,5
+whole 275,5
+whole 276,5
+whole 277,5
+whole 278,5
+whole 279,5
+whole 280,5
+whole 281,5
+whole 282,5
+whole 283,5
+whole 284,5
+whole 285,5
+whole 286,5
+whole 287,5
+whole 288,5
+whole 289,5
+whole 290,5
+whole 291,5
+whole 292,5
+whole 293,5
+whole 294,5
+whole 295,5
+whole 296,5
+whole 297,5
+whole 298,5
+whole 299,5
+whole 300,5
+whole 301,5
+whole 302,5
+whole 303,5
+whole 304,5
+whole 305,5
+whole 306,5
+whole 307,5
+whole 308,5
+whole 309,5
+whole 310,5
+whole 311,5
+whole 312,5
+whole 313,5
+whole 314,5
+whole 315,5
+whole 316,5
+whole 317,5
+whole 318,5
+whole 319,5
+whole 320,5
+whole 321,5
+whole 323,5
+whole 324,5
+whole 325,5
+whole 326,5
+whole 327,5
+whole -1,6
+whole 0,6
+whole 1,6
+whole 2,6
+whole 3,6
+whole 4,6
+whole 5,6
+whole 6,6
+whole 7,6
+whole 8,6
+whole 9,6
+whole 10,6
+whole 11,6
+whole 12,6
+whole 13,6
+whole 14,6
+whole 15,6
+whole 16,6
+whole 17,6
+whole 18,6
+whole 19,6
+whole 20,6
+whole 21,6
+whole 22,6
+whole 23,6
+whole 24,6
+whole 25,6
+whole 26,6
+whole 27,6
+whole 28,6
+whole 29,6
+whole 30,6
+whole 31,6
+whole 32,6
+whole 33,6
+whole 34,6
+whole 35,6
+whole 36,6
+whole 37,6
+whole 38,6
+whole 39,6
+whole 40,6
+whole 41,6
+whole 42,6
+whole 43,6
+whole 44,6
+whole 45,6
+whole 46,6
+whole 47,6
+whole 48,6
+whole 49,6
+whole 50,6
+whole 51,6
+whole 52,6
+whole 53,6
+whole 54,6
+whole 55,6
+whole 56,6
+whole 57,6
+whole 58,6
+whole 59,6
+whole 60,6
+whole 61,6
+whole 62,6
+whole 63,6
+whole 64,6
+whole 65,6
+whole 66,6
+whole 67,6
+cut 68,6 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+cut 71,6 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 72,6
+whole 73,6
+whole 74,6
+whole 75,6
+whole 76,6
+whole 77,6
+whole 78,6
+whole 79,6
+whole 80,6
+whole 81,6
+whole 82,6
+whole 83,6
+whole 84,6
+whole 85,6
+whole 86,6
+whole 87,6
+whole 88,6
+whole 89,6
+whole 90,6
+whole 91,6
+whole 92,6
+whole 93,6
+whole 94,6
+whole 95,6
+whole 96,6
+whole 97,6
+whole 98,6
+whole 99,6
+whole 100,6
+whole 101,6
+whole 102,6
+whole 103,6
+whole 104,6
+whole 105,6
+whole 106,6
+whole 107,6
+whole 108,6
+whole 109,6
+whole 110,6
+whole 111,6
+whole 112,6
+whole 113,6
+whole 114,6
+whole 115,6
+whole 116,6
+whole 117,6
+whole 118,6
+whole 119,6
+whole 120,6
+whole 121,6
+whole 122,6
+whole 123,6
+whole 124,6
+whole 125,6
+whole 126,6
+whole 127,6
+whole 128,6
+whole 129,6
+whole 130,6
+whole 131,6
+whole 132,6
+whole 133,6
+whole 134,6
+whole 135,6
+whole 136,6
+whole 137,6
+whole 138,6
+whole 139,6
+whole 140,6
+whole 141,6
+whole 142,6
+whole 143,6
+whole 144,6
+whole 145,6
+whole 146,6
+whole 147,6
+whole 148,6
+whole 149,6
+whole 150,6
+whole 151,6
+whole 152,6
+whole 153,6
+whole 154,6
+whole 155,6
+whole 156,6
+whole 157,6
+whole 158,6
+whole 159,6
+whole 160,6
+whole 161,6
+whole 162,6
+whole 163,6
+whole 164,6
+whole 165,6
+whole 166,6
+whole 167,6
+whole 168,6
+whole 169,6
+whole 170,6
+whole 171,6
+whole 172,6
+whole 173,6
+whole 174,6
+whole 175,6
+whole 176,6
+whole 177,6
+whole 178,6
+whole 179,6
+whole 180,6
+whole 181,6
+whole 182,6
+whole 183,6
+whole 184,6
+whole 185,6
+whole 186,6
+whole 187,6
+whole 188,6
+whole 189,6
+whole 190,6
+whole 191,6
+whole 192,6
+whole 193,6
+whole 194,6
+whole 195,6
+cut 196,6 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+cut 199,6 (000080c1000080c100008041000080c100008041000080410000804000008041000080c1000080c0)
+whole 200,6
+whole 201,6
+whole 202,6
+whole 203,6
+whole 204,6
+whole 205,6
+whole 206,6
+whole 207,6
+whole 208,6
+whole 209,6
+whole 210,6
+whole 211,6
+whole 212,6
+whole 213,6
+whole 214,6
+whole 215,6
+whole 216,6
+whole 217,6
+whole 218,6
+whole 219,6
+whole 220,6
+whole 221,6
+whole 222,6
+whole 223,6
+whole 224,6
+whole 225,6
+whole 226,6
+whole 227,6
+whole 228,6
+whole 229,6
+whole 230,6
+whole 231,6
+whole 232,6
+whole 233,6
+whole 234,6
+whole 235,6
+whole 236,6
+whole 237,6
+whole 238,6
+whole 239,6
+whole 240,6
+whole 241,6
+whole 242,6
+whole 243,6
+whole 244,6
+whole 245,6
+whole 246,6
+whole 247,6
+whole 248,6
+whole 249,6
+whole 250,6
+whole 251,6
+whole 252,6
+whole 253,6
+whole 254,6
+whole 255,6
+whole 256,6
+whole 257,6
+whole 258,6
+whole 259,6
+whole 260,6
+whole 261,6
+whole 262,6
+whole 263,6
+whole 264,6
+whole 265,6
+whole 266,6
+whole 267,6
+whole 268,6
+whole 269,6
+whole 270,6
+whole 271,6
+whole 272,6
+whole 273,6
+whole 274,6
+whole 275,6
+whole 276,6
+whole 277,6
+whole 278,6
+whole 279,6
+whole 280,6
+whole 281,6
+whole 282,6
+whole 283,6
+whole 284,6
+whole 285,6
+whole 286,6
+whole 287,6
+whole 288,6
+whole 289,6
+whole 290,6
+whole 291,6
+whole 292,6
+whole 293,6
+whole 294,6
+whole 295,6
+whole 296,6
+whole 297,6
+whole 298,6
+whole 299,6
+whole 300,6
+whole 301,6
+whole 302,6
+whole 303,6
+whole 304,6
+whole 305,6
+whole 306,6
+whole 307,6
+whole 308,6
+whole 309,6
+whole 310,6
+whole 311,6
+whole 312,6
+whole 313,6
+whole 314,6
+whole 315,6
+whole 316,6
+whole 317,6
+whole 318,6
+whole 319,6
+whole 320,6
+whole 321,6
+whole 327,6
+whole -1,7
+whole 0,7
+whole 1,7
+whole 2,7
+whole 3,7
+whole 4,7
+whole 5,7
+whole 6,7
+whole 7,7
+whole 8,7
+whole 9,7
+whole 10,7
+whole 11,7
+whole 12,7
+whole 13,7
+whole 14,7
+whole 15,7
+whole 16,7
+whole 17,7
+whole 18,7
+whole 19,7
+whole 20,7
+whole 21,7
+whole 22,7
+whole 23,7
+whole 24,7
+whole 25,7
+whole 26,7
+whole 27,7
+whole 28,7
+whole 29,7
+whole 30,7
+whole 31,7
+whole 32,7
+whole 33,7
+whole 34,7
+whole 35,7
+whole 36,7
+whole 37,7
+whole 38,7
+whole 39,7
+whole 40,7
+whole 41,7
+whole 42,7
+whole 43,7
+whole 44,7
+whole 45,7
+whole 46,7
+whole 47,7
+whole 48,7
+whole 49,7
+whole 50,7
+whole 51,7
+whole 52,7
+whole 53,7
+whole 54,7
+whole 55,7
+whole 56,7
+whole 57,7
+whole 58,7
+whole 59,7
+whole 60,7
+whole 61,7
+whole 62,7
+whole 63,7
+whole 64,7
+whole 65,7
+whole 66,7
+whole 67,7
+whole 68,7
+cut 69,7 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+whole 73,7
+whole 74,7
+whole 75,7
+whole 76,7
+whole 77,7
+whole 78,7
+whole 79,7
+whole 80,7
+whole 81,7
+whole 82,7
+whole 83,7
+whole 84,7
+whole 85,7
+whole 86,7
+whole 87,7
+whole 88,7
+whole 89,7
+whole 90,7
+whole 91,7
+whole 92,7
+whole 93,7
+whole 94,7
+whole 95,7
+whole 96,7
+whole 97,7
+whole 98,7
+whole 99,7
+whole 100,7
+whole 101,7
+whole 102,7
+whole 103,7
+whole 104,7
+whole 105,7
+whole 106,7
+whole 107,7
+whole 108,7
+whole 109,7
+whole 110,7
+whole 111,7
+whole 112,7
+whole 113,7
+whole 114,7
+whole 115,7
+whole 116,7
+whole 117,7
+whole 118,7
+whole 119,7
+whole 120,7
+whole 121,7
+whole 122,7
+whole 123,7
+whole 124,7
+whole 125,7
+whole 126,7
+whole 127,7
+whole 128,7
+whole 129,7
+whole 130,7
+whole 131,7
+whole 132,7
+whole 133,7
+whole 134,7
+whole 135,7
+whole 136,7
+whole 137,7
+whole 138,7
+whole 139,7
+whole 140,7
+whole 141,7
+whole 142,7
+whole 143,7
+whole 144,7
+whole 145,7
+whole 146,7
+whole 147,7
+whole 148,7
+whole 149,7
+whole 150,7
+whole 151,7
+whole 152,7
+whole 153,7
+whole 154,7
+whole 155,7
+whole 156,7
+whole 157,7
+whole 158,7
+whole 159,7
+whole 160,7
+whole 161,7
+whole 162,7
+whole 163,7
+whole 164,7
+whole 165,7
+whole 166,7
+whole 167,7
+whole 168,7
+whole 169,7
+whole 170,7
+whole 171,7
+whole 172,7
+whole 173,7
+whole 174,7
+whole 175,7
+whole 176,7
+whole 177,7
+whole 178,7
+whole 179,7
+whole 180,7
+whole 181,7
+whole 182,7
+whole 183,7
+whole 184,7
+whole 185,7
+whole 186,7
+whole 187,7
+whole 188,7
+whole 189,7
+whole 190,7
+whole 191,7
+whole 192,7
+whole 193,7
+whole 194,7
+whole 195,7
+whole 196,7
+cut 197,7 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+whole 201,7
+whole 202,7
+whole 203,7
+whole 204,7
+whole 205,7
+whole 206,7
+whole 207,7
+whole 208,7
+whole 209,7
+whole 210,7
+whole 211,7
+whole 212,7
+whole 213,7
+whole 214,7
+whole 215,7
+whole 216,7
+whole 217,7
+whole 218,7
+whole 219,7
+whole 220,7
+whole 221,7
+whole 222,7
+whole 223,7
+whole 224,7
+whole 225,7
+whole 226,7
+whole 227,7
+whole 228,7
+whole 229,7
+whole 230,7
+whole 231,7
+whole 232,7
+whole 233,7
+whole 234,7
+whole 235,7
+whole 236,7
+whole 237,7
+whole 238,7
+whole 239,7
+whole 240,7
+whole 241,7
+whole 242,7
+whole 243,7
+whole 244,7
+whole 245,7
+whole 246,7
+whole 247,7
+whole 248,7
+whole 249,7
+whole 250,7
+whole 251,7
+whole 252,7
+whole 253,7
+whole 254,7
+whole 255,7
+whole 256,7
+whole 257,7
+whole 258,7
+whole 259,7
+whole 260,7
+whole 261,7
+whole 262,7
+whole 263,7
+whole 264,7
+whole 265,7
+whole 266,7
+whole 267,7
+whole 268,7
+whole 269,7
+whole 270,7
+whole 271,7
+whole 272,7
+whole 273,7
+whole 274,7
+whole 275,7
+whole 276,7
+whole 277,7
+whole 278,7
+whole 279,7
+whole 280,7
+whole 281,7
+whole 282,7
+whole 283,7
+whole 284,7
+whole 285,7
+whole 286,7
+whole 287,7
+whole 288,7
+whole 289,7
+whole 290,7
+whole 291,7
+whole 292,7
+whole 293,7
+whole 294,7
+whole 295,7
+whole 296,7
+whole 297,7
+whole 298,7
+whole 299,7
+whole 300,7
+whole 301,7
+whole 302,7
+whole 303,7
+whole 304,7
+whole 305,7
+whole 306,7
+whole 307,7
+whole 308,7
+whole 309,7
+whole 310,7
+whole 311,7
+whole 312,7
+whole 313,7
+whole 314,7
+whole 315,7
+whole 316,7
+whole 317,7
+whole 318,7
+whole 319,7
+whole 320,7
+whole 321,7
+whole 323,7
+whole 327,7
+whole -1,8
+whole 0,8
+whole 1,8
+whole 2,8
+whole 3,8
+whole 4,8
+whole 5,8
+whole 6,8
+whole 7,8
+whole 8,8
+whole 9,8
+whole 10,8
+whole 11,8
+whole 12,8
+whole 13,8
+whole 14,8
+whole 15,8
+whole 16,8
+whole 17,8
+whole 18,8
+whole 19,8
+whole 20,8
+whole 21,8
+whole 22,8
+whole 23,8
+whole 24,8
+whole 25,8
+whole 26,8
+whole 27,8
+whole 28,8
+whole 29,8
+whole 30,8
+whole 31,8
+whole 32,8
+whole 33,8
+whole 34,8
+whole 35,8
+whole 36,8
+whole 37,8
+whole 38,8
+whole 39,8
+whole 40,8
+whole 41,8
+whole 42,8
+whole 43,8
+whole 44,8
+whole 45,8
+whole 46,8
+whole 47,8
+whole 48,8
+whole 49,8
+whole 50,8
+whole 51,8
+whole 52,8
+whole 53,8
+whole 54,8
+whole 55,8
+whole 56,8
+whole 57,8
+whole 58,8
+whole 59,8
+whole 60,8
+whole 61,8
+whole 62,8
+whole 63,8
+whole 64,8
+whole 65,8
+whole 66,8
+whole 67,8
+whole 68,8
+whole 69,8
+cut 70,8 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+whole 73,8
+whole 74,8
+whole 75,8
+whole 76,8
+whole 77,8
+whole 78,8
+whole 79,8
+whole 80,8
+whole 81,8
+whole 82,8
+whole 83,8
+whole 84,8
+whole 85,8
+whole 86,8
+whole 87,8
+whole 88,8
+whole 89,8
+whole 90,8
+whole 91,8
+whole 92,8
+whole 93,8
+whole 94,8
+whole 95,8
+whole 96,8
+whole 97,8
+whole 98,8
+whole 99,8
+whole 100,8
+whole 101,8
+whole 102,8
+whole 103,8
+whole 104,8
+whole 105,8
+whole 106,8
+whole 107,8
+whole 108,8
+whole 109,8
+whole 110,8
+whole 111,8
+whole 112,8
+whole 113,8
+whole 114,8
+whole 115,8
+whole 116,8
+whole 117,8
+whole 118,8
+whole 119,8
+whole 120,8
+whole 121,8
+whole 122,8
+whole 123,8
+whole 124,8
+whole 125,8
+whole 126,8
+whole 127,8
+whole 128,8
+whole 129,8
+whole 130,8
+whole 131,8
+whole 132,8
+whole 133,8
+whole 134,8
+whole 135,8
+whole 136,8
+whole 137,8
+whole 138,8
+whole 139,8
+whole 140,8
+whole 141,8
+whole 142,8
+whole 143,8
+whole 144,8
+whole 145,8
+whole 146,8
+whole 147,8
+whole 148,8
+whole 149,8
+whole 150,8
+whole 151,8
+whole 152,8
+whole 153,8
+whole 154,8
+whole 155,8
+whole 156,8
+whole 157,8
+whole 158,8
+whole 159,8
+whole 160,8
+whole 161,8
+whole 162,8
+whole 163,8
+whole 164,8
+whole 165,8
+whole 166,8
+whole 167,8
+whole 168,8
+whole 169,8
+whole 170,8
+whole 171,8
+whole 172,8
+whole 173,8
+whole 174,8
+whole 175,8
+whole 176,8
+whole 177,8
+whole 178,8
+whole 179,8
+whole 180,8
+whole 181,8
+whole 182,8
+whole 183,8
+whole 184,8
+whole 185,8
+whole 186,8
+whole 187,8
+whole 188,8
+whole 189,8
+whole 190,8
+whole 191,8
+whole 192,8
+whole 193,8
+whole 194,8
+whole 195,8
+whole 196,8
+whole 197,8
+cut 198,8 (000080c1000080c1000080c0000080c100008041000080400000804100008041000080c100008041)
+whole 201,8
+whole 202,8
+whole 203,8
+whole 204,8
+whole 205,8
+whole 206,8
+whole 207,8
+whole 208,8
+whole 209,8
+whole 210,8
+whole 211,8
+whole 212,8
+whole 213,8
+whole 214,8
+whole 215,8
+whole 216,8
+whole 217,8
+whole 218,8
+whole 219,8
+whole 220,8
+whole 221,8
+whole 222,8
+whole 223,8
+whole 224,8
+whole 225,8
+whole 226,8
+whole 227,8
+whole 228,8
+whole 229,8
+whole 230,8
+whole 231,8
+whole 232,8
+whole 233,8
+whole 234,8
+whole 235,8
+whole 236,8
+whole 237,8
+whole 238,8
+whole 239,8
+whole 240,8
+whole 241,8
+whole 242,8
+whole 243,8
+whole 244,8
+whole 245,8
+whole 246,8
+whole 247,8
+whole 248,8
+whole 249,8
+whole 250,8
+whole 251,8
+whole 252,8
+whole 253,8
+whole 254,8
+whole 255,8
+whole 256,8
+whole 257,8
+whole 258,8
+whole 259,8
+whole 260,8
+whole 261,8
+whole 262,8
+whole 263,8
+whole 264,8
+whole 265,8
+whole 266,8
+whole 267,8
+whole 268,8
+whole 269,8
+whole 270,8
+whole 271,8
+whole 272,8
+whole 273,8
+whole 274,8
+whole 275,8
+whole 276,8
+whole 277,8
+whole 278,8
+whole 279,8
+whole 280,8
+whole 281,8
+whole 282,8
+whole 283,8
+whole 284,8
+whole 285,8
+whole 286,8
+whole 287,8
+whole 288,8
+whole 289,8
+whole 290,8
+whole 291,8
+whole 292,8
+whole 293,8
+whole 294,8
+whole 295,8
+whole 296,8
+whole 297,8
+whole 298,8
+whole 299,8
+whole 300,8
+whole 301,8
+whole 302,8
+whole 303,8
+whole 304,8
+whole 305,8
+whole 306,8
+whole 307,8
+whole 308,8
+whole 309,8
+whole 310,8
+whole 311,8
+whole 312,8
+whole 313,8
+whole 314,8
+whole 315,8
+whole 316,8
+whole 317,8
+whole 318,8
+whole 319,8
+whole 320,8
+whole 321,8
+whole 322,8
+whole 323,8
+whole 325,8
+whole 326,8
+whole 327,8
+whole -1,9
+whole 0,9
+whole 1,9
+whole 2,9
+whole 3,9
+whole 4,9
+whole 5,9
+whole 6,9
+whole 7,9
+whole 8,9
+whole 9,9
+whole 10,9
+whole 11,9
+whole 12,9
+whole 13,9
+whole 14,9
+whole 15,9
+whole 16,9
+whole 17,9
+whole 18,9
+whole 19,9
+whole 20,9
+whole 21,9
+whole 22,9
+whole 23,9
+whole 24,9
+whole 25,9
+whole 26,9
+whole 27,9
+whole 28,9
+whole 29,9
+whole 30,9
+whole 31,9
+whole 32,9
+whole 33,9
+whole 34,9
+whole 35,9
+whole 36,9
+whole 37,9
+whole 38,9
+whole 39,9
+whole 40,9
+whole 41,9
+whole 42,9
+whole 43,9
+whole 44,9
+whole 45,9
+whole 46,9
+whole 47,9
+whole 48,9
+whole 49,9
+whole 50,9
+whole 51,9
+whole 52,9
+whole 53,9
+whole 54,9
+whole 55,9
+whole 56,9
+whole 57,9
+whole 58,9
+whole 59,9
+whole 60,9
+whole 61,9
+whole 62,9
+whole 63,9
+whole 64,9
+whole 65,9
+whole 66,9
+whole 67,9
+whole 68,9
+whole 69,9
+whole 70,9
+cut 71,9 (000080c1000080c1000080c0000080c10000003f000038c10000003f00003841000080c000008041000080c100008041)
+whole 73,9
+whole 74,9
+whole 75,9
+whole 76,9
+whole 77,9
+whole 78,9
+whole 79,9
+whole 80,9
+whole 81,9
+whole 82,9
+whole 83,9
+whole 84,9
+whole 85,9
+whole 86,9
+whole 87,9
+whole 88,9
+whole 89,9
+whole 90,9
+whole 91,9
+whole 92,9
+whole 93,9
+whole 94,9
+whole 95,9
+whole 96,9
+whole 97,9
+whole 98,9
+whole 99,9
+whole 100,9
+whole 101,9
+whole 102,9
+whole 103,9
+whole 104,9
+whole 105,9
+whole 106,9
+whole 107,9
+whole 108,9
+whole 109,9
+whole 110,9
+whole 111,9
+whole 112,9
+whole 113,9
+whole 114,9
+whole 115,9
+whole 116,9
+whole 117,9
+whole 118,9
+whole 119,9
+whole 120,9
+whole 121,9
+whole 122,9
+whole 123,9
+whole 124,9
+whole 125,9
+whole 126,9
+whole 127,9
+whole 128,9
+whole 129,9
+whole 130,9
+whole 131,9
+whole 132,9
+whole 133,9
+whole 134,9
+whole 135,9
+whole 136,9
+whole 137,9
+whole 138,9
+whole 139,9
+whole 140,9
+whole 141,9
+whole 142,9
+whole 143,9
+whole 144,9
+whole 145,9
+whole 146,9
+whole 147,9
+whole 148,9
+whole 149,9
+whole 150,9
+whole 151,9
+whole 152,9
+whole 153,9
+whole 154,9
+whole 155,9
+whole 156,9
+whole 157,9
+whole 158,9
+whole 159,9
+whole 160,9
+whole 161,9
+whole 162,9
+whole 163,9
+whole 164,9
+whole 165,9
+whole 166,9
+whole 167,9
+whole 168,9
+whole 169,9
+whole 170,9
+whole 171,9
+whole 172,9
+whole 173,9
+whole 174,9
+whole 175,9
+whole 176,9
+whole 177,9
+whole 178,9
+whole 179,9
+whole 180,9
+whole 181,9
+whole 182,9
+whole 183,9
+whole 184,9
+whole 185,9
+whole 186,9
+whole 187,9
+whole 188,9
+whole 189,9
+whole 190,9
+whole 191,9
+whole 192,9
+whole 193,9
+whole 194,9
+whole 195,9
+whole 196,9
+whole 197,9
+whole 198,9
+cut 199,9 (000080c1000080c1000080c0000080c10000003f000038c10000003f00003841000080c000008041000080c100008041)
+whole 201,9
+whole 202,9
+whole 203,9
+whole 204,9
+whole 205,9
+whole 206,9
+whole 207,9
+whole 208,9
+whole 209,9
+whole 210,9
+whole 211,9
+whole 212,9
+whole 213,9
+whole 214,9
+whole 215,9
+whole 216,9
+whole 217,9
+whole 218,9
+whole 219,9
+whole 220,9
+whole 221,9
+whole 222,9
+whole 223,9
+whole 224,9
+whole 225,9
+whole 226,9
+whole 227,9
+whole 228,9
+whole 229,9
+whole 230,9
+whole 231,9
+whole 232,9
+whole 233,9
+whole 234,9
+whole 235,9
+whole 236,9
+whole 237,9
+whole 238,9
+whole 239,9
+whole 240,9
+whole 241,9
+whole 242,9
+whole 243,9
+whole 244,9
+whole 245,9
+whole 246,9
+whole 247,9
+whole 248,9
+whole 249,9
+whole 250,9
+whole 251,9
+whole 252,9
+whole 253,9
+whole 254,9
+whole 255,9
+whole 256,9
+whole 257,9
+whole 258,9
+whole 259,9
+whole 260,9
+whole 261,9
+whole 262,9
+whole 263,9
+whole 264,9
+whole 265,9
+whole 266,9
+whole 267,9
+whole 268,9
+whole 269,9
+whole 270,9
+whole 271,9
+whole 272,9
+whole 273,9
+whole 274,9
+whole 275,9
+whole 276,9
+whole 277,9
+whole 278,9
+whole 279,9
+whole 280,9
+whole 281,9
+whole 282,9
+whole 283,9
+whole 284,9
+whole 285,9
+whole 286,9
+whole 287,9
+whole 288,9
+whole 289,9
+whole 290,9
+whole 291,9
+whole 292,9
+whole 293,9
+whole 294,9
+whole 295,9
+whole 296,9
+whole 297,9
+whole 298,9
+whole 299,9
+whole 300,9
+whole 301,9
+whole 302,9
+whole 303,9
+whole 304,9
+whole 305,9
+whole 306,9
+whole 307,9
+whole 308,9
+whole 309,9
+whole 310,9
+whole 311,9
+whole 312,9
+whole 313,9
+whole 314,9
+whole 315,9
+whole 316,9
+whole 317,9
+whole 318,9
+whole 319,9
+whole 320,9
+whole 321,9
+whole 322,9
+whole 323,9
+whole 325,9
+whole 326,9
+whole 327,9
+whole -1,10
+whole 0,10
+whole 1,10
+whole 2,10
+whole 3,10
+whole 4,10
+whole 5,10
+whole 6,10
+whole 7,10
+whole 8,10
+whole 9,10
+whole 10,10
+whole 11,10
+whole 12,10
+whole 13,10
+whole 14,10
+whole 15,10
+whole 16,10
+whole 17,10
+whole 18,10
+whole 19,10
+whole 20,10
+whole 21,10
+whole 22,10
+whole 23,10
+whole 24,10
+whole 25,10
+whole 26,10
+whole 27,10
+whole 28,10
+whole 29,10
+whole 30,10
+whole 31,10
+whole 32,10
+whole 33,10
+whole 34,10
+whole 35,10
+whole 36,10
+whole 37,10
+whole 38,10
+whole 39,10
+whole 40,10
+whole 41,10
+whole 42,10
+whole 43,10
+whole 44,10
+whole 45,10
+whole 46,10
+whole 47,10
+whole 48,10
+whole 49,10
+whole 50,10
+whole 51,10
+whole 52,10
+whole 53,10
+whole 54,10
+whole 55,10
+whole 56,10
+whole 57,10
+whole 58,10
+whole 59,10
+whole 60,10
+whole 61,10
+whole 62,10
+whole 63,10
+whole 64,10
+whole 65,10
+whole 66,10
+whole 67,10
+whole 68,10
+whole 69,10
+cut 70,10 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+whole 73,10
+whole 74,10
+whole 75,10
+whole 76,10
+whole 77,10
+whole 78,10
+whole 79,10
+whole 80,10
+whole 81,10
+whole 82,10
+whole 83,10
+whole 84,10
+whole 85,10
+whole 86,10
+whole 87,10
+whole 88,10
+whole 89,10
+whole 90,10
+whole 91,10
+whole 92,10
+whole 93,10
+whole 94,10
+whole 95,10
+whole 96,10
+whole 97,10
+whole 98,10
+whole 99,10
+whole 100,10
+whole 101,10
+whole 102,10
+whole 103,10
+whole 104,10
+whole 105,10
+whole 106,10
+whole 107,10
+whole 108,10
+whole 109,10
+whole 110,10
+whole 111,10
+whole 112,10
+whole 113,10
+whole 114,10
+whole 115,10
+whole 116,10
+whole 117,10
+whole 118,10
+whole 119,10
+whole 120,10
+whole 121,10
+whole 122,10
+whole 123,10
+whole 124,10
+whole 125,10
+whole 126,10
+whole 127,10
+whole 128,10
+whole 129,10
+whole 130,10
+whole 131,10
+whole 132,10
+whole 133,10
+whole 134,10
+whole 135,10
+whole 136,10
+whole 137,10
+whole 138,10
+whole 139,10
+whole 140,10
+whole 141,10
+whole 142,10
+whole 143,10
+whole 144,10
+whole 145,10
+whole 146,10
+whole 147,10
+whole 148,10
+whole 149,10
+whole 150,10
+whole 151,10
+whole 152,10
+whole 153,10
+whole 154,10
+whole 155,10
+whole 156,10
+whole 157,10
+whole 158,10
+whole 159,10
+whole 160,10
+whole 161,10
+whole 162,10
+whole 163,10
+whole 164,10
+whole 165,10
+whole 166,10
+whole 167,10
+whole 168,10
+whole 169,10
+whole 170,10
+whole 171,10
+whole 172,10
+whole 173,10
+whole 174,10
+whole 175,10
+whole 176,10
+whole 177,10
+whole 178,10
+whole 179,10
+whole 180,10
+whole 181,10
+whole 182,10
+whole 183,10
+whole 184,10
+whole 185,10
+whole 186,10
+whole 187,10
+whole 188,10
+whole 189,10
+whole 190,10
+whole 191,10
+whole 192,10
+whole 193,10
+whole 194,10
+whole 195,10
+whole 196,10
+whole 197,10
+cut 198,10 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+whole 201,10
+whole 202,10
+whole 203,10
+whole 204,10
+whole 205,10
+whole 206,10
+whole 207,10
+whole 208,10
+whole 209,10
+whole 210,10
+whole 211,10
+whole 212,10
+whole 213,10
+whole 214,10
+whole 215,10
+whole 216,10
+whole 217,10
+whole 218,10
+whole 219,10
+whole 220,10
+whole 221,10
+whole 222,10
+whole 223,10
+whole 224,10
+whole 225,10
+whole 226,10
+whole 227,10
+whole 228,10
+whole 229,10
+whole 230,10
+whole 231,10
+whole 232,10
+whole 233,10
+whole 234,10
+whole 235,10
+whole 236,10
+whole 237,10
+whole 238,10
+whole 239,10
+whole 240,10
+whole 241,10
+whole 242,10
+whole 243,10
+whole 244,10
+whole 245,10
+whole 246,10
+whole 247,10
+whole 248,10
+whole 249,10
+whole 250,10
+whole 251,10
+whole 252,10
+whole 253,10
+whole 254,10
+whole 255,10
+whole 256,10
+whole 257,10
+whole 258,10
+whole 259,10
+whole 260,10
+whole 261,10
+whole 262,10
+whole 263,10
+whole 264,10
+whole 265,10
+whole 266,10
+whole 267,10
+whole 268,10
+whole 269,10
+whole 270,10
+whole 271,10
+whole 272,10
+whole 273,10
+whole 274,10
+whole 275,10
+whole 276,10
+whole 277,10
+whole 278,10
+whole 279,10
+whole 280,10
+whole 281,10
+whole 282,10
+whole 283,10
+whole 284,10
+whole 285,10
+whole 286,10
+whole 287,10
+whole 288,10
+whole 289,10
+whole 290,10
+whole 291,10
+whole 292,10
+whole 293,10
+whole 294,10
+whole 295,10
+whole 296,10
+whole 297,10
+whole 298,10
+whole 299,10
+whole 300,10
+whole 301,10
+whole 302,10
+whole 303,10
+whole 304,10
+whole 305,10
+whole 306,10
+whole 307,10
+whole 308,10
+whole 309,10
+whole 310,10
+whole 311,10
+whole 312,10
+whole 313,10
+whole 314,10
+whole 315,10
+whole 316,10
+whole 317,10
+whole 318,10
+whole 319,10
+whole 325,10
+whole 326,10
+whole 327,10
+whole -1,11
+whole 0,11
+whole 1,11
+whole 2,11
+whole 3,11
+whole 4,11
+whole 5,11
+whole 6,11
+whole 7,11
+whole 8,11
+whole 9,11
+whole 10,11
+whole 11,11
+whole 12,11
+whole 13,11
+whole 14,11
+whole 15,11
+whole 16,11
+whole 17,11
+whole 18,11
+whole 19,11
+whole 20,11
+whole 21,11
+whole 22,11
+whole 23,11
+whole 24,11
+whole 25,11
+whole 26,11
+whole 27,11
+whole 28,11
+whole 29,11
+whole 30,11
+whole 31,11
+whole 32,11
+whole 33,11
+whole 34,11
+whole 35,11
+whole 36,11
+whole 37,11
+whole 38,11
+whole 39,11
+whole 40,11
+whole 41,11
+whole 42,11
+whole 43,11
+whole 44,11
+whole 45,11
+whole 46,11
+whole 47,11
+whole 48,11
+whole 49,11
+whole 50,11
+whole 51,11
+whole 52,11
+whole 53,11
+whole 54,11
+whole 55,11
+whole 56,11
+whole 57,11
+whole 58,11
+whole 59,11
+whole 60,11
+whole 61,11
+whole 62,11
+whole 63,11
+whole 64,11
+whole 65,11
+whole 66,11
+whole 67,11
+whole 68,11
+cut 69,11 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+whole 73,11
+whole 74,11
+whole 75,11
+whole 76,11
+whole 77,11
+whole 78,11
+whole 79,11
+whole 80,11
+whole 81,11
+whole 82,11
+whole 83,11
+whole 84,11
+whole 85,11
+whole 86,11
+whole 87,11
+whole 88,11
+whole 89,11
+whole 90,11
+whole 91,11
+whole 92,11
+whole 93,11
+whole 94,11
+whole 95,11
+whole 96,11
+whole 97,11
+whole 98,11
+whole 99,11
+whole 100,11
+whole 101,11
+whole 102,11
+whole 103,11
+whole 104,11
+whole 105,11
+whole 106,11
+whole 107,11
+whole 108,11
+whole 109,11
+whole 110,11
+whole 111,11
+whole 112,11
+whole 113,11
+whole 114,11
+whole 115,11
+whole 116,11
+whole 117,11
+whole 118,11
+whole 119,11
+whole 120,11
+whole 121,11
+whole 122,11
+whole 123,11
+whole 124,11
+whole 125,11
+whole 126,11
+whole 127,11
+whole 128,11
+whole 129,11
+whole 130,11
+whole 131,11
+whole 132,11
+whole 133,11
+whole 134,11
+whole 135,11
+whole 136,11
+whole 137,11
+whole 138,11
+whole 139,11
+whole 140,11
+whole 141,11
+whole 142,11
+whole 143,11
+whole 144,11
+whole 145,11
+whole 146,11
+whole 147,11
+whole 148,11
+whole 149,11
+whole 150,11
+whole 151,11
+whole 152,11
+whole 153,11
+whole 154,11
+whole 155,11
+whole 156,11
+whole 157,11
+whole 158,11
+whole 159,11
+whole 160,11
+whole 161,11
+whole 162,11
+whole 163,11
+whole 164,11
+whole 165,11
+whole 166,11
+whole 167,11
+whole 168,11
+whole 169,11
+whole 170,11
+whole 171,11
+whole 172,11
+whole 173,11
+whole 174,11
+whole 175,11
+whole 176,11
+whole 177,11
+whole 178,11
+whole 179,11
+whole 180,11
+whole 181,11
+whole 182,11
+whole 183,11
+whole 184,11
+whole 185,11
+whole 186,11
+whole 187,11
+whole 188,11
+whole 189,11
+whole 190,11
+whole 191,11
+whole 192,11
+whole 193,11
+whole 194,11
+whole 195,11
+whole 196,11
+cut 197,11 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+whole 201,11
+whole 202,11
+whole 203,11
+whole 204,11
+whole 205,11
+whole 206,11
+whole 207,11
+whole 208,11
+whole 209,11
+whole 210,11
+whole 211,11
+whole 212,11
+whole 213,11
+whole 214,11
+whole 215,11
+whole 216,11
+whole 217,11
+whole 218,11
+whole 219,11
+whole 220,11
+whole 221,11
+whole 222,11
+whole 223,11
+whole 224,11
+whole 225,11
+whole 226,11
+whole 227,11
+whole 228,11
+whole 229,11
+whole 230,11
+whole 231,11
+whole 232,11
+whole 233,11
+whole 234,11
+whole 235,11
+whole 236,11
+whole 237,11
+whole 238,11
+whole 239,11
+whole 240,11
+whole 241,11
+whole 242,11
+whole 243,11
+whole 244,11
+whole 245,11
+whole 246,11
+whole 247,11
+whole 248,11
+whole 249,11
+whole 250,11
+whole 251,11
+whole 252,11
+whole 253,11
+whole 254,11
+whole 255,11
+whole 256,11
+whole 257,11
+whole 258,11
+whole 259,11
+whole 260,11
+whole 261,11
+whole 262,11
+whole 263,11
+whole 264,11
+whole 265,11
+whole 266,11
+whole 267,11
+whole 268,11
+whole 269,11
+whole 270,11
+whole 271,11
+whole 272,11
+whole 273,11
+whole 274,11
+whole 275,11
+whole 276,11
+whole 277,11
+whole 278,11
+whole 279,11
+whole 280,11
+whole 281,11
+whole 282,11
+whole 283,11
+whole 284,11
+whole 285,11
+whole 286,11
+whole 287,11
+whole 288,11
+whole 289,11
+whole 290,11
+whole 291,11
+whole 292,11
+whole 293,11
+whole 294,11
+whole 295,11
+whole 296,11
+whole 297,11
+whole 298,11
+whole 299,11
+whole 300,11
+whole 301,11
+whole 302,11
+whole 303,11
+whole 304,11
+whole 305,11
+whole 306,11
+whole 307,11
+whole 308,11
+whole 309,11
+whole 310,11
+whole 311,11
+whole 312,11
+whole 313,11
+whole 314,11
+whole 315,11
+whole 316,11
+whole 317,11
+whole 318,11
+whole 319,11
+whole 325,11
+whole 326,11
+whole 327,11
+whole -1,12
+whole 0,12
+whole 1,12
+whole 2,12
+whole 3,12
+whole 4,12
+whole 5,12
+whole 6,12
+whole 7,12
+whole 8,12
+whole 9,12
+whole 10,12
+whole 11,12
+whole 12,12
+whole 13,12
+whole 14,12
+whole 15,12
+whole 16,12
+whole 17,12
+whole 18,12
+whole 19,12
+whole 20,12
+whole 21,12
+whole 22,12
+whole 23,12
+whole 24,12
+whole 25,12
+whole 26,12
+whole 27,12
+whole 28,12
+whole 29,12
+whole 30,12
+whole 31,12
+whole 32,12
+whole 33,12
+whole 34,12
+whole 35,12
+whole 36,12
+whole 37,12
+whole 38,12
+whole 39,12
+whole 40,12
+whole 41,12
+whole 42,12
+whole 43,12
+whole 44,12
+whole 45,12
+whole 46,12
+whole 47,12
+whole 48,12
+whole 49,12
+whole 50,12
+whole 51,12
+whole 52,12
+whole 53,12
+whole 54,12
+whole 55,12
+whole 56,12
+whole 57,12
+whole 58,12
+whole 59,12
+whole 60,12
+whole 61,12
+whole 62,12
+whole 63,12
+whole 64,12
+whole 65,12
+whole 66,12
+whole 67,12
+cut 68,12 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+cut 71,12 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 72,12
+whole 73,12
+whole 74,12
+whole 75,12
+whole 76,12
+whole 77,12
+whole 78,12
+whole 79,12
+whole 80,12
+whole 81,12
+whole 82,12
+whole 83,12
+whole 84,12
+whole 85,12
+whole 86,12
+whole 87,12
+whole 88,12
+whole 89,12
+whole 90,12
+whole 91,12
+whole 92,12
+whole 93,12
+whole 94,12
+whole 95,12
+whole 96,12
+whole 97,12
+whole 98,12
+whole 99,12
+whole 100,12
+whole 101,12
+whole 102,12
+whole 103,12
+whole 104,12
+whole 105,12
+whole 106,12
+whole 107,12
+whole 108,12
+whole 109,12
+whole 110,12
+whole 111,12
+whole 112,12
+whole 113,12
+whole 114,12
+whole 115,12
+whole 116,12
+whole 117,12
+whole 118,12
+whole 119,12
+whole 120,12
+whole 121,12
+whole 122,12
+whole 123,12
+whole 124,12
+whole 125,12
+whole 126,12
+whole 127,12
+whole 128,12
+whole 129,12
+whole 130,12
+whole 131,12
+whole 132,12
+whole 133,12
+whole 134,12
+whole 135,12
+whole 136,12
+whole 137,12
+whole 138,12
+whole 139,12
+whole 140,12
+whole 141,12
+whole 142,12
+whole 143,12
+whole 144,12
+whole 145,12
+whole 146,12
+whole 147,12
+whole 148,12
+whole 149,12
+whole 150,12
+whole 151,12
+whole 152,12
+whole 153,12
+whole 154,12
+whole 155,12
+whole 156,12
+whole 157,12
+whole 158,12
+whole 159,12
+whole 160,12
+whole 161,12
+whole 162,12
+whole 163,12
+whole 164,12
+whole 165,12
+whole 166,12
+whole 167,12
+whole 168,12
+whole 169,12
+whole 170,12
+whole 171,12
+whole 172,12
+whole 173,12
+whole 174,12
+whole 175,12
+whole 176,12
+whole 177,12
+whole 178,12
+whole 179,12
+whole 180,12
+whole 181,12
+whole 182,12
+whole 183,12
+whole 184,12
+whole 185,12
+whole 186,12
+whole 187,12
+whole 188,12
+whole 189,12
+whole 190,12
+whole 191,12
+whole 192,12
+whole 193,12
+whole 194,12
+whole 195,12
+cut 196,12 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+cut 199,12 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 200,12
+whole 201,12
+whole 202,12
+whole 203,12
+whole 204,12
+whole 205,12
+whole 206,12
+whole 207,12
+whole 208,12
+whole 209,12
+whole 210,12
+whole 211,12
+whole 212,12
+whole 213,12
+whole 214,12
+whole 215,12
+whole 216,12
+whole 217,12
+whole 218,12
+whole 219,12
+whole 220,12
+whole 221,12
+whole 222,12
+whole 223,12
+whole 224,12
+whole 225,12
+whole 226,12
+whole 227,12
+whole 228,12
+whole 229,12
+whole 230,12
+whole 231,12
+whole 232,12
+whole 233,12
+whole 234,12
+whole 235,12
+whole 236,12
+whole 237,12
+whole 238,12
+whole 239,12
+whole 240,12
+whole 241,12
+whole 242,12
+whole 243,12
+whole 244,12
+whole 245,12
+whole 246,12
+whole 247,12
+whole 248,12
+whole 249,12
+whole 250,12
+whole 251,12
+whole 252,12
+whole 253,12
+whole 254,12
+whole 255,12
+whole 256,12
+whole 257,12
+whole 258,12
+whole 259,12
+whole 260,12
+whole 261,12
+whole 262,12
+whole 263,12
+whole 264,12
+whole 265,12
+whole 266,12
+whole 267,12
+whole 268,12
+whole 269,12
+whole 270,12
+whole 271,12
+whole 272,12
+whole 273,12
+whole 274,12
+whole 275,12
+whole 276,12
+whole 277,12
+whole 278,12
+whole 279,12
+whole 280,12
+whole 281,12
+whole 282,12
+whole 283,12
+whole 284,12
+whole 285,12
+whole 286,12
+whole 287,12
+whole 288,12
+whole 289,12
+whole 290,12
+whole 291,12
+whole 292,12
+whole 293,12
+whole 294,12
+whole 295,12
+whole 296,12
+whole 297,12
+whole 298,12
+whole 299,12
+whole 300,12
+whole 301,12
+whole 302,12
+whole 303,12
+whole 304,12
+whole 305,12
+whole 306,12
+whole 307,12
+whole 308,12
+whole 309,12
+whole 310,12
+whole 311,12
+whole 312,12
+whole 313,12
+whole 314,12
+whole 315,12
+whole 316,12
+whole 317,12
+whole 318,12
+whole 319,12
+whole 320,12
+whole 321,12
+whole 323,12
+whole 324,12
+whole 325,12
+whole 326,12
+whole 327,12
+whole -1,13
+whole 0,13
+whole 1,13
+whole 2,13
+whole 3,13
+whole 4,13
+whole 5,13
+whole 6,13
+whole 7,13
+whole 8,13
+whole 9,13
+whole 10,13
+whole 11,13
+whole 12,13
+whole 13,13
+whole 14,13
+whole 15,13
+whole 16,13
+whole 17,13
+whole 18,13
+whole 19,13
+whole 20,13
+whole 21,13
+whole 22,13
+whole 23,13
+whole 24,13
+whole 25,13
+whole 26,13
+whole 27,13
+whole 28,13
+whole 29,13
+whole 30,13
+whole 31,13
+whole 32,13
+whole 33,13
+whole 34,13
+whole 35,13
+whole 36,13
+whole 37,13
+whole 38,13
+whole 39,13
+whole 40,13
+whole 41,13
+whole 42,13
+whole 43,13
+whole 44,13
+whole 45,13
+whole 46,13
+whole 47,13
+whole 48,13
+whole 49,13
+whole 50,13
+whole 51,13
+whole 52,13
+whole 53,13
+whole 54,13
+whole 55,13
+whole 56,13
+whole 57,13
+whole 58,13
+whole 59,13
+whole 60,13
+whole 61,13
+whole 62,13
+whole 63,13
+whole 64,13
+whole 65,13
+whole 66,13
+cut 67,13 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+cut 70,13 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 71,13
+whole 72,13
+whole 73,13
+whole 74,13
+whole 75,13
+whole 76,13
+whole 77,13
+whole 78,13
+whole 79,13
+whole 80,13
+whole 81,13
+whole 82,13
+whole 83,13
+whole 84,13
+whole 85,13
+whole 86,13
+whole 87,13
+whole 88,13
+whole 89,13
+whole 90,13
+whole 91,13
+whole 92,13
+whole 93,13
+whole 94,13
+whole 95,13
+whole 96,13
+whole 97,13
+whole 98,13
+whole 99,13
+whole 100,13
+whole 101,13
+whole 102,13
+whole 103,13
+whole 104,13
+whole 105,13
+whole 106,13
+whole 107,13
+whole 108,13
+whole 109,13
+whole 110,13
+whole 111,13
+whole 112,13
+whole 113,13
+whole 114,13
+whole 115,13
+whole 116,13
+whole 117,13
+whole 118,13
+whole 119,13
+whole 120,13
+whole 121,13
+whole 122,13
+whole 123,13
+whole 124,13
+whole 125,13
+whole 126,13
+whole 127,13
+whole 128,13
+whole 129,13
+whole 130,13
+whole 131,13
+whole 132,13
+whole 133,13
+whole 134,13
+whole 135,13
+whole 136,13
+whole 137,13
+whole 138,13
+whole 139,13
+whole 140,13
+whole 141,13
+whole 142,13
+whole 143,13
+whole 144,13
+whole 145,13
+whole 146,13
+whole 147,13
+whole 148,13
+whole 149,13
+whole 150,13
+whole 151,13
+whole 152,13
+whole 153,13
+whole 154,13
+whole 155,13
+whole 156,13
+whole 157,13
+whole 158,13
+whole 159,13
+whole 160,13
+whole 161,13
+whole 162,13
+whole 163,13
+whole 164,13
+whole 165,13
+whole 166,13
+whole 167,13
+whole 168,13
+whole 169,13
+whole 170,13
+whole 171,13
+whole 172,13
+whole 173,13
+whole 174,13
+whole 175,13
+whole 176,13
+whole 177,13
+whole 178,13
+whole 179,13
+whole 180,13
+whole 181,13
+whole 182,13
+whole 183,13
+whole 184,13
+whole 185,13
+whole 186,13
+whole 187,13
+whole 188,13
+whole 189,13
+whole 190,13
+whole 191,13
+whole 192,13
+whole 193,13
+whole 194,13
+cut 195,13 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+cut 198,13 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 199,13
+whole 200,13
+whole 201,13
+whole 202,13
+whole 203,13
+whole 204,13
+whole 205,13
+whole 206,13
+whole 207,13
+whole 208,13
+whole 209,13
+whole 210,13
+whole 211,13
+whole 212,13
+whole 213,13
+whole 214,13
+whole 215,13
+whole 216,13
+whole 217,13
+whole 218,13
+whole 219,13
+whole 220,13
+whole 221,13
+whole 222,13
+whole 223,13
+whole 224,13
+whole 225,13
+whole 226,13
+whole 227,13
+whole 228,13
+whole 229,13
+whole 230,13
+whole 231,13
+whole 232,13
+whole 233,13
+whole 234,13
+whole 235,13
+whole 236,13
+whole 237,13
+whole 238,13
+whole 239,13
+whole 240,13
+whole 241,13
+whole 242,13
+whole 243,13
+whole 244,13
+whole 245,13
+whole 246,13
+whole 247,13
+whole 248,13
+whole 249,13
+whole 250,13
+whole 251,13
+whole 252,13
+whole 253,13
+whole 254,13
+whole 255,13
+whole 256,13
+whole 257,13
+whole 258,13
+whole 259,13
+whole 260,13
+whole 261,13
+whole 262,13
+whole 263,13
+whole 264,13
+whole 265,13
+whole 266,13
+whole 267,13
+whole 268,13
+whole 269,13
+whole 270,13
+whole 271,13
+whole 272,13
+whole 273,13
+whole 274,13
+whole 275,13
+whole 276,13
+whole 277,13
+whole 278,13
+whole 279,13
+whole 280,13
+whole 281,13
+whole 282,13
+whole 283,13
+whole 284,13
+whole 285,13
+whole 286,13
+whole 287,13
+whole 288,13
+whole 289,13
+whole 290,13
+whole 291,13
+whole 292,13
+whole 293,13
+whole 294,13
+whole 295,13
+whole 296,13
+whole 297,13
+whole 298,13
+whole 299,13
+whole 300,13
+whole 301,13
+whole 302,13
+whole 303,13
+whole 304,13
+whole 305,13
+whole 306,13
+whole 307,13
+whole 308,13
+whole 309,13
+whole 310,13
+whole 311,13
+whole 312,13
+whole 313,13
+whole 314,13
+whole 315,13
+whole 316,13
+whole 317,13
+whole 318,13
+whole 319,13
+whole 320,13
+whole 321,13
+whole 323,13
+whole 324,13
+whole 325,13
+whole 326,13
+whole 327,13
+whole -1,14
+whole 0,14
+whole 1,14
+whole 2,14
+whole 3,14
+whole 4,14
+whole 5,14
+whole 6,14
+whole 7,14
+whole 8,14
+whole 9,14
+whole 10,14
+whole 11,14
+whole 12,14
+whole 13,14
+whole 14,14
+whole 15,14
+whole 16,14
+whole 17,14
+whole 18,14
+whole 19,14
+whole 20,14
+whole 21,14
+whole 22,14
+whole 23,14
+whole 24,14
+whole 25,14
+whole 26,14
+whole 27,14
+whole 28,14
+whole 29,14
+whole 30,14
+whole 31,14
+whole 32,14
+whole 33,14
+whole 34,14
+whole 35,14
+whole 36,14
+whole 37,14
+whole 38,14
+whole 39,14
+whole 40,14
+whole 41,14
+whole 42,14
+whole 43,14
+whole 44,14
+whole 45,14
+whole 46,14
+whole 47,14
+whole 48,14
+whole 49,14
+whole 50,14
+whole 51,14
+whole 52,14
+whole 53,14
+whole 54,14
+whole 55,14
+whole 56,14
+whole 57,14
+whole 58,14
+whole 59,14
+whole 60,14
+whole 61,14
+whole 62,14
+whole 63,14
+whole 64,14
+whole 65,14
+cut 66,14 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+cut 69,14 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 70,14
+whole 71,14
+whole 72,14
+whole 73,14
+whole 74,14
+whole 75,14
+whole 76,14
+whole 77,14
+whole 78,14
+whole 79,14
+whole 80,14
+whole 81,14
+whole 82,14
+whole 83,14
+whole 84,14
+whole 85,14
+whole 86,14
+whole 87,14
+whole 88,14
+whole 89,14
+whole 90,14
+whole 91,14
+whole 92,14
+whole 93,14
+whole 94,14
+whole 95,14
+whole 96,14
+whole 97,14
+whole 98,14
+whole 99,14
+whole 100,14
+whole 101,14
+whole 102,14
+whole 103,14
+whole 104,14
+whole 105,14
+whole 106,14
+whole 107,14
+whole 108,14
+whole 109,14
+whole 110,14
+whole 111,14
+whole 112,14
+whole 113,14
+whole 114,14
+whole 115,14
+whole 116,14
+whole 117,14
+whole 118,14
+whole 119,14
+whole 120,14
+whole 121,14
+whole 122,14
+whole 123,14
+whole 124,14
+whole 125,14
+whole 126,14
+whole 127,14
+whole 128,14
+whole 129,14
+whole 130,14
+whole 131,14
+whole 132,14
+whole 133,14
+whole 134,14
+whole 135,14
+whole 136,14
+whole 137,14
+whole 138,14
+whole 139,14
+whole 140,14
+whole 141,14
+whole 142,14
+whole 143,14
+whole 144,14
+whole 145,14
+whole 146,14
+whole 147,14
+whole 148,14
+whole 149,14
+whole 150,14
+whole 151,14
+whole 152,14
+whole 153,14
+whole 154,14
+whole 155,14
+whole 156,14
+whole 157,14
+whole 158,14
+whole 159,14
+whole 160,14
+whole 161,14
+whole 162,14
+whole 163,14
+whole 164,14
+whole 165,14
+whole 166,14
+whole 167,14
+whole 168,14
+whole 169,14
+whole 170,14
+whole 171,14
+whole 172,14
+whole 173,14
+whole 174,14
+whole 175,14
+whole 176,14
+whole 177,14
+whole 178,14
+whole 179,14
+whole 180,14
+whole 181,14
+whole 182,14
+whole 183,14
+whole 184,14
+whole 185,14
+whole 186,14
+whole 187,14
+whole 188,14
+whole 189,14
+whole 190,14
+whole 191,14
+whole 192,14
+whole 193,14
+cut 194,14 (000080c1000080c100008041000080c100008041000080c0000080c000008041000080c100008041)
+cut 197,14 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 198,14
+whole 199,14
+whole 200,14
+whole 201,14
+whole 202,14
+whole 203,14
+whole 204,14
+whole 205,14
+whole 206,14
+whole 207,14
+whole 208,14
+whole 209,14
+whole 210,14
+whole 211,14
+whole 212,14
+whole 213,14
+whole 214,14
+whole 215,14
+whole 216,14
+whole 217,14
+whole 218,14
+whole 219,14
+whole 220,14
+whole 221,14
+whole 222,14
+whole 223,14
+whole 224,14
+whole 225,14
+whole 226,14
+whole 227,14
+whole 228,14
+whole 229,14
+whole 230,14
+whole 231,14
+whole 232,14
+whole 233,14
+whole 234,14
+whole 235,14
+whole 236,14
+whole 237,14
+whole 238,14
+whole 239,14
+whole 240,14
+whole 241,14
+whole 242,14
+whole 243,14
+whole 244,14
+whole 245,14
+whole 246,14
+whole 247,14
+whole 248,14
+whole 249,14
+whole 250,14
+whole 251,14
+whole 252,14
+whole 253,14
+whole 254,14
+whole 255,14
+whole 256,14
+whole 257,14
+whole 258,14
+whole 259,14
+whole 260,14
+whole 261,14
+whole 262,14
+whole 263,14
+whole 264,14
+whole 265,14
+whole 266,14
+whole 267,14
+whole 268,14
+whole 269,14
+whole 270,14
+whole 271,14
+whole 272,14
+whole 273,14
+whole 274,14
+whole 275,14
+whole 276,14
+whole 277,14
+whole 278,14
+whole 279,14
+whole 280,14
+whole 281,14
+whole 282,14
+whole 283,14
+whole 284,14
+whole 285,14
+whole 286,14
+whole 287,14
+whole 288,14
+whole 289,14
+whole 290,14
+whole 291,14
+whole 292,14
+whole 293,14
+whole 294,14
+whole 295,14
+whole 296,14
+whole 297,14
+whole 298,14
+whole 299,14
+whole 300,14
+whole 301,14
+whole 302,14
+whole 303,14
+whole 304,14
+whole 305,14
+whole 306,14
+whole 307,14
+whole 308,14
+whole 309,14
+whole 310,14
+whole 311,14
+whole 312,14
+whole 313,14
+whole 314,14
+whole 315,14
+whole 316,14
+whole 317,14
+whole 318,14
+whole 319,14
+whole 320,14
+whole 321,14
+whole 322,14
+whole 323,14
+whole 324,14
+whole 325,14
+whole 326,14
+whole 327,14
+whole -1,15
+whole 0,15
+whole 1,15
+whole 2,15
+whole 3,15
+whole 4,15
+whole 5,15
+whole 6,15
+whole 7,15
+whole 8,15
+whole 9,15
+whole 10,15
+whole 11,15
+whole 12,15
+whole 13,15
+whole 14,15
+whole 15,15
+whole 16,15
+whole 17,15
+whole 18,15
+whole 19,15
+whole 20,15
+whole 21,15
+whole 22,15
+whole 23,15
+whole 24,15
+whole 25,15
+whole 26,15
+whole 27,15
+whole 28,15
+whole 29,15
+whole 30,15
+whole 31,15
+whole 32,15
+whole 33,15
+whole 34,15
+whole 35,15
+whole 36,15
+whole 37,15
+whole 38,15
+whole 39,15
+whole 40,15
+whole 41,15
+whole 42,15
+whole 43,15
+whole 44,15
+whole 45,15
+whole 46,15
+whole 47,15
+whole 48,15
+whole 49,15
+whole 50,15
+whole 51,15
+whole 52,15
+whole 53,15
+whole 54,15
+whole 55,15
+whole 56,15
+whole 57,15
+whole 58,15
+whole 59,15
+whole 60,15
+whole 61,15
+whole 62,15
+whole 63,15
+whole 64,15
+cut 68,15 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 69,15
+whole 70,15
+whole 71,15
+whole 72,15
+whole 73,15
+whole 74,15
+whole 75,15
+whole 76,15
+whole 77,15
+whole 78,15
+whole 79,15
+whole 80,15
+whole 81,15
+whole 82,15
+whole 83,15
+whole 84,15
+whole 85,15
+whole 86,15
+whole 87,15
+whole 88,15
+whole 89,15
+whole 90,15
+whole 91,15
+whole 92,15
+whole 93,15
+whole 94,15
+whole 95,15
+whole 96,15
+whole 97,15
+whole 98,15
+whole 99,15
+whole 100,15
+whole 101,15
+whole 102,15
+whole 103,15
+whole 104,15
+whole 105,15
+whole 106,15
+whole 107,15
+whole 108,15
+whole 109,15
+whole 110,15
+whole 111,15
+whole 112,15
+whole 113,15
+whole 114,15
+whole 115,15
+whole 116,15
+whole 117,15
+whole 118,15
+whole 119,15
+whole 120,15
+whole 121,15
+whole 122,15
+whole 123,15
+whole 124,15
+whole 125,15
+whole 126,15
+whole 127,15
+whole 128,15
+whole 129,15
+whole 130,15
+whole 131,15
+whole 132,15
+whole 133,15
+whole 134,15
+whole 135,15
+whole 136,15
+whole 137,15
+whole 138,15
+whole 139,15
+whole 140,15
+whole 141,15
+whole 142,15
+whole 143,15
+whole 144,15
+whole 145,15
+whole 146,15
+whole 147,15
+whole 148,15
+whole 149,15
+whole 150,15
+whole 151,15
+whole 152,15
+whole 153,15
+whole 154,15
+whole 155,15
+whole 156,15
+whole 157,15
+whole 158,15
+whole 159,15
+whole 160,15
+whole 161,15
+whole 162,15
+whole 163,15
+whole 164,15
+whole 165,15
+whole 166,15
+whole 167,15
+whole 168,15
+whole 169,15
+whole 170,15
+whole 171,15
+whole 172,15
+whole 173,15
+whole 174,15
+whole 175,15
+whole 176,15
+whole 177,15
+whole 178,15
+whole 179,15
+whole 180,15
+whole 181,15
+whole 182,15
+whole 183,15
+whole 184,15
+whole 185,15
+whole 186,15
+whole 187,15
+whole 188,15
+whole 189,15
+whole 190,15
+whole 191,15
+whole 192,15
+cut 196,15 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 197,15
+whole 198,15
+whole 199,15
+whole 200,15
+whole 201,15
+whole 202,15
+whole 203,15
+whole 204,15
+whole 205,15
+whole 206,15
+whole 207,15
+whole 208,15
+whole 209,15
+whole 210,15
+whole 211,15
+whole 212,15
+whole 213,15
+whole 214,15
+whole 215,15
+whole 216,15
+whole 217,15
+whole 218,15
+whole 219,15
+whole 220,15
+whole 221,15
+whole 222,15
+whole 223,15
+whole 224,15
+whole 225,15
+whole 226,15
+whole 227,15
+whole 228,15
+whole 229,15
+whole 230,15
+whole 231,15
+whole 232,15
+whole 233,15
+whole 234,15
+whole 235,15
+whole 236,15
+whole 237,15
+whole 238,15
+whole 239,15
+whole 240,15
+whole 241,15
+whole 242,15
+whole 243,15
+whole 244,15
+whole 245,15
+whole 246,15
+whole 247,15
+whole 248,15
+whole 249,15
+whole 250,15
+whole 251,15
+whole 252,15
+whole 253,15
+whole 254,15
+whole 255,15
+whole 256,15
+whole 257,15
+whole 258,15
+whole 259,15
+whole 260,15
+whole 261,15
+whole 262,15
+whole 263,15
+whole 264,15
+whole 265,15
+whole 266,15
+whole 267,15
+whole 268,15
+whole 269,15
+whole 270,15
+whole 271,15
+whole 272,15
+whole 273,15
+whole 274,15
+whole 275,15
+whole 276,15
+whole 277,15
+whole 278,15
+whole 279,15
+whole 280,15
+whole 281,15
+whole 282,15
+whole 283,15
+whole 284,15
+whole 285,15
+whole 286,15
+whole 287,15
+whole 288,15
+whole 289,15
+whole 290,15
+whole 291,15
+whole 292,15
+whole 293,15
+whole 294,15
+whole 295,15
+whole 296,15
+whole 297,15
+whole 298,15
+whole 299,15
+whole 300,15
+whole 301,15
+whole 302,15
+whole 303,15
+whole 304,15
+whole 305,15
+whole 306,15
+whole 307,15
+whole 308,15
+whole 309,15
+whole 310,15
+whole 311,15
+whole 312,15
+whole 313,15
+whole 314,15
+whole 315,15
+whole 316,15
+whole 317,15
+whole 318,15
+whole 319,15
+whole 320,15
+whole 321,15
+whole 322,15
+whole 323,15
+whole 324,15
+whole 325,15
+whole 326,15
+whole 327,15
+whole -1,16
+whole 0,16
+whole 1,16
+whole 2,16
+whole 3,16
+whole 4,16
+whole 5,16
+whole 6,16
+whole 7,16
+whole 8,16
+whole 9,16
+whole 10,16
+whole 11,16
+whole 12,16
+whole 13,16
+whole 14,16
+whole 15,16
+whole 16,16
+whole 17,16
+whole 18,16
+whole 19,16
+whole 20,16
+whole 21,16
+whole 22,16
+whole 23,16
+whole 24,16
+whole 25,16
+whole 26,16
+whole 27,16
+whole 28,16
+whole 29,16
+whole 30,16
+whole 31,16
+whole 32,16
+whole 33,16
+whole 34,16
+whole 35,16
+whole 36,16
+whole 37,16
+whole 38,16
+whole 39,16
+whole 40,16
+whole 41,16
+whole 42,16
+whole 43,16
+whole 44,16
+whole 45,16
+whole 46,16
+whole 47,16
+whole 48,16
+whole 49,16
+whole 50,16
+whole 51,16
+whole 52,16
+whole 53,16
+whole 54,16
+whole 55,16
+whole 56,16
+whole 57,16
+whole 58,16
+whole 59,16
+whole 60,16
+whole 61,16
+whole 62,16
+whole 63,16
+whole 64,16
+cut 67,16 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 68,16
+whole 69,16
+whole 70,16
+whole 71,16
+whole 72,16
+whole 73,16
+whole 74,16
+whole 75,16
+whole 76,16
+whole 77,16
+whole 78,16
+whole 79,16
+whole 80,16
+whole 81,16
+whole 82,16
+whole 83,16
+whole 84,16
+whole 85,16
+whole 86,16
+whole 87,16
+whole 88,16
+whole 89,16
+whole 90,16
+whole 91,16
+whole 92,16
+whole 93,16
+whole 94,16
+whole 95,16
+whole 96,16
+whole 97,16
+whole 98,16
+whole 99,16
+whole 100,16
+whole 101,16
+whole 102,16
+whole 103,16
+whole 104,16
+whole 105,16
+whole 106,16
+whole 107,16
+whole 108,16
+whole 109,16
+whole 110,16
+whole 111,16
+whole 112,16
+whole 113,16
+whole 114,16
+whole 115,16
+whole 116,16
+whole 117,16
+whole 118,16
+whole 119,16
+whole 120,16
+whole 121,16
+whole 122,16
+whole 123,16
+whole 124,16
+whole 125,16
+whole 126,16
+whole 127,16
+whole 128,16
+whole 129,16
+whole 130,16
+whole 131,16
+whole 132,16
+whole 133,16
+whole 134,16
+whole 135,16
+whole 136,16
+whole 137,16
+whole 138,16
+whole 139,16
+whole 140,16
+whole 141,16
+whole 142,16
+whole 143,16
+whole 144,16
+whole 145,16
+whole 146,16
+whole 147,16
+whole 148,16
+whole 149,16
+whole 150,16
+whole 151,16
+whole 152,16
+whole 153,16
+whole 154,16
+whole 155,16
+whole 156,16
+whole 157,16
+whole 158,16
+whole 159,16
+whole 160,16
+whole 161,16
+whole 162,16
+whole 163,16
+whole 164,16
+whole 165,16
+whole 166,16
+whole 167,16
+whole 168,16
+whole 169,16
+whole 170,16
+whole 171,16
+whole 172,16
+whole 173,16
+whole 174,16
+whole 175,16
+whole 176,16
+whole 177,16
+whole 178,16
+whole 179,16
+whole 180,16
+whole 181,16
+whole 182,16
+whole 183,16
+whole 184,16
+whole 185,16
+whole 186,16
+whole 187,16
+whole 188,16
+whole 189,16
+whole 190,16
+whole 191,16
+whole 192,16
+cut 195,16 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 196,16
+whole 197,16
+whole 198,16
+whole 199,16
+whole 200,16
+whole 201,16
+whole 202,16
+whole 203,16
+whole 204,16
+whole 205,16
+whole 206,16
+whole 207,16
+whole 208,16
+whole 209,16
+whole 210,16
+whole 211,16
+whole 212,16
+whole 213,16
+whole 214,16
+whole 215,16
+whole 216,16
+whole 217,16
+whole 218,16
+whole 219,16
+whole 220,16
+whole 221,16
+whole 222,16
+whole 223,16
+whole 224,16
+whole 225,16
+whole 226,16
+whole 227,16
+whole 228,16
+whole 229,16
+whole 230,16
+whole 231,16
+whole 232,16
+whole 233,16
+whole 234,16
+whole 235,16
+whole 236,16
+whole 237,16
+whole 238,16
+whole 239,16
+whole 240,16
+whole 241,16
+whole 242,16
+whole 243,16
+whole 244,16
+whole 245,16
+whole 246,16
+whole 247,16
+whole 248,16
+whole 249,16
+whole 250,16
+whole 251,16
+whole 252,16
+whole 253,16
+whole 254,16
+whole 255,16
+whole 256,16
+whole 257,16
+whole 258,16
+whole 259,16
+whole 260,16
+whole 261,16
+whole 262,16
+whole 263,16
+whole 264,16
+whole 265,16
+whole 266,16
+whole 267,16
+whole 268,16
+whole 269,16
+whole 270,16
+whole 271,16
+whole 272,16
+whole 273,16
+whole 274,16
+whole 275,16
+whole 276,16
+whole 277,16
+whole 278,16
+whole 279,16
+whole 280,16
+whole 281,16
+whole 282,16
+whole 283,16
+whole 284,16
+whole 285,16
+whole 286,16
+whole 287,16
+whole 288,16
+whole 289,16
+whole 290,16
+whole 291,16
+whole 292,16
+whole 293,16
+whole 294,16
+whole 295,16
+whole 296,16
+whole 297,16
+whole 298,16
+whole 299,16
+whole 300,16
+whole 301,16
+whole 302,16
+whole 303,16
+whole 304,16
+whole 305,16
+whole 306,16
+whole 307,16
+whole 308,16
+whole 309,16
+whole 310,16
+whole 311,16
+whole 312,16
+whole 313,16
+whole 314,16
+whole 315,16
+whole 316,16
+whole 317,16
+whole 318,16
+whole 319,16
+whole 320,16
+whole 321,16
+whole 322,16
+whole 323,16
+whole 324,16
+whole 325,16
+whole 326,16
+whole 327,16
+whole -1,17
+whole 0,17
+whole 1,17
+whole 2,17
+whole 3,17
+whole 4,17
+whole 5,17
+whole 6,17
+whole 7,17
+whole 8,17
+whole 9,17
+whole 10,17
+whole 11,17
+whole 12,17
+whole 13,17
+whole 14,17
+whole 15,17
+whole 16,17
+whole 17,17
+whole 18,17
+whole 19,17
+whole 20,17
+whole 21,17
+whole 22,17
+whole 23,17
+whole 24,17
+whole 25,17
+whole 26,17
+whole 27,17
+whole 28,17
+whole 29,17
+whole 30,17
+whole 31,17
+whole 32,17
+whole 33,17
+whole 34,17
+whole 35,17
+whole 36,17
+whole 37,17
+whole 38,17
+whole 39,17
+whole 40,17
+whole 41,17
+whole 42,17
+whole 43,17
+whole 44,17
+whole 45,17
+whole 46,17
+whole 47,17
+whole 48,17
+whole 49,17
+whole 50,17
+whole 51,17
+whole 52,17
+whole 53,17
+whole 54,17
+whole 55,17
+whole 56,17
+whole 57,17
+whole 58,17
+whole 59,17
+whole 60,17
+whole 61,17
+whole 62,17
+whole 63,17
+whole 64,17
+cut 66,17 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 67,17
+whole 68,17
+whole 69,17
+whole 70,17
+whole 71,17
+whole 72,17
+whole 73,17
+whole 74,17
+whole 75,17
+whole 76,17
+whole 77,17
+whole 78,17
+whole 79,17
+whole 80,17
+whole 81,17
+whole 82,17
+whole 83,17
+whole 84,17
+whole 85,17
+whole 86,17
+whole 87,17
+whole 88,17
+whole 89,17
+whole 90,17
+whole 91,17
+whole 92,17
+whole 93,17
+whole 94,17
+whole 95,17
+whole 96,17
+whole 97,17
+whole 98,17
+whole 99,17
+whole 100,17
+whole 101,17
+whole 102,17
+whole 103,17
+whole 104,17
+whole 105,17
+whole 106,17
+whole 107,17
+whole 108,17
+whole 109,17
+whole 110,17
+whole 111,17
+whole 112,17
+whole 113,17
+whole 114,17
+whole 115,17
+whole 116,17
+whole 117,17
+whole 118,17
+whole 119,17
+whole 120,17
+whole 121,17
+whole 122,17
+whole 123,17
+whole 124,17
+whole 125,17
+whole 126,17
+whole 127,17
+whole 128,17
+whole 129,17
+whole 130,17
+whole 131,17
+whole 132,17
+whole 133,17
+whole 134,17
+whole 135,17
+whole 136,17
+whole 137,17
+whole 138,17
+whole 139,17
+whole 140,17
+whole 141,17
+whole 142,17
+whole 143,17
+whole 144,17
+whole 145,17
+whole 146,17
+whole 147,17
+whole 148,17
+whole 149,17
+whole 150,17
+whole 151,17
+whole 152,17
+whole 153,17
+whole 154,17
+whole 155,17
+whole 156,17
+whole 157,17
+whole 158,17
+whole 159,17
+whole 160,17
+whole 161,17
+whole 162,17
+whole 163,17
+whole 164,17
+whole 165,17
+whole 166,17
+whole 167,17
+whole 168,17
+whole 169,17
+whole 170,17
+whole 171,17
+whole 172,17
+whole 173,17
+whole 174,17
+whole 175,17
+whole 176,17
+whole 177,17
+whole 178,17
+whole 179,17
+whole 180,17
+whole 181,17
+whole 182,17
+whole 183,17
+whole 184,17
+whole 185,17
+whole 186,17
+whole 187,17
+whole 188,17
+whole 189,17
+whole 190,17
+whole 191,17
+whole 192,17
+cut 194,17 (00008040000080c100008041000080c10000804100008041000080c100008041000080c100008040)
+whole 195,17
+whole 196,17
+whole 197,17
+whole 198,17
+whole 199,17
+whole 200,17
+whole 201,17
+whole 202,17
+whole 203,17
+whole 204,17
+whole 205,17
+whole 206,17
+whole 207,17
+whole 208,17
+whole 209,17
+whole 210,17
+whole 211,17
+whole 212,17
+whole 213,17
+whole 214,17
+whole 215,17
+whole 216,17
+whole 217,17
+whole 218,17
+whole 219,17
+whole 220,17
+whole 221,17
+whole 222,17
+whole 223,17
+whole 224,17
+whole 225,17
+whole 226,17
+whole 227,17
+whole 228,17
+whole 229,17
+whole 230,17
+whole 231,17
+whole 232,17
+whole 233,17
+whole 234,17
+whole 235,17
+whole 236,17
+whole 237,17
+whole 238,17
+whole 239,17
+whole 240,17
+whole 241,17
+whole 242,17
+whole 243,17
+whole 244,17
+whole 245,17
+whole 246,17
+whole 247,17
+whole 248,17
+whole 249,17
+whole 250,17
+whole 251,17
+whole 252,17
+whole 253,17
+whole 254,17
+whole 255,17
+whole 256,17
+whole 257,17
+whole 258,17
+whole 259,17
+whole 260,17
+whole 261,17
+whole 262,17
+whole 263,17
+whole 264,17
+whole 265,17
+whole 266,17
+whole 267,17
+whole 268,17
+whole 269,17
+whole 270,17
+whole 271,17
+whole 272,17
+whole 273,17
+whole 274,17
+whole 275,17
+whole 276,17
+whole 277,17
+whole 278,17
+whole 279,17
+whole 280,17
+whole 281,17
+whole 282,17
+whole 283,17
+whole 284,17
+whole 285,17
+whole 286,17
+whole 287,17
+whole 288,17
+whole 289,17
+whole 290,17
+whole 291,17
+whole 292,17
+whole 293,17
+whole 294,17
+whole 295,17
+whole 296,17
+whole 297,17
+whole 298,17
+whole 299,17
+whole 300,17
+whole 301,17
+whole 302,17
+whole 303,17
+whole 304,17
+whole 305,17
+whole 306,17
+whole 307,17
+whole 308,17
+whole 309,17
+whole 310,17
+whole 311,17
+whole 312,17
+whole 313,17
+whole 314,17
+whole 315,17
+whole 316,17
+whole 317,17
+whole 318,17
+whole 319,17
+whole 320,17
+whole 321,17
+whole 322,17
+whole 323,17
+whole 324,17
+whole 325,17
+whole 326,17
+whole 327,17
+whole -1,18
+whole 0,18
+whole 1,18
+whole 2,18
+whole 3,18
+whole 4,18
+whole 5,18
+whole 6,18
+whole 7,18
+whole 8,18
+whole 9,18
+whole 10,18
+whole 11,18
+whole 12,18
+whole 13,18
+whole 14,18
+whole 15,18
+whole 16,18
+whole 17,18
+whole 18,18
+whole 19,18
+whole 20,18
+whole 21,18
+whole 22,18
+whole 23,18
+whole 24,18
+whole 25,18
+whole 26,18
+whole 27,18
+whole 28,18
+whole 29,18
+whole 30,18
+whole 31,18
+whole 32,18
+whole 33,18
+whole 34,18
+whole 35,18
+whole 36,18
+whole 37,18
+whole 38,18
+whole 39,18
+whole 40,18
+whole 41,18
+whole 42,18
+whole 43,18
+whole 44,18
+whole 45,18
+whole 46,18
+whole 47,18
+whole 48,18
+whole 49,18
+whole 50,18
+whole 51,18
+whole 52,18
+whole 53,18
+whole 54,18
+whole 55,18
+whole 56,18
+whole 57,18
+whole 58,18
+whole 59,18
+whole 60,18
+whole 61,18
+whole 62,18
+whole 63,18
+whole 64,18
+whole 65,18
+whole 66,18
+whole 67,18
+whole 68,18
+whole 69,18
+whole 70,18
+whole 71,18
+whole 72,18
+whole 73,18
+whole 74,18
+whole 75,18
+whole 76,18
+whole 77,18
+whole 78,18
+whole 79,18
+whole 80,18
+whole 81,18
+whole 82,18
+whole 83,18
+whole 84,18
+whole 85,18
+whole 86,18
+whole 87,18
+whole 88,18
+whole 89,18
+whole 90,18
+whole 91,18
+whole 92,18
+whole 93,18
+whole 94,18
+whole 95,18
+whole 96,18
+whole 97,18
+whole 98,18
+whole 99,18
+whole 100,18
+whole 101,18
+whole 102,18
+whole 103,18
+whole 104,18
+whole 105,18
+whole 106,18
+whole 107,18
+whole 108,18
+whole 109,18
+whole 110,18
+whole 111,18
+whole 112,18
+whole 113,18
+whole 114,18
+whole 115,18
+whole 116,18
+whole 117,18
+whole 118,18
+whole 119,18
+whole 120,18
+whole 121,18
+whole 122,18
+whole 123,18
+whole 124,18
+whole 125,18
+whole 126,18
+whole 127,18
+whole 128,18
+whole 129,18
+whole 130,18
+whole 131,18
+whole 132,18
+whole 133,18
+whole 134,18
+whole 135,18
+whole 136,18
+whole 137,18
+whole 138,18
+whole 139,18
+whole 140,18
+whole 141,18
+whole 142,18
+whole 143,18
+whole 144,18
+whole 145,18
+whole 146,18
+whole 147,18
+whole 148,18
+whole 149,18
+whole 150,18
+whole 151,18
+whole 152,18
+whole 153,18
+whole 154,18
+whole 155,18
+whole 156,18
+whole 157,18
+whole 158,18
+whole 159,18
+whole 160,18
+whole 161,18
+whole 162,18
+whole 163,18
+whole 164,18
+whole 165,18
+whole 166,18
+whole 167,18
+whole 168,18
+whole 169,18
+whole 170,18
+whole 171,18
+whole 172,18
+whole 173,18
+whole 174,18
+whole 175,18
+whole 176,18
+whole 177,18
+whole 178,18
+whole 179,18
+whole 180,18
+whole 181,18
+whole 182,18
+whole 183,18
+whole 184,18
+whole 185,18
+whole 186,18
+whole 187,18
+whole 188,18
+whole 189,18
+whole 190,18
+whole 191,18
+whole 192,18
+whole 193,18
+whole 194,18
+whole 195,18
+whole 196,18
+whole 197,18
+whole 198,18
+whole 199,18
+whole 200,18
+whole 201,18
+whole 202,18
+whole 203,18
+whole 204,18
+whole 205,18
+whole 206,18
+whole 207,18
+whole 208,18
+whole 209,18
+whole 210,18
+whole 211,18
+whole 212,18
+whole 213,18
+whole 214,18
+whole 215,18
+whole 216,18
+whole 217,18
+whole 218,18
+whole 219,18
+whole 220,18
+whole 221,18
+whole 222,18
+whole 223,18
+whole 224,18
+whole 225,18
+whole 226,18
+whole 227,18
+whole 228,18
+whole 229,18
+whole 230,18
+whole 231,18
+whole 232,18
+whole 233,18
+whole 234,18
+whole 235,18
+whole 236,18
+whole 237,18
+whole 238,18
+whole 239,18
+whole 240,18
+whole 241,18
+whole 242,18
+whole 243,18
+whole 244,18
+whole 245,18
+whole 246,18
+whole 247,18
+whole 248,18
+whole 249,18
+whole 250,18
+whole 251,18
+whole 252,18
+whole 253,18
+whole 254,18
+whole 255,18
+whole 256,18
+whole 257,18
+whole 258,18
+whole 259,18
+whole 260,18
+whole 261,18
+whole 262,18
+whole 263,18
+whole 264,18
+whole 265,18
+whole 266,18
+whole 267,18
+whole 268,18
+whole 269,18
+whole 270,18
+whole 271,18
+whole 272,18
+whole 273,18
+whole 274,18
+whole 275,18
+whole 276,18
+whole 277,18
+whole 278,18
+whole 279,18
+whole 280,18
+whole 281,18
+whole 282,18
+whole 283,18
+whole 284,18
+whole 285,18
+whole 286,18
+whole 287,18
+whole 288,18
+whole 289,18
+whole 290,18
+whole 291,18
+whole 292,18
+whole 293,18
+whole 294,18
+whole 295,18
+whole 296,18
+whole 297,18
+whole 298,18
+whole 299,18
+whole 300,18
+whole 301,18
+whole 302,18
+whole 303,18
+whole 304,18
+whole 305,18
+whole 306,18
+whole 307,18
+whole 308,18
+whole 309,18
+whole 310,18
+whole 311,18
+whole 312,18
+whole 313,18
+whole 314,18
+whole 315,18
+whole 316,18
+whole 317,18
+whole 318,18
+whole 319,18
+whole 320,18
+whole 321,18
+whole 322,18
+whole 323,18
+whole 324,18
+whole 325,18
+whole 326,18
+whole 327,18
+burning 000008450000a043000020430000dc42
+at 0,0 hallway_second 0,0,0,0
+round 0,0 1111111111111111 01010101011010100110101001101010
+at 0,1 hallway_second 0,0,0,0
+round 0,1 1111111111111111 01101010011010100110101001010101
+at 1,0 hallway_second 0,0,0,0
+round 1,0 1111111111111111 01010101101010101010101010101010
+at 1,1 hallway_second 0,0,0,0
+round 1,1 1111111111111111 10101010101010101010101001010101
+at 2,0 hallway_second 0,0,0,0
+round 2,0 1111111111111111 01010101101010101010101010101010
+at 2,1 hallway_second 0,0,0,0
+round 2,1 1111111111111111 10101010101010101010101001010101
+at 3,0 hallway_second 0,0,0,0
+round 3,0 1111111111111111 01010101101010101010101010101010
+at 3,1 hallway_second 0,0,0,0
+round 3,1 1111111111111111 10101010101010101010101001010101
+at 4,0 hallway_second 0,0,0,0
+round 4,0 1111111111111111 01010101101010101010101010101010
+at 4,1 hallway_second 0,0,0,0
+round 4,1 1111111111111111 10101010101010101010101001010101
+at 5,0 hallway_second 0,0,0,0
+round 5,0 1111111111111111 01010101101010101010101010101010
+at 5,1 hallway_second 0,0,0,0
+round 5,1 1111111111111111 10101010101010101010101001010101
+at 6,0 hallway_second 0,0,0,0
+round 6,0 1111111111111111 01010101101010101010101010101010
+at 6,1 hallway_second 0,0,0,0
+round 6,1 1111111111111111 10101010101010101010101001010101
+at 7,0 hallway_second 0,0,0,0
+round 7,0 1111111111111111 01010101101010011010100110101001
+at 7,1 hallway_second 0,0,0,0
+round 7,1 1111111111111111 10101001101010011010100101010101
+at 8,0 hallway_second 0,0,0,0
+round 8,0 1111111111111111 01010101000000010000000100000001
+at 8,1 hallway_second 0,0,0,0
+round 8,1 1111111111111111 00000001000000010000000101010101
+at 9,0 hallway_second 0,0,0,0
+round 9,0 1111111111111111 01010101010100000101000001010000
+at 9,1 hallway_second 0,0,0,0
+round 9,1 1111111111111111 01010000010100000101000001010101
+at 10,0 hallway_second 0,0,0,0
+round 10,0 1111111111111111 01010101011010100110101001101010
+at 10,1 hallway_second 0,0,0,0
+round 10,1 1111111111111111 01101010011010100110101001010101
+at 11,0 hallway_second 0,0,0,0
+round 11,0 1111111111111111 01010101101010101010101010101010
+at 11,1 hallway_second 0,0,0,0
+round 11,1 1111111111111111 10101010101010101010101001010101
+at 12,0 hallway_second 0,0,0,0
+round 12,0 1111111111111111 01010101101010101010101010101010
+at 12,1 hallway_second 0,0,0,0
+round 12,1 1111111111111111 10101010101010101010101001010101
+at 13,0 hallway_second 0,0,0,0
+round 13,0 1111111111111111 01010101101010101010101010101010
+at 13,1 hallway_second 0,0,0,0
+round 13,1 1111111111111111 10101010101010101010101001010101
+at 14,0 hallway_second 0,0,0,0
+round 14,0 1111111111111111 01010101101010011010100110101001
+at 14,1 hallway_second 0,0,0,0
+round 14,1 1111111111111111 10101001101010011010100101010101
+at 128,0 hallway_first 0,0,0,0
+round 128,0 1111111111111111 01010101011010100110101001101010
+at 128,1 hallway_first 0,0,0,0
+round 128,1 1111111111111111 01101010011010100110101001010101
+at 129,0 hallway_first 0,0,0,0
+round 129,0 1111111111111111 01010101101010101010101010101010
+at 129,1 hallway_first 0,0,0,0
+round 129,1 1111111111111111 10101010101010101010101001010101
+at 130,0 hallway_first 0,0,0,0
+round 130,0 1111111111111111 01010101101010101010101010101010
+at 130,1 hallway_first 0,0,0,0
+round 130,1 1111111111111111 10101010101010101010101001010101
+at 131,0 hallway_first 0,0,0,0
+round 131,0 1111111111111111 01010101101010101010101010101010
+at 131,1 hallway_first 0,0,0,0
+round 131,1 1111111111111111 10101010101010101010101001010101
+at 132,0 hallway_first 0,0,0,0
+round 132,0 1111111111111111 01010101101010101010101010101010
+at 132,1 hallway_first 0,0,0,0
+round 132,1 1111111111111111 10101010101010101010101001010101
+at 133,0 hallway_first 0,0,0,0
+round 133,0 1111111111111111 01010101101010101010101010101010
+at 133,1 hallway_first 0,0,0,0
+round 133,1 1111111111111111 10101010101010101010101001010101
+at 134,0 hallway_first 0,0,0,0
+round 134,0 1111111111111111 01010101101010101010101010101010
+at 134,1 hallway_first 0,0,0,0
+round 134,1 1111111111111111 10101010101010101010101001010101
+at 135,0 hallway_first 0,0,0,0
+round 135,0 1111111111111111 01010101101010101010101010101010
+at 135,1 hallway_first 0,0,0,0
+round 135,1 1111111111111111 10101010101010101010101001010101
+at 136,0 hallway_first 0,0,0,0
+round 136,0 1111111111111111 01010101101010101010101010101010
+at 136,1 hallway_first 0,0,0,0
+round 136,1 1111111111111111 10101010101010101010101001010101
+at 137,0 hallway_first 0,0,0,0
+round 137,0 1111111111111111 01010101101010101010101010101010
+at 137,1 hallway_first 0,0,0,0
+round 137,1 1111111111111111 10101010101010101010101001010101
+at 138,0 hallway_first 0,0,0,0
+round 138,0 1111111111111111 01010101101010101010101010101010
+at 138,1 hallway_first 0,0,0,0
+round 138,1 1111111111111111 10101010101010101010101001010101
+at 139,0 hallway_first 0,0,0,0
+round 139,0 1111111111111111 01010101101010101010101010101010
+at 139,1 hallway_first 0,0,0,0
+round 139,1 1111111111111111 10101010101010101010101001010101
+at 140,0 hallway_first 0,0,0,0
+round 140,0 1111111111111111 01010101101010101010101010101010
+at 140,1 hallway_first 0,0,0,0
+round 140,1 1111111111111111 10101010101010101010101001010101
+at 141,0 hallway_first 0,0,0,0
+round 141,0 1111111111111111 01010101101010101010101010101010
+at 141,1 hallway_first 0,0,0,0
+round 141,1 1111111111111111 10101010101010101010101001010101
+at 142,0 hallway_first 0,0,0,0
+round 142,0 1111111111111111 01010101101010011010100110101001
+at 142,1 hallway_first 0,0,0,0
+round 142,1 1111111111111111 10101001101010011010100101010101
+at 65,1 stairwell_left 65,1,1,1
+round 65,1 1111111111111112 01010101011010000110101001101010
+at 65,2 stairwell_left 0,0,0,0
+round 65,2 1112111211121112 01101011011010100110101001101010
+at 66,2 stairwell_left 0,0,0,0
+round 66,2 1221122112211222 10100001101010001010101010101010
+at 65,3 stairwell_left 0,0,0,0
+round 65,3 1112111211121111 01101010011010100110101001010100
+at 66,3 stairwell_left 0,0,0,0
+round 66,3 1222122212221112 10101011101010101010101001011010
+at 67,3 stairwell_left 0,0,0,0
+round 67,3 2221222122211222 10100001101010001010101011101010
+at 65,4 stairwell_left 0,0,0,0
+round 65,4 1111111111111111 01000000010000000101010001010101
+at 66,4 stairwell_left 0,0,0,0
+round 66,4 1112111211121111 00000000000000000101000001010100
+at 67,4 stairwell_left 0,0,0,0
+round 67,4 1222122212221112 10101011101010100110101001011010
+at 68,4 stairwell_left 0,0,0,0
+round 68,4 2221222122211222 10100001101010001010101011101010
+at 67,5 stairwell_left 0,0,0,0
+round 67,5 1112111211121111 00000000010000000101000001010100
+at 68,5 stairwell_left 0,0,0,0
+round 68,5 1222122212221112 10101011101010100110101001011010
+at 69,5 stairwell_left 0,0,0,0
+round 69,5 2221222122211222 10100001101010001010101011101010
+at 68,6 stairwell_left 0,0,0,0
+round 68,6 1112111211121111 00000000010000000101000001010100
+at 69,6 stairwell_left 0,0,0,0
+round 69,6 1222122212221112 10101011101010100110101001011010
+at 70,6 stairwell_left 0,0,0,0
+round 70,6 2221222122211222 10100001101010001010101011101010
+at 69,7 stairwell_left 0,0,0,0
+round 69,7 1112111211121111 00000000010000000101000001010100
+at 70,7 stairwell_left 0,0,0,0
+round 70,7 1222122212221112 10101011101010100110101001011010
+at 71,7 stairwell_left 0,0,0,0
+round 71,7 2221222122211221 10100001101010101010101011101010
+at 72,7 stairwell_left 0,0,0,0
+round 72,7 2111211121112111 00000101101010011010100110101001
+at 70,8 stairwell_left 0,0,0,0
+round 70,8 1112111211121110 00000000010000000101000001010001
+at 71,8 stairwell_left 0,0,0,0
+round 71,8 1221122112211001 10101010101010100110101001011010
+at 72,8 stairwell_left 0,0,0,0
+round 72,8 2111211121110111 10101001101010011010100111101001
+at 71,9 stairwell_left 0,0,0,0
+round 71,9 1001100110011001 01010101010101010101010101010101
+at 72,9 stairwell_left 72,9,1,1
+round 72,9 0111011101110111 10101001101010011010100110101001
+at 71,10 stairwell_left 0,0,0,0
+round 71,10 1001100110010001 01011010001010101010101010101010
+at 72,10 stairwell_left 0,0,0,0
+round 72,10 0111011101110111 11101001101010011010100110101001
+at 70,11 stairwell_left 0,0,0,0
+round 70,11 1000100010000001 01011010001010101010101010101011
+at 71,11 stairwell_left 0,0,0,0
+round 71,11 0001000100010111 11101010101010101010101010100001
+at 72,11 stairwell_left 0,0,0,0
+round 72,11 0111011101111111 10101001101010011010100100000101
+at 69,12 stairwell_left 0,0,0,0
+round 69,12 1000100010000001 01011010001010101010101010101011
+at 70,12 stairwell_left 0,0,0,0
+round 70,12 0001000100010111 11101010101010101010100110100001
+at 71,12 stairwell_left 0,0,0,0
+round 71,12 0111011101111111 00000000000000000000000100000101
+at 72,12 stairwell_left 0,0,0,0
+round 72,12 1111111111111111 00000001000000010001010101010101
+at 68,13 stairwell_left 0,0,0,0
+round 68,13 1000100010000001 01011010001010101010101010101011
+at 69,13 stairwell_left 0,0,0,0
+round 69,13 0001000100010111 11101010101010101010100110100001
+at 70,13 stairwell_left 0,0,0,0
+round 70,13 0111011101111111 00000000000000010000000100000101
+at 67,14 stairwell_left 0,0,0,0
+round 67,14 1000100010000001 01011010001010101010101010101011
+at 68,14 stairwell_left 0,0,0,0
+round 68,14 0001000100010111 11101010101010101010100110100001
+at 69,14 stairwell_left 0,0,0,0
+round 69,14 0111011101111111 00000000000000010000000100000101
+at 65,15 stairwell_left 0,0,0,0
+round 65,15 1110111011101110 01010100011010100110101001101010
+at 66,15 stairwell_left 0,0,0,0
+round 66,15 1000100010001001 01011010101010101010101010101011
+at 67,15 stairwell_left 0,0,0,0
+round 67,15 0001000100010111 11101010101010101010100110100001
+at 68,15 stairwell_left 0,0,0,0
+round 68,15 0111011101111111 00000000000000010000000100000101
+at 65,16 stairwell_left 0,0,0,0
+round 65,16 1110111011101111 01101010011010100110101001101011
+at 66,16 stairwell_left 0,0,0,0
+round 66,16 1001100110011111 10101010101010101010100110100001
+at 67,16 stairwell_left 0,0,0,0
+round 67,16 0111011101111111 00000000000000010000000100000101
+at 65,17 stairwell_left 65,17,1,1
+round 65,17 1111111111111111 01101010011010100110100101010101
+at 66,17 stairwell_left 0,0,0,0
+round 66,17 1111111111111111 00000000000000010000000101010101
+at 193,1 stairwell_right 193,1,1,1
+round 193,1 1111111111111112 01010101011010000110101001101010
+at 193,2 stairwell_right 0,0,0,0
+round 193,2 1112111211121112 01101011011010100110101001101010
+at 194,2 stairwell_right 0,0,0,0
+round 194,2 1221122112211222 10100001101010001010101010101010
+at 193,3 stairwell_right 0,0,0,0
+round 193,3 1112111211121111 01101010011010100110101001010100
+at 194,3 stairwell_right 0,0,0,0
+round 194,3 1222122212221112 10101011101010101010101001011010
+at 195,3 stairwell_right 0,0,0,0
+round 195,3 2221222122211222 10100001101010001010101011101010
+at 193,4 stairwell_right 0,0,0,0
+round 193,4 1111111111111111 01000000010000000101010001010101
+at 194,4 stairwell_right 0,0,0,0
+round 194,4 1112111211121111 00000000000000000101000001010100
+at 195,4 stairwell_right 0,0,0,0
+round 195,4 1222122212221112 10101011101010100110101001011010
+at 196,4 stairwell_right 0,0,0,0
+round 196,4 2221222122211222 10100001101010001010101011101010
+at 195,5 stairwell_right 0,0,0,0
+round 195,5 1112111211121111 00000000010000000101000001010100
+at 196,5 stairwell_right 0,0,0,0
+round 196,5 1222122212221112 10101011101010100110101001011010
+at 197,5 stairwell_right 0,0,0,0
+round 197,5 2221222122211222 10100001101010001010101011101010
+at 196,6 stairwell_right 0,0,0,0
+round 196,6 1112111211121111 00000000010000000101000001010100
+at 197,6 stairwell_right 0,0,0,0
+round 197,6 1222122212221112 10101011101010100110101001011010
+at 198,6 stairwell_right 0,0,0,0
+round 198,6 2221222122211222 10100001101010001010101011101010
+at 197,7 stairwell_right 0,0,0,0
+round 197,7 1112111211121111 00000000010000000101000001010100
+at 198,7 stairwell_right 0,0,0,0
+round 198,7 1222122212221112 10101011101010100110101001011010
+at 199,7 stairwell_right 0,0,0,0
+round 199,7 2221222122211221 10100001101010101010101011101010
+at 200,7 stairwell_right 0,0,0,0
+round 200,7 2111211121112111 00000101101010011010100110101001
+at 198,8 stairwell_right 0,0,0,0
+round 198,8 1112111211121110 00000000010000000101000001010001
+at 199,8 stairwell_right 0,0,0,0
+round 199,8 1221122112211001 10101010101010100110101001011010
+at 200,8 stairwell_right 0,0,0,0
+round 200,8 2111211121110111 10101001101010011010100111101001
+at 199,9 stairwell_right 0,0,0,0
+round 199,9 1001100110011001 01010101010101010101010101010101
+at 200,9 stairwell_right 200,9,1,1
+round 200,9 0111011101110111 10101001101010011010100110101001
+at 199,10 stairwell_right 0,0,0,0
+round 199,10 1001100110010001 01011010001010101010101010101010
+at 200,10 stairwell_right 0,0,0,0
+round 200,10 0111011101110111 11101001101010011010100110101001
+at 198,11 stairwell_right 0,0,0,0
+round 198,11 1000100010000001 01011010001010101010101010101011
+at 199,11 stairwell_right 0,0,0,0
+round 199,11 0001000100010111 11101010101010101010101010100001
+at 200,11 stairwell_right 0,0,0,0
+round 200,11 0111011101111111 10101001101010011010100100000101
+at 197,12 stairwell_right 0,0,0,0
+round 197,12 1000100010000001 01011010001010101010101010101011
+at 198,12 stairwell_right 0,0,0,0
+round 198,12 0001000100010111 11101010101010101010100110100001
+at 199,12 stairwell_right 0,0,0,0
+round 199,12 0111011101111111 00000000000000000000000100000101
+at 200,12 stairwell_right 0,0,0,0
+round 200,12 1111111111111111 00000001000000010001010101010101
+at 196,13 stairwell_right 0,0,0,0
+round 196,13 1000100010000001 01011010001010101010101010101011
+at 197,13 stairwell_right 0,0,0,0
+round 197,13 0001000100010111 11101010101010101010100110100001
+at 198,13 stairwell_right 0,0,0,0
+round 198,13 0111011101111111 00000000000000010000000100000101
+at 195,14 stairwell_right 0,0,0,0
+round 195,14 1000100010000001 01011010001010101010101010101011
+at 196,14 stairwell_right 0,0,0,0
+round 196,14 0001000100010111 11101010101010101010100110100001
+at 197,14 stairwell_right 0,0,0,0
+round 197,14 0111011101111111 00000000000000010000000100000101
+at 193,15 stairwell_right 0,0,0,0
+round 193,15 1110111011101110 01010100011010100110101001101010
+at 194,15 stairwell_right 0,0,0,0
+round 194,15 1000100010001001 01011010101010101010101010101011
+at 195,15 stairwell_right 0,0,0,0
+round 195,15 0001000100010111 11101010101010101010100110100001
+at 196,15 stairwell_right 0,0,0,0
+round 196,15 0111011101111111 00000000000000010000000100000101
+at 193,16 stairwell_right 0,0,0,0
+round 193,16 1110111011101111 01101010011010100110101001101011
+at 194,16 stairwell_right 0,0,0,0
+round 194,16 1001100110011111 10101010101010101010100110100001
+at 195,16 stairwell_right 0,0,0,0
+round 195,16 0111011101111111 00000000000000010000000100000101
+at 193,17 stairwell_right 193,17,1,1
+round 193,17 1111111111111111 01101010011010100110100101010101
+at 194,17 stairwell_right 0,0,0,0
+round 194,17 1111111111111111 00000000000000010000000101010101
+at 256,0 lobby 0,0,0,0
+round 256,0 1111111111111111 01010101011010100110101001101010
+at 256,1 lobby 0,0,0,0
+round 256,1 1111111111111111 01101010011010100110101001010101
+at 257,0 lobby 0,0,0,0
+round 257,0 1111111111111111 01010101101010101010101010101010
+at 257,1 lobby 0,0,0,0
+round 257,1 1111111111111111 10101010101010101010101001010101
+at 258,0 lobby 0,0,0,0
+round 258,0 1111111111111111 01010101101010101010101010101010
+at 258,1 lobby 0,0,0,0
+round 258,1 1111111111111111 10101010101010101010101001010101
+at 259,0 lobby 0,0,0,0
+round 259,0 1111111111111111 01010101101010101010101010101010
+at 259,1 lobby 0,0,0,0
+round 259,1 1111111111111111 10101010101010101010101001010101
+at 260,0 lobby 0,0,0,0
+round 260,0 1111111111111111 01010101101010101010101010101010
+at 260,1 lobby 0,0,0,0
+round 260,1 1111111111111111 10101010101010101010101001010101
+at 261,0 lobby 0,0,0,0
+round 261,0 1111111111111111 01010101101010101010101010101010
+at 261,1 lobby 0,0,0,0
+round 261,1 1111111111111111 10101010101010101010101001010101
+at 262,0 lobby 0,0,0,0
+round 262,0 1111111111111111 01010101101010101010101010101010
+at 262,1 lobby 0,0,0,0
+round 262,1 1111111111111111 10101010101010101010101001010101
+at 263,0 lobby 0,0,0,0
+round 263,0 1111111111111111 01010101101010101010101010101010
+at 263,1 lobby 0,0,0,0
+round 263,1 1111111111111111 10101010101010101010101001010101
+at 264,0 lobby 0,0,0,0
+round 264,0 1111111111111111 01010101101010101010101010101010
+at 264,1 lobby 0,0,0,0
+round 264,1 1111111111111111 10101010101010101010101001010101
+at 265,0 lobby 0,0,0,0
+round 265,0 1111111111111111 01010101101010101010101010101010
+at 265,1 lobby 0,0,0,0
+round 265,1 1111111111111111 10101010101010101010101001010101
+at 266,0 lobby 0,0,0,0
+round 266,0 1111111111111111 01010101101010101010101010101010
+at 266,1 lobby 0,0,0,0
+round 266,1 1111111111111111 10101010101010101010101001010101
+at 267,0 lobby 0,0,0,0
+round 267,0 1111111111111111 01010101101010101010101010101010
+at 267,1 lobby 0,0,0,0
+round 267,1 1111111111111111 10101010101010101010101001010101
+at 268,0 lobby 0,0,0,0
+round 268,0 1111111111111111 01010101101010101010101010101010
+at 268,1 lobby 0,0,0,0
+round 268,1 1111111111111111 10101010101010101010101001010101
+at 269,0 lobby 0,0,0,0
+round 269,0 1111111111111111 01010101101010101010101010101010
+at 269,1 lobby 0,0,0,0
+round 269,1 1111111111111111 10101010101010101010101001010101
+at 270,0 lobby 0,0,0,0
+round 270,0 1111111111111111 01010101101010011010100110101001
+at 270,1 lobby 0,0,0,0
+round 270,1 1111111111111111 10101001101010011010100101010101
+at 320,10 basement 0,0,0,0
+round 320,10 1111111111111111 01010101011010100110101001101010
+at 320,11 basement 0,0,0,0
+round 320,11 1111111111111111 01101010011010100110101001010100
+at 321,10 basement 0,0,0,0
+round 321,10 1111111111111111 01010101101010101010101010101010
+at 321,11 basement 0,0,0,0
+round 321,11 1111111111111111 10101010101010101010101001010000
+at 322,10 basement 0,0,0,0
+round 322,10 1111111111111111 01010100101010101010101010101010
+at 322,11 basement 0,0,0,0
+round 322,11 1111111111111111 10101010101010101010101001101001
+at 323,10 basement 0,0,0,0
+round 323,10 1111111111111111 01010000101010101010101010101010
+at 323,11 basement 0,0,0,0
+round 323,11 1111111111111111 10101010101010101010101000000001
+at 324,10 basement 0,0,0,0
+round 324,10 1111111111111111 01101001101010011010100110101001
+at 324,11 basement 0,0,0,0
+round 324,11 1111111111111111 10101001101010011010100100000101
+at 324,8 basement 324,8,1,2
+round 324,8 1111111111111111 01101000001010000010100100101001
+at 324,9 basement 324,8,1,2
+round 324,9 1111111111111111 00101000001010010010100100101001
+at 322,6 basement 0,0,0,0
+round 322,6 1111111111111111 01101001011010100110101001101001
+at 322,7 basement 322,7,1,1
+round 322,7 1111111111111111 01101000011010000110100101010100
+at 323,6 basement 323,6,1,1
+round 323,6 1111111111111111 10000001101010101010101000000000
+at 324,6 basement 0,0,0,0
+round 324,6 1111111111111111 00000101101010101010101001101010
+at 324,7 basement 0,0,0,0
+round 324,7 1111111111111111 00101010001010100110101001101001
+at 325,6 basement 0,0,0,0
+round 325,6 1111111111111111 00010101101010101010101010101010
+at 325,7 basement 0,0,0,0
+round 325,7 1111111111111111 10101010101010101010101000000001
+at 326,6 basement 0,0,0,0
+round 326,6 1111111111111111 01010101101010011010100110101001
+at 326,7 basement 0,0,0,0
+round 326,7 1111111111111111 10101001101010011010100100000101
+at 322,2 basement 322,2,1,4
+round 322,2 1111111111111111 00101000001010000110100101101001
+at 322,3 basement 322,2,1,4
+round 322,3 1111111111111111 00101000011010010110100101101000
+at 322,4 basement 322,2,1,4
+round 322,4 1111111111111111 01101001011010010110100001101000
+at 322,5 basement 322,2,1,4
+round 322,5 1111111111111111 01101001011010000110100001101010
+at 320,0 basement 0,0,0,0
+round 320,0 1111111111111111 01010101011010100110101001101010
+at 320,1 basement 0,0,0,0
+round 320,1 1111111111111111 01101010011010100110101001010100
+at 321,0 basement 0,0,0,0
+round 321,0 1111111111111111 01010101101010101010101010101010
+at 321,1 basement 0,0,0,0
+round 321,1 1111111111111111 10101010101010101010101001010000
+at 322,0 basement 0,0,0,0
+round 322,0 1111111111111111 01010101101010101010101010101010
+at 322,1 basement 0,0,0,0
+round 322,1 1111111111111111 10101010101010101010101001101001
+at 323,0 basement 0,0,0,0
+round 323,0 1111111111111111 01010101101010101010101010101010
+at 323,1 basement 0,0,0,0
+round 323,1 1111111111111111 10101010101010101010101000000001
+at 324,0 basement 0,0,0,0
+round 324,0 1111111111111111 01010101101010011010100110101001
+at 324,1 basement 0,0,0,0
+round 324,1 1111111111111111 10101001101010011010100100000101
+at 322,13 basement 322,12,1,2
+round 322,13 1111111111111111 00101000011010010110100101010101
+at 322,12 basement 322,12,1,2
+round 322,12 1111111111111111 00101000001010000110100101101001
+basement 322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0
+down (0080c1450000a0420080c2450000c0420080c345000000430080c445000020430080c545000040430080c645000060430080c745000080430040c845000080430040c8450000b0430080c7450000b0430080c6450000c0430080c5450000d0430080c4450000e0430080c3450000f0430080c245000000440080c14500000844)
+out 0,0 0 0,0;0,1/65,1;65,2;66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 0,0 1 0,0;0,1/65,1;66,2;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 2,1 0 2,1;1,0;0,1/65,1;65,2;66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 2,1 1 2,1;1,0;0,1/65,1;66,2;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 3,0 0 3,0;2,0;1,0;0,1/65,1;65,2;66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 3,0 1 3,0;2,0;1,0;0,1/65,1;66,2;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 5,1 0 5,1;4,0;3,0;2,0;1,0;0,1/65,1;65,2;66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 5,1 1 5,1;4,0;3,0;2,0;1,0;0,1/65,1;66,2;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 6,0 0 6,0;5,0;4,0;3,0;2,0;1,0;0,1/65,1;65,2;66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 6,0 1 6,0;5,0;4,0;3,0;2,0;1,0;0,1/65,1;66,2;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 11,1 0 11,1;12,0;13,0;14,1/193,1;193,2;194,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 11,1 1 11,1;12,0;13,0;14,1/193,1;193,2;194,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 12,0 0 12,0;13,0;14,1/193,1;193,2;194,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 12,0 1 12,0;13,0;14,1/193,1;193,2;194,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 14,1 0 
+out 14,1 1 
+out 128,1 0 128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 128,1 1 128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 129,0 0 129,0;128,1/72,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 129,0 1 129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 131,1 0 131,1;130,0;129,0;128,1/72,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 131,1 1 131,1;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 132,0 0 132,0;131,0;130,0;129,0;128,1/72,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 132,0 1 132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 134,1 0 134,1;133,0;132,0;131,0;130,0;129,0;128,1/72,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 134,1 1 134,1;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 135,0 0 135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 135,0 1 135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 137,1 0 137,1;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 137,1 1 137,1;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 138,0 0 138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 138,0 1 138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 140,1 0 140,1;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 140,1 1 140,1;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 141,0 0 141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 141,0 1 141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 65,1 0 65,1;65,2;66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 65,1 1 65,1;66,2;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 66,3 0 66,3;67,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 66,3 1 66,3;67,3;68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 68,4 0 68,4;68,5;69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 68,4 1 68,4;69,5;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 69,6 0 69,6;70,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 69,6 1 69,6;70,6;71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 71,7 0 71,7;71,8;72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 71,7 1 71,7;72,7/128,1;129,0;130,0;131,0;132,0;133,0;134,0;135,0;136,0;137,0;138,0;139,0;140,0;141,0;142,1/200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 72,9 0 72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 72,9 1 72,9;71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 71,10 0 71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 71,10 1 71,10;70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 70,11 0 70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 70,11 1 70,11;69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 69,12 0 69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 69,12 1 69,12;68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 68,13 0 68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 68,13 1 68,13;67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 67,14 0 67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 67,14 1 67,14;66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 66,15 0 66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 66,15 1 66,15;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 65,16 0 65,16;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 65,16 1 65,16;65,15/256,1;257,0;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 193,2 0 193,2;194,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 193,2 1 193,2;194,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 195,3 0 195,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 195,3 1 195,3;195,4;196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 196,5 0 196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 196,5 1 196,5;197,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 198,6 0 198,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 198,6 1 198,6;198,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 200,7 0 200,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 200,7 1 200,7;199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 199,8 0 199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 199,8 1 199,8;200,9;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 200,10 0 200,10;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 200,10 1 200,10;199,10;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 199,11 0 199,11;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 199,11 1 199,11;198,11;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 198,12 0 198,12;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 198,12 1 198,12;197,12;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 197,13 0 197,13;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 197,13 1 197,13;196,13;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 196,14 0 196,14;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 196,14 1 196,14;195,14;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 195,15 0 195,15;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 195,15 1 195,15;194,15;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 194,16 0 194,16;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 194,16 1 194,16;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 193,17 0 193,17;193,16;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 193,17 1 193,17;193,16;193,15/270,1;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 257,1 0 257,1;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 257,1 1 257,1;258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 258,0 0 258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 258,0 1 258,0;259,0;260,0;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 260,1 0 260,1;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 260,1 1 260,1;261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 261,0 0 261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 261,0 1 261,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 263,1 0 263,1;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 263,1 1 263,1;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 264,0 0 264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 264,0 1 264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 266,1 0 266,1;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 266,1 1 266,1;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 267,0 0 267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 267,0 1 267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 269,1 0 269,1;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 269,1 1 269,1;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 270,0 0 270,0;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 270,0 1 270,0;269,0;268,0;267,0;266,0;265,0;264,0;263,0;262,1/322,13;322,12;322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 320,10 0 320,10;321,10;322,10;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 320,10 1 320,10;321,10;322,10;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 322,11 0 322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 322,11 1 322,11;323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 323,10 0 323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 323,10 1 323,10;324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 324,9 0 324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 324,9 1 324,9;324,8;324,7;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 324,6 0 324,6;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 324,6 1 324,6;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 326,7 0 326,7;325,6;324,6;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 326,7 1 326,7;325,6;324,6;323,6;322,5;322,4;322,3;322,2;321,1;321,0/
+out 322,2 0 322,2;321,1;321,0/
+out 322,2 1 322,2;321,1;321,0/
+out 322,5 0 322,5;322,4;322,3;322,2;321,1;321,0/
+out 322,5 1 322,5;322,4;322,3;322,2;321,1;321,0/
+out 320,1 0 320,1;321,0/
+out 320,1 1 320,1;321,0/
+out 321,0 0 
+out 321,0 1 
+out 323,1 0 323,1;322,0;321,0/
+out 323,1 1 323,1;322,0;321,0/
+out 324,0 0 324,0;323,0;322,0;321,0/
+out 324,0 1 324,0;323,0;322,0;321,0/
+plan burning_building 0000114500009843 () 0000000000000000 0000000000000000 false 0000000000000000 0000000000000000 false false false
+plan masked_pursuer 75d0c2453e1dd442 (75d0c2453e1dd4420080c345000000430080c445000020430080c545000040430080c645000060430080c745000080430040c845000080430040c8450000b0430080c7450000b0430080c6450000c0430080c5450000d0430080c4450000e0430080c3450000f0430080c245000000440080c14500000844) 0000000000000000 0000000000000000 false 0000000000000000 0000000000000000 true false false
+plan alley_mouse 0040224600009843 () 0000000000000000 0000000000000000 false 0000000000000000 0000000000000000 false false false
+plan basement_steam 0040224600009843 () 0000000000001040 7677777777770f40 false 0000000000000000 0000000000000000 false false false
+plan basement_steam 00c0214600005043 () 0000000000001240 cccccccccccc0040 false 0000000000000000 0000000000000000 false false false
+plan basement_steam 004021460000e042 () 0000000000001640 809999999999b93f false 0000000000000000 0000000000000000 false false false
+plan finale_explosion 0000807f0000807f () 0000000000003640 9a99999999993040 true 0000000000000440 000000000000f03f false true false
+picture illustrated/escape-basement/basement 240,594
+picture illustrated/escape-basement/rat_0 10,15
+picture illustrated/escape-basement/rat_1 9,15
+picture illustrated/escape-basement/rat_10 11,15
+picture illustrated/escape-basement/rat_11 10,15
+picture illustrated/escape-basement/rat_2 9,15
+picture illustrated/escape-basement/rat_3 10,15
+picture illustrated/escape-basement/rat_4 10,14
+picture illustrated/escape-basement/rat_5 11,14
+picture illustrated/escape-basement/rat_6 12,14
+picture illustrated/escape-basement/rat_7 12,15
+picture illustrated/escape-basement/rat_8 12,15
+picture illustrated/escape-basement/rat_9 11,15
+picture illustrated/escape-basement/rat_run_east_0 20,8
+picture illustrated/escape-basement/rat_run_east_1 21,9
+picture illustrated/escape-basement/rat_run_east_2 21,9
+picture illustrated/escape-basement/rat_run_east_3 21,8
+picture illustrated/escape-basement/rat_run_east_4 21,8
+picture illustrated/escape-basement/rat_run_east_5 21,8
+picture illustrated/escape-basement/rat_run_north-east_0 16,12
+picture illustrated/escape-basement/rat_run_north-east_1 16,13
+picture illustrated/escape-basement/rat_run_north-east_2 16,13
+picture illustrated/escape-basement/rat_run_north-east_3 16,12
+picture illustrated/escape-basement/rat_run_north-east_4 15,13
+picture illustrated/escape-basement/rat_run_north-east_5 15,13
+picture illustrated/escape-basement/rat_run_north-west_0 16,12
+picture illustrated/escape-basement/rat_run_north-west_1 15,13
+picture illustrated/escape-basement/rat_run_north-west_2 15,13
+picture illustrated/escape-basement/rat_run_north-west_3 16,12
+picture illustrated/escape-basement/rat_run_north-west_4 16,12
+picture illustrated/escape-basement/rat_run_north-west_5 16,12
+picture illustrated/escape-basement/rat_run_north_0 8,15
+picture illustrated/escape-basement/rat_run_north_1 8,15
+picture illustrated/escape-basement/rat_run_north_2 8,15
+picture illustrated/escape-basement/rat_run_north_3 8,16
+picture illustrated/escape-basement/rat_run_north_4 8,15
+picture illustrated/escape-basement/rat_run_north_5 8,15
+picture illustrated/escape-basement/rat_run_south-east_0 16,11
+picture illustrated/escape-basement/rat_run_south-east_1 15,11
+picture illustrated/escape-basement/rat_run_south-east_2 15,12
+picture illustrated/escape-basement/rat_run_south-east_3 16,11
+picture illustrated/escape-basement/rat_run_south-east_4 16,12
+picture illustrated/escape-basement/rat_run_south-east_5 16,12
+picture illustrated/escape-basement/rat_run_south-west_0 16,11
+picture illustrated/escape-basement/rat_run_south-west_1 16,11
+picture illustrated/escape-basement/rat_run_south-west_2 16,12
+picture illustrated/escape-basement/rat_run_south-west_3 16,11
+picture illustrated/escape-basement/rat_run_south-west_4 15,12
+picture illustrated/escape-basement/rat_run_south-west_5 15,12
+picture illustrated/escape-basement/rat_run_south_0 8,14
+picture illustrated/escape-basement/rat_run_south_1 8,15
+picture illustrated/escape-basement/rat_run_south_2 8,15
+picture illustrated/escape-basement/rat_run_south_3 8,15
+picture illustrated/escape-basement/rat_run_south_4 8,15
+picture illustrated/escape-basement/rat_run_south_5 8,14
+picture illustrated/escape-basement/rat_run_west_0 20,8
+picture illustrated/escape-basement/rat_run_west_1 21,9
+picture illustrated/escape-basement/rat_run_west_2 21,9
+picture illustrated/escape-basement/rat_run_west_3 21,8
+picture illustrated/escape-basement/rat_run_west_4 21,8
+picture illustrated/escape-basement/rat_run_west_5 21,8
+picture illustrated/escape-basement/rat_wait_east_0 20,8
+picture illustrated/escape-basement/rat_wait_east_1 20,8
+picture illustrated/escape-basement/rat_wait_north-east_0 17,13
+picture illustrated/escape-basement/rat_wait_north-east_1 14,13
+picture illustrated/escape-basement/rat_wait_north-west_0 14,14
+picture illustrated/escape-basement/rat_wait_north-west_1 17,12
+picture illustrated/escape-basement/rat_wait_north_0 8,17
+picture illustrated/escape-basement/rat_wait_north_1 8,14
+picture illustrated/escape-basement/rat_wait_south-east_0 14,12
+picture illustrated/escape-basement/rat_wait_south-east_1 17,11
+picture illustrated/escape-basement/rat_wait_south-west_0 17,10
+picture illustrated/escape-basement/rat_wait_south-west_1 14,13
+picture illustrated/escape-basement/rat_wait_south_0 8,12
+picture illustrated/escape-basement/rat_wait_south_1 8,15
+picture illustrated/escape-basement/rat_wait_west_0 20,8
+picture illustrated/escape-basement/rat_wait_west_1 20,8
+picture illustrated/escape-basement/steam_0 24,41
+picture illustrated/escape-basement/steam_1 24,40
+picture illustrated/escape-basement/steam_10 24,41
+picture illustrated/escape-basement/steam_11 24,40
+picture illustrated/escape-basement/steam_12 24,39
+picture illustrated/escape-basement/steam_13 24,39
+picture illustrated/escape-basement/steam_14 24,38
+picture illustrated/escape-basement/steam_15 24,42
+picture illustrated/escape-basement/steam_2 24,39
+picture illustrated/escape-basement/steam_3 24,39
+picture illustrated/escape-basement/steam_4 24,38
+picture illustrated/escape-basement/steam_5 24,38
+picture illustrated/escape-basement/steam_6 24,37
+picture illustrated/escape-basement/steam_7 24,40
+picture illustrated/escape-basement/steam_8 24,39
+picture illustrated/escape-basement/steam_9 24,42
+picture illustrated/escape-basement/steam_end_0 24,41
+picture illustrated/escape-basement/steam_end_1 24,39
+picture illustrated/escape-basement/steam_end_10 24,26
+picture illustrated/escape-basement/steam_end_11 24,24
+picture illustrated/escape-basement/steam_end_12 23,23
+picture illustrated/escape-basement/steam_end_13 22,21
+picture illustrated/escape-basement/steam_end_14 20,19
+picture illustrated/escape-basement/steam_end_2 24,38
+picture illustrated/escape-basement/steam_end_3 24,36
+picture illustrated/escape-basement/steam_end_4 24,35
+picture illustrated/escape-basement/steam_end_5 24,34
+picture illustrated/escape-basement/steam_end_6 24,32
+picture illustrated/escape-basement/steam_end_7 24,31
+picture illustrated/escape-basement/steam_end_8 24,29
+picture illustrated/escape-basement/steam_end_9 24,27
+picture illustrated/escape-basement/steam_rise_0 13,13
+picture illustrated/escape-basement/steam_rise_1 21,15
+picture illustrated/escape-basement/steam_rise_10 24,34
+picture illustrated/escape-basement/steam_rise_11 24,37
+picture illustrated/escape-basement/steam_rise_12 24,41
+picture illustrated/escape-basement/steam_rise_13 24,39
+picture illustrated/escape-basement/steam_rise_14 24,38
+picture illustrated/escape-basement/steam_rise_2 21,18
+picture illustrated/escape-basement/steam_rise_3 23,22
+picture illustrated/escape-basement/steam_rise_4 24,27
+picture illustrated/escape-basement/steam_rise_5 24,27
+picture illustrated/escape-basement/steam_rise_6 24,28
+picture illustrated/escape-basement/steam_rise_7 24,33
+picture illustrated/escape-basement/steam_rise_8 24,33
+picture illustrated/escape-basement/steam_rise_9 24,33
+picture illustrated/escape-rooms/chandelier 43,63
+picture illustrated/escape-rooms/chandelier_flash 43,63
+picture illustrated/escape-rooms/fire_0 104,166
+picture illustrated/escape-rooms/fire_1 104,164
+picture illustrated/escape-rooms/fire_2 104,158
+picture illustrated/escape-rooms/fire_3 104,160
+picture illustrated/escape-rooms/fire_4 104,163
+picture illustrated/escape-rooms/fire_5 104,163
+picture illustrated/escape-rooms/fire_6 104,179
+picture illustrated/escape-rooms/fire_7 104,164
+picture illustrated/escape-rooms/hallway_lower 496,174
+picture illustrated/escape-rooms/hallway_lower_firelight 496,174
+picture illustrated/escape-rooms/hallway_lower_flash 496,174
+picture illustrated/escape-rooms/hallway_top 496,174
+picture illustrated/escape-rooms/hallway_top_flash 496,174
+picture illustrated/escape-rooms/haze_0 144,37
+picture illustrated/escape-rooms/haze_1 145,35
+picture illustrated/escape-rooms/haze_10 145,34
+picture illustrated/escape-rooms/haze_11 145,36
+picture illustrated/escape-rooms/haze_12 145,38
+picture illustrated/escape-rooms/haze_13 145,39
+picture illustrated/escape-rooms/haze_14 144,39
+picture illustrated/escape-rooms/haze_15 144,39
+picture illustrated/escape-rooms/haze_2 145,35
+picture illustrated/escape-rooms/haze_3 145,35
+picture illustrated/escape-rooms/haze_4 145,34
+picture illustrated/escape-rooms/haze_5 145,33
+picture illustrated/escape-rooms/haze_6 145,31
+picture illustrated/escape-rooms/haze_7 145,31
+picture illustrated/escape-rooms/haze_8 145,32
+picture illustrated/escape-rooms/haze_9 145,33
+picture illustrated/escape-rooms/smoke_0 130,174
+picture illustrated/escape-rooms/smoke_1 130,173
+picture illustrated/escape-rooms/smoke_10 130,174
+picture illustrated/escape-rooms/smoke_11 130,174
+picture illustrated/escape-rooms/smoke_12 130,173
+picture illustrated/escape-rooms/smoke_13 130,174
+picture illustrated/escape-rooms/smoke_14 130,174
+picture illustrated/escape-rooms/smoke_15 130,174
+picture illustrated/escape-rooms/smoke_2 130,174
+picture illustrated/escape-rooms/smoke_3 130,174
+picture illustrated/escape-rooms/smoke_4 130,174
+picture illustrated/escape-rooms/smoke_5 130,174
+picture illustrated/escape-rooms/smoke_6 130,174
+picture illustrated/escape-rooms/smoke_7 130,173
+picture illustrated/escape-rooms/smoke_8 130,173
+picture illustrated/escape-rooms/smoke_9 130,174
+picture illustrated/escape-rooms/sparks_0 83,151
+picture illustrated/escape-rooms/sparks_1 84,145
+picture illustrated/escape-rooms/sparks_10 94,163
+picture illustrated/escape-rooms/sparks_11 94,157
+picture illustrated/escape-rooms/sparks_12 94,159
+picture illustrated/escape-rooms/sparks_13 93,161
+picture illustrated/escape-rooms/sparks_14 92,124
+picture illustrated/escape-rooms/sparks_15 83,158
+picture illustrated/escape-rooms/sparks_2 83,136
+picture illustrated/escape-rooms/sparks_3 83,134
+picture illustrated/escape-rooms/sparks_4 94,110
+picture illustrated/escape-rooms/sparks_5 96,112
+picture illustrated/escape-rooms/sparks_6 95,175
+picture illustrated/escape-rooms/sparks_7 95,178
+picture illustrated/escape-rooms/sparks_8 94,168
+picture illustrated/escape-rooms/sparks_9 93,172
+picture illustrated/escape-rooms/stairwell 272,628
+picture illustrated/escape-rooms/stairwell_burning 272,628
+picture illustrated/escape-rooms/stairwell_burning_firelight 272,628
+picture illustrated/escape-rooms/stairwell_burning_rail_lower 190,232
+picture illustrated/escape-rooms/stairwell_burning_rail_lower_firelight 190,232
+picture illustrated/escape-rooms/stairwell_burning_rail_upper 223,221
+picture illustrated/escape-rooms/stairwell_burning_rail_upper_firelight 223,221
+picture illustrated/escape-rooms/stairwell_rails 225,490
+picture interior/entrance_barricade 48,30
+picture interior/entrance_door 42,44
+picture interior/hallway_floor_edge_n 32,32
+picture interior/hallway_floor_edge_s 32,32
+picture interior/hallway_wall 32,32
+picture interior/hallway_wall_window 32,32
+picture interior/hallway_wall_window_flash 32,32
+picture interior/lift_door_dead 34,42
+picture interior/open_threshold 28,16
+picture interior/stairwell_floor 32,32
+picture interior/wall_lamp 32,32
+ground 256,0 1
+ground 256,1 18
+ground 257,0 1
+ground 257,1 2
+ground 258,0 1
+ground 258,1 2
+ground 259,0 1
+ground 259,1 2
+ground 260,0 1
+ground 260,1 2
+ground 261,0 1
+ground 261,1 2
+ground 262,0 1
+ground 262,1 18
+ground 263,0 1
+ground 263,1 2
+ground 264,0 1
+ground 264,1 2
+ground 265,0 1
+ground 265,1 2
+ground 266,0 1
+ground 266,1 2
+ground 267,0 1
+ground 267,1 2
+ground 268,0 1
+ground 268,1 2
+ground 269,0 1
+ground 269,1 2
+ground 270,0 1
+ground 270,1 18
+drawn BUILDINGS interior/hallway_wall_window 00000046000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00800046000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00000146000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00800146000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/wall_lamp 00000246000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00800246000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00800346000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/wall_lamp 00000446000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00000546000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00800546000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00000646000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00800646000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/hallway_wall_window 00000746000000c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/entrance_door 00ec0246000030c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/lift_door_dead 007c0446000028c2 0000000000000000 000000000000f03f 0
+drawn BUILDINGS interior/entrance_barricade 00e00246000060c1 0000000000003040 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-rooms/hallway_top 000010c10000a4c2 00000000008054c0 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-rooms/hallway_lower 00707f450000a4c2 00000000008054c0 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-rooms/hallway_lower_firelight 00707f450000a4c2 00000000008054c0 000000000000f03f 1
+drawn BUILDINGS illustrated/escape-rooms/haze_0 00008045000098c2 00000000000053c0 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-rooms/stairwell_burning 00700145000040c2 00000000000048c0 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-rooms/stairwell_burning_firelight 00700145000040c2 00000000000048c0 000000000000f03f 1
+drawn BUILDINGS illustrated/escape-rooms/smoke_0 00e00145000018c2 00000000000043c0 0000000000000040 0
+drawn BUILDINGS illustrated/escape-rooms/stairwell 00b8c045000040c2 00000000000048c0 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-basement/basement 00dc1f460000ecc2 0000000000805dc0 000000000000f03f 0
+drawn BUILDINGS illustrated/escape-basement/rat_0 00f4204600008842 0000000000005140 000000000000f03f 0
+drawn DOORS interior/open_threshold 0008004600004042 0000000000005040 000000000000f03f 0
+drawn DOORS interior/open_threshold 0008074600004042 0000000000005040 000000000000f03f 0
+drawn DOORS interior/open_threshold 0008034600004042 0000000000005040 000000000000f03f 0
+drawn ENTITIES illustrated/escape-rooms/stairwell_burning_rail_upper 000002450000a842 0000000000007240 000000000000f03f 0
+drawn ENTITIES illustrated/escape-rooms/stairwell_burning_rail_upper_firelight 000002450000a842 0000000000007240 000000000000f03f 1
+drawn ENTITIES illustrated/escape-rooms/stairwell_burning_rail_lower 001004450000aa43 0000000000008240 000000000000f03f 0
+drawn ENTITIES illustrated/escape-rooms/stairwell_burning_rail_lower_firelight 001004450000aa43 0000000000008240 000000000000f03f 1
+drawn ENTITIES illustrated/escape-rooms/sparks_0 00200b4500002b43 0000000000008240 000000000000f03f 0
+drawn ENTITIES illustrated/escape-rooms/stairwell_rails 00b8c045000040c2 0000000000008240 000000000000f03f 0
+drawn OVERHEAD illustrated/escape-rooms/chandelier 000010c10000a4c2 00000000008054c0 000000000000f03f 0
+drawn OVERHEAD illustrated/escape-rooms/chandelier 00707f450000a4c2 00000000008054c0 000000000000f03f 0
+light 000003450000a042 000000000000f03f 000000000000f03f 000000000000f03f
+light 009003450000ae42 000000000000f03f 000000000000f03f 000000000000f03f
+light 002004450000bc42 000000000000f03f 000000000000f03f 000000000000f03f
+light 00b004450000ca42 000000000000f03f 000000000000f03f 000000000000f03f
+light 004005450000d842 000000000000f03f 000000000000f03f 000000000000f03f
+light 00d005450000e642 000000000000f03f 000000000000f03f 000000000000f03f
+light 006006450000f442 000000000000f03f 000000000000f03f 000000000000f03f
+light 00f0064500000143 000000000000f03f 000000000000f03f 000000000000f03f
+light 0080074500000843 000000000000f03f 000000000000f03f 000000000000f03f
+light 0010084500000f43 000000000000f03f 000000000000f03f 000000000000f03f
+light 00a0084500001643 00000000833ef03f 000000c08b58f03f 000000a09921f03f
+light 0030094500001d43 000000e0c45cf03f 000000806783f03f 00000000dd31f03f
+light 00c0094500002443 00000060517ff03f 0000008057b4f03f 000000e06e44f03f
+light 00500a4500002b43 0000000008b6f03f 00000080d701f13f 00000080d761f03f
+light 00e00a4500003243 000000e044d8f03f 000000c05632f13f 000000a03e74f03f
+light 00700b4500003943 000000a06254f13f 0000006025e2f13f 00000000f5b6f03f
+light 00000c4500004043 000000e029f8f13f 0000002022caf23f 000000e0fc0ef13f
+light 00900c4500004743 000000e079a7f23f 0000002075c2f33f 000000e0376df13f
+light 00200d4500004e43 000000a0092cf33f 000000203a7ef43f 0000006078b4f13f
+light 00b00d4500005543 000000603f5cf33f 0000000084c2f43f 0000002062cef13f
+light 00400e4500005c43 000000409b5df43f 000000800e2ff63f 000000a0b658f23f
+light 00d00e4500006343 00000040dcb9f43f 00000040bbb1f63f 000000c04c8af23f
+light 00600f4500006a43 000000609b6cf53f 000000c0ebaef73f 0000006060eaf23f
+light 00f00f4500007143 00000080a6f5f53f 000000000a71f83f 000000800934f33f
+light 0080104500007843 000000404656f73f 000000408564fa3f 000000a092f1f33f
+light 0010114500007f43 00000080de0af93f 000000a0f1cefc3f 000000003edcf43f
+light 00a0114500008343 000000a07b7ff83f 000000008209fc3f 000000805291f43f
+light 0030124500808643 000000e0bb36f83f 0000000076a2fb3f 00000040386af43f
+light 00c0124500008a43 00000000b332f73f 000000002132fa3f 0000006073def33f
+light 0050134500808d43 00000080f892f73f 000000a07ebafa3f 000000603212f43f
+light 00e0134500009143 000000e06819f73f 000000a04e0efa3f 000000a0dbd0f33f
+light 0070144500809443 00000020173df63f 000000603bd6f83f 000000a06f5af33f
+light 0000154500009843 00000060b966f63f 000000603411f93f 00000080d070f33f
+light 0090154500809b43 0000006012f6f53f 000000c0a271f83f 000000804334f33f
+light 0020164500009f43 0000004034a2f53f 00000000d7faf73f 000000602f07f33f
+light 00b016450080a243 000000a0a0fff33f 00000040f0a9f53f 000000203326f23f
+light 004017450000a643 000000a0dc02f33f 00000020e743f43f 000000a0569ef13f
+light 00d017450080a943 000000800474f23f 000000809179f33f 000000408f51f13f
+light 006018450000ad43 00000040b1f6f13f 000000800cc8f23f 00000080320ef13f
+light 00f018450080b043 00000000d59cf13f 000000a0c348f23f 000000a0e5ddf03f
