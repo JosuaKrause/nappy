@@ -65,7 +65,7 @@ fn each_is_pushed_by_their_share_and_a_new_contact_startles_anew() {
     let bumps = street
         .told
         .iter()
-        .filter(|line| matches!(line, Told::CrowdBumped(_)));
+        .filter(|line| matches!(line, Told::CrowdBumped(..)));
     assert_eq!(bumps.count(), 2);
 }
 

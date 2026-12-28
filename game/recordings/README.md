@@ -11,6 +11,9 @@ classes, and change nothing of it.
 - **`controls/`** plays sessions of touches, clicks and keys to the old touch controls and writes down what her step would
   read after each; `controls/ask.sh --help` says how it is run. What happens stands in the file beside the answers. Its small set is
   `crates/controls/tests/old_game/controls.answers`, and `controls/large.sha256` the sum of the large one.
+- **`the-run-log/`** plays short runs and walks and writes down what the old run log's observer reads in each step and
+  every line of the log; `the-run-log/ask.sh --help` says how it is run. Its small set is
+  `crates/the-run-log/tests/old_game/answers/`, and `the-run-log/large.sha256` holds the sums of the longer one.
 - **`rows/`** asks for the event rows, their pictures, the days, the city's kits and what stands in the street
   ([rows/README.md](rows/README.md)).
 - **`day-flow/`** asks the opening shot, the beat on a loss and the morning fade: the shot's way and which cars it lets
@@ -29,6 +32,10 @@ classes, and change nothing of it.
   `crates/crowd/src/walkers/body/tests/old_game.rs` what is asked. Its cities are those of `facts/`.
   `crowd/day.sh` asks the whole crowd: a day of it as it is made, and her walk through it with the opening shot
   (`crowd/day.gd`, `crowd/her.gd`).
+- **`frame-figures/`** hands the old frame record, graph, run log lines, trace, bursts and shots the same drawn times
+  twice over, and stops three walked days to write down every line the old debug view draws of them and the readout's
+  text. `frame-figures/ask.sh --help` says how it is run; its whole set is
+  `crates/frame-figures/tests/old_game/answers/`.
 - **`steps/`** says what both games write of each step of a walked day and how two such walks are compared, and has the
   script by which the old game writes one ([steps/README.md](steps/README.md)).
 - **`sittings/`** plays the old game from its title on, by what a table says is pressed in which picture, and writes a line
