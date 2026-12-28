@@ -196,7 +196,13 @@ fn it_slows_for_her_and_stands_short_of_where_she_walks_if_it_still_can() {
     ] {
         let found = told(pace, room, speed, already);
         let by = if wanted < speed { BRAKES } else { EASES_UP };
-        assert_eq!(is(found, wanted, by, case).stopped_for_her, stops, "{case}");
+        let car = is(found, wanted, by, case);
+        assert_eq!(car.stopped_for_her, stops, "{case}");
+        assert_eq!(
+            car.is_kept().for_her,
+            stops,
+            "{case}: as whoever writes it down is told"
+        );
     }
 }
 

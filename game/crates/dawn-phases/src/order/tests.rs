@@ -7,16 +7,20 @@
 //!
 //! **After each phase the plans it added and the places it gave away are the old game's.** Each phase has its own stream of
 //! draws, which ends with it, so a draw more or fewer shows in what is asked next and in no later phase.
+//!
+//! **The dawn is cut after every piece and everything it is given is made anew for the next**, as whoever makes a day
+//! behind a screen lends it: what each piece added is the start of what the old game added in that phase.
 
 mod files;
 mod stand_ins;
 
-use super::PHASES;
+use super::{Dawn, Dawning, PHASES};
 use crate::{Bags, Given, Made, RecipeRow, Standing, mast_sites_of, recipe_placement};
 use base::Cell;
-use facts::{CalmAreas, CityNow, EventPlan, WorldMap};
+use facts::{CalmAreas, CityNow, EventPlan, HeldFor, WorldMap};
 use files::{City, Day};
 use ports::BuildsPlans;
+use rows::DaySpec;
 use stand_ins::{Answered, Asked, Holder, RecipeGround, RecipeRules};
 use std::rc::Rc;
 
@@ -83,15 +87,17 @@ fn the_recipes(city: &City, day: &Day, asked: &Asked, given: &Given<'_>) -> Resu
     Ok(())
 }
 
-/// Runs the phases of one day and gives back the first thing that differs.
-fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
-    let asked = Rc::new(Asked::read(city, day, lines));
+/// The line of the phases that stands the roadblocks, the one phase of more than one piece.
+const ROADBLOCKS: usize = 5;
+
+/// Lends `ask` what a recorded day's dawn is given, all of it made anew from copies of what was read, the city too.
+fn lend<R>(city: &City, day: &Day, asked: &Rc<Asked>, ask: impl FnOnce(&Given<'_>) -> R) -> R {
+    let (city, day) = (city.clone(), day.clone());
     let now = CityNow {
         map: &city.map,
         today: &day.today,
     };
     let spend = day.run.attempt_spend();
-    let heat = day.run.resistance().progress();
     let target = [Cell::ZERO];
     let sent_to = if day.besides == CalmAreas::NONE {
         &[][..]
@@ -105,9 +111,9 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         .partition(EventPlan::is_in_the_wall);
     let standing = Standing::of(seals, wall);
     let sites = mast_sites_of(&city.rows, now);
-    let answered = Answered(Rc::clone(&asked));
+    let answered = Answered(Rc::clone(asked));
     let builds: Rc<dyn BuildsPlans> = Rc::new(answered.clone());
-    let given = Given {
+    ask(&Given {
         city: now,
         spec: &day.spec,
         seed: day.seed(),
@@ -117,7 +123,7 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         calm: &calm,
         spent_one_shots: spend.consumed_one_shots(),
         scars: spend.scars(),
-        heat,
+        heat: day.run.resistance().progress(),
         doors: &day.doors,
         fires: Some(&day.fires),
         standing: &standing,
@@ -128,49 +134,99 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         makes_the_draw: &answered,
         makes_bags: &Bags,
         builds: &builds,
-    };
-    let mut made = Made::new(&given);
-    let mut held: Vec<Holder> = holders(&made);
-    let mut placed = 0;
-    let mut noted = 0;
-    for (line, phase) in PHASES.iter().enumerate() {
-        let told = asked.begin(line);
-        phase(&given, &mut made);
-        let at = |what: String| Err(format!("{} {}: {what}", day.at, told.name));
+    })
+}
+
+/// A recorded day's dawn taken `pieces` on and left there.
+fn left_midway(city: &City, day: &Day, lines: &str, pieces: usize) -> Dawning {
+    let asked = Rc::new(Asked::read(city, day, lines));
+    let mut dawning = lend(city, day, &asked, Dawning::begin);
+    for _ in 0..pieces {
+        asked.begin(dawning.at);
+        dawning = going_on(lend(city, day, &asked, |given| dawning.go_on(given)));
+    }
+    dawning
+}
+
+fn going_on(dawn: Dawn) -> Dawning {
+    match dawn {
+        Dawn::GoingOn(dawning) => dawning,
+        Dawn::Whole(_) => panic!("no more is to come"),
+    }
+}
+
+/// Makes one day piece by piece and gives back the first thing that differs, else how many pieces its roadblocks took.
+/// `left` is a dawn of another day to go on with, which the first piece of this one begins anew.
+fn a_dawn(city: &City, day: &Day, lines: &str, left: Option<Dawning>) -> Result<usize, String> {
+    let asked = Rc::new(Asked::read(city, day, lines));
+    let mut dawning = left.unwrap_or_else(|| lend(city, day, &asked, Dawning::begin));
+    let mut held: Vec<Holder> = lend(city, day, &asked, |given| holders(&Made::new(given)));
+    let (mut line, mut placed, mut noted) = (0, 0, 0);
+    let (mut pieces, mut of_the_roadblocks, mut stood) = (0, 0, 0);
+    let mut told = asked.begin(line);
+    let made = loop {
+        of_the_roadblocks += usize::from(line == ROADBLOCKS);
+        let dawn = lend(city, day, &asked, |given| dawning.go_on(given));
+        pieces += 1;
+        let (made, next) = match &dawn {
+            Dawn::GoingOn(further) => (&further.made, further.at),
+            Dawn::Whole(made) => (made, PHASES.len()),
+        };
+        let at = |what: String| Err(format!("{} {}, piece {pieces}: {what}", day.at, told.name));
         if let Some(fault) = asked.fault() {
             return at(fault);
         }
         let ours = &made.events().placements()[placed..];
-        for (line, plan) in told.added.iter().enumerate() {
-            let here = ours.get(line).map(words_of);
-            if here.as_ref() != Some(&words_of(plan)) {
+        for (line, plan) in ours.iter().enumerate() {
+            let was = told.added.get(line).map(words_of);
+            if was.as_ref() != Some(&words_of(plan)) {
                 return at(format!(
-                    "plan {}:\n  {here:?}\n  was {}",
+                    "plan {}:\n  {}\n  was {was:?}",
                     placed + line,
                     words_of(plan)
                 ));
             }
         }
-        if ours.len() != told.added.len() {
-            return at(format!("{} plans, was {}", ours.len(), told.added.len()));
-        }
-        placed += ours.len();
-        for (place, holder) in &told.changed {
-            held[*place] = *holder;
-        }
-        for (place, (here, was)) in holders(&made).iter().zip(&held).enumerate() {
-            if here != was {
-                return at(format!("place {place} is held by {here:?}, was {was:?}"));
+        if next != line {
+            if ours.len() != told.added.len() {
+                return at(format!("{} plans, was {}", ours.len(), told.added.len()));
+            }
+            placed += ours.len();
+            for (place, holder) in &told.changed {
+                held[*place] = *holder;
+            }
+            for (place, (here, was)) in holders(made).iter().zip(&held).enumerate() {
+                if here != was {
+                    return at(format!("place {place} is held by {here:?}, was {was:?}"));
+                }
+            }
+            let notes: Vec<(String, String)> = made.notes()[noted..]
+                .iter()
+                .map(|note| (note.kind.to_owned(), note.text.clone()))
+                .collect();
+            noted = made.notes().len();
+            if notes != told.notes {
+                return at(format!("noted {notes:?}, was {:?}", told.notes));
+            }
+            if line == ROADBLOCKS {
+                stood = told.added.len();
+            }
+            line = next;
+            if line < PHASES.len() {
+                told = asked.begin(line);
             }
         }
-        let notes: Vec<(String, String)> = made.notes()[noted..]
-            .iter()
-            .map(|note| (note.kind.to_owned(), note.text.clone()))
-            .collect();
-        noted = made.notes().len();
-        if notes != told.notes {
-            return at(format!("noted {notes:?}, was {:?}", told.notes));
+        match dawn {
+            Dawn::GoingOn(further) => dawning = further,
+            Dawn::Whole(made) => break made,
         }
+    };
+    // A piece for each phase, and one more for each roadblock.
+    if pieces != PHASES.len() + stood || of_the_roadblocks != 1 + stood {
+        return Err(format!(
+            "{}: {pieces} pieces, {of_the_roadblocks} of them for {stood} roadblocks",
+            day.at
+        ));
     }
     if placed != day.placed() {
         return Err(format!(
@@ -186,7 +242,10 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         }
     }
     asked.holds_the_draw(day, made.events().placements())?;
-    the_recipes(city, day, &asked, &given)
+    lend(city, day, &asked, |given| {
+        the_recipes(city, day, &asked, given)
+    })?;
+    Ok(stood)
 }
 
 fn holders(made: &Made) -> Vec<Holder> {
@@ -204,10 +263,14 @@ fn holders(made: &Made) -> Vec<Holder> {
     .collect()
 }
 
+/// The recorded days, among them the roadblocks of the later acts, the loudspeaker masts, the resistance's tasks done
+/// and the lesson's walk walked again. Each is gone on with from the dawn of the day before it, left midway.
 #[test]
-fn each_phase_of_the_old_games_dawns_adds_what_it_added_there() {
+fn each_piece_of_the_old_games_dawns_adds_what_it_added_there() {
     let mut of_a_seed: Option<City> = None;
+    let mut before: Option<(City, Day, String)> = None;
     let (mut asked, mut faults) = (0, Vec::new());
+    let (mut most_roadblocks, mut masts) = (0, 0);
     for (seed, day) in files::days() {
         let Some(lines) = files::answers(seed, day) else {
             continue;
@@ -216,10 +279,22 @@ fn each_phase_of_the_old_games_dawns_adds_what_it_added_there() {
             of_a_seed = Some(files::city(seed));
         }
         let city = of_a_seed.as_ref().expect("made above");
+        let day = files::day(city, day);
         asked += 1;
-        if let Err(fault) = a_dawn(city, &files::day(city, day), &lines) {
-            faults.push(fault);
+        masts += day
+            .plans
+            .iter()
+            .filter(|plan| !plan.mast_id().is_empty())
+            .count();
+        // Far enough that a day with roadblocks is left with some of them standing.
+        let left = before
+            .as_ref()
+            .map(|(city, day, lines)| left_midway(city, day, lines, ROADBLOCKS + 2));
+        match a_dawn(city, &day, &lines, left) {
+            Ok(stood) => most_roadblocks = most_roadblocks.max(stood),
+            Err(fault) => faults.push(fault),
         }
+        before = Some((city.clone(), day, lines));
     }
     assert!(asked > 0, "no dawn was asked about");
     println!("{asked} dawns");
@@ -230,6 +305,8 @@ fn each_phase_of_the_old_games_dawns_adds_what_it_added_there() {
         faults.len(),
         told.join("\n")
     );
+    assert!(most_roadblocks > 1, "no day took its roadblocks in pieces");
+    assert!(masts > 0, "no day had a mast");
 }
 
 /// A day written by hand: the parts that are fixed come before anything drawn, and the same seed plans the same day.
@@ -263,6 +340,99 @@ fn the_fixed_parts_stand_first_and_the_same_day_is_planned_the_same_twice() {
     let last_mast = kinds.iter().rposition(|kind| *kind == "curfew_announce");
     let spoiler = first.iter().position(|words| words.contains("owed, "));
     assert!(last_mast.expect("announced") < spoiler.expect("something is owed"));
+}
+
+/// Makes `dawning` whole, everything lent anew for each piece, and gives the pieces it took.
+fn to_whole(day: &crate::hand::Day, mut dawning: Dawning) -> (usize, Made) {
+    let mut pieces = 0;
+    loop {
+        pieces += 1;
+        match day.lend(|given| dawning.go_on(given)) {
+            Dawn::GoingOn(further) => dawning = further,
+            Dawn::Whole(made) => return (pieces, made),
+        }
+    }
+}
+
+fn words_of_all(made: &Made) -> Vec<String> {
+    let plans = made.events().placements().iter();
+    plans.map(words_of).collect()
+}
+
+/// A roadblock is a piece of its own, the phase goes on until none is left to stand, and what the next phase places
+/// comes behind them all.
+#[test]
+fn each_roadblock_is_a_piece_and_they_all_stand_before_what_follows() {
+    use crate::hand::{Day, city, roadblock_day, two_sections};
+    let roadblocks = |made: &Made| {
+        let plans = made.events().placements().iter();
+        plans.filter(|plan| plan.row_id() == "roadblock").count()
+    };
+    let day: Day = roadblock_day(city(|_, _| {}), &two_sections());
+    let mut dawning = day.lend(Dawning::begin);
+    let mut standing = Vec::new();
+    let made = loop {
+        match day.lend(|given| dawning.go_on(given)) {
+            Dawn::GoingOn(further) => {
+                standing.push(roadblocks(&further.made));
+                dawning = further;
+            }
+            Dawn::Whole(made) => break made,
+        }
+    };
+    standing.push(roadblocks(&made));
+    assert_eq!(standing.len(), PHASES.len() + 2, "{standing:?}");
+    assert_eq!(standing[ROADBLOCKS - 1..ROADBLOCKS + 4], [0, 1, 2, 2, 2]);
+    let ids: Vec<String> = made
+        .events()
+        .placements()
+        .iter()
+        .map(EventPlan::row_id)
+        .collect();
+    let last = ids.iter().rposition(|id| id == "roadblock");
+    assert!(last.is_some_and(|last| last + 1 < ids.len()), "{ids:?}");
+}
+
+/// A piece lent another day than the dawn was begun with begins that day, whichever of the things that tell a day is
+/// the other one, so that no day handed out is a mix of two.
+#[test]
+fn a_piece_lent_another_day_begins_that_day() {
+    type Change = fn(&mut crate::hand::Day);
+    let changes: [(&str, Change); 5] = [
+        ("the day", |day| {
+            day.spec = DaySpec::for_day(7, base::tuning::day_length(7));
+        }),
+        ("the seed", |day| day.seed += 1),
+        ("the heat", |day| day.heat += 1),
+        ("the day's records", |day| {
+            day.today
+                .hold_segment(crate::hand::her_street().key(), HeldFor::Seal);
+        }),
+        ("the bodies", |day| {
+            let owner = facts::BodyOwner::Garbage(0);
+            day.today.obstruct_tiles(owner, &[Cell::new(1, 1)], false);
+        }),
+    ];
+    for (what, change) in changes {
+        let mut day = crate::hand::Day::new(6);
+        let mut dawning = day.lend(Dawning::begin);
+        for _ in 0..3 {
+            dawning = going_on(day.lend(|given| dawning.go_on(given)));
+        }
+        change(&mut day);
+        let (pieces, made) = to_whole(&day, dawning);
+        assert_eq!(pieces, PHASES.len(), "{what}: begun anew");
+        let alone = day.lend(crate::plan_the_dawn);
+        assert_eq!(words_of_all(&made), words_of_all(&alone), "{what}");
+    }
+}
+
+/// A day with no roadblock takes a piece for each phase.
+#[test]
+fn a_day_with_no_roadblock_takes_a_piece_a_phase() {
+    let day = crate::hand::Day::new(6);
+    let dawning = day.lend(Dawning::begin);
+    assert_eq!(to_whole(&day, dawning).0, PHASES.len());
 }
 
 /// The calm area kept clean is decided before the first rules of the street are asked, so each of them leaves it alone.

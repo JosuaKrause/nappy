@@ -77,6 +77,8 @@ fn car_patch(picture: Rect, seconds_to_go: f64) -> HeldGround {
 pub struct OpeningShot {
     path: Rc<Path>,
     elapsed: f64,
+    /// Where it was a step ago, between which and now a picture is drawn.
+    was_at: f64,
     /// The view the shot ends on, whose cars are kept out.
     picture: Rect,
 }
@@ -121,6 +123,7 @@ impl OpeningShot {
                 still_seconds: whole_in + REST_SECONDS,
             }),
             elapsed: 0.0,
+            was_at: 0.0,
             picture,
         }
     }
@@ -128,6 +131,12 @@ impl OpeningShot {
     /// The middle of the shot's view, which the crowd's box goes with.
     pub fn looks_at(&self) -> Vec2 {
         self.path.at(self.elapsed)
+    }
+
+    /// The middle of the picture `between` the last two steps. The straight line from the one place to the other, also
+    /// round a corner.
+    pub fn drawn_from(&self, between: f64) -> Vec2 {
+        self.path.at(self.was_at).lerp(self.looks_at(), between)
     }
 
     /// Whether the view is on her door, which opened as it came there.
@@ -157,6 +166,7 @@ impl OpeningShot {
     /// One step of `delta` seconds on the way back. Answers whether the view arrived in this step, when the door is
     /// to open.
     pub fn step(&mut self, delta: f64) -> bool {
+        self.was_at = self.elapsed;
         if self.has_arrived() {
             return false;
         }
@@ -172,6 +182,7 @@ impl OpeningShot {
             return false;
         }
         self.elapsed = self.path.arrives_at();
+        self.was_at = self.elapsed;
         true
     }
 

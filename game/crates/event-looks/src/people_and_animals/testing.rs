@@ -3,7 +3,7 @@
 
 use base::{CitySizes, Color, Rect, StreetLattice, Vec2};
 use paint::{
-    DrawList, Drawn, Layer, Look, PictureId, PictureNow, Pictures, Region, Shape, SheetId,
+    DrawList, Drawn, Layer, Look, PartOf, PictureId, PictureNow, Pictures, Region, Shape, SheetId,
 };
 use ports::{EventNow, EventSeen};
 use rows::EventCatalogue;
@@ -131,6 +131,17 @@ impl Shot {
 
     pub(crate) fn names(&self) -> Vec<String> {
         self.pictures().into_iter().map(|p| p.name).collect()
+    }
+
+    /// The pictures of the thing itself, which a glow goes round.
+    pub(crate) fn loud(&self) -> Vec<String> {
+        let lines = self.lines.iter();
+        let its = lines.filter(|line| line.layer == Layer::Entities && line.of == PartOf::TheThing);
+        its.filter_map(|line| match line.what {
+            Shape::Picture { picture, .. } => Some(self.table.name(picture).to_owned()),
+            _ => None,
+        })
+        .collect()
     }
 
     /// The pictures of the shadows.

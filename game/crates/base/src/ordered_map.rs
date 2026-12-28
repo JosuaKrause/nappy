@@ -3,20 +3,24 @@
 //! The old game walks its dictionaries and draws as it goes, so the order is part of what it plays. `HashMap` has none
 //! and is banned. Where a key's own order is meant, a `BTreeMap` is right; everywhere else this is.
 
+mod lines;
+
+use lines::Lines;
+use std::fmt;
 use std::hash::Hash;
 use std::ops::Index;
 
 /// Keys in the order they were first put in. A key put in again keeps its place and takes the new value; a key taken
 /// out leaves the others in their order, and comes last when it is put in again.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct OrderedMap<K: Hash + Eq, V> {
-    entries: indexmap::IndexMap<K, V>,
+    entries: Lines<K, V>,
 }
 
 impl<K: Hash + Eq, V> OrderedMap<K, V> {
     pub fn new() -> Self {
         Self {
-            entries: indexmap::IndexMap::new(),
+            entries: Lines::new(),
         }
     }
 
@@ -35,16 +39,19 @@ impl<K: Hash + Eq, V> OrderedMap<K, V> {
 
     /// What stands under `key`, put there by `made` first where nothing does: `Dictionary.get_or_add()`.
     pub fn get_or_insert_with(&mut self, key: K, made: impl FnOnce() -> V) -> &mut V {
-        self.entries.entry(key).or_insert_with(made)
+        if !self.has(&key) {
+            return self.entries.add(key, made());
+        }
+        self.get_mut(&key).expect("it is there")
     }
 
     pub fn has(&self, key: &K) -> bool {
-        self.entries.contains_key(key)
+        self.entries.get(key).is_some()
     }
 
-    /// Takes `key` out and leaves the rest in order: `Dictionary.erase()`. It costs as much as the map is long.
+    /// Takes `key` out and leaves the rest in order: `Dictionary.erase()`.
     pub fn erase(&mut self, key: &K) -> Option<V> {
-        self.entries.shift_remove(key)
+        self.entries.erase(key)
     }
 
     pub fn len(&self) -> usize {
@@ -52,7 +59,7 @@ impl<K: Hash + Eq, V> OrderedMap<K, V> {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
+        self.len() == 0
     }
 
     pub fn clear(&mut self) {
@@ -68,11 +75,11 @@ impl<K: Hash + Eq, V> OrderedMap<K, V> {
     }
 
     pub fn keys(&self) -> impl ExactSizeIterator<Item = &K> {
-        self.entries.keys()
+        self.iter().map(|(key, _)| key)
     }
 
     pub fn values(&self) -> impl ExactSizeIterator<Item = &V> {
-        self.entries.values()
+        self.iter().map(|(_, value)| value)
     }
 }
 
@@ -84,9 +91,11 @@ impl<K: Hash + Eq, V> Default for OrderedMap<K, V> {
 
 impl<K: Hash + Eq, V> FromIterator<(K, V)> for OrderedMap<K, V> {
     fn from_iter<I: IntoIterator<Item = (K, V)>>(entries: I) -> Self {
-        Self {
-            entries: entries.into_iter().collect(),
+        let mut map = Self::new();
+        for (key, value) in entries {
+            map.insert(key, value);
         }
+        map
     }
 }
 
@@ -94,7 +103,7 @@ impl<K: Hash + Eq, V> FromIterator<(K, V)> for OrderedMap<K, V> {
 impl<K: Hash + Eq, V> Index<&K> for OrderedMap<K, V> {
     type Output = V;
     fn index(&self, key: &K) -> &V {
-        &self.entries[key]
+        self.get(key).expect("the key has to be there")
     }
 }
 
@@ -105,31 +114,37 @@ impl<K: Hash + Eq, V: PartialEq> PartialEq for OrderedMap<K, V> {
     }
 }
 
+impl<K: Hash + Eq + fmt::Debug, V: fmt::Debug> fmt::Debug for OrderedMap<K, V> {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        out.debug_map().entries(self.iter()).finish()
+    }
+}
+
 /// Values in the order they were first put in: what the old code keeps as a dictionary of `true`.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct OrderedSet<T: Hash + Eq> {
-    values: indexmap::IndexSet<T>,
+    values: OrderedMap<T, ()>,
 }
 
 impl<T: Hash + Eq> OrderedSet<T> {
     pub fn new() -> Self {
         Self {
-            values: indexmap::IndexSet::new(),
+            values: OrderedMap::new(),
         }
     }
 
     /// Puts `value` in and says whether it was not there.
     pub fn insert(&mut self, value: T) -> bool {
-        self.values.insert(value)
+        self.values.insert(value, ()).is_none()
     }
 
     pub fn has(&self, value: &T) -> bool {
-        self.values.contains(value)
+        self.values.has(value)
     }
 
     /// Takes `value` out, leaves the rest in order, and says whether it was there.
     pub fn erase(&mut self, value: &T) -> bool {
-        self.values.shift_remove(value)
+        self.values.erase(value).is_some()
     }
 
     pub fn len(&self) -> usize {
@@ -145,7 +160,7 @@ impl<T: Hash + Eq> OrderedSet<T> {
     }
 
     pub fn iter(&self) -> impl ExactSizeIterator<Item = &T> {
-        self.values.iter()
+        self.values.keys()
     }
 }
 
@@ -158,7 +173,7 @@ impl<T: Hash + Eq> Default for OrderedSet<T> {
 impl<T: Hash + Eq> FromIterator<T> for OrderedSet<T> {
     fn from_iter<I: IntoIterator<Item = T>>(values: I) -> Self {
         Self {
-            values: values.into_iter().collect(),
+            values: values.into_iter().map(|value| (value, ())).collect(),
         }
     }
 }
@@ -167,6 +182,12 @@ impl<T: Hash + Eq> FromIterator<T> for OrderedSet<T> {
 impl<T: Hash + Eq> PartialEq for OrderedSet<T> {
     fn eq(&self, other: &Self) -> bool {
         self.len() == other.len() && self.iter().eq(other.iter())
+    }
+}
+
+impl<T: Hash + Eq + fmt::Debug> fmt::Debug for OrderedSet<T> {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        out.debug_set().entries(self.iter()).finish()
     }
 }
 

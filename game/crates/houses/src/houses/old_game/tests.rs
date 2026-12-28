@@ -458,7 +458,6 @@ fn a_day(
     run: &RunState,
     pictures: &Sized,
     power: bool,
-    hung_by_the_run: bool,
 ) {
     let sizes = Rc::clone(&houses.sizes);
     let size_of = |name: &str| event_pictures::native_size(&sizes, name);
@@ -487,13 +486,8 @@ fn a_day(
     let words = file.line("door");
     let door = her_door(houses, map, run, pictures, power);
     file.same("her door", &words[0], &door);
-    // Where the sheets are made up the old game still answers by those of its run.
-    if !hung_by_the_run {
-        file.pass_over("sheet_ground");
-        return;
-    }
     let ground: Vec<String> = houses
-        .sheet_ground()
+        .sheet_ground(run.posters())
         .into_iter()
         .map(old::of_rect)
         .collect();
@@ -526,15 +520,7 @@ fn every_house_of_three_cities_is_laid_as_the_old_game_lays_it() {
                 is_powered: power,
                 ..PictureNow::default()
             });
-            a_day(
-                &mut file,
-                &mut houses,
-                &map,
-                &run,
-                &pictures,
-                power,
-                word == day.to_string(),
-            );
+            a_day(&mut file, &mut houses, &map, &run, &pictures, power);
         }
         file.all_the_same();
     }
@@ -573,7 +559,7 @@ fn every_house_of_the_authored_scenes_is_laid_as_the_old_game_lays_it() {
             ..PictureNow::default()
         });
         let pictures = Sized::of(old::sizes());
-        a_day(&mut file, &mut houses, &map, &run, &pictures, true, true);
+        a_day(&mut file, &mut houses, &map, &run, &pictures, true);
         file.all_the_same();
     }
 }

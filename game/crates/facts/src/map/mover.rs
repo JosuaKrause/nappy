@@ -160,26 +160,93 @@ impl Mover {
     }
 }
 
-/// Counts one more body on each of `tiles` of `layer`; `version` moves on for every tile that enters it.
-fn count_in(layer: &mut OrderedMap<Cell, i64>, tiles: &[Cell], version: &mut i64) {
-    for &tile in tiles {
-        if !layer.has(&tile) {
-            *version += 1;
+/// Which layers hold each tile of the map, a bit a layer ([`Mover`]'s constants): what the layers' own records say, by tile.
+/// Hundreds of walkers ask it in every step and a dawn asks it a million times, so an answer is one look and not a search
+/// of every record.
+#[derive(Clone, Debug, Default)]
+struct OnTiles {
+    /// The map's, in tiles; nothing where the record was made for no map.
+    size: Cell,
+    layers: Vec<u16>,
+}
+
+impl OnTiles {
+    /// Where a tile of the map stands; none off it, where the records themselves have to be asked.
+    fn at(&self, tile: Cell) -> Option<usize> {
+        let is_on_the_map =
+            tile.x >= 0 && tile.y >= 0 && tile.x < self.size.x && tile.y < self.size.y;
+        is_on_the_map.then(|| (tile.y * self.size.x + tile.x) as usize)
+    }
+
+    fn enters(&mut self, tile: Cell, layer: i64) {
+        if let Some(at) = self.at(tile) {
+            self.layers[at] |= layer as u16;
         }
-        *layer.get_or_insert_with(tile, || 0) += 1;
+    }
+
+    fn leaves(&mut self, tile: Cell, layer: i64) {
+        if let Some(at) = self.at(tile) {
+            self.layers[at] &= !(layer as u16);
+        }
+    }
+
+    /// The tiles of `layer` are `now` in place of `before`.
+    fn change<'a>(
+        &mut self,
+        layer: i64,
+        before: impl Iterator<Item = &'a Cell>,
+        now: impl Iterator<Item = &'a Cell>,
+    ) {
+        before.for_each(|tile| self.leaves(*tile, layer));
+        now.for_each(|tile| self.enters(*tile, layer));
     }
 }
 
-/// Counts one body fewer on each of `tiles` of `layer`; `version` moves on for every tile that leaves it.
-fn count_out(layer: &mut OrderedMap<Cell, i64>, tiles: &[Cell], version: &mut i64) {
-    for &tile in tiles {
-        let left = layer.get(&tile).copied().unwrap_or(0) - 1;
-        if left > 0 {
-            layer.insert(tile, left);
-        } else {
-            layer.erase(&tile);
-            *version += 1;
+/// One layer of bodies: how many of them hold each tile.
+#[derive(Clone, Debug)]
+struct Bodies {
+    /// Which of [`Mover`]'s layers it is.
+    layer: i64,
+    counts: OrderedMap<Cell, i64>,
+}
+
+impl Bodies {
+    fn of(layer: i64) -> Self {
+        Self {
+            layer,
+            counts: OrderedMap::new(),
         }
+    }
+
+    /// Counts one more body on each of `tiles`; `version` moves on for every tile that enters the layer.
+    fn count_in(&mut self, tiles: &[Cell], on_tiles: &mut OnTiles, version: &mut i64) {
+        for &tile in tiles {
+            let count = self.counts.get_or_insert_with(tile, || 0);
+            *count += 1;
+            if *count == 1 {
+                *version += 1;
+                on_tiles.enters(tile, self.layer);
+            }
+        }
+    }
+
+    /// Counts one body fewer on each of `tiles`; `version` moves on for every tile that leaves the layer.
+    fn count_out(&mut self, tiles: &[Cell], on_tiles: &mut OnTiles, version: &mut i64) {
+        for &tile in tiles {
+            let left = self.counts.get(&tile).copied().unwrap_or(0) - 1;
+            if left > 0 {
+                self.counts.insert(tile, left);
+            } else {
+                self.counts.erase(&tile);
+                *version += 1;
+                on_tiles.leaves(tile, self.layer);
+            }
+        }
+    }
+
+    fn clear(&mut self, on_tiles: &mut OnTiles) {
+        on_tiles.change(self.layer, self.counts.keys(), [].iter());
+        self.counts.clear();
     }
 }
 
@@ -187,8 +254,10 @@ fn count_out(layer: &mut OrderedMap<Cell, i64>, tiles: &[Cell], version: &mut i6
 /// ground's own tile type: a precinct's posts, today's closures, the tiles a soft seal shuts to walkers, and the
 /// tiles under every stationary solid body with the lanes it shuts: of the road to the cars, and of the sidewalk
 /// beside it to the crowd's walkers (`ShutLanes`).
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct BlockedLayer {
+    /// What the records below hold, by tile.
+    on_tiles: OnTiles,
     /// Tile -> true where a precinct's post stands.
     posts: CellSet,
     /// Tile -> true for today's closed ground (`CityMap.close_streets()`, the fenced park).
@@ -196,16 +265,16 @@ pub struct BlockedLayer {
     /// Tile -> true where a soft seal's body shuts the sidewalk to walkers today.
     soft_sealed: CellSet,
     /// Tile -> how many stationary solid bodies stand on it.
-    bodies: OrderedMap<Cell, i64>,
+    bodies: Bodies,
     /// Tile -> how many of them stay when a figure is put down there (`Mover.BODIES_THAT_STAY`).
-    staying: OrderedMap<Cell, i64>,
+    staying: Bodies,
     /// Lane tile -> how many stationary solid bodies shut that lane there, of the streets running up the screen and
     /// of those running across it.
-    lanes_up: OrderedMap<Cell, i64>,
-    lanes_across: OrderedMap<Cell, i64>,
+    lanes_up: Bodies,
+    lanes_across: Bodies,
     /// Tile -> how many stationary solid bodies keep the crowd's walkers off it: those standing on it, and those
     /// that shut the sidewalk lane it names to walkers (`Mover.WALKER_GROUND`).
-    walker_ground: OrderedMap<Cell, i64>,
+    walker_ground: Bodies,
     /// Owner id -> true for a body that gives way to a figure put down on it.
     giving_way: Vec<BodyOwner>,
     /// Owner id -> the lanes it recorded as shut.
@@ -217,10 +286,41 @@ pub struct BlockedLayer {
     body_version: i64,
 }
 
+/// The record of no map, whose every answer is searched for.
+impl Default for BlockedLayer {
+    fn default() -> Self {
+        Self::of_a_map(Cell::ZERO)
+    }
+}
+
 impl BlockedLayer {
+    /// Nothing recorded yet, on a map of `size` tiles.
+    pub fn of_a_map(size: Cell) -> Self {
+        Self {
+            on_tiles: OnTiles {
+                size,
+                layers: vec![0; (size.x.max(0) * size.y.max(0)) as usize],
+            },
+            posts: CellSet::new(),
+            closed: CellSet::new(),
+            soft_sealed: CellSet::new(),
+            bodies: Bodies::of(Mover::BODIES),
+            staying: Bodies::of(Mover::BODIES_THAT_STAY),
+            lanes_up: Bodies::of(Mover::LANES_UP),
+            lanes_across: Bodies::of(Mover::LANES_ACROSS),
+            walker_ground: Bodies::of(Mover::WALKER_GROUND),
+            giving_way: Vec::new(),
+            shut_by: OrderedMap::new(),
+            owners: OrderedMap::new(),
+            body_version: 0,
+        }
+    }
+
     /// Records the precinct's posts afresh: the tiles under `at`, replacing whatever was laid before
     /// (`CityMap.index_posts()`).
     pub fn lay_posts(&mut self, at: &[Cell]) {
+        self.on_tiles
+            .change(Mover::POSTS, self.posts.iter(), at.iter());
         self.posts = at.iter().copied().collect();
     }
 
@@ -232,6 +332,8 @@ impl BlockedLayer {
 
     /// Lets go of today's closed ground and records `tiles` as the closed ground instead.
     pub fn replace_closed_tiles(&mut self, tiles: CellSet) {
+        self.on_tiles
+            .change(Mover::CLOSED, self.closed.iter(), tiles.iter());
         self.closed = tiles;
     }
 
@@ -242,18 +344,21 @@ impl BlockedLayer {
 
     /// Marks one tile as soft-sealed to walkers for today.
     pub(crate) fn seal_soft_tile(&mut self, tile: Cell) {
+        self.on_tiles.enters(tile, Mover::SOFT_SEALS);
         self.soft_sealed.insert(tile);
     }
 
     /// Lets go of today's soft seals.
     pub(crate) fn clear_soft_seals(&mut self) {
+        self.on_tiles
+            .change(Mover::SOFT_SEALS, self.soft_sealed.iter(), [].iter());
         self.soft_sealed.clear();
     }
 
     /// The tiles under today's stationary solid bodies as the record itself, tile -> how many bodies stand on it
     /// (`CityMap.obstructed_tiles`).
     pub fn todays_body_tiles(&self) -> &OrderedMap<Cell, i64> {
-        &self.bodies
+        &self.bodies.counts
     }
 
     /// How many times a tile has entered or left the bodies' ground: a version a reader compares with the one its
@@ -265,14 +370,17 @@ impl BlockedLayer {
     /// Whether anything on this record of `layers` (a `Mover`'s `layers_blocked()`, or part of it) stands on
     /// `tile`. The ground's own type is the map's question (`CityMap.passable()`).
     pub fn blocks(&self, tile: Cell, layers: i64) -> bool {
+        if let Some(at) = self.on_tiles.at(tile) {
+            return i64::from(self.on_tiles.layers[at]) & layers != 0;
+        }
         (layers & Mover::POSTS != 0 && self.posts.has(&tile))
             || (layers & Mover::CLOSED != 0 && self.closed.has(&tile))
             || (layers & Mover::SOFT_SEALS != 0 && self.soft_sealed.has(&tile))
-            || (layers & Mover::BODIES != 0 && self.bodies.has(&tile))
-            || (layers & Mover::LANES_UP != 0 && self.lanes_up.has(&tile))
-            || (layers & Mover::LANES_ACROSS != 0 && self.lanes_across.has(&tile))
-            || (layers & Mover::WALKER_GROUND != 0 && self.walker_ground.has(&tile))
-            || (layers & Mover::BODIES_THAT_STAY != 0 && self.staying.has(&tile))
+            || (layers & Mover::BODIES != 0 && self.bodies.counts.has(&tile))
+            || (layers & Mover::LANES_UP != 0 && self.lanes_up.counts.has(&tile))
+            || (layers & Mover::LANES_ACROSS != 0 && self.lanes_across.counts.has(&tile))
+            || (layers & Mover::WALKER_GROUND != 0 && self.walker_ground.counts.has(&tile))
+            || (layers & Mover::BODIES_THAT_STAY != 0 && self.staying.counts.has(&tile))
     }
 
     /// Writes `value` into `ground` (a flat grid `width` wide and `height` deep, indexed `y * width + x`) at every
@@ -294,8 +402,8 @@ impl BlockedLayer {
             }
         }
         for (layer, record) in [
-            (Mover::BODIES, &self.bodies),
-            (Mover::BODIES_THAT_STAY, &self.staying),
+            (Mover::BODIES, &self.bodies.counts),
+            (Mover::BODIES_THAT_STAY, &self.staying.counts),
         ] {
             if layers & layer != 0 {
                 record.keys().for_each(|&tile| write(tile));
@@ -319,8 +427,8 @@ impl BlockedLayer {
             }
         }
         for (layer, record) in [
-            (Mover::BODIES, &self.bodies),
-            (Mover::BODIES_THAT_STAY, &self.staying),
+            (Mover::BODIES, &self.bodies.counts),
+            (Mover::BODIES_THAT_STAY, &self.staying.counts),
         ] {
             if layers & layer != 0 {
                 for &tile in record.keys() {
@@ -346,20 +454,21 @@ impl BlockedLayer {
         if tiles.is_empty() {
             return;
         }
-        let version = &mut self.body_version;
-        count_in(&mut self.bodies, tiles, version);
+        let (on_tiles, version) = (&mut self.on_tiles, &mut self.body_version);
+        self.bodies.count_in(tiles, on_tiles, version);
         if gives_way {
             self.giving_way.push(owner);
         } else {
-            count_in(&mut self.staying, tiles, version);
+            self.staying.count_in(tiles, on_tiles, version);
         }
         if let Some(shut) = shut {
-            count_in(&mut self.lanes_up, shut.up(), version);
-            count_in(&mut self.lanes_across, shut.across(), version);
+            self.lanes_up.count_in(shut.up(), on_tiles, version);
+            self.lanes_across.count_in(shut.across(), on_tiles, version);
         }
-        count_in(&mut self.walker_ground, tiles, version);
+        self.walker_ground.count_in(tiles, on_tiles, version);
         if let Some(shut) = shut {
-            count_in(&mut self.walker_ground, shut.walkers(), version);
+            self.walker_ground
+                .count_in(shut.walkers(), on_tiles, version);
             self.shut_by.insert(owner, shut.clone());
         }
         self.owners.insert(owner, tiles.to_vec());
@@ -372,31 +481,34 @@ impl BlockedLayer {
             return;
         };
         let shut = self.shut_by.erase(&owner);
-        let version = &mut self.body_version;
-        count_out(&mut self.bodies, &tiles, version);
+        let (on_tiles, version) = (&mut self.on_tiles, &mut self.body_version);
+        self.bodies.count_out(&tiles, on_tiles, version);
         if let Some(at) = self.giving_way.iter().position(|&other| other == owner) {
             self.giving_way.remove(at);
         } else {
-            count_out(&mut self.staying, &tiles, version);
+            self.staying.count_out(&tiles, on_tiles, version);
         }
         if let Some(shut) = &shut {
-            count_out(&mut self.lanes_up, shut.up(), version);
-            count_out(&mut self.lanes_across, shut.across(), version);
+            self.lanes_up.count_out(shut.up(), on_tiles, version);
+            self.lanes_across
+                .count_out(shut.across(), on_tiles, version);
         }
-        count_out(&mut self.walker_ground, &tiles, version);
+        self.walker_ground.count_out(&tiles, on_tiles, version);
         if let Some(shut) = &shut {
-            count_out(&mut self.walker_ground, shut.walkers(), version);
+            self.walker_ground
+                .count_out(shut.walkers(), on_tiles, version);
         }
     }
 
     /// Clears every body, at the start of a day.
     pub fn clear_bodies(&mut self) {
-        self.bodies.clear();
-        self.staying.clear();
+        let on_tiles = &mut self.on_tiles;
+        self.bodies.clear(on_tiles);
+        self.staying.clear(on_tiles);
         self.giving_way.clear();
-        self.lanes_up.clear();
-        self.lanes_across.clear();
-        self.walker_ground.clear();
+        self.lanes_up.clear(on_tiles);
+        self.lanes_across.clear(on_tiles);
+        self.walker_ground.clear(on_tiles);
         self.owners.clear();
         self.shut_by.clear();
         self.body_version += 1;

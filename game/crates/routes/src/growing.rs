@@ -19,7 +19,7 @@ use crate::tree_so_far::TreeSoFar;
 use base::hash::hash_text;
 use base::{Cell, OrderedSet, Random, StreetId, tuning};
 use facts::{
-    CalmArea, CityNow, Corridor, FoundCorridor, GrownRoutes, Mover, ReachabilityGrid, RouteBranch,
+    CalmArea, CityNow, Corridor, FoundCorridor, GrownRoutes, ReachabilityGrid, RouteBranch,
     RouteTree, Segment, TutorialRoute,
 };
 use std::rc::Rc;
@@ -70,7 +70,7 @@ fn grow(
     let door = map.grid().tile_at(map.doorstep_world_position());
     let home = map.street_network().segment_containing(door);
     // Without the posts of a precinct: they stand in her way and not in a route's.
-    let grid = Rc::new(ReachabilityGrid::build(city, Some(Mover::ground())));
+    let grid = city.ground_grid();
     let areas = growable_areas(city);
     let (Some(home), false) = (home, areas.is_empty()) else {
         return nothing_grown(city, home, grid);

@@ -9,6 +9,7 @@ mod storage;
 
 use crate::away::{AWAY_SENTENCE, Away};
 use crate::names::Names;
+use crate::sent_home::{CountField, count_fields};
 use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
 use crate::trouble::FAULT_NAME;
@@ -147,6 +148,7 @@ fn begin(
         query: window.location().search().unwrap_or_default(),
         has_touch: window.navigator().max_touch_points() > 0,
         texts,
+        clock: clock_of_the_page,
     };
     let setup = make(&start);
     BUILD.with(|name| name.replace(setup.asks.build.clone()));
@@ -265,6 +267,7 @@ impl Page {
         let fit = self.fit();
         let settled = self.store.take_settled();
         let window = self.window.clone();
+        self.sent_home.counter_is_there = counter_of(&window).is_ok();
         let mut lent = Lent {
             turn: &turn,
             now: &now,
@@ -500,15 +503,26 @@ fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValu
     Ok(())
 }
 
-/// One count for GoatCounter. A page that has not loaded its script counts nothing: `index.html` loads none, and putting it
-/// there comes with the part that owns what is counted, `saves-and-counts`.
+/// The page's counter and its function, `Err` while its script has not loaded or where the browser blocks it.
+/// `index.html` loads none: the new game's page counts nothing before it takes the old one's place.
+fn counter_of(window: &Window) -> Result<(JsValue, js_sys::Function), JsValue> {
+    let counter = Reflect::get(window, &"goatcounter".into())?;
+    let call = Reflect::get(&counter, &"count".into())?.dyn_into()?;
+    Ok((counter, call))
+}
+
+/// One count for GoatCounter, with the fields of [`count_fields()`].
 fn count(window: &Window, name: &str) {
     let counted = || -> Result<(), JsValue> {
-        let counter = Reflect::get(window, &"goatcounter".into())?;
-        let call: js_sys::Function = Reflect::get(&counter, &"count".into())?.dyn_into()?;
+        let (counter, call) = counter_of(window)?;
         let what = js_sys::Object::new();
-        Reflect::set(&what, &"path".into(), &name.into())?;
-        Reflect::set(&what, &"event".into(), &true.into())?;
+        for (key, field) in count_fields(name) {
+            let value: JsValue = match field {
+                CountField::Text(text) => text.into(),
+                CountField::Yes => true.into(),
+            };
+            Reflect::set(&what, &key.into(), &value)?;
+        }
         call.call1(&counter, &what)?;
         Ok(())
     };

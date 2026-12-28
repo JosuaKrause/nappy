@@ -21,6 +21,12 @@ impl Living {
         }
     }
 
+    /// What one event would give at `at` if it were alone, whichever other outranks it: for whoever writes a step down.
+    pub fn gives_alone(&self, id: EventId, world: &dyn WorldMap, at: Vec2) -> f64 {
+        let event = self.live.get(id);
+        event.map_or(0.0, |event| event.gives_at(world, at, 0.0))
+    }
+
     fn event_of(source: SourceId) -> Option<EventId> {
         match source {
             SourceId::Event(id) => Some(id),
@@ -35,11 +41,7 @@ impl ExcitementSources for Living {
     }
 
     fn sources_at(&self, world: &dyn WorldMap, at: Vec2) -> Vec<(SourceId, f64)> {
-        let gives = |id: EventId| {
-            self.live
-                .get(id)
-                .map_or(0.0, |event| event.gives_at(world, at, 0.0))
-        };
+        let gives = |id: EventId| self.gives_alone(id, world, at);
         if let Some(door) = self.door_holding_her_at(at) {
             return vec![(source(door), gives(door))];
         }
