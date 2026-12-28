@@ -38,8 +38,7 @@ impl Slide for Touching {
         along_from: f64,
     ) -> Slid {
         let slid = BodySlide.slide(from, stroller, by, solid, along_from);
-        self.0
-            .set(self.0.get() + usize::from(!slid.touched.is_empty()));
+        self.0.set(self.0.get() + usize::from(!slid.met.is_empty()));
         slid
     }
     fn push(&self, from: Vec2, stroller: Option<Vec2>, by: Vec2, solid: &SolidNearHer) -> Slid {

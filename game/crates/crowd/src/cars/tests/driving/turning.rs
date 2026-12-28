@@ -4,10 +4,12 @@
 use super::{STEP, Street};
 use crate::cars::on_the_street::coordinate;
 use crate::cars::tests::streets_with_a_main_road;
+use base::crowd_numbers::world;
 use base::{Cell, StreetId, Vec2, VehicleFootprint, tuning};
 use facts::map::tiles::Tile;
 use facts::{CityNow, CrowdLanes, HeldFor, StreetNetwork, WorldMap as _};
 use ports::{CarId, LaneBodyNow};
+use ports::{FakePastHer, HerNow, PastHerAnswer, Told};
 
 pub const JUNCTION: i64 = 5;
 
@@ -338,4 +340,77 @@ fn a_car_turns_at_the_last_junction_before_the_boundary() {
     .world_size();
     let now = through_its_turn(&mut street, car, "at the edge");
     assert!(now.place.x() > 0.0 && now.place.x() < size.x(), "{now:?}");
+}
+
+/// The seconds from the car's horn to its strike on her, who stands where `at` says, the car driven at her through
+/// the turn the held arms leave it; `None` where it never sounds or never strikes.
+fn warning_round_a_corner(mut street: Street, at: Vec2) -> Option<f64> {
+    street.her = Some(HerNow::standing(at, Vec2::UP));
+    // What the question answers for somebody on the road where no crosswalk is: nothing holds a car that drives, and
+    // none that has not come to its speed goes on speeding up at her.
+    street.past_her = FakePastHer(PastHerAnswer {
+        may_set_off: false,
+        is_worked_out: true,
+        ..PastHerAnswer::NOTHING
+    });
+    let mut horn = None;
+    for step in 0..600 {
+        street.step();
+        for told in &street.told {
+            match told {
+                Told::CarNearMiss(..) => horn = horn.or(Some(step)),
+                Told::HardFail(_) => {
+                    return horn.map(|horn| f64::from(step - horn) * STEP);
+                }
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
+/// Whichever way it turns, a car that comes to strike her past the corner has sounded its horn long enough before for
+/// her to walk off the road, on the lane it turns into as on the lane it came by.
+#[test]
+fn a_car_that_turns_warns_her_on_the_lane_it_turns_into() {
+    for runs_up in [false, true] {
+        for direction in [-1.0, 1.0] {
+            // Into the arm on one side, into the arm on the other, and round, every arm being held.
+            for turning in [Some(-1.0), Some(1.0), None] {
+                for past in [40.0, 140.0] {
+                    let mut street = Street::new();
+                    street.hold(runs_up, direction);
+                    match turning {
+                        Some(way) => street.hold(!runs_up, -way),
+                        None => {
+                            street.hold(!runs_up, -1.0);
+                            street.hold(!runs_up, 1.0);
+                        }
+                    }
+                    street.coming(runs_up, direction, 0.0);
+                    let lattice = street.lattice().clone();
+                    let (lane_runs_up, way) = match turning {
+                        Some(way) => (!runs_up, way),
+                        None => (runs_up, -direction),
+                    };
+                    let own = lattice.streets(lane_runs_up);
+                    let across =
+                        CrowdLanes::lane_center(own, JUNCTION, CrowdLanes::road_lane(own, way));
+                    let crossing = lattice.cross_streets(lane_runs_up);
+                    let edge = if way > 0.0 {
+                        crossing.end_px(JUNCTION)
+                    } else {
+                        crossing.start_px(JUNCTION)
+                    };
+                    // Coming round, she stands behind where it came from.
+                    let back = if turning.is_none() { 160.0 } else { 0.0 };
+                    let at = world(lane_runs_up, edge + way * (past + back), across);
+                    let said = format!("up {runs_up}, {direction}, {turning:?}, {past}");
+                    let warned = warning_round_a_corner(street, at).expect(&said);
+                    let needs = tuning::required_horn_time(own.road_px());
+                    assert!(warned >= needs, "{said}: {warned} < {needs}");
+                }
+            }
+        }
+    }
 }

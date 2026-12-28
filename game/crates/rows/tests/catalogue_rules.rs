@@ -385,3 +385,37 @@ fn whatever_is_made_after_its_warning_comes_in_with_its_telegraph_spent_and_loud
         );
     }
 }
+
+/// How far from where she steps out a row is refused (`clearance_around_her()`, after the old
+/// `tests/test_events_start_clearance.gd`): one that ends the day further than it reaches her with its field, so that
+/// she never steps out under its mark; one that does not only as far as its body asks, however far it is heard; and
+/// one with neither not at all.
+#[test]
+fn what_ends_the_day_is_kept_off_her_door_by_its_field_and_anything_else_by_its_body() {
+    let rows = catalogue();
+    let (mut deadly_past_its_body, mut heard_past_the_clearance, mut neither) = (0, 0, 0);
+    for row in every(&rows) {
+        let clear = rows::event_rules::clearance_around_her(&row);
+        let body = row.obstructs_within();
+        if row.ends_the_day() {
+            assert!(clear > row.heard_within(), "{}: {clear}", row.id());
+            deadly_past_its_body += i32::from(row.heard_within() > body + tuning::TILE_SIZE as f64);
+        } else if body > 0.0 {
+            assert!(
+                clear > body + tuning::PLAYER_BODY_RADIUS,
+                "{}: {clear}",
+                row.id()
+            );
+            heard_past_the_clearance += i32::from(row.heard_within() > clear);
+        } else {
+            assert_eq!(clear, 0.0, "{}", row.id());
+            neither += 1;
+        }
+    }
+    // The cases are real: a deadly field wider than its body, a harmless one heard past the clearance, and a row with
+    // nothing to stand inside.
+    assert!(
+        deadly_past_its_body > 0 && heard_past_the_clearance > 0 && neither > 0,
+        "{deadly_past_its_body} {heard_past_the_clearance} {neither}"
+    );
+}

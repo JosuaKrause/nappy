@@ -53,6 +53,14 @@ classes, and change nothing of it.
   stand in `crates/the-game/tests/her_walks/answers/`, since holding them takes her step and her slide together. The large
   set is twenty walks of two minutes with drawn keys through two cities; `her/large.sha256` has its checksums.
   `her/ask.sh --help` says how it is run.
+- **`rigs/`** has the old route rig (`--route`) walk days of several cities (`walks.tsv`) and writes down at each step what
+  it was lent (the ground, the plans, the live events, her place and what her slide met, the tasks) and what it did: how she
+  is steered, the places it walks to, its lines in the log; beside the walk its planner is asked for ways and places of
+  drawn ones. It asks too what the old game presses for words of `--walk`, and which it refuses. `rigs/ask.sh --help` says
+  how it is run. The small set stands in `crates/rigs/tests/old_game/answers/`, `rigs/large.sha256` holds the large set's
+  checksums, and `OLD_GAME_ANSWERS` points the test at it.
+- **`slide/touches.gd`** asks the engine for where and off which side single steps of a slide met a thing; the answers
+  stand in `crates/slide/src/tests/old_touches.rs`.
 - **`hints/`** plays walks of the old game (`walks.tsv`) and writes down at each step what its hints were lent (her,
   the view, the live events and what their noise is where it was asked) and what they said: the bubble, what was told
   and the run log's lines. `hints/ask.sh --help` says how it is run. The small set stands in
