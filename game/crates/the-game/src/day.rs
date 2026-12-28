@@ -408,8 +408,7 @@ pub(crate) fn paint_the_ground(
 }
 
 /// What shuts the streets stands on the ground and in the picture, nothing where the walk shuts none; whether the lights burn;
-/// and the paper on the walls. **A walk in the dark puts them out whatever the days before it left**, and on every other the
-/// power is as it was.
+/// and the paper on the walls. The power is the city's for as long as it stands, and the last night has a city of its own.
 pub(crate) fn show_what_is_shut(
     city: &mut City,
     (spec, shuts, is_blacked_out_on_demand): (&DaySpec, Option<&DayStreets>, bool),
@@ -423,10 +422,8 @@ pub(crate) fn show_what_is_shut(
     city.today.close_streets(&city.map, closures, &dug_up);
     city.things
         .close_streets(&city.map, closures, &dug_up, lights_down, &made.pictures);
-    if city.blackout.is_none() || spec.is_dark_from_the_start() {
-        let blackout = Blackout::of(city.now(), spec, is_blacked_out_on_demand);
-        city.blackout = Some(blackout);
-    }
+    let blackout = Blackout::of(city.now(), spec, is_blacked_out_on_demand);
+    city.blackout.get_or_insert(blackout);
     city.paper_the_walls(spec, shuts.and_then(DayStreets::routes), run, trace);
 }
 
