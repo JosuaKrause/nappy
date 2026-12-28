@@ -31,7 +31,6 @@ fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
     let there = sheets();
     for name in FIRST_SHEETS
         .iter()
-        .chain(&LATER_SHEETS)
         .chain(&["mother", "father"])
         .filter(|name| **name != crate::made::LETTERS)
     {
@@ -1002,7 +1001,8 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     assert_eq!(her(&page), stood);
     // Now the parks' and the edge's come too, before she is there.
     let needed = desk.sheets_needed(&page);
-    let later = LATER_SHEETS.iter().chain(&FIRST_SHEETS).chain(&["father"]);
+    let later = ["buildings", "park", "decoration", "garbage", "city_edge"];
+    let later = later.iter().chain(&FIRST_SHEETS).chain(&["father"]);
     assert!(
         later
             .clone()

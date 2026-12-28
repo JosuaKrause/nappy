@@ -1251,6 +1251,7 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
     run
 }
 
+mod days_sheets;
 mod flow;
 mod section;
 #[cfg(test)]
