@@ -65,11 +65,6 @@ impl DayPlan {
         &self.plans[id.0 as usize]
     }
 
-    /// The plan to be given a place, for a row that waited for her walk.
-    pub fn plan_to_place(&mut self, id: PlanId) -> &mut EventPlan {
-        &mut self.plans[id.0 as usize]
-    }
-
     /// Takes one more plan in, drawn or sent while she walks.
     pub fn add(&mut self, plan: EventPlan) -> PlanId {
         self.plans.push(plan);
@@ -78,10 +73,6 @@ impl DayPlan {
 
     pub fn gates(&self) -> &Gates {
         &self.gates
-    }
-
-    pub fn gates_to_move(&mut self) -> &mut Gates {
-        &mut self.gates
     }
 
     pub fn doors(&self) -> &[Vec2] {

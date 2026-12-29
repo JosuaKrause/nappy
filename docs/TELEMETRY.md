@@ -377,6 +377,31 @@ never reached it. A missing or failing
 `window.goatcounter` never raises or prints an engine error: the existence check comes first, and
 the call itself sits inside the page's own `try`/`catch`.
 
+**The new game's page (`game/`) counts on the same site, with the same names and paths**, so the numbers go on in one
+line: `VisitCounter` in `saves-and-counts` sends every name above with the same fields, and its own suite holds the
+names to the old game's answers. What differs is where it is switched on and one thing it adds:
+
+- **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`) once
+  the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`). The release candidate's page, one
+  built with no channel and every page before the switch load nothing, so neither their visit nor anything played on
+  them is counted.
+- **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
+  build, which every page is that is not published, and nothing before the switch.
+- **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
+  names:
+
+| Count | When |
+|---|---|
+| `nappy-fault-<crate>-<file>-<line>` | A panic, named by where it stopped in the source and by nothing of the machine that built the page |
+| `nappy-fault-trap` | The game stops with no panic |
+| `nappy-fault-surface` | The browser takes the drawing surface away and does not give it back, which no place in the source is to blame for by name |
+
+**No fault is counted for a page that did not load, and its visit is**: `count.js` counts the visit on load, whatever
+the program does after, so a visit is no sign that the game loaded. A panic and a lost surface are counted once the
+game's first picture was asked for, and a trap once the program's start has returned, so a browser without WebGL, a
+program that never ran and a surface lost before that picture count no fault.
+
 ## Where the logs are
 
 ```sh
@@ -503,8 +528,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
   `switched routes` stay), `plan regions:`, `plan hint shows left:`, a thought bubble's `obsolete`, `seen` and
   `taken down`, `replaced` or `withheld` lines (the line as it goes up stays), and the second of two
   identical `nerve` lines that name the run's mode.
-- **One kind of line is its own, `page`**: what the page alone knows. A picture that did not load, one no sheet has, what
-  the first picture is drawn from, and the fault that stopped the page before.
+- **Two kinds of line are its own, `page` and `fault`** (their rows stand under "The entry kinds"): what the page alone
+  knows, and what the old game printed as an engine error or warning and played on after.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
 - **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
   `?telemetry=1` is asked of it only from then on.
@@ -765,6 +790,8 @@ is made as the warning goes up, so the first line already knows.
 | `save` | `GameSave` | When the run was written to disk, and whether a day was under way at the time — the only record of the one thing a trace cannot otherwise see, since a closed window and a reopened one are two different runs of the game and not two lines in the same log. Followed by whether the save was kept: on the web, a line when the browser's IndexedDB copy is confirmed ("the browser kept the save") or not ("the browser did not keep the save", with the browser's own error or the timeout); anywhere, a line when the save could not be kept at all ("the save was not kept": the file could not be written, or the page's storage was refused at boot). **Deleting the save file writes the same kind** — "deleted the save" when the file was removed, then on the web "the browser dropped the deleted save" or "the browser did not drop the deleted save" (with the browser's own error or the timeout), and "the deletion was not kept" when the file could not be removed or the page's storage was refused at boot; a deletion with no file to delete writes nothing. A held restart logs its deletion's first line, because it deletes the save before the run log closes; a web deletion's later answer is logged only if a log is open when it arrives, so it may land in the next run's log after the reload |
 | `shot` | `RunSession`, `Telemetry` | **A person requested a screenshot or animation burst** — where she was, what the meters read, which screen was up, and capture start/completion/refusal context. This entry records somebody observing the game |
 | `still` | `StillWatch` | **`--quit-when-still` fired** — she moved once, then held within a few pixels of one spot for the given time. Excludes any frame she is detained (`Stroller.is_detained()`, every `detains_for()` row), a checkpoint hold that outlives the input lock (`CheckpointController.door_holding_her_at()`), or the signalled junction nearest her among those visible on screen showing her red on the main road's own light (`StillWatch.facing_a_red_light()`) — wherever on screen she herself is standing, since a mother who is really stuck is still stuck once the light turns green and the watch catches her then. A held frame restarts the count rather than freezing it, so it cannot fire the instant she is released. Her tile and the nearest live event or vehicle, so the picture that follows has a reason attached to it rather than only a place |
+| `page` | the new game alone: the root's run log (`RunLog`, the-game) | What did the player's browser meet that no rule of play says? A picture that did not load, one no sheet has, what the first picture is drawn from, and the fault that stopped the page before |
+| `fault` | the new game alone: the city's making (`city-making`), the event manager | Did something go wrong that the game played on after? What the old game printed as an engine error or warning: a city no seed near the run's satisfies, a second pedestrian street that found no place, a row that calls in one nobody knows |
 
 ### Reading the meter breakdown
 

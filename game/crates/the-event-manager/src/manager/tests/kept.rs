@@ -534,6 +534,9 @@ fn inside_a_hut_nothing_but_its_toll_charges_her() {
     street.tell(hut, EventWord::StartTheChat);
     let alone = street.manager.living().sources_at(&street.ground, at);
     assert_eq!(alone, [(SourceId::Event(hut), 10.0)]);
+    // The halo goes round what is loud outside as before.
+    let loud = street.manager.living().loud_at(&street.ground, at);
+    assert_eq!(loud, both);
     assert!(street.manager.living().holds_her_alone(at));
     let outside = Vec2::new(200.0, 48.0);
     assert!(!street.manager.living().holds_her_alone(outside));

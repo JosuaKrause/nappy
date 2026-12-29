@@ -382,7 +382,7 @@ macro_rules! around_her {
             her: &$r.her_now,
             rows: &$r.rows,
             sizes: &$r.sizes,
-            routes: &$r.routes,
+            routes: Some(&$r.routes),
             first_days_route: $r.first.as_ref(),
             fires: &$r.fires,
             run: &mut $r.run,

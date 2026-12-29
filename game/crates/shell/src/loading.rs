@@ -31,11 +31,7 @@ impl Loading {
     /// The first thing that is not there, in one line; `None` once all is.
     pub fn sentence(&self) -> Option<String> {
         let part = self.parts.iter().find(|part| part.done < part.of)?;
-        Some(if part.of > 1 {
-            format!("Loading {}, {} of {}", part.what, part.done, part.of)
-        } else {
-            format!("Loading {}", part.what)
-        })
+        Some(rows::texts::loading(part.what, part.done, part.of))
     }
 }
 

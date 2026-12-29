@@ -1,9 +1,10 @@
-//! Carried over from `tests/test_sidewalk_filling.gd`. What it reads off the pictures' pixels (how far each is
-//! drawn past its ground) waits for a part that reads pictures.
+//! Carried over from `tests/test_sidewalk_filling.gd`, with what it reads off the pictures' pixels: how far each is
+//! drawn past the middle of its ground, held against the numbers its row keeps.
 
 use super::*;
+use crate::city_kit::drawn_art::{self, SOLID};
 use crate::test_art;
-use base::tuning;
+use base::{Rect, tuning};
 
 const THINGS: [&str; 5] = [
     "restaurant",
@@ -98,4 +99,61 @@ fn an_ask_hands_out_the_tables_own_row() {
     let row = SidewalkFilling::of("market_stall");
     let drawn = SidewalkFilling::drawn_as(crate::event_def::Look::Stall).expect("it is drawn so");
     assert!(std::ptr::eq(row, drawn));
+}
+
+/// **What the rule at a house's corner reads is what the pictures show** (`reach_along_its_street()`): on every
+/// picture it has, the pixels more than half opaque lie within the reach at both ends of its street, and the reach is
+/// no further than the widest picture's pixels or the body's own ground: at each end on a street running up, at the
+/// further of the two on one running across.
+#[test]
+fn it_reaches_as_far_along_its_street_as_it_is_drawn_and_no_further() {
+    for thing in THINGS {
+        let filling = SidewalkFilling::of(thing);
+        for runs_up in [false, true] {
+            let places = if runs_up {
+                [Place::Left, Place::Right]
+            } else {
+                [Place::Upper, Place::Lower]
+            };
+            // Toward the low end of its street and toward the high one.
+            let mut drawn = Vec2::ZERO;
+            for place in places {
+                if !filling.stands_at(place) {
+                    continue;
+                }
+                for toward in [Vec2::LEFT, Vec2::RIGHT] {
+                    let here = filling.at(place, toward);
+                    let art = drawn_art::picture(&here.picture());
+                    let whole = (0, 0, art.width(), art.height());
+                    let solid = art.rect_within(whole, SOLID + 1).expect("something solid");
+                    let box_ = Rect::at(solid.position - here.middle(), solid.size);
+                    let ends = if runs_up {
+                        Vec2::new(-box_.position.y(), box_.end().y())
+                    } else {
+                        Vec2::new(-box_.position.x(), box_.end().x())
+                    };
+                    drawn = drawn.max(ends);
+                }
+            }
+            let reach = filling.reach_along_its_street(runs_up);
+            let half = filling.half_extents(runs_up, 80.0).x();
+            assert!(
+                drawn.x() <= reach.x() && drawn.y() <= reach.y(),
+                "{thing}, runs up {runs_up}: drawn {drawn:?} past its reach {reach:?}"
+            );
+            // Across a street the row keeps one number for both sides, so the further of the two is what it is
+            // held to.
+            let most = base::floats::maxf(drawn.x(), drawn.y());
+            let widest = if runs_up {
+                drawn
+            } else {
+                Vec2::new(most, most)
+            };
+            assert!(
+                reach.x() <= base::floats::maxf(widest.x(), half)
+                    && reach.y() <= base::floats::maxf(widest.y(), half),
+                "{thing}, runs up {runs_up}: reach {reach:?} past what is drawn {drawn:?} and its ground {half}"
+            );
+        }
+    }
 }

@@ -382,8 +382,10 @@ dependencies = [
 name = "rigs"
 version = "0.1.0"
 dependencies = [
+ "an-event",
  "base",
  "facts",
+ "her",
  "paint",
  "ports",
  "rows",
@@ -412,10 +414,12 @@ name = "runner-and-comparer"
 version = "0.1.0"
 dependencies = [
  "base",
+ "day-flow",
  "facts",
  "paint",
  "ports",
  "rows",
+ "saves-and-counts",
  "the-game",
 ]
 
@@ -452,10 +456,12 @@ dependencies = [
  "picture-tables",
  "ports",
  "resistance",
+ "rigs",
  "routes",
  "rows",
  "seals",
  "street-judge",
+ "the-game",
 ]
 
 [[package]]
@@ -640,6 +646,7 @@ dependencies = [
  "street-judge",
  "street-things",
  "text-and-menus",
+ "the-cordon",
  "the-event-manager",
  "the-run-log",
  "water-and-edge",

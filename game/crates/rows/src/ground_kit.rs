@@ -191,3 +191,6 @@ pub fn tinted_source_of(picture: &str) -> i64 {
         None => source_of(picture),
     }
 }
+
+#[cfg(test)]
+mod tests;

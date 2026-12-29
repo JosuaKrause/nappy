@@ -3,7 +3,8 @@
 //!
 //! The city runs behind two scrims. Only the three buttons and, by a keyboard, a walking key or space begin a
 //! run; a press on the bare screen does nothing. The one option is Hard Mode, shown for a new game, and
-//! pressing it never begins the run. The version in the corner is the shell's.
+//! pressing it never begins the run. The build's version stands small in the lower right corner, where the root
+//! hands one in ([`Title::shows_the_version()`]).
 
 use crate::Pressed;
 use crate::button::{ModeButton, Symbol};
@@ -41,6 +42,12 @@ const CHECK_REACH: f64 = 28.0;
 /// How round the box's corners are, and what the engine's picture of an empty box lays over it.
 const CHECK_CORNER: f64 = 3.0;
 const CHECK_EMPTY: Color = Color::with_alpha(0.0, 0.0, 0.0, 0.29);
+/// The version: its letters, its color, and how far its line's right end and top lie in from the screen's lower right
+/// corner.
+const VERSION_SIZE: f64 = 11.0;
+const VERSION: Color = Color::with_alpha(0.5, 0.48, 0.45, 0.55);
+const VERSION_FROM_THE_RIGHT: f64 = 8.0;
+const VERSION_FROM_THE_FOOT: f64 = 22.0;
 /// The straight pieces a corner is made of.
 const CORNER_PIECES: u32 = 4;
 
@@ -77,6 +84,8 @@ pub struct Title {
     /// A pressed button on its way to begin the run: which, and the pictures left.
     starting: Option<(usize, u8)>,
     can_quit: bool,
+    /// The build's version, empty for none.
+    version: &'static str,
 }
 
 impl Title {
@@ -94,7 +103,13 @@ impl Title {
             since_opened: 0.0,
             starting: None,
             can_quit,
+            version: "",
         }
+    }
+
+    /// The build's version alone, without its commit, which is a developer's number.
+    pub fn shows_the_version(&mut self, version: &'static str) {
+        self.version = version;
     }
 
     pub fn open(&mut self, opens: TitleOpens) {
@@ -318,6 +333,16 @@ impl Title {
                 wide / 2.0,
                 MODE_TOP,
                 Style::plain(22.0, PREMISE),
+            );
+        }
+        if !self.version.is_empty() {
+            let left = wide - VERSION_FROM_THE_RIGHT - paper.width(self.version, VERSION_SIZE);
+            line(
+                list,
+                self.version,
+                left,
+                tall - VERSION_FROM_THE_FOOT,
+                Style::plain(VERSION_SIZE, VERSION),
             );
         }
     }

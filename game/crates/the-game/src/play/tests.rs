@@ -3,11 +3,20 @@
 
 use super::*;
 use crate::tried::{read, table};
+use base::Cell;
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod a_days_ground;
+mod chases;
+mod cordon;
+pub(crate) mod escape;
 mod mornings;
+mod roadblocks;
+mod staged;
 mod tasks;
+mod the_building;
+mod the_same_day_twice;
 mod thoughts;
 pub(crate) mod whole_days;
 
@@ -112,6 +121,11 @@ pub(crate) fn walk(play: &mut Play, way: Vec2, steps: u32) {
     }
 }
 
+/// The last night's errand has gone through.
+pub(crate) fn do_the_sabotage(play: &mut Play) {
+    play.run.resistance_mut().record_the_sabotage();
+}
+
 /// The baby falls asleep with her at home, and the day is settled.
 pub(crate) fn win(play: &mut Play) {
     let map = &play.city().map;
@@ -205,6 +219,25 @@ fn nobody_walks_off_the_edge_of_the_world() {
     walk(&mut play, Vec2::LEFT, 120);
     let west = play.day().her().now().place.x();
     assert!((0.0..40.0).contains(&west), "she stands at {west}");
+}
+
+/// A place off the city's ground is none, off to either side or up or down: she starts at her door, and the walk goes
+/// on.
+#[test]
+fn a_place_that_is_none_leaves_her_at_her_door() {
+    let door = play("").day().her().now().place;
+    for query in [
+        "?at=1e300,1e300",
+        "?at=-20,1000",
+        "?at=1000,1e300",
+        "?tile=1e300,0",
+        "?tile=-1,5",
+        "?tile=5,-1",
+    ] {
+        let mut play = play(query);
+        assert_eq!(play.day().her().now().place, door, "{query}");
+        walk(&mut play, Vec2::LEFT, 2);
+    }
 }
 
 #[test]

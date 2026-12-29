@@ -2,7 +2,7 @@
 //! is settled, and the next one's dawn. Replaces what `src/main.gd` did between two walks.
 
 use super::*;
-use crate::day::walked_ground;
+use crate::day::{Laid, walked_ground};
 use crate::evening::{brief, ending};
 use crate::front::paper;
 use ports::HeldGround;
@@ -54,6 +54,10 @@ impl Play {
             self.evening = Some(ending(&self.run));
             return;
         }
+        if self.day.spec.section_kind() != Section::None {
+            self.open_the_sections_brief();
+            return;
+        }
         self.flow.open_brief(&mut self.told);
         self.evening = Some(brief(&self.run, taken_up));
     }
@@ -63,7 +67,7 @@ impl Play {
         self.owe_a_save(Walk::Nothing);
     }
 
-    fn owe_a_save(&mut self, walk: Walk) {
+    pub(super) fn owe_a_save(&mut self, walk: Walk) {
         let run = Box::new(self.run.clone());
         self.dues.push(Due::Write(walk, run));
     }
@@ -199,7 +203,7 @@ impl Play {
     /// [`StepPart::LedByAScene`].
     pub(super) fn lead_her(&mut self, delta: f64) {
         let mut news = Vec::new();
-        let ground = walked_ground(self.city.now(), &self.day.streets);
+        let ground = walked_ground(self.city.now(), &self.day.streets, &self.day.spec);
         let her = self.day.her.now().clone();
         let flow = &mut self.day.flow;
         let stand_at = flow.lead(
@@ -259,10 +263,14 @@ impl Play {
 
     /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
     /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would. The first day walked has
-    /// them and no other after it.
+    /// them and no other after it, and no section of the escape, which begins with a baby that sleeps.
     pub(super) fn set_the_meters_asked_for(&mut self) {
         let asked = self.config.meters_override();
-        if asked.x() < 0.0 || std::mem::replace(&mut self.has_set_the_meters, true) {
+        let is_in_the_escape = self.day.spec.section_kind() != Section::None;
+        if asked.x() < 0.0
+            || std::mem::replace(&mut self.has_set_the_meters, true)
+            || is_in_the_escape
+        {
             return;
         }
         self.day.baby.set_meters(asked.x(), asked.y());
@@ -284,7 +292,10 @@ impl Play {
     }
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
-    pub(super) fn pause(&self) -> Pause {
+    pub(crate) fn pause(&self) -> Pause {
+        if self.stands_still_behind_a_screen() {
+            return Pause::Still;
+        }
         if self.is_at_the_title {
             return Pause::CityAlone;
         }
@@ -360,9 +371,16 @@ impl Play {
         self.run
             .facts_mut()
             .set_last_day_seconds(end.lasted_seconds());
+        if end.ends_a_section() {
+            self.finish_the_section(&end);
+            return;
+        }
         self.flow.day_ended(&end);
-        // Where the escape follows, the run's section has to be set to the building before this is written, or a game closed
-        // on the evening's screen comes back to day 14. The escape is not on the page yet, and no run on it gets that far.
+        // Before the write, or a game closed on this evening's screen comes back to day 14.
+        if end.continues_into_the_escape() {
+            let building = Section::Building as i64;
+            self.run.facts_mut().set_escape_section(building);
+        }
         if end.ends_the_run() {
             self.dues.push(Due::Clear);
         } else {
@@ -428,9 +446,11 @@ impl Play {
                 self.evening = None;
                 self.begin_the_morning(self.opens_on_a_shot());
             }
+            day_flow::Step::RetrySection => {
+                self.begin_the_section(self.day.spec.section_kind());
+            }
             day_flow::Step::Nothing
             | day_flow::Step::CarryToCheckpoint
-            | day_flow::Step::RetrySection
             | day_flow::Step::RestartRun
             | day_flow::Step::ReloadScene
             | day_flow::Step::RetryAuthored
@@ -456,7 +476,11 @@ impl Play {
         }
         let days = (&mut self.run, &mut self.trace, &mut self.told_at_dawn);
         let further = match self.dawning.take() {
-            None => first_light(&mut self.city, (&self.config, &self.made), (days.0, days.1)),
+            None => first_light(
+                (&mut self.city, &mut self.people),
+                (&self.config, &self.made),
+                (days.0, days.1),
+            ),
             Some(dawning) => go_on_dawning(
                 dawning,
                 (&mut self.city, &mut self.people),
@@ -476,7 +500,9 @@ impl Play {
         }
         let (here, baby) = (self.day.her.now().place, self.day.baby.now());
         let owners: [&dyn ExcitementSources; 2] = [self.events.living(), self.people.sources()];
-        self.halo.step(delta, &owners, &self.city.now(), here, baby);
+        let city = self.city.now();
+        let world = world_of(&self.indoors, &city);
+        self.halo.step(delta, &owners, world, here, baby);
     }
 
     /// She has walked these streets since the title.
@@ -527,7 +553,7 @@ impl Play {
     fn begin_the_next_day(&mut self) {
         if self.dawning.is_none() {
             self.dawning = Some(first_light(
-                &mut self.city,
+                (&mut self.city, &mut self.people),
                 (&self.config, &self.made),
                 (&mut self.run, &mut self.trace),
             ));
@@ -555,7 +581,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
-        self.log_the_walk_that_begins();
+        self.log_the_walk_that_begins(false);
         self.begin_to_think();
         self.begin_the_morning(false);
     }
@@ -569,7 +595,11 @@ pub(super) fn dawn_whole(
     at: Option<Vec2>,
     (clock, opens): (&Rc<dyn WorkClock>, Opens),
 ) -> (Day, Events) {
-    let mut dawning = first_light(city, (config, made), (&mut *run, &mut *trace));
+    let mut dawning = first_light(
+        (&mut *city, &mut *people),
+        (config, made),
+        (&mut *run, &mut *trace),
+    );
     loop {
         let days = (&mut *run, &mut *trace, &mut *told);
         let city = (&mut *city, &mut *people);
@@ -580,14 +610,16 @@ pub(super) fn dawn_whole(
     }
 }
 
-/// The first piece of a dawn: the streets of the day.
+/// The first piece of a dawn: the ground of the day, once yesterday's cordon is down.
 pub(super) fn first_light(
-    city: &mut City,
+    (city, people): (&mut City, &mut People),
     (config, made): (&RunConfig, &Made),
     (run, trace): (&mut RunState, &mut RunTrace),
 ) -> Dawning {
-    let day = DayInTheMaking::begin(city, run, config, made, trace);
-    Dawning::Begun(Box::new(day))
+    let moves = people.lent_to_the_events().moves;
+    city.cordon.come_down(&mut city.today, moves);
+    let day = StreetsInTheMaking::begin(city, run, config, made, trace);
+    Dawning::Painted(Box::new(day))
 }
 
 /// The next piece: what is placed on the day, in many, and she, `at` for another place than her door; the live events round her, what lies on the ground and gives way to them, then who else is out.
@@ -601,6 +633,10 @@ pub(super) fn go_on_dawning(
     // What a dawn orders is ordered to nobody: her day has not begun.
     let (mut orders, told_before) = (HerOrders::new(), told.len());
     let further = match dawning {
+        Dawning::Painted(streets) => match streets.go_on(city, run, made, trace) {
+            Laid::MoreToCome(streets) => Dawning::Painted(streets),
+            Laid::Whole(day) => Dawning::Begun(day),
+        },
         Dawning::Begun(mut day) => {
             if day.go_on(city, run) {
                 Dawning::Begun(day)
@@ -618,6 +654,7 @@ pub(super) fn go_on_dawning(
             let parts = parts.expect("a dawn makes them, and nobody has taken them");
             let mut among = AmongTheOthers {
                 city,
+                building: None,
                 day: &mut day,
                 run,
                 people,
@@ -628,14 +665,47 @@ pub(super) fn go_on_dawning(
                 told: &mut *told,
                 trace,
             };
-            let events = Events::begin(parts, Rc::clone(clock), &mut among);
-            Dawning::Happens(Box::new((*day, events)))
+            let mut events = Events::begin(parts, Rc::clone(clock), &mut among);
+            events.try_out(config, &among.city.rows, among.trace);
+            Dawning::Draws(Box::new((*day, events)))
+        }
+        Dawning::Draws(mut both) => {
+            let (day, events) = &mut *both;
+            let mut among = AmongTheOthers {
+                city,
+                building: None,
+                day,
+                run,
+                people,
+                made,
+                is_she_here: &true,
+                lands: None,
+                orders: &mut orders,
+                told: &mut *told,
+                trace,
+            };
+            if events.draw_a_few_round_her(&mut among) {
+                Dawning::Draws(both)
+            } else {
+                events.stand_round_her(&mut among);
+                Dawning::Happens(both)
+            }
         }
         Dawning::Happens(mut both) => {
             let (day, events) = &mut *both;
-            day.lay(city, run, made, events.plans().plans());
+            day.lay_the_ground(city, run, events.plans().plans());
+            Dawning::Heaped(both)
+        }
+        Dawning::Heaped(both) => {
+            let (day, events) = &*both;
+            day.stand_what_lies_there(city, run, made, events.plans().plans());
+            Dawning::Peopled(both)
+        }
+        Dawning::Peopled(mut both) => {
+            let (day, events) = &mut *both;
             let mut among = AmongTheOthers {
                 city: &mut *city,
+                building: None,
                 day,
                 run,
                 people,
@@ -652,7 +722,29 @@ pub(super) fn go_on_dawning(
             let City { houses, map, .. } = &mut *among.city;
             houses.carry_out(&boards, map, among.run, among.trace);
             events.the_tasks_begin(&mut among);
-            events.draw_round_her_start(&mut among);
+            Dawning::DrawsAhead(both)
+        }
+        Dawning::DrawsAhead(mut both) => {
+            let (day, events) = &mut *both;
+            let mut among = AmongTheOthers {
+                city: &mut *city,
+                building: None,
+                day,
+                run,
+                people,
+                made,
+                is_she_here: &true,
+                lands: None,
+                orders: &mut orders,
+                told: &mut *told,
+                trace,
+            };
+            if events.draw_a_few_round_her_start(&mut among) {
+                let of_the_city = (city.now(), &*city.rows);
+                keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
+                return Dawning::DrawsAhead(both);
+            }
+            events.stand_round_her(&mut among);
             let fronts = events.take_what_the_fronts_do();
             if events.has_moved_a_heap() {
                 city.things
@@ -680,6 +772,7 @@ pub(super) fn go_on_dawning(
         }
         Dawning::Done(both) => Dawning::Done(both),
     };
-    keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+    let of_the_city = (city.now(), &*city.rows);
+    keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
     further
 }

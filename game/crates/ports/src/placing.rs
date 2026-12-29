@@ -406,9 +406,21 @@ pub struct FakeUnit {
 #[derive(Clone, Debug, Default)]
 pub struct FakeDawn {
     pub units: Vec<FakeUnit>,
+    /// Each pair is a unit and the one it waits for: that one is drawn first, as one of two that touch waits for the lower.
+    pub behind: Vec<(UnitId, UnitId)>,
     pub draw_ahead: f64,
     /// How many plans the day had when work was last done.
     pub worked_among: usize,
+}
+
+impl FakeDawn {
+    /// The one `unit` waits for, while that is not drawn.
+    fn waited_for(&self, unit: UnitId) -> Option<UnitId> {
+        let mut behind = self.behind.iter().filter(|(of, _)| *of == unit);
+        behind
+            .find(|(_, before)| !self.units[before.0 as usize].is_drawn)
+            .map(|(_, before)| *before)
+    }
 }
 
 impl DawnsDraw for FakeDawn {
@@ -436,7 +448,8 @@ impl DawnsDraw for FakeDawn {
         self.draw_ahead
     }
     fn next_towards(&self, unit: UnitId) -> UnitId {
-        unit
+        self.waited_for(unit)
+            .map_or(unit, |before| self.next_towards(before))
     }
     fn readiness(&self, unit: UnitId, street: DrawnStreet<'_>) -> Readiness {
         let unit = &self.units[unit.0 as usize];
@@ -479,6 +492,12 @@ impl DawnsDraw for FakeDawn {
         on: &mut GroundAndPlans<'_>,
         book: &mut dyn PlaceBook,
     ) -> Vec<PlanId> {
+        if self.units[unit.0 as usize].is_drawn {
+            return Vec::new();
+        }
+        let mut all = self
+            .waited_for(unit)
+            .map_or_else(Vec::new, |before| self.draw(before, on, book));
         let unit = &mut self.units[unit.0 as usize];
         unit.is_drawn = true;
         let lay = |(place, plan): &(LocationId, EventPlan)| {
@@ -486,7 +505,8 @@ impl DawnsDraw for FakeDawn {
             book.record(*place, Some(id));
             id
         };
-        unit.plans.iter().map(lay).collect()
+        all.extend(unit.plans.iter().map(lay));
+        all
     }
     fn draw_them_all(
         &mut self,

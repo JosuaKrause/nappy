@@ -1,8 +1,10 @@
 //! The game as it is played: a run, its city, the day, and **the order of a step**.
 
-use crate::day::DayInTheMaking;
+use crate::cordon;
+use crate::day::{DayInTheMaking, StreetsInTheMaking};
 use crate::evening::day_over;
 use crate::events::AmongTheOthers;
+use crate::indoors::Indoors;
 use crate::kept_run::{Due, told_of};
 use crate::people::{Streets, seen_from};
 use crate::run_log::{RunLog, Watched};
@@ -10,27 +12,29 @@ use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
 use base::{
-    BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
+    BlockCause, Bucket, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, run_trace,
+    tuning,
 };
 use day_flow::{
-    DayOver, LossFraming, LossView, Mode, Moment, OpeningShot, RunFlow, SceneNews, StepOut,
-    TheLoss, finish_day, what_ended_the_day,
+    DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews,
+    StepOut, TheLoss, finish_day, what_ended_the_day,
 };
-use facts::{CityMap, CityNow, RunState};
+use facts::{CityNow, RunState, WorldMap};
 use figures::ThoughtOverHer;
 use hints::HintWatch;
 use paint::{
     DrawList, Drawn, HaloNow, Harbor, Layer, Look, PictureNow, Pictures, Shape, SheetId, Shine,
-    lay_over_the_grey, light_of_the_day, street_lamps_strength,
+    lay_over_the_grey, light_of_the_day, lit_by_a_blast, street_lamps_strength,
 };
 use ports::{
-    AllThatLands, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
+    AllThatLands, BUILDING_STEP, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
     ExcitementSources, Fronts as _, GroundForTheBaby, HerKeys, HerNow, HerOrder, HerOrders,
     HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
     TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
-use rows::RunConfig;
 use rows::barrier_kit::force_on;
+use rows::{EventCatalogue, RunConfig};
+use screens::BlastLight;
 use slide::BodySlide;
 use std::ops::Range;
 use std::rc::Rc;
@@ -42,6 +46,8 @@ const AHEAD: f64 = 256.0;
 const PIECES_AHEAD: usize = 1;
 
 use flow::{HER_ZOOM, dawn_whole};
+use rows::day_spec::Section;
+use section::{first_section, opening_of, set_out_in};
 
 /// What stands before the first walk.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,6 +56,9 @@ pub enum Opens {
     AtTheTitle,
     /// Her door: a run that went back to its checkpoint goes on in a city that never saw what came after it.
     AtHerDoor,
+    /// The brief of the escape's section the run is in, over a world that stands still: the last day was won, and no title
+    /// comes between the two.
+    AtItsBrief,
     /// Nothing: she is the player's from the first step on.
     OnHerWalk,
 }
@@ -89,6 +98,7 @@ struct Moved {
     camera: bool,
     events: bool,
     crowd: bool,
+    cordon: bool,
 }
 
 impl Moved {
@@ -98,8 +108,8 @@ impl Moved {
             StepPart::CameraDrawnTo => self.camera = true,
             StepPart::Events => self.events = true,
             StepPart::Crowd => self.crowd = true,
+            StepPart::Resistance => self.cordon = true,
             StepPart::Header
-            | StepPart::Resistance
             | StepPart::CarsMakeWay
             | StepPart::Day
             | StepPart::LedByAScene
@@ -233,14 +243,36 @@ pub struct Play {
     dawned_at: Vec2,
     /// The last picture of the day that is over, shown while the next one dawns behind the evening's screen.
     still: Option<DrawList>,
+    /// The escape's building, once she has been in it; the city is lent nothing while she walks there.
+    indoors: Option<Indoors>,
+    /// The light of the bombs over the escape's streets.
+    blast: BlastLight,
+}
+
+/// The ground she walks: the building's while she is in it, else the city's of today.
+fn world_of<'a>(indoors: &'a Option<Indoors>, city: &'a CityNow<'_>) -> &'a dyn WorldMap {
+    match indoors.as_ref().and_then(Indoors::walked) {
+        Some(building) => building,
+        None => city,
+    }
 }
 
 /// How far a dawn is. **It is made in pieces**, so that no picture waits for the whole of it.
 enum Dawning {
+    /// Its ground is painted, and its streets are being laid.
+    Painted(Box<StreetsInTheMaking>),
     /// Its streets stand, and its events are being placed.
     Begun(Box<DayInTheMaking>),
     Planned(Box<Day>),
+    /// Her walk's events have begun, and what stands round her is being drawn.
+    Draws(Box<(Day, Events)>),
     Happens(Box<(Day, Events)>),
+    /// The ground is laid, and what lies there and the parks' people are put up.
+    Heaped(Box<(Day, Events)>),
+    /// They stand, and the resistance's day begins.
+    Peopled(Box<(Day, Events)>),
+    /// What she comes to in her first steps is being drawn.
+    DrawsAhead(Box<(Day, Events)>),
     Laid(Box<(Day, Events)>),
     Done(Box<(Day, Events)>),
 }
@@ -256,8 +288,9 @@ impl EndsTheEventsDay for EndsWithTheDay<'_> {
 }
 
 impl Play {
-    /// The day of `run` it stands on, in its city. The word `at` puts her down at another place than her door for a
-    /// look at it, and `tile` in the middle of a tile, which is how the old game's log names a place.
+    /// The day of `run` it stands on, in its city. For a developer the word `at` puts her down at another place than
+    /// her door for a look at it, and `tile` in the middle of a tile, which is how the old game's log names a place
+    /// ([`words::put_down()`]).
     pub fn begin(
         plays: Plays,
         config: RunConfig,
@@ -267,25 +300,58 @@ impl Play {
         query: &str,
     ) -> Self {
         let mut trace = RunTrace::new();
-        let tile = words::place(query, "tile").map(|tile| Cell::new(tile.x as i32, tile.y as i32));
-        let at = words::place(query, "at").or(tile.map(|tile| city.map.grid().middle_of(tile)));
+        let at = words::put_down(query, &config, &city.map);
         let mut people = People::of(&city.map, &made);
         people.nobody_was_out_for(plays.steps_before);
         let mut told = vec![Told::DayStarted];
-        let (mut day, events) = dawn_whole(
-            (&mut city, &mut people),
-            (&config, &made),
-            (&mut run, &mut trace, &mut told),
-            at,
-            (&plays.clock, plays.opens),
-        );
+        let mut indoors = None;
+        let section = first_section(&config, &run);
+        let (day, events) = if section == Section::None {
+            dawn_whole(
+                (&mut city, &mut people),
+                (&config, &made),
+                (&mut run, &mut trace, &mut told),
+                at,
+                (&plays.clock, plays.opens),
+            )
+        } else {
+            let mut set_out = set_out_in(
+                (section, config.start_escape_at()),
+                (&mut city, &mut people, &mut indoors),
+                (&config, &made),
+                (&mut run, &mut trace, &mut told),
+                &plays.clock,
+            );
+            if let Some(at) = at {
+                let orders = [HerOrder::ResetAt(at, Vec2::DOWN)];
+                set_out.0.her.carry_out(&orders);
+            }
+            set_out
+        };
+        let of_the_run = (run, trace, told);
+        let there = (city, people, indoors);
+        Self::of_a_day(plays, (config, made), of_the_run, there, (day, events))
+    }
+
+    /// The game with a walk begun in it, whoever planned that: a dawn, a section of the escape, or the file of a staged scene.
+    fn of_a_day(
+        plays: Plays,
+        (config, made): (RunConfig, Rc<Made>),
+        (run, trace, told): (RunState, RunTrace, Vec<Told>),
+        (city, people, indoors): (City, People, Option<Indoors>),
+        (mut day, events): (Day, Events),
+    ) -> Self {
+        let section = day.spec.section_kind();
         let dawned_at = day.her.now().place;
         let mut flow = RunFlow::new(false);
+        flow.set_opening(opening_of(&config, section, plays.opens));
         match plays.opens {
             Opens::AtTheTitle => {
                 flow.open_title();
                 day.step_out = None;
             }
+            // Its brief is opened below, once there is a game to say it of.
+            Opens::AtItsBrief => {}
             // Nothing stands before the walk, and the walk has not begun.
             Opens::AtHerDoor => {}
             Opens::OnHerWalk => {
@@ -336,11 +402,18 @@ impl Play {
             stands_aside: !is_on_her_walk,
             has_been_met: is_on_her_walk,
             dawned_at,
+            indoors,
+            blast: BlastLight::default(),
         };
-        play.log_the_walk_that_begins();
+        if play.flow.opening() == Opening::EscapeHandedOver {
+            play.told.push(Told::EscapeBegun);
+        }
+        play.log_the_walk_that_begins(false);
         play.begin_to_think();
+        play.begin_the_night_of_the_bombs();
         match plays.opens {
             Opens::AtTheTitle => {}
+            Opens::AtItsBrief => play.open_the_sections_brief(),
             Opens::AtHerDoor => play.begin_the_morning(false),
             Opens::OnHerWalk => play.set_the_meters_asked_for(),
         }
@@ -386,10 +459,15 @@ impl Play {
         if pause == Pause::No && self.end().is_none() {
             self.run.header_mut().count_a_play_tick();
         }
-        for part in CITY_STEP {
+        let order: &[StepPart] = if self.is_indoors() {
+            &BUILDING_STEP
+        } else {
+            &CITY_STEP
+        };
+        for part in order.iter().copied() {
             let ended = self.end().is_some();
             let runs = if ended && pause == Pause::No {
-                part.still_runs_once_the_day_is_over(Pause::Still)
+                part.still_runs_once_the_day_is_over(self.what_the_end_leaves_going())
             } else {
                 part.steps_under(pause)
             };
@@ -417,11 +495,13 @@ impl Play {
                 self.day.hear(told, city, &mut self.run, &mut self.trace);
                 self.settle_the_day();
                 let turned_home = self.told[told_before..].contains(&Told::ReturnBegan);
-                if turned_home && self.end().is_none() {
+                let is_owed = self.day.spec.owes_her_a_return();
+                if turned_home && is_owed && self.end().is_none() {
                     self.with_the_events(Events::owe_the_return);
                 }
             }
             if self.told.len() > told_before {
+                self.light_what_went_off(told_before);
                 self.with_the_log(|log, watched, _, told, trace| log.hear(watched, told, trace));
             }
         }
@@ -432,8 +512,10 @@ impl Play {
             return;
         }
         // The old game runs them once a frame, behind every part of the step, on the picture the camera has come to.
-        let view = self.crowd_view();
-        self.city.park_people.step(delta, Some(view.drawn));
+        if !self.is_indoors() {
+            let view = self.crowd_view();
+            self.city.park_people.step(delta, Some(view.drawn));
+        }
         self.seconds += delta;
     }
 
@@ -444,6 +526,7 @@ impl Play {
         (keys, at): (HerKeys, Option<&Placed>),
     ) {
         let view = self.crowd_view();
+        let has_tasks = self.day.spec.runs_the_resistance();
         let city = &mut self.city;
         let now = CityNow {
             map: &city.map,
@@ -455,27 +538,35 @@ impl Play {
             StepPart::SolidNearHer => {
                 self.solid.clear();
                 let near = Rect::at(self.day.her.now().place, Vec2::ZERO).grow(REACH);
-                let owners: [&dyn SolidThings; 4] =
-                    [&city.houses, &city.walls, &city.things, &city.dressing];
-                for owner in owners {
-                    owner.solid_within(near, &mut self.solid);
+                match self.indoors.as_ref().and_then(Indoors::walked) {
+                    Some(building) => building.solid_within(near, &mut self.solid),
+                    None => {
+                        let owners: [&dyn SolidThings; 5] = [
+                            &city.houses,
+                            &city.walls,
+                            &city.things,
+                            &city.dressing,
+                            &city.cordon,
+                        ];
+                        for owner in owners {
+                            owner.solid_within(near, &mut self.solid);
+                        }
+                    }
                 }
                 let events = self.events.living();
                 events.solid_within(near, &mut self.solid);
             }
             StepPart::Her => {
                 let her = &mut self.day.her;
+                let world = world_of(&self.indoors, &now);
                 match at {
-                    Some(at) => her.step_to(delta, &keys, &now, &at.her),
-                    None => her.step(delta, &keys, &now, &BodySlide, &self.solid),
+                    Some(at) => her.step_to(delta, &keys, world, &at.her),
+                    None => her.step(delta, &keys, world, &BodySlide, &self.solid),
                 };
             }
             StepPart::Baby => self.step_the_baby(delta),
             StepPart::CameraPlace => match at {
-                Some(at) => self
-                    .day
-                    .her
-                    .note_the_camera_at(at.camera, at.camera_margin),
+                Some(at) => self.day.her.note_the_camera_at(at.camera, at.camera_margin),
                 None => self.day.her.note_the_camera(),
             },
             StepPart::HerOrders | StepPart::CrowdsOrders => {
@@ -505,6 +596,8 @@ impl Play {
                 self.people
                     .step(streets, (her, focus, shot), seen, delta, says);
             }
+            // The escape knows no task: what is asked of the resistance is asked on a day alone.
+            StepPart::Resistance | StepPart::Contact | StepPart::TaskDone if !has_tasks => {}
             StepPart::Resistance => {
                 self.with_the_events(|events, among| events.happen(delta, among));
             }
@@ -514,6 +607,7 @@ impl Play {
                 self.with_the_events(|events, among| events.step(delta, among));
                 self.say_what_the_crowd_gives_her(told_before);
                 self.stand_the_heaps_anew();
+                self.watch_the_vents(delta);
             }
             StepPart::Contact => self.with_the_events(|events, among| events.touch(delta, among)),
             StepPart::TaskDone => self.with_the_events(Events::carry_out_the_touch),
@@ -545,14 +639,22 @@ impl Play {
                     self.carried_out.append(&mut self.orders);
                 }
                 self.run_the_scenes(delta);
+                if self.pause() == Pause::No {
+                    self.blast.step(delta);
+                }
             }
-            StepPart::LedByAScene => self.lead_her(delta),
+            StepPart::LedByAScene => {
+                self.lead_her(delta);
+                self.walk_her_out_of_the_city();
+            }
+            StepPart::BuildingClock => {
+                if let Some(indoors) = &mut self.indoors {
+                    indoors.step(delta);
+                }
+            }
             StepPart::Hints => self.think(delta),
             // The crowd steps it itself, within its own part.
-            StepPart::CarFreeStart
-            // Nobody is there yet who steps in these.
-            | StepPart::BuildingClock
-            | StepPart::ToldIsRead => {}
+            StepPart::CarFreeStart | StepPart::ToldIsRead => {}
             StepPart::Observers => self.see_the_step(delta),
         }
     }
@@ -577,6 +679,7 @@ impl Play {
         let watched = Watched {
             city: &self.city,
             now: self.city.now(),
+            building: self.indoors.as_ref().and_then(Indoors::walked),
             day: &self.day,
             events: &self.events,
             people: &self.people,
@@ -587,14 +690,18 @@ impl Play {
     }
 
     /// A day is planned and she stands where it begins.
-    fn log_the_walk_that_begins(&mut self) {
+    fn log_the_walk_that_begins(&mut self, restarted: bool) {
         self.with_the_log(|log, watched, config, _, trace| {
-            log.a_walk_begins(watched, config, trace);
+            log.a_walk_begins(watched, restarted, config, trace);
         });
     }
 
-    /// [`StepPart::Observers`].
+    /// [`StepPart::Observers`]. The log looks round her once she is the player's: a morning's steps are none of her walk, and
+    /// what is told in them it hears all the same.
     fn see_the_step(&mut self, delta: f64) {
+        if self.pause() != Pause::No {
+            return;
+        }
         self.with_the_log(|log, watched, _, told, trace| log.see(watched, told, delta, trace));
     }
 
@@ -610,7 +717,7 @@ impl Play {
         let brings_somebody = self
             .city
             .step_the_posters(delta, her, seen, &mut self.run, says);
-        if brings_somebody {
+        if brings_somebody && self.day.spec.sends_a_pursuer_for_a_torn_poster() {
             self.with_the_events(Events::send_a_pursuer);
         }
     }
@@ -618,15 +725,19 @@ impl Play {
     fn step_the_baby(&mut self, delta: f64) {
         let city = self.city.now();
         let her = self.day.her.now();
-        let ground = GroundForTheBaby::of_the_city(
-            city,
-            her.place,
-            self.run.resistance().is_carrying_package(),
-        );
+        let ground = match self.indoors.as_ref().filter(|_| self.is_indoors()) {
+            Some(indoors) => indoors.ground_for_the_baby(her.place),
+            None => GroundForTheBaby::of_the_city(
+                city,
+                her.place,
+                self.run.resistance().is_carrying_package(),
+            ),
+        };
+        let world = world_of(&self.indoors, &city);
         let baby = &mut self.day.baby;
         let mut sources: [&mut dyn ExcitementSources; 2] =
             [self.events.living_mut(), self.people.sources_mut()];
-        baby.step(delta, her, &city, &ground, &mut sources, &mut self.told);
+        baby.step(delta, her, world, &ground, &mut sources, &mut self.told);
         let is_awake = baby.now().state == base::BabyState::Awake;
         self.day.her.hear_of_the_baby(is_awake, baby.cue());
     }
@@ -681,6 +792,7 @@ impl Play {
         let told_before = self.told.len();
         let mut among = AmongTheOthers {
             city: &mut self.city,
+            building: self.indoors.as_mut().and_then(Indoors::walked_mut),
             day: &mut self.day,
             run: &mut self.run,
             people: &mut self.people,
@@ -693,7 +805,8 @@ impl Play {
         };
         call(&mut self.events, &mut among);
         let days = (&mut self.run, &mut self.trace);
-        keep_for_the_days_to_come(days, &self.city.map, &self.told[told_before..]);
+        let told = &self.told[told_before..];
+        keep_for_the_days_to_come(days, (self.city.now(), &*self.city.rows), told);
     }
 
     fn stand_the_heaps_anew(&mut self) {
@@ -755,6 +868,11 @@ impl Play {
         (self.run, self.log)
     }
 
+    /// Whether this run writes its log.
+    pub(crate) fn keeps_a_log(&self) -> bool {
+        self.log.is_open()
+    }
+
     /// The log of this run, for what the page alone knows.
     pub fn log_mut(&mut self) -> &mut RunLog {
         &mut self.log
@@ -773,7 +891,9 @@ impl Play {
     pub fn see_what_lands(&mut self) {
         let (her, baby) = (self.day.her.now(), self.day.baby.now());
         let sources: [&dyn ExcitementSources; 2] = [self.events.living(), self.people.sources()];
-        self.lands = Some(all_that_lands(&sources, &self.city.now(), her, baby));
+        let city = self.city.now();
+        let world = world_of(&self.indoors, &city);
+        self.lands = Some(all_that_lands(&sources, world, her, baby));
     }
 
     /// Everybody on the street, and those of them in the picture.
@@ -791,7 +911,7 @@ impl Play {
     }
 
     /// What the crowd takes for seen: the picture of the camera as it was noted last.
-    fn crowd_view(&self) -> CrowdView {
+    pub fn crowd_view(&self) -> CrowdView {
         seen_from(self.looks_at())
     }
 
@@ -813,6 +933,9 @@ impl Play {
             return &mut self.list;
         }
         self.see_what_lands();
+        if self.is_indoors() {
+            return self.draw_the_building(between);
+        }
         let looks = self.view(between);
         let hers = drawn_at(self.moved.her, between);
         self.shut_the_door_behind_her(hers);
@@ -820,7 +943,6 @@ impl Play {
         let of_the_crowd = drawn_at(self.moved.crowd, between);
         let shows_her = !self.is_at_the_title;
         let glows = self.rims_now();
-        let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
         let list = &mut self.list;
         let (city, day, made) = (&mut self.city, &self.day, &*self.made);
         let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
@@ -829,7 +951,10 @@ impl Play {
         list.begin(PictureNow {
             view,
             seconds: self.seconds,
-            light: light_of_the_day(left, self.run.current_act()),
+            light: lit_by_a_blast(
+                light_of_the_day(left, self.run.current_act()),
+                self.blast.light(),
+            ),
             daylight: left,
             lamps: street_lamps_strength(left, city.has_power()),
             is_powered: city.has_power(),
@@ -886,12 +1011,28 @@ impl Play {
         if !self.config.leaves_out_the_crowd() {
             self.people.draw(of_the_crowd, &glows, made, list);
         }
+        cordon::draw(
+            &city.cordon,
+            drawn_at(self.moved.cordon, between),
+            made,
+            list,
+        );
         self.cast = [
             of_the_street,
             of_the_day.clone(),
             of_the_day.end..list.drawn().len(),
         ];
         list.count_as(DrawKind::Other);
+        self.draw_the_end_of_the_day(view, [of_the_events, of_the_crowd]);
+        self.draw_the_black_of_a_door();
+        &mut self.list
+    }
+
+    /// What the flow lays over the world, `view` of it in the picture: the morning's cover, the beat on a loss with the colors of what caused it,
+    /// and the grey behind a loss's screen. The events and the crowd are drawn at these places between two steps.
+    fn draw_the_end_of_the_day(&mut self, view: Rect, [of_the_events, of_the_crowd]: [f64; 2]) {
+        let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
+        let (list, day, made) = (&mut self.list, &self.day, &*self.made);
         day.flow.draw(view, screen, list);
         // What ended the day keeps its colors while all round it is grey.
         if let Some(cause) = day.flow.loss_marks().and_then(|marks| marks.cause) {
@@ -924,7 +1065,6 @@ impl Play {
             };
             list.add(Drawn::new(Layer::Overhead, 0.0, Shape::Filled(view)).shining(grey));
         }
-        list
     }
 
     /// The rims of this picture; in the beat on a loss the cause's alone, full and white.
@@ -949,6 +1089,7 @@ impl Play {
         let of = Watched {
             city: &self.city,
             now: self.city.now(),
+            building: self.indoors.as_ref().and_then(Indoors::walked),
             day: &self.day,
             events: &self.events,
             people: &self.people,
@@ -983,6 +1124,9 @@ impl Play {
 
     /// Works out a little of what lies round the picture, so that none has to wait for it. How many pieces it did.
     pub fn work_ahead(&mut self) -> usize {
+        if self.is_indoors() {
+            return 0;
+        }
         let around = seen_from(self.looks_at()).shown.grow(AHEAD);
         let (city, made) = (&mut self.city, &*self.made);
         let done = city.shades.work_ahead(around, PIECES_AHEAD);
@@ -996,7 +1140,24 @@ impl Play {
     /// The sheets the picture at this place is drawn from, for the start, which waits for them.
     pub fn sheets_in_view(&mut self) -> Vec<SheetId> {
         let made = Rc::clone(&self.made);
-        self.draw(1.0).sheets(&made.pictures)
+        let mut sheets = self.draw(1.0).sheets(&made.pictures);
+        // She is not drawn behind a title, and is the first thing a player looks for once it is left. And a door is a cut:
+        // whatever lies behind any of them has to be here before she sets out.
+        let hers = self.sheets_of_her();
+        for sheet in hers.into_iter().chain(self.sheets_of_the_building()) {
+            if !sheets.contains(&sheet) {
+                sheets.push(sheet);
+            }
+        }
+        sheets
+    }
+
+    /// The sheets she is drawn from as she is made for this walk, with the stroller or with the baby on her arm.
+    fn sheets_of_her(&mut self) -> Vec<SheetId> {
+        let (made, her) = (&*self.made, self.day.her.seen());
+        self.ahead.begin(self.list.now());
+        made.her.draw(her, 1.0, &made.pictures, &mut self.ahead);
+        self.ahead.sheets(&made.pictures)
     }
 
     /// The sheets everything that is live is drawn from as it is now, in the picture or not. It comes into the world long
@@ -1009,6 +1170,10 @@ impl Play {
         });
         let pictures = &self.made.pictures;
         self.events.draw(1.0, &[], pictures, &mut self.ahead);
+        match self.indoors.as_ref().filter(|here| here.walked().is_some()) {
+            Some(indoors) => indoors.draw(pictures, &mut self.ahead),
+            None => cordon::draw(&self.city.cordon, 1.0, &self.made, &mut self.ahead),
+        }
         self.ahead.sheets(pictures)
     }
 
@@ -1018,6 +1183,11 @@ impl Play {
 
     pub fn people(&self) -> &People {
         &self.people
+    }
+
+    /// The ground she walks: the building's while she is in it, else the city's of today.
+    pub fn read_her_ground<R>(&self, read: impl FnOnce(&dyn WorldMap) -> R) -> R {
+        read(world_of(&self.indoors, &self.city.now()))
     }
 
     pub fn day(&self) -> &Day {
@@ -1059,17 +1229,27 @@ const BURNT: &str = "burnt_shell";
 /// ashes from the next morning on.
 fn keep_for_the_days_to_come(
     (run, trace): (&mut RunState, &mut RunTrace),
-    map: &CityMap,
+    (city, rows): (CityNow<'_>, &EventCatalogue),
     told: &[Told],
 ) {
     for told in told {
         match told {
             Told::ScarLeft(kind, place) => {
+                let mut leaves_it = rows.all().iter().filter(|row| row.scar_id() == *kind);
+                let by = leaves_it.next().map_or("", |row| row.id());
+                let at = run_trace::tile(city.world_to_tile(*place));
+                trace.note("scar", format!("{kind} left at {at} by {by}"));
                 run.add_scar(kind, *place);
                 if *kind == BURNT {
-                    let (day, block) = (run.day(), map.block_at(*place));
+                    let (day, block) = (run.day(), city.map.block_at(*place));
                     let arcs = run.attempt_spend_mut().block_arcs_mut();
-                    arcs.apply_cause(map.plans_by_block(), block, BlockCause::Fire, day, trace);
+                    arcs.apply_cause(
+                        city.map.plans_by_block(),
+                        block,
+                        BlockCause::Fire,
+                        day,
+                        trace,
+                    );
                 }
             }
             Told::OneShotSpent(row) => run.attempt_spend_mut().consume_one_shot(row),
@@ -1089,7 +1269,8 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
         "mother" => run.header_mut().set_parent_is_father(false),
         _ => {}
     }
-    if config.day_override() > 0 {
+    // The escape on demand is a run of its own on its first day, whatever day is asked for.
+    if config.day_override() > 0 && !config.starts_in_the_escape() {
         run.header_mut().set_day(config.day_override());
     }
     if config.asks_for_hard_mode() {
@@ -1107,5 +1288,10 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
 }
 
 mod flow;
+mod section;
+mod staged;
+pub use staged::{
+    Actor, CrowdOfAScene, OnAScene, SceneBegins, SceneDawn, Staged, StagedEvent, Stages,
+};
 #[cfg(test)]
 pub(crate) mod tests;

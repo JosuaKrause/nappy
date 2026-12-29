@@ -16,6 +16,11 @@ what is on them.
   of the modelled figures and the outlines of what stands on roofs. The sizes themselves are left out,
   since the table has them.
 
+It puts the icon (`icon.png`) beside them, and into `index.html` the visit counter's script where the page
+may count: built as the release (`NAPPY_CHANNEL=release`, the variable the program was built with) and
+once the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`, read from its
+source). Every other page, the release candidate's among them, has no counter and sends nothing.
+
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only
 when it runs. Then every file but `index.html` gets a name that carries what is in it, the program's
 too, and `index.html` is told which: a browser never lays a file of one version beside those of another
@@ -30,6 +35,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -42,16 +48,30 @@ ROOT = Path(__file__).resolve().parent.parent
 BAKED = ROOT / "build" / "bake-without-godot"
 PACKED = ROOT / "build" / "page-sheets"
 SIZES = ROOT / "game" / "crates" / "rows" / "data" / "picture_sizes.json"
+HANDS = ROOT / "assets" / "cordon_hands.json"
 # The sheet of letters and the table of it that the program carries (`game/crates/text-and-menus`).
 LETTERS = "letters"
 CARRIED = ROOT / "game" / "crates" / "text-and-menus" / "src" / "letter_sheet" / "letters.txt"
 LICENSE = ROOT / "game" / "fonts" / "open-sans" / "OFL.txt"
+ICON = ROOT / "icon.png"
+# Where the program says whether the new game has taken the old one's place.
+SWITCH = ROOT / "game" / "crates" / "base" / "src" / "build_info.rs"
 # What of the packing changes a packed file, so that another way of packing finds none of the old ones.
 WAY = "lossless-exact-q100-m6"
 
 # Where index.html (game/crates/shell/page/) has the files that are asked for ahead, and what the root's `FILES` are.
 MARK = "<!-- the game's own files -->"
 ASKED_AHEAD = ("pictures.txt",)
+# Where it has the counter's script, and that script: the old game's page's own (export_presets.cfg,
+# html/head_include). GoatCounter's count.js counts the visit under the page's host and path and takes the game's
+# events; under ?debug=1 none of it is loaded, and count.js itself counts nothing on this machine.
+COUNTED = "<!-- the visit counter -->"
+COUNTER = (
+    "<script>if (!/[?&]debug=1(&|$)/.test(location.search)) { window.goatcounter = {path: function () "
+    "{ return location.host + location.pathname }}; var counter = document.createElement('script'); "
+    "counter.async = true; counter.dataset.goatcounter = 'https://nappy.goatcounter.com/count'; "
+    "counter.src = 'https://gc.zgo.at/count.js'; document.head.appendChild(counter) }</script>"
+)
 # Where it has the names the files lie under.
 NAMES = '<script type="application/json" id="names">{}</script>'
 
@@ -67,9 +87,9 @@ def pack(sheet: Path) -> tuple[str, Path]:
     return sheet.stem, packed
 
 
-def with_the_rest(table: str, sizes: dict[str, Any]) -> str:
-    """The bake's table, and under it what else is known of the pictures."""
-    rest = {**sizes, "pictures": {}}
+def with_the_rest(table: str, sizes: dict[str, Any], hands: dict[str, Any]) -> str:
+    """The bake's table, and under it what else is known of the pictures, the cordon's officers' hands with it."""
+    rest = {**sizes, "pictures": {}, "cordon_hands": hands}
     return f"{table}rest\n{json.dumps(rest, separators=(',', ':'))}\n"
 
 
@@ -80,6 +100,22 @@ def ask_ahead(index: Path) -> None:
     if text.count(MARK) != 1:
         raise ValueError(f"{index} has no place for the files that are asked for ahead")
     index.write_text(text.replace(MARK, "\n".join(line.format(name) for name in ASKED_AHEAD)))
+
+
+def has_taken_over(source: str) -> bool:
+    """Whether the program's source says that the new game has taken the old one's place."""
+    said = re.findall(r"^pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = (true|false);$", source, re.MULTILINE)
+    if len(said) != 1:
+        raise ValueError(f"{SWITCH} does not say once whether the new game has taken over")
+    return bool(said[0] == "true")
+
+
+def count_the_visits(index: Path, channel: str | None, taken_over: bool) -> None:
+    """Puts the counter's script into the release's page from the switch on, and takes its mark from every other."""
+    text = index.read_text()
+    if text.count(COUNTED) != 1:
+        raise ValueError(f"{index} has no place for the visit counter")
+    index.write_text(text.replace(COUNTED, COUNTER if taken_over and channel == "release" else ""))
 
 
 def name_by_content(into: Path) -> dict[str, str]:
@@ -123,9 +159,13 @@ def main() -> int:
         )
         return 1
     shutil.copyfile(LICENSE, into / "letters-license.txt")
+    shutil.copyfile(ICON, into / "icon.png")
+    count_the_visits(into / "index.html", os.environ.get("NAPPY_CHANNEL"), has_taken_over(SWITCH.read_text()))
     regions = json.loads((BAKED / "regions.json").read_text())
     baked = (BAKED / "pictures.txt").read_text()
-    (into / "pictures.txt").write_text(with_the_rest(baked, json.loads(SIZES.read_text())))
+    (into / "pictures.txt").write_text(
+        with_the_rest(baked, json.loads(SIZES.read_text()), json.loads(HANDS.read_text()))
+    )
     ask_ahead(into / "index.html")
     (into / "sheets").mkdir(exist_ok=True)
     PACKED.mkdir(parents=True, exist_ok=True)

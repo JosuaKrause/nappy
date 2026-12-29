@@ -7,13 +7,13 @@
 //   tools/game.sh page
 //   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--pictures FOLDER]
 //
-// It serves game/target/page/game itself, on a port the system gives, and needs nothing but Node 22 or later.
+// It serves game/target/page/game itself (serve.mjs), on a port the system gives, and needs nothing but Node 22 or later.
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { servePage } from './serve.mjs';
 
 const USAGE = `usage: node kept.mjs [--help|-h] --browser CHROME [--pictures FOLDER]
 
@@ -31,19 +31,13 @@ if (!asked.browser) { console.error(`kept.mjs: --browser is missing\n${USAGE}`);
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const page = join(root, 'target/page/game');
 const [oldDatabase] = JSON.parse(await readFile(join(root, 'recordings/shell/old-database.json'), 'utf8'));
-const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', txt: 'text/plain' };
-const server = createServer(async (request, answer) => {
-  const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
-  try {
-    const file = await readFile(join(page, name.replaceAll('..', '')));
-    answer.writeHead(200, { 'content-type': KINDS[name.split('.').pop()] ?? 'image/webp', 'cache-control': 'no-store' }).end(file);
-  } catch { answer.writeHead(404).end(); }
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const here = `http://127.0.0.1:${server.address().port}`;
+const server = await servePage(page);
+const here = server.address;
 
 const SAVE = 'nappy-rust-trial/save';
 const EARLIER = 'nappy-rust/save';
+// A page built as the release candidate keeps a save of its own, under this name in place of the other.
+const CANDIDATE_SAVE = `${SAVE}-rc`;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let held = 0;
 const holds = (what, is, found = '') => { if (!is) throw new Error(`does not hold: ${what} ${found}`); held += 1; console.log(`  holds: ${what}`); };
@@ -101,7 +95,7 @@ try {
       await wait(250);
     };
     const save = async () => {
-      const text = await ask(`localStorage.getItem(${JSON.stringify(SAVE)})`);
+      const text = await ask(`localStorage.getItem(${JSON.stringify(SAVE)}) ?? localStorage.getItem(${JSON.stringify(CANDIDATE_SAVE)})`);
       return text === null ? null : JSON.parse(text);
     };
     return {
@@ -156,7 +150,7 @@ try {
   await one.picture('1-a-new-run');
   holds('a page that is only looked at keeps nothing', (await one.save()) === null);
   const fault = await one.ask('window.nappyFaultName');
-  holds("a fault would be kept under the trial's own name", fault === 'nappy-rust-trial/fault', fault);
+  holds("a fault would be kept under the trial's own name", [SAVE, CANDIDATE_SAVE].some((name) => fault === name.replace('save', 'fault')), fault);
   await one.walkOut(isUnderWay(one));
   await one.picture('2-she-walks-and-it-is-kept');
   const first = await one.save();
@@ -178,7 +172,7 @@ try {
   // The run's log lies beside the save, in pieces.
   const LOGS = SAVE.replace('save', 'nappy-log-');
   const keys = await one.ask(`JSON.stringify(Object.keys(localStorage).filter((name) => !name.startsWith(${JSON.stringify(LOGS)})).sort())`);
-  holds('nothing but the log is kept under any other name', keys === JSON.stringify([SAVE, EARLIER]), keys);
+  holds('nothing but the log is kept under any other name', [SAVE, CANDIDATE_SAVE].some((name) => keys === JSON.stringify([name, EARLIER])), keys);
   holds('what an earlier try left is as it was', (await one.ask(`localStorage.getItem(${JSON.stringify(EARLIER)})`)) === 'an earlier try');
 
   const { browserContextId } = await call('Target.createBrowserContext');
