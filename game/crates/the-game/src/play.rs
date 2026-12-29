@@ -238,6 +238,8 @@ pub struct Play {
     stands_aside: bool,
     /// She has walked these streets since the title: from then on the crowd knows where she is.
     has_been_met: bool,
+    /// How many days have begun in this city after the one it opened on, the same day begun again among them.
+    days_begun: u32,
     /// Where she stood as the day dawned. The crowd's streets lie round it until she is met or a shot leads them: she is
     /// taken inside for the morning, and nobody on the street goes with her.
     dawned_at: Vec2,
@@ -401,6 +403,7 @@ impl Play {
             is_at_the_title: plays.opens == Opens::AtTheTitle,
             stands_aside: !is_on_her_walk,
             has_been_met: is_on_her_walk,
+            days_begun: 0,
             dawned_at,
             indoors,
             blast: BlastLight::default(),
@@ -937,18 +940,11 @@ impl Play {
             return self.draw_the_building(between);
         }
         let looks = self.view(between);
-        let hers = drawn_at(self.moved.her, between);
-        self.shut_the_door_behind_her(hers);
-        let of_the_events = drawn_at(self.moved.events, between);
-        let of_the_crowd = drawn_at(self.moved.crowd, between);
-        let shows_her = !self.is_at_the_title;
-        let glows = self.rims_now();
-        let list = &mut self.list;
-        let (city, day, made) = (&mut self.city, &self.day, &*self.made);
+        self.shut_the_door_behind_her(drawn_at(self.moved.her, between));
+        let (city, left) = (&self.city, self.day.left());
         let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
         let view = Rect::at(looks.center - half, half * 2.0);
-        let left = day.left();
-        list.begin(PictureNow {
+        self.list.begin(PictureNow {
             view,
             seconds: self.seconds,
             light: lit_by_a_blast(
@@ -959,6 +955,25 @@ impl Play {
             lamps: street_lamps_strength(left, city.has_power()),
             is_powered: city.has_power(),
         });
+        let mut list = std::mem::take(&mut self.list);
+        self.cast = self.write_the_city(between, &mut list);
+        self.list = list;
+        let of_the_events = drawn_at(self.moved.events, between);
+        let of_the_crowd = drawn_at(self.moved.crowd, between);
+        self.draw_the_end_of_the_day(view, [of_the_events, of_the_crowd]);
+        self.draw_the_black_of_a_door();
+        &mut self.list
+    }
+
+    /// Everything of the city that shows in the view of `list`, `between` the last two steps, and the lines of it the things
+    /// of the street, the events and the crowd wrote.
+    fn write_the_city(&mut self, between: f64, list: &mut DrawList) -> [Range<usize>; 3] {
+        let hers = drawn_at(self.moved.her, between);
+        let of_the_events = drawn_at(self.moved.events, between);
+        let of_the_crowd = drawn_at(self.moved.crowd, between);
+        let shows_her = !self.is_at_the_title;
+        let glows = self.rims_now();
+        let (city, day, made) = (&mut self.city, &self.day, &*self.made);
         list.show_carets(day.flow.loss_marks().is_none());
         list.count_as(DrawKind::Scenery);
         city.ground.draw(
@@ -1017,15 +1032,9 @@ impl Play {
             made,
             list,
         );
-        self.cast = [
-            of_the_street,
-            of_the_day.clone(),
-            of_the_day.end..list.drawn().len(),
-        ];
+        let of_the_people = of_the_day.end..list.drawn().len();
         list.count_as(DrawKind::Other);
-        self.draw_the_end_of_the_day(view, [of_the_events, of_the_crowd]);
-        self.draw_the_black_of_a_door();
-        &mut self.list
+        [of_the_street, of_the_day, of_the_people]
     }
 
     /// What the flow lays over the world, `view` of it in the picture: the morning's cover, the beat on a loss with the colors of what caused it,

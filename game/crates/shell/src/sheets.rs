@@ -63,6 +63,9 @@ pub trait DaySheets {
     /// The day that begins needs these, and they are held until another day says otherwise. They are fetched a few at a
     /// time, in this order, whether or not anybody names them.
     fn need(&mut self, sheets: &[SheetId], now: f64);
+    /// The day needs what was asked for last and no more: whatever else is held goes, but for what the picture that still
+    /// stands is drawn from, which goes a while after nobody names it any more.
+    fn let_go_of_the_rest(&mut self);
     /// The picture at `now` draws from these, which are fetched at once. A number no file answers to is passed over.
     fn name(&mut self, sheets: &[SheetId], now: f64);
     /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told. What is
@@ -71,6 +74,9 @@ pub trait DaySheets {
     /// How many of those the day needs did not come, of which it says so: the start waits for none of these, since what
     /// stands on one is only not drawn until it is there.
     fn missing(&self) -> usize;
+    /// How many pieces of those the day needs have come, so that whoever waits knows a slow line from a silent one. None
+    /// of a sheet is counted any more once it failed twice, until it is here.
+    fn pieces(&self) -> u32;
     /// What went wrong since the last call, a line each, for the log.
     fn take_problems(&mut self) -> Vec<String>;
 }
@@ -85,6 +91,7 @@ pub struct Sheets {
     named_at: Vec<f64>,
     /// How often it was refused since it was here last: above nothing it is missing, asked for again or not.
     refused: Vec<u32>,
+    pieces: Vec<u32>,
     /// Held whether or not they are named: a day that is being made ready.
     needed: Vec<SheetId>,
     /// Held from the start to the end: the noise the card reads beside the sheets.
@@ -101,6 +108,7 @@ impl Sheets {
             is: vec![Is::Away; files.len()],
             named_at: vec![f64::NEG_INFINITY; files.len()],
             refused: vec![0; files.len()],
+            pieces: vec![0; files.len()],
             files,
             ..Self::default()
         }
@@ -125,6 +133,16 @@ impl Sheets {
                 *is = Is::Away;
                 self.orders.push(SheetOrder::LetGo(sheet));
             }
+        }
+    }
+
+    /// A piece of its file came.
+    pub(crate) fn a_piece_came(&mut self, sheet: SheetId) {
+        let line = usize::from(sheet.0);
+        if let Some(pieces) = self.pieces.get_mut(line)
+            && self.refused[line] == 0
+        {
+            *pieces = pieces.wrapping_add(1);
         }
     }
 
@@ -196,14 +214,20 @@ impl Sheets {
     }
 
     /// Asks for what the day needs and is due, in the day's order, while few enough are on their way: nobody else would
-    /// before she stands where one is drawn.
+    /// before she stands where one is drawn. **Those never asked for go before those that failed**: else a few of which
+    /// nothing comes would hand the places to each other, and the rest would never have a turn.
     fn ask_for_the_needed(&mut self, now: f64) {
         let mut coming = self.now().coming;
-        for at in 0..self.needed.len() {
-            let sheet = self.needed[at];
-            if coming < AT_ONCE && self.is_due(sheet, now) {
-                self.name(&[sheet], now);
-                coming += 1;
+        for has_failed in [false, true] {
+            for at in 0..self.needed.len() {
+                let sheet = self.needed[at];
+                if coming < AT_ONCE
+                    && self.is_missing(sheet) == has_failed
+                    && self.is_due(sheet, now)
+                {
+                    self.name(&[sheet], now);
+                    coming += 1;
+                }
             }
         }
     }
@@ -238,13 +262,22 @@ impl Sheets {
 
 impl DaySheets for Sheets {
     fn need(&mut self, sheets: &[SheetId], now: f64) {
-        self.needed = sheets.to_vec();
-        for sheet in sheets {
+        // What was needed so far may be needed again in a moment, by the day behind a title.
+        let before = std::mem::replace(&mut self.needed, sheets.to_vec());
+        for sheet in sheets.iter().chain(&before) {
             if let Some(at) = self.named_at.get_mut(usize::from(sheet.0)) {
                 *at = now;
             }
         }
         self.ask_for_the_needed(now);
+    }
+
+    fn let_go_of_the_rest(&mut self) {
+        for (line, named_at) in self.named_at.iter_mut().enumerate() {
+            if !self.needed.contains(&SheetId(line as u16)) {
+                *named_at = f64::NEG_INFINITY;
+            }
+        }
     }
 
     fn name(&mut self, sheets: &[SheetId], now: f64) {
@@ -272,6 +305,12 @@ impl DaySheets for Sheets {
     fn missing(&self) -> usize {
         let needed = self.needed.iter().chain(&self.always);
         needed.filter(|sheet| self.is_missing(**sheet)).count()
+    }
+
+    fn pieces(&self) -> u32 {
+        let of = |sheet: &SheetId| self.pieces.get(usize::from(sheet.0)).copied();
+        let pieces = self.needed.iter().filter_map(of);
+        pieces.fold(0, u32::wrapping_add)
     }
 
     fn take_problems(&mut self) -> Vec<String> {

@@ -151,3 +151,26 @@ fn the_door_the_shot_waits_for_holds_a_still_car_off_longer() {
     assert!(shot.way(0.0).lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
     assert!(!shot.way(2.0).lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
 }
+
+/// Whoever waits for what the way back shows waits before the step that begins it, and not again.
+#[test]
+fn it_starts_back_in_one_step_and_no_other() {
+    let mut shot = shot();
+    let mut starts = Vec::new();
+    for step in 0..100 {
+        let stood = shot.looks_at();
+        if shot.starts_back_in(0.125) {
+            starts.push(step);
+            assert_eq!(stood, at(0.0, 0.0));
+            assert!(shot.starts_back_in(0.125), "asked twice, answered twice");
+            shot.step(0.125);
+            assert_ne!(shot.looks_at(), stood);
+        } else {
+            shot.step(0.125);
+        }
+    }
+    assert_eq!(starts, [24], "after 3 s of rest");
+    let mut cut = self::shot();
+    cut.cut_to_her_door();
+    assert!(!cut.starts_back_in(0.125));
+}

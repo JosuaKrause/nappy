@@ -8,8 +8,10 @@ use saves_and_counts::Walk;
 
 /// The sheet of the hanging load of the crane that shuts a street, which stands on day 5 and not on day 4.
 const CRANE: &str = "crane_load";
-/// One that every day asks for and no first picture of these tests shows.
-const UNSEEN: &str = "vehicle_riot_van";
+/// One that both days ask for and no first picture of these tests shows.
+const UNSEEN: &str = "vehicle_repair_van";
+/// The most a day waits for a line that sends nothing, in pictures of these tests, which are 20 ms apart.
+const TWENTY_SECONDS: u32 = 1000;
 
 /// The day is won at once: she is at her door with a sleeping baby.
 const WON_AT_ONCE: &str = "day=4&meters=100,0";
@@ -41,11 +43,13 @@ fn the_next_days_sheets_are_asked_for_behind_the_screen_before_it() {
     });
     desk.show(&mut page, 1, 0.0, &[]);
     assert!(is_needed(&desk, &page, CRANE));
+    let asked = desk.sheets.needed.len();
+    assert_eq!(desk.sheets.let_go_at.last(), Some(&asked), "the rest goes");
     assert_eq!(play_of(&page).run().day(), 5);
     assert_eq!(page.front.stands(), Stands::Summary);
 }
 
-/// The press that leaves the screen waits for the day's pictures, and not for one that did not come.
+/// The press that leaves the screen waits for the day's pictures.
 #[test]
 fn a_press_that_begins_a_day_waits_for_its_sheets() {
     let (mut page, mut desk) = at_the_evening();
@@ -53,23 +57,94 @@ fn a_press_that_begins_a_day_waits_for_its_sheets() {
     // Pressed at once: the day is dawned in the same picture, and its sheets are known.
     desk.press(&mut page, Key::Space);
     assert!(is_needed(&desk, &page, CRANE));
-    for _ in 0..30 {
-        desk.show(&mut page, 1, 0.0, &[]);
-    }
+    wait_for(&mut page, &mut desk, 30);
     assert_eq!(page.front.stands(), Stands::Summary);
     assert_eq!(
         sentence(&desk).as_deref(),
         Some("Loading the pictures, 0 of 9")
     );
-
-    // One of the nine never comes: the day begins with the other eight.
-    (desk.sheets.ready, desk.sheets.missing) = ((7, 9), 1);
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert_eq!(page.front.stands(), Stands::Summary);
-    desk.sheets.ready = (8, 9);
+    desk.sheets.ready = (9, 9);
     desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(page.front.stands(), Stands::Nothing);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!((sentence(&desk), &desk.says), (None, &None));
+}
+
+fn wait_for(page: &mut Page, desk: &mut Desk, pictures: u32) {
+    for _ in 0..pictures {
+        desk.show(page, 1, 0.0, &[]);
+    }
+}
+
+/// A line gone silent holds the day for so long and no longer, one sheet that is refused again and again among them; then it
+/// is walked as it is, and the page says so until the sheet has come. While pieces come the wait goes on.
+#[test]
+fn a_press_waits_for_a_silent_line_no_longer_than_twenty_seconds() {
+    let (mut page, mut desk) = at_the_evening();
+    (desk.sheets.ready, desk.sheets.missing) = ((8, 9), 1);
+    desk.press(&mut page, Key::Space);
+    for _ in 0..20 {
+        desk.sheets.pieces += 1;
+        wait_for(&mut page, &mut desk, TWENTY_SECONDS / 15);
+    }
+    assert_eq!(page.front.stands(), Stands::Summary, "it still comes");
+    wait_for(&mut page, &mut desk, TWENTY_SECONDS * 8 / 10);
+    assert_eq!(page.front.stands(), Stands::Summary);
+    assert!(sentence(&desk).is_some());
+    wait_for(&mut page, &mut desk, TWENTY_SECONDS / 4);
+    assert_eq!(page.front.stands(), Stands::Nothing);
     assert_eq!(sentence(&desk), None);
+    assert_eq!(desk.says.as_deref(), Some(PICTURE_MISSING));
+    desk.sheets.ready = (9, 9);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.says, None);
+}
+
+/// Escape over a won day's screen while its press waits: the pause stands alone, with no sentence over it, and the day begins
+/// once the pause is closed and not behind it.
+#[test]
+fn a_press_that_waits_waits_under_the_pause_too() {
+    let (mut page, mut desk) = at_the_evening();
+    desk.sheets.ready = (0, 9);
+    desk.press(&mut page, Key::Space);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    assert_eq!(sentence(&desk), None);
+    desk.sheets.ready = (9, 9);
+    wait_for(&mut page, &mut desk, 30);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    assert_eq!(
+        play_of(&page).day().spec.day_number(),
+        4,
+        "it has not begun"
+    );
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    assert_eq!(play_of(&page).day().spec.day_number(), 5);
+}
+
+/// A lost day dawns again with other things in its streets, and asks anew.
+#[test]
+fn a_day_that_begins_again_asks_again() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    let asked = desk.sheets.needed.len();
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.sheets.needed.len(), asked, "once a walk");
+    crate::people::tests::before_a_car(play_in(&mut page), 2.0);
+    desk.until(&mut page, 600, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    desk.until(&mut page, 600, |page| play_of(page).which_walk().0 == 1);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.sheets.needed.len(), asked + 1);
+    assert_eq!(play_of(&page).day_to_walk().day_number(), 5);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 300, is_walked);
+    assert_eq!(
+        desk.sheets.needed.len(),
+        asked + 1,
+        "its walk is the one asked for"
+    );
 }
 
 /// What the day after needs too is needed from one walk to the next without a break, so that the browser never lets it
@@ -98,32 +173,178 @@ fn a_sheet_of_two_days_is_needed_all_the_way_between_them() {
     }
 }
 
-/// The page's own start waits for nothing the first picture does not show; the title is left once the first day's pictures
-/// are there.
+/// The title comes with what it shows alone, and where it leads to no shot of the park the press waits for the whole day.
 #[test]
-fn the_title_is_left_once_the_first_days_sheets_are_here() {
-    let (mut page, mut desk) = Desk::open_at(table(), "day=5", WIDE, false);
-    while !matches!(page.stage, Some(Stage::Waiting(_))) {
-        assert!(desk.picture < 1000, "no city comes");
-        desk.show(&mut page, 0, 0.0, &[]);
-    }
+fn the_title_is_left_once_the_days_sheets_are_here() {
+    let (mut page, mut desk) = to_the_first_picture("day=5");
     assert!(!is_needed(&desk, &page, CRANE) && !is_needed(&desk, &page, UNSEEN));
     desk.show(&mut page, 0, 0.0, &[]);
     assert!(is_needed(&desk, &page, CRANE) && is_needed(&desk, &page, UNSEEN));
 
     desk.sheets.ready = (0, 9);
     desk.press(&mut page, Key::Space);
-    for _ in 0..30 {
-        desk.show(&mut page, 1, 0.0, &[]);
-    }
+    wait_for(&mut page, &mut desk, 30);
     assert_eq!(page.front.stands(), Stands::Title);
     assert_eq!(
         sentence(&desk).as_deref(),
         Some("Loading the pictures, 0 of 9")
     );
+    // The title still takes presses: its box is read as the run begins.
+    assert!(!page.front.asks_for_hard_mode());
+    desk.press(&mut page, Key::Sign('H'));
     desk.sheets.ready = (9, 9);
     desk.until(&mut page, 90, |page| page.front.stands() != Stands::Title);
+    assert!(play_of(&page).run().in_hard_mode());
+    desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(sentence(&desk), None);
+}
+
+/// Up to the picture the page first draws, for which it waits.
+fn to_the_first_picture(query: &str) -> (Page, Desk) {
+    let (mut page, mut desk) = Desk::open_at(table(), query, WIDE, false);
+    while !matches!(page.stage, Some(Stage::Waiting(_))) {
+        assert!(desk.picture < 1000, "no city comes");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    (page, desk)
+}
+
+/// A walk with no screen before it, an address's own: its first picture is the only place to wait in.
+#[test]
+fn a_walk_with_no_screen_before_it_waits_at_its_first_picture() {
+    let (page, desk) = to_the_first_picture("day=5&no-title");
+    assert!(is_needed(&desk, &page, CRANE) && is_needed(&desk, &page, UNSEEN));
+}
+
+/// Day 1 opens on the park: what its picture shows comes first, and the press waits for that alone.
+#[test]
+fn the_park_is_shown_as_soon_as_its_own_sheets_are_here() {
+    let (mut page, mut desk) = to_the_first_picture("");
+    assert!(!is_needed(&desk, &page, "park"));
+    desk.show(&mut page, 0, 0.0, &[]);
+    let of_the_park = desk.sheets_needed(&page);
+    assert!(desk.sheets.let_go_at.is_empty(), "the day is not asked for");
+    assert!(of_the_park.contains(&"park".to_owned()));
+    assert!(!of_the_park.contains(&CRANE.to_owned()));
+    desk.sheets.ready = (0, 3);
+    leave(&mut page, &mut desk);
+    wait_for(&mut page, &mut desk, 30);
+    assert_eq!(page.front.stands(), Stands::Title);
+    assert_eq!(desk.sheets_needed(&page), of_the_park);
+    assert_eq!(
+        sentence(&desk).as_deref(),
+        Some("Loading the pictures, 0 of 3")
+    );
+    (desk.sheets.ready, desk.sheets.then) = ((3, 3), Some((3, 9)));
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_needed(&desk, &page, CRANE), "then the rest of the day");
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    assert!(play_of(&page).is_on_the_opening_shot());
+    assert_eq!(
+        (sentence(&desk), &desk.says),
+        (None, &None),
+        "nobody waits yet"
+    );
+}
+
+/// The title's press, which begins the day's opening shot.
+fn leave(page: &mut Page, desk: &mut Desk) {
+    desk.press(page, Key::Space);
+}
+
+/// Everything that goes on in the city, as the bits of it: the view, she, the walkers and the cars.
+fn city_now(page: &Page) -> String {
+    let play = play_of(page);
+    let bodies = play.people().crowd().everybody();
+    let places: Vec<Vec2> = bodies.map(|body| body.now().place).collect();
+    format!(
+        "{:?} {:?} {:?} {:?}",
+        play.view(1.0),
+        her(page),
+        play.day().flow().clock(),
+        places
+    )
+}
+
+/// The opening shot rests on the park until the rest of the day is here: the picture stands and no step of the day passes, so
+/// the way back and the day after it are the same, step for step, as with everything there from the start.
+#[test]
+fn the_view_leaves_the_park_once_the_whole_day_is_here_and_nothing_else_changes() {
+    let steps = 700;
+    let walked = |waits: u32| -> Vec<String> {
+        let (mut page, mut desk) = at_the_title("");
+        leave(&mut page, &mut desk);
+        let mut seen = Vec::new();
+        desk.sheets.ready = if waits > 0 { (3, 9) } else { (9, 9) };
+        let mut waited = 0;
+        while seen.len() < steps {
+            let before = city_now(&page);
+            desk.show(&mut page, 1, 0.0, &[]);
+            if page.rests {
+                assert_eq!(city_now(&page), before);
+                assert_eq!(
+                    sentence(&desk).as_deref(),
+                    Some("Loading the pictures, 3 of 9")
+                );
+                waited += 1;
+                if waited == waits {
+                    desk.sheets.ready = (9, 9);
+                }
+            } else {
+                seen.push(city_now(&page));
+            }
+        }
+        assert_eq!(waited, waits);
+        assert!(is_walked(&page), "she has come out");
+        seen
+    };
+    let (at_once, later) = (walked(0), walked(150));
+    let differs = at_once.iter().zip(&later).position(|(one, two)| one != two);
+    assert_eq!(differs, None, "the first step that differs");
+}
+
+/// A press cuts the shot to her door, where the day begins: while pictures are still to come it waits as the shot does.
+#[test]
+fn a_press_at_the_park_brings_her_to_her_door_once_the_day_is_here() {
+    let (mut page, mut desk) = at_the_title("");
+    let door = her(&page);
+    leave(&mut page, &mut desk);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    desk.sheets.ready = (3, 9);
+    desk.press(&mut page, Key::Space);
+    let is_far = |page: &Page| play_of(page).view(1.0).center.distance_to(door) > 300.0;
+    wait_for(&mut page, &mut desk, 30);
+    assert!(is_far(&page));
+    assert_eq!(
+        sentence(&desk).as_deref(),
+        Some("Loading the pictures, 3 of 9")
+    );
+    desk.sheets.ready = (9, 9);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(!is_far(&page));
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(sentence(&desk), None);
+}
+
+/// "She can walk" is said once a press waits for nothing more, and not as the title comes.
+#[test]
+fn she_can_walk_is_said_once_the_whole_day_is_here() {
+    use StartMoment::{CityStands, SheCanWalkFromTheNextPicture};
+    let (mut page, mut desk) = to_the_first_picture("starttimes=1");
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert!(matches!(page.stage, Some(Stage::Walked(_))));
+    desk.sheets.ready = (0, 3);
+    wait_for(&mut page, &mut desk, 5);
+    // The park's are here, and the day's are asked for in the same picture.
+    (desk.sheets.ready, desk.sheets.then) = ((3, 3), Some((3, 9)));
+    wait_for(&mut page, &mut desk, 5);
+    assert_eq!(desk.page.start, [CityStands]);
+    assert_eq!(desk.reached("she_can_walk"), None);
+    desk.sheets.ready = (9, 9);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.reached("she_can_walk"), Some(desk.now));
+    wait_for(&mut page, &mut desk, 5);
+    assert_eq!(desk.page.start, [CityStands, SheCanWalkFromTheNextPicture]);
 }
 
 /// A saved run's title opens its brief at once, which needs no more than is in view; the press that leaves the brief
@@ -146,21 +367,19 @@ fn a_saved_runs_brief_opens_at_once_and_is_left_once_the_sheets_are_here() {
     assert_eq!(page.front.stands(), Stands::Nothing);
 }
 
-/// A city made anew under an open page stands behind a screen that has been left: nothing of it is drawn before its whole
-/// day has come, and what the last city needed is never let go of meanwhile.
+/// A run thrown away begins at a title again, which comes with what it shows alone.
 #[test]
-fn a_city_made_anew_waits_for_its_whole_day() {
-    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+fn the_title_of_a_run_begun_anew_waits_for_what_it_shows_alone() {
+    let (mut page, mut desk) = at_the_title("day=5");
+    leave(&mut page, &mut desk);
+    desk.until(&mut page, 300, is_walked);
     desk.press(&mut page, Key::Escape);
-    desk.sheets.ready = (0, 9);
     let asked = desk.sheets.needed.len();
     desk.show(&mut page, 1, 0.0, &[key(Key::Sign('R'), true)]);
-    for _ in 0..200 {
-        desk.show(&mut page, 0, 0.0, &[]);
-    }
-    assert!(matches!(page.stage, Some(Stage::Waiting(_))));
+    desk.until(&mut page, 200, |page| {
+        matches!(page.stage, Some(Stage::Waiting(_)))
+    });
     let since = &desk.sheets.needed[asked..];
-    // The one for the run's first sheets, then the new city's.
-    let city = names(&page, &since.last().expect("asked for").0);
-    assert!(city.iter().any(|name| name == UNSEEN), "{city:?}");
+    let shown = names(&page, &since.last().expect("asked for").0);
+    assert!(!shown.iter().any(|name| name == UNSEEN), "{shown:?}");
 }

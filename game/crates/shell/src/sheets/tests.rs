@@ -55,6 +55,7 @@ fn what_the_day_needs_stays_until_another_day() {
     sheets.tidy(STAYS_MS * 10.0);
     assert!(sheets.take_orders().is_empty());
     sheets.need(&[HOUSE], STAYS_MS * 10.0);
+    sheets.let_go_of_the_rest();
     sheets.tidy(STAYS_MS * 10.0);
     assert_eq!(sheets.take_orders(), [SheetOrder::LetGo(HER)]);
 }
@@ -255,5 +256,106 @@ fn what_is_held_back_for_its_turn_is_still_waited_for() {
     assert_eq!(sheets.ready(), (0, 2));
     sheets.take_orders();
     sheets.tidy(STAYS_MS * 10.0);
+    assert!(sheets.take_orders().is_empty());
+}
+
+/// A line of which nothing comes: each fetch is given up after 30 s, twice, and asked for again a little later. Twice as many
+/// silent sheets as there are places would hand these to each other for ever.
+#[test]
+fn a_sheet_never_asked_for_goes_before_those_that_failed() {
+    let file = |number: usize| SheetFile {
+        address: format!("{number}"),
+    };
+    let mut sheets = Sheets::new((0..31).map(file).collect());
+    let day: Vec<SheetId> = (0..31).map(SheetId).collect();
+    let is_silent = |sheet: SheetId| sheet.0 < 13;
+    sheets.need(&day, 0.0);
+    let mut coming: Vec<(SheetId, f64)> = Vec::new();
+    let mut now = 0.0;
+    while sheets.ready().0 < 18 {
+        assert!(now < 400_000.0, "{:?} never came", sheets.still_to_come());
+        for order in sheets.take_orders() {
+            if let SheetOrder::Fetch(sheet, _) = order {
+                let takes = if is_silent(sheet) { 30_000.0 } else { 1_000.0 };
+                coming.push((sheet, now + takes));
+            }
+        }
+        now += 500.0;
+        let (over, on): (Vec<_>, Vec<_>) = coming.into_iter().partition(|(_, at)| now >= *at);
+        coming = on;
+        for (sheet, _) in over {
+            if is_silent(sheet) {
+                sheets.did_not_come(sheet, "nothing came", now);
+            } else {
+                sheets.came(sheet, 1, 1);
+            }
+        }
+        sheets.tidy(now);
+    }
+}
+
+/// Whoever waits tells a slow line from a silent one by these. A sheet that failed twice is not arriving, whatever comes of
+/// it.
+#[test]
+fn the_pieces_of_what_is_needed_are_counted_until_it_fails() {
+    let mut sheets = sheets();
+    sheets.need(&[HER], 0.0);
+    sheets.a_piece_came(HOUSE);
+    assert_eq!(sheets.pieces(), 0, "nobody waits for this one");
+    sheets.a_piece_came(HER);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 2);
+    sheets.did_not_come(HER, "no net", 0.0);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 3, "one slip");
+    sheets.did_not_come(HER, "no net", 0.0);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 3);
+    sheets.came(HER, 1, 1);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 4);
+}
+
+/// From one day to the next only what is new is fetched, what both show stays, and what the new day cannot show goes at once,
+/// but for what the picture behind the day's screen is still drawn from.
+#[test]
+fn a_new_day_fetches_what_is_new_and_lets_go_of_what_it_cannot_show() {
+    let file = |address: &str| SheetFile {
+        address: address.to_owned(),
+    };
+    let files = ["both", "yesterday", "behind the screen", "new"];
+    let mut sheets = Sheets::new(files.map(file).to_vec());
+    let [both, yesterday, behind, new] = [0, 1, 2, 3].map(SheetId);
+    sheets.need(&[both, yesterday, behind], 0.0);
+    for sheet in [both, yesterday, behind] {
+        sheets.came(sheet, 10, 10);
+    }
+    sheets.take_orders();
+
+    sheets.need(&[both, new], 1_000.0);
+    sheets.let_go_of_the_rest();
+    sheets.name(&[behind], 1_000.0);
+    sheets.tidy(1_000.0);
+    let orders = [fetch(new, "new"), SheetOrder::LetGo(yesterday)];
+    assert_eq!(sheets.take_orders(), orders);
+    assert!(sheets.is_here(both) && sheets.is_here(behind));
+    sheets.tidy(1_001.0 + STAYS_MS);
+    assert_eq!(sheets.take_orders(), [SheetOrder::LetGo(behind)]);
+}
+
+/// The title asks for what it shows alone, and the day behind it for the rest a moment later: what was held for the run
+/// before is not fetched again.
+#[test]
+fn what_was_needed_stays_a_while_until_a_day_says_otherwise() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.came(HOUSE, 10, 10);
+    sheets.take_orders();
+    sheets.need(&[HOUSE], 100_000.0);
+    sheets.tidy(100_000.0);
+    sheets.need(&[HER, HOUSE], 103_000.0);
+    sheets.let_go_of_the_rest();
+    sheets.tidy(103_000.0);
     assert!(sheets.take_orders().is_empty());
 }

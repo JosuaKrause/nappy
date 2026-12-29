@@ -46,7 +46,12 @@ fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
 #[derive(Default)]
 struct FakeSheets {
     ready: (usize, usize),
+    /// What `ready` is from the next call of `need` on.
+    then: Option<(usize, usize)>,
+    /// After which of the calls of `need` everything else was let go of.
+    let_go_at: Vec<usize>,
     missing: usize,
+    pieces: u32,
     problems: Vec<String>,
     needed: Vec<(Vec<SheetId>, f64)>,
     named: Vec<(Vec<SheetId>, f64)>,
@@ -55,6 +60,10 @@ struct FakeSheets {
 impl DaySheets for FakeSheets {
     fn need(&mut self, sheets: &[SheetId], now: f64) {
         self.needed.push((sheets.to_vec(), now));
+        self.ready = self.then.take().unwrap_or(self.ready);
+    }
+    fn let_go_of_the_rest(&mut self) {
+        self.let_go_at.push(self.needed.len());
     }
     fn name(&mut self, sheets: &[SheetId], now: f64) {
         self.named.push((sheets.to_vec(), now));
@@ -64,6 +73,9 @@ impl DaySheets for FakeSheets {
     }
     fn missing(&self) -> usize {
         self.missing
+    }
+    fn pieces(&self) -> u32 {
+        self.pieces
     }
     fn take_problems(&mut self) -> Vec<String> {
         std::mem::take(&mut self.problems)
@@ -582,12 +594,20 @@ fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_cam
         desk.show(&mut page, 1, 0.0, &[]);
     }
     desk.press(&mut page, Key::Space);
-    let mut pictures = 0;
+    let (mut pictures, mut waited) = (0, false);
     while !matches!(page.stage, Some(Stage::Walked(_))) || is_the_evening(&page) {
         assert!(pictures < 1000, "it never comes to a start");
         desk.show(&mut page, 0, 0.0, &[]);
+        if matches!(page.stage, Some(Stage::Waiting(_))) {
+            // There is no screen to wait behind: the first day's vans are asked for before its first picture.
+            let needed = desk.sheets_needed(&page);
+            let vans = "vehicle_delivery_and_moving";
+            assert!(needed.iter().any(|name| name == vans), "{needed:?}");
+            waited = true;
+        }
         pictures += 1;
     }
+    assert!(waited);
     let run = play_of(&page).run();
     assert_eq!((run.day(), run.neighbor_was_taken()), (1, false));
     assert!(!boarded(&mut page));
@@ -834,7 +854,9 @@ fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
     let (mut twelfth, _) = Desk::walked("day=12", WIDE, false);
     let after_her = ["guard", "robber"].map(|figure| sheet_of(&page, &a_picture_of(figure)));
     desk.show(&mut page, 1, 0.0, &[]);
+    // Each time the stage is another city's, which has asked for nothing.
     let first = std::mem::replace(&mut page.stage, twelfth.stage.take());
+    page.day_asked = None;
     desk.show(&mut page, 1, 0.0, &[]);
     let named = desk.sheets_needed(&page);
     assert!(
@@ -842,6 +864,7 @@ fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
         "{named:?}"
     );
     page.stage = first;
+    page.day_asked = None;
     desk.show(&mut page, 1, 0.0, &[]);
     let named = desk.sheets_needed(&page);
     assert!(
@@ -968,11 +991,10 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     );
     assert_eq!(desk.card.told.len(), 1);
     assert_eq!(desk.reached("the_card_is_ready"), Some(desk.now));
-    // It waits for what the city is drawn from; the buttons and words over it, whose sheets were asked for first, may come later.
+    // It waits for all it shows, and for the whole day with it, since no screen stands before the walk.
     let needed: BTreeSet<String> = desk.sheets_needed(&page).into_iter().collect();
     let read: BTreeSet<String> = sheets_read(&page, desk.last()).into_iter().collect();
-    let buttons = BTreeSet::from(["ui", "letters"].map(str::to_owned));
-    assert_eq!(&needed | &buttons, read);
+    assert!(read.is_subset(&needed), "{:?}", &read - &needed);
     assert_eq!(her(&page), stood);
 
     // Everything is there but the card, to which nothing is told meanwhile.
@@ -981,19 +1003,19 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     desk.show(&mut page, 2, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Waiting(_))));
     assert_eq!(desk.card.told.len(), 1);
-    // And the other way round: one sheet is still to come. One that did not come is not waited for.
+    // And the other way round: one sheet is still to come, which failed and is asked for again.
     desk.card.is_ready = true;
-    desk.sheets.ready = (7, 9);
+    desk.sheets.ready = (8, 9);
     desk.sheets.missing = 1;
     desk.show(&mut page, 2, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Waiting(_))));
     assert_eq!(desk.reached("she_can_walk"), None);
-    desk.sheets.ready = (8, 9);
+    desk.sheets.ready = (9, 9);
     desk.show(&mut page, 2, 0.0, &[]);
     assert_eq!(desk.reached("she_can_walk"), Some(desk.now));
     assert_eq!(desk.loading.sentence(), None);
     assert_eq!(her(&page), stood);
-    // Now the parks' and the edge's come too, before she is there.
+    // The parks' and the edge's are among them, before she is there.
     let needed = desk.sheets_needed(&page);
     let later = ["buildings", "park", "decoration", "garbage", "city_edge"];
     let later = later.iter().chain(&FIRST_SHEETS).chain(&["father"]);

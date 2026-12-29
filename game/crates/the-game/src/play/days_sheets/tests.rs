@@ -10,7 +10,8 @@ use std::collections::BTreeSet;
 #[test]
 fn the_sheets_of_some_days_only_are_sheets_of_the_bake() {
     let there = sheets();
-    for name in ONLY_SOME_DAYS {
+    let of_the_events = OF_THE_EVENTS.iter().map(|(name, _)| *name);
+    for name in ONLY_SOME_DAYS.into_iter().chain(of_the_events) {
         assert!(there.contains_key(name), "{name}");
     }
 }
@@ -20,10 +21,10 @@ fn names(play: &Play, sheets: &[SheetId]) -> BTreeSet<String> {
     sheets.iter().map(name).collect()
 }
 
-/// What the day asks for before a step of it is taken, the mother walking.
+/// What the day asks for before a step of it is taken, whoever of the two walks it.
 fn asked(play: &mut Play) -> BTreeSet<String> {
-    let mut sheets = Vec::new();
-    play.sheets_of_the_day("mother", &mut sheets);
+    let is_he = play.run.header().parent_is_father();
+    let sheets = play.sheets_of_the_day(if is_he { "father" } else { "mother" });
     assert_eq!(names(play, &sheets).len(), sheets.len(), "each once");
     names(play, &sheets)
 }
@@ -54,13 +55,28 @@ fn drawn_anywhere(play: &mut Play) -> BTreeSet<String> {
     drawn
 }
 
-fn nothing_is_drawn_that_was_not_asked_for(query: &str) -> BTreeSet<String> {
-    let mut play = play_with(plays(), query);
-    let asked = asked(&mut play);
-    let drawn = drawn_anywhere(&mut play);
+fn nothing_is_drawn_that_was_not_asked_for(play: &mut Play, of: &str) -> BTreeSet<String> {
+    let asked = asked(play);
+    let drawn = drawn_anywhere(play);
     let late: Vec<&String> = drawn.difference(&asked).collect();
-    assert!(late.is_empty(), "{query}: drawn and not asked for {late:?}");
+    assert!(late.is_empty(), "{of}: drawn and not asked for {late:?}");
     asked
+}
+
+/// The day of the address in a city of its own.
+fn in_the_city_of(seed: i64, query: &str) -> Play {
+    let config = words::run_config(query);
+    let made = Rc::new(Made::of(&crate::tried::table()).expect("the table is read"));
+    let city = City::of_a_seed(seed, &config, &made, &mut RunTrace::new());
+    let city = city.expect("a city is made");
+    Play::begin(
+        plays(),
+        config.clone(),
+        made,
+        run_of(seed, &config),
+        city,
+        query,
+    )
 }
 
 /// The rule of the whole file, for every day's plan: nothing that stands or happens in the city is on a sheet the day did
@@ -68,9 +84,9 @@ fn nothing_is_drawn_that_was_not_asked_for(query: &str) -> BTreeSet<String> {
 #[test]
 fn every_day_asks_for_all_that_is_drawn_in_it() {
     for day in 1..=14 {
-        let asked = nothing_is_drawn_that_was_not_asked_for(&format!(
-            "day={day}&invincible&day-length=100000"
-        ));
+        let query = format!("day={day}&invincible&day-length=100000");
+        let asked =
+            nothing_is_drawn_that_was_not_asked_for(&mut play_with(plays(), &query), &query);
         // What a day of the city never shows is not held for it.
         for never in ["father", "mother_carrying", "interior", "escape_rooms"] {
             assert!(!asked.contains(never), "day {day}: {never}");
@@ -78,15 +94,139 @@ fn every_day_asks_for_all_that_is_drawn_in_it() {
     }
 }
 
+/// Every run is played in a city of its own.
+#[test]
+fn a_day_in_another_city_asks_for_all_that_is_drawn_in_it() {
+    for (seed, days) in [(1, [1, 4, 9]), (31337, [2, 7, 12]), (20261228, [3, 10, 14])] {
+        for day in days {
+            let query = format!("day={day}&invincible&day-length=100000");
+            let of = format!("city {seed}, {query}");
+            nothing_is_drawn_that_was_not_asked_for(&mut in_the_city_of(seed, &query), &of);
+        }
+    }
+}
+
+/// **Every event of the table is drawn from the sheets its day asks for on its account**, whether or not a walk through
+/// some city met it. Who is drawn from a model is `comers.rs`'s.
+#[test]
+fn every_event_is_drawn_from_sheets_it_is_asked_for_by() {
+    let mut play = play_with(plays(), "day=13&invincible&day-length=100000&no-events");
+    let door = play.day.her.now().place;
+    for row in play.city.rows.all().to_vec() {
+        let look = row.look().picture();
+        for (at, facing) in [
+            (Vec2::new(120.0, 60.0), Vec2::RIGHT),
+            (Vec2::new(500.0, -300.0), Vec2::UP),
+        ] {
+            let asked = ports::Spawn::at(&row, door + at, facing);
+            let mut id = None;
+            play.with_the_events(|events, among| id = Some(events.spawn(&asked, among)));
+            let mut drawn = BTreeSet::new();
+            for _ in 0..40 {
+                let view = Rect::new(-60_000.0, -60_000.0, 120_000.0, 120_000.0);
+                play.ahead.begin(PictureNow {
+                    view,
+                    ..play.list.now()
+                });
+                let id = id.expect("it comes");
+                play.events
+                    .draw_one(id, 1.0, &play.made.pictures, &mut play.ahead);
+                drawn.extend(names(&play, &play.ahead.sheets(&play.made.pictures)));
+                play.step(1.0 / 30.0, HerKeys::default());
+            }
+            for sheet in &drawn {
+                let is_every_days = !OF_THE_EVENTS.iter().any(|(of, _)| of == sheet);
+                assert!(
+                    is_every_days || is_drawn_for(sheet, &[look]),
+                    "{look:?} is drawn from {sheet}"
+                );
+                let is_somebody = comers_sheets(sheet) || sheet == "escape_rooms";
+                assert!(
+                    is_somebody || !ONLY_SOME_DAYS.contains(&sheet.as_str()),
+                    "{look:?} is drawn from {sheet}"
+                );
+            }
+        }
+    }
+}
+
+/// The sheets of whoever is drawn from a model.
+fn comers_sheets(sheet: &str) -> bool {
+    sheet.starts_with("men_") || sheet.starts_with("dogs")
+}
+
+/// The first day waits for nothing that only a later one can bring, and a later one for all of it.
+#[test]
+fn a_day_asks_for_nothing_it_cannot_bring() {
+    let some_days = |day: i64| -> Vec<String> {
+        let asked = asked(&mut play_with(plays(), &format!("day={day}")));
+        let of_the_events = |name: &String| OF_THE_EVENTS.iter().any(|(of, _)| of == name);
+        let is_some_days = |name: &String| ONLY_SOME_DAYS.contains(&name.as_str());
+        let mut some: Vec<String> = asked.into_iter().collect();
+        some.retain(|name| of_the_events(name) || is_some_days(name));
+        some
+    };
+    assert_eq!(
+        some_days(1),
+        [
+            "burst_water_main_across",
+            "burst_water_main_paved_across",
+            "burst_water_main_paved_up",
+            "burst_water_main_still",
+            "burst_water_main_up",
+            "crane",
+            "crane_load",
+            "crane_load_shadow",
+            "dogs",
+            "mother",
+            "sidewalk_fillings",
+            "sidewalk_people",
+            "vehicle_delivery_and_moving",
+        ]
+    );
+    let twelfth = some_days(12);
+    for name in [
+        "barrier_kit",
+        "car_crash",
+        "cordon_men",
+        "dogs_charging",
+        "dug_up_crew",
+        "house_falls",
+        "men_guards",
+        "men_police",
+        "men_robbers",
+        "vehicle_police_car",
+        "vehicle_unmarked_van",
+    ] {
+        assert!(twelfth.iter().any(|one| one == name), "{name}");
+    }
+    let raid = some_days(10);
+    assert!(raid.iter().any(|one| one == "vehicle_riot_van"));
+    let convoy = some_days(13);
+    assert!(convoy.iter().any(|one| one == "vehicle_army_truck"));
+}
+
 /// The last night's two walks, on her feet with the baby on her arm.
 #[test]
 fn each_part_of_the_escape_asks_for_all_that_is_drawn_in_it() {
     for query in ["start-escape&invincible", "start-escape=city&invincible"] {
-        let asked = nothing_is_drawn_that_was_not_asked_for(query);
+        let asked = nothing_is_drawn_that_was_not_asked_for(&mut play_with(plays(), query), query);
         for hers in ["mother_carrying", "interior", "escape_rooms"] {
             assert!(asked.contains(hers), "{query}: {hers}");
         }
         assert!(!asked.contains("father_carrying"), "{query}");
+        // The father's own, where it is he who walks.
+        let mut play = play_with(plays(), query);
+        let his = play.sheets_of_the_day("father");
+        let his = names(&play, &his);
+        assert!(
+            his.contains("father") && his.contains("father_carrying"),
+            "{query}"
+        );
+        assert!(
+            !his.contains("mother") && !his.contains("mother_carrying"),
+            "{query}"
+        );
     }
 }
 
