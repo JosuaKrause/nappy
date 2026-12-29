@@ -15,6 +15,9 @@ repository, 5 to 35 MB packed each: `again` writes their sums into `large.sha256
 **Whoever has none of them has the old game walk them again**: `record`, then `sums`, which says whether they are the ones that
 were compared. A walk takes one to four minutes. The sums are those of the builders' Linux, whose sines the old game used: on
 another system every sum may differ with nothing wrong, and `again` in a folder of its own is what holds there.
+**The sums of `escape-by-the-bridge`, `escape-by-the-tunnel` and `escape-lost-in-the-building` are of walks with the black of a
+door over all that is on the screen.** The recorder puts it over the meters alone, so those three walked now have it elsewhere
+in the order of what is drawn and do not have these sums, until `again` writes new ones.
 **Every check plays `small/`**, which `days.py small` cuts out of them: `small.tsv` says after how many steps and what each is
 there for, and `runner-and-comparer/tests/small_walks/whole_days.rs` holds them.
 

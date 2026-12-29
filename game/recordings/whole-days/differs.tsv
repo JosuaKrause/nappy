@@ -1,4 +1,4 @@
-# What differs between the two games on the days of days.tsv, and why. walk and group are patterns (`*` is anything);
+# What differs between the two games on the days of days.tsv, and why. walk and group are patterns (`*` is anything, `[!e]*` every walk but the escape's);
 # `drawn, old: NAME` is a picture or a line of text the old game alone draws there, `drawn, new: NAME` the new one alone.
 # first: the step from which on it may, `last` where in the walk's last step alone; most: in how many steps, or lines of the log, at most.
 walk	group	first	most	why
@@ -13,9 +13,9 @@ walk	group	first	most	why
 *	orders to her	1	1100	the same, and from step 1447 on the old events call for the mark over her head twice in one step where the new ones call once, for the stronger: the mark is the same in every step
 *	given	1	12	the same step, and the one in which she is put down before her door
 *-day-09	log	0	1	`released on the west side` stands above the two lines of the crossing and not below them (#3028)
-*	drawn	1	400	which of two level things of the walls lies in front, a window's bars and what moves in the room behind it, or two that stand at one depth
+[!e]*	drawn	1	400	which of two level things of the walls lies in front, a window's bars and what moves in the room behind it, or two that stand at one depth
 *	drawn, *: line	1	2000	the rim of an arrow's circle is told a sixth of a px smaller
-*	drawn, *: rectangle	1	1500	the head of the same arrow
+[!e]*	drawn, *: rectangle	1	1500	the head of the same arrow
 *	drawn, *	last	1	she is put down before her door in this step, and the picture is of where she stood in the one and of her door in the other
 *	drawn, both: * *	1	600	a line of words over the street begins 1 px beside: the new painter measures a line of an odd width otherwise
 *	drawn, *: illustrated/guard/stand_*	1	3000	who stands shifts his weight and breathes by a clock that the old game starts as he is first drawn, the new one as he is put down
@@ -42,12 +42,14 @@ lost-to-the-clock	drawn, *: illustrated/house-fronts/window_dark_*	1	40	one room
 11-day-14	drawn, *: The loudspeakers cut out mid-sentence.	1400	1	the same line goes a picture sooner
 lost-*	drawn, *: *0	1	2	the number of a meter that a flag has set: the old line hears of a meter as it changes, and the flag sets it without saying so
 lost-*	drawn, *: *9?	1	2	the same number in the new game, which has it at once
+escape-by-*	drawn	58	68	the black of a door: these walks were recorded before the recorder put layers of one number in the engine's order, with the black over the meters, the controls and the badges. Walked again it lies over the meters alone, which are level with it in that run; the new game has the black under all of them, one order for both. Here also the level things of the walls
+escape-lost-in-the-building	drawn	58	55	the black of a door: these walks were recorded before the recorder put layers of one number in the engine's order, with the black over the meters, the controls and the badges. Walked again it lies over the meters alone, which are level with it in that run; the new game has the black under all of them, one order for both
 *escape-*	drawn, *: props/baby_zzz	1	4000	it breathes by a clock of hers that goes on from one section of the escape into the next in the old game, where she is one node, and begins with each in the new one
 *escape-*	drawn, *: props/alert*	1	800	the mark over her head blinks by the same clock
 *escape-*	drawn, *: illustrated/escape-rooms/*	1	1000	the fire's flicker and what moves in the rooms are a picture ahead: the old rooms' clock has run for the picture before her first step already
-*escape-*	drawn, *: illustrated/escape-basement/*	1	60	the same clock
+escape-by-*	drawn, *: illustrated/escape-basement/rat_*	504	4	the same clock: each picture of the rat is in one game a picture before it is in the other
 *escape-*	drawn, *: Escape the *	1	60	the section's name goes out a picture later: the old line's clock begins in the picture the brief goes in
-*escape-*	drawn, *: rectangle	1	60	the black of the building's exit lifts a picture later, by the same picture
+escape-by-*	drawn, *: rectangle	641	10	the black of the building's exit lifts a picture later, by the same picture
 escape-by-*	drawn, *: events/army_truck*	1	200	the rim round it is a picture behind out of the building, and not where the walk begins in the city: the old game's rims stand since the building and are brightened before what the city made later steps
 escape-by-*	drawn, *: events/unmarked_van*	1	30	the same rims
 *escape-*	drawn, *: shadows/oval	1	10	the mouse's shadow is up to 0.6 px off: it is cast anew where its picture changes

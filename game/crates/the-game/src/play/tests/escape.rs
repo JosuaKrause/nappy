@@ -2,9 +2,13 @@
 //! two sections makes of the run. The parts' own answers are their suites'.
 
 use super::*;
-use base::{BabyState, CityExit, DayResult, Ending, OrderedSet};
+use crate::front::{Front, Laid, lay_the_picture};
+use base::screen::DESIGN_SIZE;
+use base::{BabyState, CityExit, DayResult, Ending, NoFrameTiming, OrderedSet};
+use controls::Controls;
 use escape_building::{Building, EscapeRoute};
 use her::press_for;
+use ports::ScreenFit;
 use saves_and_counts::Walk;
 
 /// A section the address asks for, behind its brief.
@@ -120,6 +124,65 @@ pub(super) fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<
         }
     }
     Ok(took)
+}
+
+/// The black of a door is the first thing on the glass of a picture as the page lays it: the meters' words and the pause
+/// button lie over it, and so does whatever else is on the glass, the edge's badges among it.
+fn the_black_lies_under_what_is_on_the_glass(play: &mut Play) {
+    let made = play.made();
+    let mut front = Front::new(play.config());
+    front.hear(play);
+    front.step(STEP, play, &mut NoFrameTiming);
+    let mut controls = Controls::new(false, made.pictures());
+    controls.match_the_pause(false);
+    let laid = Laid {
+        between: 1.0,
+        share: 1.0,
+        fit: ScreenFit::of(DESIGN_SIZE, false),
+    };
+    let mut over = DrawList::default();
+    let screens = (&mut front, &controls, None);
+    let list = lay_the_picture(play, screens, laid, &made, &mut over).clone();
+    let glass: Vec<&paint::Drawn> = list
+        .drawn()
+        .iter()
+        .filter(|one| one.layer == Layer::Screen)
+        .collect();
+    let (black, over_it) = glass.split_first().expect("something is on the glass");
+    let tint = black.tint;
+    assert!(
+        matches!(black.what, Shape::Filled(_)) && (tint.r, tint.g, tint.b) == (0.0, 0.0, 0.0),
+        "the first on the glass is {black:?}"
+    );
+    assert!(tint.a > 0.0);
+    let is_a_word = |one: &&paint::Drawn| matches!(one.what, Shape::Text { .. });
+    assert!(over_it.iter().any(is_a_word), "the meters lie over it");
+    let mut buttons = DrawList::default();
+    let (her, rule) = (play.day.her.now(), play.config().ground_rule());
+    controls.draw(Some(her), rule, laid.share, &mut buttons);
+    assert!(!buttons.drawn().is_empty());
+    let lies_over = |button| over_it.contains(&button);
+    assert!(buttons.drawn().iter().all(lies_over), "so does the button");
+}
+
+#[test]
+fn a_doors_black_in_the_building_lies_under_the_meters_and_the_controls() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    walk_the_legs(&mut play, false, 1).expect("the first door can be reached");
+    the_black_lies_under_what_is_on_the_glass(&mut play);
+}
+
+/// Out of the building the black is still lifting as she is the player's again, in the dark city.
+#[test]
+fn the_black_of_the_way_out_lies_under_the_meters_and_the_controls() {
+    let mut play = run_in(Section::Building, |_| {});
+    continue_on(&mut play);
+    walk_out(&mut play, false).expect("the way out can be walked");
+    continue_on(&mut play);
+    go(&mut play, Vec2::ZERO, false);
+    assert_eq!(section(&play), Section::City);
+    the_black_lies_under_what_is_on_the_glass(&mut play);
 }
 
 /// Nothing goes on behind a section's brief; she is the player's in the moment it is put down, the baby asleep on her arm.

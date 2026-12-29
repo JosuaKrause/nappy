@@ -321,20 +321,12 @@ pub(crate) fn lay_the_picture<'a>(
     let rule = play.config().ground_rule().clone();
     over.begin(play.last_drawn().now());
     over.count_as(DrawKind::Other);
-    // Over the world, her meters and the controls, and under every screen: a section's brief stands on it.
-    let black = play.black_of_a_door();
-    if front.stands() != Stands::Nothing {
-        black.iter().for_each(|black| over.add(black.clone()));
-    }
     front.draw(play, (laid.between, laid.share), laid.fit, made, over);
     let list = play.draw(laid.between);
     for drawn in over.drawn() {
         list.add(drawn.clone());
     }
     controls.draw(Some(&her), &rule, laid.share, list);
-    if front.stands() == Stands::Nothing {
-        black.into_iter().for_each(|black| list.add(black));
-    }
     if let Some(debug) = debug {
         debug.count_what_is_drawn(over, list);
         debug.draw(play);

@@ -1024,6 +1024,7 @@ impl Play {
         ];
         list.count_as(DrawKind::Other);
         self.draw_the_end_of_the_day(view, [of_the_events, of_the_crowd]);
+        self.draw_the_black_of_a_door();
         &mut self.list
     }
 
