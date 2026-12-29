@@ -81,6 +81,10 @@ def main():
         for name in ("restaurant", "restaurant_blue", "leaf_blower", "loud", "shouting"):
             clouds[name] = work / f"{name}.svg"
             clouds[name].write_text(compose.bubble([name, "go"]))
+        # The protest is not a thing she crosses for: its sign stands alone, with no arrow.
+        for name in ("leaf_blower", "shouting"):
+            clouds[f"{name}_alone"] = work / f"{name}_alone.svg"
+            clouds[f"{name}_alone"].write_text(compose.bubble([name]))
         large = paint(work, list(clouds.values()), 4)
         fine = paint(work, list(clouds.values()), FINE)
         alone = paint(work, [Path("art/ui/thought_restaurant.svg"), HERE / "thought_restaurant_blue.svg"], 4)
@@ -115,7 +119,7 @@ def main():
             f"A restaurant's sign, beside its reference (AIGA symbol sign \"restaurant\"); phone {PHONE} CSS px high",
             HERE / "beside-the-reference.webp")
         changes = [("The restaurant's tables", "leaf_blower", "restaurant"), ("The man with the leaf blower", "loud", "leaf_blower"),
-                   ("The protest", "leaf_blower", "shouting")]
+                   ("The protest", "leaf_blower_alone", "shouting_alone")]
         lay([(label, [("before", on_paper(large[before])), ("now", on_paper(large[now])),
                       ("before, phone x2", twice(phone(before))), ("now, phone x2", twice(phone(now)))])
              for label, before, now in changes],
