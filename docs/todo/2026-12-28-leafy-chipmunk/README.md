@@ -31,6 +31,18 @@ reference for the man shouting (a triangle with a red rim, a black figure with i
 mouth open, sound strokes before the mouth). Neither is committed, and the first, a stock agency's,
 is never copied into the repository.
 
+Then the player looked at the drawings one by one, over an evening (inbox #3062 in amber-hedgehog, the playtest file
+`docs/playtests/2026-12-29-amber-hedgehog.md`), and ended with, a direct quote:
+
+> with that let's get all those symbols into the game
+
+**Every sign has their yes but the loud van's**, which they will say more on and are not asked about again. Each item
+has the last word on what it covers, under `## What the player said of it`. The same words added the warning at the
+screen's edge: today's badge with a pictogram in it and a small flashing yellow sign over it.
+
+**Two things in the same words are entries of their own:** round-newt (the tutorial's turn bubble
+comes as she crosses to the blocked side) and coral-ibis (whether the cyclist raises a thought).
+
 **Read as** (the filer's reading, not the player's words, open to their correction):
 
 - The pictures in the cloud over her are drawn anew, simpler and less like a picture of the street, so
@@ -42,7 +54,7 @@ is never copied into the repository.
   the picture, never on top of it.
 - A bubble's picture is judged at low resolution and blurred as well as sharp.
 - The pictures are drawn in the style of street signs and by their rules: a red rim says danger or
-  avoid, blue says good.
+  avoid, blue says good or what to do, brown is a place of interest.
 - The crossing is drawn abstract and in perspective, its stripes narrowing away.
 - The man shouting is drawn after the rough reference, with no open mouth needed: the sound strokes
   say that he shouts.
@@ -79,10 +91,11 @@ doubled red caret says *this ends your day*. The item that installs the drawings
   crossing does not make a good glyph. is there a better way?" (inbox #1952 in woolly-plover; the
   record brisk-squirrel). It still does not read.
 
-**The band `now`** is the note being one from playing. The pictures can be drawn before the switch to
+**The band `now`** is the note being one from playing. The pictures are drawn before the switch to
 the game in Rust (inbox #2897 in calm-ibis: models and pictures go on), so the entry waits on no
-other; the second item waits for the switch.
+other; the second item lands after the switch, and so does what the third puts into the game.
 
 **Items,** in order.
 1. [the-bubbles-drawn-anew.md](the-bubbles-drawn-anew.md)
 2. [the-new-bubbles-in-the-game-in-rust.md](the-new-bubbles-in-the-game-in-rust.md)
+3. [the-pictograms-still-to-draw-at-the-edge.md](the-pictograms-still-to-draw-at-the-edge.md)
