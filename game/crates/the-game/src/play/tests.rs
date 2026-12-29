@@ -218,7 +218,8 @@ fn nobody_walks_off_the_edge_of_the_world() {
     assert!((0.0..40.0).contains(&west), "she stands at {west}");
 }
 
-/// A place off the city's ground is none, off to either side or up or down: she starts at her door, and the walk goes on.
+/// A place off the city's ground is none, off to either side or up or down: she starts at her door, and the walk goes
+/// on.
 #[test]
 fn a_place_that_is_none_leaves_her_at_her_door() {
     let door = play("").day().her().now().place;
