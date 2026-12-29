@@ -2,5 +2,5 @@
      Canvas 88x88, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
   <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
-  <path d="M 28.29 7.47 L 26.02 6.00 L 6.00 18.92 L 10.69 18.92 L 10.69 34.53 L 22.06 34.53 L 22.06 22.13 L 29.95 22.13 L 29.95 34.26 L 41.32 34.26 L 41.32 18.92 L 46.00 18.92 Z" fill="#fbf9f2" fill-rule="evenodd"/>
+  <path d="M 28.41 13.57 L 26.02 12.02 L 5.00 25.58 L 9.93 25.58 L 9.93 41.98 L 21.86 41.98 L 21.86 28.96 L 30.15 28.96 L 30.15 41.69 L 42.09 41.69 L 42.09 25.58 L 47.00 25.58 Z" fill="#fbf9f2" fill-rule="evenodd"/>
 </svg>

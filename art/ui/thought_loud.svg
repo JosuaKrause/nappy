@@ -3,7 +3,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M14.6 32.2 H19 L25.7 24.6 V46.2 L19 38.6 H14.6 Z" fill="#1b1920"/>
-  <path d="M30.83 30.48 A8.18 8.18 0 0 1 30.83 40.32" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36.06 26.54 A14.73 14.73 0 0 1 36.06 44.26" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 32.4 H21.2 L27.6 25.2 V45.6 L21.2 38.4 H17 Z" fill="#1b1920"/>
+  <path d="M32.83 30.48 A8.18 8.18 0 0 1 32.83 40.32" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38.06 26.54 A14.73 14.73 0 0 1 38.06 44.26" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

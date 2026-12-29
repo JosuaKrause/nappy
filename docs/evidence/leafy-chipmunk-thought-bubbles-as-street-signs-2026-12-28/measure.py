@@ -21,7 +21,7 @@ import draw
 sys.path.insert(0, "tools")
 from glance_sheet import blurred, small  # noqa: E402
 
-WIDTHS = {getattr(draw, name): name for name in ("RIM", "OUTLINE", "EDGE", "FINE", "THIN", "LINE", "BODY")}
+WIDTHS = {getattr(draw, name): name for name in ("RIM", "OUTLINE", "EDGE", "FINE", "LINE", "BLACK")}
 NAMES = {"fcd116": "yellow", "e8b64a": "costs", "8f2f38": "ends", "d2232a": "red", "1d5fb4": "blue", "7a4712": "brown", "1b1920": "ink", "fbf9f2": "white"}
 
 
@@ -54,7 +54,7 @@ def kept(width):
     return least
 
 
-for w in (1.2, 1.6, draw.FINE, draw.THIN, draw.LINE):
+for w in (1.2, 1.6, draw.FINE, 3, draw.LINE):
     print(f"a line of {w} px ({WIDTHS.get(w, 'not used in a sign')}) keeps {kept(w)[0]:.0%} small and {kept(w)[1]:.0%} blurred")
 for file in sorted([*Path("art/ui").glob("thought_*.svg"), *Path("art/ui").glob("edge_*.svg")]):
     text = file.read_text()
