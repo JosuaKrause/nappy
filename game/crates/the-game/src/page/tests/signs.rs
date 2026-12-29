@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::play::tests::whole_days::comes;
-use paint::Shine;
+use paint::{Pictures, Shine};
 use ports::SourceId;
 
 fn show_for(page: &mut Page, desk: &mut Desk, pictures: u32) {
@@ -69,7 +69,37 @@ fn no_caret_stays_in_the_beat_on_a_loss() {
     assert_eq!(carets(&page), 0);
 }
 
-/// How many distances are said over the world, each a badge's or the arrow's.
+/// The pictures of the badges at the screen's edge laid in the last picture over the world: the fire truck's pictogram, and
+/// the yellow sign that flashes over it.
+fn on_the_badges(page: &Page) -> (usize, usize) {
+    let pictures = &play_of(page).made.pictures;
+    let count = |name: &str| {
+        let is_it = |drawn: &&paint::Drawn| matches!(&drawn.what, paint::Shape::Picture { picture, .. } if pictures.name(*picture) == name);
+        page.over.drawn().iter().filter(is_it).count()
+    };
+    (count("ui/edge_fire_truck"), count("ui/edge_sign_solid"))
+}
+
+/// The yellow sign flashes with the play: in a pause it stands still, shown or gone.
+#[test]
+fn the_yellow_sign_flashes_and_stands_still_in_a_pause() {
+    let (mut page, mut desk) = Desk::walked("day=5&invincible", WIDE, false);
+    let at = her(&page) + Vec2::new(900.0, 0.0);
+    comes(play_in(&mut page), "fire_truck", at);
+    show_for(&mut page, &mut desk, 1);
+    assert_eq!(on_the_badges(&page), (1, 1));
+    desk.until(&mut page, 60, |page| on_the_badges(page) == (1, 0));
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    for _ in 0..90 {
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(on_the_badges(&page).1, 0);
+    }
+    desk.press(&mut page, Key::Escape);
+    desk.until(&mut page, 60, |page| on_the_badges(page) == (1, 1));
+}
+
+/// How many distances are said over the world, the arrow's alone.
 fn distances(page: &Page) -> usize {
     let drawn = page.over.drawn().iter();
     let said = drawn.filter(
@@ -82,11 +112,12 @@ fn distances(page: &Page) -> usize {
 fn what_is_warned_of_out_of_sight_has_its_badge_at_the_edge() {
     let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
     show_for(&mut page, &mut desk, 2);
-    assert_eq!(distances(&page), 0);
+    assert_eq!(on_the_badges(&page).0, 0);
     let at = her(&page) + Vec2::new(900.0, 0.0);
     comes(play_in(&mut page), "fire_truck", at);
     show_for(&mut page, &mut desk, 2);
-    assert!(distances(&page) > 0);
+    assert_eq!(on_the_badges(&page).0, 1);
+    assert_eq!(distances(&page), 0, "a badge says no distance");
 }
 
 /// A thing under the stick's run button is not seen, though the camera's picture holds it: its badge says it is there.
@@ -96,14 +127,14 @@ fn what_lies_under_the_controls_has_its_badge() {
     for (query, has_touch, is_hidden) in [("controls=joystick", true, true), ("", false, false)] {
         let (mut page, mut desk) = Desk::walked(&format!("day=5&{query}"), WIDE, has_touch);
         show_for(&mut page, &mut desk, 40);
-        assert_eq!(distances(&page), 0);
+        assert_eq!(on_the_badges(&page).0, 0);
         // The lower right corner of the layout, well inside the picture.
         let under_the_thumb = Vec2::new(1225.0, 665.0);
         let camera = play_of(&page).view(1.0);
         let at = camera.center + (under_the_thumb - WIDE * 0.5) / camera.zoom;
         comes(play_in(&mut page), "fire_truck", at);
         show_for(&mut page, &mut desk, 1);
-        assert_eq!(distances(&page) > 0, is_hidden, "{query}");
+        assert_eq!(on_the_badges(&page).0 > 0, is_hidden, "{query}");
     }
 }
 
@@ -154,11 +185,14 @@ fn the_beat_on_a_loss_takes_down_the_badges_her_mark_and_every_glow_but_the_caus
     comes(play, "fire_truck", at + Vec2::new(900.0, 0.0));
     desk.until(&mut page, 30, |page| play_of(page).rims_now().len() > 1);
     let alert = |page: &Page| play_of(page).day().her().seen().alert;
-    assert!(distances(&page) > 0 && alert(&page) != ports::Alert::None);
+    assert!(on_the_badges(&page).0 > 0 && alert(&page) != ports::Alert::None);
     desk.until(&mut page, 60, |page| play_of(page).end().is_some());
     show_for(&mut page, &mut desk, 2);
     assert_eq!(page.front.stands(), Stands::Nothing, "the beat");
-    assert_eq!((distances(&page), alert(&page)), (0, ports::Alert::None));
+    assert_eq!(
+        (on_the_badges(&page).0, alert(&page)),
+        (0, ports::Alert::None)
+    );
     let rims = play_of(&page).rims_now();
     let [(cause, glow)] = rims[..] else {
         panic!("the cause alone: {rims:?}");
