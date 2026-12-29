@@ -71,6 +71,75 @@ class Names(unittest.TestCase):
         self.assertEqual({name for name in before if before[name] != after[name]}, {"index.html"})
 
 
+class Counted(unittest.TestCase):
+    """Which page has the visit counter, on the shell's real `index.html`."""
+
+    def page(self, channel: str | None, taken_over: bool) -> str:
+        with tempfile.TemporaryDirectory() as folder:
+            index = Path(folder) / "index.html"
+            index.write_text(INDEX.read_text())
+            page_files.count_the_visits(index, channel, taken_over)
+            return index.read_text()
+
+    def test_the_release_counts_from_the_switch_on(self) -> None:
+        page = self.page("release", True)
+        for said in (
+            "https://nappy.goatcounter.com/count",
+            "https://gc.zgo.at/count.js",
+            "return location.host + location.pathname",
+            "if (!/[?&]debug=1(&|$)/.test(location.search))",
+        ):
+            self.assertEqual(page.count(said), 1, said)
+        self.assertLess(page.index("count.js'"), page.index("</head>"))
+
+    def test_no_other_page_has_anything_of_the_counter_to_load(self) -> None:
+        for channel, taken_over in (("release", False), ("rc", True), (None, True), ("next", True), ("rc", False)):
+            page = self.page(channel, taken_over)
+            self.assertNotIn("gc.zgo.at", page, f"{channel} {taken_over}")
+            self.assertNotIn("goatcounter.com", page, f"{channel} {taken_over}")
+            self.assertNotIn(page_files.COUNTED, page)
+
+    @unittest.skipUnless((TOOLS.parent / "export_presets.cfg").is_file(), "the old game's page is gone")
+    def test_the_script_is_the_old_pages_own(self) -> None:
+        self.assertIn(page_files.COUNTER, (TOOLS.parent / "export_presets.cfg").read_text())
+
+    def test_what_the_switch_says_is_read_from_the_programs_source(self) -> None:
+        line = "pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = "
+        self.assertTrue(page_files.has_taken_over(f"//! A part.\n{line}true;\n"))
+        self.assertFalse(page_files.has_taken_over(f"{line}false;\n"))
+        for source in ("", f"// {line}true;\n", f"{line}true;\n{line}false;\n"):
+            with self.assertRaises(ValueError):
+                page_files.has_taken_over(source)
+        # The source there is says it in the form that is read.
+        page_files.has_taken_over(page_files.SWITCH.read_text())
+
+
+class Head(unittest.TestCase):
+    """What the page says of itself to a search, a pasted link and a browser's tab."""
+
+    def test_the_card_and_the_address_are_whole_and_the_icon_lies_beside_the_page(self) -> None:
+        page = INDEX.read_text()
+        said = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)">', page))
+        self.assertEqual(said["og:image"], "https://nappy.josuakrause.com/social-card.png")
+        self.assertEqual(said["twitter:image"], said["og:image"])
+        self.assertEqual(said["og:url"], "https://nappy.josuakrause.com/")
+        self.assertEqual(said["twitter:card"], "summary_large_image")
+        self.assertIn('<link rel="icon" type="image/png" href="icon.png">', page)
+        self.assertIn('<link rel="apple-touch-icon" href="icon.png">', page)
+        self.assertIn(f'<meta name="description" content="{said["og:description"]}">', page)
+        # The root's page is given the forward to /rc/ at the top of its one head (tools/assemble-site.py).
+        self.assertEqual(len(re.findall(r"<head(\s[^>]*)?>", page)), 1)
+
+    @unittest.skipUnless((TOOLS.parent / "export_presets.cfg").is_file(), "the old game's page is gone")
+    def test_what_a_search_and_a_pasted_link_read_is_the_old_pages_own(self) -> None:
+        presets = (TOOLS.parent / "export_presets.cfg").read_text()
+        old = dict(re.findall(r"<meta (?:name|property)='([^']+)' content='([^']*)'>", presets))
+        new = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', INDEX.read_text()))
+        del new["viewport"]
+        self.assertIn("description", old)
+        self.assertEqual(new, old)
+
+
 class Laid(unittest.TestCase):
     """What the tool puts beside the program, from a made-up bake of one sheet and the sheet of letters."""
 
@@ -106,6 +175,11 @@ class Laid(unittest.TestCase):
             self.assertEqual(answer, 0)
             sheets = sorted(path.name.split(".")[0] for path in (into / "sheets").iterdir())
             self.assertEqual(sheets, ["letters", "ui"])
+            icon = next(into.glob("icon.*.png"))
+            page = (into / "index.html").read_text()
+            icons = re.findall(r'<link rel="(icon|apple-touch-icon)"[^>]* href="([^"]+)">', page)
+            self.assertEqual(icons, [("icon", icon.name), ("apple-touch-icon", icon.name)])
+            self.assertNotIn(page_files.COUNTED, (into / "index.html").read_text())
             beside = next(into.glob("letters-license.*.txt"))
             self.assertEqual(beside.read_text(), (fonts / "OFL.txt").read_text())
 

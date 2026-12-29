@@ -5,6 +5,7 @@
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Loading {
     parts: Vec<Part>,
+    a_screen_stands: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -22,6 +23,16 @@ impl Loading {
             Some(part) => *part = now,
             None => self.parts.push(now),
         }
+    }
+
+    /// Whether a screen stands over the game: then nobody walks, and what has come is made ready as fast as it can be.
+    pub fn behind_a_screen(&mut self, stands: bool) {
+        self.a_screen_stands = stands;
+    }
+
+    /// Whether somebody plays, whom a long picture would jerk.
+    pub(crate) fn may_not_jerk(&self) -> bool {
+        self.is_done() && !self.a_screen_stands
     }
 
     pub fn is_done(&self) -> bool {

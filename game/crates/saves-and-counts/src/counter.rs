@@ -26,6 +26,33 @@ pub struct Counted {
     pub walk_day: i64,
 }
 
+/// What can go wrong with what a browser keeps. The old game says nothing of these but by its save's sign; here each is
+/// counted, once for as long as the page is open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StoreFault {
+    /// The browser did not hand over the old game's file: it has no database for the page, the database has another
+    /// shape than the old game's, or no answer came.
+    OldSaveDidNotCome,
+    /// The old game's file came and is no save.
+    OldSaveIsBroken,
+    /// This page's own save is there and is no save.
+    SaveIsBroken,
+    /// The browser did not keep a write or a deletion of this page's save.
+    SaveWasNotKept,
+}
+
+impl StoreFault {
+    /// As a panic's count begins, so that every fault of ours stands together where the counts are read.
+    fn name(self) -> &'static str {
+        match self {
+            Self::OldSaveDidNotCome => "nappy-fault-old-save-did-not-come",
+            Self::OldSaveIsBroken => "nappy-fault-old-save-broken",
+            Self::SaveIsBroken => "nappy-fault-save-broken",
+            Self::SaveWasNotKept => "nappy-fault-save-not-kept",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct VisitCounter {
     gate: Gate,
@@ -39,6 +66,8 @@ pub struct VisitCounter {
     reached: Vec<String>,
     /// The day each step of the resistance was offered on, kept until it is done, failed or the day ends.
     open_tasks: OrderedMap<u32, i64>,
+    /// The faults of the browser's store this page has counted.
+    faults: Vec<StoreFault>,
 }
 
 impl VisitCounter {
@@ -50,16 +79,36 @@ impl VisitCounter {
             day: 0,
             reached: Vec::new(),
             open_tasks: OrderedMap::new(),
+            faults: Vec::new(),
+        }
+    }
+
+    /// Counts a fault of the browser's store that no line told says.
+    pub fn hear_a_fault(&mut self, fault: StoreFault, page: &mut dyn Page) {
+        for name in self.fault(fault) {
+            self.send(&name, page);
         }
     }
 
     /// Counts what `told` stands for. The root hands it every line, in the order it was told.
     pub fn hear(&mut self, told: &Told, at: Counted, page: &mut dyn Page) {
         for name in self.names(told, at) {
-            if self.gate.may_send() {
-                self.outbox.send(&name, page);
-            }
+            self.send(&name, page);
         }
+    }
+
+    fn send(&mut self, name: &str, page: &mut dyn Page) {
+        if self.gate.may_send() {
+            self.outbox.send(name, page);
+        }
+    }
+
+    fn fault(&mut self, fault: StoreFault) -> Vec<String> {
+        if self.faults.contains(&fault) {
+            return Vec::new();
+        }
+        self.faults.push(fault);
+        one(fault.name().to_owned())
     }
 
     /// The names `told` is counted under, and what it changes of what is known.
@@ -162,6 +211,10 @@ impl VisitCounter {
                 WalkPlace::Park => self.milestone(2, counted, "park-reached"),
                 WalkPlace::None => Vec::new(),
             },
+            Told::SaveSettled { kept: false, .. }
+            | Told::SaveDeletionSettled { kept: false, .. } => {
+                self.fault(StoreFault::SaveWasNotKept)
+            }
             // Every other line is nobody's to count. Each is named, so that a new one is decided here.
             Told::EventSighted(_)
             | Told::EventLitUnmet(_)

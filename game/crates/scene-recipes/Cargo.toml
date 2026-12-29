@@ -20,9 +20,11 @@ dawn-phases.workspace = true
 escape-building.workspace = true
 picture-tables.workspace = true
 resistance.workspace = true
+rigs.workspace = true
 routes.workspace = true
 seals.workspace = true
 street-judge.workspace = true
+the-game.workspace = true
 
 [lints]
 workspace = true

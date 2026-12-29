@@ -109,6 +109,10 @@ class CommandLineTests(unittest.TestCase):
         (self.repo / "tools").mkdir(exist_ok=True)
         (self.repo / tags.ROOT_RELEASE_FILE).write_text(text)
 
+    def pin_old(self, text: str) -> None:
+        (self.repo / "tools").mkdir(exist_ok=True)
+        (self.repo / tags.OLD_GAME_FILE).write_text(text)
+
     def cli(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, str(TOOLS / "release-tags.py"), "-C", str(self.repo), *args],
@@ -136,19 +140,24 @@ class CommandLineTests(unittest.TestCase):
         self.commit_and_tag("v0.30.0-rc.1")
         self.commit("on main")
         self.pin("v0.29.2\n")
+        self.git("tag", "-a", "last-godot", "-m", "last-godot")
+        last = self.git("rev-parse", "HEAD").strip()
+        self.pin_old("# the old game\nlast-godot\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "pin the root")
         head = self.git("rev-parse", "--short=7", "HEAD").strip()
         answered = self.cli("site")
         self.assertEqual(
             answered.stdout,
-            f"release=v0.29.2\nrelease_commit={pinned}\nmain=v0.29.3-3-g{head}\nroot_moved=true\n",
+            f"release=v0.29.2\nrelease_commit={pinned}\nbefore=\nbefore_commit=\nold=last-godot\nold_commit={last}\n"
+            f"main=v0.29.3-3-g{head}\nroot_moved=true\n",
             "main is named past the newest release, never past a candidate; the file is new, so the root moved",
         )
 
     def test_site_says_the_root_did_not_move_when_the_parent_named_the_same_release(self) -> None:
         self.commit_and_tag("v0.29.2")
         self.commit_and_tag("v0.29.3")
+        self.pin_old("v0.29.2\n")
         self.pin("v0.29.2\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "pin the root")
@@ -164,6 +173,7 @@ class CommandLineTests(unittest.TestCase):
         # skipped or is replaced by the next push's run; C is the next push to main.
         self.commit_and_tag("v0.29.2")
         self.commit_and_tag("v0.29.3")
+        self.pin_old("v0.29.2\n")
         self.pin("v0.29.2\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "pin the root")
@@ -181,6 +191,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_site_says_the_root_moved_when_the_last_published_commit_is_unknown(self) -> None:
         self.commit_and_tag("v0.29.2")
+        self.pin_old("v0.29.2\n")
         self.pin("v0.29.2\n")
         answered = self.cli("site", "--since", "no-such-commit")
         self.assertEqual(answered.returncode, 0)
@@ -189,6 +200,7 @@ class CommandLineTests(unittest.TestCase):
     def test_site_names_main_by_its_tag_when_main_is_a_release(self) -> None:
         self.commit_and_tag("v0.29.2")
         self.commit_and_tag("v0.29.3")
+        self.pin_old("v0.29.2\n")
         self.pin("v0.29.2\n")
         self.assertIn("main=v0.29.3\n", self.cli("site").stdout)
 
@@ -202,8 +214,89 @@ class CommandLineTests(unittest.TestCase):
             refused = self.cli(question)
             self.assertEqual((refused.returncode, refused.stdout), (1, ""), f"{question} on a missing tag")
 
+    def answers(self) -> dict[str, str]:
+        answered = self.cli("site")
+        self.assertEqual(answered.returncode, 0, answered.stderr)
+        return dict(line.split("=", 1) for line in answered.stdout.splitlines())
+
+    def move_root(self, name: str) -> None:
+        self.pin(f"# the root\n{name}\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", f"the root serves {name}")
+
+    def test_the_old_game_is_any_tag_that_exists_and_without_one_the_site_goes_on_without_it(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        self.git("tag", "last-godot")
+        self.pin("v0.29.2\n")
+        for text in ("last-godot\n", "v0.29.2\n"):
+            self.pin_old(text)
+            self.assertEqual(self.cli("old").stdout, text)
+            self.assertEqual(self.answers()["old"], text.strip())
+        bad = ("", "last-godot\nv0.29.2\n", "no-such-tag\n", "../elsewhere\n", None)
+        for line in bad:
+            if line is None:
+                (self.repo / tags.OLD_GAME_FILE).unlink()
+            else:
+                self.pin_old(line)
+            with self.subTest(line=line):
+                refused = self.cli("old")
+                self.assertEqual((refused.returncode, refused.stdout), (1, ""))
+                answered = self.answers()
+                self.assertEqual((answered["old"], answered["old_commit"]), ("", ""))
+                self.assertEqual(answered["release"], "v0.29.2", "the root is not held")
+                self.assertIn("warning: /old/ is left out", self.cli("site").stderr)
+
+    def test_the_release_before_is_the_last_other_one_the_file_named(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        first = self.git("rev-parse", "HEAD").strip()
+        self.commit_and_tag("v0.30.0")
+        second = self.git("rev-parse", "HEAD").strip()
+        self.commit_and_tag("v0.31.0")
+        self.pin_old("v0.29.2\n")
+        self.move_root("v0.29.2")
+        self.assertEqual(self.answers()["before"], "", "the file never named another")
+        self.move_root("v0.30.0")
+        self.commit("a later push")
+        answered = self.answers()
+        self.assertEqual((answered["before"], answered["before_commit"]), ("v0.29.2", first))
+        self.move_root("v0.31.0")
+        self.assertEqual(self.answers()["before"], "v0.30.0")
+        self.move_root("v0.30.0")
+        self.assertEqual(self.answers()["before"], "v0.31.0", "after going back, the way forward again")
+        self.pin("# said another way\nv0.30.0\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "a comment of the file")
+        self.assertEqual(self.answers()["before"], "v0.31.0", "a change that names the same release is none")
+        self.git("tag", "-d", "v0.31.0")
+        answered = self.answers()
+        self.assertEqual((answered["before"], answered["before_commit"]), ("v0.29.2", first))
+        self.assertNotEqual(first, second)
+
+    def test_the_repositorys_own_two_files_each_name_one_tag(self) -> None:
+        root = TOOLS.parent
+        tags.read_root_release((root / tags.ROOT_RELEASE_FILE).read_text(encoding="utf-8"))
+        tags.read_old_game((root / tags.OLD_GAME_FILE).read_text(encoding="utf-8"))
+
+    def test_the_root_goes_back_to_an_earlier_release_and_forward_again_by_its_one_line(self) -> None:
+        self.commit_and_tag("v0.29.2")
+        earlier = self.git("rev-parse", "HEAD").strip()
+        self.commit_and_tag("v0.30.0")
+        later = self.git("rev-parse", "HEAD").strip()
+        self.pin_old("v0.29.2\n")
+        answers = []
+        for line in ("v0.30.0", "v0.29.2", "v0.30.0"):
+            self.pin(f"# the root\n{line}\n")
+            self.git("add", "-A")
+            self.git("commit", "-q", "-m", f"the root serves {line}")
+            answered = dict(one.split("=", 1) for one in self.cli("site").stdout.split())
+            answers.append((answered["release"], answered["release_commit"], answered["root_moved"]))
+        self.assertEqual(
+            answers, [("v0.30.0", later, "true"), ("v0.29.2", earlier, "true"), ("v0.30.0", later, "true")]
+        )
+
     def test_site_refuses_a_main_that_is_no_commit(self) -> None:
         self.commit_and_tag("v0.29.2")
+        self.pin_old("v0.29.2\n")
         self.pin("v0.29.2\n")
         refused = self.cli("site", "--main", "no-such-commit")
         self.assertEqual((refused.returncode, refused.stdout), (1, ""))

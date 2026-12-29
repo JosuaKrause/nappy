@@ -45,9 +45,9 @@ she is struck, honked at, or neither, before and after. Draft #2640's own table 
 
 **On the main road no car stops for her:** "Also cars on the main road don't stop even if they see you" (inbox #3083 in
 freckled-marmot). **Read as** the rule and not a fault: asked which it is, they answered "this is literally what I said" (the
-same playtest). A car that drives along the main road neither stops nor brakes for her, so the late braking and its
-horn are for the other streets. All else here, and speckled-wombat, holds on the main road too: nothing she does moves a car,
-she is not struck where she has the right to cross, a car that turns onto it gives way to her as today, and a standing one
-does not set off into her.
+same playtest). Where she has no right to cross, a car that drives along the main road neither stops nor brakes for her, so
+the late braking and its horn are for the other streets. All else here, and speckled-wombat, holds on the main road too:
+nothing she does moves a car, she is not struck where she has the right to cross, a car that turns onto it gives way to her as
+today, and a standing one does not set off into her.
 
 **What is judged:** by the player, by playing.

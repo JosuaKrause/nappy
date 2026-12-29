@@ -7,7 +7,7 @@ use super::lamps;
 use crate::common::Stage;
 use base::{Color, GroundShape, Rect, Vec2, palette};
 use facts::BodyStance;
-use paint::{DrawList, Drawn, Layer, Look, Pictures, SHADOW_WAYS, Shadow, Shape, Shine};
+use paint::{DrawList, Drawn, Layer, Look, PartOf, Pictures, SHADOW_WAYS, Shadow, Shape, Shine};
 use ports::EventSeen;
 use rows::body_spec::Lie;
 use rows::vehicle_kit::Overlay;
@@ -151,7 +151,8 @@ fn driven(stage: &mut Stage<'_>, kit: &'static VehicleKit) {
     );
 }
 
-/// The lamps of one on a call, each on the body's foot in its own colors whatever the light.
+/// The lamps of one on a call, each on the body's foot in its own colors whatever the light. The glow round what costs her
+/// is the vehicle's and none of a lamp's, or it would flash with them.
 fn lamps_over(stage: &mut Stage<'_>, kit: &'static VehicleKit) {
     let seen = stage.seen;
     if !seen.is_on_a_call {
@@ -176,6 +177,7 @@ fn lamps_over(stage: &mut Stage<'_>, kit: &'static VehicleKit) {
         stage.list.add(
             Drawn {
                 feet: stage.at.y(),
+                of: PartOf::ItsCompany,
                 ..drawn
             }
             .tinted(Color::WHITE.faded_to(brightness))

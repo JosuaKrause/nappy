@@ -17,6 +17,11 @@ const USAGE = `usage: node serve.mjs [--help|-h] FOLDER [--port NUMBER] [--until
 const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', txt: 'text/plain' };
 const PICTURES = { webp: 'image/webp', png: 'image/png' };
 
+// A script for `Page.addScriptToEvaluateOnNewDocument`: every new run of a page opened after it draws this city. A run draws
+// its city by the browser's own chance (`Chance`, crates/ports), the one thing that would make two runs of a check differ, so
+// each check says which it means. It works on a published page too, whose address names no city.
+export const everyRunDraws = (city) => `Math.random = () => ${city} / 2 ** 32;`;
+
 // Serves `page` and answers its address once it listens. `onSent` is told the bytes of each answer as they went over
 // the line, `onMissing` each name that was asked for and is not there.
 export async function servePage(page, { port = 0, onSent = () => {}, onMissing = () => {} } = {}) {

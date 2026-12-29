@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Nappy — walk a baby through a city until she sleeps</title>
+<!-- What a search result and a pasted link read, the same as the old game's page has: the addresses are whole ones, so
+     they are right wherever this page lies, and the card stands beside the root's page (tools/assemble-site.py). -->
+<meta name="description" content="A route-planning game about walking a baby through a city: choose the streets, keep her calm, and carry her home.">
+<meta property="og:title" content="Nappy — walk a baby through a city until she sleeps">
+<meta property="og:description" content="A route-planning game about walking a baby through a city: choose the streets, keep her calm, and carry her home.">
+<meta property="og:image" content="https://nappy.josuakrause.com/social-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:url" content="https://nappy.josuakrause.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nappy.josuakrause.com/social-card.png">
+<meta name="twitter:title" content="Nappy — walk a baby through a city until she sleeps">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<!-- the visit counter -->
 <!-- What the program asks for once it runs, asked for with it. -->
 <link rel="modulepreload" href="page.js">
 <link rel="preload" href="page_bg.wasm" as="fetch" type="application/wasm" crossorigin>
@@ -30,9 +47,9 @@
 <p id="says">Loading the game</p>
 <p id="newer" hidden><a href="#">A newer version is there: tap here to load it.</a></p>
 <div id="nappy-start-times" hidden><span id="start-times"></span><button id="save-start-times" type="button">Save figures</button></div>
-<!-- What this page changes as it takes the old one's place, the counter's script and the line below among it, is in
-     docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md. -->
-<div id="files" hidden><span>A first look at the new game. No sound yet.</span> <a id="figures" href="#">Save the figures</a><a id="log" href="#">Save the log</a><a id="game-file" href="#" hidden></a></div>
+<!-- The line under the picture. What of it is read goes by the channel the page is built with (game/crates/the-game,
+     `Page`): the release's page shows none of it, and its links only under ?debug=1; its candidate's has the two links. -->
+<div id="files" hidden><span id="first-look">A first look at the new game. No sound yet.</span> <a id="figures" href="#">Save the figures</a><a id="log" href="#">Save the log</a><a id="game-file" href="#" hidden></a></div>
 <noscript>The game needs JavaScript.</noscript>
 <script type="module">
   // What stops the page where its own code can say nothing any more: a file that does not come, a browser that cannot
@@ -46,6 +63,13 @@
     if (says.dataset.over) return;
     says.dataset.over = "yes";
     if (runs) {
+      // A fault of the game's own is counted. This one stopped it with no panic: a panic has said its sentence in the
+      // program before this is asked, and the program counts what is counted of it. Only a page that may count has the
+      // counter.
+      try {
+        const name = "nappy-fault-trap";
+        window.goatcounter.count({ path: name, title: name, event: true, no_session: true });
+      } catch { /* No counter, or one that the browser blocks. */ }
       try {
         const what = String((error && error.message) || error);
         localStorage.setItem(window.nappyFaultName, JSON.stringify({ what, place: "", build: "" }));
@@ -79,7 +103,8 @@
   // put there, still names the old ones, so it asks the server for itself past the cache: at its start, when it is looked
   // at again, and when the game was refused a file. While nobody walks yet the newer one takes its place at once, but
   // only once for each: a server that hands out the old page and the new one by turns, as one does whose machines do not
-  // all have the new one yet, would have it load for ever. Later, and from the second time on, the player is told.
+  // all have the new one yet, would have it load for ever. Later, and from the second time on, the player is told. A page
+  // that names no files is another page as well: the old game's, or the one that forwards to the release.
   const newer = document.getElementById("newer");
   newer.firstElementChild.addEventListener("click", (event) => { event.preventDefault(); location.reload(); });
   const isTheFirstTime = (page) => {
@@ -96,10 +121,11 @@
     isAsking = true;
     try {
       const answer = await fetch(location.pathname, { cache: "no-store" });
-      const page = answer.ok && new DOMParser().parseFromString(await answer.text(), "text/html").getElementById("names");
-      if (page && page.textContent !== names) {
+      if (!answer.ok) return;
+      const page = new DOMParser().parseFromString(await answer.text(), "text/html").getElementById("names")?.textContent ?? "";
+      if (page !== names) {
         const isStarting = !runs || says.textContent.startsWith("Loading");
-        if (isStarting && isTheFirstTime(page.textContent)) location.reload();
+        if (isStarting && isTheFirstTime(page)) location.reload();
         else newer.hidden = false;
       }
     } catch { /* No line: what is here is all there is. */ } finally { isAsking = false; }

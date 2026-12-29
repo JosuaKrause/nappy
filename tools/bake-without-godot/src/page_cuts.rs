@@ -43,13 +43,9 @@ pub fn apply(
         cuts.insert(page, cut);
     }
     groups.extend(cuts);
-    let emptied = groups
-        .iter()
-        .find(|(_, group)| group.members.is_empty() && !group.drawn);
-    match emptied {
-        Some((name, _)) => Err(format!("{CUTS}: nothing is left on the page {name}")),
-        None => Ok(groups),
-    }
+    // A page whose pictures all lie on others is no page of the new game's.
+    groups.retain(|_, group| !group.members.is_empty() || group.drawn);
+    Ok(groups)
 }
 
 /// Each page the file names with the beginnings of its paths.

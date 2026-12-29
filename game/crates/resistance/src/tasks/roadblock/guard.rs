@@ -6,7 +6,7 @@ use super::super::{Lent, REACH, contact, guard, mark, near};
 use base::floats::maxf;
 use base::{Cell, OrderedMap, Random, Rect, TileType, Vec2, run_trace, tuning, words};
 use facts::{EventId, Mover, WorldMap};
-use ports::{AroundHer, EventNow, EventWord, Spawn, StartRule};
+use ports::{AroundHer, EventNow, EventWord, Spawn};
 use rows::EventDef;
 
 /// How far past his band he may stand where all of it is refused, in whole tiles, and at the least in px.
@@ -364,7 +364,7 @@ fn places_round(target: &EventNow, approach: Vec2, around: &AroundHer<'_>) -> Op
             let far = at.distance_to(body);
             if far < band.from
                 || far > farthest
-                || !mark::is_open(around, &StartRule::CONTACT_GROUND, at)
+                || !mark::is_open_to_a_man_put_down(around, at)
                 || at.distance_to(around.her.place) <= him.notice_within()
                 || !mark::is_unseen(around, guard::BOX, at)
                 || !sees_it(at, body, around)
