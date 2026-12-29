@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Four sounds to guess, each worked out from what vibrates: a truck's chime, a horn, her steps, the baby.
+"""Five sounds to guess, each worked out from what vibrates: a truck, a horn, her steps, a stroller's wheels, the baby.
 
-Nothing here is a recording or is shaped by ear. Each sound is a source (tines, a membrane, a shoe and a wheel,
-vocal folds) driving the bodies it is fastened to and heard over the ground between it and a listener. The
-numbers are published ones, the game's own, or measured on openly licensed recordings; the decision record of
-this test (quiet-marmot) lists each with its source.
+Nothing here is a recording or is shaped by ear. Each sound is a source (tines, a membrane, a shoe, a tire,
+vocal folds) driving the bodies it is fastened to and heard over the ground between it and a listener, and holds
+one thing alone: what is heard together is two sounds played together. The numbers are published ones, the game's own,
+or measured on openly licensed recordings; the decision record of this test (quiet-marmot) lists each with its source.
 
-The listening folder holds the four WAVs under neutral letters and nothing else. What each letter is, the
+The listening folder holds the five WAVs under neutral letters and nothing else. What each letter is, the
 pictures and the analyses go to the key folder, which whoever is guessing does not open.
 """
 
@@ -38,14 +38,14 @@ RATE: Final = 48_000
 DEFAULT_SEED: Final = 261_225
 DEFAULT_OUTPUT: Final = Path("build/guess-the-sound/listen")
 DEFAULT_KEY: Final = Path("build/guess-the-sound/key")
-LETTERS: Final = ("K", "M", "R", "T")
+LETTERS: Final = ("K", "M", "P", "R", "T")
 
 TARGET_LUFS: Final = -28.0
 # A step is a short knock and long quiet, so steps as loud as the rest over a whole file would go through the ceiling
 # with every heel (recorded ones do).
 STEPS_LUFS: Final = -34.0
 PEAK_CEILING: Final = 0.70
-# all four are as long as each other, so that a length seen anywhere else says nothing about a letter
+# all five are as long as each other, so that a length seen anywhere else says nothing about a letter
 FILE_SECONDS: Final = 8.0
 
 # The game's own ground, in px: `Tuning.WALK_SPEED`, `ParentFigure.MOTHERS_WALK_CYCLE` (two steps), the slab of
@@ -390,15 +390,11 @@ def _standing(metres: float) -> Callable[[float], float]:
     return lambda _t: metres
 
 
-# -------------------------------------------------------------------------------- 3, her steps and the stroller
+# -------------------------------------------------------------------------------------------------- 3, her steps
 # The pace somebody pushing a stroller walks at. Her legs in the picture go three times as fast (`WALK_CYCLE` at
 # `WALK_SPEED` is 5.28 steps a second), faster than anybody walks.
 STEPS_PER_SECOND: Final = 1.75
 STEP_METRES: Final = 0.62
-# The wheels stay well under the steps: "a step needs to be way more subtle and wheel sound is even quieter"
-# (copper-lark). At these two they are together about 12 dB quieter than the steps.
-JOINT_LEVEL: Final = 0.0072
-ROLLING_LEVEL: Final = 0.0010
 # the grit under a sole against the heel's knock, as four recordings of steps on concrete have it
 GRIT_LEVEL: Final = 0.0042
 
@@ -478,34 +474,6 @@ def _footfall(rng: random.Random, shoe: Shoe) -> Signal:
     return out
 
 
-def _joint(rng: random.Random) -> Signal:
-    """An axle over a joint between two slabs: two soft tires drop off one edge and climb the next."""
-    out = _silence(0.12)
-    speed = STEPS_PER_SECOND * STEP_METRES
-    for _ in range(2):
-        start = rng.uniform(0.0, 0.012)
-        tire = [Mode(rng.uniform(170.0, 230.0), 0.035, 1.0), Mode(rng.uniform(420.0, 560.0), 0.018, 0.5)]
-        for edge, share in ((0, 0.5), (1, 1.0)):
-            blow = _ring(_contact(rng.uniform(3.0, 4.5)), tire, 0.06)
-            _add(out, blow, start + edge * 0.010 / speed, share * rng.uniform(0.7, 1.1))
-    # what is loose in the frame shakes after the blow, never twice at one pitch
-    _add(out, _grains(rng, 0.07, lambda at: math.exp(-at / 0.02), 500.0, 2_600.0), 0.003, 0.05)
-    return out
-
-
-def _wheels(seconds: float, rng: random.Random) -> Signal:
-    """Four rubber tires on a sidewalk: grains under the tread, evenly, since a slow swell reads as surf."""
-    out = _grains(rng, seconds - 0.05, lambda _at: 1.0, 700.0, 420.0)
-    out = [value * ROLLING_LEVEL for value in out[: round(seconds * RATE)]]
-    speed = STEPS_PER_SECOND * STEP_METRES
-    for axle in range(2):
-        at = 0.33 + axle * WHEELBASE / PX_PER_METRE / speed
-        while at < seconds - 0.2:
-            _add(out, _joint(rng), at, JOINT_LEVEL * rng.uniform(0.7, 1.2))
-            at += SLAB / PX_PER_METRE / speed
-    return out
-
-
 def _walk(seconds: float, rng: random.Random) -> Signal:
     """Her steps: a left and a right shoe that differ, and a foot that never comes down the same way twice."""
     out = _silence(seconds)
@@ -529,14 +497,121 @@ def _walk(seconds: float, rng: random.Random) -> Signal:
     return out
 
 
-def steps_with_stroller(rng: random.Random) -> Signal:
-    seconds = 7.7
-    out = _walk(seconds, rng)
-    _add(out, _wheels(seconds, rng), 0.0)
-    return _heard_from(out, _standing(1.2), 1.5, 2, 0.0)
+def her_steps(rng: random.Random) -> Signal:
+    """Her shoes alone, wherever she walks without the stroller too."""
+    return _heard_from(_walk(7.7, rng), _standing(1.2), 1.5, 2, 0.0)
 
 
-# ------------------------------------------------------------------------------------------------- 4, the baby
+# ---------------------------------------------------------------------------------------- 4, the stroller's wheels
+# as fast as whoever pushes it walks
+ROLLING_SPEED: Final = STEPS_PER_SECOND * STEP_METRES
+JOINT_METRES: Final = 0.010
+# What a tire meets, each a push against the sidewalk's own grain, which is 1: a stone or a pit, the far edge of a
+# joint between two slabs, and its own worn spot, once a turn.
+STONES_PER_SECOND: Final = 5.0
+STONE_PUSH: Final = 5.0
+JOINT_PUSH: Final = 18.0
+WORN_PUSH: Final = 5.0
+# above this a soft tire closes over the grain more and more
+TEXTURE_HZ: Final = 400.0
+# how unlike in roughness one hand's width of concrete is to the next
+PATCHINESS: Final = 0.3
+# a tire on its rim up to about 500 Hz, then the rim and the frame it hangs in: Hz, seconds to fall 60 dB, share
+TIRE_MODES: Final = (
+    Mode(118.0, 0.060, 0.55),
+    Mode(205.0, 0.045, 0.85),
+    Mode(330.0, 0.032, 1.05),
+    Mode(540.0, 0.022, 1.6),
+    Mode(980.0, 0.014, 2.6),
+    Mode(1_850.0, 0.010, 4.0),
+    Mode(3_300.0, 0.007, 5.0),
+    Mode(5_600.0, 0.005, 9.0),
+)
+
+
+class Knock(NamedTuple):
+    """One place on the ground that a tire strikes: when the first wheel of its track is there, and how hard."""
+
+    at: float
+    strength: float
+    contact_ms: float
+
+
+def _tire(rng: random.Random) -> list[Mode]:
+    """A small wheel with a soft tire: rubber and rim give off a few low tones, all dead within a few swings.
+
+    What it is struck by changes and these stay, so that everything it meets comes from the one thing that rolls.
+    """
+    built = rng.uniform(0.92, 1.09)
+    return [mode._replace(hz=mode.hz * built * rng.uniform(0.97, 1.03)) for mode in TIRE_MODES]
+
+
+def _blow(rng: random.Random, milliseconds: float) -> Signal:
+    """One push whose height, not its sum, is 1, uneven as two rough faces are."""
+    push = _contact(milliseconds)
+    top = max(push)
+    return [value / top * (1.0 + rng.gauss(0.0, 0.15)) for value in push]
+
+
+def _texture(count: int, rng: random.Random) -> Signal:
+    """The push of the sidewalk's own grain on a tire that rolls over it, its RMS 1.
+
+    At her pace 200 Hz is a grain of 5 mm and 1 kHz one of 1 mm; the soft tire closes over the finer ones. One hand's
+    width of concrete is rougher than the next, several a second, and nothing slower: a slow swell reads as surf.
+    """
+    grain = sfx._lowpass(sfx._pink_noise(count, rng), TEXTURE_HZ)
+    patches = _to_rms(sfx._biquad(sfx._biquad(sfx._noise(count, rng), "lowpass", 22.0), "highpass", 6.0), 1.0)
+    return _to_rms([value * math.exp(PATCHINESS * patch) for value, patch in zip(grain, patches, strict=True)], 1.0)
+
+
+def _track(seconds: float, rng: random.Random) -> list[Knock]:
+    """What lies in the way of the wheels of one side: stones and pits as they come, and the joints of the slabs."""
+    knocks = []
+    at = rng.expovariate(STONES_PER_SECOND)
+    while at < seconds:
+        size = min(1.5, rng.gauss(0.0, 1.0))
+        knocks.append(Knock(at, STONE_PUSH * math.exp(0.8 * size), rng.uniform(0.5, 1.8)))
+        at += rng.expovariate(STONES_PER_SECOND)
+    # she never crosses a joint quite square, so one side is there first; a tire drops off one edge and climbs the next
+    at = 0.33 + rng.uniform(0.0, 0.012)
+    while at < seconds:
+        knocks.append(Knock(at, 0.6 * JOINT_PUSH * rng.uniform(0.8, 1.2), rng.uniform(2.2, 3.2)))
+        knocks.append(
+            Knock(at + JOINT_METRES / ROLLING_SPEED, JOINT_PUSH * rng.uniform(0.8, 1.2), rng.uniform(1.2, 1.8))
+        )
+        at += SLAB / PX_PER_METRE / ROLLING_SPEED
+    return knocks
+
+
+def _wheels(seconds: float, rng: random.Random) -> Signal:
+    """Four rubber tires on a sidewalk, each a body pushed by its grain, its stones, its joints and its own worn spot.
+
+    The back wheels meet what the front ones met, a wheelbase later.
+    """
+    count = round(seconds * RATE)
+    out = _silence(seconds)
+    late = WHEELBASE / PX_PER_METRE / ROLLING_SPEED
+    turn = math.tau * WHEEL_RADIUS / PX_PER_METRE / ROLLING_SPEED
+    for _side in range(2):
+        track = _track(seconds, rng)
+        for axle in range(2):
+            push = _texture(count, rng)
+            for knock in track:
+                _add(push, _blow(rng, knock.contact_ms), knock.at + axle * late, knock.strength * rng.uniform(0.6, 1.1))
+            at = rng.uniform(0.0, turn)
+            while at < seconds:
+                _add(push, _blow(rng, 4.0), at, WORN_PUSH * rng.uniform(0.8, 1.2))
+                at += turn * rng.uniform(0.995, 1.005)
+            _add(out, _ring(push, _tire(rng), seconds), 0.0)
+    return out
+
+
+def stroller_wheels(rng: random.Random) -> Signal:
+    """The stroller's tires alone, rolling at the pace of her steps."""
+    return _ease_out(_heard_from(_wheels(7.7, rng), _standing(1.2), 1.5, 2, 0.0), 0.3)
+
+
+# ------------------------------------------------------------------------------------------------- 5, the baby
 class Voiced(NamedTuple):
     """One breath out, or the gasp in after it. Each curve runs over its own length, from 0 to 1."""
 
@@ -743,11 +818,21 @@ def baby_fussing_to_crying(rng: random.Random) -> Signal:
 
 
 # ---------------------------------------------------------------------------------------- levels, letters, files
-SOUNDS: Final[dict[str, Callable[[random.Random], Signal]]] = {
-    "ice-cream-truck": ice_cream_truck,
-    "car-horn-near-and-far": car_horn,
-    "steps-with-the-stroller": steps_with_stroller,
-    "baby-fussing-to-crying": baby_fussing_to_crying,
+class Recipe(NamedTuple):
+    """A sound, how loud its file is, and the name its random source is drawn under when that is not its own."""
+
+    sound: Callable[[random.Random], Signal]
+    lufs: float = TARGET_LUFS
+    drawn_as: str | None = None
+
+
+# her steps keep the draw that has been listened to, which was made under this name
+SOUNDS: Final[dict[str, Recipe]] = {
+    "ice-cream-truck": Recipe(ice_cream_truck),
+    "car-horn-near-and-far": Recipe(car_horn),
+    "her-steps": Recipe(her_steps, STEPS_LUFS, "steps-with-the-stroller"),
+    "stroller-wheels": Recipe(stroller_wheels),
+    "baby-fussing-to-crying": Recipe(baby_fussing_to_crying),
 }
 
 
@@ -780,7 +865,7 @@ def loudness_lufs(values: Sequence[float]) -> float:
 
 
 def finish(values: Signal, lufs: float = TARGET_LUFS) -> Signal:
-    """Clean ends, the length all four share, and the loudness. One too spiky for it is an error, never clipped."""
+    """Clean ends, the length all five share, and the loudness. One too spiky for it is an error, never clipped."""
     ended: Signal = sfx._prepare(sfx._biquad(values, "highpass", 25.0))
     if len(ended) > round(FILE_SECONDS * RATE):
         raise ValueError(f"the sound is longer than the {FILE_SECONDS} s every file has")
@@ -801,8 +886,8 @@ def letters_for(seed: int) -> dict[str, str]:
 
 
 def make(name: str, seed: int) -> Signal:
-    lufs = STEPS_LUFS if name == "steps-with-the-stroller" else TARGET_LUFS
-    return finish(SOUNDS[name](sfx._rng(seed, name)), lufs)
+    recipe = SOUNDS[name]
+    return finish(recipe.sound(sfx._rng(seed, recipe.drawn_as or name)), recipe.lufs)
 
 
 def _report(values: Signal, data: bytes, picture: Path) -> dict[str, object]:
@@ -822,13 +907,13 @@ def _report(values: Signal, data: bytes, picture: Path) -> dict[str, object]:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Make the four sounds to guess: 48 kHz mono PCM16 WAVs of one length, named by neutral letters in "
+            "Make the five sounds to guess: 48 kHz mono PCM16 WAVs of one length, named by neutral letters in "
             "shuffled order. What each letter is goes to a folder of its own. It never plays them."
         ),
         epilog="example: uv run python tools/guess-the-sound.py --output build/guess/listen --key build/guess/key",
     )
     parser.add_argument(
-        "--output", type=Path, default=DEFAULT_OUTPUT, metavar="DIR", help=f"the four WAVs (default: {DEFAULT_OUTPUT})"
+        "--output", type=Path, default=DEFAULT_OUTPUT, metavar="DIR", help=f"the five WAVs (default: {DEFAULT_OUTPUT})"
     )
     parser.add_argument(
         "--key",

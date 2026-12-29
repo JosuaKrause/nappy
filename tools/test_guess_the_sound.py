@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the four sounds to guess: the physics the recipes stand on, the shared level, and the blind files."""
+"""Tests for the five sounds to guess: the physics the recipes stand on, the shared level, and the blind files."""
 
 from __future__ import annotations
 
@@ -140,9 +140,40 @@ class StepTests(unittest.TestCase):
         self.assertGreater(guess.STEPS_PER_SECOND, 1.25)
         self.assertLess(guess.STEPS_PER_SECOND, 2.08)
 
-    def test_the_wheels_stay_well_under_her_steps(self) -> None:
-        walk = guess.loudness_lufs(guess._walk(4.0, random.Random(1)))
-        self.assertLess(guess.loudness_lufs(guess._wheels(4.0, random.Random(1))), walk - 6.0)
+
+class WheelTests(unittest.TestCase):
+    """What recorded wheels on concrete have in common, which reads as a thing that rolls and not as hiss."""
+
+    wheels: list[float]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.wheels = guess._wheels(4.0, random.Random(2))
+
+    def test_the_rolling_is_low(self) -> None:
+        """Small wheels on concrete are loudest under 500 Hz; what is over 2 kHz is 10 dB and more under it."""
+        low = guess.sfx._biquad(self.wheels, "lowpass", 500.0)
+        high = guess.sfx._biquad(self.wheels, "highpass", 2_000.0)
+        self.assertGreater(20.0 * math.log10(rms(low) / rms(high)), 10.0)
+
+    def test_each_axle_clicks_at_each_joint(self) -> None:
+        loud = guess.sfx._biquad(self.wheels, "highpass", 200.0)
+        slab, wheelbase = (px / guess.PX_PER_METRE / guess.ROLLING_SPEED * RATE for px in (guess.SLAB, guess.WHEELBASE))
+        middle = sorted(rms(loud[start : start + RATE // 50]) for start in range(0, len(loud), RATE // 50))[100]
+        for joint in range(2):
+            for axle in range(2):
+                at = round(0.33 * RATE + joint * slab + axle * wheelbase)
+                click = max(
+                    rms(loud[at + late : at + late + RATE // 100]) for late in range(0, RATE // 40, RATE // 200)
+                )
+                self.assertGreater(20.0 * math.log10(click / middle), 8.0)
+
+    def test_nothing_swells_slowly(self) -> None:
+        """Quarter seconds in a row are about as loud as each other, their clicks aside: a slow swell is surf."""
+        block = RATE // 100
+        levels = [rms(self.wheels[start : start + block]) for start in range(0, len(self.wheels), block)]
+        middles = [sorted(levels[start : start + 25])[12] for start in range(0, len(levels), 25)]
+        self.assertLess(20.0 * math.log10(max(middles) / min(middles)), 5.0)
 
 
 class StreetTests(unittest.TestCase):
@@ -191,7 +222,9 @@ class BlindTests(unittest.TestCase):
         real = dict(guess.SOUNDS)
         try:
             for step, name in enumerate(real):
-                guess.SOUNDS[name] = lambda rng, step=step: sine(400.0 + 100.0 * step + rng.random(), 1.0, 0.1)
+                guess.SOUNDS[name] = guess.Recipe(
+                    lambda rng, step=step: sine(400.0 + 100.0 * step + rng.random(), 1.0, 0.1)
+                )
             with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stdout(io.StringIO()) as said:
                 listen, key = Path(temporary) / "listen", Path(temporary) / "key"
                 self.assertEqual(guess.main(["--output", str(listen), "--key", str(key)]), 0)
@@ -211,8 +244,11 @@ class BlindTests(unittest.TestCase):
         self.assertEqual(stop.exception.code, 2)
         self.assertIn("what each letter is", said.getvalue())
 
+    def test_no_two_sounds_draw_from_one_source(self) -> None:
+        self.assertEqual(len({recipe.drawn_as or name for name, recipe in guess.SOUNDS.items()}), len(guess.SOUNDS))
+
     def test_a_recipe_is_the_same_from_the_same_seed_only(self) -> None:
-        name = "steps-with-the-stroller"
+        name = "her-steps"
         first = guess.make(name, 7)
         self.assertEqual(first, guess.make(name, 7))
         self.assertNotEqual(first, guess.make(name, 8))
