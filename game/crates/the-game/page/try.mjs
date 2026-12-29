@@ -361,7 +361,7 @@ try {
   passed('the title stands');
 
   step = 'a day begun by a key';
-  await press('Space');
+  await press('Enter');
   await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
   await settled('the day does not begin: the picture after the title never comes to rest', 'the-morning');
   // The morning shows the city before her door and waits for a press. Only from her door is a walk told: the press
