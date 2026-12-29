@@ -187,8 +187,8 @@ before the day is walked (`game/crates/the-game/src/play/days_sheets.rs`, `game/
 - **A walk waits for them** (`game/crates/the-game/src/page/wait.rs`), and goes on without
   them only where nothing has arrived for 20 s. Day 1 waits at the park: its press is answered at once, and the opening
   shot rests there for longer (docs/MECHANICS.md, "The opening shot"). Every other walk waits in the dark: the screen
-  before it goes with the press, and the picture is black until the day is there (`Over`,
-  `game/crates/the-game/src/front.rs`).
+  before it goes with the press, and the picture is black until the day is there, with the pause alone over it where one is
+  opened (`Over`, `game/crates/the-game/src/front.rs`). While another city is made after a restart it is black with nothing on it.
 - **No sign says that something is loading** (inbox #3107 in breezy-llama). What is still on its way, with its count, is shown under
   `?debug=1` alone. What did not come is said to everybody: *"A picture did not load: what is on it is missing until it
   comes."*, and of a game that never starts *"The game did not load: tap to try again."*

@@ -310,12 +310,14 @@ impl Front {
         }
         self.summary.draw(&paper, list);
         self.title.draw(&paper, list);
-        if over == Over::TheDark {
+        if matches!(over, Over::TheDark | Over::OnlyTheDark) {
             let all = Rect::at(Vec2::ZERO, DESIGN_SIZE);
             let dark = Drawn::new(Layer::Screen, 0.0, Shape::Filled(all));
             list.add(dark.tinted(Color::BLACK));
         }
-        self.pause.draw(&paper, list);
+        if over != Over::OnlyTheDark {
+            self.pause.draw(&paper, list);
+        }
     }
 }
 
@@ -329,6 +331,8 @@ pub(crate) enum Over {
     Nothing,
     /// Black, and the pause alone over it: the walk that begins waits for its pictures.
     TheDark,
+    /// Black and nothing else: the city is given up, and this picture stays until there is another.
+    OnlyTheDark,
 }
 
 /// How a picture lies on the glass: how far it is into the step, how much of the meters and controls is there, the window, and

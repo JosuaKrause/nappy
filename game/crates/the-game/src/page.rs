@@ -430,8 +430,9 @@ impl Page {
 
     /// What lies over the world in the picture that is drawn now, `goes` as it does.
     fn over(&self, goes: Goes) -> Over {
-        let is_dark = self.held.is_some() || self.leads_to.is_some() || goes == Goes::InTheDark;
+        let is_dark = self.held.is_some() || goes == Goes::InTheDark;
         match goes {
+            _ if self.leads_to.is_some() => Over::OnlyTheDark,
             _ if is_dark => Over::TheDark,
             Goes::ByItself => Over::Nothing,
             Goes::InTheDark | Goes::NotYet | Goes::WithThePlayer => Over::TheScreens,
@@ -694,7 +695,9 @@ impl Page {
                     play.rest_at_the_park_for_a_step();
                 }
                 let keys = self.controls.her_keys(play.config().ground_rule());
-                if keys.way != base::Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
+                // Before the title nobody can ask for play yet.
+                let is_asked_for = is_played && keys.way != base::Vec2::ZERO;
+                if is_asked_for && self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
                 }
                 let from = (lent.clock)();

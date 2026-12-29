@@ -280,6 +280,22 @@ fn the_street_fills_up_before_the_title_and_no_screen_is_there_until_all_of_it_c
     assert!(page.offers_the_links());
 }
 
+/// Nobody can ask for play before the title, so an arrow pressed there does not end the start whose seconds the page shows.
+#[test]
+fn an_arrow_before_the_title_leaves_the_starts_seconds() {
+    use StartMoment::{CityStands, SheCanWalkFromTheNextPicture};
+    let (mut page, mut desk) = to_the_first_picture("starttimes=1");
+    desk.sheets.ready = (0, 9);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Right, true)]);
+    wait_for(&mut page, &mut desk, 5);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Right, false)]);
+    assert_eq!(desk.page.start, []);
+    desk.sheets.ready = (9, 9);
+    wait_for(&mut page, &mut desk, 5);
+    assert_eq!(page.front.stands(), Stands::Title);
+    assert_eq!(desk.page.start, [CityStands, SheCanWalkFromTheNextPicture]);
+}
+
 /// Where nothing comes of what the title is drawn from it is there after the wait all the same, and the page says why it
 /// looks as it does until the rest has come.
 #[test]
@@ -294,7 +310,8 @@ fn a_title_that_came_without_its_pictures_says_so() {
     assert_eq!(desk.says, None);
 }
 
-/// From the press that gives a city up to the next one's first picture it is dark.
+/// From the press that gives a city up to the next one's first picture it is dark, and no button that answers nothing stands
+/// on the black.
 #[test]
 fn it_is_dark_while_another_city_is_made() {
     let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
@@ -302,6 +319,9 @@ fn it_is_dark_while_another_city_is_made() {
     desk.press(&mut page, Key::Sign('R'));
     assert!(matches!(page.stage, Some(Stage::Told | Stage::Laying(_))));
     assert!(is_dark(&page));
+    let last = page.over.drawn().last().expect("the dark is drawn");
+    assert_eq!(last.tint, base::Color::BLACK, "nothing lies over it");
+    assert!(matches!(last.what, paint::Shape::Filled(_)));
 }
 
 /// Day 1 opens on the park: what its picture shows is asked for first, and the press is answered at once.
