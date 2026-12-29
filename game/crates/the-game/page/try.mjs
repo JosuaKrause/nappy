@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tries the built page of the new game in a headless Chrome as a player meets it, and fails with a sentence that says
-// what the player would see: how much is downloaded before she can walk, the title, a day begun by a key and one begun
+// what the player would see: how much is downloaded before the title and before she can walk, the title, a day begun by a key and one begun
 // by a tap, a walk, a pause and on, no error. GitHub runs it on every build of the page (.github/actions/new-page).
 //
 //   tools/game.sh page
@@ -17,10 +17,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { servePage } from './serve.mjs';
 
-// **The most a player may download before she can walk**, the one place that number is: what a phone waits for. It is
-// what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
-// here, in the pull request that makes it larger, which says by how much and why.
-const MOST_BYTES_UNTIL_SHE_WALKS = 6_600_000;
+// **The most a player may download before the title stands, and before she can walk**, the one place these numbers are:
+// what a phone waits for. The first is what the page came to when the bound was set, 6.23 MB, and about 6 % more; the
+// second holds all that can show up on day 1 as well, for which its opening shot rests at the park. A page that has to
+// be larger raises one here, in the pull request that makes it larger, which says by how much and why.
+const MOST_BYTES_UNTIL_THE_TITLE = 6_600_000;
+const MOST_BYTES_UNTIL_SHE_WALKS = 9_000_000;
 
 // How long a wait for a sign may take, and one for a screen that comes or goes to be done, which takes some seconds of
 // the game's own time and many more of the clock's where the machine is busy.
@@ -230,7 +232,7 @@ try {
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
 
-  // Opens the page and waits until she can walk: as long as the page's sentence goes on changing.
+  // Opens the page and waits until the title stands: as long as the page's sentence goes on changing.
   const open = async (hasTouch) => {
     await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
     await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: hasTouch });
@@ -275,16 +277,27 @@ try {
 
   step = 'the start';
   await open(false);
-  passed('the page starts and she can walk');
-  const reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms;
-  // What was asked for before the picture from which she can walk; what comes after it nobody waits for.
-  const bytes = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-    .filter((one) => one.startTime <= ${Number(reached)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
+  passed('the page starts and its title stands');
+  // From when on a press starts her walk with no more loading: the pictures of the day come while the title stands.
+  let reached;
+  await until('the pictures of the day do not come while the title stands', async () => {
+    reached = JSON.parse(await saved('figures')).reached;
+    return reached.she_can_walk_ms;
+  });
+  // What was asked for before that picture.
+  const downloaded = (before) => ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    .filter((one) => one.startTime <= ${Number(before)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
   const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
-  passed(`${inMb(bytes)} downloaded before she can walk, of at most ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)}`);
-  if (!(bytes > 0)) throw new Error('the download before she can walk could not be measured');
-  if (bytes > MOST_BYTES_UNTIL_SHE_WALKS && !asked['size-may-exceed']) {
-    throw new Error(`a player on a phone waits for ${inMb(bytes)} before she can walk, more than the ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)} it may be (MOST_BYTES_UNTIL_SHE_WALKS in game/crates/the-game/page/try.mjs)`);
+  for (const [what, before, most, bound] of [
+    ['the title stands', reached.the_first_picture_is_whole_ms, MOST_BYTES_UNTIL_THE_TITLE, 'MOST_BYTES_UNTIL_THE_TITLE'],
+    ['she can walk', reached.she_can_walk_ms, MOST_BYTES_UNTIL_SHE_WALKS, 'MOST_BYTES_UNTIL_SHE_WALKS'],
+  ]) {
+    const bytes = await downloaded(before);
+    passed(`${inMb(bytes)} downloaded before ${what}, of at most ${inMb(most)}`);
+    if (!(bytes > 0)) throw new Error(`the download before ${what} could not be measured`);
+    if (bytes > most && !asked['size-may-exceed']) {
+      throw new Error(`a player on a phone waits for ${inMb(bytes)} before ${what}, more than the ${inMb(most)} it may be (${bound} in game/crates/the-game/page/try.mjs)`);
+    }
   }
 
   step = 'the title';

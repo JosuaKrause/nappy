@@ -152,7 +152,7 @@ try {
   for (;;) {
     const now = await ask(says).catch(() => null);
     if (now !== null && now !== told.at(-1)?.now) told.push({ now, at: Date.now() - from });
-    if (now === '') break;
+    if (now === '') { told.at(-1).now = 'the first picture is whole'; break; }
     if (now && (/broke|did not load/.test(now) || Date.now() - from > 180000)) {
       const kept = await ask('JSON.stringify(Object.entries(localStorage))').catch(String);
       // A page that broke hands over no file any more.
@@ -169,9 +169,15 @@ try {
   const startLine = () => ask('document.getElementById("nappy-start-times").checkVisibility() && document.getElementById("start-times").textContent');
   // With --game-time the walk's times count from here, from when she can walk.
   if (!asked['game-time']) await wait(400);
-  // As try.mjs counts it, which holds the page to a bound: what was asked for before the picture from which she can walk. The
-  // sheets for later are asked for in that same picture, and nobody waits for them.
-  const reached = Number(JSON.parse(await saved('figures')).reached.she_can_walk_ms);
+  // As try.mjs counts it, which holds the page to a bound: what was asked for before the picture from which she can walk
+  // with no more loading. The title stands before that, while the day's pictures come.
+  let reached;
+  const outOfTime = Date.now() + 60000;
+  while (!(reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms)) {
+    if (Date.now() > outOfTime) throw new Error('the pictures of the day do not come: she cannot walk after 60 s at the title');
+    await wait(50);
+  }
+  told.push({ now: '', at: reached });
   const downloaded = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
     .filter((one) => one.startTime <= ${reached}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
   if (asked.first) await keepThePicture(asked.first);
