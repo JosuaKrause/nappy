@@ -1,50 +1,48 @@
-"""The catalogue of the signs the player has said yes to, as one page.
+"""The catalogue of the symbols the player has said yes to, each alone and once, as one page.
 
-Run as `python3 catalogue.py SVGS OUT.html`, where SVGS is the folder compose.py wrote from art/ui."""
+Run at the repository's root as `python3 catalogue.py OUT.html`; it reads art/ui/thought_*.svg.
+"""
 
+import re
 import sys
 from pathlib import Path
 
-SETTLED = [
-    ("cross-the-street", "Cross the street"),
-    ("use-the-crosswalk", "Use the crosswalk"),
-    ("the-way-to-the-park", "The way to the park"),
-    ("the-walk-home", "The walk home"),
-    ("the-man-who-shouts", "The shouting man"),
-    ("people-who-are-loud-b", "People who are loud"),
-    ("the-street-musician", "The street musician"),
-    ("the-chalk-mark", "The chalk mark"),
-    ("the-kids", "The kids"),
-    ("the-biker", "The biker"),
+APPROVED = [
+    ("crossing", "Crosswalk"),
+    ("park", "Park"),
+    ("home", "Home"),
+    ("go", "Straight arrow"),
+    ("shut", "Closed"),
+    ("people_b", "Loud people"),
+    ("music", "Musician"),
+    ("kids", "Kids"),
+    ("bicycle", "Biker"),
+    ("chalk_mark", "Chalk mark"),
+    ("look", "Question mark"),
 ]
-CHANGING = [
-    ("the-dog-that-barks", "The barking dog", "gets three thinner sound lines"),
-    ("keep-away-from-the-crash", "The crash", "gets somewhat better cars"),
-    ("the-wrong-way", "The wrong way", "gets the German U-turn arrow"),
-    ("turn-back", "Turn back", "gets the German U-turn arrow"),
-    ("turn-here", "Turn here", "gets the German turn arrow"),
-]
+TO_LOOK_AT = [("shouting", "Shouting man"), ("dog", "Barking dog"), ("crash", "Crash")]
 
 
-def tile(folder: Path, name: str, title: str, note: str = "") -> str:
-    svg = (folder / f"{name}.svg").read_text()
-    big = svg.replace("<svg ", '<svg class="big" ', 1)
-    small = svg.replace("<svg ", '<svg class="small" ', 1)
-    return f'<div class="tile"><div class="row">{big}{small}</div><b>{title}</b><i>{note}</i></div>'
+def tile(name: str, title: str) -> str:
+    text = Path(f"art/ui/thought_{name}.svg").read_text()
+    svg = text[text.index("<svg") :]
+    width, height = (float(v) for v in re.search(r'width="(\S+)" height="(\S+)"', svg).groups())
+    shown = []
+    for scale in (1.6, 0.5):
+        size = f'width="{width * scale:g}" height="{height * scale:g}"'
+        shown.append(re.sub(r'width="\S+" height="\S+"', size, svg, count=1))
+    return f'<div class="tile"><div class="row">{"".join(shown)}</div><b>{title}</b></div>'
 
 
-folder, out = Path(sys.argv[1]), Path(sys.argv[2])
-out.write_text(
+Path(sys.argv[1]).write_text(
     "<!doctype html><meta charset=utf-8><style>"
-    "body{margin:0;padding:28px 32px;width:1436px;background:#e3dfd2;font:22px 'Noto Sans',sans-serif;color:#1b1920}"
-    "h1{font-size:30px;margin:4px 0 18px}h1.second{margin-top:34px;border-top:2px solid #1b1920;padding-top:22px}"
+    "body{margin:0;padding:28px 32px;width:1336px;background:#e3dfd2;font:22px 'Noto Sans',sans-serif;color:#1b1920}"
+    "h1{font-size:30px;margin:4px 0 18px}h1.second{margin-top:30px;border-top:2px solid #1b1920;padding-top:22px}"
     ".grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px}"
-    ".tile{display:flex;flex-direction:column;align-items:flex-start}"
-    ".row{display:flex;align-items:flex-end;gap:14px;height:172px}"
-    ".big{height:168px;width:auto}.small{height:56px;width:auto}b{margin-top:8px}i{font-size:18px}</style>"
+    ".row{display:flex;align-items:flex-end;gap:16px;height:160px}b{display:block;margin-top:8px}</style>"
     "<h1>Approved</h1><div class=grid>"
-    + "".join(tile(folder, *line) for line in SETTLED)
-    + "</div><h1 class=second>Approved, with a change you asked for still to be drawn</h1><div class=grid>"
-    + "".join(tile(folder, *line) for line in CHANGING)
+    + "".join(tile(*line) for line in APPROVED)
+    + "</div><h1 class=second>New: three thinner sound lines. Yes or no?</h1><div class=grid>"
+    + "".join(tile(*line) for line in TO_LOOK_AT)
     + "</div>"
 )

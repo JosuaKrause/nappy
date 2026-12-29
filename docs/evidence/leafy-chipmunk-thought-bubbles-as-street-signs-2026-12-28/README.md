@@ -49,7 +49,7 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 | The question mark | [AIGA information](https://commons.wikimedia.org/wiki/File:AIGA_information.svg) | Nothing. It is one of the symbol signs of the US Department of Transportation. |
 | The warning at the edge | [Zeichen 101 - Gefahrstelle, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_101_-_Gefahrstelle,_StVO_1970.svg) | The mark, at the height it has in its triangle there. The yellow triangle is ours, after [ISO 7010 W001](https://commons.wikimedia.org/wiki/File:ISO_7010_W001.svg). |
 | The fire truck at the edge | Ours, `edge_parts.py` | A truck of today: "the firetruck silhouette uses the version from the us road signs which is a very old firetruck and is almost unrecognizable. let's use something that looks more like a stylized fire truck" (inbox #3062). |
-| The robber at the edge | Ours, `edge_parts.py` | His head with a knitted hat and a mask, since the running man of ISO 7010 E002 "doesn't look like a robber it looks like a running man" (inbox #3062). |
+| The robber at the edge | Ours, `edge_parts.py` | A knitted hat and a mask over the eyes: "for the robber just do the beanie and the eye mask. nothing else". The running man of ISO 7010 E002, shown first, "doesn't look like a robber it looks like a running man" (inbox #3062). |
 
 **No reference found, drawn by us:** the man who shouts, after the player's own example picture, which is not in the repository; the loudspeaker; the street musician's notes; the pigeons; the
 paper boat, which is the chalk mark as the game draws it. Looked for in the two tables, in the symbol signs of the US Department of Transportation and
@@ -94,7 +94,7 @@ Each is laid at the place the badge has today, over stills of the new game: a ph
 held upright, where the game lies on its side as it does today. A fire truck comes down the road and a robber along the sidewalk.
 `edge-??-alone.webp` and `edge-b-alone.webp` are the warnings alone on the two plain grounds. Blurred, A2 reads best: a solid yellow
 triangle with its mark on either ground, where the inside of A1 runs together on the light one. The robber's hat and mask are
-still a face when blurred, and the fire truck is a long vehicle. **No version says how far off it is**: "remove the meters" (inbox #3062).
+still a hat and a mask when blurred, and the fire truck is a long vehicle. **No version says how far off it is**: "remove the meters" (inbox #3062).
 
 **What else the game warns of at the edge.** Every row that is warned of before it is there (`EventDef::announces_its_coming` and a
 warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pictogram. None of these is drawn:
@@ -103,7 +103,7 @@ warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pic
 |---|---|---|
 | The cyclist on the sidewalk, and the pelican it now and then is | dark red | Zeichen 138-10, a bicycle |
 | The dog that charges her | dark red | US sign RS-017, a dog |
-| The guard of the van, the policeman, the guardsman and the masked man, who each run after her | dark red | a head each, as the robber's; none is drawn |
+| The guard of the van, the policeman, the guardsman and the masked man, who each run after her | dark red | a hat of his own each, as the robber's; none is drawn |
 | The army's trucks | amber | US sign W11-10, a truck |
 | The unmarked van | amber | the same, or the German Sinnbild for a car |
 | The explosion on the last day | amber | none looked up |
@@ -137,11 +137,12 @@ and then blurred, over the sidewalk; one frame with the danger cues beside a bub
 are laid. `for_the_reviewer.py` composes the second and the third from the old bubble's own numbers and the game's pictures, a mockup too,
 and `beside_the_references.py` the first.
 
-**The catalogue** (`catalogue.webp`): every sign the player has said yes to, in one picture, as they asked for (inbox #3062), each
-large and small. `art/ui` holds the versions they chose: the park, the house, the bar, the sitting dog, the crash and the turn
-arrow as they were at 98832c8e2, the crosswalk of then with the stripes of today, and everything else as of 8d8070b72, the
-straight arrow included. Made by `compose.py SVGS`, then `catalogue.py SVGS PAGE.html`, and a picture of that page in a
-headless Chrome. The pictures of the single signs beside it show both versions and are older than this choice.
+**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small, and under a line the three
+that were drawn again with three thinner sound lines, as they asked: "it's the sound lines. three plus thinner", "also for the car
+accident" (inbox #3062). `art/ui` holds the versions they chose: the park, the house, the bar, the sitting dog and the turn arrow as they
+were at 98832c8e2, the crosswalk of then with the stripes of today, and everything else as of 8d8070b72, the straight arrow included.
+Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
+than these choices.
 
 **Both versions** (`both-*.webp`, made by `versions.py`): each settled sign that was drawn again, the earlier picture above
 today's. "Before" is the picture of 185f27fab2 that the player said yes to, and of 98832c8e2 for `both-cross-the-street.webp`.
