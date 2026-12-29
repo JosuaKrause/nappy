@@ -80,6 +80,8 @@ struct Page {
     figures: Figures,
     /// The file of the start's seconds, its name and what is in it, while the page shows their line.
     start_file: Option<(String, String)>,
+    /// Whether the two links are to be had, as the game said last. `index.html` begins with them put away.
+    offers_the_links: bool,
     /// Filled anew for each picture.
     input: Vec<ScreenInput>,
 }
@@ -217,6 +219,7 @@ fn begin(
         says_itself: None,
         figures,
         start_file: None,
+        offers_the_links: false,
         input: Vec::new(),
         window: window.clone(),
         canvas,
@@ -313,6 +316,7 @@ impl Page {
         HAS_BEGUN.with(|has| has.set(true));
         self.setup.game.picture(&mut lent);
         self.show_the_start_times();
+        self.put_the_links_as_offered();
         self.input.clear();
         self.fault = None;
         self.picture += 1;
@@ -481,6 +485,19 @@ impl Page {
                 self.start_file = None;
                 shown.set_hidden(true);
             }
+        }
+    }
+
+    /// The page is told only where it changes. Which of the line's links it has at all is [`show_the_line`]'s.
+    fn put_the_links_as_offered(&mut self) {
+        let offers = self.setup.game.offers_the_links();
+        if std::mem::replace(&mut self.offers_the_links, offers) == offers {
+            return;
+        }
+        if let Some(document) = self.window.document() {
+            let line: HtmlElement = by_id(&document, "files");
+            // The line has the attribute or it is not there; neither write can fail.
+            let _ = line.toggle_attribute_with_force("data-put-away", !offers);
         }
     }
 

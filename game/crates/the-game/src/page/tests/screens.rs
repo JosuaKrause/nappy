@@ -239,3 +239,44 @@ fn the_view_from_the_park_ends_on_the_picture_her_camera_draws() {
     let hers = play_of(&page).view(1.0).center;
     assert!(last.distance_to(hers) < 1.0, "{last:?} then {hers:?}");
 }
+
+/// The page's two links lie over the picture, so they are offered on the title alone: not before there are streets to draw
+/// it over, and not from the picture that leaves it, through her door and her walk. The pause offers them for as long as
+/// it stands.
+#[test]
+fn the_links_are_offered_on_the_title_and_in_the_pause_and_not_on_her_walk() {
+    let (mut page, mut desk) = Desk::open_at(table(), "", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Waiting(_) | Stage::Walked(_))) {
+        assert!(!page.offers_the_links(), "no screen is drawn yet");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    let (mut page, mut desk) = at_the_title("");
+    assert!(page.offers_the_links());
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    assert!(!page.offers_the_links(), "the view over the park");
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 300, is_walked);
+    assert!(!page.offers_the_links(), "she walks");
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    assert!(page.offers_the_links());
+    desk.press(&mut page, Key::Space);
+    assert!(!page.offers_the_links(), "she walks on");
+}
+
+/// The screen over a day is no pause, though the pause that may lie over a won one is.
+#[test]
+fn the_links_are_offered_in_the_pause_over_a_days_summary_and_not_on_the_summary() {
+    let (mut page, mut desk) = Desk::walked("day=5&meters=100,0", WIDE, false);
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    assert!(!page.offers_the_links());
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    assert!(page.offers_the_links());
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Summary);
+    assert!(!page.offers_the_links());
+}
