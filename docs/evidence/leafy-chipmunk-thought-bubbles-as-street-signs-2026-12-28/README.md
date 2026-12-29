@@ -133,5 +133,10 @@ and then blurred, over the sidewalk; one frame with the danger cues beside a bub
 are laid. `for_the_reviewer.py` composes the second and the third from the old bubble's own numbers and the game's pictures, a mockup too,
 and `beside_the_references.py` the first.
 
+**Both versions** (`both-*.webp`, made by `versions.py`): each settled sign that was drawn again, the earlier picture above
+today's. "Before" is the picture of 185f27fab2 that the player said yes to, and of 98832c8e2 for `both-cross-the-street.webp`.
+The player asked for it: "in general if you change something bring both versions up. also, normally you shouldn't change
+something that was already approved" (inbox #3062). So the earlier one of each holds until they choose today's.
+
 **Where:** drawn on c7b010881fa09580cc671ef803aa8b2d214692dd; the drawings are in the commit that adds this file, kept under the
 pull request's `refs/pull/3058/head`.
