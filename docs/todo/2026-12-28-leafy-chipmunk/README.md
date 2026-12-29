@@ -38,7 +38,8 @@ Then the player looked at the drawings one by one, over an evening (inbox #3062 
 
 **Every sign has their yes but the loud van's**, which they will say more on and are not asked about again. The approved ones are in the game in Rust, in
 her thought bubbles and at the screen's edge (the record leafy-chipmunk, which has the player's last word on each and how it was met).
-**What is left is the van's sign and the pictograms of what else comes from beyond the edge.** The arrow beside the house in the walk-home bubble is
+So are the pictograms of everything that comes from beyond the edge (the record leafy-chipmunk-amber-osprey).
+**What is left is the van's sign.** The arrow beside the house in the walk-home bubble is
 golden-kestrel's (her thought of home shows a house and an arrow).
 
 **Two things in the same words are entries of their own:** round-newt (the tutorial's turn bubble
@@ -46,6 +47,5 @@ comes as she crosses to the blocked side) and coral-ibis (whether the cyclist ra
 
 **The band `now`** is the note being one from playing.
 
-**Items,** in order.
+**Items.**
 1. [the-loud-vans-sign.md](the-loud-vans-sign.md)
-2. [the-pictograms-still-to-draw-at-the-edge.md](the-pictograms-still-to-draw-at-the-edge.md)

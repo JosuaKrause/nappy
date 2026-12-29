@@ -175,7 +175,7 @@ impl StreetLoop {
             .clone()
     }
 
-    /// The picture that stands for it in a thought bubble and in a badge, in its colors on the events' own
+    /// The picture that stands for it at any size, the one it is known by, in its colors on the events' own
     /// page: the hole with its water, one panel of the fence with its banner and its plate, the heap of a fallen
     /// front. Those lay every picture as it is on its page, and no picture of numbers is one that can be laid so.
     pub fn icon(&self) -> &str {

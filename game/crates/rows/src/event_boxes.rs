@@ -34,7 +34,7 @@ const HUT_GUARD_BEFORE: f64 = 15.0;
 /// The box a row's own picture fills standing on its feet at the origin — `drawn_box_of()` before an instance
 /// exists, and without the run a spread covers, which only an instance's own street decides. Empty for a row
 /// that draws nothing of its own in the world (`LookSpec::is_drawn_in_the_world()`: no picture, or the
-/// explosion's, drawn only in its badge). A vehicle rendered from a model says how big it is taken to be
+/// explosion's, shown only by its badge). A vehicle rendered from a model says how big it is taken to be
 /// (`ModelledVehicle::standing_size()`), whatever canvas it is drawn on, and a parked one is the longest and
 /// highest it may be as its ground's table has it (`VehicleFootprint::seen_from_the_side()`), until it stands
 /// on a street (`parked_box_of()`).
@@ -104,7 +104,7 @@ pub fn drawn_box_of(sizes: &PictureSizes, row: &EventDef, spread_vertical: bool)
 
 /// **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it faces: the
 /// union of every picture its look can draw (`EventPictures::family_sources()` — a cyclist coming down the
-/// screen draws its front view, not the side view its badge shows) wherever it can stand (the picture of a car
+/// screen draws its front view, not the side view it is known by) wherever it can stand (the picture of a car
 /// that drives is lowered over its body, `_picture_drop_of()`), its body shadow (a disc of its shape's radius
 /// at its feet) and the long one of a man drawn from a model (`ModelledFigure::shadow_box()`) or of a vehicle
 /// that drives, each way it can head (`ModelledVehicle::shadow_box()`), what is drawn all round its feet
@@ -117,7 +117,7 @@ pub fn drawn_box_of(sizes: &PictureSizes, row: &EventDef, spread_vertical: bool)
 /// caret above its feet at its tallest (`EventPictures::largest_mark_rect()`), which stands well above the
 /// picture. **And what it leaves where it goes off** (`EventDef::leaves_behind()`, the escape's explosion's
 /// crater), which comes the moment it goes off, so a thing created out of her sight leaves nothing in her view
-/// either. Empty for a row with no picture that leaves nothing. A row whose picture is drawn only in its badge
+/// either. Empty for a row with no picture that leaves nothing. A row shown only by its badge
 /// (the explosion) has that picture counted as though it stood at its feet, which only makes a check that it is
 /// out of sight stricter.
 pub fn footprint_of(sizes: &PictureSizes, row: &EventDef) -> Rect {

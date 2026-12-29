@@ -31,6 +31,6 @@ the moving pixels live in separately registered layers. The owner's picture key 
 only those details swap. Static art may overlap a moving crop where it supplies the background a
 phase uncovers or foreground occlusion that belongs above it; the rule forbids duplicate moving
 pixels, not overlap between the layers' rectangles or opaque pixels. Preserve source painter order,
-orientation, halo and badge sources, collision and the authored clock. Compare every composited
+orientation, halo source and silhouette, collision and the authored clock. Compare every composited
 phase with the complete source rather than treating a difference mask or a crop rectangle as proof
 of correct separation.
