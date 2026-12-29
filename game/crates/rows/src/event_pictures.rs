@@ -697,8 +697,8 @@ pub fn rolls_on_its_wheels(look: event_def::Look) -> bool {
 
 /// **The pictures of `look`'s silhouette, back to front, as the badge lays them**: `icon_for()`'s body, then
 /// the wheels of a vehicle that rolls over it, an empty one left out. Empty for a look with no silhouette. What
-/// the screen-edge badge (`DangerEdge`) draws, and what `thought_picture_of()` answers for every look but the
-/// dog walker's.
+/// the screen-edge badge (`DangerEdge`) draws where the thing has no pictogram, and what a thought shows of a thing with
+/// no street sign.
 ///
 /// Where a caller has none of its own: `force` is `barrier_kit::Force::Police`.
 pub fn silhouette_of(look: event_def::Look, force: barrier_kit::Force) -> Vec<String> {

@@ -1,0 +1,7 @@
+<!-- The pointer beside the sign at the screen's edge, for what costs her: it comes from there.
+     Drawn pointing right, laid at any turn round the sign.
+     Canvas 44x56, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="56" viewBox="0 0 22 28" shape-rendering="geometricPrecision">
+  <path d="M5 4.4 L18.2 14 L5 23.6 Z" fill="#1b1920" stroke="#1b1920" stroke-width="4.4" stroke-linejoin="round"/>
+  <path d="M5 4.4 L18.2 14 L5 23.6 Z" fill="#e8b64a" stroke="#e8b64a" stroke-width="2" stroke-linejoin="round"/>
+</svg>

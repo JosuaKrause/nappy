@@ -5,13 +5,11 @@
 use crate::{
     Around, HintKind,
     frame::HintFrame,
-    pictures::{Subject, badge},
     seen::is_a_door_on_her_way,
     watcher::{Ask, Watcher},
 };
 use facts::EventId;
 use ports::EventNow;
-use rows::event_def;
 
 /// **The door is held to what every thought about a thing is**: she sees the whole of it, ahead of her, on her way.
 /// Obsolete once nothing of its door is in her view or the door has held her. A door's bodies in view when the
@@ -20,7 +18,6 @@ use rows::event_def;
 pub(crate) struct WalkThroughHut {
     /// The doors' bodies met this walk.
     met: Vec<EventId>,
-    subject: Option<event_def::Look>,
     called: &'static str,
     candidate: Option<EventId>,
     standing: Option<EventId>,
@@ -31,11 +28,10 @@ fn has_chatted(door: &EventNow) -> bool {
 }
 
 impl WalkThroughHut {
-    /// The door on her way the bubble is about: an unmet one with a picture that has not held her.
+    /// The door on her way the bubble is about: an unmet one that has not held her.
     fn door_to_show<'a>(&self, around: &Around<'a>, frame: &HintFrame) -> Option<&'a EventNow> {
         around.doors_in_sight().find(|door| {
-            !badge(door.row.picture(), around.force).is_empty()
-                && !self.met.contains(&door.id)
+            !self.met.contains(&door.id)
                 && !has_chatted(door)
                 && is_a_door_on_her_way(around, door, frame)
         })
@@ -58,12 +54,7 @@ impl Watcher for WalkThroughHut {
         self.met.clear();
         self.candidate = None;
         self.standing = None;
-        self.subject = None;
         self.called = "";
-    }
-
-    fn subject(&self) -> Option<Subject> {
-        self.subject.map(Subject::Badge)
     }
 
     fn called(&self) -> &'static str {
@@ -80,7 +71,6 @@ impl Watcher for WalkThroughHut {
         let Some(door) = door else {
             return false;
         };
-        self.subject = Some(door.row.picture());
         self.called = door.row.thought().called_as();
         true
     }

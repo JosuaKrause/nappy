@@ -4,12 +4,14 @@ use crate::{
     ground,
     live::{self, Recorded, Replayed},
 };
-use base::{Cell, Color, Rect, RunTrace, Vec2, run_trace::is_left_out_of_the_log};
+use base::{Cell, Rect, RunTrace, Vec2, run_trace::is_left_out_of_the_log};
 use facts::{BodyStance, CityMap, EventId, Today, ways::tutorial_route::TutorialRoute};
 use hints::{Around, HintWatch, Says};
 use paint::FakePictures;
-use ports::{Alert, EventNow, EventPhase, EventSeen, HerNow, SeenGround, Told};
-use rows::{EventCatalogue, EventDef, PictureSizes, barrier_kit, picture_sizes::PictureSize};
+use ports::{
+    ActionSign, Alert, EventNow, EventPhase, EventSeen, HerNow, SeenGround, ThingSeen, Told,
+};
+use rows::{EventCatalogue, EventDef, PictureSizes, picture_sizes::PictureSize};
 use std::{collections::BTreeMap, path::Path, rc::Rc};
 
 fn bits(text: &str) -> f64 {
@@ -52,15 +54,6 @@ fn said_place(at: Vec2) -> String {
     format!("{} {}", num(at.x()), num(at.y()))
 }
 
-fn said_rect(rect: Rect) -> String {
-    format!("{} {}", said_place(rect.position), said_place(rect.size))
-}
-
-fn abgr(color: Color) -> u32 {
-    let part = |share: f32| (share * 255.0).round() as u32;
-    part(color.a) << 24 | part(color.b) << 16 | part(color.g) << 8 | part(color.r)
-}
-
 fn id_of(text: &str) -> EventId {
     EventId {
         seat: text.parse().expect("an event's number"),
@@ -68,35 +61,67 @@ fn id_of(text: &str) -> EventId {
     }
 }
 
-/// The bubble as the recorder writes the old one.
+/// **What of the bubble is compared with the old game's**: whether it is up and how far it has faded, the way its arrow
+/// points and whether that is on or back, and the whole picture of a loud van, which is shown as it was. **What is not**: the
+/// picture and the sign of everything else and their places, since the bubbles are street signs now, by the player's word
+/// (inbox #3062 in amber-hedgehog). Which sign each hint shows is held by `src/pictures/tests.rs`.
 fn said_bubble(watch: &HintWatch) -> String {
     let Some(bubble) = watch.bubble() else {
         return "bubble\t-".to_owned();
     };
-    let sign = bubble.sign.as_ref().map_or_else(
-        || "-".to_owned(),
-        |sign| {
-            format!(
-                "{} {} {} {}",
-                sign.picture,
-                sign.quarter_turns,
-                u8::from(sign.sits_left),
-                u8::from(sign.is_on_the_picture)
-            )
-        },
-    );
-    let layers: Vec<String> = bubble
-        .layers
-        .iter()
-        .map(|(name, at, tint)| format!("{name} {} {}", said_rect(*at), abgr(*tint)))
+    let way = |manner: &str, way: Cell| format!("{manner} {} {}", way.x, way.y);
+    let points = match bubble.action {
+        Some(ActionSign::GoOn(on) | ActionSign::TakeTheTurn { way_on: on, .. }) => way("on", on),
+        Some(ActionSign::TurnBack(back)) => way("back", back),
+        Some(ActionSign::Look) => "look".to_owned(),
+        None => "-".to_owned(),
+    };
+    let as_it_was = match &bubble.thing {
+        ThingSeen::Sign(_) => String::new(),
+        ThingSeen::FromTheStreet { layers, size } => {
+            format!("\t{}\t{}", said_place(*size), layers.join(" "))
+        }
+    };
+    // The old bubble keeps its strength in a color, so in 32 bits.
+    let strength = num(f64::from(bubble.strength as f32));
+    format!("bubble\t{strength}\t{points}{as_it_was}")
+}
+
+/// The same of a line the old game's recorder wrote: its strength, its size, its sign with the quarter turns it lies in, and
+/// its pictures, each with its place and its color.
+fn of_the_old(line: &str) -> String {
+    let fields: Vec<&str> = line.split('\t').collect();
+    let [_, strength, size, sign, layers] = fields[..] else {
+        return line.to_owned();
+    };
+    let mut words = sign.split(' ');
+    let (sign, turns) = (words.next().unwrap_or_default(), words.next());
+    let turned_from = |manner: &str, at_rest: usize| {
+        let round = [Cell::RIGHT, Cell::DOWN, Cell::LEFT, Cell::UP];
+        let turns: usize = turns.expect("an arrow's turns").parse().expect("a number");
+        let way = round[(at_rest + turns) % 4];
+        format!("{manner} {} {}", way.x, way.y)
+    };
+    let points = match sign {
+        "ui/hint_sign_move" => turned_from("on", 0),
+        "ui/hint_sign_turn" => turned_from("back", 2),
+        "ui/hint_sign_question" => "look".to_owned(),
+        "ui/hint_sign_noise" | "-" => "-".to_owned(),
+        other => panic!("a sign nobody knows: {other}"),
+    };
+    let names: Vec<&str> = layers
+        .split(';')
+        .filter_map(|layer| layer.split(' ').next())
         .collect();
-    format!(
-        "bubble\t{}\t{}\t{sign}\t{}",
-        // The old bubble keeps its strength in a color, so in 32 bits.
-        num(f64::from(bubble.strength as f32)),
-        said_place(bubble.size),
-        layers.join(";")
-    )
+    let is_a_loud_van = ["ice_cream_truck_", "riot_van_"]
+        .iter()
+        .any(|van| names[0].contains(van));
+    let as_it_was = if is_a_loud_van {
+        format!("\t{size}\t{}", names.join(" "))
+    } else {
+        String::new()
+    };
+    format!("bubble\t{strength}\t{points}{as_it_was}")
 }
 
 fn said_told(told: &Told) -> String {
@@ -430,7 +455,6 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
             })
             .collect(),
     );
-    let force = barrier_kit::force_on(walk.day);
     let mut watch = HintWatch::new();
     // The run of a walk is fresh, and so is its count of shows.
     let mut run = facts::RunState::new();
@@ -496,7 +520,6 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
             sizes: &sizes,
             route: route.as_ref(),
             mark,
-            force,
         };
         let mut says = Says {
             ledger: run.hints_mut(),
@@ -555,7 +578,10 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
         differs(
             "the bubble",
             at + 1,
-            &of_kind(&step.said, "bubble"),
+            &of_kind(&step.said, "bubble")
+                .iter()
+                .map(|line| of_the_old(line))
+                .collect::<Vec<_>>(),
             &[said_bubble(&watch)],
         )?;
     }

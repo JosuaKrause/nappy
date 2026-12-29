@@ -4,8 +4,7 @@ after: 2026-12-25-sandy-bunny
 # round-newt — The tutorial's turn bubble comes as she crosses to the blocked side · filed 2026-12-29
 
 The turn bubble is her thought on day 1 where the route to the park turns off her street, "Both sidewalks are blocked. I'll turn
-here.": the barrier ahead of her with a blue arrow down the street to take, and the closed sign with the turn arrow once the street signs
-are in the game (leafy-chipmunk, every thought bubble is a street sign that reads at a glance).
+here.": the closed sign, and beside it the blue arrow of a turn into the street to take.
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-29-amber-hedgehog.md`), direct quote:
 

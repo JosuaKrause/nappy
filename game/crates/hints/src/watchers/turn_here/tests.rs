@@ -43,8 +43,11 @@ fn it_asks_on_either_far_corner_and_not_before_the_crossing_street() {
         assert!(!asks_at(&mut ground, &mut watcher, near, Vec2::LEFT));
         let far = corner(&ground, side);
         assert!(asks_at(&mut ground, &mut watcher, far, Vec2::LEFT));
-        assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::walk(Cell::UP));
-        assert!(watcher.subject().is_some());
+        assert_eq!(
+            ground.ask(|ask| watcher.way(ask)),
+            Way::turn(Cell::LEFT, Cell::UP),
+            "the turn off the way she comes by"
+        );
     }
 }
 
@@ -119,22 +122,6 @@ fn barred_by(size: [f64; 2]) -> (Ground, TurnHere, [rows::event_def::Look; 2]) {
     let mut watcher = TurnHere::default();
     ground.ask(|ask| watcher.begin_walk(ask));
     (ground, watcher, looks)
-}
-
-#[test]
-fn its_picture_is_the_barrier_on_the_sidewalk_before_her() {
-    for side in 0..2 {
-        let (mut ground, mut watcher, looks) = barred_by([80.0, 80.0]);
-        let at = corner(&ground, side);
-        assert!(asks_at(&mut ground, &mut watcher, at, Vec2::LEFT));
-        assert_eq!(
-            watcher.subject(),
-            Some(Subject::Badge(
-                looks[usize::try_from(side).expect("0 or 1")]
-            )),
-            "from corner {side}"
-        );
-    }
 }
 
 #[test]

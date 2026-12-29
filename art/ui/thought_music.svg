@@ -1,0 +1,11 @@
+<!-- A street sign of a thought bubble, red rim: danger, keep away. Music that is loud: two notes on one beam.
+     Canvas 110x99, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
+  <path d="M23 23 L36.6 19.6 V26 L23 29.4 Z" fill="#1b1920"/>
+  <path d="M25 26 V42" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35.5 23 V39" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="21.2" cy="42.6" rx="5.2" ry="4" transform="rotate(-18 21.2 42.6)" fill="#1b1920"/>
+  <ellipse cx="31.6" cy="39.6" rx="5.2" ry="4" transform="rotate(-18 31.6 39.6)" fill="#1b1920"/>
+</svg>

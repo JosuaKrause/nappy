@@ -4,6 +4,7 @@
 use crate::debug_view::DebugView;
 use crate::evening::standing_line;
 use crate::{Made, Play};
+use base::floats::maxf;
 use base::screen::DESIGN_SIZE;
 use base::{Bucket, DrawKind, FrameTiming, NoFrameTiming};
 use controls::Controls;
@@ -34,6 +35,8 @@ pub(crate) struct Front {
     pause: Pause,
     summary: SummaryScreen,
     edge: DangerEdge,
+    /// The seconds of play at the last picture: the badges' sign flashes by them, so that it stands still in a pause.
+    seconds_seen: f64,
     /// The meters of one picture.
     meters: DrawList,
     /// The HUD speaks of the day that begins: said anew for each morning, the same day's after a loss too, so that a lesson
@@ -61,6 +64,7 @@ impl Front {
             pause: Pause::new(false),
             summary: SummaryScreen::default(),
             edge: DangerEdge::default(),
+            seconds_seen: 0.0,
             meters: DrawList::default(),
             has_told_the_day: false,
             owes_the_walks_words: false,
@@ -188,9 +192,12 @@ impl Front {
         let her = play.day().her();
         let view = play.day().view();
         let badges = events.manager().warnings().badges();
+        let seconds = play.seconds();
+        let played = seconds - std::mem::replace(&mut self.seconds_seen, seconds);
         let before = timing.enter(Bucket::Cues);
         self.edge
             .measure(delta, her.now().place, events.living(), &badges, &view);
+        self.edge.flash(maxf(played, 0.0));
         timing.leave(before);
         match self.stands() {
             Stands::Title => self.title.step(delta),
