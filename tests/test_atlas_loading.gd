@@ -83,9 +83,9 @@ func _test_the_indicators_share_the_ui_page(t: TestRunner) -> void:
 		t.check(AtlasTable.baked().has_region(name), "%s is baked" % path)
 		t.check(AtlasTable.baked().group_of(name) == &"ui", "%s is on the UI's page" % path)
 	# The screen furniture the indicators share the page with is swept by
-	# `test_atlas_leaf_consumers.gd`'s `ui/` walk.
+	# `test_atlas_leaf_consumers.gd`'s `ui/` walk. The street signs are the game in Rust's alone, on a page of their own.
 	for name in BakedRegions.names():
-		if String(name).begins_with("ui/"):
+		if String(name).begins_with("ui/") and AtlasTable.baked().group_of(name) != &"street_signs":
 			t.check(AtlasTable.baked().group_of(name) == &"ui", "%s is on the UI's page" % name)
 
 
