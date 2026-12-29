@@ -1,7 +1,7 @@
 # sandy-bunny — What nobody has tried in the new game: a phone, the escape by hand, and Safari · 2026-12-29
 
 The new game plays at https://nappy.josuakrause.com/rc/. Each of these is a thing nobody
-has looked at yet. None is urgent, and nothing waits for them.
+has looked at yet. None is urgent; the second look, a late day on your phone, also says whether the lag is gone (olive-wombat).
 
 **On your phone.** Play day 1 there, and then a late day: https://nappy.josuakrause.com/rc/?debug=1&day=12 begins one, and your own run is left alone by it. The numbers down the
 side are ours and no part of the game. After each, press "Save the figures" in the pause and put the file where you put the last ones; they say how quickly it came up. Is the late
