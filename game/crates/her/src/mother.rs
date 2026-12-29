@@ -271,9 +271,9 @@ impl Her {
     }
 
     /// She stands level with `y`, as she goes and faces, and the camera hears of it in her next step: who walks her down from
-    /// her door sets her on the very place at its end.
+    /// her door sets her on the very place at its end. It is the last bit of her step, so her picture glides there too.
     pub fn stand_level_with(&mut self, y: f64) {
-        self.put_at(Vec2::new(self.now.place.x(), y));
+        self.now.place = Vec2::new(self.now.place.x(), y);
         self.refresh();
     }
 
