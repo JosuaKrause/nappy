@@ -49,9 +49,11 @@ the arrow's way; it is shut softly, and from house to house only on the inner si
 (inbox #3111 in breezy-llama). So what lies the arrow's way within two streets was looked at from
 where she stands as each arrow comes up, a tile to each side included.
 
-**The turn's own arrow leads into the street that is meant and nothing else, in all 100 cities and from either sidewalk.** Who follows it in
-the same moment stands on the crossing street's road, and in 197 of 200 walks the thought about the crosswalk comes after it. Who goes on for a second first is on
-the far sidewalk. No moment on the way across avoids that.
+**The turn's own arrow leads into the street that is meant and nothing else, in all 100 cities and from either sidewalk.** Who follows it
+within about the first second stands on the crossing street's road, and the thought about the crosswalk comes after it: in 197 of 200 walks
+who turned at once, and in the review's 43 other cities in 170 of 172 who turned after 0.5 or 0.8 seconds, in none of 86 after 1.2. The
+turn's sign then stands for about a third of a second. Who goes on for longer first is on the far sidewalk. No moment on the way across
+avoids that.
 
 The openings that are left are teal-badger's (the straight way shut) to shut. "First corner" is the junction at the end of her street,
 "last corner" the one at the park.

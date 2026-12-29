@@ -15,9 +15,10 @@ direction" (inbox #3111 in breezy-llama). Wherever a thought shows an arrow, to 
 that somebody walking that way at once would get into, and that is not the way the arrow means, is shut softly, the road open ("those can be soft
 closures like construction / vans etc."); from house to house only on the inner side of the way's bend ("only the concave closures must be full closures
 so players don't walk on the street"). At the first corner that is a thing on each sidewalk of the street away from the park, and the ways to other parks
-leave along its road. Every arrow of day 1 that
-points at an opening is counted, by city and side of the bend, in the record round-newt (`docs/decisions/2026-12-29-round-newt.md`, "Where the
-arrows of day 1 point").
+leave along its road.
+
+Every arrow of day 1 that points at an opening is counted, by city and side of the bend, in the record round-newt
+(`docs/decisions/2026-12-29-round-newt.md`, "Where the arrows of day 1 point").
 
 **It covers:** the tests over 100 cities that the plan names (the way is shut, it is seen from the corner, another park is reached), and that nothing
 opens where an arrow points but the way it means; the

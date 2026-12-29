@@ -41,8 +41,7 @@ her thought bubbles and at the screen's edge (the record leafy-chipmunk, which h
 **What is left is the van's sign and the pictograms of what else comes from beyond the edge.** The arrow beside the house in the walk-home bubble is
 golden-kestrel's (her thought of home shows a house and an arrow).
 
-**Two things in the same words are entries of their own:** round-newt (the tutorial's turn bubble
-comes as she crosses to the blocked side) and coral-ibis (whether the cyclist raises a thought).
+**One thing in the same words is an entry of its own:** coral-ibis (whether the cyclist raises a thought).
 
 **The band `now`** is the note being one from playing.
 
