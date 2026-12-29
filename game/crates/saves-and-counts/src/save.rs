@@ -110,6 +110,14 @@ pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
     Some(Resumed { day_under_way })
 }
 
+/// Whether `text` is a save with the number of another format in it, one [`read()`] is right to drop: the release before
+/// the new game wrote the format 1, whose cities this game does not build.
+pub fn is_of_another_format(text: &str) -> bool {
+    let data = Json::parse(text).ok();
+    let version = data.and_then(|data| whole_of(data.get("format_version")?));
+    version.is_some_and(|version| version != FORMAT_VERSION)
+}
+
 /// A checkpoint read out of a save, kept only when it could be given back: a record whose `"state"` carries every field
 /// this build writes. Anything else is checkpoint zero, `None`.
 fn usable_checkpoint<'a>(run: &RunState, kept: Option<&'a Json>) -> Option<&'a Json> {

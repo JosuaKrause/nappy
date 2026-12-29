@@ -167,6 +167,48 @@ fn she_loses_the_day_shut_in_the_park_and_goes_on_with_it_outside() {
     assert!(said.tells_of_a_loss);
 }
 
+/// The baby falls asleep where she stands, and the day hears of it.
+fn falls_asleep(play: &mut Play) {
+    let mut told = Vec::new();
+    play.day.baby.fall_asleep(&mut told);
+    let city = play.city.now();
+    play.day.hear(&told, city, &mut play.run, &mut play.trace);
+}
+
+/// A sleeping baby changes nothing of it: taped in with one, she has lost the day to the cordon; outside the tape with one as
+/// the last gap closes, the day goes on and home wins it.
+#[test]
+fn with_the_baby_asleep_she_is_shut_in_all_the_same_and_wins_from_outside() {
+    for is_shut_in in [true, false] {
+        // Away from the man who comes after her for it, and back before the last gap is taped.
+        let mut play = after_the_swing("day=12", 23, at_home);
+        let map = &play.city().map;
+        let swing = map.swing_position(map.swing_park().expect("a swing"));
+        let at = if is_shut_in {
+            swing + Vec2::new(0.0, 24.0)
+        } else {
+            before_the_tape(&play).0
+        };
+        put(&mut play, at);
+        falls_asleep(&mut play);
+        walk(&mut play, Vec2::ZERO, 60);
+        if is_shut_in {
+            let end = play.end().expect("she is shut in");
+            assert_eq!(end.cause, "park_cordon");
+            assert_eq!(end.result, base::DayResult::LostHardFail);
+        } else {
+            walk(&mut play, Vec2::ZERO, 90);
+            assert!(play.end().is_none(), "the day goes on");
+            let map = &play.city().map;
+            let home = map.grid().middle_of(map.home_tile());
+            put(&mut play, home);
+            walk(&mut play, Vec2::ZERO, 1);
+            let end = play.end().expect("she is home");
+            assert_eq!(end.result, base::DayResult::Won);
+        }
+    }
+}
+
 /// The next morning nothing of it is there: not on the ground, not on the list of who stands where, not in the picture. After a
 /// day that is won and after one that is lost, on which the park is there to be sat in again.
 #[test]
@@ -231,4 +273,46 @@ fn the_sheet_of_the_officers_is_asked_for_before_one_is_seen() {
     assert!(!names(&play, &shown).contains(&"cordon_men".to_owned()));
     let live = play.sheets_of_the_events();
     assert!(names(&play, &live).contains(&"cordon_men".to_owned()));
+}
+
+/// **What every pass reads as a mover's move is where the mover stands**: at the end of each step of the day, while the
+/// police close the park, every move on the day's list is shut and stands where somebody does, and every walker, car,
+/// officer and event has one.
+#[test]
+fn every_movers_move_stands_where_the_mover_does() {
+    let mut play = after_the_swing("day=12", 0, at_home);
+    let (mut officers_seen, mut most) = (0, 0);
+    for step in 0..1500 {
+        walk(&mut play, Vec2::ZERO, 1);
+        let crowd = play.people.crowd().everybody();
+        let mut each: Vec<Vec2> = crowd.map(|body| body.now().place).collect();
+        let officers = &play.city().cordon.seen().officers;
+        officers_seen = officers.len();
+        most = most.max(officers_seen);
+        each.extend(officers.iter().map(|officer| officer.place));
+        let living = play.events().living();
+        let events = living.ids().iter().filter_map(|id| living.now(*id));
+        let events: Vec<Vec2> = events.map(|event| event.place).collect();
+        let moves = play.people.lent_to_the_events().moves;
+        let listed = moves.proposed.all().iter();
+        let listed: Vec<(Vec2, Vec2)> = listed
+            .map(|(_, one)| (one.stands_at(), one.steps_to()))
+            .collect();
+        for (from, to) in &listed {
+            assert_eq!(from, to, "a move stays open after step {step}");
+            let is_somebodys = each.iter().chain(&events).any(|at| at == from);
+            assert!(
+                is_somebodys,
+                "step {step}: a move at {from:?}, nobody there"
+            );
+        }
+        for at in each.iter().chain(&events) {
+            let has_one = listed.iter().any(|(from, _)| from == at);
+            assert!(has_one, "step {step}: nobody's move is at {at:?}");
+        }
+    }
+    assert!(
+        officers_seen < most,
+        "one of the {most} has gone, his move with him"
+    );
 }

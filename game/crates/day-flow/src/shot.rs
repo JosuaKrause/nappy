@@ -139,6 +139,13 @@ impl OpeningShot {
         self.path.at(self.was_at).lerp(self.looks_at(), between)
     }
 
+    /// Whether the view still rests on the park and a step of `delta` seconds would be the first that moves it: the
+    /// moment to wait in, for whoever is not ready for what the way back shows.
+    pub fn starts_back_in(&self, delta: f64) -> bool {
+        let rests = self.path.still_seconds;
+        self.elapsed <= rests && self.elapsed + delta > rests
+    }
+
     /// Whether the view is on her door, which opened as it came there.
     fn has_arrived(&self) -> bool {
         self.elapsed >= self.path.arrives_at()

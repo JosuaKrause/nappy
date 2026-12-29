@@ -5,6 +5,7 @@ use the_game::{FILES, Page};
 fn main() {
     shell::run(
         Page::IS_A_TRIAL,
+        &Page::BUILD,
         &FILES,
         &Page::ahead(),
         |_| painter::setup(),

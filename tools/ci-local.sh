@@ -7,7 +7,7 @@
 #   tools/ci-local.sh --jobs 4                everything, four
 #   tools/ci-local.sh --only gates,hooks      two parts that need no Godot
 #
-# The parts are CI's jobs by name: gates, hooks, rust, page, cost-table, game, shards, browser. `step` below
+# The parts are CI's jobs by name: gates, hooks, rust, page, cost-table, game, shards. `step` below
 # names each step once, and tools/test_ci_workflow.py fails when a step of ci.yml has none here.
 #
 # The order: the boot check first, since it bakes the atlases and imports the project for all the
@@ -25,7 +25,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PARTS="gates hooks rust page cost-table game shards browser"
+PARTS="gates hooks rust page cost-table game shards"
 
 usage() {
     cat <<'USAGE'
@@ -41,16 +41,16 @@ it ran passed; a part it could not run is named and does not fail it.
                     Godot run beside them in four more processes.
   --shards N        How many parts the suites are cut into, each one process: default the count CI
                     uses. More parts are shorter ones.
-  --only PARTS      Only these: gates, hooks, rust, page, cost-table, game, shards, browser (CI's job names).
+  --only PARTS      Only these: gates, hooks, rust, page, cost-table, game, shards (CI's job names).
   --pr N            The pull request whose description the gates read; without it, the
                     branch's own open one, and with none those checks are named as not run.
   --shuffle SEED    The seed of the suites' order: default a new one, printed, so a failure can be
                     run again.
-  --browser PATH    A Chrome for the page and browser parts; without it google-chrome or chromium on
-                    PATH, and with none each part is named as not run.
+  --browser PATH    A Chrome for the page part; without it google-chrome or chromium on PATH, and with
+                    none the part is named as not run.
   --list            Print the steps and run nothing.
 
-A branch skips what CI skips for its committed changes, unless --only names it: game, shards and browser
+A branch skips what CI skips for its committed changes, unless --only names it: game and shards
 where they are docs and the new game in Rust alone, page where the new game's page is built from and tried
 by none of them. CI_LOCAL_GATE names a command put in front of every Godot run.
 
@@ -248,15 +248,15 @@ godot_lane() {
     done
 }
 
-# Sets `chrome` to a Chrome this machine can run a page in, and says for part $1 why it has none.
+# Sets `chrome` to a Chrome this machine can run the page in, and says why it has none.
 find_chrome() {
     local node_major
     chrome="$browser"
     [[ -n "$chrome" ]] || chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
     node_major="$(node --version 2>/dev/null | sed 's/^v\([0-9]*\).*/\1/')"
     [[ "$list" -eq 0 ]] || return 0
-    if [[ -z "$chrome" ]]; then not_run "$1" "no Chrome on this machine (--browser PATH)"; return 1; fi
-    if [[ "${node_major:-0}" -lt 22 ]]; then not_run "$1" "it needs Node 22 or newer"; return 1; fi
+    if [[ -z "$chrome" ]]; then not_run page "no Chrome on this machine (--browser PATH)"; return 1; fi
+    if [[ "${node_major:-0}" -lt 22 ]]; then not_run page "it needs Node 22 or newer"; return 1; fi
 }
 
 page_part() {
@@ -265,8 +265,9 @@ page_part() {
         not_run page "the branch changes nothing the new game's page is built from or tried by, and CI skips it too"
         return 0
     fi
-    find_chrome page || return 0
-    if step page "the new game's page" ./tools/game.sh page; then
+    find_chrome || return 0
+    # As the candidate, which is what CI's job and the deploy of main build.
+    if step page "the new game's page" env NAPPY_CHANNEL=rc ./tools/game.sh page; then
         step page "the new game's page played in Chrome" node game/crates/the-game/page/try.mjs \
             --browser "$chrome" --pictures "$work/new-page-result"
         mkdir -p "$work/new-page-result/kept"
@@ -275,16 +276,6 @@ page_part() {
     fi
     step page "the shell's try-out page" ./tools/game.sh page one_box || return 0
     step page "the shell's page played in Chrome" node game/crates/shell/page/check.mjs --browser "$chrome"
-}
-
-browser_part() {
-    local chrome
-    find_chrome browser || return 0
-    step browser "the Web engine's template" ./tools/build-web-template.sh || return 0
-    godot_step browser "the engine's own check" ./tools/check-web-engine.sh --browser "$chrome" --output "$work/engine-check"
-    godot_step browser "the Web export" env RELEASE_TAG=ci-local ./tools/export-web.sh || return 0
-    godot_step browser "the game played in Chrome" node tools/web-template/browser-check.mjs \
-        --export build/web --output "$work/browser-result" --browser "$chrome"
 }
 
 seed="${seed:-$started}"
@@ -300,7 +291,6 @@ if [[ "$list" -eq 1 ]]; then
     page_part
     cost_table
     step shards "every shard" ./tools/test.sh --shard "I/$shards" --shuffle SEED
-    browser_part
     rm -rf "$work"
     exit 0
 fi
@@ -334,10 +324,6 @@ wait "${lanes[@]}"
 
 # By itself, after the lanes: what it waits for in the browser is time, and it builds in the folder `rust` builds in.
 if wanted page; then page_part; fi
-
-if wants_game browser; then
-    if [[ "$booted" -eq 1 ]]; then browser_part; fi
-fi
 
 took="$(($(date +%s) - started))"
 failed="$(grep -c '^FAILED' "$results")"

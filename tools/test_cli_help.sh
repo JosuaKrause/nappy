@@ -544,6 +544,7 @@ assert_exit "record.sh (no such folder)" nonzero ./game/recordings/steps/record.
 assert_exit "record.sh (small, stray word)" nonzero ./game/recordings/steps/record.sh small a b
 assert_exit "record.sh (alone, no walk)" nonzero ./game/recordings/steps/record.sh alone
 assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
+# What follows `scenes` is its program's to refuse as well (crates/scene-recipes, cli/tests.rs).
 assert_exit "game.sh costs (no file)"    nonzero ./tools/game.sh costs
 assert_exit "game.sh placements (not a number)" nonzero ./tools/game.sh placements many
 assert_exit "game.sh placements (no city)" nonzero ./tools/game.sh placements 0

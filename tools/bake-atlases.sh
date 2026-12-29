@@ -16,8 +16,8 @@
 #
 # The second reads the same membership file and writes the same pages and regions.json, with its own
 # bake_manifest.json and no .import sidecar. tools/compare-bakes.py lays its pictures beside
-# Godot's. Past Godot's pictures it puts on the ground's page those the old game puts together as it
-# starts: the grass with its clumps, the curbs in the route's yellow, the mountain above its foot.
+# Godot's. Past Godot's pictures it has those the old game puts together as it starts: the grass with its
+# clumps and the curbs in the route's yellow on the ground's page, the mountain above its foot on the mountain's.
 # Beside regions.json it writes pictures.txt, the compact table the new game reads, and
 # roof_outlines.json, which game/recordings/rows/picture_sizes.py puts into the new game's sizes file.
 # It is built and tested with the pinned Rust tools/game.sh installs (tools/lib_baker_cargo.sh).
@@ -48,7 +48,9 @@
 # The bake without Godot writes a manifest of the same form (tools/bake-without-godot/src/manifest.rs),
 # so the one check reads both. Its inputs add what decides its pictures: its own sources, the two
 # contracts of the game it composes with, the font and the recipe of the grass. A leftover page is
-# not looked for there: nothing imports the folder, and the page is packed from its table.
+# not looked for there: nothing imports the folder, and the page is packed from its table. Nor is a
+# group with no page: its manifest is written last, over a whole folder, and its cuts (cuts.json) may
+# leave nothing of a group.
 #
 # A mode mismatch is staleness like any other: a tree baked with --svg is stale for a default
 # bake and the other way round, so the release build can never pick up a local SVG bake.
@@ -113,8 +115,8 @@ call bakes with Godot into assets/atlases/baked/.
             build/bake-without-godot/ (assets/atlases/baked/ is not touched); --svg, --check and
             --force mean for that folder what they mean for Godot's. It needs cargo to bake, the
             pinned one in NAPPY_RUST_TOOLS (default ~/.cache/nappy-rust), else the one on PATH,
-            and only python3 to check. There the ground's page also holds the pictures the old
-            game puts together as it starts (the grass with its clumps, the curbs in the route's
+            and only python3 to check. Its pages also hold the pictures the old game puts
+            together as it starts (the grass with its clumps, the curbs in the route's
             yellow, the mountain above its foot), and beside regions.json stand pictures.txt, the
             compact table the new game reads, and roof_outlines.json, the outlines of what stands
             on a roof.
@@ -232,7 +234,7 @@ try:
         groups = list(json.load(handle)["groups"])
 except (OSError, ValueError, KeyError, TypeError):
     groups = []
-unbaked = sorted(group for group in groups if group + ".png" not in pages)
+unbaked = [] if beside else sorted(group for group in groups if group + ".png" not in pages)
 if unbaked:
     print("groups with no page: %s" % ", ".join(unbaked))
     sys.exit(1)

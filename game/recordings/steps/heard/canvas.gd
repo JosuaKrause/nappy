@@ -85,6 +85,9 @@ class Seen extends RefCounted:
 	var layer := 0
 	var order := 0
 	var feet := Vector2.ZERO
+	## Of a thing on the screen, the place of its `CanvasLayer` among its own parent's children: the engine puts layers of
+	## one number in this order, not in the tree's.
+	var layer_index := 0
 	var item: CanvasItem
 	var things: Array = []
 
@@ -342,7 +345,8 @@ static func say(view: Rect2, words: Array) -> Array:
 		var one := _seen(page, view, words)
 		if not one.things.is_empty():
 			seen.append(one)
-	# As they stand in the tree, and then as the engine puts them in order, by its own steps.
+	# As they stand in the tree, and then as the engine puts them in order, by its own steps. Two layers of one number and one
+	# place among their parents the engine puts by the age of their canvases, which the tree's order stands for here.
 	seen.sort_custom(func(one: Seen, two: Seen) -> bool: return two.item.is_greater_than(one.item))
 	_put_behind_their_owners(seen)
 	for at in seen.size():
@@ -372,6 +376,8 @@ static func _comes_first(one: Seen, two: Seen) -> bool:
 	if one.layer != two.layer:
 		return one.layer < two.layer
 	if one.feet.is_equal_approx(two.feet):
+		if one.layer_index != two.layer_index:
+			return one.layer_index < two.layer_index
 		return one.order < two.order
 	return one.feet.y < two.feet.y
 
@@ -385,6 +391,7 @@ static func _seen(page: Page, view: Rect2, words: Array) -> Seen:
 	if screen != null:
 		one.layer = SCREEN
 		one.feet.y = screen.layer
+		one.layer_index = screen.get_index()
 		frame = screen.get_final_transform() * frame
 	else:
 		one.layer = _layer_of(item)

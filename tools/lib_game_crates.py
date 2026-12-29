@@ -548,6 +548,7 @@ RULES = (
         {
             "the-game/src/city.rs": "the root",
             "rigs/src/cost_table.rs": "the table of what each row costs, a run of its own on the game's sizes",
+            "scene-recipes/src/cli.rs": "the play of a scene's file, a run of its own, read before there is a city",
         },
     ),
     Rule(

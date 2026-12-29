@@ -55,6 +55,7 @@ fn what_the_day_needs_stays_until_another_day() {
     sheets.tidy(STAYS_MS * 10.0);
     assert!(sheets.take_orders().is_empty());
     sheets.need(&[HOUSE], STAYS_MS * 10.0);
+    sheets.let_go_of_the_rest();
     sheets.tidy(STAYS_MS * 10.0);
     assert_eq!(sheets.take_orders(), [SheetOrder::LetGo(HER)]);
 }
@@ -215,4 +216,146 @@ fn what_is_still_to_come_is_all_that_is_not_here() {
     assert_eq!(sheets.still_to_come(), ["her.png", "house.png"]);
     sheets.came(HER, 10, 10);
     assert_eq!(sheets.still_to_come(), ["house.png"]);
+}
+
+/// A day's sheets are many, and a slow line that sends one after another would leave the last of them unheard past what a
+/// fetch is given: they are asked for a few at a time, in the day's order, and what a picture draws waits for none of them.
+#[test]
+fn of_what_the_day_needs_a_few_are_on_their_way_at_once() {
+    let names: Vec<String> = (0..AT_ONCE + 3).map(|line| format!("{line}.png")).collect();
+    let files = names.iter().map(|name| SheetFile {
+        address: name.clone(),
+    });
+    let mut sheets = Sheets::new(files.collect());
+    let sheet = |line: usize| SheetId(u16::try_from(line).expect("a few"));
+    let asked = |line: usize| fetch(sheet(line), &names[line]);
+    let day: Vec<SheetId> = (0..AT_ONCE + 2).map(sheet).collect();
+    sheets.need(&day, 0.0);
+    let first: Vec<SheetOrder> = (0..AT_ONCE).map(asked).collect();
+    assert_eq!(sheets.take_orders(), first);
+    sheets.tidy(1.0);
+    assert!(sheets.take_orders().is_empty());
+
+    // One that a picture draws from does not wait its turn, and takes a place of the few.
+    sheets.name(&[sheet(AT_ONCE + 1)], 2.0);
+    assert_eq!(sheets.take_orders(), [asked(AT_ONCE + 1)]);
+    sheets.came(sheet(0), 8, 8);
+    sheets.tidy(3.0);
+    assert!(sheets.take_orders().is_empty());
+    sheets.came(sheet(1), 8, 8);
+    sheets.tidy(4.0);
+    assert_eq!(sheets.take_orders(), [asked(AT_ONCE)]);
+    assert_eq!((sheets.ready(), sheets.missing()), ((2, AT_ONCE + 2), 0));
+}
+
+/// What waited its turn while another day began is not asked for any more.
+#[test]
+fn what_is_held_back_for_its_turn_is_still_waited_for() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    assert_eq!(sheets.ready(), (0, 2));
+    sheets.take_orders();
+    sheets.tidy(STAYS_MS * 10.0);
+    assert!(sheets.take_orders().is_empty());
+}
+
+/// A line of which nothing comes: each fetch is given up after 30 s, twice, and asked for again a little later. Twice as many
+/// silent sheets as there are places would hand these to each other for ever.
+#[test]
+fn a_sheet_never_asked_for_goes_before_those_that_failed() {
+    let file = |number: usize| SheetFile {
+        address: format!("{number}"),
+    };
+    let mut sheets = Sheets::new((0..31).map(file).collect());
+    let day: Vec<SheetId> = (0..31).map(SheetId).collect();
+    let is_silent = |sheet: SheetId| sheet.0 < 13;
+    sheets.need(&day, 0.0);
+    let mut coming: Vec<(SheetId, f64)> = Vec::new();
+    let mut now = 0.0;
+    while sheets.ready().0 < 18 {
+        assert!(now < 400_000.0, "{:?} never came", sheets.still_to_come());
+        for order in sheets.take_orders() {
+            if let SheetOrder::Fetch(sheet, _) = order {
+                let takes = if is_silent(sheet) { 30_000.0 } else { 1_000.0 };
+                coming.push((sheet, now + takes));
+            }
+        }
+        now += 500.0;
+        let (over, on): (Vec<_>, Vec<_>) = coming.into_iter().partition(|(_, at)| now >= *at);
+        coming = on;
+        for (sheet, _) in over {
+            if is_silent(sheet) {
+                sheets.did_not_come(sheet, "nothing came", now);
+            } else {
+                sheets.came(sheet, 1, 1);
+            }
+        }
+        sheets.tidy(now);
+    }
+}
+
+/// Whoever waits tells a slow line from a silent one by these. A sheet that failed twice is not arriving, whatever comes of
+/// it.
+#[test]
+fn the_pieces_of_what_is_needed_are_counted_until_it_fails() {
+    let mut sheets = sheets();
+    sheets.need(&[HER], 0.0);
+    sheets.a_piece_came(HOUSE);
+    assert_eq!(sheets.pieces(), 0, "nobody waits for this one");
+    sheets.a_piece_came(HER);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 2);
+    sheets.did_not_come(HER, "no net", 0.0);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 3, "one slip");
+    sheets.did_not_come(HER, "no net", 0.0);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 3);
+    sheets.came(HER, 1, 1);
+    sheets.a_piece_came(HER);
+    assert_eq!(sheets.pieces(), 4);
+}
+
+/// From one day to the next only what is new is fetched, what both show stays, and what the new day cannot show goes at once,
+/// but for what the picture behind the day's screen is still drawn from.
+#[test]
+fn a_new_day_fetches_what_is_new_and_lets_go_of_what_it_cannot_show() {
+    let file = |address: &str| SheetFile {
+        address: address.to_owned(),
+    };
+    let files = ["both", "yesterday", "behind the screen", "new"];
+    let mut sheets = Sheets::new(files.map(file).to_vec());
+    let [both, yesterday, behind, new] = [0, 1, 2, 3].map(SheetId);
+    sheets.need(&[both, yesterday, behind], 0.0);
+    for sheet in [both, yesterday, behind] {
+        sheets.came(sheet, 10, 10);
+    }
+    sheets.take_orders();
+
+    sheets.need(&[both, new], 1_000.0);
+    sheets.let_go_of_the_rest();
+    sheets.name(&[behind], 1_000.0);
+    sheets.tidy(1_000.0);
+    let orders = [fetch(new, "new"), SheetOrder::LetGo(yesterday)];
+    assert_eq!(sheets.take_orders(), orders);
+    assert!(sheets.is_here(both) && sheets.is_here(behind));
+    sheets.tidy(1_001.0 + STAYS_MS);
+    assert_eq!(sheets.take_orders(), [SheetOrder::LetGo(behind)]);
+}
+
+/// The title asks for what it shows alone, and the day behind it for the rest a moment later: what was held for the run
+/// before is not fetched again.
+#[test]
+fn what_was_needed_stays_a_while_until_a_day_says_otherwise() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.came(HOUSE, 10, 10);
+    sheets.take_orders();
+    sheets.need(&[HOUSE], 100_000.0);
+    sheets.tidy(100_000.0);
+    sheets.need(&[HER, HOUSE], 103_000.0);
+    sheets.let_go_of_the_rest();
+    sheets.tidy(103_000.0);
+    assert!(sheets.take_orders().is_empty());
 }

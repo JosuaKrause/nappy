@@ -120,6 +120,9 @@ PRESSES = {"pause": "Escape", "key:escape": "Escape", "key:enter": "Enter", "key
 NUMBER = r"\d+(?:\.\d*)?|\.\d+"
 STEP = re.compile(r"(\d+(?:\.\d*)?|\.\d+)(?:@(\d+)@|([nsewNSEWp]))")
 
+# What `tools/game.sh page` hands the compiler and `tools/page-files.py` reads, besides the files.
+BUILD_WORDS = ("NAPPY_BUILD", "NAPPY_COMMIT", "NAPPY_CHANNEL")
+
 CHROMES = ("google-chrome", "chromium", "chromium-browser", "chrome")
 MAC_CHROMES = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -538,10 +541,14 @@ def chrome(given: str | None) -> str:
 
 
 def fingerprint(root: Path) -> str:
-    """What the page is made of, as `tools/ci_classify.py` lists it for CI: each file's name, size and time."""
+    """What the page is made of: the words the build is handed (`BUILD_WORDS`), and, as `tools/ci_classify.py`
+    lists them for CI, each file's name, size and time."""
     import ci_classify
 
-    digest = hashlib.sha256(os.environ.get("NAPPY_BUILD", "").encode())
+    digest = hashlib.sha256()
+    for word in BUILD_WORDS:
+        # A word that is not set and one that is empty build two pages.
+        digest.update(f"{word}={os.environ.get(word)!r}\n".encode())
     for part in sorted({*ci_classify.PAGE_INPUTS, *ci_classify.PAGE_PARTS}):
         top = root / part
         paths = [top] if top.is_file() else []

@@ -7,6 +7,7 @@
 #   tools/game.sh check walkers    # the same for one crate
 #   tools/game.sh test crowd     # its tests alone
 #   tools/game.sh steps --help   # two recorded walks compared, one played again
+#   tools/game.sh scenes         # every staged scene played to its end, and which of them fail
 #
 # **What is unpacked is what was checked.** game/rust-toolchain.sha256 names every archive with its checksum;
 # each is downloaded, held to it and unpacked here, and no installer fetches anything of its own. The
@@ -34,8 +35,8 @@ source "$root/tools/lib_platform.sh"
 
 usage() {
     cat <<'USAGE'
-usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | costs FILE [--check] |
-                     placements [CITIES] | page [TRIAL]
+usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | scenes [NAME ...] |
+                     costs FILE [--check] | placements [CITIES] | page [TRIAL]
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
@@ -46,6 +47,9 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
   steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
                      program of the crate runner-and-comparer, which `steps --help` has say what it takes.
+  scenes [NAME ...]  Every staged scene of scene-recipes/, or those named, played to its end without a screen. Names
+                     those that fail and ends with 1 where one does: the program of the crate scene-recipes
+                     (`scenes --help`).
   costs FILE         What each row of the events costs, as the game in Rust prices it, written to FILE; with
                      --check held to it. The program `cost-table` of the crate rigs, which has say what it takes;
                      tools/cost-table.sh runs it for docs/COSTS.md.
@@ -112,6 +116,7 @@ NEEDS
         [[ "$name" != -* ]] || refuse "unknown flag: $name" ;;
     steps)
         [[ $# -ge 2 ]] || refuse "steps needs a command (tools/game.sh steps --help)" ;;
+    scenes) ;; # Its own words are refused by the program, before it plays anything.
     costs)
         [[ $# -ge 2 ]] || refuse "costs needs a file (tools/cost-table.sh is the command for docs/COSTS.md)" ;;
     placements)
@@ -248,6 +253,13 @@ if [[ "$1" == steps ]]; then
     rust build --quiet --locked --release --package runner-and-comparer --features base/old-game-angles || exit 2
     cd "$from" || exit 2
     exec "$root/game/target/release/runner-and-comparer" "$@"
+fi
+
+if [[ "$1" == scenes ]]; then
+    shift
+    # The angles of the machine, as for `steps`: what a scene asks for was tried in the old game, which had those.
+    rust build --quiet --locked --release --package scene-recipes --features base/old-game-angles || exit 2
+    exec "$root/game/target/release/scene-recipes" "$@"
 fi
 
 if [[ "$1" == costs ]]; then
