@@ -38,8 +38,6 @@ git diff --check
 git status --short
 ```
 
-The flag is the new game's bake; without it the script bakes the old game's pages, with Godot.
-
 Inspect every error, the bake's included. The full suite runs in CI. The commands that build the
 page bake in the default PNG mode, so an `--svg` bake cannot be captured through them. Compare against
 the SVG with source previews at the same scale (**svg-art**, `references/drawing-and-rendering.md`,

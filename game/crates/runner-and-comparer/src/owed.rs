@@ -34,7 +34,7 @@ pub(crate) enum InTheWalk {
 }
 
 /// What is asked of a group or a seam, and in words where both games may leave it empty, which
-/// `game/recordings/steps/README.md` has too.
+/// `game/recordings/steps/README.md` has too (`tools/ci_steps_readme.py` compares them).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Owed {
     pub name: &'static str,

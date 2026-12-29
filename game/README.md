@@ -144,4 +144,4 @@ that a macro is handed (`$v:vis`), a file read while a test runs, and which zero
 `clamp` for `0.0` and `-0.0`, which Rust does not promise and a comparison to the bit may meet.
 
 `tools/test_game.sh` puts in one break of each kind and has the check name it. GitHub runs both on every commit of
-`main` and on every pull request whose tests are asked for.
+`main` and on every pull request whose tests are asked for, but one that changes documents alone.

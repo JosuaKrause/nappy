@@ -165,18 +165,8 @@ fn what_is_owed_hangs_on_what_the_step_says() {
     assert!(cars.is_owed_in_a_walk(false, false) && !cars.is_owed_in_a_walk(true, true));
 }
 
-/// Whoever writes the recorder reads there what may be empty, in the same words.
 #[test]
-fn the_readme_says_where_both_games_may_leave_something_empty() {
-    let file = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../recordings/steps/README.md"
-    );
-    let readme = std::fs::read_to_string(file).expect("it stands there");
-    for one in GROUPS_THAT_MAY.iter().chain(&SEAMS) {
-        let line = format!("| {} | {} |", one.name, one.may_be_empty);
-        assert!(readme.contains(&line), "no line {line}");
-    }
+fn what_may_be_empty_is_a_group_and_every_other_has_something_in_each_step() {
     let named = |name: &str| GROUPS_THAT_MAY.iter().any(|one| one.name == name);
     for (at, group) in GROUPS.iter().enumerate() {
         assert_eq!(named(group.name), of_group(at) != IN_EACH_STEP);

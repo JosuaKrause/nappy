@@ -1,26 +1,28 @@
 # The same gates a local commit rests on. Every
 # commit of main runs all of it. A pull request runs it only when it is asked for, once it is ready
 # to be merged: tools/request-ci.sh (which tools/land-prs.sh calls) puts the label `run-tests` on it.
-# What an asked run does is the same for every pull request, but for the game's page, which is built and
-# played on every one that changes what it is built from.
+# What an asked run does is the same for every pull request, but for two jobs: the game's tests are left out
+# where documents alone change (bouncy-heron 20), and the game's page is built and played only where what it
+# is built from changes.
 # tools/ci-local.sh runs the same checks on a builder's own machine; a step added here is added there
 # (tools/test_ci_workflow.py compares the two).
 #   classify    sorts the pull request by the files it changes (tools/ci_classify.py) into
-#               queue-only, docs-only and touches-code, and says whether the game's page can
+#               queue-only, docs-only (which leaves out `rust`) and touches-code, and says whether the game's page can
 #               be left unbuilt (skips-new-page: nothing it is built from or tried by changes), flags every
 #               later job reads. A push to main is none of them, so everything runs on it.
 #   gates       the repository's consistency, on every run: lint.sh,
 #               test_cli_help.sh, test_lib_agent_role.sh, test_lib_platform.sh, test_agent_setup.sh, test_machine_setup.sh, test_agent_status.sh, test_gh_json_stderr.sh, pycheck.sh, the
-#               telemetry table's check, and on a pull request the checks that
-#               read its files and its description.
+#               telemetry table's check, that of the README of the recorded walks, and on a pull request
+#               the checks that read its files and its description.
 #   hooks       test_rules_hooks.sh, the rule-loading hooks' check, on every run, beside `gates`
 #               rather than inside it: it is a long step of the repository's consistency,
 #               and a job of its own keeps it from setting the run's length.
 #               Needs nothing but bash and a throwaway repository.
 #   cost-table  cost-table.sh --check, on every run: docs/COSTS.md against the rows and the live events of the
 #               game, which it is generated from. Its Rust is restored from `rust`'s cache.
-#   rust        the game, on every run: tools/game.sh check over game/, then tools/test_game.sh, which
-#               puts in one break at a time and has the check name it. Its Rust is restored from a cache.
+#   rust        the game's tests, on every run but a docs-only pull request's: tools/game.sh check over
+#               game/, then tools/test_game.sh, which puts in one break at a time and has the check name it.
+#               Its Rust is restored from a cache.
 #               The check is one leg of a matrix, and the rest runs in a second beside it, not after it.
 #   page        the game's page, built and played in Chrome by the action the deploy runs before it publishes
 #               /rc/, with the same channel (.github/actions/web-browser-check): how much is downloaded before she can walk,
@@ -28,9 +30,9 @@
 #               is kept when the page is closed (game/crates/the-game/page/kept.mjs); then the shell's own check
 #               in Chrome (game/crates/shell/page/check.mjs). Skipped on a skips-new-page pull request.
 #   test        what main's ruleset actually requires (a check named exactly `test`): it fails if
-#               any job that ran failed, or if `page` did not run on anything classify did not call
-#               skips-new-page, so the ruleset's own required-check name means "everything this pull
-#               request owes passed" without the ruleset itself changing. The deploy publishes nothing
+#               any job that ran failed, if `rust` did not run on anything classify did not call docs-only, or
+#               if `page` did not run on anything it did not call skips-new-page, so the ruleset's own
+#               required-check name means "everything this pull request owes passed" without the ruleset itself changing. The deploy publishes nothing
 #               without a green `test` on the commit, but a push that only moves the root (deploy.yml, `verify`).
 # uv is installed in `classify`, `gates`, `rust` and `page`, the jobs that run the Python tooling; ffmpeg and
 # ripgrep in `gates`, each a pinned static build restored
@@ -109,7 +111,7 @@ jobs:
   # the branch started (three dots); `filter: blob:none` keeps that to commits and trees, and the
   # checkout is only tools/ and the files at the top, which is all this job reads.
   # The `if` is the one that asks whether this run was asked for (main, or the label `run-tests`):
-  # `hooks`, `cost-table` and `rust` repeat it, every other job but `test` needs this one and is skipped with
+  # `hooks` and `cost-table` repeat it, every other job but `test` needs this one and is skipped with
   # it, and `test` takes its name by it.
   classify:
     if: github.event_name == 'push' || github.event.label.name == 'run-tests'
@@ -134,7 +136,7 @@ jobs:
           enable-cache: true
 
       # Only a pull request is sorted: on a push to main this step is skipped, every flag is
-      # empty, and an empty skips_new_page is not "true", so everything runs.
+      # empty, and an empty docs_only or skips_new_page is not "true", so everything runs.
       - name: Sort the pull request by the files it changes
         id: classify
         if: github.event_name == 'pull_request'
@@ -259,6 +261,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: uv run python tools/ci_telemetry_kinds.py
 
+      # Two tables of a README under game/ against the lists in the code that they describe, both read as text.
+      # Here and not a test of the crate, since a pull request that changes that README alone runs no test of the game.
+      - name: The README of the recorded walks says what the code says
+        if: ${{ !cancelled() }}
+        run: uv run python tools/ci_steps_readme.py
+
       # The pull request's own checks: what it adds and deletes, and what its description says.
       # Each diffs from where the branch started (origin/<base>, three dots) and runs even when a
       # step above went red. One that reads the description reads it through the API when it
@@ -376,7 +384,9 @@ jobs:
       - name: Cost table is up to date
         run: ./tools/cost-table.sh --check
 
-  # The game, on every run. Two legs run side by side, so that neither waits for the
+  # The game, on every run but that of a pull request of documents alone, which skips every test of the game and none of
+  # the repository's consistency (bouncy-heron 20). So nothing here may be the only check of a document: one that compares
+  # a document with the code stands in `gates`. Two legs run side by side, so that neither waits for the
   # other within one time limit: the check in one, what the check has to catch and the bake in the other.
   # `test` needs the job, which fails or is canceled where either leg is. tools/game.sh installs its own pinned Rust
   # where the cache has none; the key is the script that names the version and the lock file of the crates from outside,
@@ -384,7 +394,8 @@ jobs:
   # does not find in it, it downloads.
   rust:
     name: rust (${{ matrix.half }})
-    if: github.event_name == 'push' || github.event.label.name == 'run-tests'
+    needs: classify
+    if: needs.classify.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
@@ -487,8 +498,8 @@ jobs:
 
   # main's ruleset requires a check named exactly `test`; this job is that check; renaming the
   # job id would silently detach the ruleset from CI without editing the ruleset itself. It passes
-  # only when every job that ran passed, and `page` may be skipped only on a pull request classify called
-  # skips-new-page. The `version tags`
+  # only when every job that ran passed, and two may be skipped: `rust` only on a pull request classify called
+  # docs-only, `page` only on one it called skips-new-page. The `version tags`
   # ruleset requires this same check before a `v*` tag, so a commit whose page fails in the browser cannot be released.
   # A run started by a label other than `run-tests` has skipped every job above. This one then runs
   # under another name instead of being skipped too, since GitHub counts a skipped `test` as passed.
@@ -499,9 +510,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every check that ran passed, and the page was built and played unless the pull request changes nothing of it
+      - name: Every check passed, and what was left out is what this pull request may leave out
         env:
           ASKED: ${{ github.event_name == 'push' || github.event.label.name == 'run-tests' }}
+          DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
           SKIPS_NEW_PAGE: ${{ needs.classify.outputs.skips_new_page }}
           CLASSIFY: ${{ needs.classify.result }}
           GATES: ${{ needs.gates.result }}
@@ -514,14 +526,20 @@ jobs:
             echo "no tests asked for: a label other than run-tests was put on, so nothing ran and there is no check named test"
             exit 0
           fi
-          echo "classify: $CLASSIFY, gates: $GATES, hooks: $HOOKS, cost-table: $COST_TABLE, rust: $RUST, page: $PAGE, skips-new-page: ${SKIPS_NEW_PAGE:-false}"
+          echo "classify: $CLASSIFY, gates: $GATES, hooks: $HOOKS, cost-table: $COST_TABLE, rust: $RUST, page: $PAGE, docs-only: ${DOCS_ONLY:-false}, skips-new-page: ${SKIPS_NEW_PAGE:-false}"
           failed=0
-          for pair in "classify=$CLASSIFY" "gates=$GATES" "hooks=$HOOKS" "cost-table=$COST_TABLE" "rust=$RUST"; do
+          for pair in "classify=$CLASSIFY" "gates=$GATES" "hooks=$HOOKS" "cost-table=$COST_TABLE"; do
             if [[ "${pair#*=}" != "success" ]]; then
               echo "FAILED: ${pair%%=*} is ${pair#*=}, and it runs on every pull request" >&2
               failed=1
             fi
           done
+          if [[ "$RUST" == "skipped" && "$DOCS_ONLY" == "true" ]]; then
+            echo "rust skipped: this pull request changes documents alone, which no test of the game reads"
+          elif [[ "$RUST" != "success" ]]; then
+            echo "FAILED: rust is $RUST, and only a pull request of documents alone may leave it out" >&2
+            failed=1
+          fi
           if [[ "$PAGE" == "skipped" && "$SKIPS_NEW_PAGE" == "true" ]]; then
             echo "page skipped: this pull request changes nothing the game's page is built from or tried by"
           elif [[ "$PAGE" != "success" ]]; then

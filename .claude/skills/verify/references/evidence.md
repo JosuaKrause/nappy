@@ -10,10 +10,8 @@ run folders go and what a frame may be said to prove is **session-captures**'s.
 **Every log, telemetry map or screenshot a doc points at gets copied into `docs/evidence/` in the
 same commit as the sentence that points at it.**
 
-`user://telemetry/` is a **scratch directory the player has to be able to empty**, and nothing
-prunes it — every `tools/shot.sh` and `tools/check.sh` run adds to it and the game deletes none of
-it, so emptying it is the player's routine maintenance. A finding whose evidence lived only there
-stops being checkable on a perfectly ordinary Tuesday.
+A run log stays in the page's own store, and `look.mjs --log` prints one, and nothing keeps
+either for long, so a finding whose evidence lives only there stops being checkable.
 
 Evidence cannot be recovered by replaying: **a run log that records a player's relevant actions is
 not a function of the seed.** Regenerating gives a different run with the same city, so retain that
@@ -29,9 +27,7 @@ supplies provenance that is not recorded elsewhere.
 The evidence folder's README or manifest records enough context to interpret and reproduce the
 selection: the source revision (the commit in full, 40 hex digits, with `refs/pull/N/head` beside it for a
 pull request's head; `tools/lint.sh` fails the README of a folder dated 2026-12-12 or later that names no full commit), command and settings, and the seed and timing when they matter,
-plus the claim and its limits. When selected artifacts come from
-`user://telemetry/<day>/<run>/`, keep them under the run folder's original name, which carries its
-time, seed and commit; the README or manifest makes explicit which files were selected and why.
+plus the claim and its limits, and which files were selected and why.
 
 **In an agent's sparse worktree a new evidence file is committed with `git add --sparse <path>`**,
 since the sparse checkout leaves most of `docs/evidence/` out.
@@ -49,7 +45,7 @@ generic boot output, irrelevant logs and redundant copies stay in scratch space.
 in the decision record and its evidence under `docs/evidence/`.
 
 Rerun instructions create the required revision checkouts and use caller-relative paths, fresh
-scratch directories and a configurable engine executable instead of the author's local paths.
+scratch directories and a configurable browser instead of the author's local paths.
 Every named capture revision must also be fetchable from a fresh clone. When it exists only on a
 pull request branch that will be squash-merged and deleted, fetch the durable ref first
 (`git fetch origin refs/pull/<PR>/head`), then check out the full commit ID it makes reachable;

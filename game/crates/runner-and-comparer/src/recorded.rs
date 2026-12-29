@@ -10,7 +10,8 @@ use std::sync::LazyLock;
 /// The table, its first line the names of its columns.
 pub(crate) const TABLE: &str = include_str!("../data/answers.tsv");
 
-/// How many numbers a kind takes. The README says which they are.
+/// How many numbers a kind takes. The README says which they are, and `tools/ci_steps_readme.py` that both say one
+/// number.
 const KINDS: [(&str, usize); 13] = [
     ("number", 1),
     ("place", 2),

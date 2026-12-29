@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Working guidelines for this repo. The *game* is documented in `docs/`.
+Working guidelines for this repo. The *game* is written in Rust, in `game/`, and documented in
+`docs/`.
 
 **These guidelines and `.claude/skills/` are written for Claude Code; Codex support is frozen (below).** Hooks name
 the skills that govern the work (below): read each whole before that work, and again once it is no
@@ -87,7 +88,7 @@ names are read whole too, at any attempt and again after a compaction (inbox #27
 harness cuts a long hook output to its opening.
 
 **A rule you have to remember to load is not a rule**: every skill exists to stop a mistake already
-made here at least once that nothing in the code or the engine warns about, and the moment it
+made here at least once that nothing in the code or its checks warns about, and the moment it
 matters is the moment somebody is about to touch the file.
 
 | Path | Rules that arrive |
@@ -140,7 +141,7 @@ rather than a place:
 | build a worksheet for the player to answer the review items in | **review-answers** |
 | ask the player a question — never in a dialog; the orchestrating session's go on the board, a question about an inbox note included — or read or write the Nappy board | **board** |
 | start a session, or capture, read, ask on or file a note | **inbox** |
-| change anything under `src/` or `game/` | **verify** |
+| change anything under `game/` | **verify** |
 | **end a session** | **session-cleanup** |
 
 **A manual sequence done a second time becomes a script** (woolly-finch 23); **using-tools** says
@@ -174,6 +175,10 @@ project reviewable. Move the *incident* that taught it.
 
 **Why:** a stale sentence is indistinguishable from a live one, so a reader cannot tell which half
 of a paragraph to believe without reading every past state first.
+
+**A code comment follows the same rule**, and may quote the player's own words with where they were
+said, since the quote is the reason the code is the way it is (woolly-finch 34). A bare milestone
+number or entry name with no quote is history and goes.
 
 The test is a reader, not a diff: **somebody who opens any single file and believes every sentence
 in it is wrong about nothing.**
@@ -212,7 +217,7 @@ reader does not re-check it on every read, and a quote in the rule is only a dis
 
 **When citing a rule, constant, function, file or line, say what it does in the same sentence.**
 Anything read out of a file is information only this side has seen. A bare name — "the
-`police_patrol` rule", "`SEEN_RADIUS`", "see `hud.gd:237`" — is not a reference the player can
+`police_patrol` rule", "`SEEN_RADIUS`", "see `hud.rs:237`" — is not a reference the player can
 follow; it is a claim with the evidence withheld.
 
 - Give the **value or the behaviour** inline: "`SEEN_RADIUS` (190px, measured from the mark, not
@@ -239,7 +244,7 @@ follow; it is a claim with the evidence withheld.
 - **A thing in the game is named the way the player knows it, and said what it is in each
   message that mentions it** (inbox #772 in minty-lemur): what it is and what it does in play, in a clause — "the
   checkpoint guard, who steps out of the hut when she walks under the raised boom" — never only
-  the code's name for it ("the door guard", from `_door_guard()`). Even the player's own name for
+  the code's name for it ("the door guard", from `door_guard()`). Even the player's own name for
   a thing needs its clause, since they may not recall which one is meant. A code name may follow in
   brackets, never stand alone; this holds for a relayed agent report too.
 
@@ -269,12 +274,12 @@ file being moved.
 ## Names are content, never identifiers
 
 The mother and the baby have names — `docs/NARRATIVE.md` is the one place that says what they are.
-**Nothing in `src/` or `game/` may be named after them.** No `hal.gd`, no `var wren`, no `WREN_CRY_THRESHOLD`.
+**Nothing in `game/` may be named after them.** No `hal.rs`, no `let wren`, no `WREN_CRY_THRESHOLD`.
 
 **Why:** a name can change at any time, and a name that has reached an identifier changes with a
 rename across every file that mentions it — a diff nobody can review for anything else, on a
-decision that was meant to be cheap to revisit. The code calls them what they *are* — `Stroller`,
-`Baby`, `player`, `mother` — which is stable under every renaming the narrative might want.
+decision that was meant to be cheap to revisit. The code calls them what they *are* — `Her`,
+`Baby`, `mother`, `stroller` — which is stable under every renaming the narrative might want.
 
 The same holds for anything else the fiction may rename: the city has no name for the same reason.
 
@@ -306,11 +311,11 @@ their own machine only in local guidance that is not checked in, and a one-off n
 Each was a decision. Do not "fix" one without a reason; the reasoning is in the records under
 `docs/decisions/`.
 
-- **The engine and city non-choices live in the city and events skills**: closures and events are
+- **The event and city non-choices live in the city and events skills**: closures and events are
   checked before they are accepted, never repaired afterwards, with its one monotonic exception;
   counting distinct routes is a max flow; the home's doorstep is exempt from the route-redundancy
   guarantee (**city**); no spatial hash, no `impulse` field, and events defined in code rather
-  than `.tres` (**events**).
+  than in data files (**events**).
 - **No quest log for the resistance.** Nothing lists the tasks and the day brief carries none
   (PLAYTEST-02 14). Every task is hinted at, the first included (PLAYTEST-16 7; PLAYTEST-122 12):
   day 6's brief names the rumor of chalk, and every task has a red arrow (M181, the resistance has

@@ -1,4 +1,4 @@
-use super::{KINDS, Misfit, Piece, RECORDED, TABLE, lines, pieces, recorded, take};
+use super::{Misfit, Piece, RECORDED, TABLE, lines, pieces, recorded, take};
 use crate::owed::SEAMS;
 use ports::{BUILDING_STEP, CITY_STEP};
 use std::collections::BTreeSet;
@@ -109,15 +109,6 @@ fn a_line_says_all_of_it_or_why_it_is_left_out() {
         written,
         "each is read, and no two words have one number"
     );
-}
-
-#[test]
-fn the_readme_says_how_each_kind_is_spelled_and_in_how_many_numbers() {
-    let readme = beside_the_crate("recordings/steps/README.md");
-    for (kind, many) in KINDS {
-        let line = format!("| `{kind}` | {many} | ");
-        assert!(readme.contains(&line), "no line {line}");
-    }
 }
 
 #[test]

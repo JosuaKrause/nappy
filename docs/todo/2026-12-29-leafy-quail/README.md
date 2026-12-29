@@ -20,7 +20,6 @@ And from before: "I thought you had merged all open PRs? if not, that's fine as 
 **Entries that wait for this one** are about the old game's own suites, probes, tools or engine, so nobody starts one before its item here has looked whether the new game has the same.
 
 **Items,** none waiting for another.
-1. [the-rules-speak-of-the-new-game-alone.md](the-rules-speak-of-the-new-game-alone.md)
-2. [the-entries-about-the-old-games-tools.md](the-entries-about-the-old-games-tools.md)
-3. [the-pull-requests-that-waited.md](the-pull-requests-that-waited.md)
-4. [a-test-notices-when-events-stand-elsewhere.md](a-test-notices-when-events-stand-elsewhere.md)
+1. [the-entries-about-the-old-games-tools.md](the-entries-about-the-old-games-tools.md)
+2. [the-pull-requests-that-waited.md](the-pull-requests-that-waited.md)
+3. [a-test-notices-when-events-stand-elsewhere.md](a-test-notices-when-events-stand-elsewhere.md)
