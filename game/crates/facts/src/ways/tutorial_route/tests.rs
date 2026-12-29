@@ -927,7 +927,7 @@ fn a_second_area_is_reached_only_past_what_is_kept() {
     }));
     // A park beside the first lesson street, with nothing open but the way to it: not where that street is the main road,
     // which no walk goes along, and not where its sidewalks are road, which is crossed at a junction alone.
-    let beside_the_street = |main_road: bool, all_road: bool| {
+    let beside_the_street = |main_road: bool, all_road: bool, lets_out: bool| {
         let mut draft = draft();
         lay_a_park(&mut draft, Cell::new(2, 2));
         let down = Segment::new(&game_lattice(), Cell::new(2, 2), false);
@@ -948,11 +948,16 @@ fn a_second_area_is_reached_only_past_what_is_kept() {
             ];
             let shut = all_tiles(map).filter(|tile| !open.iter().any(|rect| rect.has_cell(*tile)));
             laid.kept_ground = shut.collect();
+            if lets_out {
+                laid.roads_out = down.tile_rect().cells().collect();
+            }
         })
     };
-    assert!(beside_the_street(false, false));
-    assert!(!beside_the_street(true, false));
-    assert!(!beside_the_street(false, true));
+    assert!(beside_the_street(false, false, false));
+    assert!(!beside_the_street(true, false, false));
+    assert!(!beside_the_street(false, true, false));
+    // But by a road the walk lets others out by.
+    assert!(beside_the_street(false, true, true));
     // The walk's own park is no second one, and the ground of the first is kept.
     assert!(!ask(draft(), &|_, laid| laid.park_block = SECOND_PARK));
 }

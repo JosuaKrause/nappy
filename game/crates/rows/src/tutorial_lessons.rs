@@ -98,9 +98,9 @@ pub const SHUTS_HER_FIRST_SIDEWALK: &str = "moving_van";
 /// asked for:* another vehicle than (2)'s, so that she does not meet the same thing twice.
 pub const SHUTS_HER_SIDEWALK: &str = "delivery_van";
 
-/// What shuts a street from house to house on the inner side of day 1's walk, the first that has room: a tree felled across it where one of the street's
-/// own stands, the burst water main, and the fence round street works, which closes a pedestrian street. *Proposed, not
-/// asked for:* which of them and their order.
+/// What shuts a street from house to house on the inner side of day 1's walk, the first that has room: a tree felled across
+/// it where one of the street's own stands, the burst water main, and the fence round street works, which closes a
+/// pedestrian street. *Proposed, not asked for:* which of them and their order.
 pub const SHUTS_THE_INNER_SIDE: &[&str] =
     &["fallen_tree_seal", "burst_main_seal", "works_fence_seal"];
 

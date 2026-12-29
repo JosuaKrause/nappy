@@ -207,9 +207,9 @@ pub(crate) fn seal_across(
                 .any(|tile| ground.walk.carries_a_route(tile))
     };
     // Each picture with the places it may take, the one nearest the mouth first: where along the street, and which tree's pit.
-    let offered: Vec<(Candidate, Vec<(i32, Option<Cell>)>)> = offered
+    let offered: Vec<_> = offered
         .map(|candidate| {
-            let places = if candidate.id == FALLEN_TREE_SEAL_ID {
+            let places: Vec<_> = if candidate.id == FALLEN_TREE_SEAL_ID {
                 let of = |pit: Cell| (along_of(pit), Some(pit));
                 pits.iter().map(|pit| of(pit.tile())).collect()
             } else {
