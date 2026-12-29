@@ -18,11 +18,12 @@ APPROVED = [
     ("bend", "Turn arrow"),
     ("turn", "U-turn arrow"),
     ("shut", "Closed"),
-    ("people_b", "Loud people"),
+    ("people", "Loud people"),
     ("music", "Musician"),
     ("shouting", "Shouting man"),
     ("loud", "Loud machine"),
-    ("dog_loose", "Dog (every dog)"),
+    ("dog", "Dog (every dog)"),
+    ("birds", "Birds"),
     ("kids", "Kids"),
     ("bicycle", "Biker"),
     ("chalk_mark", "Chalk mark"),
@@ -33,12 +34,6 @@ APPROVED = [
 TO_LOOK_AT = [
     ("crash", "Crash A"),
     ("crash_b", "Crash B"),
-]
-BIRDS = [
-    ("birds", "Birds A"),
-    ("birds_arcs", "Birds B: two arcs"),
-    ("bird_arcs", "Birds B1: only one"),
-    ("birds_above", "Birds C: from above"),
 ]
 # The same ones as they were shown the time before, at this commit.
 BEFORE = "f539b1f7c951d926605ad70e31cc6519b53517c2"
@@ -69,8 +64,6 @@ Path(sys.argv[1]).write_text(
     + "".join(tile(*line) for line in APPROVED)
     + "</div><h1 class=second>New: yes or no?</h1><div class=grid>"
     + "".join(tile(*line) for line in TO_LOOK_AT)
-    + "</div><h1 class=second>The birds: which one?</h1><div class=grid>"
-    + "".join(tile(*line) for line in BIRDS)
     + "</div><h1 class=second>Before</h1><div class=grid>"
     + "".join(tile(*line, BEFORE) for line in AS_THEY_WERE)
     + "</div>"

@@ -3,6 +3,7 @@
 Run at the repository's root: `python3 <this folder>/compose.py OUT`. What it writes is a mockup of the bubble as the
 game would lay it: the cloud, the thing's sign, and to its right (to its left where it points left) the arrow's.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -15,7 +16,7 @@ BUBBLES = {
     "cross-the-street": ["crossing", "go"],
     "the-man-who-shouts": ["shouting", "go"],
     "the-dog-that-barks": ["dog", "go"],
-    "the-loose-dog": ["dog_loose"],
+    "the-loose-dog": ["dog"],
     "keep-away-from-the-crash": ["crash"],
     "the-way-to-the-park": ["park", "go"],
     "the-park-is-there": ["park"],
@@ -25,7 +26,6 @@ BUBBLES = {
     "turn-here": ["shut", "bend"],
     "the-walk-home": ["home", "go"],
     "people-who-are-loud": ["people", "go"],
-    "people-who-are-loud-b": ["people_b", "go"],
     "the-kids": ["kids"],
     "the-biker": ["bicycle"],
     "a-van-that-is-loud": ["van", "go"],

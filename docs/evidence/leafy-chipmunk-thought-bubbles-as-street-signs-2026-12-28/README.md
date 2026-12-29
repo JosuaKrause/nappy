@@ -33,7 +33,7 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 
 | Sign | Taken from | What was changed, and why |
 |---|---|---|
-| The dog that barks, and the loose dog | [MUTCD RS-017](https://commons.wikimedia.org/wiki/File:MUTCD_RS-017.svg) | The leash stands steeper, since the triangle is narrow at the top, and is a line `FINE` wide. Three thin strokes stand before the mouth: it barks. The loose dog has no leash. The one on its leash is `thought_dog_leash.svg`. "all three dogs can go in depending on which one it is" (inbox #3062): these two and the sitting one, ours. And then: "or maybe we should simplify and just choose one of the three for all dogs". "if we choose only one dog for all then it's the sitting one": and, last, "actually, no, let's do the loose dog one": `thought_dog_loose.svg` stands for every dog. |
+| The dog that barks, and the loose dog | [MUTCD RS-017](https://commons.wikimedia.org/wiki/File:MUTCD_RS-017.svg) | The leash stands steeper, since the triangle is narrow at the top, and is a line `FINE` wide. Three thin strokes stand before the mouth: it barks. The loose dog has no leash. "all three dogs can go in depending on which one it is" (inbox #3062): these two and the sitting one, ours. And then: "or maybe we should simplify and just choose one of the three for all dogs". "if we choose only one dog for all then it's the sitting one": and, last, "actually, no, let's do the loose dog one": `thought_dog.svg` is the loose dog and stands for every dog. |
 | The kids | [Zeichen 136-20 - Kinder, Aufstellung links, StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_136-20_-_Kinder,_Aufstellung_links,_StVO_1992.svg) | Every line 0.5 px wider, since the small child's limbs gray when small. |
 | The biker | [Zeichen 138-10 - Radverkehr, StVO 2013](https://commons.wikimedia.org/wiki/File:Zeichen_138-10_-_Radverkehr,_StVO_2013.svg) | Every line 0.8 px wider, which makes the frame `FINE`: as thin as in the file it is lost when small. |
 | The loud van | [MUTCD W11-10](https://commons.wikimedia.org/wiki/File:MUTCD_W11-10.svg) | Two arcs over the roof. |
@@ -53,7 +53,8 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 | The robber at the edge | Ours, `edge_parts.py` | A knitted hat in one piece ("remove the white line in the beanie maybe?") and a mask over the eyes: "for the robber just do the beanie and the eye mask. nothing else". The running man of ISO 7010 E002, shown first, "doesn't look like a robber it looks like a running man" (inbox #3062). |
 
 **No reference found, drawn by us:** the man who shouts, after the player's own example picture, which is not in the repository; the loudspeaker; the street musician's notes; the pigeons; the
-paper boat, which is the chalk mark as the game draws it. Looked for in the two tables, in the symbol signs of the US Department of Transportation and
+paper boat, which is the chalk mark as the game draws it. The pigeons are three
+birds of two arcs each: "let's do the original Bird B", "with three double arcs" (inbox #3062), over one that flies up, one alone of two arcs and one seen from above. Looked for in the two tables, in the symbol signs of the US Department of Transportation and
 in ISO 7010. [MUTCD RS-103](https://commons.wikimedia.org/wiki/File:MUTCD_RS-103.svg), a radio, and [MUTCD RS-070](https://commons.wikimedia.org/wiki/File:MUTCD_RS-070.svg), a stage with rows before it, are no
 loudspeaker and no music. For the pigeons, [MUTCD-PA W11-26](https://commons.wikimedia.org/wiki/File:MUTCD-PA_W11-26.svg), a duck, stands and does not fly up, and the eagle of
 [Naturschutzgebiet altes Schild](https://commons.wikimedia.org/wiki/File:Naturschutzgebiet_altes_Schild.svg) was tried: blurred it is a slanted bar. For the boat, [MUTCD RS-056](https://commons.wikimedia.org/wiki/File:MUTCD_RS-056.svg)
@@ -151,7 +152,7 @@ are laid. `for_the_reviewer.py` composes the second and the third from the old b
 and `beside_the_references.py` the first.
 
 **The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small; under a line the new ones, which wait for a yes or no:
-the crash in two versions; the birds in four versions: the first, three of two arcs each, one of two arcs ("can we do birds B with only one to compare to?") and one seen from above ("can you put all three next to each other?", inbox #3062); and last
+the crash in two versions; and last
 the new ones as they were before. Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
 
