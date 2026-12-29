@@ -289,7 +289,7 @@ static func does(read: Dictionary) -> PackedStringArray:
 	var phase := _word(read, "phase")
 	var is_under_way := phase == "active" or phase == "parked"
 	var facts := {
-		"barrier_post": _is(read, "left_its_barrier") and phase != "spent",
+		"barrier_post": _is(read, "left_its_barrier") and moving and phase != "spent",
 		"roadblock_far_guard": _is(read, "far_guard_walks"),
 		"bump": _is(read, "aside"),
 		"car_driving": _is(read, "drives") and moving and phase != "leaving",

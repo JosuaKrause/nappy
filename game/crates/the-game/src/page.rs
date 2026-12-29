@@ -235,7 +235,7 @@ impl Page {
         let gate = Gate::of(has_taken_over, &config, &build, true);
         let page = Self {
             front: front_of(&config, &controls, &build),
-            debug: DebugView::new(&config, &named, names_the_readout(&start.query)),
+            debug: DebugView::new(&config, &build, names_the_readout(&start.query)),
             // Who it is comes with the run, in the first picture.
             parent: "mother",
             day_asked: None,

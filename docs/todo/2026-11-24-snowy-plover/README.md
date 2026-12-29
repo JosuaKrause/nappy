@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # snowy-plover — The scene recipes' untested corners: the director's arrow ground, free play past its end, the boundary probe and a bounded scene's gate · filed 2026-11-24
+
+**It is about the old game** (suites of the old game's staged scenes), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **What this is.** Four behaviors of the scene recipes (the developer's scenes that put her in one
 situation and play it, run by `src/dev/scene_recipe_runtime.gd`) that no suite checks.

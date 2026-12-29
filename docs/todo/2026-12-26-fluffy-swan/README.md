@@ -4,7 +4,7 @@ priority: later
 
 **Found by the assistant, not asked for by the player:** two pull requests did it two ways.
 
-**The band `later`** is the filer's proposal. It does not wait for the game in Rust: the models go on meanwhile, and each replaces drawings.
+**The band `later`** is the filer's proposal. Each model replaces drawings.
 
 **Items.**
 1. [one-rule-for-a-replaced-drawing.md](one-rule-for-a-replaced-drawing.md)

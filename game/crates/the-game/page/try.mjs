@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Tries the built page of the new game in a headless Chrome as a player meets it, and fails with a sentence that says
 // what the player would see: how much is downloaded before the title and before she can walk, the title, a day begun by a key and one begun
-// by a tap, a walk, a pause and on, no error. GitHub runs it on every build of the page (.github/actions/new-page).
+// by a tap, a walk, a pause and on, no error; and the day's map asked for by the address and by its key. GitHub runs it on every build of the page (.github/actions/new-page).
 //
 //   tools/game.sh page
 //   node game/crates/the-game/page/try.mjs --browser /path/to/chrome --pictures <folder for a failure's pictures>
@@ -258,7 +258,7 @@ try {
       return isAtRest ? now : null;
     }, COMES_TO_REST_MS);
   };
-  const key = (type, name) => send('Input.dispatchKeyEvent', { type, key: name === 'Space' ? ' ' : name, code: name });
+  const key = (type, name, code = name) => send('Input.dispatchKeyEvent', { type, key: name === 'Space' ? ' ' : name, code });
   const press = async (name) => {
     await key('keyDown', name);
     await morePictures(1);
@@ -271,15 +271,15 @@ try {
   };
 
   // Opens the page, whose new run draws `city`, and waits until the title stands: as long as the page's sentence goes
-  // on changing.
+  // on changing. `query` is what stands behind the address.
   let draws = null;
-  const open = async (hasTouch, city = CITY) => {
+  const open = async (hasTouch, city = CITY, query = '') => {
     if (draws) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: draws });
     ({ identifier: draws } = await send('Page.addScriptToEvaluateOnNewDocument', { source: everyRunDraws(city) }));
     await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
     await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: hasTouch });
     await send('Emulation.setTouchEmulationEnabled', { enabled: hasTouch, maxTouchPoints: 5 });
-    await send('Page.navigate', { url: `${origin}/` });
+    await send('Page.navigate', { url: `${origin}/${query}` });
     const end = Date.now() + START_AT_MOST_MS;
     let last = null, since = Date.now();
     for (;;) {
@@ -313,6 +313,21 @@ try {
     return shareChanged(one, other) < STILL && shareChanged(before, other) > SCROLLED ? other : null;
   }, COMES_TO_REST_MS);
   const goneOn = (before) => until('the game does not go on: the pause stays', async () => shareChanged(before, await picture('after-the-pause')) < SCROLLED);
+
+  // **Day 1 opens on a shot of the city, and a press cuts it to her door only while it runs**: once she walks, Escape
+  // opens the pause and a tap walks her. So the press that is to cut it is given as soon as the morning stands, with no
+  // wait for a picture at rest, which a slow machine may first meet when the shot has ended by itself. `begin` takes the
+  // title to the morning. Where she walks all the same before the press can be given, the day is begun again on a fresh
+  // page, `afresh`.
+  const beginTheShot = async (begin, afresh) => {
+    for (let turn = 1; ; turn++) {
+      await begin();
+      if (!(await saved('figures')).includes('"pictures_apart_ms_while_she_walks_middle"')) return;
+      if (turn === 3) throw new Error('the press that cuts the opening shot came too late three times: she walked before it, so what it does in the shot is not tried');
+      passed('she walks before the press that cuts the opening shot: again on a fresh page');
+      await afresh();
+    }
+  };
 
   await send('Runtime.enable');
   await send('Page.enable');
@@ -361,11 +376,16 @@ try {
   passed('the title stands');
 
   step = 'a day begun by a key';
-  await press('Enter');
-  await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
-  await settled('the day does not begin: the picture after the title never comes to rest', 'the-morning');
-  // The morning shows the city before her door and waits for a press. Only from her door is a walk told: the press
-  // that ends the morning moves the picture by itself. Escape is a press like any other there, and opens no pause.
+  await beginTheShot(async () => {
+    await press('Enter');
+    await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
+    await picture('the-morning');
+  }, async () => {
+    await open(false);
+    await hasCome('the title does not come', 'at_the_title');
+  });
+  // The morning shows the city before her door. Only from her door is a walk told: the press that cuts to it moves the
+  // picture by itself. Escape is a press like any other while the shot runs, and opens no pause.
   await press('Escape');
   await hasCome('the morning stays: Escape does not bring her to her door', 'while_she_walks');
   const atHerDoor = await settled('the day does not come to her door: the picture never comes to rest', 'the-door');
@@ -393,15 +413,19 @@ try {
   await readTheLog();
 
   step = 'a day begun by a tap';
-  await open(true);
-  await hasCome('the title does not come on a touchscreen', 'at_the_title');
-  const title = await settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
+  const openTheTouchTitle = async () => {
+    await open(true);
+    await hasCome('the title does not come on a touchscreen', 'at_the_title');
+    return settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
+  };
+  let title = await openTheTouchTitle();
   await theLinks(true, 'on a touchscreen\'s title');
   await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', title, 'a tap on "Save the log" leaves the title: it has begun the day', 'the-title-on-a-phone');
-  await tap(TITLE_TAP_BUTTON);
-  await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
-  await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
-  await settled('the day does not begin after the tap: the picture never comes to rest', 'the-morning-on-a-phone');
+  await beginTheShot(async () => {
+    await tap(TITLE_TAP_BUTTON);
+    await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
+    await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
+  }, async () => { title = await openTheTouchTitle(); });
   await tap(MIDDLE);
   await hasCome('the morning stays: a tap does not bring her to her door', 'while_she_walks');
   const door = await settled('the day does not come to her door after a tap: the picture never comes to rest', 'the-door-on-a-phone');
@@ -430,6 +454,30 @@ try {
   const after = await ask('getComputedStyle(document.getElementById("says"), "::after").content');
   const due = (await isTheRelease()) ? 'none' : '" The log can be saved on the title after that."';
   if (after !== due) throw new Error(`where the game has stopped on a fault, after its sentence stands ${after} and not ${due}`);
+
+  // The developer's map of the day: everywhere but on the released page, which stays a player's whatever is asked. The
+  // address shows it on a phone, a tap on it takes it away, and M brings it again.
+  step = "the day's map under ?debug=1";
+  await open(true, CITY, '?debug=1&layers=map');
+  await until('the day under ?debug=1 does not begin', async () => {
+    await press('Enter');
+    return (await saved('figures')).includes('"pictures_apart_ms_while_she_walks_middle"');
+  });
+  const first = await settled('the day under ?debug=1 does not come to her door', 'the-map-by-the-address');
+  const pressM = async () => { await key('keyDown', 'm', 'KeyM'); await morePictures(1); await key('keyUp', 'm', 'KeyM'); };
+  if (await isTheRelease()) {
+    await pressM();
+    if (shareChanged(first, await nextPicture('the-map-by-its-key')) > QUIET) throw new Error('M shows a player of the released page the map of the day');
+    passed('the released page has no map');
+  } else {
+    await tap(MIDDLE);
+    await until('a tap on the map of the day leaves it on the screen, or ?layers=map shows none', async () => shareChanged(first, await picture('the-map-is-away')) > SCROLLED);
+    const away = await settled('the street does not come to rest without the map', 'the-map-is-away');
+    await pressM();
+    await until('M shows no map of the day', async () => shareChanged(away, await picture('the-map-by-its-key')) > SCROLLED);
+    passed('the map of the day comes by the address and by its key');
+  }
+  await readTheLog();
   healthy();
   failed = false;
   console.log('the page of the new game starts and is played');

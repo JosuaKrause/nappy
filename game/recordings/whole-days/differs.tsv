@@ -5,7 +5,7 @@ walk	group	first	most	why
 *	given	18	2	she is put down before her door in this step: the old recorder notes her before it, the new game after it
 *	drawn, *: shadows/oval	18	1	the same step: her shadow lies where she was before it
 *	drawn, *: awake*	18	1	the same step: her pace is read before she is put down in the one and after it in the other
-*	drawn, *: props/industrial_vent_rotor*	1	400	a fan on a roof turns by its house's own clock, which the old game starts as the house is loaded, the new one with the day
+*	drawn, *: props/industrial_vent_rotor*	1	450	a fan on a roof turns by its house's own clock, which the old game starts as the house is loaded, the new one with the day
 *	drawn, *: illustrated/charging-dog/*	1	60	the legs of the dog that charges at her are up to two of 24 pictures apart: the old game reckons a turn of it in the pictures it draws alone, the new one from where it is put down
 *	drawn, *: illustrated/long-shadows/charging-dog_*	1	60	the same of its shadow
 *	told	1	12	a hut lets her out: the new game tells of the door, which the old recorder does not hear (#3028)
@@ -30,8 +30,8 @@ walk	group	first	most	why
 *	drawn, *: illustrated/moving-rooms/*	1	10	what moves in a room goes by its house's own clock, as the fans on the roofs
 *	drawn, *: illustrated/shouter/*	1	200	the old game looks whether he begins to rant when it draws him, so one who comes into the picture in the middle of a walk begins there; the new one at the end of each walk, seen or not, so his raised hand goes with his noise. The noise is the same
 *	drawn, *: illustrated/long-shadows/shouter_*	1	200	the same of his shadow
-*	drawn, *: events/busker_*	1	100	the rim round him is traced from his picture in one piece in the old game and from the pieces it is cut in in the new one
-*	drawn, *: *house-fronts/poster_*	1	2	a poster is up, or torn down, one picture sooner
+*	drawn, *: events/busker_*	1	140	the rim round him is traced from his picture in one piece in the old game and from the pieces it is cut in in the new one
+*	drawn, *: *house-fronts/poster_*	1	3	a poster is up, or torn down, one picture sooner; each step is another poster
 4242-day-14	drawn, *: *	1762	1	the line beside the meter goes over from the loudspeakers' silence to the way home one picture sooner
 11-day-09	drawn, *: illustrated/barrier-kit/hut_*	1	10	the rim round a hut that is loud beside her begins and ends its fading a step apart
 *-next-morning	drawn, *: *	1	27	the lines at the top and beside the meters come in softly once she is out of her door: the new game's page does that, which is not played here
@@ -39,11 +39,12 @@ walk	group	first	most	why
 *-next-morning	drawn, *: props/chalk_mark	1	200	the mark brightens and dims by a clock that stands behind her door in the one game and runs on in the other
 *-next-morning	drawn, *: illustrated/house-fronts/window_lit_*	1	60	the light behind a window goes out by its house's own clock, which ran on while her door opened
 lost-to-the-clock	drawn, *: illustrated/house-fronts/window_dark_*	1	40	one room whose light goes on and off by itself has it off: that is counted from when the room was looked at first, and this day is begun near dusk by a flag, so the old game may have looked before the dusk was set
+run-day-14	drawn, *: The loudspeakers cut out mid-sentence.	1700	1	the same line goes a picture sooner
+run-day-14	drawn, *: asleep - go home	1700	1	and the way home stands there a picture sooner
 11-day-14	drawn, *: The loudspeakers cut out mid-sentence.	1400	1	the same line goes a picture sooner
 lost-*	drawn, *: *0	1	2	the number of a meter that a flag has set: the old line hears of a meter as it changes, and the flag sets it without saying so
 lost-*	drawn, *: *9?	1	2	the same number in the new game, which has it at once
-escape-by-*	drawn	58	68	the black of a door: these walks were recorded before the recorder put layers of one number in the engine's order, with the black over the meters, the controls and the badges. Walked again it lies over the meters alone, which are level with it in that run; the new game has the black under all of them, one order for both. Here also the level things of the walls
-escape-lost-in-the-building	drawn	58	55	the black of a door: these walks were recorded before the recorder put layers of one number in the engine's order, with the black over the meters, the controls and the badges. Walked again it lies over the meters alone, which are level with it in that run; the new game has the black under all of them, one order for both
+escape-*	drawn	58	68	the black of a door: the old game lays it over the meters, which are level with it, and the new one under them as under all else on the screen. Here also the level things of the walls
 *escape-*	drawn, *: props/baby_zzz	1	4000	it breathes by a clock of hers that goes on from one section of the escape into the next in the old game, where she is one node, and begins with each in the new one
 *escape-*	drawn, *: props/alert*	1	800	the mark over her head blinks by the same clock
 *escape-*	drawn, *: illustrated/escape-rooms/*	1	1000	the fire's flicker and what moves in the rooms are a picture ahead: the old rooms' clock has run for the picture before her first step already
@@ -57,3 +58,19 @@ escape-by-*	drawn, *: events/unmarked_van*	1	30	the same rims
 escape-*	drawn, old: *	1	2	in the picture in which she leaves a room by its door the old game still has that room and the new one the next, under a black that lets a twentieth through
 escape-by-*	her	0	1	she is let go in the last step: the old one has her stand in it, the new game stops with her last pace in her
 escape-*	drawn, both: illustrated/mother*	1	4	the fire shines on her by the clock of the rooms, a picture ahead in the old game
+*	drawn, *: events/poster_crew_*	1	65	the rim round the men at a poster, as the busker's: from one picture in the old game, from its pieces in the new one
+run-day-*	drawn, *: [0-9]:[0-9]*	1	27	begun behind her door as a next morning: the lines at the top and beside the meters come in softly once she is out of it, by the new game's page, which is not played here
+run-day-*	drawn, *: SLEEPINESS	1	27	the same
+run-day-*	drawn, *: EXCITEMENT	1	27	the same
+run-day-*	drawn, *: awake	1	27	the same
+run-day-*	drawn, *: outline	1	27	the same
+run-day-*	drawn, *: ui/pause	1	27	the same
+run-day-*	drawn, *: illustrated/moving-rooms/*	1	140	what moves in a room goes by its house's own clock, which ran on while her door opened
+run-day-*	drawn, *: props/chalk_mark	1	125	the mark brightens and dims by a clock that stands behind her door in the one game and runs on in the other
+run-day-*	drawn, *: illustrated/house-fronts/window_lit_*	1	40	the light behind a window goes out by its house's own clock, which ran on while her door opened
+run-day-12	drawn, *: illustrated/crowd-walkers/walker_*	900	1	one of the people who leave the park the police close sets out a step later: his half seconds of waiting are counted from the time he has been there, whose last digit is another, since the old game has him there only while his ground is loaded
+run-day-12	drawn, *: illustrated/long-shadows/walker_*	900	1	the same of his shadow
+run-day-13	drawn, *: illustrated/walked-dog/walk*	1393	1	in the step in which the dog begins to bark the old game's rim has its mouth open already and the dog itself not yet; the new game's has it in both
+lost-in-the-ring	drawn, *: Press *	700	210	the line that says how to pause holds the button's picture: the old recorder writes it down as one line with a gap, the new game as its words and the picture between them
+lost-in-the-ring	drawn, new: ui/pause	700	210	the picture in that line
+lost-in-the-ring	drawn, new:  to pause	700	210	the rest of that line

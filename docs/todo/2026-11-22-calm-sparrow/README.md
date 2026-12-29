@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # calm-sparrow — An event's caret strength may depend on whether its look asked earlier in the same tick · filed 2026-11-22
+
+**It is about the old game** (a caret that a probe of the old game saw flip), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 No player's words name this; it is a finding of the Opus review of [#1638](https://github.com/JosuaKrause/nappy/pull/1638#pullrequestreview-6014446627) (minty-newt, the events' looks are handed the drawn view; `git show 58ca0869d --stat`).
 

@@ -3,6 +3,8 @@ after: 2026-12-25-sandy-bunny
 
 # sunny-ibis — The crowd's places are worked out once, and whoever walks or drives keeps to a plan · filed 2026-12-25
 
+**It was said of the old game, and is asked of the game in Rust now.** What the crowd's placing and its step cost there is measured first, on the player's phone among others. The two signed plans rest on the old game's figures and are built only where the new ones show the same need. The change to Godot's build (#2862) goes with the old game.
+
 **The player's words** (the playtest file is `docs/playtests/2026-12-25-spotted-otter.md`), of the lag, direct quotes, in the order said:
 
 - "about hangs? would caching placement results help? why do we need to guess for placement anyway? can't we precompute this?" · "at least partially?" (inbox #2819 in spotted-otter), after they were told that the title's shot lags because the crowd tries place after place for a car it is missing, on every tick.

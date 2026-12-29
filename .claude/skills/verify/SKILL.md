@@ -163,7 +163,8 @@ page` runs the same here, and each failure is a sentence that says what a player
 the bound, `MOST_BYTES_UNTIL_SHE_WALKS` in that script, which the pull request that makes the page larger raises and
 says why; no file the page asks for is missing; the title stands; a day is begun by a key and, on a touchscreen, by a
 tap; the street scrolls under her as the arrow keys are held and after a tap on it; Escape and the pause button stop
-the world and both ways of going on start it again; the browser reports no error and the page's log holds no fault.
+the world and both ways of going on start it again; under `?debug=1` the day's map comes by the address and by `M`, and
+on the released page not at all; the browser reports no error and the page's log holds no fault.
 `game/crates/the-game/page/kept.mjs` then closes the page and opens it again: the run is there and a day left in the
 middle costs its nerve, a private window and a browser that keeps nothing cost no play, a run the old game saved goes on
 where the page is built as `release` or `rc` and does not come back once it is thrown away, a page built with no channel

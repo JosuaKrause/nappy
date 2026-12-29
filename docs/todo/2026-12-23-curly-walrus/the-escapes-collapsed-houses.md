@@ -6,7 +6,7 @@
 
 **Modelled, and putting it into the game is what is left** (pull request #2781).
 
-**Putting it into the game waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2781 stays open and is brought up to date after the switch.
+**It is put into the game in Rust:** pull request #2781, written for the old one, is brought up to date for it.
 
 ## What the player said of it
 

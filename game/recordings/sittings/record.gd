@@ -15,6 +15,7 @@ extends Node
 ##   `nerves=2`, `hard`, and `under-way` for a game closed while that day was walked. `none` for no save.
 ## - `SITTING_WHOLE`: the crowd and the events are written quantity by quantity instead of as a print of them, to look into
 ##   a picture in which the two games differ.
+## - `SITTING_MOMENTS`: a path beside which `game/recordings/moments/count.gd` writes which moments the sitting comes to.
 ##
 ## It only reads, but for the machine's clocks, which stand still as in a recorded walk. A picture is one step here, so what
 ## is written is what the game has come to when it draws.
@@ -22,11 +23,12 @@ extends Node
 const MAIN := "res://scenes/main.tscn"
 const MainScript := preload("res://src/main.gd")
 const State := preload("res://game/recordings/steps/state.gd")
+const Counter := preload("res://game/recordings/moments/count.gd")
 const NO_BUDGET_USEC := 1 << 40
 const LAST := 2147483647
 const KEYS: Dictionary[String, Key] = {
 	"Space": KEY_SPACE, "Escape": KEY_ESCAPE, "H": KEY_H, "Left": KEY_LEFT, "Right": KEY_RIGHT, "Up": KEY_UP,
-	"Down": KEY_DOWN,
+	"Down": KEY_DOWN, "R": KEY_R,
 }
 
 var _main: MainScript
@@ -35,6 +37,7 @@ var _file: FileAccess
 var _picture := 0
 var _last := 0
 var _home: Node
+var _counter: Counter
 var _save: KeptSave
 var _kept: FileAccess
 var _is_the_first_picture := false
@@ -45,9 +48,12 @@ var _input: Dictionary[int, PackedStringArray] = {}
 
 ## A run log that writes nothing on disk.
 class SilentLog extends "res://tests/recording_log.gd":
+	var tell := Callable()
+
 	## Overrides Telemetry.note.
-	func note(_kind: String, _text: String) -> void:
-		pass
+	func note(kind: String, text: String) -> void:
+		if tell.is_valid():
+			tell.call(kind, text)
 
 
 ## The player's own save, at a place of this run's own and with no window asked for. Its text names no build, or the
@@ -163,6 +169,14 @@ func _boot() -> void:
 		_main.use_save(_save)
 	_state = State.new(_main)
 	_is_the_first_picture = true
+	var moments := OS.get_environment("SITTING_MOMENTS")
+	if not moments.is_empty():
+		if _counter:
+			_counter.free()
+		_counter = Counter.new()
+		_counter.look_on(_main, moments, func() -> int: return _picture)
+		silent.tell = _counter.hear_the_log
+		add_child(_counter)
 	add_child(_main)
 
 

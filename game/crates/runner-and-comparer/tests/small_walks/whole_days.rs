@@ -109,3 +109,15 @@ fn the_escape_over_the_bridge_is_the_old_games() {
         &[("events", 23, 35)],
     );
 }
+
+/// The run fourteen days have left, all its tasks done: what it has pasted, burnt and tagged stands in the dark city, and the
+/// last screen ends a run and not a walk by a flag. Left: that she is let go in the last step.
+#[test]
+fn the_escape_at_the_end_of_a_run_is_the_old_games() {
+    let let_go = [("given", 4554, 1), ("her", 4554, 1)];
+    is_the_same(
+        &of_the_escape("escape-by-the-tunnel-on-the-run"),
+        &let_go,
+        &[("events", 23, 35)],
+    );
+}
