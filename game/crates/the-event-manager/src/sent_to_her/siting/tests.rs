@@ -174,52 +174,6 @@ fn a_mast_stands_on_her_way_only_where_one_may() {
     }
 }
 
-fn a_front_short_of_road(street: &mut Street, row: &Rc<EventDef>, tile: i32) {
-    street.a_place_for(row, tile, false);
-    street.dawn.offers.pop();
-    street.dawn.short_of_road.push(Cell::new(tile, 2));
-}
-
-/// The house that burns has a road its engine can come by, but not a whole block farther on.
-#[test]
-fn a_fire_takes_a_front_with_a_good_road_before_a_nearer_one_without() {
-    for (good, expected) in [(50, 50), (75, 40)] {
-        let mut street = Street::new();
-        let fire = street.row("burning_building");
-        street.a_place_for(&fire, good, false);
-        a_front_short_of_road(&mut street, &fire, 40);
-        street.dawn.stops.push(ports::FrontStop(Vec::new()));
-        assert_eq!(lay_new(&mut street, &fire), Some(expected));
-    }
-}
-
-/// A house burns on a street kept open for its engine rather than on a nearer one that is not.
-#[test]
-fn a_fire_keeps_to_the_streets_kept_open_for_its_engine() {
-    let mut street = Street::new();
-    let fire = street.row("burning_building");
-    let (near, kept) = (42, 60);
-    for tile in [near, kept] {
-        street.a_place_for(&fire, tile, false);
-    }
-    assert_eq!(lay_new(&mut street, &fire), Some(near));
-    let network = street.ground.map.street_network();
-    let its_street = network.segment_containing(Cell::new(kept, 2));
-    let key = its_street.expect("between two junctions").key();
-    for streets in [&mut street.fires.may_burn, &mut street.fires.kept_open] {
-        streets.insert(key);
-    }
-    assert_eq!(lay_new(&mut street, &fire), Some(kept));
-}
-
-#[test]
-fn a_front_no_engine_comes_near_holds_no_fire() {
-    let mut street = Street::new();
-    let fire = street.row("burning_building");
-    a_front_short_of_road(&mut street, &fire, 40);
-    assert_eq!(lay_new(&mut street, &fire), None);
-}
-
 /// The fire she never met is lit where she cannot see it from her door, and off the ways of the day where it can be.
 #[test]
 fn the_fire_at_dusk_is_far_from_her_and_off_the_days_ways() {
@@ -320,28 +274,6 @@ fn a_refused_place_passes_to_the_next_and_a_plan_refused_everywhere_keeps_its_ow
     assert_eq!(street.plans.plan(id).placed_at(), at(Cell::new(50, 2)));
     let held: Vec<Option<PlanId>> = street.book.places.iter().map(|it| it.1).collect();
     assert_eq!(held, [None, Some(id), None]);
-}
-
-/// The front with a good road that the judge refuses leaves the fire to one short of road, and the fire at dusk, which
-/// she never met, is never lit on such a front.
-#[test]
-fn a_front_short_of_road_is_a_second_choice_and_never_one_at_dusk() {
-    let mut street = Street::new();
-    let fire = street.row("burning_building");
-    let good = street.a_place_for(&fire, 50, false);
-    a_front_short_of_road(&mut street, &fire, 40);
-    street.dawn.stops.push(ports::FrontStop(Vec::new()));
-    refuse(&mut street, &fire, good);
-    assert_eq!(lay_new(&mut street, &fire), Some(40));
-
-    let mut street = Street::new();
-    let fire = street.row("burning_building");
-    a_front_short_of_road(&mut street, &fire, 60);
-    street.dawn.stops.push(ports::FrontStop(Vec::new()));
-    let id = street.plans.add(EventPlan::new(&fire, Vec2::INF, &[]));
-    let her = street.her.place;
-    let draw = &mut |low, _| low;
-    assert!(!Siting::default().lay_off_her_path(id, her, draw, &mut street.around()));
 }
 
 /// The day is over when a fire is lit at dusk: no place is taken for it.

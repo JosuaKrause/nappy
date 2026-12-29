@@ -3,7 +3,7 @@
 
 use super::{EAST, Street, dressed};
 use base::Vec2;
-use ports::{EventPhase, FrontStop, LiveEvents, StopOnAWay, Told};
+use ports::{DaysPlans, EventPhase, FrontStop, LiveEvents, StopOnAWay, Told};
 
 /// A house burns beside her, in her view.
 fn a_house_burns() -> Street {
@@ -69,6 +69,25 @@ fn a_house_out_of_her_view_calls_nobody() {
     assert_eq!(how_many_live(&street), 1);
     assert_eq!(sighted(&street), 0);
     assert!(street.manager.warnings().badges().is_empty());
+}
+
+/// A fire on her way is met as one thing: while it waits to be seen it calls nobody, though its foot is in her picture, and
+/// once it was seen its engine comes, though she saw it from behind and its foot never came into her picture.
+#[test]
+fn a_fire_that_waits_to_be_seen_calls_its_engine_as_it_comes_to_pass() {
+    let mut street = a_house_burns();
+    let house = street.plans.ids()[0];
+    street.plans.today_mut(house).wait_to_be_seen();
+    street.step(0.1);
+    assert!(street.manager.warnings().badges().is_empty());
+    assert_eq!(sighted(&street), 0);
+    street.plans.today_mut(house).comes_to_pass();
+    street.view.picture = street.view.picture.grow(-290.0);
+    let foot = street.plans.plan(house).placed_at();
+    assert!(!street.view.picture.has_point(foot));
+    street.step(0.1);
+    assert_eq!(street.manager.warnings().badges().len(), 1);
+    assert_eq!(sighted(&street), 1);
 }
 
 #[test]
@@ -180,7 +199,7 @@ fn a_house_calls_from_where_its_event_stands_and_only_while_it_is_in_the_world()
 
     let mut street = a_house_burns();
     street.view.picture = street.view.picture.grow(-100.0);
-    let plan = ports::DaysPlans::ids(&street.plans)[0];
+    let plan = street.plans.ids()[0];
     street.view.picture.position = Vec2::new(2000.0, 0.0);
     street.step(0.1);
     assert_eq!(sighted(&street), 0, "out of her view");

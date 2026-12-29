@@ -8,16 +8,16 @@
 /// one-shot is planned with no position (`DawnOneShots`), a recurring row is drawn by a unit as any other and
 /// handed to her walk with no position (`MarbleDraw::draw()`), and `EventDirector::site_what_is_on_her_way()`
 /// puts it on a tile of its own ground ahead of her (a building face for the fire and the crews) once her
-/// direction for the day is clear, off screen and far enough that she meets it rather than watches it appear.
-/// Until it has been in the world it may be moved again, so a day she turns round is still a day it is on her
-/// way.
+/// direction for the day is clear, off screen, so that she meets it rather than watches it appear. Until it has
+/// been in the world (the fire: until she has seen it) it may be moved again, so a day she turns round is still a
+/// day it is on her way.
 ///
 /// **This is not `AHEAD_OF_PLAYER`**, which is why it is not a fourth `SpawnMode`: a director-sited row has no
 /// tile at all, may not obstruct, and is never asked the corridor's questions; this one is asked all of them,
 /// just later than dawn.
 ///
 /// Two rows carry it: day 3's fire, a one-shot, and `poster_crew`, recurring. **Only a one-shot is spent where
-/// it becomes real and lit at dusk if she never met it** — both are about the set piece a run owes, and a crew
+/// she sees it and lit at dusk if she never did** — both are about the set piece a run owes, and a crew
 /// is not one.
 #[derive(Clone, Debug)]
 pub struct OnHerWay {
