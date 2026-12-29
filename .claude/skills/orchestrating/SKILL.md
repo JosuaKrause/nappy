@@ -353,8 +353,10 @@ against the old one, and a change to the old one starts that check again and is 
   for the switch. A fault found while a part is carried over is carried over too and filed the same
   way.
 - **A brief for `game/` names the part, the contracts it is handed and the recording it is held
-  to**, and **rust** among the skills. A part's builder changes no contract: the contracts' keeper
-  does.
+  to**, and **rust** among the skills. A part's builder adds the head that its own part needs, with
+  its line as `game/README.md` says, names it in the architecture questions and checks the whole workspace
+  (`tools/game.sh check` without a name). A head that is there is changed or taken away only where the brief
+  says so.
 
 **Near the weekly limit nothing is left half done.** A wave of parts starts only when what its parts
 cost, by the figures of those already built, fits into what is left of the week. When the limit

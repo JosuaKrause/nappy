@@ -2,7 +2,7 @@
 //! begins it. What a day asks for is `play/days_sheets.rs`'s own suite; the recorded city there and the one the page makes
 //! of its seed stand a crane in a street on the same days.
 
-use super::kept::{a_run, closed_with, to_the_title};
+use super::kept::{a_run, closed_with, loses, to_the_title, walks_out};
 use super::*;
 use saves_and_counts::Walk;
 
@@ -95,6 +95,35 @@ fn a_press_waits_for_a_silent_line_no_longer_than_twenty_seconds() {
     assert_eq!(page.front.stands(), Stands::Nothing);
     assert_eq!(sentence(&desk), None);
     assert_eq!(desk.says.as_deref(), Some(PICTURE_MISSING));
+    desk.sheets.ready = (9, 9);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.says, None);
+}
+
+/// Two did not come in time, and one of them comes later: the page goes on saying that a picture is missing, after a pause
+/// too, until the other is here as well.
+#[test]
+fn that_a_picture_is_missing_is_said_until_all_are_here() {
+    let (mut page, mut desk) = at_the_evening();
+    (desk.sheets.ready, desk.sheets.missing) = ((7, 9), 2);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, TWENTY_SECONDS * 2, |page| {
+        page.front.stands() == Stands::Nothing
+    });
+    let says_so = |desk: &Desk| desk.says.as_deref() == Some(PICTURE_MISSING);
+    assert!(says_so(&desk));
+    (desk.sheets.ready, desk.sheets.missing) = ((8, 9), 1);
+    desk.sheets.pieces += 1;
+    for _ in 0..30 {
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert!(says_so(&desk));
+    }
+    desk.until(&mut page, 300, is_walked);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!((page.front.stands(), &desk.says), (Stands::Pause, &None));
+    desk.press(&mut page, Key::Escape);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(says_so(&desk));
     desk.sheets.ready = (9, 9);
     desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(desk.says, None);
@@ -304,26 +333,30 @@ fn the_view_leaves_the_park_once_the_whole_day_is_here_and_nothing_else_changes(
 }
 
 /// A press cuts the shot to her door, where the day begins: while pictures are still to come it waits as the shot does.
+/// Escape is one like any other.
 #[test]
 fn a_press_at_the_park_brings_her_to_her_door_once_the_day_is_here() {
-    let (mut page, mut desk) = at_the_title("");
-    let door = her(&page);
-    leave(&mut page, &mut desk);
-    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
-    desk.sheets.ready = (3, 9);
-    desk.press(&mut page, Key::Space);
-    let is_far = |page: &Page| play_of(page).view(1.0).center.distance_to(door) > 300.0;
-    wait_for(&mut page, &mut desk, 30);
-    assert!(is_far(&page));
-    assert_eq!(
-        sentence(&desk).as_deref(),
-        Some("Loading the pictures, 3 of 9")
-    );
-    desk.sheets.ready = (9, 9);
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert!(!is_far(&page));
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert_eq!(sentence(&desk), None);
+    for pressed in [Key::Space, Key::Escape] {
+        let (mut page, mut desk) = at_the_title("");
+        let door = her(&page);
+        leave(&mut page, &mut desk);
+        desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+        desk.sheets.ready = (3, 9);
+        desk.press(&mut page, pressed);
+        let is_far = |page: &Page| play_of(page).view(1.0).center.distance_to(door) > 300.0;
+        wait_for(&mut page, &mut desk, 30);
+        assert!(is_far(&page), "{pressed:?}");
+        assert_eq!(
+            sentence(&desk).as_deref(),
+            Some("Loading the pictures, 3 of 9")
+        );
+        desk.sheets.ready = (9, 9);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert!(!is_far(&page), "{pressed:?}");
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(sentence(&desk), None);
+        assert_eq!(page.front.stands(), Stands::Nothing, "{pressed:?}");
+    }
 }
 
 /// "She can walk" is said once a press waits for nothing more, and not as the title comes.
@@ -382,4 +415,95 @@ fn the_title_of_a_run_begun_anew_waits_for_what_it_shows_alone() {
     let since = &desk.sheets.needed[asked..];
     let shown = names(&page, &since.last().expect("asked for").0);
     assert!(!shown.iter().any(|name| name == UNSEEN), "{shown:?}");
+}
+
+/// A run begun anew has a city of its own, and its first day is as much a day 1 as the last run's: its pictures are asked for and
+/// waited for all the same, and what the last run went without is not said of it.
+#[test]
+fn the_first_day_of_another_city_is_asked_for_and_waited_for() {
+    let (mut page, mut desk) = at_the_title("");
+    let day = play_of(&page).which_walk();
+    walks_out(&mut page, &mut desk);
+    desk.sheets.ready = (8, 9);
+    wait_for(&mut page, &mut desk, TWENTY_SECONDS + 1);
+    assert_eq!(desk.says.as_deref(), Some(PICTURE_MISSING));
+    desk.press(&mut page, Key::Escape);
+    desk.chance.comes_to = CITY + 1;
+    desk.press(&mut page, Key::Sign('R'));
+    desk.sheets.ready = (3, 3);
+    to_the_title(&mut page, &mut desk);
+    assert_eq!(
+        play_of(&page).run().header().run_seed(),
+        i64::from(CITY) + 1
+    );
+    assert_eq!(play_of(&page).which_walk(), day);
+    desk.sheets.then = Some((0, 9));
+    // A title that follows a run hears no press for a moment.
+    wait_for(&mut page, &mut desk, 100);
+    // A burst water main may still come up on day 1, and none is seen at the title or at the park.
+    let all_of_the_day = is_needed(&desk, &page, "burst_water_main_still");
+    assert!(all_of_the_day);
+    leave(&mut page, &mut desk);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    desk.press(&mut page, Key::Space);
+    wait_for(&mut page, &mut desk, 30);
+    assert_eq!(
+        sentence(&desk).as_deref(),
+        Some("Loading the pictures, 0 of 9")
+    );
+    assert_eq!(desk.says, None);
+}
+
+/// A day that was walked without a picture has used up its own wait and not that of the day after.
+#[test]
+fn each_day_is_waited_for_anew() {
+    let (mut page, mut desk) = at_the_evening();
+    desk.sheets.ready = (8, 9);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, TWENTY_SECONDS * 2, |page| {
+        page.front.stands() == Stands::Nothing
+    });
+    desk.until(&mut page, 300, is_walked);
+    loses(&mut page, &mut desk);
+    desk.press(&mut page, Key::Space);
+    wait_for(&mut page, &mut desk, 30);
+    assert_eq!(page.front.stands(), Stands::Summary);
+    assert_eq!(
+        sentence(&desk).as_deref(),
+        Some("Loading the pictures, 8 of 9")
+    );
+}
+
+/// The first picture waits for a silent line no longer than a day does, with a title before the day and without.
+#[test]
+fn the_first_picture_comes_without_what_never_arrives() {
+    for query in ["day=5", "day=5&no-title"] {
+        let (mut page, mut desk) = to_the_first_picture(query);
+        desk.sheets.ready = (8, 9);
+        wait_for(&mut page, &mut desk, TWENTY_SECONDS * 9 / 10);
+        assert!(matches!(page.stage, Some(Stage::Waiting(_))), "{query}");
+        wait_for(&mut page, &mut desk, TWENTY_SECONDS / 5);
+        assert!(matches!(page.stage, Some(Stage::Walked(_))), "{query}");
+    }
+}
+
+/// Who walks is the saved run's to say, from the first sheets asked for on.
+#[test]
+fn a_saved_run_fetches_the_pictures_of_the_one_who_walks_it() {
+    for (is_he, walks, other) in [(true, "father", "mother"), (false, "mother", "father")] {
+        let mut run = a_run(5, 2, false);
+        run.header_mut().set_parent_is_father(is_he);
+        let browser = closed_with(&run, Walk::Nothing);
+        let (mut page, mut desk) = Desk::open_in(browser, table(), "", WIDE, false);
+        to_the_title(&mut page, &mut desk);
+        wait_for(&mut page, &mut desk, 3);
+        let sheets = &desk.sheets;
+        assert!(sheets.needed.len() > 2, "the first, the title's, the day's");
+        for (asked, _) in sheets.needed.iter().chain(&sheets.named) {
+            let asked = names(&page, asked);
+            assert!(!asked.iter().any(|name| name == other), "{asked:?}");
+        }
+        assert!(names(&page, &sheets.needed[0].0).contains(&walks.to_owned()));
+        assert!(is_needed(&desk, &page, walks));
+    }
 }
