@@ -29,7 +29,7 @@ pub const FILES: [&str; 1] = ["pictures.txt"];
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
 /// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 9] = [
+const FIRST_SHEETS: [&str; 11] = [
     "ground",
     "house_fronts",
     "street_kit",
@@ -39,13 +39,14 @@ const FIRST_SHEETS: [&str; 9] = [
     "moving_rooms",
     "ui",
     "letters",
+    "buildings",
+    "events",
 ];
 
 /// The rest of what a city is drawn from and of who any day's streets have on foot (the man who shouts, the man with the
 /// leaf blower and whoever walks a dog), fetched once she walks and before she comes to one of them, to a park or to the
 /// city's edge. Where one is in the first picture already, that picture asks for it.
-const LATER_SHEETS: [&str; 10] = [
-    "buildings",
+const LATER_SHEETS: [&str; 9] = [
     "park",
     "in_parks",
     "decoration",
@@ -419,6 +420,9 @@ impl Page {
                 }
                 self.controls.match_the_pause(opens != Opens::OnHerWalk);
                 self.painter.enter(Some(play.harbor()));
+                // On their way while the rest of the first picture is worked out: the line to the page stands idle then.
+                let sheets = play.sheets_of_the_events_in_view();
+                lent.sheets.name(&sheets, *lent.now);
                 Stage::Laying(Box::new(play))
             }
             Stage::Laying(mut play) => {

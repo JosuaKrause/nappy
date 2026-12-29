@@ -1018,6 +1018,33 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     );
 }
 
+/// The city differs in each run, and what its first picture shows is known once the day stands: none of it waits for what
+/// lies round her to be worked out.
+#[test]
+fn what_the_first_picture_shows_is_asked_for_as_soon_as_the_day_stands() {
+    let (mut page, mut desk) = Desk::open("", WIDE, false);
+    let until = |page: &mut Page, desk: &mut Desk, is_there: fn(&Stage) -> bool| {
+        while !page.stage.as_ref().is_some_and(is_there) {
+            assert!(desk.picture < 1000, "it never comes to that");
+            desk.show(page, 0, 0.0, &[]);
+        }
+    };
+    until(&mut page, &mut desk, |stage| {
+        matches!(stage, Stage::Laying(_))
+    });
+    let named = desk.sheets.named.iter().flat_map(|(sheets, _)| sheets);
+    let first = desk.sheets.needed.iter().flat_map(|(sheets, _)| sheets);
+    let asked: Vec<SheetId> = named.chain(first).copied().collect();
+    until(&mut page, &mut desk, |stage| {
+        matches!(stage, Stage::Waiting(_))
+    });
+    let needed = desk.sheets_needed(&page);
+    assert!(needed.contains(&"men_shouters".to_owned()), "{needed:?}");
+    let asked = names(&page, &asked);
+    let late: Vec<&String> = needed.iter().filter(|name| !asked.contains(name)).collect();
+    assert!(late.is_empty(), "{late:?}");
+}
+
 /// The three moments of the start, each said once: the city stands only when all of its first picture is there and not when
 /// it is made, she could walk once it can be drawn too, and her first step ends it.
 #[test]

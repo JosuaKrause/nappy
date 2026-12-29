@@ -1143,8 +1143,20 @@ impl Play {
     /// before she can see it, so whoever fetches these has them when it comes into the picture.
     pub fn sheets_of_the_events(&mut self) -> Vec<SheetId> {
         let half = f64::from(u16::MAX);
+        self.sheets_of_the_events_in(Rect::new(-half, -half, half * 2.0, half * 2.0))
+    }
+
+    /// The same of those in the picture alone, for a start that waits for these: known as soon as the day stands, before
+    /// what lies round her is worked out.
+    pub fn sheets_of_the_events_in_view(&mut self) -> Vec<SheetId> {
+        let looks = self.view(1.0);
+        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
+        self.sheets_of_the_events_in(Rect::at(looks.center - half, half * 2.0))
+    }
+
+    fn sheets_of_the_events_in(&mut self, view: Rect) -> Vec<SheetId> {
         self.ahead.begin(PictureNow {
-            view: Rect::new(-half, -half, half * 2.0, half * 2.0),
+            view,
             ..self.list.now()
         });
         let pictures = &self.made.pictures;
