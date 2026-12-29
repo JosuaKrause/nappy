@@ -10,7 +10,7 @@ use base::{
     CitySizes, EventKind, StreetLattice, TileType, VehicleFootprint, crowd_numbers, tuning,
 };
 use rows::event_def::{Pavement, SpawnMode};
-use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, SidewalkStance, TakeSpec};
+use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, Pictogram, SidewalkStance, TakeSpec};
 use std::rc::Rc;
 
 /// What the baby's meter loses a second while she runs, and gains by it: numbers of the part `her`.
@@ -409,6 +409,39 @@ fn whatever_is_made_after_its_warning_comes_in_with_its_telegraph_spent_and_loud
             "{}: {into} of {beat}",
             row.id()
         );
+    }
+}
+
+/// What the badge at the screen's edge shows, as the player chose it for each (inbox #3062 in amber-hedgehog, and #3105): a
+/// pictogram and never the game's own picture. Everything that is warned of before it is there has its line here.
+#[test]
+fn whatever_comes_from_beyond_the_edge_is_announced_by_its_pictogram() {
+    let rows = catalogue();
+    let chosen = [
+        ("fire_truck", Pictogram::FireTruck),
+        ("robber_giving_chase", Pictogram::Robber),
+        ("cyclist", Pictogram::Bicycle),
+        ("charging_dog", Pictogram::Dog),
+        ("policeman_giving_chase", Pictogram::Policeman),
+        ("guardsman_giving_chase", Pictogram::Soldier),
+        ("van_guard_giving_chase", Pictogram::Soldier),
+        ("masked_pursuer", Pictogram::Soldier),
+        ("military_convoy", Pictogram::ArmyTruck),
+        ("abduction", Pictogram::Van),
+        ("finale_explosion", Pictogram::Explosion),
+    ];
+    let sent = Rc::clone(rows.task_guard_sent());
+    let of_the_table = chosen.map(|(id, pictogram)| (row(&rows, id), pictogram));
+    for (row, pictogram) in of_the_table.into_iter().chain([(sent, Pictogram::Robber)]) {
+        let (id, warned) = (row.id(), row.as_warned());
+        assert_eq!(warned.look().pictogram(), Some(pictogram), "{id}");
+        assert!(warned.announces_its_coming(tuning::WALK_SPEED), "{id}");
+        assert_eq!(warned.validate(), Vec::<String>::new(), "{id}");
+    }
+    for row in rows.all() {
+        let is_warned_of = row.as_sent_ahead().warns_before_it_exists();
+        let has_a_line = chosen.iter().any(|(id, _)| *id == row.id());
+        assert!(!is_warned_of || has_a_line, "{}", row.id());
     }
 }
 

@@ -10,15 +10,13 @@ from urllib.parse import quote
 
 REFERENCES, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 PAIRS = (
-    ("1 Bicycle", ["bicycle"], ["Z138-10"], "German road sign 138-10"),
-    ("2 Dog", ["dog"], ["RS-017"], "US sign RS-017"),
-    ("3 Policeman", ["policeman"], ["hi-officer", "Aiga_customs"], "Health Icons, officer · US transport symbol, customs"),
-    ("4, 5A, 6A Helmet", ["guardsman"], ["hi-military-worker"], "Health Icons, military worker"),
-    ("5B Beret", ["van_guard_b"], ["tk-military_checkpoint"], "Temaki, military checkpoint"),
+    ("1 Cyclist", ["bicycle"], ["Z138-10"], "German road sign 138-10"),
+    ("2 Charging dog", ["dog"], ["RS-017"], "US sign RS-017"),
+    ("3 Policeman", ["policeman"], ["hi-officer"], "Health Icons, officer"),
+    ("4, 5, 6 Soldiers", ["soldier"], ["hi-military-worker"], "Health Icons, military worker"),
     ("7 Army's truck", ["army_truck"], ["tk-truck", "MUTCD_W11-10"], "Temaki, truck · US road sign W11-10"),
-    ("8A, 8B Van", ["van", "van_b"], ["hi-ambulance"], "Health Icons, ambulance"),
-    ("9A Explosion", ["explosion"], ["tk-geyser_from_ground"], "Temaki, geyser"),
-    ("9B Explosion", ["explosion_b"], ["ISO_7010_W002"], "Safety sign ISO 7010 W002"),
+    ("8 Unmarked van", ["van"], ["hi-ambulance"], "Health Icons, ambulance"),
+    ("9 Explosion", ["explosion"], ["tk-geyser_from_ground"], "Temaki, geyser"),
 )
 
 

@@ -134,23 +134,23 @@ pub enum Look {
     /// cap — the face on the wanted notice.
     Neighbor,
     /// The guard a door sets on her when she stays across its line — the same man in the same two postures as
-    /// `MASKED_PURSUER` and a heated roadblock's guard, badged by his side view.
+    /// `MASKED_PURSUER` and a heated roadblock's guard, known by his side view.
     DoorGuard,
     /// The man a handed-over task sets on her — the alley robber himself, only ever drawn coming (he never
-    /// waits), badged by his side view, since `ROBBER`'s badge is already the front diagonal of the lunge.
+    /// waits), known by his side view, since `ROBBER` is already known by the front diagonal of the lunge.
     RobberGivingChase,
     /// The guard the van's task sets on her — the same man as `DOOR_GUARD` and `MASKED_PURSUER`, only ever
-    /// drawn coming, badged by his back view, the one picture of him neither of theirs already stands for.
+    /// drawn coming, known by his back view, the one picture of him neither of theirs already stands for.
     VanGuardGivingChase,
     /// A policeman on foot, through day 8: a peaked cap and a baton, drawn from his model
     /// (`ModelledFigure::policeman()`): his palm raised through a notice, running once he chases, reaching for
-    /// her at the end and walking off. Badged by the lunge's own silhouette.
+    /// her at the end and walking off. Known by the lunge's own silhouette.
     PolicemanGivingChase,
     /// The same pursuer from day 9, once guards are in the city: the checkpoint guard himself, drawn from his
-    /// model as `DOOR_GUARD` is, badged by the lunge's front diagonal, the one picture of the guard no other
+    /// model as `DOOR_GUARD` is, known by the lunge's front diagonal, the one picture of the guard no other
     /// look already stands for.
     GuardsmanGivingChase,
-    /// A burst on the ground and its mushroom of smoke: the screen-edge badge of an explosion about to go off
+    /// A burst on the ground and its mushroom of smoke, going off
     /// out of her sight. Nothing of it is drawn on the street, where it is only ever heard (and lit); what it
     /// leaves there is the crater, a row of its own.
     Explosion,
@@ -1994,8 +1994,7 @@ impl EventDef {
         self.draft.aftermath.scar_id()
     }
 
-    /// The picture it is drawn as, which is the silhouette its badge carries (`EventPictures::icon_for()`;
-    /// `LookSpec::picture()`).
+    /// The picture it is drawn as (`LookSpec::picture()`).
     pub fn picture(&self) -> Look {
         self.draft.look.picture()
     }

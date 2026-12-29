@@ -16,7 +16,7 @@ A path below that begins with a crate's name is under `game/crates/`.
 - **Nothing else happens inside a lethal event's field.** No fallback: no room, no placement.
 - **A lethal radius its own solid body covers never fires.** `EventDef::validate()` faults it.
 - **Anything that stands still and is drawn is solid at half its silhouette**, never a balance value.
-- **A new row owes a drawing of its own.** No two rows share a picture or a badge silhouette.
+- **A new row owes a drawing of its own.** No two rows share a picture or a silhouette.
 - **A row's new figure moves while it stands, sits or waits** (**illustrated-png**, "Whoever lives
   moves").
 - **What a row draws on a sidewalk is measured on the whole sidewalk** (**city**, "The sidewalk is measured
@@ -64,7 +64,8 @@ The steps are `docs/EVENTS.md`, "Adding a new event". A row is a function in
 holds that part's default. A variant of a row (the heated shape, the copy for a later day, the one
 sent ahead) is its `redraft()`, the parts it differs in written over it and built again, and **a
 built row is never written to**. The step that gets skipped is **a drawing** (its step 5): a look,
-an SVG, its pictures and a badge silhouette of the row's own. There is no generic to borrow, and
+an SVG, its pictures and a silhouette of the row's own; a row warned of before it exists names what its badge shows too
+(`LookSpec::announced_as()`; **cues**). There is no generic to borrow, and
 `picture-tables/tests/pictures_of_the_catalogue.rs` fails if two rows share a picture or two looks
 share a silhouette.
 
@@ -209,7 +210,7 @@ direction.
 Four exemptions, each written down in `docs/EVENTS.md`, "Solid things are solid": anything
 **mobile** (a moving wall pins her) but a car that drives, anything **director-sited**
 (`validate()` faults it), anything with nothing drawn in the world
-(`LookSpec::is_drawn_in_the_world()`: no picture, or one drawn only in its badge), and a **flock**
+(`LookSpec::is_drawn_in_the_world()`: no picture, or shown only by its badge), and a **flock**
 (`validate()` faults that too — several bodies wheeling inside one disc have no silhouette to be
 half of, and being walked into is the event). `everything_that_stands_still_is_solid`
 (`rows/tests/catalogue_rules.rs`) requires everything else to have one.

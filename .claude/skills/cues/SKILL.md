@@ -75,8 +75,8 @@ since it is a warning put up before its thing exists.
   before it exists, and for the escape city's explosion, the player's explicit ask
   (minty-lemur #785), as the loose dog is their explicit exception the other way: up for the
   whole of its warning, pointing at where it will come from, then carried on to the thing until
-  any of it is in sight (`ports::InView`) or it is gone (minty-dolphin #852), carrying what is coming, a
-  white pictogram where one is drawn and else its own silhouette, so it says *what* is coming, with a small yellow warning sign that
+  any of it is in sight (`ports::InView`) or it is gone (minty-dolphin #852), carrying what is coming, the
+  white pictogram its row names and never the game's own picture, so it says *what* is coming, with a small yellow warning sign that
   flashes over it and says *that* something is (inbox #3062 in amber-hedgehog); **a charger already in
   the world never carries one, wherever its charge begins**: only an off-screen charger has a
   badge, and an on-screen one warns in her view instead (velvet-marten #699, #705;
@@ -176,7 +176,7 @@ that bite when you are writing the code.
 ### The entity carries most of it, so one picture per row
 
 **No two rows share a look, no two looks share a silhouette.** `event_pictures::icon_for()` (`rows`) is
-the single table, and it is also what the badge draws. `picture-tables/tests/pictures_of_the_catalogue.rs`
+the single table of the one picture each is known by. `picture-tables/tests/pictures_of_the_catalogue.rs`
 holds both halves.
 
 **A *category* in an enum is a list waiting to happen.** Rows collapse into it until several are
@@ -402,7 +402,8 @@ over a thing takes a sign's shape.
 **The yellow sign belongs to the screen's edge** (inbox #3062 in amber-hedgehog): a triangle with an exclamation mark, small, over the badge with a gap between the two
 (under it where the thing comes from above), flashing half a second on and three tenths off by the seconds of play, while the badge stays steady. It says that something is coming, and the badge
 says what, from where and how bad it is, in amber or dark red. It is in no bubble and over nobody's head, and nothing at the edge says how far off a
-thing is (inbox #3062 in amber-hedgehog). What comes is a pictogram and not the game's own picture; those not drawn yet, all but the fire truck and the robber, keep their picture.
+thing is (inbox #3062 in amber-hedgehog). What comes is a white pictogram and never the game's own picture: its row names it (`LookSpec::announced_as()`,
+`rows::Pictogram`), several may share one (every soldier who runs after her has the helmet with the star), and `EventDef::validate()` faults a row that is warned of first and names none.
 
 **Each sign is an image file under `art/ui/`, never drawn in code.** A new sign is a new symbol: it joins the bubble's row and is a
 design decision.

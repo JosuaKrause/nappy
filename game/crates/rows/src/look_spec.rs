@@ -1,6 +1,6 @@
 //! Replaces `src/events/data/parts/look_spec.gd`.
 
-use crate::event_def;
+use crate::{Pictogram, event_def};
 use base::Cell;
 
 /// The pictures a row standing in its warning is drawn in, whose largest decides whether its warning would
@@ -27,7 +27,7 @@ pub enum WarningPicture {
 /// rest, since what a picture needs of its body, its field or its route is the event's to answer.
 #[derive(Clone, Debug)]
 pub struct LookSpec {
-    /// The picture the row is drawn as, which is the silhouette its badge carries. Every visible row states its
+    /// The picture the row is drawn as. Every visible row states its
     /// own; `tests/test_events_catalogue.gd` names the two that are legitimately invisible. Starts as
     /// `event_def::Look::None`.
     picture: event_def::Look,
@@ -75,8 +75,8 @@ pub struct LookSpec {
     /// screen the moment its telegraph is over, wherever it is (`BlastLight`; minty-lemur #785). The light is
     /// all it changes: the field, the cost and the crater are the row's own either way. Starts as `false`.
     flashes: bool,
-    /// **Whether its picture is drawn only in its screen-edge badge, never in the world**: the escape city's
-    /// explosion, whose mushroom of smoke the badge carries for a thing only ever heard on the street. The row
+    /// **Whether it is shown only by its screen-edge badge, never in the world**: the escape city's
+    /// explosion, a thing only ever heard on the street. The row
     /// states it, as it states its flash, so nothing asks which picture a row has to know whether that picture
     /// stands on the street. Starts as `false`.
     only_in_its_badge: bool,
@@ -84,11 +84,14 @@ pub struct LookSpec {
     /// one thing; more for the delivery van, repair van and burnt-out car rows, each drawn as one of several
     /// vehicles. Which of them a live event is drawn in is read off its tile (`variant_at()`) and held by the
     /// event (`EventInstance::picture_variant()`), so the same van is the same trade every time it streams in;
-    /// the row keeps one look and one badge silhouette whatever it is drawn in. Starts as `1`.
+    /// the row keeps one look and one silhouette whatever it is drawn in. Starts as `1`.
     variants: i64,
     /// Whether somebody who stands still faces along his street rather than east (`facing_along_its_street()`).
     /// Starts as `false`.
     along_its_street: bool,
+    /// What its badge at the screen's edge shows, which every row owes that is warned of before it is there
+    /// (`EventDef::validate()`). Starts as `None`.
+    pictogram: Option<Pictogram>,
 }
 
 impl LookSpec {
@@ -105,6 +108,7 @@ impl LookSpec {
             only_in_its_badge: false,
             variants: 1,
             along_its_street: false,
+            pictogram: None,
         }
     }
 
@@ -151,7 +155,14 @@ impl LookSpec {
         next
     }
 
-    /// The same look, its picture drawn only in its screen-edge badge and nothing of it in the world.
+    /// The same look, announced at the screen's edge by `pictogram`.
+    pub fn announced_as(&self, pictogram: Pictogram) -> Self {
+        let mut next = self.clone();
+        next.pictogram = Some(pictogram);
+        next
+    }
+
+    /// The same look, shown only by its screen-edge badge and nothing of it in the world.
     pub fn drawn_only_in_its_badge(&self) -> Self {
         let mut next = self.clone();
         next.only_in_its_badge = true;
@@ -182,18 +193,23 @@ impl LookSpec {
         next
     }
 
-    /// The picture it is drawn as, which is the silhouette its badge carries (`EventPictures::icon_for()`).
+    /// The picture it is drawn as.
     pub fn picture(&self) -> event_def::Look {
         self.picture
     }
 
     /// **Whether anything of it is drawn in the world**: not for a row with no picture
-    /// (`EventDef::Look::None`), nor for one whose picture is drawn only in its screen-edge badge
+    /// (`EventDef::Look::None`), nor for one shown only by its screen-edge badge
     /// (`drawn_only_in_its_badge()`, the escape city's explosion). What a row puts on the street is measured
-    /// only where this holds (`EventFootprints::box_of()`), so a badge's picture is never taken for a thing
+    /// only where this holds (`EventFootprints::box_of()`), so its picture is never taken for a thing
     /// standing there, and only such a row owes a shape and, standing still, a body.
     pub fn is_drawn_in_the_world(&self) -> bool {
         self.picture != event_def::Look::None && !self.only_in_its_badge
+    }
+
+    /// What its badge at the screen's edge shows; `None` for a row that is never warned of from there.
+    pub fn pictogram(&self) -> Option<Pictogram> {
+        self.pictogram
     }
 
     /// The picture it stands in while it warns, whose largest decides whether its warning would stand in her

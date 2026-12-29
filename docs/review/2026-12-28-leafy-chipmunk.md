@@ -10,8 +10,9 @@ truck comes, and day 6 until a robber does, once you have done what the chalk ma
 - **The cloud beside her.** Walk straight down the screen for a few seconds with a bubble up: the camera then leaves no room over her head, and the cloud slides
   down beside her, on the side she comes from; as you turn off, it slides back over her head. Does that look natural, both ways? If you turn toward the cloud, it can lie
   over the stroller's hood until it is back.
-- **At the edge**, do the flashing yellow sign and the badge under it say *watch out, a fire truck, from there* in time? And do you miss anything now that the
-  meters are gone?
+- **At the edge**, do the flashing yellow sign and the badge under it say *watch out, a fire truck, from there* in time? The same for the others as you meet them: the
+  bicycle, the dog, the policeman's cap, the soldier's helmet with its star, the army's truck, the van with its door open, the cloud of the explosion in the escape. And do you miss
+  anything now that the meters are gone?
 - **The two loud vans**, the ice cream van and the night raid's, keep the small old cloud until you have said what their sign is to be: nothing
   to answer here.
 

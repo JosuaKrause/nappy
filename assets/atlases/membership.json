@@ -13217,9 +13217,16 @@
         "game/crates/screens/src/badges.rs"
       ],
       "members": [
+        "art/ui/edge_army_truck.svg",
+        "art/ui/edge_bicycle.svg",
+        "art/ui/edge_dog.svg",
+        "art/ui/edge_explosion.svg",
         "art/ui/edge_fire_truck.svg",
+        "art/ui/edge_policeman.svg",
         "art/ui/edge_robber.svg",
         "art/ui/edge_sign_solid.svg",
+        "art/ui/edge_soldier.svg",
+        "art/ui/edge_van.svg",
         "art/ui/thought_bend.svg",
         "art/ui/thought_birds.svg",
         "art/ui/thought_chalk_mark.svg",

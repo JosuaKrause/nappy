@@ -11,9 +11,9 @@ fn catalogue() -> EventCatalogue {
     EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice)
 }
 
-/// Where a look's badge lies among the sheets: the folder of its picture, and the picture's name in it. Nothing for
-/// a look with no badge.
-fn badge_of(look: Look) -> Option<(String, String)> {
+/// Where a look's silhouette lies among the sheets: the folder of its picture, and the picture's name in it. Nothing for
+/// a look with no silhouette.
+fn silhouette_place(look: Look) -> Option<(String, String)> {
     let silhouette = event_pictures::silhouette_of(look, barrier_kit::Force::Police);
     let (folder, name) = silhouette.first()?.rsplit_once('/')?;
     Some((folder.to_owned(), name.to_owned()))
@@ -37,7 +37,7 @@ fn family_of_its_sheet(folder: &str, name: &str) -> Option<LookFamily> {
         "barrier-kit" if name.starts_with("hut") => LookFamily::Checkpoint,
         "barrier-kit" if name.starts_with("boom") => LookFamily::Boom,
         "barrier-kit" => LookFamily::Roadblock,
-        // A man badged by his reach for her comes after her; badged otherwise he only goes about.
+        // A man known by his reach for her comes after her; known otherwise he only goes about.
         "robber" | "guard" | "policeman" if name.starts_with("lunge") => LookFamily::Pursuer,
         "robber" | "shouter" => LookFamily::Figure,
         _ => panic!("no rule says which family draws what lies on the sheet {folder}"),
@@ -79,7 +79,7 @@ fn every_look_is_drawn_by_the_family_its_sheet_or_its_row_asks_for() {
             continue;
         }
         let (folder, name) =
-            badge_of(look).unwrap_or_else(|| panic!("{} has no badge", look.name()));
+            silhouette_place(look).unwrap_or_else(|| panic!("{} has no silhouette", look.name()));
         let asked = family_of_its_sheet(&folder, &name).unwrap_or_else(|| {
             let row = catalogue
                 .all()

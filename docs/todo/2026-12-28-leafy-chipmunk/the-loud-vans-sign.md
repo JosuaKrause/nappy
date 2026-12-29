@@ -13,7 +13,7 @@ drawing of a thing as the street has it (`ThingSeen::FromTheStreet`, `ThoughtLoo
 
 ## Where a symbol comes from
 
-This holds for the van and for every pictogram still to be drawn:
+This holds for the van:
 
 - **A reference is used and nothing is guessed.** The symbol is looked up first, in the two tables the player named: the
   [German signs](https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017)

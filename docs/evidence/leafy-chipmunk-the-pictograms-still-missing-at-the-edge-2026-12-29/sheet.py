@@ -2,7 +2,7 @@
 
 Run at the repository's root: `uv run python <this folder>/sheet.py RAW OUT.webp HOW NAME...`. HOW is `large`, the badge large and at a phone's
 size, or `small`, the last at a phone's size, in the smallest phone's pixels and blurred. RAW holds what `tools/svg-preview.sh --out RAW
---scale 6 --png art/ui/edge_*.svg` writes. A NAME is `<file without edge_>[=<text under it>]`, or `nothing` for an empty place. The badge is that of
+--scale 6 --png art/ui/edge_*.svg` writes, and RAW/before the same of turned-down/edge_*.svg here, asked for as `before/<name>`. A NAME is `<file without edge_>[=<text under it>]`, or `nothing` for an empty place. The badge is that of
 game/crates/screens/src/badges.rs, by its numbers, for a thing that comes from the left.
 """
 
@@ -18,7 +18,7 @@ from glance_sheet import GROUNDS, PHONE, blurred, small  # noqa: E402
 RAW = Path(sys.argv[1])
 # `OUTLINE`, `MARK_LETHAL` and `MARK_COSTLY` in game/crates/base/src/palette.rs.
 DARK, LETHAL, COSTLY = "#221f28", "#8f2f38", "#e8b64a"
-COSTS = ("fire_truck", "army_truck", "van", "van_b", "explosion", "explosion_b")
+COSTS = ("fire_truck", "army_truck", "van", "explosion")
 FINE = 12  # px of a drawing made here for one px of the design box, which is 720 high
 WIDE, HIGH, X, Y = 82, 104, 53, 72  # of a badge with its sign and its pointer, and where its middle is, in the design box
 
@@ -39,7 +39,8 @@ def badge(name):
     draw.polygon(pointer, fill=color)
     draw.line([*pointer, pointer[0]], fill=DARK, width=round(1.5 * FINE))
     for part, middle, size in ((name, Y, 1.0), ("sign_solid", Y - 48, 0.32)):
-        picture = Image.open(RAW / f"edge_{part}@6x.png").convert("RGBA")
+        folder, _, file = part.rpartition("/")
+        picture = Image.open(RAW / folder / f"edge_{file}@6x.png").convert("RGBA")
         k = size * FINE / 6
         picture = picture.resize((round(picture.width * k), round(picture.height * k)), Image.Resampling.LANCZOS)
         on.alpha_composite(picture, (round(X * FINE - picture.width / 2), round(middle * FINE - picture.height / 2)))

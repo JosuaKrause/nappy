@@ -10,8 +10,8 @@ instead (`docs/EVENTS.md`, "What each thought teaches"). The cyclist's is the ba
 
 **The question for the player**, to be put on the board when this is picked up:
 
-- **No thought, the sign at the edge.** The bicycle becomes the pictogram in the badge that announces him, where the player wants pictograms anyway
-  (inbox #3062 in amber-hedgehog). The approved sign is used, and the rule holds. **This is the filer's pick.**
+- **No thought, the sign at the edge.** The bicycle is the pictogram in the badge that announces him, which has the player's yes
+  (the record leafy-chipmunk-amber-osprey). The approved sign is used, and the rule holds. **This is the filer's pick.**
 - **A thought as well.** A bubble with the bicycle's sign when he comes into view, with words of her own. It says *keep away* early to somebody who does not know him.
   It costs the rule its first exception, and at his speed she has little time to read a cloud while she has to step aside.
 

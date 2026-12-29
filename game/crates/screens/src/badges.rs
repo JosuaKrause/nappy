@@ -2,8 +2,8 @@
 //! `src/ui/badge_model.gd` and `src/ui/danger_edge.gd`.
 //!
 //! **A warning is put up before its thing exists** and points at where it will come from. The thing it creates
-//! keeps the badge until any of it is in sight, and then has none again. A badge carries what is coming, as a white
-//! pictogram where one is drawn and by the thing's own picture elsewhere, and says nothing of a reach or a distance.
+//! keeps the badge until any of it is in sight, and then has none again. A badge carries what is coming, as the white
+//! pictogram its row names ([`rows::Pictogram`]), and says nothing of a reach or a distance.
 //! **A small yellow sign flashes over it**, which says that something is coming, while the badge itself stays steady.
 
 use crate::hud;
@@ -14,9 +14,7 @@ use base::{Rect, Vec2, palette, screen, sort, tuning};
 use facts::EventId;
 use paint::{DrawList, Pictures, Shape, Turn};
 use ports::{Badge, EventNow, EventPhase, InView, LiveEvents, ScreenFit};
-use rows::barrier_kit::Force;
-use rows::event_def::Look;
-use rows::{EventDef, event_pictures};
+use rows::{EventDef, Pictogram};
 use std::rc::Rc;
 
 /// How far in from the left, the top, the right and the bottom the badges ride: the clock is at the top and the
@@ -34,18 +32,6 @@ const SIGN_FROM_THE_BADGE: f64 = 48.0;
 /// which flashing may harm somebody.
 const SIGN_SHOWS: f64 = 0.5;
 const SIGN_IS_GONE: f64 = 0.3;
-
-const FIRE_TRUCK: &str = "ui/edge_fire_truck";
-const ROBBER: &str = "ui/edge_robber";
-
-/// The white pictogram of what comes, drawn facing left; `None` for a thing that has none yet.
-fn pictogram_of(look: Look) -> Option<&'static str> {
-    match look {
-        Look::FireEngine => Some(FIRE_TRUCK),
-        Look::Robber | Look::RobberGivingChase => Some(ROBBER),
-        _ => None,
-    }
-}
 
 /// One thing the edge may have to say something about.
 #[derive(Clone, Debug)]
@@ -142,7 +128,9 @@ pub struct DangerEdge {
 impl DangerEdge {
     /// The names of its own pictures that no sheet has.
     pub fn missing(pictures: &dyn Pictures) -> impl Iterator<Item = &'static str> {
-        let its_own = [SIGN, FIRE_TRUCK, ROBBER].into_iter();
+        let its_own = [SIGN]
+            .into_iter()
+            .chain(Pictogram::ALL.map(Pictogram::picture));
         its_own.filter(move |name| pictures.find(name).is_none())
     }
 
@@ -247,7 +235,9 @@ fn draw_one(
     ring.push(ring[0]);
     lay(list, color, Shape::Line(ring, 2.0));
     chevron(list, at + way * (ICON * 0.95), way, CHEVRON, color);
-    draw_what_comes(badge.row.picture(), at, way, paper, list);
+    if let Some(pictogram) = badge.row.look().pictogram() {
+        draw_what_comes(pictogram, at, way, paper, list);
+    }
     if shows_the_sign && let Some(sign) = paper.pictures.find(SIGN) {
         let size = paper.pictures.region(sign).size * SIGN_SIZE;
         // Over the badge, and under it where the clock, the meters or the pause button are in the way: there the thing
@@ -260,39 +250,22 @@ fn draw_one(
     }
 }
 
-/// What comes, in the badge's disc with its middle at `at`: its pictogram at its own size, turned the way it comes, or the
-/// thing's picture fitted with its shape kept.
-fn draw_what_comes(look: Look, at: Vec2, way: Vec2, paper: &Paper, list: &mut DrawList) {
-    if let Some(pictogram) = pictogram_of(look).and_then(|name| paper.pictures.find(name)) {
-        let size = paper.pictures.region(pictogram).size;
-        let turn = Turn {
-            angle: 0.0,
-            is_mirrored: way.x() < 0.0,
-        };
-        let on = Rect::at(at - size * 0.5, size);
-        let what = Shape::Picture {
-            picture: pictogram,
-            on,
-            turn,
-        };
-        lay(list, base::Color::WHITE, what);
+/// What comes, in the badge's disc with its middle at `at`: its pictogram at its own size, turned the way it comes.
+fn draw_what_comes(what: Pictogram, at: Vec2, way: Vec2, paper: &Paper, list: &mut DrawList) {
+    let Some(picture) = paper.pictures.find(what.picture()) else {
         return;
-    }
-    let pictures = event_pictures::silhouette_of(look, Force::Police);
-    let found: Vec<_> = pictures
-        .iter()
-        .filter_map(|name| paper.pictures.find(name))
-        .collect();
-    if let Some(first) = found.first() {
-        // Wheels share the body's canvas and go over it.
-        let region = paper.pictures.region(*first);
-        let fit = ICON / maxf(region.size.x(), region.size.y());
-        let size = region.size * fit;
-        let on = Rect::at(at - size * 0.5, size);
-        for picture in &found {
-            lay(list, base::Color::WHITE, Shape::picture(*picture, on));
-        }
-    }
+    };
+    let size = paper.pictures.region(picture).size;
+    let turn = Turn {
+        angle: 0.0,
+        is_mirrored: way.x() < 0.0,
+    };
+    let on = Rect::at(at - size * 0.5, size);
+    lay(
+        list,
+        base::Color::WHITE,
+        Shape::Picture { picture, on, turn },
+    );
 }
 
 #[cfg(test)]

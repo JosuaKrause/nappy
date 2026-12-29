@@ -32,7 +32,7 @@ fn every_row() -> Vec<Rc<EventDef>> {
 #[test]
 fn no_two_rows_look_the_same_and_each_has_a_silhouette_of_its_own() {
     let mut look_of: OrderedMap<Look, String> = OrderedMap::new();
-    let mut badge_of: OrderedMap<String, String> = OrderedMap::new();
+    let mut known_by: OrderedMap<String, String> = OrderedMap::new();
     for row in every_row() {
         let look = row.look().picture();
         let id = row.id().to_string();
@@ -50,14 +50,14 @@ fn no_two_rows_look_the_same_and_each_has_a_silhouette_of_its_own() {
         );
         look_of.insert(look, id.clone());
         let silhouette = pictures::silhouette_of(look, barrier_kit::Force::Police);
-        let Some(badge) = silhouette.first() else {
-            panic!("{id} has no silhouette for a badge");
+        let Some(first) = silhouette.first() else {
+            panic!("{id} has no silhouette");
         };
         assert!(
-            badge_of.get(badge).is_none(),
-            "{id} has another row's badge"
+            known_by.get(first).is_none(),
+            "{id} has another row's silhouette"
         );
-        badge_of.insert(badge.clone(), id.clone());
+        known_by.insert(first.clone(), id.clone());
         let parts = if pictures::rolls_on_its_wheels(look) {
             2
         } else {
@@ -87,7 +87,7 @@ fn every_picture_the_tables_name_is_on_a_sheet() {
             on_a_sheet(name, row.id());
         }
         // Somebody draws it: hand-drawn pictures, a model, or a look with pictures of its own. The explosion goes off
-        // out of her sight and is drawn only in its badge.
+        // out of her sight and is shown only by its badge.
         let drawn_otherwise = [
             Look::None,
             Look::Explosion,
