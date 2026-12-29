@@ -5,8 +5,6 @@ description: Rules for adding or changing an event in the catalogue — the fair
 
 # Events
 
-This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
-still ships and gets nothing new.
 A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**

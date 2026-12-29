@@ -5,8 +5,6 @@ description: Rules for the run log — the one invariant it must never break, wh
 
 # Telemetry
 
-This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
-still ships and gets nothing new.
 A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**
@@ -29,8 +27,8 @@ no seed reproduces them.
 
 A page keeps the runs in the browser's store and saves them by a link. **The release's page logs nobody**, but for a
 debug build whose address asks by `?telemetry=1`; every other page, the candidate at `/rc/` among them, is there to be
-tried and logs without being asked (`the-run-log/src/gate.rs`). `./tools/telemetry.sh` reads the old game's folder, which
-no run of this game writes. The table of
+tried and logs without being asked (`the-run-log/src/gate.rs`). `tools/stats.sh` counts what saved
+logs say. The table of
 entry kinds is `docs/TELEMETRY.md`, and so are the kinds the log leaves out and why it takes no
 picture by itself (the list is `is_left_out_of_the_log()` in `base/src/run_trace.rs`).
 

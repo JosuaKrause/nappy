@@ -37,7 +37,7 @@ the three folders is on `main`; the game made with Godot is kept in git:
 | The game made with Godot, last and whole: what [/old/](https://nappy.josuakrause.com/old/) is built from (`tools/old-game.txt`) | tag `last-godot`, commit [73e2808cf](https://github.com/JosuaKrause/nappy/commit/73e2808cf3c5a07ee1fe5943aafe2aa19c5fe581) |
 | Its code as changed on `main` after that tag, in two commits, neither of which changes how it plays | [1122e0cd8](https://github.com/JosuaKrause/nappy/commit/1122e0cd8598c9fd3328eb87d0e61ecb7b19acdf): the words of a comment in the event catalogue and in two test files. [772d6e730](https://github.com/JosuaKrause/nappy/commit/772d6e730147a045fe6ce07567c031b9c889be1d): two tests, which leave out the pictures of the street signs that are the game in Rust's alone |
 | The game in Rust as what [/rc/](https://nappy.josuakrause.com/rc/) plays | from [d1f4ec2f1](https://github.com/JosuaKrause/nappy/commit/d1f4ec2f1d6bcc46bddf44bf3cb029ffbb1e54a8) on: `main` is the game in Rust since then |
-| The last commit of `main` that holds both games | the parent of the commit that deleted `project.godot`: `git rev-parse "$(git log -1 --diff-filter=D --format=%H origin/main -- project.godot)^"` |
+| The last commit of `main` that holds both games | [bb9a3a63f](https://github.com/JosuaKrause/nappy/commit/bb9a3a63fbf5c7ddcbbbd951c51aebc79936fe4c); the old game's code went with the next, [e5b131efc](https://github.com/JosuaKrause/nappy/commit/e5b131efcfb6983e732fa56cfa2f42e289526506) |
 
 ## Layers
 

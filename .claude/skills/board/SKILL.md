@@ -119,7 +119,7 @@ on a feature that may be changed later anyway (inbox #1869 in misty-chipmunk).
 **What a Review-tab question that needs a run owes**, so the player can answer it from the tab
 without opening anything else:
 
-- **How to play each setting**: the exact command (`tools/run.sh --chargers 1.75 1.25`) or URL for
+- **How to play each setting**: the exact command (`tools/game.sh serve --open` with the setting's flag) or URL for
   every setting compared, one list item each, naming what it is and which one is built by default.
 - **What to look at** in the run, in a line.
 - **The question a run answers**, asked once and plainly.
