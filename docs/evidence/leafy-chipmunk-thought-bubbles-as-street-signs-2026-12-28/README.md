@@ -48,8 +48,8 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 | A shut street | [Zeichen 267 - Verbot der Einfahrt, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_267_-_Verbot_der_Einfahrt,_StVO_1970.svg) | Nothing: the bar is drawn by the file's measures, 520 of the red round's 580 across and 90 high. |
 | The question mark | [AIGA information](https://commons.wikimedia.org/wiki/File:AIGA_information.svg) | Nothing. It is one of the symbol signs of the US Department of Transportation. |
 | The warning at the edge | [Zeichen 101 - Gefahrstelle, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_101_-_Gefahrstelle,_StVO_1970.svg) | The mark, at the height it has in its triangle there. The yellow triangle is ours, after [ISO 7010 W001](https://commons.wikimedia.org/wiki/File:ISO_7010_W001.svg). |
-| The fire truck at the edge | [MUTCD W11-8](https://commons.wikimedia.org/wiki/File:MUTCD_W11-8.svg) | Nothing. |
-| The robber at the edge | [ISO 7010 E002](https://commons.wikimedia.org/wiki/File:ISO_7010_E002.svg) | The running man alone: the file has him cut out of a door. |
+| The fire truck at the edge | Ours, `edge_parts.py` | A truck of today: "the firetruck silhouette uses the version from the us road signs which is a very old firetruck and is almost unrecognizable. let's use something that looks more like a stylized fire truck" (inbox #3062). |
+| The robber at the edge | Ours, `edge_parts.py` | His head with a knitted hat and a mask, since the running man of ISO 7010 E002 "doesn't look like a robber it looks like a running man" (inbox #3062). |
 
 **No reference found, drawn by us:** the man who shouts, after the player's own example picture, which is not in the repository; the loudspeaker; the street musician's notes; the pigeons; the
 paper boat, which is the chalk mark as the game draws it. Looked for in the two tables, in the symbol signs of the US Department of Transportation and
@@ -80,20 +80,21 @@ each with the pictogram of what comes, turned the way it comes:
 - **A1**, `edge-a1-*.webp`: the sign in yellow lines, open inside, with a dark edge along every line, without which yellow is lost on
   the light sidewalk.
 - **A2**, `edge-a2-*.webp`: the same sign solid yellow with a black mark and a black line inside its edge, as US warning signs have one.
+- **C**, `edge-c-*.webp`: the same sign white with a red rim, the German sign 101, which was shown first and is back since the player asked for it.
 - **B**, `edge-b-*.webp`: the badge as `game/crates/screens/src/badges.rs` draws it today, by its own numbers: the dark round, its
-  colored ring and pointer, the meters. The pictogram takes the place of the thing's picture, as large as that is, and is white, since
+  colored ring and pointer. The pictogram takes the place of the thing's picture, as large as that is, and is white, since
   black is lost on the dark round.
 
-In A1 and A2 the sign is as large as a red one in a bubble, 60 by 55 px of the world with its edge, where the badge is a round of 25,
+In A1, A2 and C everything is laid at three quarters of its drawn size (`SIZE` in `edge.py`), so the sign is 45 by 41 px of the world with its edge, where the badge is a round of 25,
 and the pictogram stands beside it on a white plate. **Today the badge is amber where the thing costs her and dark red where it ends
-the day. B keeps that; in A the sign is yellow for both, and the pointer and the plate of the meters carry the two colors.** The fire
+the day. B keeps that; in A the sign is yellow for both, and the pointer carries the two colors.** The fire
 truck costs her (`fire_truck` in `game/crates/rows/src/catalogue_rows.rs`) and is amber, the robber ends the day and is dark red.
 
 Each is laid at the place the badge has today, over stills of the new game: a phone of 844 by 390 CSS px held across, and the same phone
 held upright, where the game lies on its side as it does today. A fire truck comes down the road and a robber along the sidewalk.
 `edge-??-alone.webp` and `edge-b-alone.webp` are the warnings alone on the two plain grounds. Blurred, A2 reads best: a solid yellow
-triangle with its mark on either ground, where the inside of A1 runs together on the light one. The man who runs is one in all three; the
-fire truck is a long vehicle in A and a white bar in B. The meters are lost, as any number is.
+triangle with its mark on either ground, where the inside of A1 runs together on the light one. The robber's hat and mask are
+still a face when blurred, and the fire truck is a long vehicle. **No version says how far off it is**: "remove the meters" (inbox #3062).
 
 **What else the game warns of at the edge.** Every row that is warned of before it is there (`EventDef::announces_its_coming` and a
 warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pictogram. None of these is drawn:
@@ -102,17 +103,20 @@ warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pic
 |---|---|---|
 | The cyclist on the sidewalk, and the pelican it now and then is | dark red | Zeichen 138-10, a bicycle |
 | The dog that charges her | dark red | US sign RS-017, a dog |
-| The guard of the van, the policeman, the guardsman and the masked man, who each run after her | dark red | the runner of the robber's; what tells the four apart is open |
+| The guard of the van, the policeman, the guardsman and the masked man, who each run after her | dark red | a head each, as the robber's; none is drawn |
 | The army's trucks | amber | US sign W11-10, a truck |
 | The unmarked van | amber | the same, or the German Sinnbild for a car |
 | The explosion on the last day | amber | none looked up |
 
 **How the edge was made:** the stills are the page built on edfaed11f3cad699978c1f80d98c20b3b8968dd6 (with changes to its code for taking pictures alone), seed 4242, day 3, she walks south for 1.2 s and east for 1.5 s
 (`game/crates/the-game/page/look.mjs --size 844x390 --ratio 3 --touch --bare --game-time`, and `--size 390x844`).
-`tools/svg-preview.sh --out RAW --scale 1.625 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
+`edge_parts.py art/ui` writes the truck and the robber, `tools/svg-preview.sh --out RAW --scale 1.625 --scale 1.21875 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
 and `tools/glance_sheet.py` lays out what it writes into `RAW/alone`.
 
 **The door's walker has no stroller:** she with the stroller ran into the door post when blurred.
+
+**`art/ui` is what holds, not `draw.py`**: the script wrote the signs as of 8d8070b72. The truck, the robber, the red sign and the
+signs of the catalogue that the player chose in an earlier version are written over what it makes, so it is not run again whole.
 
 **One set of values**, in px of the world, at the top of `draw.py`, and read back off the drawings by `measure.py`:
 

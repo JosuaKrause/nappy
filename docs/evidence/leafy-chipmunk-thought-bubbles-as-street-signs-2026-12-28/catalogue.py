@@ -1,5 +1,6 @@
-"""The catalogue of the signs the player has said yes to, as one page: `python3 catalogue.py SVGS OUT.html`, where SVGS is
-the folder compose.py wrote from the signs as they were chosen."""
+"""The catalogue of the signs the player has said yes to, as one page.
+
+Run as `python3 catalogue.py SVGS OUT.html`, where SVGS is the folder compose.py wrote from art/ui."""
 
 import sys
 from pathlib import Path
