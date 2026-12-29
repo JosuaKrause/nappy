@@ -5,7 +5,7 @@ use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
 use base::screen::DESIGN_SIZE;
-use base::{BlockPurpose, DayPhase, Rect, RunTrace, Vec2};
+use base::{BlockPurpose, Cell, DayPhase, Rect, RunTrace, Vec2};
 use day_flow::{DayOver, DayRules, Ground as WalkedGround, StepOut};
 use facts::{
     CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RouteTree, RunState, TutorialRoute,
@@ -314,30 +314,15 @@ impl StreetsInTheMaking {
         made: &Made,
         trace: &mut RunTrace,
     ) -> Self {
-        run.begin_day(trace);
-        let day = run.day();
-        let fence = run.facts().fenced_park();
-        let wishes = DawnWishes {
-            spent_calm: run.settled_this_act(),
-            fenced: (fence.x >= 0).then(|| (fence, run.facts().fenced_park_act())),
-            act: run.current_act(),
-            day,
-        };
-        paint_the_ground(city, run, Some(&wishes), made, trace);
-        let fenced = city.today.fenced_park_block();
-        let fountains = fountains_of(city, run);
-
-        let length = config.day_length_for(day);
-        let spec = DaySpec::for_day(day, length);
-        if let Some(park) = fenced.filter(|_| spec.shuts_the_spent_calm()) {
-            // Or the next dawn fences another.
-            let act = city.today.fenced_park_act();
-            run.facts_mut().remember_fenced_park(park, act);
-        }
+        let PaintedDay {
+            spec,
+            spent,
+            fountains,
+        } = paint_the_day(city, run, config, made, trace);
         let walks = LaidWalks::on(city.now());
         // A park she has settled in this act is spoiled, and no lesson leads to one.
         let lesson = walks.route_for(spec.tutorial_walk());
-        let lesson = lesson.filter(|walk| !walk.has_its_park_among(&wishes.spent_calm));
+        let lesson = lesson.filter(|walk| !walk.has_its_park_among(&spent));
         let lesson = lesson.cloned();
         Self {
             rows: Rc::clone(&city.rows),
@@ -380,6 +365,51 @@ impl StreetsInTheMaking {
 
 // Three pieces of a morning are the same wherever she walks in the city, on a day and on the last night (`escape.rs`), so that
 // what a morning gains there the last night has too.
+
+/// The ground of the run's day, before a street of it is planned.
+#[derive(Clone, Debug)]
+pub(crate) struct PaintedDay {
+    pub spec: DaySpec,
+    /// The calm ground she has settled in this act.
+    pub spent: Vec<Cell>,
+    /// The parks' fountains, by their feet.
+    pub fountains: Vec<Vec2>,
+}
+
+/// Begins the run's day and paints its ground on `city`, by a dawn or for a staged scene.
+pub(crate) fn paint_the_day(
+    city: &mut City,
+    run: &mut RunState,
+    config: &RunConfig,
+    made: &Made,
+    trace: &mut RunTrace,
+) -> PaintedDay {
+    run.begin_day(trace);
+    let day = run.day();
+    let fence = run.facts().fenced_park();
+    let wishes = DawnWishes {
+        spent_calm: run.settled_this_act(),
+        fenced: (fence.x >= 0).then(|| (fence, run.facts().fenced_park_act())),
+        act: run.current_act(),
+        day,
+    };
+    paint_the_ground(city, run, Some(&wishes), made, trace);
+    let fenced = city.today.fenced_park_block();
+    let fountains = fountains_of(city, run);
+
+    let length = config.day_length_for(day);
+    let spec = DaySpec::for_day(day, length);
+    if let Some(park) = fenced.filter(|_| spec.shuts_the_spent_calm()) {
+        // Or the next dawn fences another.
+        let act = city.today.fenced_park_act();
+        run.facts_mut().remember_fenced_park(park, act);
+    }
+    PaintedDay {
+        spec,
+        spent: wishes.spent_calm,
+        fountains,
+    }
+}
 
 /// The city as its blocks have it this morning, painted by the day's `wishes` or, with none, as the last day left it; and what
 /// stands in it by itself.

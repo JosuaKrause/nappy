@@ -4,6 +4,7 @@
 //! game's. `OLD_GAME_ANSWERS` names the folder of the large set.
 
 mod built;
+mod played;
 mod refusals;
 mod stood;
 

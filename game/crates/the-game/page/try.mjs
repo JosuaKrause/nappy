@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tries the built page of the new game in a headless Chrome as a player meets it, and fails with a sentence that says
-// what the player would see: how much is downloaded before she can walk, the title, a day begun by a key and one begun
+// what the player would see: how much is downloaded before the title and before she can walk, the title, a day begun by a key and one begun
 // by a tap, a walk, a pause and on, no error. GitHub runs it on every build of the page (.github/actions/new-page).
 //
 //   tools/game.sh page
@@ -8,19 +8,26 @@
 //
 // **Nothing here waits a set time**: each wait is for a sign (the page's own sentence, its figures file, what stands in the
 // picture, the count of pictures drawn), and each may take 40 s, so a busy machine makes it slow and not red. It serves
-// the page itself, compressed as GitHub's pages are, on a port the system gives. It needs nothing but Node 22 or later.
+// the page itself (serve.mjs), on a port the system gives. It needs nothing but Node 22 or later.
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { gzipSync, inflateSync } from 'node:zlib';
+import { inflateSync } from 'node:zlib';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { everyRunDraws, servePage } from './serve.mjs';
 
-// **The most a player may download before she can walk**, the one place that number is: what a phone waits for. It is
-// what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
-// here, in the pull request that makes it larger, which says by how much and why.
-const MOST_BYTES_UNTIL_SHE_WALKS = 6_600_000;
+// **The most a player may download before the title stands, and before she can walk**, the one place these numbers are:
+// what a phone waits for. The first is what the page came to when the bound was set, 6.23 MB, and about 6 % more; the
+// second holds all that can show up on day 1 as well, for which its opening shot rests at the park. A page that has to
+// be larger raises one here, in the pull request that makes it larger, which says by how much and why.
+const MOST_BYTES_UNTIL_THE_TITLE = 6_600_000;
+const MOST_BYTES_UNTIL_SHE_WALKS = 9_000_000;
+// Every new run draws a city of its own, and what its first picture shows is another in each: the title's bound is held in
+// three of the heaviest cities, the first of them (6.42 MB) the heaviest of 4,001 drawn ones, and in CITY, where all is
+// played.
+const CITY = 4242;
+const HEAVIEST_CITIES = [2095127458, 3629867360, 1418276005];
 
 // How long a wait for a sign may take, and one for a screen that comes or goes to be done, which takes some seconds of
 // the game's own time and many more of the clock's where the machine is busy.
@@ -64,22 +71,9 @@ if (!asked.browser) refuse('--browser is missing');
 const page = asked.page ?? join(dirname(fileURLToPath(import.meta.url)), '../../../target/page/game');
 await readFile(join(page, 'index.html')).catch(() => refuse(`no page in ${page} (tools/game.sh page builds it)`));
 
-const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', txt: 'text/plain' };
 const notThere = [];
-const server = createServer(async (request, answer) => {
-  const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
-  try {
-    const kind = KINDS[name.split('.').pop()];
-    const file = await readFile(join(page, name.replaceAll('..', '')));
-    const body = kind ? gzipSync(file) : file;
-    answer.writeHead(200, { 'content-type': kind ?? 'image/webp', 'cache-control': 'no-store', ...(kind && { 'content-encoding': 'gzip' }) }).end(body);
-  } catch {
-    if (name !== 'favicon.ico') notThere.push(name);
-    answer.writeHead(404).end();
-  }
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const server = await servePage(page, { onMissing: (name) => notThere.push(name) });
+const origin = server.address;
 
 // The px of a picture Chrome gives: a PNG of 8 bits a channel, RGB or RGBA, not interlaced.
 const pixelsOf = (png) => {
@@ -117,7 +111,8 @@ const shareChanged = (one, other) => {
 
 const profile = await mkdtemp(join(tmpdir(), 'nappy-try-'));
 const chrome = spawn(asked.browser, ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
-  '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // The released page brings a counter's script, which nothing here may reach.
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 
 // Each named step keeps its last picture, for a failure.
 const kept = new Map();
@@ -179,16 +174,18 @@ try {
       await wait(20);
     }
   };
-  // Waits until `probe` answers something, and fails with what the player would see where it does not.
+  // Waits until `probe` answers something, and fails with what the player would see where it does not. A press that begins a
+  // day may wait for the day's pictures: the page says how many are there, and the wait lasts as long as that goes on.
   const until = async (sentence, probe, atMost = WAIT_MS) => {
-    const end = Date.now() + atMost;
+    let end = Date.now() + atMost, last = null;
     for (;;) {
       healthy();
       const now = await says();
-      if (now) throw new Error(`the page says to the player: "${now}"`);
-      const found = await probe();
+      if (now && !/^Loading the pictures/.test(now)) throw new Error(`the page says to the player: "${now}"`);
+      if (now !== last) [last, end] = [now, Date.now() + atMost];
+      const found = now ? null : await probe();
       if (found) return found;
-      if (Date.now() > end) throw new Error(sentence);
+      if (Date.now() > end) throw new Error(now ? `${sentence}: the player waits and reads "${now}"` : sentence);
       await morePictures(1);
     }
   };
@@ -241,8 +238,12 @@ try {
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
 
-  // Opens the page and waits until she can walk: as long as the page's sentence goes on changing.
-  const open = async (hasTouch) => {
+  // Opens the page, whose new run draws `city`, and waits until the title stands: as long as the page's sentence goes
+  // on changing.
+  let draws = null;
+  const open = async (hasTouch, city = CITY) => {
+    if (draws) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: draws });
+    ({ identifier: draws } = await send('Page.addScriptToEvaluateOnNewDocument', { source: everyRunDraws(city) }));
     await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
     await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: hasTouch });
     await send('Emulation.setTouchEmulationEnabled', { enabled: hasTouch, maxTouchPoints: 5 });
@@ -284,19 +285,42 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
 
+  // What was asked for before a moment of the start, which the page's figures tell.
+  const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
+  const downloaded = (before) => ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    .filter((one) => one.startTime <= ${Number(before)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
+  const holdTheDownload = async (city, what, before, most, bound) => {
+    const bytes = await downloaded(before);
+    passed(`${inMb(bytes)} downloaded before ${what} in the city ${city}, of at most ${inMb(most)}`);
+    if (!(bytes > 0)) throw new Error(`the download before ${what} could not be measured`);
+    if (bytes > most && !asked['size-may-exceed']) {
+      throw new Error(`a player on a phone waits for ${inMb(bytes)} before ${what} in the city ${city}, more than the ${inMb(most)} it may be (${bound} in game/crates/the-game/page/try.mjs)`);
+    }
+  };
+  const holdTheTitles = async (city) => {
+    const log = await saved('log');
+    // The released page keeps no log, so nothing there names the run's city.
+    if (log.includes('  run seed ') && !log.includes(`  run seed ${city}  `)) throw new Error(`the new run does not walk the city that was drawn, ${city}`);
+    const { reached } = JSON.parse(await saved('figures'));
+    await holdTheDownload(city, 'the title stands', reached.the_first_picture_is_whole_ms, MOST_BYTES_UNTIL_THE_TITLE, 'MOST_BYTES_UNTIL_THE_TITLE');
+  };
+  step = 'the start in another city';
+  for (const city of HEAVIEST_CITIES) {
+    await open(false, city);
+    await holdTheTitles(city);
+  }
+
   step = 'the start';
   await open(false);
-  passed('the page starts and she can walk');
-  const reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms;
-  // What was asked for before the picture from which she can walk; what comes after it nobody waits for.
-  const bytes = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-    .filter((one) => one.startTime <= ${Number(reached)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
-  const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
-  passed(`${inMb(bytes)} downloaded before she can walk, of at most ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)}`);
-  if (!(bytes > 0)) throw new Error('the download before she can walk could not be measured');
-  if (bytes > MOST_BYTES_UNTIL_SHE_WALKS && !asked['size-may-exceed']) {
-    throw new Error(`a player on a phone waits for ${inMb(bytes)} before she can walk, more than the ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)} it may be (MOST_BYTES_UNTIL_SHE_WALKS in game/crates/the-game/page/try.mjs)`);
-  }
+  passed('the page starts and its title stands');
+  // From when on a press starts her walk with no more loading: the pictures of the day come while the title stands.
+  let reached;
+  await until('the pictures of the day do not come while the title stands', async () => {
+    reached = JSON.parse(await saved('figures')).reached;
+    return reached.she_can_walk_ms;
+  });
+  await holdTheTitles(CITY);
+  await holdTheDownload(CITY, 'she can walk', reached.she_can_walk_ms, MOST_BYTES_UNTIL_SHE_WALKS, 'MOST_BYTES_UNTIL_SHE_WALKS');
 
   step = 'the title';
   await hasCome('the title does not come', 'at_the_title');
@@ -377,7 +401,6 @@ try {
   chrome.kill();
   await new Promise((done) => (chrome.exitCode !== null || chrome.signalCode ? done() : chrome.once('exit', done)));
   server.close();
-  server.closeAllConnections();
   await rm(profile, { recursive: true, force: true, maxRetries: 5 });
 }
 process.exit(failed ? 1 : 0);

@@ -22,6 +22,7 @@ assets/                   what the bake and the page read beside the art: the li
                           sheet (atlases/membership.json) and a few tables
 scene-recipes/            staged scenes, a file each
 tools/                    every script: game.sh (check, test, build the page), the bake, the lints, the release
+src/, scenes/, tests/     the old game, in Godot, which gets nothing new
 docs/                     design documentation (this folder)
 .claude/                  the skills and hooks a session works under
 ```
@@ -159,9 +160,10 @@ parts; who else asks one, through a contract, is named with it.
   `Events`, and `Play`, which alone says who steps and who draws before whom. `Page` hands it to the shell.
 - **`runner-and-comparer`** plays the root with no screen, reads a recorded walk and names the first step and
   thing that differ.
-- **`rigs`** walks the game by a script or to named places.
+- **`rigs`** walks the game by a script or to named places, and prices each row of the events for `docs/COSTS.md`.
 - **`scene-recipes`** reads a staged scene's file, refuses what is wrong in it before anything is built, and
-  stands its city and what is in it by the rules of the parts that stand the same on a played day.
+  stands its city and what is in it by the rules of the parts that stand the same on a played day, and plays it to
+  its end with no screen (`tools/game.sh scenes`).
 
 ## The order of a step
 
@@ -185,10 +187,11 @@ she alone while she is led out of the city. **A step in which the day ends is cu
 runs to its own end, and of those behind it only what the end leaves going and what carries out orders
 already given (`StepPart::still_runs_once_the_day_is_over()`).
 
-**A dawn is made in pieces**, so that no picture waits for the whole of it: the ground is painted, then the
-routes, the closures and the seals are laid, the day's events are planned a phase at a time, the live
-events begin and draw what stands round her, and last come the heaps, the parks' people, the resistance and what
-she walks into first. The next day dawns behind the evening's screen, once that has been seen.
+**A next day is dawned in pieces**, one a picture, behind the evening's screen once that has been seen, so that
+no picture waits for the whole of it: the ground is painted, then the routes, the closures and the seals are
+laid, the day's events are planned a phase at a time, the live events begin and draw what stands round her, and
+last come the heaps, the parks' people, the resistance, what she walks into first and the crowd. A press that
+comes before it is done finishes it at once, and the first day in a new city is dawned in one go.
 
 ## The world's map
 
@@ -320,8 +323,8 @@ every picture owe more steps than the last, and she is seen to jump by all of th
 what was left out (`Turn::seconds`). So a badge's warning, a line on the HUD, a fade, the opening shot and the
 day's clock slow down together. What reads the device's clock belongs to the person or the device and not to
 the world: the timing of a double press, the title's restart guard, how long a returned page hears nothing,
-how long an unused sheet is held, the time budgets of work done ahead, the frame record and the run log's
-`frame` and `spike` lines. A page that is not seen rests, and the time until its next picture does not count.
+how long an unused sheet is held, the time budgets of work done ahead, the frame record and the debug view's
+frame graph. A page that is not seen rests, and the time until its next picture does not count.
 
 ## Rendering / 2.5D
 
@@ -362,11 +365,14 @@ ground in view, the light, the lamps, the scenery's clock) is on the list too (`
 - **The screen is laid out in a box of 1280 by 720.** A phone held upright turns the whole layer when it is
   painted, so a screen only turns back the places it is given.
 
-**The pictures are baked before the page is built.** `tools/bake-atlases.sh` draws `art/` into sheets, by the one
-list of what is on which (`assets/atlases/membership.json`), with a table of where each picture lies; the page
-fetches a sheet when a day or a picture needs it, holds it while something draws from it and lets it go after a
-while (`shell`'s sheets). The sheets on nearly every picture are asked for before there is a city, and what a day
-can bring is named before it comes. A thing whose sheet is still to come is not drawn yet.
+**The pictures are baked before the page is built.** `tools/bake-atlases.sh --without-godot`, which
+`tools/game.sh page` runs, draws `art/` into sheets, by the one list of what is on which
+(`assets/atlases/membership.json`), with a table of where each picture lies. **A day's pictures are there before
+they are seen**: all that can show up on the day is asked for as it is made (`the-game/src/play/days_sheets.rs`)
+and held until another day says otherwise (`shell::DaySheets`), and a press into the day waits for them, going on
+without them only where nothing has arrived for 20 s (`the-game/src/page/wait.rs`). The sheets on nearly every
+picture are asked for before there is a city. A sheet no day needs and nobody draws from is let go after half a
+minute, and a thing whose sheet is still to come is not drawn yet.
 
 ## The escape's building
 
@@ -417,7 +423,8 @@ private and only `parse()` writes them. The root hands it on whole to the few pa
 address and none asks for a flag every step. A test builds the run it wants with `RunConfig::parse()`.
 `rows::DevFlags` is the parser and the manifest of every flag there is.
 
-**A flag answers only on a debug build.** A release page takes a smaller set behind `?debug=1`: where a run
+**A flag answers only on a debug build.** A published page, whose channel is `release` or `rc`, is a release build
+and a page tried out is a debug one (`the-game/src/words.rs`). A release page takes a smaller set behind `?debug=1`: where a run
 starts and how it is drawn (such as the day, invincibility, the debug view's layers, the controls, the escape, the
 meters, the day's length, the ending, the settings below and `?dpr=`), never one that drives input or takes a
 picture. `?starttimes=1` answers on any build, since it only shows how long the page's start took, and
@@ -460,4 +467,4 @@ again step by step. How a test is written is the **writing-tests** skill's.
 **A test reads the draw list and no picture**, so a passing check says nothing about whether the game looks right.
 The page is built with `tools/game.sh page` and opened in a browser; `game/crates/the-game/page/look.mjs` walks it
 by keys and takes stills, and CI's `page` job builds it, plays it in a headless Chrome, closes it and opens it
-again.
+again. `tools/game.sh serve` plays it, `shot` takes a still and `burst` a row of pictures at exact steps.

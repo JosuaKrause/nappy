@@ -19,19 +19,22 @@ mod front;
 mod ground;
 mod indoors;
 mod kept_run;
+mod last_puffs;
 mod looks;
 mod made;
 mod no_streets;
 mod page;
 mod papered;
 mod people;
+#[cfg(test)]
+mod placements;
 mod play;
 mod run_log;
 mod tasks_ask;
 mod tried;
 mod words;
 
-pub use city::City;
+pub use city::{Checks, City};
 pub use dawn::Planned;
 pub use day::Day;
 pub use edge_walls::EdgeWalls;
@@ -40,7 +43,10 @@ pub use front::Shown;
 pub use made::Made;
 pub use page::{FILES, Page};
 pub use people::{Counted, People};
-pub use play::{Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, run_of};
+pub use play::{
+    Actor, CrowdOfAScene, OnAScene, Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY,
+    SceneBegins, SceneDawn, Staged, StagedEvent, Stages, run_of,
+};
 pub use run_log::RunLog;
 pub use tried::table as table_of_the_checkout;
 pub use words::run_config;

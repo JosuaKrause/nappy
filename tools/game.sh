@@ -7,6 +7,7 @@
 #   tools/game.sh check walkers    # the same for one crate
 #   tools/game.sh test crowd     # its tests alone
 #   tools/game.sh steps --help   # two recorded walks compared, one played again
+#   tools/game.sh scenes         # every staged scene played to its end, and which of them fail
 #
 # **What is unpacked is what was checked.** game/rust-toolchain.sha256 names every archive with its checksum;
 # each is downloaded, held to it and unpacked here, and no installer fetches anything of its own. The
@@ -34,7 +35,8 @@ source "$root/tools/lib_platform.sh"
 
 usage() {
     cat <<'USAGE'
-usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | page [TRIAL]
+usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | scenes [NAME ...] |
+                     costs FILE [--check] | placements [CITIES] | page [TRIAL]
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
@@ -45,8 +47,20 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
   steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
                      program of the crate runner-and-comparer, which `steps --help` has say what it takes.
+  scenes [NAME ...]  Every staged scene of scene-recipes/, or those named, played to its end without a screen. Names
+                     those that fail and ends with 1 where one does: the program of the crate scene-recipes
+                     (`scenes --help`).
+  costs FILE         What each row of the events costs, as the game in Rust prices it, written to FILE; with
+                     --check held to it. The program `cost-table` of the crate rigs, which has say what it takes;
+                     tools/cost-table.sh runs it for docs/COSTS.md.
+  placements [CITIES]
+                     How many of each row each day places, over CITIES cities (default 18), by view and by kind of
+                     ground, printed for tools/compare-placement-rows.py. Takes minutes.
   page               The game for the browser, into game/target/page/game: the root's own page
                      (game/crates/the-game/src/main.rs). It fails while there is none.
+  serve ...          The page built where it is stale, served to this machine alone: play it (serve --help).
+  shot OUT ...       One still of the new game from a headless Chrome (shot --help).
+  burst FOLDER ...   Many of them, at exact steps of the game, for tools/clip.sh (burst --help).
   page TRIAL         One of the shell's try-out pages (game/crates/shell/src/bin/), into
                      game/target/page/TRIAL. Any web server shows the folder:
                      python3 -m http.server --directory game/target/page/one_box
@@ -57,6 +71,7 @@ bounds how many compilers run side by side.
 
   tools/game.sh check
   tools/game.sh test crowd
+  tools/game.sh placements > main.log
   tools/game.sh page one_box
 USAGE
 }
@@ -72,6 +87,23 @@ crate=""
 name=""
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
+    serve|shot|burst)
+        # Their words and their help are tools/game_run.py's, which builds with `page` below.
+        if ! command -v uv >/dev/null 2>&1; then
+            # The help is had without uv, from the machine's own Python: a first start looks there.
+            for word in "$@"; do
+                case "$word" in --help|-h) exec python3 "$root/tools/game_run.py" "$@" ;; esac
+            done
+            cat >&2 <<NEEDS
+tools/game.sh: $1 needs uv on the PATH. What a Mac needs for the new game:
+  brew install uv
+  brew install node                    (22 or later for pictures)
+  xcode-select --install               Apple's command line tools, for their linker
+  brew install --cask google-chrome    (for shot and burst alone)
+NEEDS
+            exit 127
+        fi
+        exec uv run --quiet --project "$root" python "$root/tools/game_run.py" "$@" ;;
     check)
         [[ $# -le 2 ]] || refuse "check takes one crate at most"
         [[ $# -eq 1 || -n "$2" ]] || refuse "check: the crate's name is empty"
@@ -84,6 +116,13 @@ case "${1:-}" in
         [[ "$name" != -* ]] || refuse "unknown flag: $name" ;;
     steps)
         [[ $# -ge 2 ]] || refuse "steps needs a command (tools/game.sh steps --help)" ;;
+    scenes) ;; # Its own words are refused by the program, before it plays anything.
+    costs)
+        [[ $# -ge 2 ]] || refuse "costs needs a file (tools/cost-table.sh is the command for docs/COSTS.md)" ;;
+    placements)
+        [[ $# -le 2 ]] || refuse "placements takes a number of cities at most"
+        cities="${2-18}"
+        [[ "$cities" =~ ^[1-9][0-9]{0,3}$ ]] || refuse "placements: not a number of cities: $cities" ;;
     page)
         [[ $# -le 2 ]] || refuse "page takes one try-out page at most"
         trial="${2:-}"
@@ -214,6 +253,27 @@ if [[ "$1" == steps ]]; then
     rust build --quiet --locked --release --package runner-and-comparer --features base/old-game-angles || exit 2
     cd "$from" || exit 2
     exec "$root/game/target/release/runner-and-comparer" "$@"
+fi
+
+if [[ "$1" == scenes ]]; then
+    shift
+    # The angles of the machine, as for `steps`: what a scene asks for was tried in the old game, which had those.
+    rust build --quiet --locked --release --package scene-recipes --features base/old-game-angles || exit 2
+    exec "$root/game/target/release/scene-recipes" "$@"
+fi
+
+if [[ "$1" == costs ]]; then
+    shift
+    # Its own words are refused by the program, which holds the one list of them, before it writes a file.
+    rust build --quiet --locked --package rigs --bin cost-table || exit 2
+    cd "$from" || exit 2
+    exec "$root/game/target/debug/cost-table" "$@"
+fi
+
+# A measurement and no test of the game: it is left out of every run of the tests but this one, which builds it for speed.
+if [[ "$1" == placements ]]; then
+    PLACEMENT_CITIES="$cities" exec "$installed/bin/cargo" test --manifest-path "$manifest" --locked --release \
+        --package the-game --lib placements::tests::what_each_day_places -- --exact --ignored --nocapture
 fi
 
 # The tool that makes a page of what the compiler wrote, installed as Rust is: held to its checksum, under another name

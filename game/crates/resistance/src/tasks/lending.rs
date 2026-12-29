@@ -43,6 +43,7 @@ pub(super) struct Bench {
     pub(super) chance: Random,
     pub(super) ways: Ways,
     pub(super) pursuers: Pursuers,
+    pub(super) scene: OfAScene,
     pub(super) day: i64,
     pub(super) sweeps: [[Sweep; 2]; 2],
     /// Begun by a test that takes day 12's park.
@@ -56,6 +57,7 @@ impl Bench {
             chance: Random::new(7),
             ways: Ways::default(),
             pursuers: Pursuers::default(),
+            scene: OfAScene::default(),
             day: 13,
             sweeps: Default::default(),
             happenings: ResistanceHappenings::new(),
@@ -94,6 +96,7 @@ impl Bench {
                 chance: &mut self.chance,
                 ways: &mut self.ways,
                 pursuers: &mut self.pursuers,
+                scene: &mut self.scene,
                 day: self.day,
             })
         })

@@ -50,3 +50,8 @@ that matches.
 arity in one table; `tools/lib_dev_flags.sh` reads that table for `run.sh` and `shot.sh` to
 validate against, so a flag added to the game is accepted by the scripts without a second edit
 and a flag the game does not know is rejected before Godot starts.
+
+**For the new game the list is the rows' copy of that table** (`game/crates/rows/src/dev_flags.rs`),
+which `tools/game_run.py` reads live for `tools/game.sh serve`, `shot` and `burst`. Which of those flags the
+new page does nothing with is that script's `NOT_YET`: it refuses them, and a change that makes the
+root act on one takes its name out.

@@ -102,6 +102,9 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
+- **`mast-sites/`** asks where the loudspeaker masts stand in the cities of the 200 seeds of `tests/test_generator.gd`,
+  on the game's streets. `mast-sites/ask.sh --help` says how it is run; its whole set is
+  `crates/the-game/src/city/tests/mast_sites.txt`.
 - **`the-cordon/`** closes day 12's park with the old `ParkCordon` in cities with parks of the three sizes, with her in
   the park, at its edge, walking out in time and outside, and writes down every question the cordon asks of the rest of
   the game and, after each step, all it is and draws. `the-cordon/ask.sh --help` says how it is run. Its small set stands
@@ -166,9 +169,9 @@ classes, and change nothing of it.
 `street-judge` and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone, and question by
 question in `street-judge/` and `dawn-draws/`. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
-`day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
-escape's dawn: no run here goes past the last day, so its seals have an asking of their own (`seals/`). The crossing of
-the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
+`day-plan`'s `besides`. The mast sites (`mast-sites/` asks them) and the sidewalks before the walls a poster may go
+up on: not written. The escape's dawn: no run here goes past the last day, so its seals have an asking of their own
+(`seals/`). The crossing of the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
 beside the module that answers it, under one name. Where
@@ -189,6 +192,12 @@ feature.
 - **`shell/`** has the form of the database in which the old game's web page keeps its save (`old-database.json`: the
   names, the paths and what a record holds, no bytes), which `old-database.mjs` reads off a web build of the old game
   played to its first save. `crates/shell/page/check.mjs` builds its old database from it.
+- **`old-runs.json`** beside it has whole databases, saves and all, of runs made for it: the release v0.29.2 closed on
+  day 1 (format 1), and the release candidate closed on day 1, and in the middle of day 10 with three of the resistance's
+  tasks done, in normal and in hard mode, each with what the old page itself made of it when it was opened again.
+  `old-runs.mjs` plays them; no save of a player's is in it. `crates/the-game/page/kept.mjs` builds the browser of
+  somebody who played the old game from it, and the page's rules
+  (`crates/the-game/src/page/tests/from_the_old_page.rs`) hold what is taken up to what the old page made of it.
 
 ## Pictures
 

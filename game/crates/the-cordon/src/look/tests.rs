@@ -113,10 +113,10 @@ fn tape_lies_along_its_stretch_and_a_pole_sorts_by_its_foot() {
     });
     let found = drawn(&seen);
     let names: Vec<&str> = found.iter().map(|one| one.0.as_str()).collect();
-    assert_eq!(names, [TAPE_ACROSS, TAPE_ALONG, POLE]);
-    assert_eq!(found[0].2.size.x(), 32.0, "as long as its stretch");
-    assert_eq!(found[1].2.size.y(), 32.0);
-    assert_eq!((found[0].1, found[1].1, found[2].1), (0.0, 32.0, 50.0));
+    assert_eq!(names, [POLE, TAPE_ACROSS, TAPE_ALONG]);
+    assert_eq!(found[1].2.size.x(), 32.0, "as long as its stretch");
+    assert_eq!(found[2].2.size.y(), 32.0);
+    assert_eq!((found[0].1, found[1].1, found[2].1), (50.0, 0.0, 32.0));
 }
 
 #[test]
@@ -454,4 +454,32 @@ fn a_grown_up_is_handed_to_the_crowds_look_as_they_walk_or_stand() {
     assert!(one.coat == coat && one.is_shown && !one.is_standing);
     assert!(handed[1].is_standing);
     assert_ne!(one.id, handed[1].id, "two are two");
+}
+
+/// Nearly all of a barrier stands level, where the order of the list decides what lies in front: the taut tape is strung over
+/// the poles it runs between, and a pole stands before the officer who dropped it and before his loose tape.
+#[test]
+fn of_what_stands_level_the_taut_tape_lies_over_its_poles_and_a_pole_over_who_dropped_it() {
+    let mut seen = loose(CordonRibbonEnd::Pole(1), 1.0, 0.0);
+    seen.tapes = vec![(Vec2::new(-64.0, 0.0), Vec2::new(0.0, 0.0))];
+    seen.officers = vec![officer(Some(0), true)];
+    let mut names: Vec<String> = all_drawn(&seen, &FakeHands::default())
+        .into_iter()
+        .filter(|one| one.layer == Layer::Entities)
+        .map(|one| match one.what {
+            Shape::Picture { picture, .. } => baked().name(picture).to_string(),
+            _ => "loose".to_string(),
+        })
+        .collect();
+    names.dedup();
+    assert_eq!(
+        names,
+        [
+            "illustrated/policeman-carrying/right_east_stand",
+            "illustrated/policeman-carrying/right_east_empty000_stand",
+            "loose",
+            "closures/cordon_post",
+            "closures/cordon_tape_across",
+        ]
+    );
 }

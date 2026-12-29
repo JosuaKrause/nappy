@@ -75,6 +75,7 @@ run uv run python tools/test_test_churn.py
 run uv run python tools/test_mutation_run.py
 run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
+run uv run python tools/test_guess_the_sound.py
 run uv run python tools/test_ci_workflow.py
 run uv run python tools/test_cli_help.py
 run uv run python tools/test_bake_atlases.py
@@ -124,6 +125,7 @@ run uv run python tools/test_lib_game_members.py
 run uv run python tools/test_game_contracts.py
 run uv run python tools/test_lib_old_game_calls.py
 run uv run python tools/test_page_files.py
+run uv run python tools/test_game_run.py
 
 if [[ $status -ne 0 ]]; then
     echo

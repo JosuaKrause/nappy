@@ -65,15 +65,32 @@ const DEVELOPERS_FILES: &[(&str, &str)] = &[
         "a try-out page of the developers",
     ),
     ("shell/src/browser/card.rs", "the drawing card's errors"),
+    (
+        "shell/src/browser/old_database.rs",
+        "why the old game's save did not come, for the log",
+    ),
     ("shell/src/browser/promise.rs", "a fetch's errors"),
     ("shell/src/browser/storage.rs", "the store's errors"),
+    (
+        "shell/src/old_files.rs",
+        "why the old game's save did not come, for the log",
+    ),
     ("shell/src/sent_home.rs", "what is sent home of a fault"),
     ("shell/src/sheets.rs", "a sheet's errors"),
     ("the-game/src/city.rs", "errors of the city's file"),
+    ("the-game/src/kept_run.rs", "lines of the log"),
     ("the-game/src/made.rs", "errors of the pictures' table"),
     (
         "the-game/src/made/table_file.rs",
         "errors of the pictures' table",
+    ),
+    (
+        "the-game/src/play/staged.rs",
+        "why a staged scene does not stand",
+    ),
+    (
+        "the-game/src/placements.rs",
+        "the lines a measurement writes for a developer",
     ),
 ];
 
@@ -165,6 +182,11 @@ const ONE_SENTENCE: &[(&str, &str, &str)] = &[
         "shell/src/trouble.rs",
         "fault at % in %: %",
         "what is sent home of a fault",
+    ),
+    (
+        "the-game/src/page.rs",
+        "no answer",
+        "why the old game's save did not come, for the log",
     ),
     (
         "the-game/src/page.rs",

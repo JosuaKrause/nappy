@@ -11,7 +11,7 @@ use base::floats::maxf;
 use base::{Rect, Vec2, palette, screen, sort, tuning};
 use facts::EventId;
 use paint::{DrawList, Shape};
-use ports::{Badge, InView, LiveEvents, ScreenFit};
+use ports::{Badge, EventNow, EventPhase, InView, LiveEvents, ScreenFit};
 use rows::barrier_kit::Force;
 use rows::{EventDef, event_pictures};
 use std::rc::Rc;
@@ -128,7 +128,10 @@ impl DangerEdge {
         }
         let mut subjects = Vec::new();
         for id in events.ids() {
-            let Some(event) = events.now(*id).filter(|event| event.is.warned_of) else {
+            // What is over stays in the list to the next step, and nothing of it is still to come.
+            let is_coming =
+                |event: &&EventNow| event.is.warned_of && event.phase != EventPhase::Gone;
+            let Some(event) = events.now(*id).filter(is_coming) else {
                 continue;
             };
             let is_shown =

@@ -2,9 +2,10 @@
 //! renamed one starts a new series there.
 
 use super::*;
-use base::{CityExit, Vec2};
+use base::{BuildInfo, CityExit, Vec2};
 use facts::EventId;
 use ports::FakePage;
+use rows::RunConfig;
 
 /// A counter behind an open gate, its page, and what it is handed of the run.
 struct Handed {
@@ -59,14 +60,9 @@ fn a_closed_gate_counts_nothing() {
     let build = base::BuildInfo {
         version: "v",
         commit: "c",
-        channel: base::BuildInfo::RELEASE,
+        channel: base::BuildInfo::RELEASE_CANDIDATE,
     };
-    let mut counter = VisitCounter::new(Gate::of(
-        base::THE_NEW_GAME_HAS_TAKEN_OVER,
-        &config,
-        &build,
-        true,
-    ));
+    let mut counter = VisitCounter::new(Gate::of(true, &config, &build, true));
     counter.hear(&Told::PosterTorn, Counted::default(), &mut page);
     assert!(page.counts.is_empty());
 }
@@ -442,4 +438,72 @@ fn a_day_that_ends_counts_each_step_still_open_on_it_in_the_order_offered() {
         c.hear(ended(6, DayResult::Won, "")),
         ["nappy-day-6-won", "nappy-day-6-mark-missed"]
     );
+}
+
+/// Each once for as long as the page is open: a browser that keeps nothing refuses every write.
+#[test]
+fn a_fault_of_the_store_is_counted_once_under_its_own_name() {
+    let mut counter = VisitCounter::new(Gate::open());
+    let mut page = FakePage::default();
+    let at = Counted::default();
+    for operation in 1..3 {
+        let kept = Told::SaveSettled {
+            operation,
+            kept: true,
+        };
+        counter.hear(&kept, at, &mut page);
+        assert!(operation > 1 || page.counts.is_empty(), "it was kept");
+        let refused = Told::SaveSettled {
+            operation,
+            kept: false,
+        };
+        counter.hear(&refused, at, &mut page);
+        let refused = Told::SaveDeletionSettled {
+            operation,
+            kept: false,
+        };
+        counter.hear(&refused, at, &mut page);
+        for fault in [
+            StoreFault::OldSaveDidNotCome,
+            StoreFault::OldSaveIsBroken,
+            StoreFault::SaveIsBroken,
+        ] {
+            counter.hear_a_fault(fault, &mut page);
+        }
+    }
+    assert_eq!(
+        page.counts,
+        [
+            "nappy-fault-save-not-kept",
+            "nappy-fault-old-save-did-not-come",
+            "nappy-fault-old-save-broken",
+            "nappy-fault-save-broken",
+        ]
+    );
+}
+
+#[test]
+fn a_deletion_the_browser_did_not_keep_is_a_fault_as_a_write_is() {
+    let mut counter = VisitCounter::new(Gate::open());
+    let mut page = FakePage::default();
+    for kept in [true, false] {
+        let settled = Told::SaveDeletionSettled { operation: 1, kept };
+        counter.hear(&settled, Counted::default(), &mut page);
+        assert_eq!(page.counts.len(), usize::from(!kept));
+    }
+    assert_eq!(page.counts, ["nappy-fault-save-not-kept"]);
+}
+
+#[test]
+fn a_page_that_may_not_count_counts_no_fault_of_the_store() {
+    let config = RunConfig::parse(&[], "", false, false, None, false);
+    let candidate = BuildInfo {
+        version: "v1",
+        commit: "abc",
+        channel: BuildInfo::RELEASE_CANDIDATE,
+    };
+    let mut counter = VisitCounter::new(Gate::of(true, &config, &candidate, true));
+    let mut page = FakePage::default();
+    counter.hear_a_fault(StoreFault::OldSaveIsBroken, &mut page);
+    assert!(page.counts.is_empty());
 }
