@@ -198,8 +198,19 @@ const A_PICTURE_APART: [&str; 4] = ["view", "mode", "edge", "meters"];
 /// The step she comes to rest in before her door: the old game puts her there and hands her over at the end of a step and this
 /// one as the next begins, so that she stands under two px too low in one picture before she turns.
 const AT_REST: &str = "her";
-/// Behind the evening's screen the people of the day that comes are out already, where nobody sees them.
-const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
+
+/// **On the first day the streets are this game's own**: what shuts the ways off its walk (inbox #3053 in mossy-elk, #3111 in
+/// breezy-llama), and with it all that is drawn for the day after it. So who and what is out there, what glows and what the
+/// baby hears of it are not held while the day is the first. The screens, she, the view, the clock and what is kept are.
+const OUT_ON_THE_FIRST_DAY: [&str; 5] = ["baby", "walkers", "cars", "events", "glowing"];
+/// The names the page counts for what she met there.
+const MET_ON_THE_FIRST_DAY: [&str; 3] = [
+    "nappy-day-1-seen-",
+    "nappy-day-1-influenced-",
+    "nappy-day-1-first-obstacle",
+];
+/// The seconds of play in a save, which are as far apart as the pictures the two were kept in.
+const PLAYED: [&str; 2] = ["/last_day_seconds", "/state/play_seconds"];
 
 /// A column that is not the same to the end: the first picture in which it may differ, and in how many it may at most.
 type Differs = (&'static str, usize, usize);
@@ -304,7 +315,13 @@ fn kept_otherwise(old: &[KeptThen], new: &[KeptThen]) -> Vec<String> {
     );
     for is_count in [false, true] {
         let of = |all: &[KeptThen], from: usize| -> Vec<KeptThen> {
-            let all = all.iter().filter(|one| (one.what == "count") == is_count);
+            let is_met = |one: &KeptThen| {
+                let name = one.text.as_deref().unwrap_or_default();
+                MET_ON_THE_FIRST_DAY.iter().any(|met| name.starts_with(met))
+            };
+            let all = all
+                .iter()
+                .filter(|one| (one.what == "count") == is_count && !(is_count && is_met(one)));
             all.skip(from).cloned().collect()
         };
         let (old, new) = (of(old, if is_count { 0 } else { old_first }), of(new, 0));
@@ -342,7 +359,16 @@ fn kept_otherwise(old: &[KeptThen], new: &[KeptThen]) -> Vec<String> {
             let names: BTreeSet<&String> = old_values.keys().chain(new_values.keys()).collect();
             for name in names {
                 let (one, other) = (old_values.get(name), new_values.get(name));
-                if one != other {
+                let seconds =
+                    |said: Option<&String>| said.and_then(|said| said.parse::<f64>().ok());
+                let is_as_far_apart = PLAYED.contains(&name.as_str())
+                    && seconds(one)
+                        .zip(seconds(other))
+                        .is_some_and(|(one, other)| {
+                            let steps = (one - other).abs() * 30.0;
+                            (steps - old.picture.abs_diff(new.picture) as f64).abs() < 0.01
+                        });
+                if one != other && !is_as_far_apart {
                     found.push(format!("save at {}: {name} {one:?} {other:?}", old.picture));
                 }
             }
@@ -375,7 +401,11 @@ fn differing(name: &str, but_for: &[Differs]) -> Vec<String> {
     for (picture, line) in recorded(name).iter().enumerate() {
         let old: Vec<&str> = line.split('\t').collect();
         let new = said(&page);
+        let is_the_first_day = old[2] == "1";
         for (column, named) in COLUMNS.iter().enumerate() {
+            if is_the_first_day && OUT_ON_THE_FIRST_DAY.contains(named) {
+                continue;
+            }
             let is_same = is_the_same(named, old[column], &new[column])
                 || A_PICTURE_APART.contains(named)
                     && before.as_ref().is_some_and(|(old_before, new_before)| {
@@ -453,10 +483,7 @@ fn of_bits(said: &str) -> Vec<f64> {
 /// the same day from her door.
 #[test]
 fn a_lost_first_day_is_the_old_games_from_the_title_to_the_same_day_again() {
-    let [walkers, cars] = OUT_BEHIND_THE_EVENING;
-    // The last car, far off, is parked as she is handed over, which is a picture later here.
-    let but_for = [(AT_REST, 537, 1), (walkers, 785, 76), (cars, 541, 1)];
-    let found = differing("lost", &but_for);
+    let found = differing("lost", &[(AT_REST, 537, 1)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -478,15 +505,21 @@ fn a_walk_by_taps_is_the_old_games_from_the_title_on() {
 /// The baby falls asleep on the way, she comes home, and the evening leads to day 2, whose morning she walks into.
 #[test]
 fn a_won_day_leads_into_the_next_as_the_old_games_does() {
-    let [walkers, cars] = OUT_BEHIND_THE_EVENING;
-    // The word `meters` in the address is carried out as she sets out here, and was as the city stood.
-    let asked_for = ("baby", 0, 61);
-    let but_for = [
-        asked_for,
-        (AT_REST, 347, 1),
-        (walkers, 235, 56),
-        (cars, 235, 56),
+    // Another thing stands on the sidewalk before her door, along which she slides: she walks a few px beside, and is home a
+    // picture sooner.
+    let mut but_for = vec![
+        (AT_REST, 85, 207),
+        ("view", 85, 206),
+        ("screen", 214, 1),
+        ("day", 214, 1),
+        ("left", 214, 76),
+        // On the second day the lights stand a step apart, since they go by all the steps the city was played in: so do the
+        // cars from 360 on, and at the end who walks before them.
+        ("cars", 215, 76 + 61),
+        ("walkers", 215, 76 + 6),
     ];
+    // Behind the evening's screen the first day stands till the second begins.
+    but_for.extend(OUT_ON_THE_FIRST_DAY.map(|column| (column, 215, 76)));
     let found = differing("won", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }

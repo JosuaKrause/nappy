@@ -381,9 +381,10 @@ fn walks(dawn: &AtDawn<'_>) -> Vec<(Vec<Vec2>, f64)> {
             .center()
     };
     let mut line = sent;
-    for street in 1..route.lesson_streets().len() {
+    let corners = boxes.iter().enumerate();
+    for (street, corner) in corners.take(route.lesson_streets().len()).skip(1) {
         let next = middle_of(street).x();
-        let arrives = boxes[street].center().y() - on.y() * boxes[street].size.y() * 0.35;
+        let arrives = corner.center().y() - on.y() * corner.size.y() * 0.35;
         if street > 1 {
             line = arrives;
         }
@@ -398,12 +399,10 @@ fn walks(dawn: &AtDawn<'_>) -> Vec<(Vec<Vec2>, f64)> {
                 .x()
         };
         let comes_by = if street == 1 { far_side } else { before };
+        let leaves = corner.center().y() + on.y() * corner.size.y() * 0.4;
         on_her_side.push(Vec2::new(comes_by, line));
-        on_her_side.push(Vec2::new(
-            comes_by,
-            boxes[street].center().y() + on.y() * boxes[street].size.y() * 0.4,
-        ));
-        on_her_side.push(Vec2::new(next, on_her_side.last().expect("above").y()));
+        on_her_side.push(Vec2::new(comes_by, leaves));
+        on_her_side.push(Vec2::new(next, leaves));
     }
     let straight = vec![
         Vec2::new(boxes[0].center().x() - came.x() * 104.0, lines[own]),

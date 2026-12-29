@@ -324,6 +324,9 @@ fn it_is_dark_while_another_city_is_made() {
     assert!(matches!(last.what, paint::Shape::Filled(_)));
 }
 
+/// A sheet of the first day that neither its title nor its park shows: that of the dog walked down one of its streets.
+const OF_THE_DAY: &str = "dogs";
+
 /// Day 1 opens on the park: what its picture shows is asked for first, and the press is answered at once.
 #[test]
 fn the_park_is_shown_with_the_press_and_its_own_sheets_come_first() {
@@ -333,7 +336,7 @@ fn the_park_is_shown_with_the_press_and_its_own_sheets_come_first() {
     let of_the_park = desk.sheets_needed(&page);
     assert!(desk.sheets.let_go_at.is_empty(), "the day is not asked for");
     assert!(of_the_park.contains(&"park".to_owned()));
-    assert!(!of_the_park.contains(&CRANE.to_owned()));
+    assert!(!of_the_park.contains(&OF_THE_DAY.to_owned()));
     desk.sheets.ready = (0, 3);
     leave(&mut page, &mut desk);
     desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
@@ -349,7 +352,10 @@ fn the_park_is_shown_with_the_press_and_its_own_sheets_come_first() {
     assert_eq!(desk.sheets_needed(&page), of_the_park);
     (desk.sheets.ready, desk.sheets.then) = ((3, 3), Some((3, 9)));
     desk.show(&mut page, 1, 0.0, &[]);
-    assert!(is_needed(&desk, &page, CRANE), "then the rest of the day");
+    assert!(
+        is_needed(&desk, &page, OF_THE_DAY),
+        "then the rest of the day"
+    );
     wait_for(&mut page, &mut desk, 30);
     assert!(page.rests, "the way back shows more than the park");
     assert_eq!(desk.says, None);

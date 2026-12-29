@@ -190,7 +190,9 @@ fn tile(list: &Json) -> String {
     list.map(part).collect::<Vec<_>>().join(",")
 }
 
-/// The days of the small set, and of the folder `DAWN_ANSWERS` names, where one is named.
+/// The days of the small set, and of the folder `DAWN_ANSWERS` names, where one is named, from the second on: **day 1's plans
+/// are not the old game's**, since what shuts the ways off its walk is this game's own (inbox #3053 in mossy-elk, #3111 in
+/// breezy-llama), and what is drawn after that lands elsewhere. `tests/real_days/where_arrows_point.rs` holds its rules.
 fn recorded() -> Vec<Recorded> {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent();
     let small = crates.expect("a crate stands beside the others");
@@ -208,7 +210,7 @@ fn recorded() -> Vec<Recorded> {
             let sizes: String = words
                 .map(|(word, size)| format!("&{word}={}", size.as_str().unwrap_or("?")))
                 .collect();
-            let days = (1..=tuning::RUN_LENGTH_DAYS)
+            let days = (2..=tuning::RUN_LENGTH_DAYS)
                 .filter(|day| Path::new(&format!("{folder}/day-plan-{seed}-{day}.json")).exists());
             all.extend(days.map(|day| Recorded {
                 folder: folder.clone(),
@@ -225,7 +227,7 @@ fn recorded() -> Vec<Recorded> {
 #[test]
 fn a_day_is_planned_as_the_old_game_planned_it() {
     let days = recorded();
-    assert!(days.len() >= 6, "{}", days.len());
+    assert!(days.len() >= 5, "{}", days.len());
     let made = Made::of(&table()).expect("the table is read");
     let mut stands = None;
     let wrong = days.iter().flat_map(|day| differs(day, &made, &mut stands));

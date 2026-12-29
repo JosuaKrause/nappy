@@ -53,6 +53,7 @@ What each folder holds:
   for each picture: the screen, the view, her, the day and who is out. The root's page is pressed the same and held to it.
   A sitting with a run in the table's last column is played with a save, which may be there before, and the page may be
   closed and opened again in it: each change of the save and each name that is counted are written down too (`.kept.gz`).
+  On the first day who is out and what stands there is not held: its streets are this game's own (`whole-days/README.md`).
 - **`event-looks/`** has the old looks of events draw, for a stand-in of the event, each in its states, the ways of eight
   and several moments: of people and animals, walking through steps what they keep between frames too, and of vehicles,
   barriers, wreckage, what fills a street and fire. Its small set stands in `crates/event-looks/tests/old_game/answers/`, and

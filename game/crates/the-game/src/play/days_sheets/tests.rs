@@ -174,9 +174,6 @@ fn a_day_asks_for_nothing_it_cannot_bring() {
             "burst_water_main_paved_up",
             "burst_water_main_still",
             "burst_water_main_up",
-            "crane",
-            "crane_load",
-            "crane_load_shadow",
             "dogs",
             "mother",
             "sidewalk_fillings",
@@ -253,7 +250,7 @@ fn each_part_of_the_escape_asks_for_all_that_is_drawn_in_it() {
 /// The crane's sheets are some days' only: asked for where it stands in a street, and held for no other day.
 #[test]
 fn the_crane_is_asked_for_on_the_days_it_stands() {
-    for (day, stands) in [(1, true), (4, false), (5, true)] {
+    for (day, stands) in [(1, false), (4, false), (5, true)] {
         let asked = asked(&mut play_with(plays(), &format!("day={day}")));
         for sheet in ["crane", "crane_load", "crane_load_shadow"] {
             assert_eq!(asked.contains(sheet), stands, "day {day}: {sheet}");
