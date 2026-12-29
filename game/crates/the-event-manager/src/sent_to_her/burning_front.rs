@@ -8,7 +8,7 @@
 use super::on_her_way::BEYOND_HOME;
 use base::{Cell, OrderedMap, Rect, TileType, Vec2, compass, run_trace, tuning};
 use facts::{CityNow, EventPlan, Location, PlanId, WorldMap as _};
-use ports::{AroundHer, DaysPlans, LocationId, Told, middle_of_the_fire};
+use ports::{AroundHer, DaysPlans, InView as _, LocationId, SeenGround, Told, middle_of_the_fire};
 use rows::EventDef;
 use rows::event_rules::{EVENT_SPACING_ANY, ON_HER_WAY_AFTER};
 use std::rc::Rc;
@@ -24,14 +24,9 @@ const THE_SAME_WAY: f64 = 0.8;
 /// How far past what her picture can reach a front may be to be lit, in px: what she comes to within the next looks, at a
 /// run as well.
 const ABOUT_TO_BE_SEEN: f64 = 192.0;
-/// How far inside her picture a front has to come as she goes by, in px, so that she sees the wall burn; and after how many
-/// seconds of one way with none like it she is given one whose foot alone she sees, across the street from her: its engine
-/// comes all the same.
-const WELL_INSIDE: f64 = 32.0;
-const JUST_INSIDE: f64 = 4.0;
-const NONE_BETTER_AFTER: f64 = 4.0;
-/// How far a front has to be inside her picture for her to have seen it burn, in px.
-const IS_SEEN_FROM: f64 = 16.0;
+/// How much of the burning wall has to be in her picture for her to have met the fire, 0 to 1: one whose upper edge alone
+/// she saw before she turned off may still burn elsewhere. A house is lit only where as much of it will be as she goes by.
+const A_GOOD_PART: f64 = 1.0 / 3.0;
 /// How far over a front's wall its smoke reaches, and how far what burns reaches to each side of it.
 const OVER_THE_WALL: f64 = 200.0;
 const BESIDE_THE_FRONT: f64 = 64.0;
@@ -63,10 +58,10 @@ struct Fire {
     burns: Option<(Burns, LocationId)>,
 }
 
-/// The front of the house that burns, and all that is drawn of its fire, the smoke over it with it.
+/// The wall of the house that burns, and all that is drawn of its fire, the smoke over it with it.
 #[derive(Clone, Copy, Debug)]
 struct Burns {
-    front: Rect,
+    wall: Rect,
     all: Rect,
 }
 
@@ -75,8 +70,8 @@ struct Burns {
 struct Next {
     tile: Cell,
     burns: Burns,
-    /// How far down her way.
-    ahead: f64,
+    /// How far from her its place is.
+    away: f64,
 }
 
 impl BurningFront {
@@ -133,32 +128,22 @@ impl BurningFront {
         }
         for line in 0..self.owed.len() {
             let is_before_her = self.owed[line].burns.is_some_and(|(burns, _)| {
+                let place = around.on.plans.plan(self.owed[line].id).placed_at();
                 burns.all.touches(out_of_her_sight(around))
-                    || comes_by(
-                        at,
-                        heading,
-                        burns_at(self.owed[line].id, around),
-                        JUST_INSIDE,
-                    )
+                    || comes_by(place, burns.wall, at, heading)
             });
             if !is_before_her {
-                let inside = if self.kept_to_it_for < NONE_BETTER_AFTER {
-                    WELL_INSIDE
-                } else {
-                    JUST_INSIDE
-                };
-                self.light(line, inside, around);
+                self.light(line, around);
             }
         }
     }
 
-    /// One that comes into her picture has come to pass, and calls its engine: it burns there for the rest of the run.
+    /// One of which a good part has come into her picture has come to pass, and calls its engine: it burns there for the
+    /// rest of the run.
     fn see_what_burns(&mut self, around: &mut AroundHer<'_>) {
-        let picture = around.view.picture().grow(-IS_SEEN_FROM);
         self.owed.retain(|fire| {
-            let is_seen = fire.burns.is_some_and(|(burns, _)| {
-                burns.front.intersects(picture) || around.view.sees(burns_at(fire.id, around))
-            });
+            let of_the_wall = |(burns, _): (Burns, LocationId)| around.view.share_seen(burns.wall);
+            let is_seen = fire.burns.map_or(0.0, of_the_wall) >= A_GOOD_PART;
             if is_seen {
                 comes_to_pass(fire.id, around);
             }
@@ -171,10 +156,10 @@ impl BurningFront {
     }
 
     /// Lights it at the first front she is about to come to that can have it, or puts one she turned away from there.
-    fn light(&mut self, line: usize, inside: f64, around: &mut AroundHer<'_>) {
+    fn light(&mut self, line: usize, around: &mut AroundHer<'_>) {
         let id = self.owed[line].id;
         let row = Rc::clone(around.on.plans.plan(id).row());
-        let fronts = fronts_she_comes_to(&row, inside, around);
+        let fronts = fronts_she_comes_to(&row, around);
         if fronts.is_empty() {
             self.waited(NO_FRONT_AHEAD);
             return;
@@ -201,7 +186,7 @@ impl BurningFront {
 
 /// What is done exactly once is done: its scar stands in the run and the run owes it no more.
 pub(super) fn comes_to_pass(id: PlanId, around: &mut AroundHer<'_>) {
-    around.on.plans.today_mut(id).has_come_to_pass();
+    around.on.plans.today_mut(id).comes_to_pass();
     let plan = around.on.plans.plan(id);
     let row = plan.row();
     around
@@ -211,21 +196,21 @@ pub(super) fn comes_to_pass(id: PlanId, around: &mut AroundHer<'_>) {
     around.on.told.push(Told::OneShotSpent(row.id()));
 }
 
-fn burns_at(id: PlanId, around: &AroundHer<'_>) -> Vec2 {
-    around.on.plans.plan(id).placed_at()
-}
-
-/// Whether what stands at `feet` comes `inside` px into her picture if she goes on from `at` as she goes.
-fn comes_by(at: Vec2, heading: Vec2, feet: Vec2, inside: f64) -> bool {
-    let offset = feet - at;
-    let ahead = offset.dot(heading);
-    let beside = (offset - heading * ahead).abs();
+/// Whether the fire's place and a good part of the wall over it are in her picture as she goes by, if she goes on from `at`
+/// as she goes.
+fn comes_by(place: Vec2, wall: Rect, at: Vec2, heading: Vec2) -> bool {
+    let ahead = (place - at).dot(heading);
     let half = tuning::VIEW_HALF_EXTENT;
-    ahead > 0.0 && beside.x() <= half.x() - inside && beside.y() <= half.y() - inside
+    let as_she_passes = SeenGround {
+        picture: Rect::at(at + heading * ahead - half, half * 2.0),
+        margin: 0.0,
+        covered: None,
+    };
+    ahead > 0.0 && as_she_passes.sees(place) && as_she_passes.share_seen(wall) >= A_GOOD_PART
 }
 
 /// The fronts out of her picture that would come into it within the next looks if she went on as she goes, nearest first.
-fn fronts_she_comes_to(row: &Rc<EventDef>, inside: f64, around: &AroundHer<'_>) -> Vec<Next> {
+fn fronts_she_comes_to(row: &Rc<EventDef>, around: &AroundHer<'_>) -> Vec<Next> {
     let (at, velocity) = (around.her.place, around.her.velocity);
     let heading = velocity / velocity.length();
     let seen = out_of_her_sight(around);
@@ -234,22 +219,25 @@ fn fronts_she_comes_to(row: &Rc<EventDef>, inside: f64, around: &AroundHer<'_>) 
     let mut found: Vec<Next> = Vec::new();
     for tile in around.ground.fronts_to_burn(row) {
         let feet = around.on.ground.tile_to_world(*tile);
-        if !near.has_point(feet) || !comes_by(at, heading, feet, inside) {
+        if !near.has_point(feet) {
             continue;
         }
-        let burns = what_burns_at(feet, around);
-        if turns_in_before(feet, heading, around) {
+        let Some(burns) = what_burns_at(feet, around) else {
             continue;
-        }
-        if !seen.touches(burns.all) && soon.touches(burns.all) {
+        };
+        let is_about_to_be_seen = !seen.touches(burns.all) && soon.touches(burns.all);
+        if is_about_to_be_seen
+            && comes_by(feet, burns.wall, at, heading)
+            && !turns_in_before(feet, heading, around)
+        {
             found.push(Next {
                 tile: *tile,
                 burns,
-                ahead: (feet - at).dot(heading),
+                away: feet.distance_to(at),
             });
         }
     }
-    base::sort::sort_custom(&mut found, |one, other| one.ahead < other.ahead);
+    base::sort::sort_custom(&mut found, |one, other| one.away < other.away);
     found
 }
 
@@ -277,26 +265,10 @@ fn out_of_her_sight(around: &AroundHer<'_>) -> Rect {
 }
 
 /// What burns with the front at `feet`: the whole house.
-fn what_burns_at(feet: Vec2, around: &AroundHer<'_>) -> Burns {
-    let (west, east, head) = around
-        .fronts
-        .front_behind(feet, f64::INFINITY)
-        .map(|front| around.fronts.parts(&front))
-        .map_or((feet.x(), feet.x(), 0.0), |parts| {
-            let foot = parts.foot.x();
-            let windows = parts.windows.iter().map(|(_, at)| at.x());
-            let walls = parts.open_wall.iter().map(|(_, to)| *to);
-            (
-                foot,
-                foot + windows.chain(walls).fold(0.0, f64::max),
-                parts.head,
-            )
-        });
-    let front = Rect::new(west, feet.y() + head, (east - west).max(1.0), -head);
-    Burns {
-        front,
-        all: front.grow_individual(BESIDE_THE_FRONT, OVER_THE_WALL, BESIDE_THE_FRONT, 0.0),
-    }
+fn what_burns_at(feet: Vec2, around: &AroundHer<'_>) -> Option<Burns> {
+    let wall = around.fronts.front_behind(feet, f64::INFINITY)?.wall;
+    let all = wall.grow_individual(BESIDE_THE_FRONT, OVER_THE_WALL, BESIDE_THE_FRONT, 0.0);
+    Some(Burns { wall, all })
 }
 
 /// The place, the plan as it would stand there, and the plans that go for it. `None` where a rule of the day that is not

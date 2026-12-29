@@ -1646,18 +1646,16 @@ one needs is a phase rather than a lane, and its two rules are the next two sect
 man's field here as though he stood still would refuse him the route's own sidewalk for the one
 reason a beat answers by itself.
 
-**One row is exempt, and closing the route is exactly what it is for.** Day 3's fire is sited on the
-branch she is walking and the engine parks across from it for the rest of the day: *"you're not
+**One row is exempt, and closing the route is exactly what it is for.** Day 3's fire is lit at a house
+she is about to come to, on whatever street she walks, and the engine parks across from it for the rest of the day: *"you're not
 supposed to go past it"*, *"when you see the fire the reaction should be to take a different route"*
 (PLAYTEST-119). Asking whether a line survives along that sidewalk would refuse every site the beat
 of the day is made of, so `EventDef::has_a_line_to_avoid()` leaves an `OnHerWay` one-shot
 out of the line rules altogether. (A poster crew is sited from her walk too, and is not exempt: it
-closes nothing.) **What replaces the guarantee is stated over the day rather than over
-the street**, and it is the stronger statement of the two: a site is accepted only where, from where
-she is standing and with **both fields taken as closed ground**, the home and a calm area she has not
-used are still reachable. So the street she is on can be shut, and the day always has another way
-round it. Checked before accepting, never repaired — a refused siting is asked again a second later
-from wherever she has walked to.
+closes nothing.) **What holds in place of the guarantee is that nothing is shut for good.** Neither
+the fire nor the engine closes ground (the engine is a body on the road, and what she pays beside it is its field), and what the
+day had put where it burns is gone, so every way that was there is there still. **Whether another way leads round the
+engine's field is not asked as the fire is lit**, since no way is searched for live (inbox #1173 in gray-dolphin).
 
 ### A street of her routes keeps one sidewalk past its bodies
 

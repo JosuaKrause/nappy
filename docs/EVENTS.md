@@ -2383,29 +2383,34 @@ four times a second once she has walked `event_rules::ON_HER_WAY_AFTER` seconds 
 `BEYOND_HOME` pixels clear of the doorstep, is on a street and has kept to one way for half a second. It lights the nearest
 house front that
 
-- **she comes to**: ahead of her, and inside her picture as she passes it if she goes on as she goes. The street need not be
-  one of the day's routes: *"the fire needs to spawn on the current path the player is on"* (PLAYTEST-119).
+- **she comes to**: ahead of her, with a good part of its wall in her picture as she passes it if she goes on as she goes
+  (`A_GOOD_PART`, a third). The street need not be one of the day's routes: *"the fire needs to spawn on the current path
+  the player is on"* (PLAYTEST-119).
 - **is not in her picture yet and will be within the next steps**: all that is drawn of it, the smoke over the wall with it,
   is outside her picture as it stands off for a thing that is put down, and at most `ABOUT_TO_BE_SEEN` past that. Nothing
   appears before her eyes.
 - **is not behind a calm area while the baby is awake**, since that is where she is going.
 - **the city lets burn** (`GroundForRows::fronts_to_burn()`, `street-judge/src/row_ground.rs`): every front but those of her
   own street and the streets kept for her at home, the power station's, one a lamp stands before, and those of a
-  street a road closure shuts. A road has to end within the engine's field of it (`stops_for()`).
+  street a road closure shuts, which she cannot walk into, so that it is never on her way. A road has to end within the
+  engine's field of it (`stops_for()`).
 
 **What the day has put there makes room for it** *(inbox #3114: "the fire should override existing blockages (unless it's
 buildings in the way)")*: every plan nearer the fire than the day puts things to each other, and everything whose body lies
 on the carriageway of its street, a seal with them, is spent and gone as the fire is lit. The front passes the judge among
-what is left. **It keeps its place, and the next front is asked, where it is in her picture, a region's door or part of its wall, a
-one-shot of its own or a mast.** Taking bodies away only opens ground, so no way that was there is lost by it.
+what is left. **What is in her picture keeps its place, and the next front is asked**: nothing goes before her eyes. (So would a
+region's door or wall, a mast and another one-shot; day 3 has none of them.) Taking bodies away only opens ground, so no
+way that was there is lost by it.
 
 *"the fire should come first and be on your way **guaranteed** (a dynamic event dependent on the
 route you chose that day)"* (PLAYTEST-117). What holds that beside the late choice:
 
 - **It may be moved until she has seen it, and never after.** Where she turns off before she sees it, it is put out and lit at
   the next front she comes to. *"only once the event has actually taken place does it become fixed"* (PLAYTEST-120): that is
-  the step in which the wall or its foot comes into her picture, and only then are its scar, its block's step along its arc and
-  the one-shot spent written (`PlanToday::wait_to_be_seen()`). Nothing in the rule asks which leg of the day she is on.
+  the step in which a good part of the wall is in her picture, and only then are its scar, its block's step along its arc and
+  the one-shot spent written (`PlanToday::wait_to_be_seen()`) and its engine called, so that no fire is used up without
+  one. Where she sees less of it than that and turns off, it stays while any of it is in her picture and burns at the next
+  front after. Nothing in the rule asks which leg of the day she is on.
 - **It is a guarantee as far as there is a wall to see.** Houses show their fronts to the south alone, so a walk that ends
   before she passes under one, or that keeps to the outer lane of the far sidewalk all the way (further from the wall than
   her picture is high), meets none. No front is lit in her picture or against a rule to make up for that.

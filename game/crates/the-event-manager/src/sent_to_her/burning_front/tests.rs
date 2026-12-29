@@ -1,9 +1,10 @@
 //! Where the house on her way is lit, on a drawn street whose judge takes the fronts it is given.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, sidewalk};
-use base::CellRect;
-use facts::Standing;
+use crate::sent_to_her::testing::{Street, crossroads, crossroads_with, sidewalk};
+use base::{BlockPurpose, CellRect};
+use facts::{BlockLayout, BlockPlan, CityState, Standing};
+use ports::{EventNow, FakeCity, FrontNow, FrontParts};
 
 const FIRE: &str = "burning_building";
 const STEP: f64 = 1.0 / 60.0;
@@ -14,12 +15,13 @@ const SEEN: f64 = 200.0;
 const NEXT: f64 = 450.0;
 const AFTER_IT: f64 = 540.0;
 const FAR: f64 = 1500.0;
+/// How high and how wide the wall of a house is, over the sidewalk's tile its door is on.
+const WALL: Vec2 = Vec2::new(64.0, 160.0);
 
 /// The tile of her sidewalk `x` px down the street, and its middle.
 fn tile(street: &Street, x: f64) -> Cell {
     let grid = street.ground.map.grid();
-    let y = grid.middle_of(Cell::new(0, 2)).y();
-    grid.tile_at(Vec2::new(x, y))
+    grid.tile_at(Vec2::new(x, street.her.place.y()))
 }
 
 fn front(street: &Street, x: f64) -> Vec2 {
@@ -37,6 +39,25 @@ fn a_house(street: &mut Street, x: f64) {
     street.judge.offers.say((FIRE, ground), Some(plan));
     street.book.places.push((place, None));
     street.dawn.to_burn.push(tile);
+    let front = FrontNow {
+        house: street.fronts.fronts.len() as u32,
+        side: Cell::DOWN,
+        wall: Rect::at(stands - Vec2::new(16.0, WALL.y()), WALL),
+        door: stands,
+        inward: Vec2::UP,
+        floors: 3,
+    };
+    street.fronts.fronts.push((front, FrontParts::default()));
+}
+
+/// Something of the day at `place`, drawn 40 px about it, in the world.
+fn stands_there(street: &mut Street, row: &str, place: Vec2) -> PlanId {
+    let id = street.plan(row, place);
+    let mut event = EventNow::standing(&street.row(row), place);
+    event.drawn = Rect::at(place - Vec2::new(20.0, 20.0), Vec2::new(40.0, 40.0));
+    let live = street.events.stand(event);
+    street.events.of_plans.push((id, live));
+    id
 }
 
 fn stand_her(street: &mut Street, x: f64, way: Vec2) {
@@ -175,20 +196,157 @@ fn a_front_the_judge_refuses_or_no_engine_comes_near_does_not_burn() {
     }
 }
 
-/// A front at her picture's edge as she goes by burns only where there is none better for a while.
+/// A front burns only where she would see a good part of its wall as she goes by, over her or under her.
 #[test]
-fn a_front_whose_foot_alone_she_sees_is_the_second_choice() {
+fn a_front_whose_wall_stays_at_her_pictures_edge_is_no_front_of_hers() {
     let her = Vec2::new(1000.0, 1000.0);
-    let edge = her + Vec2::new(500.0, -tuning::VIEW_HALF_EXTENT.y());
-    let down = |by: f64| edge + Vec2::new(0.0, by);
-    for (feet, inside, comes) in [
-        (down(WELL_INSIDE), WELL_INSIDE, true),
-        (down(JUST_INSIDE), WELL_INSIDE, false),
-        (down(JUST_INSIDE), JUST_INSIDE, true),
-        (down(0.0), JUST_INSIDE, false),
-        (her - Vec2::new(500.0, 0.0), JUST_INSIDE, false),
+    let edge = tuning::VIEW_HALF_EXTENT.y();
+    let part = WALL.y() * A_GOOD_PART;
+    let wall = |ahead: f64, top: f64| Rect::at(her + Vec2::new(ahead, top), WALL);
+    let foot = |wall: Rect| Vec2::new(wall.position.x() + 16.0, wall.end().y());
+    for (wall, comes) in [
+        (wall(500.0, part + 4.0 - edge - WALL.y()), true),
+        (wall(500.0, part - 4.0 - edge - WALL.y()), false),
+        (wall(500.0, edge - WALL.y() - 4.0), true),
+        // Its place is under the picture, however much of the wall is in it.
+        (wall(500.0, edge - WALL.y() + 4.0), false),
+        (wall(-500.0, -WALL.y()), false),
     ] {
-        assert_eq!(comes_by(her, Vec2::RIGHT, feet, inside), comes, "{feet:?}");
+        assert_eq!(
+            comes_by(foot(wall), wall, her, Vec2::RIGHT),
+            comes,
+            "{wall:?}"
+        );
+    }
+}
+
+/// A thing in her picture stays, and what it keeps from burning does not burn.
+#[test]
+fn nothing_goes_before_her_eyes_and_the_next_front_burns() {
+    let (mut street, mut burning, id) = walking(&[NEXT, AFTER_IT]);
+    let place = front(&street, HER + NEXT);
+    let there = stands_there(&mut street, "dog_walker", place);
+    let live = street.events.of_plans[0].1;
+    let event = street.events.live.get_mut(live).expect("it stands there");
+    // The lead reaches into her picture.
+    event.drawn = event.drawn.expand(street.her.place);
+    walk(&mut street, &mut burning, 20.0);
+    assert!(burns(&street, id, HER + AFTER_IT), "{:?}", burning.waits());
+    assert_eq!(street.events.swapped, [(Vec::new(), id)]);
+    assert!(!street.plans.today(there).is_spent());
+}
+
+/// The engine comes by the road of the fire's street, and by no other.
+#[test]
+fn what_lies_on_the_road_of_its_street_is_gone_and_on_the_next_streets_road_it_stays() {
+    let mut street = crossroads(false);
+    let her = street.her.place;
+    street.her.velocity = Vec2::RIGHT * tuning::WALK_SPEED;
+    street.dawn.stops.push(ports::FrontStop(Vec::new()));
+    a_house(&mut street, her.x() + NEXT);
+    let lattice = street.ground.map.lattice();
+    let road = lattice.across().middle_px(1) - her.y();
+    let on_the_road = |ahead: f64| her + Vec2::new(ahead, road);
+    let its_own = stands_there(&mut street, "car_accident", on_the_road(NEXT + 100.0));
+    let of_hers = street.plan("car_accident", on_the_road(0.0));
+    let fire = street.plan(FIRE, Vec2::INF);
+    let streets = street.ground.map.street_network();
+    let street_of = |place: Vec2| {
+        let tile = street.ground.map.grid().tile_at(place);
+        streets.segment_containing(tile).map(|street| street.key())
+    };
+    let [burning_at, own, hers] = [
+        her + Vec2::new(NEXT, 0.0),
+        on_the_road(NEXT + 100.0),
+        on_the_road(0.0),
+    ]
+    .map(street_of);
+    assert!(burning_at.is_some() && burning_at == own && hers.is_some() && hers != own);
+    let mut burning = BurningFront::of_the_day(&street.plans);
+    walk(&mut street, &mut burning, 20.0);
+    assert!(
+        burns(&street, fire, her.x() + NEXT),
+        "{:?}",
+        burning.waits()
+    );
+    assert_eq!(street.events.swapped, [(vec![its_own], fire)]);
+    assert!(!street.plans.today(of_hers).is_spent());
+}
+
+/// With the baby awake she turns in at the first calm ground she comes to, and never sees what burns behind it.
+#[test]
+fn no_house_burns_behind_a_calm_area_while_the_baby_is_awake() {
+    for is_awake in [true, false] {
+        let mut street = crossroads_with(false, |city| {
+            let block = Cell::new(2, 1);
+            let lot = city.laid().lattice().block_rect(block);
+            let mut layout = BlockLayout::new();
+            layout.carve_open_ground(lot);
+            city.carve_block(block, layout);
+            city.plan_block(block, BlockPlan::of(BlockPurpose::Park));
+        });
+        let her = street.her.place;
+        let FakeCity { today, map, .. } = &mut street.ground;
+        today.recompute_calm(map, &CityState::new());
+        assert_eq!(today.calm_blocks_now().len(), 1);
+        street.her.velocity = Vec2::RIGHT * tuning::WALK_SPEED;
+        street.her.baby_is_awake = is_awake;
+        street.dawn.stops.push(ports::FrontStop(Vec::new()));
+        a_house(&mut street, her.x() + NEXT);
+        let fire = street.plan(FIRE, Vec2::INF);
+        let mut burning = BurningFront::of_the_day(&street.plans);
+        walk(&mut street, &mut burning, 20.0);
+        assert_eq!(lit(&street, fire).is_some(), !is_awake, "awake: {is_awake}");
+    }
+}
+
+/// She sees the upper edge of the wall, from the street behind the house. That was not the fire yet: it is once a good part
+/// of the wall is in her picture, and where she turns off before that it burns at the next front she comes to.
+#[test]
+fn one_whose_edge_alone_she_saw_is_not_met_until_she_sees_more_of_it() {
+    for goes_on in [true, false] {
+        let (mut street, mut burning, id) = walking(&[NEXT, FAR]);
+        walk(&mut street, &mut burning, 20.0);
+        let (next, far) = (front(&street, HER + NEXT), front(&street, HER + FAR));
+        let seeing = |px: f64| next - Vec2::new(0.0, WALL.y() + tuning::VIEW_HALF_EXTENT.y() - px);
+        let part = WALL.y() * A_GOOD_PART;
+        street.stand_her_at(seeing(part - 4.0));
+        walk(&mut street, &mut burning, 5.0);
+        assert_eq!(
+            lit(&street, id),
+            Some(next),
+            "it stays while she sees any of it"
+        );
+        assert!(street.told.is_empty() && street.plans.today(id).is_waiting_to_be_seen());
+        if goes_on {
+            street.stand_her_at(seeing(part + 4.0));
+            walk(&mut street, &mut burning, STEP);
+            assert_eq!(street.told.len(), 2, "its scar and that it is spent");
+            assert!(street.plans.today(id).has_come_to_pass());
+        } else {
+            street.stand_her_at(far - Vec2::new(NEXT, 0.0));
+            walk(&mut street, &mut burning, 1.0);
+            assert_eq!(lit(&street, id), Some(far));
+            assert!(street.told.is_empty());
+        }
+    }
+}
+
+/// She goes on from beside it, and a front is before her that could have it: it is not put out while the last of its smoke
+/// is in her picture.
+#[test]
+fn it_is_not_put_elsewhere_while_any_of_it_is_in_her_picture() {
+    let (mut street, mut burning, id) = walking(&[NEXT, NEXT + 940.0]);
+    walk(&mut street, &mut burning, 20.0);
+    let (next, after) = (
+        front(&street, HER + NEXT),
+        front(&street, HER + NEXT + 940.0),
+    );
+    for (past_it, burns_at) in [(370.0, next), (500.0, after)] {
+        street.stand_her_at(next + Vec2::new(past_it, 0.0));
+        walk(&mut street, &mut burning, 1.0);
+        assert_eq!(lit(&street, id), Some(burns_at), "{past_it} px past it");
+        assert!(street.told.is_empty());
     }
 }
 
