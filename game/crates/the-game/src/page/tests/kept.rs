@@ -466,7 +466,7 @@ fn a_save_of_a_day_no_run_has_stops_no_page() {
 }
 
 /// The same as it stands once the new game has taken over and may count.
-fn visit_counted(browser: &Browser) -> (Page, Desk) {
+pub(super) fn visit_counted(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     let config = RunConfig::parse(&[], "", false, false, None, false);
     let gate = Gate::of(true, &config, &BUILD, true);

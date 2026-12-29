@@ -8,7 +8,7 @@ use her::press_for;
 use saves_and_counts::Walk;
 
 /// A section the address asks for, behind its brief.
-fn escape(query: &str) -> Play {
+pub(crate) fn escape(query: &str) -> Play {
     let run = run_of(4242, &words::run_config(query));
     play_that(Opens::AtItsBrief, run, query)
 }
@@ -31,26 +31,26 @@ fn of_the_last_day(tasks: i64) -> RunState {
     run
 }
 
-fn continue_on(play: &mut Play) -> day_flow::Step {
+pub(crate) fn continue_on(play: &mut Play) -> day_flow::Step {
     let mode = play.flow().mode().number();
     play.go_on_from(mode)
 }
 
-fn section(play: &Play) -> Section {
+pub(super) fn section(play: &Play) -> Section {
     play.day.spec.section_kind()
 }
 
-fn at(play: &Play) -> Vec2 {
+pub(super) fn at(play: &Play) -> Vec2 {
     play.day.her.now().place
 }
 
-fn building(play: &Play) -> &Building {
+pub(super) fn building(play: &Play) -> &Building {
     let indoors = play.indoors.as_ref().and_then(Indoors::walked);
     indoors.expect("she is in the building")
 }
 
 /// A step and its picture, as the page takes them.
-fn go(play: &mut Play, way: Vec2, runs: bool) {
+pub(super) fn go(play: &mut Play, way: Vec2, runs: bool) {
     play.step(STEP, HerKeys { way, runs });
     play.go_through_the_doors(STEP);
     play.see_what_lands();
@@ -67,12 +67,12 @@ fn written(play: &mut Play) -> Vec<Option<(Walk, i64)>> {
 
 /// She takes the building's way out from where she stands up to the city's brief, running where `runs`. Answers how many
 /// seconds it took, or how she was lost.
-fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
+pub(super) fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
     walk_the_legs(play, runs, usize::MAX)
 }
 
 /// The first `legs` of it, each up to the picture in which its door puts her down.
-fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
+pub(super) fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
     let here = building(play).clone();
     let fire = play.city().rows.building_fire().id();
     let plans = play.events().plans().plans();
@@ -224,6 +224,9 @@ fn she_gets_out_of_the_building_and_stands_in_the_dark_city() {
         "the streets are not empty"
     );
     continue_on(&mut play);
+    // Nothing burns by a lamp as drawn: no street lamp has any strength and nothing powered is drawn lit.
+    let now = picture(&mut play, 1.0).now();
+    assert!(!now.is_powered && now.lamps == 0.0, "{now:?}");
     let before = at(&play);
     walk(&mut play, Vec2::DOWN, 10);
     walk(&mut play, Vec2::UP, 10);
@@ -842,4 +845,52 @@ fn the_log_says_that_a_lost_section_begins_again() {
     lose_to_crying(&mut play);
     continue_on(&mut play);
     assert!(begins(&mut play, "restarted"));
+}
+
+/// **The curbs of the walk's streets are yellow**, so the way out is read from the ground, and again on the section's next
+/// try.
+#[test]
+fn the_curbs_of_the_way_out_are_yellow_on_every_try() {
+    let mut play = run_in(Section::City, |_| {});
+    for tried in 0..2 {
+        continue_on(&mut play);
+        let list = picture(&mut play, 1.0);
+        let curbs = names(&play, &list, "illustrated/ground/curb");
+        let marked = curbs.iter().any(|name| name.ends_with("_on_the_route"));
+        assert!(marked, "try {tried}: {curbs:?}");
+        lose_to_crying(&mut play);
+        for _ in 0..600 {
+            if play.flow().mode() != Mode::Walking {
+                break;
+            }
+            walk(&mut play, Vec2::ZERO, 1);
+        }
+        play.begin_the_section(Section::City);
+    }
+}
+
+/// **The roadblocks of the dark city are the army's and their men guardsmen, whichever way the escape begins**: from the
+/// address on a run of day 1, and from the run that earned it on its last day.
+#[test]
+fn the_armys_roadblocks_and_guardsmen_stand_whichever_way_the_escape_begins() {
+    let by_address = escape("start-escape=city");
+    let by_the_run = run_in(Section::City, |_| {});
+    assert!(by_address.run().header().day() < by_the_run.run().header().day());
+    for mut play in [by_address, by_the_run] {
+        continue_on(&mut play);
+        let mut plans = play.events().plans().plans().iter();
+        let band = plans.find(|plan| plan.row_id() == "roadblock");
+        let band = band.expect("the night stands a roadblock").placed_at();
+        put(&mut play, band + Vec2::new(0.0, 100.0));
+        walk(&mut play, Vec2::ZERO, 3);
+        let list = picture(&mut play, 1.0);
+        let pieces = names(&play, &list, "illustrated/barrier-kit/");
+        let is_the_armys = |name: &String| name.contains("/army_");
+        assert!(
+            !pieces.is_empty() && pieces.iter().all(is_the_armys),
+            "{pieces:?}"
+        );
+        assert!(!names(&play, &list, "illustrated/guard/").is_empty());
+        assert!(names(&play, &list, "illustrated/policeman/").is_empty());
+    }
 }
