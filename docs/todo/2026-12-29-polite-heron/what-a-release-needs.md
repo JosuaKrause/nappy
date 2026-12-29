@@ -16,8 +16,6 @@ How the two were compared: the events, their numbers and the texts of the old ga
 
 **In `/old/` too:** a patrol car that creeps up to her at the curb can end the day without touching her (calm-hedgehog; seen on staged streets, not looked for in a real city yet). And small: somebody or something is gone, or jumps, before her eyes (tawny-tapir); a truck of day 13's column turns on the spot and vanishes (misty-gecko); the amber mark over a hooting car promises more than it costs (coral-ferret); day 12's police leave a gap in their tape open (lilac-osprey); on 5 of 3,460 last nights the way out over the bridge has no planned way, the one through the tunnel always has (lilac-osprey). None of the small ones keeps anybody from playing on. Whether v0.29.2 has any of these as well was not looked into.
 
-**In the new game alone, and small:** at the edge of the screen two of the warnings are the new white signs and the rest still the game's own pictures, dark on dark (leafy-chipmunk).
-
 **In the new game alone, by design:** it fetches a day's new pictures before that day, where the old game has all of them once it has started. Who loses the line in the middle of a run waits up to 20 s before the next day and then walks it with pictures missing, until they come (#3079). It was tried with files held back in Chrome, not on a phone that loses its line.
 
 **The old game has no sound either**, in any version.
