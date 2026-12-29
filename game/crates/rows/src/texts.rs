@@ -609,7 +609,7 @@ pub const NO_START: &str = "The game did not load: tap to try again.";
 /// The name of the page, in the browser's tab.
 pub const PAGE_TITLE: &str = "Nappy — walk a baby through a city until she sleeps";
 
-/// What the page says while the program is still coming.
+/// That the program is still coming. The page shows it to a developer alone (`?debug=1`).
 pub const PAGE_LOADING: &str = "Loading the game";
 
 /// The line, itself a link, on a page whose server has a newer version.
@@ -627,7 +627,8 @@ pub const PAGE_SAVE_FIGURES: &str = "Save the figures";
 /// And the one that saves the log.
 pub const PAGE_SAVE_LOG: &str = "Save the log";
 
-/// The loading line for `what` is still coming, with the pieces of it counted where there is more than one.
+/// The line for `what` is still coming, with the pieces of it counted where there is more than one: for a developer
+/// (`?debug=1`) and the page's own checks, and no player reads it.
 pub fn loading(what: &str, done: usize, of: usize) -> String {
     if of > 1 {
         format!("Loading {what}, {done} of {of}")

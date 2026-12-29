@@ -26,7 +26,7 @@ use crate::look_spec::WarningPicture;
 use crate::placement_ground::Kind as Ground;
 use crate::{
     Aftermath, BodySpec, ChargerTiming, EventDef, EventDraft, FieldSpec, LethalSpec, LookSpec,
-    NoticeSpec, PursuitSpec, ThingSign, ThoughtSpec, WarningSpec,
+    NoticeSpec, Pictogram, PursuitSpec, ThingSign, ThoughtSpec, WarningSpec,
 };
 
 /// What every row is written with: the streets its widths are measured on, and how long a charger warns.
@@ -61,7 +61,9 @@ pub(crate) fn playground(writing: Writing) -> Rc<EventDef> {
 /// stands on the map and notices her when she comes near.
 pub(crate) fn charging_dog(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("charging_dog");
-    row.look = LookSpec::of(Look::ChargingDog).warning_as(WarningPicture::DogAlert);
+    row.look = LookSpec::of(Look::ChargingDog)
+        .warning_as(WarningPicture::DogAlert)
+        .announced_as(Pictogram::Dog);
     row.body = BodySpec::footprint(GroundShape::point(13.0))
         .walked_through()
         .going_on();
@@ -312,7 +314,7 @@ pub(crate) fn repair_van(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn fire_truck(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("fire_truck");
     row.scripted_on(0, 1);
-    row.look = LookSpec::of(Look::FireEngine);
+    row.look = LookSpec::of(Look::FireEngine).announced_as(Pictogram::FireTruck);
     row.body = BodySpec::footprint(VehicleFootprint::of("fire_truck").shape(false))
         .walked_round()
         .parked();
@@ -488,7 +490,9 @@ pub(crate) fn pigeon_flock(writing: Writing) -> Rc<EventDef> {
 
 pub(crate) fn cyclist(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("cyclist");
-    row.look = LookSpec::of(Look::Cyclist).maybe_a_pelican();
+    row.look = LookSpec::of(Look::Cyclist)
+        .maybe_a_pelican()
+        .announced_as(Pictogram::Bicycle);
     row.body = BodySpec::footprint(GroundShape::point(12.0))
         .walked_through()
         .going_on();
@@ -693,7 +697,7 @@ pub(crate) fn closing_roadblock(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn abduction(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("abduction");
     row.vehicle = Some(VehicleSpec::driving());
-    row.look = LookSpec::of(Look::UnmarkedVan);
+    row.look = LookSpec::of(Look::UnmarkedVan).announced_as(Pictogram::Van);
     row.body = BodySpec::footprint(GroundShape::segment(VAN_BODY_HALF_LENGTH, VAN_BODY_RADIUS))
         .walked_round()
         .going_on();
@@ -730,7 +734,9 @@ pub(crate) fn abduction(writing: Writing) -> Rc<EventDef> {
 
 pub(crate) fn alley_robbery(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("alley_robbery");
-    row.look = LookSpec::of(Look::Robber).warning_as(WarningPicture::RobberAlert);
+    row.look = LookSpec::of(Look::Robber)
+        .warning_as(WarningPicture::RobberAlert)
+        .announced_as(Pictogram::Robber);
     row.body = BodySpec::footprint(GroundShape::point(9.0))
         .walked_through()
         .going_on();
@@ -758,7 +764,7 @@ pub(crate) fn robber_giving_chase(writing: Writing) -> Rc<EventDef> {
     let alley = alley_robbery(writing);
     let mut row = writing.row("robber_giving_chase");
     row.scripted_on(0, 2);
-    row.look = LookSpec::of(Look::RobberGivingChase);
+    row.look = LookSpec::of(Look::RobberGivingChase).announced_as(Pictogram::Robber);
     row.body = BodySpec::footprint(alley.ground_shape().expect("the row has a footprint"))
         .walked_through()
         .going_on();
@@ -784,7 +790,7 @@ pub(crate) fn van_guard_giving_chase(writing: Writing) -> Rc<EventDef> {
     let alley = alley_robbery(writing);
     let mut row = writing.row("van_guard_giving_chase");
     row.scripted_on(0, 2);
-    row.look = LookSpec::of(Look::VanGuardGivingChase);
+    row.look = LookSpec::of(Look::VanGuardGivingChase).announced_as(Pictogram::Soldier);
     row.body = BodySpec::footprint(guard.ground_shape().expect("the row has a footprint"))
         .walked_through()
         .going_on();
@@ -809,7 +815,7 @@ pub(crate) fn policeman_giving_chase(writing: Writing) -> Rc<EventDef> {
     let mut draft = robber.redraft();
     draft.body = robber.body().walked_through().going_on();
     draft.id = "policeman_giving_chase";
-    draft.look = LookSpec::of(Look::PolicemanGivingChase);
+    draft.look = LookSpec::of(Look::PolicemanGivingChase).announced_as(Pictogram::Policeman);
     draft.counted_as("policeman", "policemen");
     draft.build()
 }
@@ -818,7 +824,7 @@ pub(crate) fn guardsman_giving_chase(writing: Writing) -> Rc<EventDef> {
     let policeman = policeman_giving_chase(writing);
     let mut draft = policeman.redraft();
     draft.id = "guardsman_giving_chase";
-    draft.look = LookSpec::of(Look::GuardsmanGivingChase);
+    draft.look = LookSpec::of(Look::GuardsmanGivingChase).announced_as(Pictogram::Soldier);
     draft.body = policeman.body().walked_through().going_on();
     draft.counted_as("guardsman", "guardsmen");
     draft.build()
@@ -843,7 +849,7 @@ pub(crate) fn night_raid(writing: Writing) -> Rc<EventDef> {
 
 pub(crate) fn military_convoy(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("military_convoy");
-    row.look = LookSpec::of(Look::ArmyTruck);
+    row.look = LookSpec::of(Look::ArmyTruck).announced_as(Pictogram::ArmyTruck);
     row.body = BodySpec::footprint(GroundShape::point(26.0))
         .walked_round()
         .going_on();
@@ -1116,6 +1122,7 @@ pub(crate) fn finale_explosion(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("finale_explosion");
     row.scripted_on(0, 4);
     row.look = LookSpec::of(Look::Explosion)
+        .announced_as(Pictogram::Explosion)
         .drawn_only_in_its_badge()
         .casting_no_shadow()
         .flashing_as_it_goes_off();
@@ -1155,7 +1162,7 @@ pub(crate) fn impact_crater(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn masked_pursuer(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("masked_pursuer");
     row.scripted_on(0, 4);
-    row.look = LookSpec::of(Look::MaskedPursuer);
+    row.look = LookSpec::of(Look::MaskedPursuer).announced_as(Pictogram::Soldier);
     row.body = BodySpec::footprint(GroundShape::point(9.0))
         .walked_through()
         .going_on();

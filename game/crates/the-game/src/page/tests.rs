@@ -469,6 +469,16 @@ fn is_walked(page: &Page) -> bool {
     play_of(page).is_she_walked()
 }
 
+/// Whether the whole picture is black, whatever is drawn under that. A pause lies over it.
+fn is_dark(page: &Page) -> bool {
+    let all = Rect::at(Vec2::ZERO, DESIGN_SIZE);
+    let mut drawn = page.over.drawn().iter();
+    drawn.any(|drawn| {
+        matches!(drawn.what, paint::Shape::Filled(rect) if rect == all)
+            && drawn.tint == base::Color::BLACK
+    })
+}
+
 /// A car that strikes her: the beat on it, the evening's screen, the same day's dawn behind it, and her door again.
 #[test]
 fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
@@ -1024,7 +1034,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
         Some("Loading the pictures, 0 of 9")
     );
 
-    // She stands, though a key is held and steps are due, and the picture is there behind the sentence.
+    // She stands in the dark, though a key is held and steps are due.
     let stood = her(&page);
     let walks = key(Key::Right, true);
     desk.sheets.ready = (3, 9);
@@ -1034,6 +1044,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
         Some("Loading the pictures, 3 of 9")
     );
     assert_eq!(desk.card.told.len(), 1);
+    assert!(is_dark(&page));
     assert_eq!(desk.reached("the_card_is_ready"), Some(desk.now));
     // It waits for all it shows, and for the whole day with it, since no screen stands before the walk.
     let needed: BTreeSet<String> = desk.sheets_needed(&page).into_iter().collect();
@@ -1047,6 +1058,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     desk.show(&mut page, 2, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Waiting(_))));
     assert_eq!(desk.card.told.len(), 1);
+    assert_eq!(desk.loading.sentence().as_deref(), Some("Loading the card"));
     // And the other way round: one sheet is still to come, which failed and is asked for again.
     desk.card.is_ready = true;
     desk.sheets.ready = (8, 9);
@@ -1058,6 +1070,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     desk.show(&mut page, 2, 0.0, &[]);
     assert_eq!(desk.reached("she_can_walk"), Some(desk.now));
     assert_eq!(desk.loading.sentence(), None);
+    assert!(!is_dark(&page));
     assert_eq!(her(&page), stood);
     // The parks' and the edge's are among them, before she is there.
     let needed = desk.sheets_needed(&page);

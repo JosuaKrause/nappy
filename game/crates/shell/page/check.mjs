@@ -123,6 +123,7 @@ const until = async (expression, what, ms = 40000) => {
   throw new Error(`waited in vain for ${what}; the page says ${await ask(says).catch(String)}`);
 };
 const says = 'document.getElementById("says").textContent';
+const isSeen = (id) => ask(`document.getElementById("${id}").checkVisibility()`);
 const open = async (query = '') => {
   await send('Page.navigate', { url: `${at}?${query}` });
   await until(`location.search === ${JSON.stringify(query ? `?${query}` : '')} && ${says} !== "Loading the game"`, 'the first picture');
@@ -311,7 +312,9 @@ const cases = [
     const log = await logged('did not load');
     holds('a sheet that does not come is asked for twice, said, and stops nothing',
       fetched['nowhere.png'] === 2 && log.includes('nowhere.png did not load: the server answered 404') && (await box()) !== null, [fetched, log]);
-    holds('and the page says what it waits for', (await ask(says)) === 'Loading the pictures', await ask(says));
+    holds('and the page knows what it waits for and shows nobody', (await ask(says)) === 'Loading the pictures' && !(await isSeen('says')) && !(await isSeen('files')), await ask(says));
+    await open('sheet=nowhere.png&debug=1');
+    holds('but a developer', (await ask(says)) === 'Loading the pictures' && (await isSeen('says')), await ask(says));
   },
   async function a_window_that_changes_its_size() {
     await open();
@@ -355,7 +358,7 @@ const cases = [
     await open();
     await ask('document.getElementById("picture").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()');
     await wait(500);
-    holds('while the surface is away the page says that it waits', (await ask(says)) === 'Waiting for the picture to come back' && !(await ask(over)), await ask(says));
+    holds('while the surface is away the page says that it waits', (await ask(says)) === 'Waiting for the picture to come back' && (await isSeen('says')) && !(await ask(over)), await ask(says));
     await until(over, 'the page giving up', 12000);
     holds('and after a while that a press begins anew', (await ask(says)).startsWith('Something in the game broke'), await ask(says));
     await ask('window.sameVisit = true');
@@ -450,9 +453,9 @@ const cases = [
       isSilentOn = file;
       await send('Page.navigate', { url: at });
       await wait(5000);
-      holds(`${file} is waited for`, (await ask(says)) === 'Loading the game' && !(await ask(over)), await ask(says));
+      holds(`${file} is waited for, and nobody is told`, (await ask(says)) === 'Loading the game' && !(await isSeen('says')) && !(await ask(over)), await ask(says));
       await until(over, 'the sentence', 40000);
-      holds('and after a while the page says that a press tries again', (await ask(says)) === 'The game did not load: tap to try again.', await ask(says));
+      holds('and after a while the page says that a press tries again', (await ask(says)) === 'The game did not load: tap to try again.' && (await isSeen('says')), await ask(says));
       isSilentOn = '';
       await wait(1100);
       await press();
@@ -465,7 +468,7 @@ const cases = [
     await send('Network.setBlockedURLs', { urls: ['*page_bg.wasm*'] });
     await send('Page.navigate', { url: at });
     await until('document.getElementById("says").dataset.over', 'the sentence');
-    holds('a game that does not load says so', (await ask(says)) === 'The game did not load: tap to try again.', await ask(says));
+    holds('a game that does not load says so', (await ask(says)) === 'The game did not load: tap to try again.' && (await isSeen('says')), await ask(says));
     await send('Network.setBlockedURLs', { urls: [] });
   },
 ];

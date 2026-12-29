@@ -134,23 +134,23 @@ pub enum Look {
     /// cap — the face on the wanted notice.
     Neighbor,
     /// The guard a door sets on her when she stays across its line — the same man in the same two postures as
-    /// `MASKED_PURSUER` and a heated roadblock's guard, badged by his side view.
+    /// `MASKED_PURSUER` and a heated roadblock's guard, known by his side view.
     DoorGuard,
     /// The man a handed-over task sets on her — the alley robber himself, only ever drawn coming (he never
-    /// waits), badged by his side view, since `ROBBER`'s badge is already the front diagonal of the lunge.
+    /// waits), known by his side view, since `ROBBER` is already known by the front diagonal of the lunge.
     RobberGivingChase,
     /// The guard the van's task sets on her — the same man as `DOOR_GUARD` and `MASKED_PURSUER`, only ever
-    /// drawn coming, badged by his back view, the one picture of him neither of theirs already stands for.
+    /// drawn coming, known by his back view, the one picture of him neither of theirs already stands for.
     VanGuardGivingChase,
     /// A policeman on foot, through day 8: a peaked cap and a baton, drawn from his model
     /// (`ModelledFigure::policeman()`): his palm raised through a notice, running once he chases, reaching for
-    /// her at the end and walking off. Badged by the lunge's own silhouette.
+    /// her at the end and walking off. Known by the lunge's own silhouette.
     PolicemanGivingChase,
     /// The same pursuer from day 9, once guards are in the city: the checkpoint guard himself, drawn from his
-    /// model as `DOOR_GUARD` is, badged by the lunge's front diagonal, the one picture of the guard no other
+    /// model as `DOOR_GUARD` is, known by the lunge's front diagonal, the one picture of the guard no other
     /// look already stands for.
     GuardsmanGivingChase,
-    /// A burst on the ground and its mushroom of smoke: the screen-edge badge of an explosion about to go off
+    /// A burst on the ground and its mushroom of smoke, going off
     /// out of her sight. Nothing of it is drawn on the street, where it is only ever heard (and lit); what it
     /// leaves there is the crater, a row of its own.
     Explosion,
@@ -161,25 +161,25 @@ pub enum Look {
     /// across, flat, centred and unshadowed like it, so a car comes past it in the street's other lane.
     LaneCrater,
     /// Three russet squirrels on the grass, sitting up on their haunches while they forage and when they see
-    /// her come, and bounding off across the ground once they go, tails streaming. Badged by the sitting side
+    /// her come, and bounding off across the ground once they go, tails streaming. Known by the sitting side
     /// view.
     Squirrels,
     /// Five children running in a loose pack, smaller than a walker, each with a bright satchel bouncing on the
-    /// back, two pictures alternating down the pack. Badged by the first child's side view.
+    /// back, two pictures alternating down the pack. Known by the first child's side view.
     Schoolchildren,
     /// The alley robber running upright with a snatched red handbag under one arm, glancing back, and the
     /// policeman a torn poster sends later running after him in his own pictures, along the ground the robber
-    /// ran. Badged by the robber's side view.
+    /// ran. Known by the robber's side view.
     StreetChase,
     /// A dark green two-wheeled cart with a steaming pan and the vendor behind it, under a yellow and green
     /// striped umbrella: its side on an east-west street, its end on a north-south one, its long side along the
-    /// kerb either way. Badged by the side view.
+    /// kerb either way. Known by the side view.
     FoodCart,
     /// A utility crew's van on the sidewalk and its site behind it: an open manhole behind a yellow and red
     /// barrier, a worker at his work, orange cones, and a row of cones on the road. Three vehicles of one look
     /// (`LookSpec::in_variants()`), drawn from their models (`VehicleKit`): the sewer crew's gray-green van and
     /// the man climbing in the manhole, the cable crew's white and blue van, its drum and the man who feeds the
-    /// cable down, the power crew's yellow van, its open cabinet and the man with a wrench. Badged by the sewer
+    /// cable down, the power crew's yellow van, its open cabinet and the man with a wrench. Known by the sewer
     /// crew's side view.
     RepairVan,
     /// A sewer rat at a run, from its model (`RatLook`): what crosses before her in the building where a mouse
@@ -1994,8 +1994,7 @@ impl EventDef {
         self.draft.aftermath.scar_id()
     }
 
-    /// The picture it is drawn as, which is the silhouette its badge carries (`EventPictures::icon_for()`;
-    /// `LookSpec::picture()`).
+    /// The picture it is drawn as (`LookSpec::picture()`).
     pub fn picture(&self) -> Look {
         self.draft.look.picture()
     }

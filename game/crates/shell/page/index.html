@@ -31,6 +31,8 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
   #says { position: fixed; inset: auto 0 12%; margin: 0; padding: 0 1em; text-align: center; color: #e8e2d4; font: 18px/1.5 sans-serif; pointer-events: none; }
+  /* What is still on its way is written there for a developer (?debug=1) and for the page's own checks: a player is not told. */
+  #says[data-loading]:not([data-shown], [data-over]) { display: none; }
   #newer { position: fixed; inset: 8px 0 auto; margin: 0; text-align: center; font: 16px sans-serif; pointer-events: none; }
   #newer a { color: #e8e2d4; text-shadow: 0 0 3px #000; pointer-events: auto; }
   #files { position: fixed; left: 8px; bottom: 6px; font: 12px sans-serif; color: #a8a294; text-shadow: 0 0 3px #000; pointer-events: none; }
@@ -49,7 +51,7 @@
 </head>
 <body>
 <canvas id="picture"></canvas>
-<p id="says">Loading the game</p>
+<p id="says" data-loading>Loading the game</p>
 <p id="newer" hidden><a href="#">A newer version is there: tap here to load it.</a></p>
 <div id="nappy-start-times" hidden><span id="start-times"></span><button id="save-start-times" type="button">Save figures</button></div>
 <!-- The line under the picture. What of it is read goes by the channel the page is built with (game/crates/the-game,
@@ -62,6 +64,7 @@
   // run it, a trap without a panic. The two sentences are those of game/crates/shell/src/trouble.rs, and the program says under
   // which name a fault is kept (window.nappyFaultName).
   const says = document.getElementById("says");
+  says.toggleAttribute("data-shown", /[?&]debug=1(&|$)/.test(location.search));
   const names = document.getElementById("names").textContent;
   const lies = (file) => "./" + (JSON.parse(names)[file] ?? file);
   let runs = false;
@@ -130,7 +133,7 @@
       if (!answer.ok) return;
       const page = new DOMParser().parseFromString(await answer.text(), "text/html").getElementById("names")?.textContent ?? "";
       if (page !== names) {
-        const isStarting = !runs || says.textContent.startsWith("Loading");
+        const isStarting = !runs || says.hasAttribute("data-loading");
         if (isStarting && isTheFirstTime(page)) location.reload();
         else newer.hidden = false;
       }

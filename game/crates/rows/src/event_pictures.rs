@@ -65,7 +65,7 @@ pub const CAT_CROUCHED: &str = "events/cat_crouched";
 pub const CAT_RUNNING: &str = "events/cat_running";
 
 /// The `"side"` entry of `MOUSE_BY_VIEW` below, east-facing per `facings.csv` — see
-/// `EventCatalogue::_alley_mouse()`. Also `icon_for()`'s own badge silhouette.
+/// `EventCatalogue::_alley_mouse()`. Also `icon_for()`'s own silhouette.
 pub const MOUSE: &str = "events/mouse";
 
 /// The dash's own second frame, and the `"side"` entry of `MOUSE_BY_VIEW_B` — its tail curls a little
@@ -135,7 +135,7 @@ pub const PIGEON: &str = "events/pigeon";
 pub const PIGEON_DOWN: &str = "events/pigeon_down";
 
 /// The food cart: its side, laid on an east-west street, and its end, laid on a north-south one, so its long
-/// side lies along the kerb either way (`FigureLook`). The side view is its badge.
+/// side lies along the kerb either way (`FigureLook`). The side view is its silhouette.
 pub const FOOD_CART: &str = "events/food_cart";
 
 pub const FOOD_CART_END: &str = "events/food_cart_end";
@@ -399,7 +399,7 @@ pub const PIGEON_DOWN_BY_VIEW: &[(&str, &str)] = &[
 ];
 
 /// A squirrel up on its haunches, tail curled up behind, east-facing like every family with a front: foraging
-/// and alert alike (`FlockLook::_draw_squirrels()`). Also `icon_for()`'s badge silhouette.
+/// and alert alike (`FlockLook::_draw_squirrels()`). Also `icon_for()`'s silhouette.
 pub const SQUIRREL_SITTING: &str = "events/squirrel_sitting";
 
 pub const SQUIRREL_SITTING_BY_VIEW: &[(&str, &str)] = &[
@@ -431,7 +431,7 @@ pub const SQUIRREL_RUNNING_BY_VIEW_B: &[(&str, &str)] = &[
 
 /// A schoolchild running, satchel bouncing on the back, east-facing like every family with a front: the pack's
 /// first child (dark hair, a navy coat, a yellow satchel), drawn on its even slots
-/// (`FigureLook::_draw_schoolchildren()`). Also `icon_for()`'s badge silhouette. The `_B` table is the same
+/// (`FigureLook::_draw_schoolchildren()`). Also `icon_for()`'s silhouette. The `_B` table is the same
 /// child on the other foot, the two swapped by the ground the pack covers.
 pub const SCHOOLCHILD_A: &str = "events/schoolchild_a";
 
@@ -695,10 +695,9 @@ pub fn rolls_on_its_wheels(look: event_def::Look) -> bool {
     VehicleKit::driving_as(look).is_some() || WHEELS_BY_LOOK.iter().any(|(rolls, _)| *rolls == look)
 }
 
-/// **The pictures of `look`'s silhouette, back to front, as the badge lays them**: `icon_for()`'s body, then
-/// the wheels of a vehicle that rolls over it, an empty one left out. Empty for a look with no silhouette. What
-/// the screen-edge badge (`DangerEdge`) draws where the thing has no pictogram, and what a thought shows of a thing with
-/// no street sign.
+/// **The pictures of `look`'s silhouette, back to front**: `icon_for()`'s body, then
+/// the wheels of a vehicle that rolls over it, an empty one left out. Empty for a look with no silhouette. What a thought
+/// shows of a thing with no street sign.
 ///
 /// Where a caller has none of its own: `force` is `barrier_kit::Force::Police`.
 pub fn silhouette_of(look: event_def::Look, force: barrier_kit::Force) -> Vec<String> {
@@ -743,7 +742,7 @@ pub fn largest_mark_rect() -> Rect {
 }
 
 /// A picture's own size, answered from the region table with nothing acquired and no texture loaded — what the
-/// layout arithmetic around a spread, a café rank, a protest rank or a badge needs, as a `Vec2` like a
+/// layout arithmetic around a spread, a café rank or a protest rank needs, as a `Vec2` like a
 /// texture's `get_size()`.
 pub fn native_size(sizes: &PictureSizes, picture: &str) -> Vec2 {
     sizes
@@ -763,7 +762,7 @@ pub fn held_feet(view: &str, mirrored: bool) -> Vec2 {
 /// `RatLook`) stands in that look's box.
 ///
 /// Read straight off `EventLook::draw_body()`'s own arms: if a branch there can reach a picture, it is here. A
-/// look whose arm draws nothing in the street (`BURNT_SHELL`) lists its badge silhouette instead. Not read by
+/// look whose arm draws nothing in the street (`BURNT_SHELL`) lists its silhouette instead. Not read by
 /// the live draw path, which has the path already in hand — this is the one place "everything a look can draw"
 /// is enumerable, which is what a completeness check against `assets/atlases/membership.json` wants
 /// (`tests/test_atlas_events.gd`).
@@ -881,9 +880,9 @@ pub(crate) const CHARGING_DOG_WARNS_AS: Vec2 = Vec2::new(40.0, 28.0);
 /// The size the charging dog's is as it comes at her from out of her sight.
 const CHARGING_DOG_ARRIVES_AS: Vec2 = Vec2::new(40.0, 28.0);
 
-/// The size what is drawn as a look is taken to be where it stands, which is not its badge's: a figure rendered from a
+/// The size what is drawn as a look is taken to be where it stands, which is not its silhouette's: a figure rendered from a
 /// model, a barrier's guard, a booth, a boom, a blow of steam and a rat. A look that is not here is as big as its
-/// badge ([`stands_as`]).
+/// silhouette ([`stands_as`]).
 const STANDS_AS: &[(&[Look], Vec2)] = &[
     (
         &[
@@ -954,7 +953,7 @@ fn held_at(view: &str) -> Vec2 {
         .1
 }
 
-/// The one picture `look` is known by, drawn small in a badge; empty for a look with none.
+/// The one picture `look` is known by; empty for a look with none.
 pub(crate) fn icon_for(look: Look, force: barrier_kit::Force) -> String {
     if let Some(vehicle) = VehicleKit::driving_as(look) {
         return vehicle.body(EIGHT_WAYS[0]);
@@ -1039,7 +1038,7 @@ pub(crate) fn icon_for(look: Look, force: barrier_kit::Force) -> String {
     .to_owned()
 }
 
-/// The wheels laid over the badge's picture of a vehicle that rolls; empty for any other look.
+/// The wheels laid over the silhouette of a vehicle that rolls; empty for any other look.
 fn icon_wheels_for(look: Look) -> String {
     if let Some(vehicle) = VehicleKit::driving_as(look) {
         return vehicle.wheels(EIGHT_WAYS[0], 0.0);
@@ -1080,7 +1079,7 @@ pub(crate) fn drawn_round_its_feet(sizes: &PictureSizes, look: Look, trails: f64
     }
 }
 
-/// How big what is drawn as `look` is taken to be where it stands: its size in [`STANDS_AS`], or its badge's.
+/// How big what is drawn as `look` is taken to be where it stands: its size in [`STANDS_AS`], or its silhouette's.
 pub(crate) fn stands_as(sizes: &PictureSizes, look: Look) -> Vec2 {
     if let Some((_, size)) = STANDS_AS.iter().find(|(looks, _)| looks.contains(&look)) {
         return *size;
