@@ -34,7 +34,10 @@ pub struct Asks {
     pub has_touch: bool,
     /// No more px of the picture for each px of the page than this.
     pub most_px: Option<f64>,
-    /// The page has a line on which its figures and the log are saved as files.
+    /// The line under the picture calls the page a first look at the new game.
+    pub is_a_first_look: bool,
+    /// The line shows the links that save the page's figures and its log as files. They are wired either way, so
+    /// that the page's own check reaches both.
     pub shows_figures: bool,
     /// The page reads its clock at the moments of its start and shows them ([`ports::Page::start_comes_to`]).
     pub shows_start_times: bool,

@@ -68,6 +68,11 @@ impl Front {
         }
     }
 
+    /// The build's version, which stands in a corner of the title.
+    pub fn shows_the_version(&mut self, version: &'static str) {
+        self.title.shows_the_version(version);
+    }
+
     /// How she is steered, for the words of the lessons.
     pub fn steers_by(&mut self, is_joystick: bool) {
         self.is_joystick = is_joystick;
