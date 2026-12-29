@@ -42,7 +42,34 @@ crew at a dug-up sidewalk 622, the police with the barrier's poles 556, the pare
 shouts 415, the guard 379, the crowd's people 377, the robber 365, the dog walker 325, the charging dog 266 and the
 repair van 258. All together the sheets weigh as much as before (13.68 MB, 13.60 before) and take as much memory (132 MiB, 131 before).
 
-MEASURED
+**The start, before and new**, in a headless Chrome that held nothing, on a line held to that speed, everything pressed as soon as
+it could be. Several numbers are several starts. The machine was busy with other work throughout.
+
+| | the title stands, s | she can walk, s | fetched before the title | files until she walks |
+|---|---|---|---|---|
+| a new run, 10 Mbit/s | 4.83 to 4.94, new 3.89 to 4.19 | 7.70 to 8.03, new 7.47 to 8.13 | 5.69 MB, new 4.50 | 41, new 54 |
+| a new run, 2 Mbit/s | 23.2 and 24.9, new 18.3 | 36.1 and 37.7, new 35.7 | the same | the same |
+| a run saved on day 5, 10 Mbit/s | 5.19, new 4.13 | 11.6, new 11.5 | the same | 51, new 68 |
+| the same, 2 Mbit/s | 23.3, new 18.6 | 47.8, new 48.2 | the same | the same |
+| a run saved in the escape, 10 Mbit/s | 5.68, new 3.69 | 11.1, new 10.7 | 6.35 MB, new 3.90 | 51, new 72 |
+| the same, 2 Mbit/s | 25.9, new 16.9 | 51.3, new 51.5 | the same | the same |
+| the three heaviest cities, 2 Mbit/s | 26.1 · 25.3 · 25.0, new 21.2 · 20.3 · 20.2 | 35.2 · 35.0 · 34.8, new 34.7 · 35.1 · 34.6 | 6.45 · 6.24 · 6.17 MB, new 5.21 · 5.00 · 4.98 | 38, new 51 |
+
+So the title comes about 0.8 s sooner at 10 Mbit/s and 5 s at 2, and **the moment she can walk is where it was**: a day waits for
+as many bytes as before.
+
+**A picture of the street costs no more time here.** At 135 places over the city on days 1, 5 and 11 the painter takes 0.040 to
+0.042 ms for a picture with either set of sheets (optimized, on our machine, the two in turns, the least of 30 each). It hands the
+card 1.4 to 1.7 calls a picture on average where it was 1.0 to 1.1, since one call reads 16 sheets and a busy street now draws from
+16 to 17, at most 23. **Not measured: what the further call costs on a phone's own graphics card.** No limit was found that costs
+time, so none was chosen for that.
+
+**Every picture is the same, and a few pixels at an edge are not.** All 17,362 pictures have the same name, size and pixels in both
+bakes. Eight moments of play were drawn by software with the old and the new sheets under the old and the new program. The program
+never changed the street. The sheets did in three of the eight, by 52, 168 and at most 322 of 921,600 px: single rows along the edge
+of a walker's head, a car and a white rim. The shader takes the whole pixel a place on the sheet falls in, and a place exactly
+between two can fall to either, depending on where on its sheet the picture lies (read from the shader and from the every-second-row
+pattern, not proven). In two more only the developer's readout differed, which shows the number of draw calls itself.
 
 **Which limit**, by what the first picture of 16 cities is drawn from (the mean, with the sheets the title always has):
 

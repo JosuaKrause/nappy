@@ -18,14 +18,15 @@ import { fileURLToPath } from 'node:url';
 import { everyRunDraws, servePage } from './serve.mjs';
 
 // **The most a player may download before the title stands, and before she can walk**, the one place these numbers are:
-// what a phone waits for. The first is what the page came to when the bound was set, 6.23 MB, and about 6 % more; the
+// what a phone waits for. The first is what the page came to when the bound was set, 5.21 MB in the first of the cities
+// below, and about 7 % more, for a city that shows other parts of the fronts; the
 // second holds all that can show up on day 1 as well, for which its opening shot rests at the park. A page that has to
 // be larger raises one here, in the pull request that makes it larger, which says by how much and why.
-const MOST_BYTES_UNTIL_THE_TITLE = 6_600_000;
+const MOST_BYTES_UNTIL_THE_TITLE = 5_600_000;
 const MOST_BYTES_UNTIL_SHE_WALKS = 9_000_000;
 // Every new run draws a city of its own, and what its first picture shows is another in each: the title's bound is held in
-// three of the heaviest cities, the first of them (6.42 MB) the heaviest of 4,001 drawn ones, and in CITY, where all is
-// played.
+// three of the heaviest cities, the first of them the heaviest of 4,001 drawn ones while each page of the bake lay on one
+// sheet, and in CITY, where all is played.
 const CITY = 4242;
 const HEAVIEST_CITIES = [2095127458, 3629867360, 1418276005];
 
