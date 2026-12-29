@@ -83,9 +83,9 @@ def badge(on, x, y, way, coming, _look=None):
 
 
 def badge_and_sign(on, x, y, way, coming, _look=None):
-    """D: the badge with A2's sign small on top of it, or under it where the thing comes from above and the pointer is there."""
+    """D: the badge with A2's sign small over it, a gap between them, or under it where the thing comes from above and the pointer is there."""
     badge(on, x, y, way, coming)
-    lay(on, part("sign_solid", SMALL), x, y + (1 if sin(way) < -0.7 else -1) * 17.5 * K)
+    lay(on, part("sign_solid", SMALL), x, y + (1 if sin(way) < -0.7 else -1) * 24 * K)
 
 
 def on_the_edge(still, way, coming, drawn, look):
@@ -131,8 +131,8 @@ for letter, drawn, look in (
             OUT / f"edge-{letter}-{held}.webp",
         )
     # The robber comes from the left, the truck from the right.
-    wide, high, left, right = (225, 52, 40, 185) if drawn is sign else (100, 34 if drawn is badge else 50, 25, 75)
-    high_at = {sign: 25, badge: 17, badge_and_sign: 33}[drawn]
+    wide, high, left, right = (225, 52, 40, 185) if drawn is sign else (100, 34 if drawn is badge else 57, 25, 75)
+    high_at = {sign: 25, badge: 17, badge_and_sign: 40}[drawn]
     alone = Image.new("RGBA", (round(wide * K), round(high * K)))
     drawn(alone, left * K, high_at * K, pi, ROBBER, look)
     drawn(alone, right * K, high_at * K, 0.0, TRUCK, look)

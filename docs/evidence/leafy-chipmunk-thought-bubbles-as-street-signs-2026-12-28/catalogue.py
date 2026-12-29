@@ -26,13 +26,13 @@ APPROVED = [
     ("bicycle", "Biker"),
     ("chalk_mark", "Chalk mark"),
     ("look", "Question mark"),
+    ("edge_plate_fire_truck", "Fire truck"),
+    ("edge_plate_robber", "Robber"),
 ]
 TO_LOOK_AT = [
     ("crash", "Crash A"),
     ("crash_b", "Crash B"),
     ("loud", "Loud machine"),
-    ("edge_plate_fire_truck", "Fire truck"),
-    ("edge_plate_robber", "Robber"),
 ]
 # The three dogs beside each other.
 DOGS = [("dog", "Sitting (approved)"), ("dog_leash", "On its leash"), ("dog_loose", "Without a leash")]
@@ -42,8 +42,6 @@ BEFORE = "f539b1f7c951d926605ad70e31cc6519b53517c2"
 AS_THEY_WERE = [
     ("crash", "Crash"),
     ("loud", "Loud machine"),
-    ("edge_plate_fire_truck", "Fire truck"),
-    ("edge_plate_robber", "Robber"),
 ]
 
 
