@@ -811,9 +811,10 @@ under it would still be drawn there, so placement never counts it. The dog sent 
 and its long shadow drawn in, less and less over its first 32px. And **never nearer her than the
 view's half height** (`offscreen::min_boundary()`, 180px), the worst case `EventDef::validate()`
 checks a field against. So nothing of it is drawn on the frame it exists, and it comes into view the
-moment it moves toward her. The
-place is worked out so for every bearing and camera lead. `the-game/src/play/tests/no_pop_in.rs` walks and runs real
-days over eight bearings and asks that nothing that stands or drives appears in her picture.
+moment it moves toward her. The place is worked out so for every bearing and camera lead.
+`the-game/src/play/tests/no_pop_in.rs` walks and runs real days over eight bearings and asks that nothing that
+stands or drives appears in her picture, bar two breaks it lets by: a queued car that its queue's spacing pushes
+back into the picture, and a chaser who gave up, taken away in it.
 
 **The place makes sense for the thing.** *(PLAYTEST-145: "the spawn point follows her but must keep
 making sense. the firetruck needs to stay on the road traveling to the fire. the biker needs to stay
