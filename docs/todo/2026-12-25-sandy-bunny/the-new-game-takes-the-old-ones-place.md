@@ -2,9 +2,9 @@
 
 **Step 6 of the plan** ([plan.md](plan.md), sections 8, 11, 12 and 14).
 
-**What the player gets:** the normal address shows the new game, and their run in progress is carried over, if that works (step 4 tries it). The old game stays at `/old/` until they let it go.
+**What the player gets:** one game to work on, and with it the changes they asked for and that waited. The old game stays at `/old/`, built from its tag, until they let it go.
 
-**What it is:** `/rc/` is the new game, and `/` becomes it with a release, which waits for the player's word (`tools/root-release.txt`). The old save is read once: the release of the old game at the normal address writes its save in format 1, the candidate at `/rc/` in format 7, and the new game reads format 7. So a run at today's `/rc/` goes on and one at today's normal address starts anew in the new game, as with every version that builds the cities differently. The documents land that no longer name the old game's files. Then `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own.
+**What it is:** once the new game is released ([before-the-front-address.md](before-the-front-address.md)) and nobody would take the switch back, `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own. The skills about how to work here and `CLAUDE.md` turn to the new game alone with it: draft pull request #3074 has them ready.
 
 **What is still to do in the code:**
 
@@ -19,7 +19,7 @@
 - **`tools/dead_code.py`** is cut to its `tools` look, which reads Python and shell and stays; its other five looks read `src/`. The cut takes out its use of `tools/check_test_only_members.py` and its refusal of a root without `src/`.
 - **`tools/compare-bakes.py`** goes: the two bakes are laid side by side in `docs/evidence/sandy-bunny-the-two-bakes-side-by-side-2026-12-28/`.
 
-**What has to be there before Godot leaves:** the rest of the tools and the documents. Among them is the recording of a run and of the trailer, an entry of its own (minty-moose). The bake of the drawn pictures without it, the preview of an SVG, and playing and photographing the new game (`tools/game.sh serve`, `shot` and `burst`) are there.
+**What has to be there before Godot leaves:** the last comparisons ([the-last-comparisons-with-the-old-game.md](the-last-comparisons-with-the-old-game.md)), and the recording of a run and of the trailer, an entry of its own (minty-moose). The bake of the drawn pictures without it, the preview of an SVG, and playing and photographing the new game (`tools/game.sh serve`, `shot` and `burst`) are there.
 
 **Right after it, the pull requests that waited** ("need to update the PRs later for after the migration", inbox #2897 in calm-ibis), each brought up to date for the new game:
 - #2640, touching any moving car ends the day, but at its back (speckled-wombat);
@@ -29,4 +29,4 @@
 
 Then the entries that wait with the line `after: 2026-12-25-sandy-bunny`, by their bands.
 
-**Done when** the player has said that the new game takes the place, both addresses show it, and nothing in the repository starts Godot.
+**Done when** nothing in the repository starts Godot, and the four pull requests are taken up.

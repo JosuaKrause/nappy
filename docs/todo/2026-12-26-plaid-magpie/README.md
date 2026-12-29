@@ -2,7 +2,7 @@ priority: next
 
 # plaid-magpie — What the first page of the new game leaves open · filed 2026-12-26
 
-**Found by reviews and by the builder of the page, not the player's words** (review 6518637269 of pull request #2970, the first page of the new game; review 6518556581 of #2959, the first look at it, and that pull request's description). This is work of its own beside sandy-bunny (the move to Rust), whose step 1 (the record sandy-bunny-cozy-newt) and item for step 3 it follows.
+**Found by reviews and by the builder of the page, not the player's words** (review 6518637269 of pull request #2970, the first page of the new game; review 6518556581 of #2959, the first look at it, and that pull request's description). This is work of its own beside sandy-bunny (the move to Rust), whose step 1 (the record sandy-bunny-cozy-newt) it follows.
 
 **The band `next`** is the filer's proposal.
 

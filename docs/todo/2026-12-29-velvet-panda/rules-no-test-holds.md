@@ -13,4 +13,6 @@ Each is right today. A fault planted there passed every test, or a builder or re
 
 **The last night** (review of #3047): "Escape the building" and "Escape the city" are said once she walks. Said already behind the brief, they would be gone for whoever reads it for a few seconds; the test goes through the brief at once (`front.rs`).
 
+**How often each thought comes** (review of #3073): what each thought teaches and how often one goes up are the player's rules (inbox #2066 in velvet-kestrel, inbox #2578 in plush-magpie), and nothing counts the thoughts over all fourteen days.
+
 **Staged scenes** (review of #3059): a dog held on its spot is still there after a long walk (`is_held` in `scene-recipes/src/play.rs`), and a scene that is a stretch of street has no walls of the world beside its own.

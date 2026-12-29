@@ -402,9 +402,9 @@ names to the old game's answers. What differs is where it is switched on and one
 | Count | When |
 |---|---|
 | `nappy-fault-save-not-kept` | The browser did not keep a write or a deletion of the save, which the save's symbol shows too |
-| `nappy-fault-save-broken` | The page's own save is there and is no save |
+| `nappy-fault-save-broken` | The page's own save is there and is no save, or holds a number no game writes |
 | `nappy-fault-old-save-did-not-come` | The page looked for a run of the old game's and the browser did not say whether there is one: it has no database for the page, one of another shape, or gave no answer within five seconds |
-| `nappy-fault-old-save-broken` | The old game's file is there and is no save |
+| `nappy-fault-old-save-broken` | The old game's file is there and is no save, or holds a number no game writes |
 
   No old game in the browser is no fault, nor is a save of another format, which the old game drops without a word too.
 
@@ -1213,8 +1213,9 @@ A start that builds no city (an escape resumed in its building) shows the second
 figures are the first start's of a page: a reload of the game's scene reads no clock.
 
 The new game's title stands before all pictures of the day are there, and they come behind it. Its second
-figure is the first picture from which nothing is waited for any more, all that can show up on the day being
-there; its line comes with that picture, and one who presses before it does not see it.
+figure is the first picture from which nothing is waited for any more: all that can show up on the day is there,
+or nothing has arrived for 20 s and the day begins without what is still missing. Its line comes with that
+picture, and one who presses before it does not see it.
 
 The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
 the download (the bytes the page, the engine and the game's file came as, the seconds until the last

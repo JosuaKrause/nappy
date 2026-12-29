@@ -592,6 +592,27 @@ fn the_first_day_comes_from_the_title_over_the_park_to_her_door() {
     );
 }
 
+/// Escape is a press like any other while the shot runs: the first cuts to her door, the second has her out of it, and
+/// neither opens a pause. The next one does.
+#[test]
+fn escape_cuts_the_opening_shot_and_opens_no_pause() {
+    let (mut page, mut desk) = at_the_title("");
+    let door = her(&page);
+    let is_far = |page: &Page| play_of(page).view(0.0).center.distance_to(door) > 200.0;
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    assert!(is_far(&page));
+    desk.press(&mut page, Key::Escape);
+    assert!(!is_far(&page), "the view is on her door");
+    assert!(!is_walked(&page));
+    desk.press(&mut page, Key::Escape);
+    assert!(is_walked(&page), "she is the player's at once");
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(page.front.stands(), Stands::Nothing, "no pause by a skip");
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+}
+
 /// As in the old game: the summary of a won day is paused by Escape, and not by leaving the window. The baby sleeps as the day
 /// begins at her door, which wins it before any step.
 #[test]

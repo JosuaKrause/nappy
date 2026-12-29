@@ -455,14 +455,26 @@ fn a_text_that_is_no_save_begins_a_new_run() {
     }
 }
 
-/// Or written by hand. A day no run has is taken as it stands, as the old game takes it, and stops no page.
+/// Or changed by hand. A day no run has, or more nerves, begins a new run in turn.
 #[test]
-fn a_save_of_a_day_no_run_has_stops_no_page() {
-    for (day, nerves) in [(99, 3), (0, 3), (-4, 3), (5, 0), (5, 600)] {
+fn a_save_with_a_number_no_run_has_begins_a_new_run() {
+    const NEVER: i64 = 1_000_000_000_000_000_000;
+    for (day, nerves) in [(99, 3), (0, 3), (NEVER, 3), (5, 600), (5, NEVER)] {
         let text = file_text(&a_run(day, nerves, false), Walk::Day, "v1");
         let (mut page, mut desk) = lying_in_the_store(&text);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(stands(&page), (1, ALL), "day {day}, {nerves} nerves");
+        assert!(asks_for_the_mode(&page));
         walks_out(&mut page, &mut desk);
     }
+}
+
+/// None left is one the last nerve can leave, and stops no page.
+#[test]
+fn a_save_with_no_nerve_left_stops_no_page() {
+    let text = file_text(&a_run(5, 0, false), Walk::Day, "v1");
+    let (mut page, mut desk) = lying_in_the_store(&text);
+    walks_out(&mut page, &mut desk);
 }
 
 /// The same as the released page has it, which may count.
