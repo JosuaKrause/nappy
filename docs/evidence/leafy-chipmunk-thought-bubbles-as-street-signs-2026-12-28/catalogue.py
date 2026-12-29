@@ -36,7 +36,12 @@ TO_LOOK_AT = [
     ("crash", "Crash A"),
     ("crash_b", "Crash B"),
 ]
-BIRDS = [("birds", "Birds A"), ("birds_arcs", "Birds B: two arcs"), ("birds_above", "Birds C: from above")]
+BIRDS = [
+    ("birds", "Birds A"),
+    ("birds_arcs", "Birds B: two arcs"),
+    ("bird_arcs", "Birds B1: only one"),
+    ("birds_above", "Birds C: from above"),
+]
 # The same ones as they were shown the time before, at this commit.
 BEFORE = "f539b1f7c951d926605ad70e31cc6519b53517c2"
 AS_THEY_WERE = [

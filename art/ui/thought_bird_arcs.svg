@@ -1,0 +1,7 @@
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A bird that flies up: one, of two arcs. To choose from, beside thought_birds.svg.
+     Canvas 110x99, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
+  <path transform="translate(30 37) scale(1.55)" d="M-10 .6 C-7.6 -4.6 -2.6 -5 0 -.6 C2.6 -5 7.6 -4.6 10 .6 C7 -2.4 2.8 -1.6 0 3.2 C-2.8 -1.6 -7 -2.4 -10 .6 Z" fill="#1b1920"/>
+</svg>

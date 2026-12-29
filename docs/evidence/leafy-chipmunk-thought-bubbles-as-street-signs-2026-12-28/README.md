@@ -85,7 +85,7 @@ each with the pictogram of what comes, turned the way it comes:
 - **B**, `edge-b-*.webp`: the badge as `game/crates/screens/src/badges.rs` draws it today, by its own numbers: the dark round, its
   colored ring and pointer. The pictogram takes the place of the thing's picture, as large as that is, and is white, since
   black is lost on the dark round.
-- **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" with "a gap between warning and object". Where the
+- **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" with "a gap between warning and object". **This is the one the player chose**: "off screen with the gap looks good" (inbox #3062). Where the
   thing comes from above, the pointer is there and the sign stands under the badge.
 
 In A1, A2 and C everything is laid at three quarters of its drawn size (`SIZE` in `edge.py`), so the sign is 45 by 41 px of the world with its edge, where the badge is a round of 25,
@@ -149,7 +149,7 @@ are laid. `for_the_reviewer.py` composes the second and the third from the old b
 and `beside_the_references.py` the first.
 
 **The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small; under a line the new ones, which wait for a yes or no:
-the crash in two versions; the birds in three versions, two arcs each and one seen from above beside the first ("can you put all three next to each other?", inbox #3062); and last
+the crash in two versions; the birds in four versions: the first, three of two arcs each, one of two arcs ("can we do birds B with only one to compare to?") and one seen from above ("can you put all three next to each other?", inbox #3062); and last
 the new ones as they were before. Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
 
