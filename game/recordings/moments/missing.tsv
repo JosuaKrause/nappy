@@ -1,0 +1,70 @@
+# The moments of ../moments.tsv no compared walk comes to, those first in which a fault would hurt a player most.
+# weight: `day`, a day could be lost or won wrongly; `seen`, she would see it wrongly; `log`, only a warning nobody sees begin, or a word of the log.
+# how: what a player does to come to it. `count.sh compared` prints these lines, and says which are met by now.
+moment	weight	how
+lose_to_unmarked_van	day	from day 8 on she steps onto the road right before the unmarked van as it drives up
+lose_to_vans_man	day	from day 10 on, four tasks done, she stands still while the unmarked van stops and its man runs at her
+lose_to_task_guard	day	day 13: the mark read, she walks up to the guard who waits by the roadblock and not to the roadblock itself
+lose_to_reversing_lorry	day	she walks behind a lorry that backs over the sidewalk
+lose_to_firefight	day	day 13: she walks into the shooting at a crossing
+lose_to_policeman_giving_chase	day	on days 4 to 8 she tears posters until a policeman is sent, and stands still
+lose_crying_crowd	day	her meter nearly full, she bumps into people until the baby cries
+lose_crying_traffic	day	her meter nearly full, she stands beside the main road until the baby cries
+task_2_failed	day	day 6: the mark read, she keeps away until the man who shouts has gone
+task_boom_guard	day	day 9: the mark read, she crosses the district's door under the raised boom and stays across
+carried_given_back	day	a day on which something was used up for the run (day 3's fire, day 13's shooting) is lost after it, and walked again
+row_task_guard_warning	seen	day 13: the mark read, she comes within the guard's sight before the task is done
+row_task_guard_active	seen	and stays there
+row_task_guard_leaving	seen	and outruns him
+task_roadblock_guard_warns	seen	day 13: the roadblock done while its guard stands in her sight
+does_door_queue	seen	day 10: she follows the neighbor on his way to work to the hut he queues at
+row_neighbor_parked	seen	day 10: she stands by until the warned neighbor is where he goes
+row_policeman_giving_chase_active	seen	on days 4 to 8 she tears posters until a policeman is sent
+row_policeman_giving_chase_leaving	seen	and outruns him
+row_masked_pursuer_leaving	seen	in the escape's stairs she is out of the masked man's way until he is gone
+row_police_patrol_leaving	seen	she watches a patrol car drive on out of the picture
+row_military_convoy_leaving	seen	day 13: she lets the convoy pass and watches it go
+row_schoolchildren_leaving	seen	she watches the schoolchildren go
+row_street_chase_leaving	seen	she watches a robber and the policeman behind him run out of the picture
+row_cyclist_leaving	seen	she steps out of a cyclist's way and watches him go
+row_pelican_leaving	seen	she steps out of the way of the pelican on its bicycle and watches it go
+row_abduction_leaving	seen	she watches the unmarked van drive off once its man is back in it
+row_roadblock_spent	seen	from day 10 on she outruns a roadblock's guard and comes back to the barrier
+row_closing_roadblock_active	seen	she walks past a roadblock that is being set up
+row_closing_roadblock_spent	seen	she outruns its guard and comes back to the barrier
+row_poster_crew_square_active	seen	from day 4 on she crosses a square whose column is being pasted, which few days have
+row_curfew_announce_active	seen	from day 6 on she walks past a loudspeaker van
+row_firefight_active	seen	day 13: she comes near the shooting
+row_fallen_tree_active	seen	she stands before a street a fallen tree seals
+row_works_fence_active	seen	she stands before a street a works fence seals
+closure_collapsed	seen	on days 12 to 14 she comes to a street shut by a fallen front
+closure_crane	seen	on day 1 she comes to the street the crane stands in
+her_slides_event	seen	she walks on at a slant along something an event has put on the sidewalk
+her_on_quiet_square	seen	she walks over a quiet square
+her_on_spoiled	seen	she walks over ground that is a calm area no more
+does_seen_warning	seen	day 2: the first dog walker begins to bark once she sees him
+hint_turn_here	seen	day 1: she walks straight on where the laid way turns
+hint_shut_way	seen	day 2: she turns into a shut street off the laid way
+row_burning_building_warning	log	she looks at the house in the second in which it catches fire
+row_firefight_warning	log	day 13: the shooting begins with her near
+row_dog_walker_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_delivery_van_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_busker_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_ice_cream_van_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_food_cart_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_reversing_lorry_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_chatting_mother_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_poster_crew_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_poster_crew_square_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_loudspeaker_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_curfew_announce_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_closing_roadblock_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_night_raid_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_barricade_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_protest_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_fallen_tree_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_skip_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_scaffolding_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_collapsed_frontage_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_works_fence_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes
+row_lane_crater_warning	log	it stands where she sees it in its first seconds in the city: it is put down out of her sight, and its warning is over when she comes

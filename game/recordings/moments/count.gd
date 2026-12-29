@@ -31,6 +31,9 @@ extends Node
 ## Here a state is only read; what is said of it is said by `signs.gd`, beside this file. `count.sh check` tries the
 ## column `not_by` of the list: for each moment one case in which it must not come (`_check_the_signs()`).
 ##
+## **It can look on beside another recorder too** (`look_on()`), which plays the game itself: so the walks both games are
+## compared on are counted as they were recorded (`count.sh compared`).
+##
 ## **It only reads, but for the machine's clock.** A private variable is read by `get()`. What the game
 ## does by the time a machine takes would make two runs of one walk differ, so those clocks stand
 ## (`_stop_the_clocks()`): the budget of the work ahead of her, that of the scenery made ready round her,
@@ -77,6 +80,9 @@ static var _at_dawn := {}
 static var _at_the_end := {}
 
 var _main: MainScript
+## Where a recorder plays the game and this only looks on: the path to write beside, and the step of its walk.
+var _beside := ""
+var _step_of_the_walk := Callable()
 ## The escape section she is in (`DaySpec.Section`), 0 on a day.
 var _section := 0
 var _cap := 0
@@ -122,8 +128,8 @@ class Heard extends "res://tests/recording_log.gd":
 
 	## Overrides Telemetry.note.
 	func note(kind: String, text: String) -> void:
-		if is_active() and kind not in TIMED_KINDS:
-			tell.call("log:%s %s" % [kind, text])
+		if is_active():
+			tell.call(kind, text)
 
 
 func _ready() -> void:
@@ -133,6 +139,9 @@ func _ready() -> void:
 		_check_the_signs()
 		return
 	_open_the_answers()
+	if _beside != "":
+		_listen()
+		return
 	_cap = OS.get_environment("MOMENTS_STEPS").to_int()
 	var from_log := OS.get_environment("MOMENTS_LOG")
 	if from_log != "":
@@ -142,11 +151,37 @@ func _ready() -> void:
 	_listen()
 	get_tree().node_added.connect(_stop_the_clocks)
 	var heard := Heard.new()
-	heard.tell = _see
+	heard.tell = hear_the_log
 	heard.begin_run(0)
 	_main = MAIN.instantiate() as MainScript
 	_main.use_run_log(heard)
 	add_child(_main)
+
+
+## Counts what comes in `main`, which somebody else plays and whose clocks he stops: the answers are written beside `path`,
+## with the step `step` gives. Asked before this is in the tree.
+func look_on(main: MainScript, path: String, step: Callable) -> void:
+	_main = main
+	_beside = path
+	_step_of_the_walk = step
+
+
+## Takes up what stood at the dawn and the end of the walk before, from the `.stands.json` written of it, for a walk begun
+## on the run that one left: the morning finds it as one that comes up in the same sitting does. An empty path is none.
+func goes_on_from(path: String) -> void:
+	if path.is_empty():
+		return
+	var stood: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_walked_day = roundi(stood["day"] as float)
+	_ended = roundi(stood["ended"] as float)
+	_at_dawn = stood["dawn"]
+	_at_the_end = stood["end"]
+
+
+## A line of the run log.
+func hear_the_log(kind: String, text: String) -> void:
+	if kind not in TIMED_KINDS:
+		_see("log:%s %s" % [kind, text])
 
 
 ## Takes the machine's time out of what `node`, just added, decides by it: with a clock that stands no
@@ -198,7 +233,7 @@ func _open_the_answers() -> void:
 	if _unmet.is_empty():
 		get_tree().quit(2)
 		return
-	var out := OS.get_environment("MOMENTS_OUT")
+	var out := _beside if _beside != "" else OS.get_environment("MOMENTS_OUT")
 	if out == "":
 		out = "user://moments"
 	_met_file = FileAccess.open(out + ".met.tsv", FileAccess.WRITE)
@@ -356,6 +391,9 @@ func _heard(signal_name: String, arguments: Array) -> void:
 		var result: int = arguments[1]
 		_ended = result
 		_at_the_end = _what_stands()
+		if _beside != "":
+			var stood := FileAccess.open(_beside + ".stands.json", FileAccess.WRITE)
+			stood.store_line(JSON.stringify({"day": arguments[0], "ended": result, "dawn": _at_dawn, "end": _at_the_end}))
 	if not _is_walking and signal_name not in TOLD_BETWEEN_WALKS:
 		return
 	var words := PackedStringArray()
@@ -380,7 +418,7 @@ func _heard(signal_name: String, arguments: Array) -> void:
 func _physics_process(_delta: float) -> void:
 	if _main == null:
 		return
-	_step += 1
+	_step = _step_of_the_walk.call() if _step_of_the_walk.is_valid() else _step + 1
 	var lock: RigLock = _main.get("_rig_lock") as RigLock
 	if lock != null:
 		lock.set("_quit_deadline_msec", 0)
@@ -438,7 +476,7 @@ func _physics_process(_delta: float) -> void:
 func _what_stands() -> Dictionary:
 	var run: RunState = _main.get("_run") as RunState
 	return {"nerves": run.header().nerves(), "tasks": run.resistance().progress(),
-			"spent": var_to_str(run.attempt_spend().to_data())}
+			"spent": JSON.stringify(JSON.parse_string(JSON.stringify(run.attempt_spend().to_data())))}
 
 
 ## Says once at the first step of a walk after another what it finds of the one before.
@@ -568,8 +606,6 @@ static func _is_in_sight(instance: EventInstance, view: VisibleView) -> bool:
 
 
 func _ask_about_events(events: EventManager, at: Vector2, view: VisibleView) -> void:
-	var baby: Baby = _main.get("_baby") as Baby
-	var incoming := baby.last_frame_incoming() if baby != null and is_instance_valid(baby) else 0.0
 	# A badge whose thing is not in the world yet is its warning.
 	var warned_of := _badges_up.duplicate()
 	for instance: EventInstance in events.instances():
@@ -588,7 +624,7 @@ func _ask_about_events(events: EventManager, at: Vector2, view: VisibleView) -> 
 		_see_all(Signs.event({"id": named, "phase": phase, "in_sight": in_sight, "heard": hears, "badge": has_a_badge,
 				"section": _section}))
 		if hears:
-			_see_all(Signs.baby({"state": "", "hears": instance.row_id(), "incoming": incoming,
+			_see_all(Signs.baby({"state": "", "hears": instance.row_id(), "incoming": instance.source().contribution_at(at),
 					"fed_by_others": true}))
 		if hears or in_sight:
 			_ask_what_it_does(instance, phase)

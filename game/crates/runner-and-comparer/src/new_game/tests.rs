@@ -19,16 +19,24 @@ fn a_flag_nobody_reads_is_refused_by_its_name() {
     assert_eq!((config.nerves_override(), config.tasks_override()), (2, 4));
     assert_eq!(config.meters_override(), Vec2::new(60.0, 10.0));
     assert!(query.starts_with("seed=7&day=9&hard&"));
-    for unread in ["force", "spawn", "pelican", "chargers", "skip"] {
+    for unread in ["spawn", "chargers", "skip"] {
         let why = settings_of(&format!("--seed 7 --{unread} word --day 2")).err();
         let why = why.unwrap_or_else(|| panic!("--{unread} is let pass"));
         assert!(why.contains(&format!("--{unread}")), "{why}");
     }
     let a_script = "--seed 7 --day 12 --screenshot unused.png --after 100 --walk 2.2s0.38w";
     assert!(settings_of(a_script).is_ok(), "a walk by a script of keys");
-    let two = settings_of("--spikes --seed 7 --force cat 2").err();
+    let two = settings_of("--spikes --seed 7 --spawn alley").err();
     let two = two.expect("neither is read");
-    assert!(two.contains("--spikes, --force"), "{two}");
+    assert!(two.contains("--spikes, --spawn"), "{two}");
+}
+
+/// What is sent at her by a flag comes in the new game too.
+#[test]
+fn what_a_flag_sends_at_her_is_read() {
+    let (config, _) = settings_of("--seed 7 --day 4 --force cyclist 6 --pelican").expect("read");
+    assert_eq!((config.forced_row(), config.forced_interval()), ("cyclist", 6.0));
+    assert!(config.draws_cyclists_as_the_pelican());
 }
 
 /// The last night is asked for with the part she begins in, or without.

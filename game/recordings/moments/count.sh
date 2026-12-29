@@ -7,6 +7,8 @@
 #   game/recordings/moments/count.sh log FOLDER NAME RUNLOG                  # one run log, without the game
 #   game/recordings/moments/count.sh summary FOLDER   # merge what FOLDER holds
 #   game/recordings/moments/count.sh claims FOLDER    # hold what walks.tsv says each walk meets against FOLDER
+#   game/recordings/moments/count.sh compared FOLDER RECORDINGS [NAME...]   # every walk both games are compared on, step by
+#       step: how many moments they meet, which they do not, and what would meet it (compared.py; `compared --help`)
 #   game/recordings/moments/count.sh check            # try each moment's sign on the case in which it must not come
 #
 # STEPS is the number of physics steps (30 a second, 60 in a scene recipe) after which the game is quit; 0 lets
@@ -25,13 +27,14 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,19s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,21s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 die() { echo "count.sh: $1" >&2; usage >&2; exit 2; }
 
 # The walks that stand as `walked`, one a line: name, steps, how.
 walked() { awk -F'\t' '/^#/ { next } !cols { for (i = 1; i <= NF; i++) at[$i] = i; cols = 1; next }
     $at["stands"] == "walked" { print $at["walk"] "\t" $at["steps"] "\t" $at["how"] }' "$walks"; }
 
+if [[ "${1:-}" == compared ]]; then exec "$here/compared.py" "${@:2}"; fi
 for word in "$@"; do
     [[ "$word" == --help || "$word" == -h ]] && { usage; exit 0; }
 done

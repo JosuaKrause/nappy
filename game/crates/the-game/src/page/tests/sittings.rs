@@ -78,6 +78,7 @@ fn pressed(word: &str) -> ScreenInput {
         "Up" => Key::Up,
         "Down" => Key::Down,
         "H" => Key::Sign('H'),
+        "R" => Key::Sign('R'),
         other => panic!("no such key: {other}"),
     };
     key(named, word.starts_with('+'))
@@ -518,5 +519,19 @@ fn a_run_back_at_its_checkpoint_goes_on_as_the_old_games_does() {
 #[test]
 fn a_hard_run_closed_twice_ends_as_the_old_games_does() {
     let found = differing("hard", &[(AT_REST, 81, 1)]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The first day stopped by the pause and begun again from there: the title, and a new run walked into.
+#[test]
+fn a_run_begun_again_in_the_pause_is_the_old_games_from_the_title_on() {
+    let found = differing("begun-again", &[]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The last night won with nothing done for the resistance: the ending that is neither good nor bad, and what follows it.
+#[test]
+fn the_last_night_without_a_task_ends_the_run_as_in_the_old_game() {
+    let found = differing("the-last-night", &[]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
