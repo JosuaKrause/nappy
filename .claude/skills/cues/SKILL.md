@@ -32,7 +32,7 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   with it off (see "Proposed, not asked for" for how sound counts).
 - **A thought bubble is a cloud with a street sign in it and at most one more beside that, and holds no "!", no caret, no
   ring and no words**: a red rim says keep away, blue says a good place or what to do, brown says a place worth a look
-  (inbox #3056 in mossy-elk; inbox #3062), and its second
+  (inbox #3056 in mossy-elk; inbox #3062 in amber-hedgehog), and its second
   channel is her thought in words on the HUD while the cloud stands, except while the run lesson
   holds the line of text, when the cloud stands alone (below).
 
@@ -73,7 +73,7 @@ since it is a warning put up before its thing exists.
   whole of its warning, pointing at where it will come from, then carried on to the thing until
   any of it is in sight (`VisibleView`) or it is gone (minty-dolphin #852), carrying what is coming, a
   white pictogram where one is drawn and else its own silhouette, so it says *what* is coming, with a small yellow warning sign that
-  flashes over it and says *that* something is (inbox #3062); **a charger already in
+  flashes over it and says *that* something is (inbox #3062 in amber-hedgehog); **a charger already in
   the world never carries one, wherever its charge begins**: only an off-screen charger has a
   badge, and an on-screen one warns in her view instead (velvet-marten #699, #705;
   bouncy-owl #1774); nothing in the world is measured for one — **for the things that telegraph**: a thing telegraphs
@@ -306,7 +306,7 @@ however far the camera leads her, so that it never lies over them, and every lin
 
 The bubble over her (`ThoughtLook` in the game in Rust, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
-shape and colour, holding **street signs, by the rules of the street** (inbox #3056 in mossy-elk; inbox #3062):
+shape and colour, holding **street signs, by the rules of the street** (inbox #3056 in mossy-elk; inbox #3062 in amber-hedgehog):
 
 - **A red rim is danger, keep away**, the triangle round whatever is loud; a red round with a bar is a street that is shut,
   whatever shuts it. Neither needs a second sign.
@@ -315,15 +315,15 @@ shape and colour, holding **street signs, by the rules of the street** (inbox #3
 - **An action is a sign of its own, beside the thing's and never on it** (inbox #3053 in mossy-elk), to its left where
   its arrow points left: the straight arrow for a way walked on (across the street, the route's next step), the U-turn arrow for a way back, the arrow of a turn where
   the tutorial's route leaves a blocked street, and the question mark for *go and look*. A cloud holds one action at most.
-- **One sign for each kind of thing**, so that it is learned once: every dog has the same (inbox #3062), and one crossing is on every street.
-- **Straight strokes in a sign are a clear source, somebody who shouts or barks; arcs are general noise** (inbox #3062).
+- **One sign for each kind of thing**, so that it is learned once: every dog has the same (inbox #3062 in amber-hedgehog), and one crossing is on every street.
+- **Straight strokes in a sign are a clear source, somebody who shouts or barks; arcs are general noise** (inbox #3062 in amber-hedgehog).
 - **A sign is laid at the one size it was judged at and never squeezed**; the cloud is the one that fits, round one sign or round two.
 - **A cloud is whole in the picture and never lies over her or under the clock**: with no room over her it comes down beside her in one soft
-  movement, on a side chosen as it goes up, and its dots still lead to her head. A picture of a new cue over her is taken after a long walk down the screen too, where the
+  movement and goes back over her as softly, on a side chosen once as it goes up and kept whatever changes in it, and its dots still lead to her head. A picture of a new cue over her is taken after a long walk down the screen too, where the
   camera leaves the least room.
 
 A row says which sign shows it (`ThoughtSpec::shown_by()`), a hint about no thing has its own (`hints/src/pictures.rs`), and `ActionSign` (`ports`) is what to do.
-**What the player has approved is not redrawn, and a sign they have not chosen is not put in** (inbox #3062): the loud vans are shown as the street
+**What the player has approved is not redrawn, and a sign they have not chosen is not put in** (inbox #3062 in amber-hedgehog): the loud vans are shown as the street
 draws them, in the small cloud with the small marks such a picture had, until their sign is chosen, and the cyclist's sign waits for a thought that raises it.
 **A thing to cross for** ("That dog is barking. I'll cross the street.") carries the straight arrow,
 pointing across its street to the far sidewalk, or the U-turn arrow where that sidewalk lies behind the way she
@@ -389,13 +389,13 @@ wins it, so a second one inside a cloud would be a second exclamation that means
 No caret inside it: a caret is a claim about a moment, raised and lowered each frame by its own
 entity's projection, and a copy in a bubble that stands for seconds claims a moment that has passed.
 No ring. The cloud itself is one and paper-white, since it is what makes every bubble a hint; the color is the signs' alone. No sound
-stroke stands up over a head, which reads as anger (inbox #3062). A sign in the cloud is never drawn over a thing in the street, and no cue
+stroke stands up over a head, which reads as anger (inbox #3062 in amber-hedgehog). A sign in the cloud is never drawn over a thing in the street, and no cue
 over a thing takes a sign's shape.
 
-**The yellow sign belongs to the screen's edge** (inbox #3062): a triangle with an exclamation mark, small, over the badge with a gap between the two
+**The yellow sign belongs to the screen's edge** (inbox #3062 in amber-hedgehog): a triangle with an exclamation mark, small, over the badge with a gap between the two
 (under it where the thing comes from above), flashing half a second on and three tenths off by the seconds of play, while the badge stays steady. It says that something is coming, and the badge
 says what, from where and how bad it is, in amber or dark red. It is in no bubble and over nobody's head, and nothing at the edge says how far off a
-thing is (inbox #3062). What comes is a pictogram and not the game's own picture; those not drawn yet, all but the fire truck and the robber, keep their picture.
+thing is (inbox #3062 in amber-hedgehog). What comes is a pictogram and not the game's own picture; those not drawn yet, all but the fire truck and the robber, keep their picture.
 
 **Each sign is an image file under `art/ui/`, never drawn in code.** A new sign is a new symbol: it joins the bubble's row and is a
 design decision.
@@ -590,18 +590,21 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 - **How a sign is drawn, and what of the bubbles is the builder's** (the entry leafy-chipmunk): street signs are the style and
   their rules hold, a red rim for danger and what to avoid, blue for what is good, and an arrow is an arrow sign of its own
-  beside the thing's (inbox #3056 in mossy-elk); brown is a place of interest, as the US manual of road signs has it. A figure's symbol (which it is, its stance, how it is
-  simplified) is looked up in the table of German signs, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
-  or of US ones, https://en.wikipedia.org/wiki/Road_signs_in_the_United_States, and **its real outline is taken over from a file marked public
-  domain, never drawn by eye or from memory** (inbox #3062; `take_over.py` beside `draw.py` does it); only what the size or a rule of the set needs is changed, and the
-  README there says what and why, and which symbols have no reference. The style and the colors stay the set's own, since the player's references are meant for
-  the symbols (inbox #3062). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
-  widths** (inbox #3062), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`:
+  beside the thing's (inbox #3056 in mossy-elk); brown is a place of interest, as the US manual of road signs has it. **A symbol is looked up before it is
+  drawn, and nothing of an official sign is guessed** (inbox #3062 in amber-hedgehog): in the table of German signs, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
+  or of US ones, https://en.wikipedia.org/wiki/Road_signs_in_the_United_States. **A sign that is there is not forced on everything** (the same note, the later word): it is used
+  where it reads well, small and blurred too, and shows the right thing. Then its outline is taken over from a file marked public domain (`take_over.py` beside
+  `draw.py`), with only what the size or a rule of the set needs changed. Where none does, the drawing is the set's own and the README there says so, as it
+  does of the crash, the guardhouse, the loudspeaker, the fire truck and the robber. **What the player has approved is not redrawn to match a sign**, ours or taken over
+  (**playtest-feedback**, "A change shows both versions, and what is approved stays"). That the outline is taken over point for point and only from a file in the
+  public domain is the builder's reading of their words that the signs should be public and the references used. The style and the colors stay the set's own, since the player's references are meant for
+  the symbols (inbox #3062 in amber-hedgehog). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
+  widths** (inbox #3062 in amber-hedgehog), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`:
   **inside a sign there are two widths, the finer for details** (a leash, a bark, an arc of sound), since a line that is too thick spoils a good
-  picture (inbox #3062); that the finer one is 2 world px, the thinnest that keeps its darkness on the smallest phone, is the builder's (`measure.py` there);
+  picture (inbox #3062 in amber-hedgehog); that the finer one is 2 world px, the thinnest that keeps its darkness on the smallest phone, is the builder's (`measure.py` there);
   a good place to go to (the park, home, the crosswalk, an open door) is a blue square. **Straight sound strokes say that somebody or
-  something shouts or barks, a clear source; arcs say general noise** (inbox #3062). The builder's picks, open to the player's overturn: that whatever shuts a street has one sign; that a thing to keep away from has no
-  second one; that the sign flashes 0.5 s on and 0.3 s off, which the player saw and liked (inbox #3062), all of them together, from the moment a badge goes up; that it goes under the badge as soon as the screen's
+  something shouts or barks, a clear source; arcs say general noise** (inbox #3062 in amber-hedgehog). The builder's picks, open to the player's overturn: that whatever shuts a street has one sign; that a thing to keep away from has no
+  second one; that the sign flashes 0.5 s on and 0.3 s off, which the player saw and liked (inbox #3062 in amber-hedgehog), all of them together, from the moment a badge goes up; that it goes under the badge as soon as the screen's
   top lines would be in its way and not only where the thing comes from straight above; that the mark over her stays beside it; and that home stands alone, since no arrow home is worked out in the game in Rust yet
   (the entry golden-kestrel). The number of "A small picture is judged small and blurred"
   (3 world px for a shape or a gap, 2 for a line) and that a plain light and a plain dark ground are looked at are the builder's.
