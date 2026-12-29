@@ -155,6 +155,9 @@ were at 98832c8e2, the crosswalk of then with the stripes of today, the two arro
 Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
 
+**The second U-turn arrow**, `art/ui/thought_turn_b.svg`: the one of Zeichen 272 has no wide head and is a hook when small, so this one is
+the same bend with the head the straight arrow has. It is ours; the player has both to choose from.
+
 **Both versions** (`both-*.webp`, made by `versions.py`): each settled sign that was drawn again, the earlier picture above
 today's. "Before" is the picture of 185f27fab2 that the player said yes to, and of 98832c8e2 for `both-cross-the-street.webp`.
 The player asked for it: "in general if you change something bring both versions up. also, normally you shouldn't change
