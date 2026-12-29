@@ -26,7 +26,8 @@ use crate::membership::{self, Group};
 use crate::outlines;
 use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
 use crate::page_cuts;
-use crate::picture::{Picture, write_png};
+use crate::page_limit;
+use crate::picture::{Picture, png_of, write_png};
 use crate::{shadow, svg, table};
 
 /// The empty border a cut picture keeps, where its canvas has one.
@@ -83,6 +84,7 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
         .map_err(|e| format!("no membership file at {}: {e}", list.display()))?;
     let groups = page_cuts::apply(root, membership::read(&text, svg_mode)?)?;
     inputs.add_members(root, &groups, svg_mode)?;
+    let groups = within_the_limit(root, groups, svg_mode)?;
     fs::create_dir_all(into).map_err(|e| format!("cannot create {}: {e}", into.display()))?;
     let earlier = earlier_pages(into);
     let files: Vec<String> = groups
@@ -129,6 +131,27 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
         remove(&into.join(format!("{gone}.png")))?;
     }
     Ok(done)
+}
+
+/// The pages with those over the limit laid on several (`page_limit.rs`).
+fn within_the_limit(
+    root: &Path,
+    groups: BTreeMap<String, Group>,
+    svg_mode: bool,
+) -> Result<BTreeMap<String, Group>, String> {
+    let Some(limit) = page_cuts::limit(root)? else {
+        return Ok(groups);
+    };
+    page_limit::split(
+        groups,
+        &limit,
+        &[composed::GROUP, outlines::GROUP],
+        |name, group| {
+            let (mut regions, mut traced) = (Map::new(), Map::new());
+            let (page, _) = bake_group(root, name, group, svg_mode, &mut regions, &mut traced)?;
+            png_of(page.width, page.height, page.color, &page.data).map(|png| png.len())
+        },
+    )
 }
 
 /// Where a file is written until the whole bake is made.

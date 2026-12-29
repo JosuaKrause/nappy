@@ -118,6 +118,16 @@ fetches nothing of a page it cannot show, and a run's first picture waits for no
 which the cuts leave nothing (`men`) is none of the new game's. A cut names the beginnings of paths, so a new picture in
 such a folder goes to its page by itself. The pictures keep their names and pixels.
 
+**A page over the limit lies on several sheets** (inbox #3107 in breezy-llama; `tools/bake-without-godot/src/page_limit.rs`), so
+that nobody waits for one large file alone. The same `cuts.json` names the limit, in bytes of the PNG the bake writes; the sheet
+the page fetches is about two thirds of that. The first sheet keeps the page's name and the next are `<page>-2`, `<page>-3`, so a
+page's own name has no `-` in it. **What belongs together is never taken apart**: a folder is one thing, a person with every pose
+and their long shadow, and has a sheet of its own where it is heavier than the limit. A folder that holds many things, the parts
+of the houses' fronts say, is named there as a kit with how many words of a picture's name its thing goes by; its things fill the
+sheets in the order of their names. Two pages stay whole: the ground, some of whose pictures are put together from others, and
+the buildings, whose outlines are read off them. So does a page by number, whose pictures share their colors. No code names a further
+sheet: a day asks for a page, and the start for a picture.
+
 **The pages are baked on demand and never committed.** `tools/game.sh page`, and so
 `tools/game.sh serve`, `shot` and `burst`, calls the wrapper first, so nothing has to be
 remembered. It compares the recorded hashes against the tree, and bakes only when a source has
@@ -174,10 +184,12 @@ Which walls a house may lose goes by the pictures there are (the crate `houses`)
 frame we need it"*, M171, the groups and the moments a page may load). The page asks for all a day can show
 before the day is walked (`game/crates/the-game/src/play/days_sheets.rs`, `game/crates/shell/src/sheets.rs`):
 
-- **Before there is a city** it asks for the sheets that are on nearly every picture of a street
-  (`FIRST_SHEETS`), the run's own parent with them.
+- **Before there is a city** it asks for the sheets that every title's street is drawn from (`FIRST_SHEETS`, and
+  `FIRST_PICTURES` for what lies on a further sheet of its page). That is a head start: what the title waits for is told by its
+  picture alone.
 - **Before the title** the street behind it is drawn from the first moment there is one, each picture in it as
-  soon as it is here, and people and cars move in it. The title waits for all that street draws, and then its words, its
+  soon as it is here, and people and cars move in it. The title waits for all that street draws and for nothing else, the run's
+  parent among what comes after it, since nobody walks there. Then its words, its
   buttons, the version and the page's own links come together. No press is heard before that. A page that opens on the walk itself is dark until the whole day is here.
 - **As a day dawns** it asks for everything that can show up on it: what stands in the street, the crane
   that shuts one among it, the looks of the events the plan has placed and of those that may still come,
