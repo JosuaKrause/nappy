@@ -94,11 +94,13 @@ smoke, a strip that begins again where it ends. The cut saves memory on the grap
 download, since empty canvas costs next to nothing in a compressed page.
 
 **The presentation mode is the bake's, and there is no other.** The default bake takes the
-illustrated PNG wherever one exists beside the SVG and agrees with it on size, the authored SVG's
-raster everywhere else, and direct PNG members in both modes. `tools/bake-atlases.sh --without-godot --svg`
-selects authored rasters for paired assets while retaining direct PNGs, which have no vector fallback.
-That is a custom local build: `tools/game.sh page` packs the default bake. A run cannot ask
-for the other mode, because the pixels on the page are the ones the build chose.
+illustrated PNG wherever one exists beside the SVG, the authored SVG's raster everywhere else, and
+direct PNG members in both modes. A PNG whose size is not its SVG's fails the bake by name rather
+than being quietly swapped for the SVG, since the game has no second copy to fall back to.
+`tools/bake-atlases.sh --without-godot --svg` selects authored rasters for paired assets while
+retaining direct PNGs, which have no vector fallback. That is a custom local build:
+`tools/game.sh page` packs the default bake. A run cannot ask for the other mode, because the
+pixels on the page are the ones the build chose.
 
 **And a page holds what its own mode draws.** A group in `membership.json` lists the pictures
 both bakes carry under `members` and the ones only one of them draws under `members_png` and
@@ -130,9 +132,9 @@ with no sheet fetched at all.
 ## Colors by number
 
 **A long loop of large pictures is held as numbers in place of colors.** The burst water main's water is 192 pictures as large as
-the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day. The graphics card holds every
-sheet in full color, four bytes a pixel, so a page by number takes as much there as any other. What stands still of it is one
-picture each, in its colors.
+the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day. They are numbers for the graphics
+card's memory, one byte a pixel in place of four. The new game does not have that gain yet: it uploads every sheet in full
+color, so there a page by number takes as much as any other. What stands still of it is one picture each, in its colors.
 
 - **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
   (`docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24/colors.py`). A half-clear edge is a color of its own.
@@ -185,6 +187,8 @@ before the day is walked (`game/crates/the-game/src/play/days_sheets.rs`, `game/
   them only where nothing has arrived for 20 s. The opening shot waits for the park's alone.
 - **Every picture names the sheets it draws from**, and the live events are looked over again every few
   pictures. A sheet the day does not need and no picture has named for half a minute is let go of.
+- **A day's sheets are held until the next day asks for its own**, so none that both days need is let go of
+  between them (PLAYTEST-109).
 
 **What is not here when it is drawn is left undrawn until it comes.** A sheet that does not come is asked
 for again and stops nothing; the run log says which one did not load.

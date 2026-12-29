@@ -118,7 +118,7 @@ They alone take `--press KEY SECONDS` and `--walk north|south|east|west|<script>
 | `--daylight SHARE` | Start the day with this share of its light and its clock left, `1` at dawn, `0.05` near dusk; with `--invincible` the light stays there |
 | `--day-length N` | Compress the day, for dusk and the timeout loss (also reachable on a release web build's own `?debug=1&daylength=N`) |
 | `--meters S E` | Seed the two meters, to screenshot a UI state (also reachable on a release web build's own `?debug=1&meters=S,E`) |
-| `--chargers W R` | A charger's warning of `W` seconds and every notice radius at `R` times the one its row is written with (also reachable on a release web build's own `?debug=1&chargers=W,R`). Only the developer readout reads it: every charger is played with the shipped timing |
+| `--chargers W R` | A charger's warning of `W` seconds and every notice radius at `R` times the one its row is written with (also reachable on a release web build's own `?debug=1&chargers=W,R`). It is for trying other numbers by playing them (inbox #834 in minty-dolphin), which the game does not do yet: only the developer readout reads it, and every charger is played with the shipped timing |
 | `--block WxD` | Lay the city out on blocks `W` tiles wide and `D` deep, 10 to 14 each way (the game's is `10x12`). This and the six flags below try the city's proportions by playing; they combine, `docs/CITY.md`, "The sizes are settings", has the ranges and three commands to try, and each is also reachable on a release web build's own `?debug=1&block=10x13` |
 | `--tile WxH` | A tile inside a block, `W` px wide and `H` high, each an even number from 28 to 48 (the game's is `32x32`) |
 | `--streets-up S,R` | A street running up the screen: sidewalks of `S` px and a road of `R` (the game's is `80,128`) |
@@ -161,8 +161,9 @@ The game does not act on these flags of the table yet, and the commands refuse t
 `--ground-mode`, `--polygon-shadows`, `--web`, `--screenshot`, `--after`, `--smooth-walk`, `--flee`,
 `--tap`, `--quit-when-still`, `--caption`, `--title-card`, `--recipe`, `--recipe-mode`,
 `--recipe-validate`, `--recipe-manifest` and `--recipe-draft`; `serve` refuses `--walk` and `--press`
-too. There is no recording of a walk as a video. Staged scenes are played by `tools/game.sh scenes`, see
-[Scene recipes](docs/SCENE_RECIPES.md).
+too. A walk recorded as a video, to watch a run (PLAYTEST-139 11), and a trailer rendered from the
+game (PLAYTEST-139 1) are wanted and are not there yet. Staged scenes are played by
+`tools/game.sh scenes`, see [Scene recipes](docs/SCENE_RECIPES.md).
 
 A web page opened with `?starttimes=1` shows the seconds from the page's opening until its city
 stood and until she could walk, with a button that saves them; it needs no `?debug=1`. See

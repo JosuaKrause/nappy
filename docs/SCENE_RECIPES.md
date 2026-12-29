@@ -27,12 +27,16 @@ with a status of 1; a word the command does not know ends it with 2 before anyth
 crate's tests play every scene of the repository to its end too (`tools/game.sh test scene-recipes`),
 so a change that moves where anything is at a given moment fails them.
 
-A scene is played by its script alone: it is not walked by hand, and no picture, recording or
-manifest is taken of it. The run is on the file's own `seed`, and it stops with the day's end.
+A scene is to be played both ways, by its script or by hand like the normal game (pebbly-bison), and
+pictured, with stills of the trailer's scenes (gentle-marten). The new game plays the script alone so
+far: a scene cannot be walked by hand yet, and no picture, recording or manifest is taken of it; the
+queue holds the first two as leafy-toad, a staged scene played by hand on the new page and pictured.
+The run is on the file's own `seed`, and it stops with the day's end.
 
 `playback.capture_at` names the moment of a scene a still of it would be taken at, 0.5 seconds by
 default and set for each scene on its own; events, traffic, animation and the camera advance together
-up to it. No trailer is recorded from the game.
+up to it. A trailer is to be rendered from these scenes (gray-otter; PLAYTEST-139 1) and is not
+recorded from the new game yet.
 
 A trailer scene walks through an excluded lead-in, so its first retained frame is already moving
 with a settled camera; its observations check what the cut shows, at the ticks it shows it. When
@@ -179,8 +183,9 @@ which shifts that held view in world pixels), `settled_camera` (true: the camera
 which the trailer needs before its moving lead-in; all cameras start at the placed player,
 and this option additionally initializes the directional look-ahead), `caption`,
 `title` and `observations`. `landscape_margin` grows only the zoom-out's final framing around the
-finite map. In a full-city scene, exterior ground remains unwalkable. The zoom that widens, the
-caption and the title are not drawn. Each observation has a named `subject` and `condition`, and a physics `tick` at which it
+finite map. In a full-city scene, exterior ground remains unwalkable. The trailer is to end on a zoom
+out from her doorstep and may carry text on the screen (PLAYTEST-139 6; PLAYTEST-139 9); the zoom
+that widens, the caption and the title are not drawn yet. Each observation has a named `subject` and `condition`, and a physics `tick` at which it
 is asked, all but `crowd`, which is watched over the whole play. The conditions:
 `visible`, `moving`, `running`, `carrying`, `asleep` or `awake` (the baby's own state, which draws the
 pram's zzz), `pursuing`, `near` or `beyond` with `at` and
