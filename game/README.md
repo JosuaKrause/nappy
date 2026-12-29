@@ -1,7 +1,7 @@
 # The new game in Rust
 
-The game written again without Godot, beside the one that ships. Nothing here is on the page players open, and
-the Godot game reads none of it: `.gdignore` keeps Godot out.
+The game written again without Godot, in place of the one in `src/`. `/rc/` plays it, and the address itself does
+once `tools/root-release.txt` names a release of it. The Godot game reads none of it: `.gdignore` keeps Godot out.
 
 ## How it is laid out
 
