@@ -10,8 +10,8 @@ use crate::event_def::{AmbientSource, Look, Pavement};
 use crate::route_spec::Kind as Path;
 use crate::{
     Aftermath, BodyPiece, BodySpec, EventDraft, FieldSpec, FlockSpec, HoldSpec, HuntSpec,
-    LethalSpec, LookSpec, NoticeSpec, PursuitSpec, RouteSpec, SentAhead, TakeSpec, ThoughtSpec,
-    VehicleSpec, WarningSpec, placement_ground,
+    LethalSpec, LookSpec, NoticeSpec, Pictogram, PursuitSpec, RouteSpec, SentAhead, TakeSpec,
+    ThoughtSpec, VehicleSpec, WarningSpec, placement_ground,
 };
 use base::{CitySizes, GroundShape, StreetLattice, TileType};
 use std::rc::Rc;
@@ -42,6 +42,11 @@ fn somebody() -> EventDraft {
     row.thought = ThoughtSpec::none();
     row.body = BodySpec::none().walked_through().going_on();
     row
+}
+
+/// A look that says what its badge shows, as whatever is warned of first owes.
+fn shown_at_the_edge() -> LookSpec {
+    LookSpec::none().announced_as(Pictogram::Van)
 }
 
 fn point(radius: f64) -> GroundShape {
@@ -622,6 +627,7 @@ fn what_drives_has_a_route_and_closes_no_ground() {
 #[test]
 fn a_warning_before_it_exists_is_short_and_long_enough() {
     let mut row = somebody();
+    row.look = shown_at_the_edge();
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).warned_first();
     refuses(
         &row,
@@ -630,6 +636,7 @@ fn a_warning_before_it_exists_is_short_and_long_enough() {
         })],
     );
     let mut fast = walker();
+    fast.look = shown_at_the_edge();
     fast.route = RouteSpec::at(100_000.0, Path::AlongStreet);
     fast.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).warned_first();
     refuses(
@@ -638,6 +645,25 @@ fn a_warning_before_it_exists_is_short_and_long_enough() {
             row.warning = WarningSpec::lasting(0.5).warned_first();
         })],
     );
+}
+
+/// What is warned of first is known by its badge alone, so it says what that shows; what is there from the start, or is
+/// never announced, has no badge and says nothing.
+#[test]
+fn what_is_warned_of_first_says_what_its_badge_shows() {
+    let mut row = somebody();
+    row.look = shown_at_the_edge();
+    row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).warned_first();
+    refuses(
+        &row,
+        &[("does not say what its badge shows", &|row| {
+            row.look = LookSpec::none();
+        })],
+    );
+    row.look = LookSpec::none();
+    let quiet = row.warning.clone().unannounced();
+    row.warning = quiet;
+    assert_eq!(row.build().refusal(), None);
 }
 
 #[test]
@@ -665,6 +691,7 @@ fn a_catch_is_no_wider_than_its_lunge() {
 #[test]
 fn what_a_place_sets_off_is_warned_first_and_stands_on_the_map() {
     let mut row = somebody();
+    row.look = shown_at_the_edge();
     row.set_off_within = 200.0;
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).warned_first();
     let not = "is set off by a place but is not a MAP row";
@@ -702,6 +729,7 @@ fn how_a_chase_starts() {
         chase.starting_by(Start::ArrivesChasing)
     });
     arrives.warning = arrives.warning.clone().warned_first();
+    arrives.look = shown_at_the_edge();
     refuses(
         &arrives,
         &[(

@@ -431,6 +431,48 @@ fn a_shot_morning_holds_the_cars_off_cuts_to_the_door_and_hands_back() {
     assert!(day.shot().is_none());
 }
 
+/// While the view stays at the park the day's cars may come in; the ground is held again with the next step, and before a cut
+/// shows it.
+#[test]
+fn a_shot_that_stays_lets_cars_in_and_holds_them_off_again_before_her_door_is_seen() {
+    let city = City::new();
+    let her = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
+    let (mut orders, mut fronts) = (Vec::new(), Vec::new());
+    let mut stays = |goes_on: &dyn Fn(&mut Day, &mut Vec<SceneNews>)| {
+        let spec = DaySpec::for_day(1, 100.0);
+        let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+        let mut news = Vec::new();
+        day.open_with_a_shot(
+            waiting_walk(),
+            &[Vec2::ZERO, Vec2::new(600.0, 0.0)],
+            Vec2::new(600.0, 100.0),
+            Rect::new(550.0, 50.0, 100.0, 100.0),
+            &her,
+            &mut news,
+        );
+        news.clear();
+        for _ in 0..2 {
+            day.stay_on_the_shot_for_a_step();
+            day.scenes(3.1, &her, &mut orders, &mut fronts, &mut news);
+            assert_eq!(day.shot().unwrap().looks_at(), Vec2::ZERO);
+        }
+        assert_eq!(news, [SceneNews::LetCarsIn; 2]);
+        news.clear();
+        goes_on(&mut day, &mut news);
+        news
+    };
+    let on = stays(&|day, news| {
+        day.scenes(3.1, &her, &mut Vec::new(), &mut Vec::new(), news);
+    });
+    assert!(matches!(on[..], [SceneNews::HoldCarsOn(_)]), "{on:?}");
+    let cut = stays(&|day, news| day.press(&her, &mut Vec::new(), &mut Vec::new(), news));
+    let is_held_first = matches!(
+        cut[..],
+        [SceneNews::HoldCarsOn(_), SceneNews::ShotCutToHerDoor]
+    );
+    assert!(is_held_first, "{cut:?}");
+}
+
 #[test]
 fn a_shot_that_runs_out_opens_the_door_and_counts_it_from_the_next_step() {
     let city = City::new();

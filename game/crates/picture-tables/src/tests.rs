@@ -1,5 +1,5 @@
-//! Carried over from `tests/test_atlas_events.gd`: every picture an event's look can draw, and what stands for it in a
-//! badge, is on the page of the sheets the old suite named for it, since a name no page holds draws
+//! Carried over from `tests/test_atlas_events.gd`: every picture an event's look can draw, and the silhouette
+//! it is known by, is on the page of the sheets the old suite named for it, since a name no page holds draws
 //! nothing. It stands here since who is drawn from a model is this part's to say.
 
 use super::*;
@@ -183,7 +183,7 @@ fn every_picture_a_look_can_draw_is_on_its_page() {
     let mut wrong = BTreeSet::new();
     for row in every {
         let look = row.picture();
-        // A look drawn only in its badge (the explosion's) has nothing in the world to list.
+        // A look shown only by its badge (the explosion's) has nothing in the world to list.
         if !row.look().is_drawn_in_the_world() || looks.contains(&look) {
             continue;
         }
@@ -206,10 +206,10 @@ fn every_picture_a_look_can_draw_is_on_its_page() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-/// A badge shows a silhouette off a page the thing in the street draws from, and shows it in its
+/// A silhouette is off a page the thing in the street draws from, and shows it in its
 /// colors, never by a page of numbers.
 #[test]
-fn every_badge_silhouette_is_on_a_page_of_the_thing() {
+fn every_silhouette_is_on_a_page_of_the_thing() {
     let listed = drawn_art::on_the_pages();
     let rows = catalogue();
     let mut wrong = BTreeSet::new();
@@ -237,14 +237,17 @@ fn every_badge_silhouette_is_on_a_page_of_the_thing() {
             pages.push(ROOMS);
         }
         for force in [Force::Police, Force::Army] {
-            let badge = silhouette_of(look, force);
-            assert!(!badge.is_empty(), "{} has nothing for its badge", row.id());
-            let body = &badge[0];
+            let silhouette = silhouette_of(look, force);
+            assert!(!silhouette.is_empty(), "{} has no silhouette", row.id());
+            let body = &silhouette[0];
             let on = listed.get(body).map(|on| on.page.as_str());
             if !on.is_some_and(|page| pages.contains(&page)) {
-                wrong.insert(format!("the badge {body} of {} is on {on:?}", row.id()));
+                wrong.insert(format!(
+                    "the silhouette {body} of {} is on {on:?}",
+                    row.id()
+                ));
             }
-            for part in &badge {
+            for part in &silhouette {
                 if listed.get(part).is_none_or(|on| on.is_by_number) {
                     wrong.insert(format!("{part} of {} is not there in its colors", row.id()));
                 }

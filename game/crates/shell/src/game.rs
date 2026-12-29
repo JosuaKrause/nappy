@@ -52,7 +52,8 @@ impl Setup {
 /// What the root hands to the page.
 pub trait Game {
     /// One picture: first what came in, then the steps that are due, then the drawing. **While something is still made or fetched
-    /// it says so** ([`Lent::loading`]) and does a little of it at each call, so that the page never stands still.
+    /// it says so to the page** ([`Lent::loading`]), which keeps the line under the picture back until all of it is there,
+    /// and does a little of it at each call, so that the page never stands still.
     fn picture(&mut self, lent: &mut Lent<'_>);
 
     /// The browser gave the drawing surface back after it took it away: what the card was told has to be told again. The

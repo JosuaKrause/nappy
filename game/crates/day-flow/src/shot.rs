@@ -81,6 +81,10 @@ pub struct OpeningShot {
     was_at: f64,
     /// The view the shot ends on, whose cars are kept out.
     picture: Rect,
+    /// The next step leaves it where it is.
+    stays: bool,
+    /// One did.
+    has_stayed: bool,
 }
 
 impl OpeningShot {
@@ -125,6 +129,8 @@ impl OpeningShot {
             elapsed: 0.0,
             was_at: 0.0,
             picture,
+            stays: false,
+            has_stayed: false,
         }
     }
 
@@ -144,6 +150,21 @@ impl OpeningShot {
     pub fn starts_back_in(&self, delta: f64) -> bool {
         let rests = self.path.still_seconds;
         self.elapsed <= rests && self.elapsed + delta > rests
+    }
+
+    /// The next step leaves the view where it is, and what counts by the shot's time with it, while the city goes on: asked
+    /// before each step for as long as somebody waits ([`OpeningShot::starts_back_in`]).
+    pub fn stay_for_a_step(&mut self) {
+        self.stays = true;
+        self.has_stayed = true;
+    }
+
+    pub(crate) fn stays(&self) -> bool {
+        self.stays
+    }
+
+    pub(crate) fn has_stayed(&self) -> bool {
+        self.has_stayed
     }
 
     /// Whether the view is on her door, which opened as it came there.
@@ -174,7 +195,7 @@ impl OpeningShot {
     /// to open.
     pub fn step(&mut self, delta: f64) -> bool {
         self.was_at = self.elapsed;
-        if self.has_arrived() {
+        if std::mem::take(&mut self.stays) || self.has_arrived() {
             return false;
         }
         self.elapsed += delta;

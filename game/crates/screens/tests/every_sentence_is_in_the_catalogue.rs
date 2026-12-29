@@ -97,7 +97,7 @@ const DEVELOPERS_FILES: &[(&str, &str)] = &[
 /// The name of a file that is the developer's wherever it stands: the debug view of a running game.
 const DEVELOPERS_FILE_NAME: &str = "debug_view.rs";
 
-/// One sentence in one file, with the reason. An entry here or among those owed excuses that sentence in that file and
+/// One sentence in one file, with the reason. An entry here excuses that sentence in that file and
 /// nothing else, so one whose sentence has gone does not fail the check: a branch that takes a line out, or moves it
 /// into the catalogue, need not touch this file.
 const ONE_SENTENCE: &[(&str, &str, &str)] = &[
@@ -238,14 +238,11 @@ const ONE_SENTENCE: &[(&str, &str, &str)] = &[
         "the city",
         "where a section of the escape begins, in the run log",
     ),
+    ("the-game/src/page.rs", "the card", STILL_ON_ITS_WAY),
+    ("the-game/src/page.rs", "the city", STILL_ON_ITS_WAY),
+    ("the-game/src/page.rs", "the pictures", STILL_ON_ITS_WAY),
 ];
-
-/// What the loading line calls the parts it waits for, in the root. The player reads them: they are owed to the
-/// catalogue.
-const OWED_TO_THE_CATALOGUE: &[(&str, &str)] = &[
-    ("the-game/src/page.rs", "the city"),
-    ("the-game/src/page.rs", "the pictures"),
-];
+const STILL_ON_ITS_WAY: &str = "what is still on its way, which ?debug=1 alone shows";
 
 /// The calls whose arguments are for a developer: what stops the program, and a line of the log.
 const NOT_JUDGED: [&str; 14] = [
@@ -467,10 +464,7 @@ fn no_sentence_is_quoted_outside_the_catalogue() {
             let one = ONE_SENTENCE
                 .iter()
                 .find(|one| one.0 == name && one.1 == words);
-            let owed = OWED_TO_THE_CATALOGUE
-                .iter()
-                .find(|one| one.0 == name && one.1 == words);
-            if one.is_none() && owed.is_none() {
+            if one.is_none() {
                 outside.push(format!("{name}:{line} quotes \"{words}\""));
             }
         }

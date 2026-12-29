@@ -185,6 +185,29 @@ fn a_patchs_hold_takes_the_unseen_cars_on_it() {
     assert_eq!(street.keeper.parked.len(), 2);
 }
 
+/// A patch that is let go lets those aside in again, at once and not anew with each time it is said; the whole city's hold
+/// stays.
+#[test]
+fn a_patch_is_let_go_once_and_the_whole_hold_is_not() {
+    let looks_at = Vec2::new(1000.0, 1000.0);
+    let far = Vec2::new(2400.0, 1000.0);
+    let patch = HeldGround {
+        area: Rect::at(Vec2::new(0.0, 900.0), Vec2::new(2500.0, 200.0)),
+        drive: 0.0,
+    };
+    for (on, comes_in) in [(Some(patch), 2), (None, 0)] {
+        let (mut street, _) = cars_at(&[far, far], looks_at);
+        street.keeper.hold_new_cars(&mut around!(street), on);
+        assert_eq!(street.keeper.parked.len(), 2);
+        for _ in 0..4 {
+            street.keeper.let_new_cars_in();
+            let delta = Keeper::LET_IN_OVER / 4.0 + 0.01;
+            street.keeper.let_the_parked_in(&mut around!(street), delta);
+        }
+        assert_eq!(street.keeper.bodies.len(), comes_in, "{on:?}");
+    }
+}
+
 /// Under the whole city's hold a car that wants to leave its edge and is held off the street goes aside at once.
 #[test]
 fn under_the_whole_hold_the_held_back_go_aside() {

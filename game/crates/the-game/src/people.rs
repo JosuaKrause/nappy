@@ -244,6 +244,11 @@ impl People {
         });
     }
 
+    /// No ground is held free of cars any more, but where the whole city's cars are held.
+    pub(crate) fn let_new_cars_in(&mut self) {
+        self.keeper.let_new_cars_in();
+    }
+
     /// The opening shot begins: the streets round its camera get their people, and cars drive where it will look.
     pub(crate) fn go_along(
         &mut self,
