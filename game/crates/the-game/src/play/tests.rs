@@ -12,11 +12,14 @@ mod chases;
 mod cordon;
 pub(crate) mod escape;
 mod mornings;
+mod no_pop_in;
 mod roadblocks;
+mod shut_sidewalks;
 mod staged;
 mod tasks;
 mod the_building;
 mod the_same_day_twice;
+mod thought_of_what_she_sees;
 mod thoughts;
 pub(crate) mod whole_days;
 

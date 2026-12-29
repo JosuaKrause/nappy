@@ -48,6 +48,7 @@ ENTRY_POINTS = (
     "codex-hooks.py",
     "goatcounter.py",
     "synthesize-sfx.py",
+    "guess-the-sound.py",
     "trailer/synthesize_score.py",
     "split-scenes.py",
     "migrate-queue.py",

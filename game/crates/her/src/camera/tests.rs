@@ -447,6 +447,61 @@ fn a_huts_ease_begins_where_the_picture_is_both_ways() {
     assert!((camera.place().x() - half_way).abs() < 0.001);
 }
 
+/// A morning with no scene at her door has the picture on her all the way down, and gives it back to her all the same. It
+/// goes on trailing her then, and is on her once the half second is over, which its last picture glides to.
+#[test]
+fn given_back_to_her_with_no_hut_before_it_trails_on() {
+    let led = |place: Vec2| Followed {
+        went: Vec2::ZERO,
+        has_stepped: false,
+        ..going(place, EAST)
+    };
+    let mut camera = camera();
+    let mut at = HOME;
+    for _ in 0..20 {
+        at += EAST * 4.0;
+        step(&mut camera, &led(at));
+    }
+    let (from, behind) = (camera.place(), camera.drawn_from(1.0));
+    assert!(behind.x() < at.x() - 1.0);
+    camera.release();
+    step(&mut camera, &led(at));
+    let wants = lerpf(from.x(), at.x(), smoothstep(0.0, 1.0, STEP / EASE_SECONDS));
+    let trailed = lerpf(behind.x(), wants, FOLLOWS * STEP);
+    assert!((camera.place().x() - trailed).abs() < 0.001);
+    for _ in 0..14 {
+        at += EAST * 4.0;
+        step(&mut camera, &led(at));
+    }
+    let last = camera.drawn_from(1.0);
+    assert!(last.x() < at.x() - 1.0);
+    at += EAST * 4.0;
+    step(&mut camera, &led(at));
+    assert_eq!((camera.place(), camera.drawn_from(1.0)), (at, at));
+    let begins = camera.drawn_from(0.0).x();
+    assert!(last.x() + 0.5 < begins && begins < at.x() - 0.5);
+}
+
+/// Back from a hut the picture is on her at once as the ease ends, with no glide from where it was, though she walks.
+#[test]
+fn back_from_a_hut_the_last_of_the_way_is_no_glide() {
+    let mut camera = camera();
+    camera.focus_on(HOME + EAST * 300.0);
+    let mut at = HOME;
+    for _ in 0..20 {
+        step(&mut camera, &standing(at));
+    }
+    camera.release();
+    for _ in 0..15 {
+        at += EAST * 4.0;
+        step(&mut camera, &standing(at));
+    }
+    at += EAST * 4.0;
+    assert!(camera.drawn_from(1.0).x() < at.x() - 3.0);
+    step(&mut camera, &standing(at));
+    assert_eq!(camera.drawn_from(0.0), at);
+}
+
 /// Put down, it is as one just made there, whatever it was at: walking, shaking, on a hut.
 #[test]
 fn put_down_it_is_as_one_just_made() {

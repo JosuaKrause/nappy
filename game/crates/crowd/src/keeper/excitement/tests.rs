@@ -469,3 +469,5 @@ fn a_cars_caret_asks_the_wall_where_the_car_will_be() {
         assert_eq!(caret.is_some(), is_marked, "{long}");
     }
 }
+
+mod caret_halo;

@@ -921,6 +921,24 @@ fn who_is_moved_back_in_a_queue_is_drawn_from_where_the_last_step_left_it() {
     assert_eq!(body.seen().place_before, was);
 }
 
+/// She walks into him and he is pushed out of her way before his step, once or again: his picture glides on from where the
+/// last step left him, and does not stand a push further at once.
+#[test]
+fn who_is_pushed_is_drawn_from_where_the_last_step_left_him() {
+    let mut street = Street::new();
+    let mut body = street.walker(60.0, true);
+    street.goes_for(&mut body, STEP);
+    let was = body.seen().place;
+    street.with(|streets| body.be_pushed(streets, Vec2::new(6.0, 0.0)));
+    street.with(|streets| body.be_pushed(streets, Vec2::new(2.0, 0.0)));
+    assert!(body.lane().place.distance_to(was) > 7.0);
+    street.goes_for(&mut body, STEP);
+    assert_eq!(body.seen().place_before, was);
+    let was = body.seen().place;
+    street.goes_for(&mut body, STEP);
+    assert_eq!(body.seen().place_before, was);
+}
+
 /// A standing thing pushes him aside, and there is no ground beside it: he stays before it and is not pressed into it.
 #[test]
 fn he_is_held_before_a_standing_thing_where_no_ground_is_beside_it() {
