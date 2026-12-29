@@ -1,0 +1,8 @@
+# The tools that check, build and photograph
+
+- **`tools/game.sh` drops `RUST_TEST_THREADS`**, so a limit on how many tests run at once, set by whoever shares a computer, never reaches them. Done: it is let through, with a word in the help beside `CARGO_BUILD_JOBS` (found by the check of #3072).
+- **The check for a tile's place worked out by hand** passes `(tile.x + 1) as f64 * TILE`, a cast behind a closing bracket. Done: `TO_ITS_FACTOR` in `tools/lib_game_crates.py` takes a cast there too (review of #3063).
+- **A staged scene can stop the program instead of being refused.** A lot pinned at one of the last two 32-bit numbers, `[1, 2147483647, 2, 2]`, runs past the end in `game/crates/city-making/src/zones.rs`. Done: it is refused with a message, as other lots outside the city are (review of #3026).
+- **`game/crates/the-game/page/look.mjs`** plays a drawn city and not 4242 where it does not step the page: it asks for the fixed city without having sent `Page.enable`. Done: it sends that first, always (found building #3094).
+- **`game/crates/the-game/page/try.mjs`** can read the first download of the three heaviest cities too low, since a file still on its way counts as nothing. And the 9.00 MB until she can walk are measured in city 4242 alone. Done: it waits for what was asked for, and holds both bounds in all four cities (reviews of #3090 and #3079).
+- **`tools/render_models.py`, the family `house-fronts`:** a render with the previews drawn without Godot installs 24 of 76 pictures anew, 11 pixels of them by more than 24 of 255, which nobody sees. Done: a line there says so, for whoever wonders at the difference (found by #3042).
