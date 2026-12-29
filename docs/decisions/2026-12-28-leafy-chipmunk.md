@@ -5,8 +5,8 @@ something to do, a blue sign beside it that says what. At the screen's edge the 
 white pictograms, a small yellow warning sign flashes over it, and it says no distance any more. When a bubble goes up,
 for how long, its words, sounds and costs did not change. The drawings are pull request #3058's
 (`docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`, whose README says where each symbol is from
-and what was tried), the game's part is #3094's, with stills of it in
-`docs/evidence/leafy-chipmunk-street-signs-in-the-running-game-2026-12-29/`.
+and what was tried), the game's part is #3094's, with stills and clips of it in
+`docs/evidence/leafy-chipmunk-street-signs-in-the-running-game-2026-12-29/` (`beside-and-back.clip.webp` is the cloud beside her, below).
 
 **Still open:** the loud van's sign and the pictograms of what else comes from beyond the edge (the entry leafy-chipmunk), the arrow
 beside the house (golden-kestrel, her thought of home shows a house and an arrow), and whether the cyclist raises a thought
@@ -33,7 +33,7 @@ overturn.
 - **The next bubble starts where it belongs.** One that goes up after another has gone is put over her head at once, or beside her where
   there is no room: a slide never goes on in it. Only a thought that takes the place of a standing one goes on in the same cloud, since
   a cloud put elsewhere in the moment it changes would be the jump again.
-- **What it costs:** if she turns toward the cloud, it lies over the stroller's hood until it is back over her head, which the slower way makes longer.
+- **What it costs:** if she turns toward the cloud, it can lie over the stroller's hood until it is back over her head, which the slower way makes longer.
 
 ## What it stood against, and what gave way
 
