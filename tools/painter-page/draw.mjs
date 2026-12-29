@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const USAGE = `usage: draw.mjs [--card] [--screens] BUILT ROOT OUT CHROME [PROFILE]
 BUILT holds what wasm-bindgen wrote, ROOT is the checkout, OUT gets N.png, buttons/N.png and told.txt. PROFILE is a folder of Chrome's own.
-The sheets and their table are those of tools/bake-atlases.sh --without-godot in ROOT.
+The sheets and their table are those of tools/bake-atlases.sh in ROOT.
 With --screens it draws the game's screens with their letters instead, as three windows show them, into
 OUT/WINDOW-NAME.png, and times the painter on each.
 The pictures are drawn by software, or with --card by the graphics card. compare.sh calls it.`;

@@ -34,7 +34,7 @@ def hits(files: dict[str, str], only: list[str] | None = None) -> list[str]:
 
 class CheckDocPathsTests(unittest.TestCase):
     def test_paths_and_names_that_exist_pass(self) -> None:
-        doc = "`src/thing.gd`, `res://src/thing.gd`, `src/thing.gd:12`, `src/`, `art/crowd/` and `park_bench.svg`.\n"
+        doc = "`src/thing.gd`, `src/thing.gd:12`, `src/`, `art/crowd/` and `park_bench.svg`.\n"
         self.assertEqual(hits({"docs/EVENTS.md": doc}), [])
 
     def test_a_path_that_names_no_file_fails(self) -> None:
@@ -134,7 +134,7 @@ class CheckDocPathsTests(unittest.TestCase):
             )
 
     def test_the_real_tree_passes(self) -> None:
-        self.assertEqual(check_doc_paths.check(check_doc_paths.ROOT), [])
+        self.assertEqual(check_doc_paths.main([]), 0)
 
     def test_a_named_file_that_does_not_exist_is_an_error(self) -> None:
         self.assertEqual(check_doc_paths.main(["docs/no-such-file.md"]), 2)

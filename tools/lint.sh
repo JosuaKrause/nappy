@@ -12,26 +12,12 @@
 #   tools/lint.sh              # the whole governed set
 #   tools/lint.sh a.md b.md    # just these files (how the PostToolUse hook calls it)
 #
-# project.godot is read too, for one thing: it never sets application/config/use_custom_user_dir or
-# custom_user_dir_name (a worktree's override.cfg does, and a project-settings save copies it).
-#
 # Governed: AGENTS.md, CLAUDE.md, every Markdown file under .claude/skills/ (each SKILL.md and the
 # reference files beside it, at any depth), README.md, docs/*.md, and every file
 # of the queue (docs/todo/<entry>/*.md) and of the review list (docs/review/*.md) — except
 # docs/DECISIONS.md, the records under docs/decisions/ and the playtests under docs/playtests/,
 # which are history and primary sources and are allowed to say what was true then, and
 # docs/evidence/README.md, whose job is filenames that embed hashes.
-#
-# Four checks read the code rather than a doc: every override of a project class carries its
-# `## Overrides Class.method.` line (tools/check_overrides.py); no street is closed, nor the closed
-# ground written, anywhere under src/ the closure planner does not reach
-# (tools/check_closure_writers.py); none of the numbers the streets are laid out by is read anywhere but
-# in the street lattice (tools/check_lattice_readers.py); no place under src/ is turned into a tile, or a tile into a
-# place, by arithmetic on the tile's size anywhere but in the tile grid (tools/check_tile_arithmetic.py); no way is
-# measured in the screen's px where the ground rule should be asked (tools/check_ground_lengths.py); and no doc
-# or code comment names a file under
-# tests/ that does not exist (tools/check_test_paths.py), which reads the governed docs but DECISIONS.md and the
-# queue's and review list's files, and the comments of every .gd file under src/, tests/ and tools/.
 #
 # One check reads the governed docs for a path that is not there: every backticked token shaped like
 # a path of this repository (a top-level folder's path, or a bare file name with a repository
@@ -89,28 +75,15 @@ well-formed XML. Absent skip-worktree SVGs are explicitly reported as omitted; o
 or unreadable SVGs and parser failures fail the command. With no arguments, scans the whole
 governed set (AGENTS.md, CLAUDE.md, README.md, every
 .claude/skills/**/*.md, a skill's reference files included, every docs/*.md except DECISIONS.md,
-and every file under docs/todo/ and docs/review/). Also fails when project.godot sets
-application/config/use_custom_user_dir or custom_user_dir_name (a worktree's override.cfg owns them;
-a project-settings save can copy them into project.godot), on a full lint and when it is named. Also checks the queue's layout: a name used for two things across docs/todo,
+and every file under docs/todo/ and docs/review/). Also checks the queue's layout: a name used for two things across docs/todo,
 docs/decisions, docs/review and docs/playtests (a decision or review item drawn without `--entry`, whose
 heading ends "· not from an entry", beside an entry of the same date and pair is one), a checkbox under docs/todo/, a link in
 docs/TODO.md to an entry folder that does not exist, and every entry's band line (through
 tools/queue.sh --check), a README naming an item file that is gone and a queue line narrating work done
 (tools/check_queue_layout.py; the same scope, the queue's files), and the citations of the player's words in CLAUDE.md, every
-.claude/skills/**/*.md, docs/decisions/, docs/todo/ and docs/review/ (tools/check_citations.py), and that every method of src/ and tests/ overriding a
-method of a project class carries its `## Overrides Class.method.` doc line and every such line is true
-(tools/check_overrides.py; run on a full lint and when a .gd file is named), that nothing under src/
-closes a street or writes the closed ground where the closure planner does not reach
-(tools/check_closure_writers.py; run on a full lint and when a .gd file under src/ is named), that
-none of the numbers the city's streets are laid out by is read anywhere but in the street lattice
-(tools/check_lattice_readers.py; run on a full lint and when a .gd file is named), that
-no place under src/ is divided by a tile's size and floored and no tile's number multiplied by it anywhere but in the tile grid
-(tools/check_tile_arithmetic.py; run on a full lint and when a .gd file under src/ is named), that
-no way under src/ is measured in the screen's px where the ground rule should be asked
-(tools/check_ground_lengths.py; the same scope), and
-that no doc or .gd comment names a tests/ file that does not exist (tools/check_test_paths.py; on a
-full lint over everything it covers, else over the named files it covers), and that no governed doc
-names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
+.claude/skills/**/*.md, docs/decisions/, docs/todo/ and docs/review/ (tools/check_citations.py), and that no governed doc
+names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; on a
+full lint over everything it covers, else over the named files it covers), and that every
 evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
 no README footprint line states a wrong file count and, from 2026-12-12 on, the README names a commit in full (40 hex digits) and no file is over 1 MB as stored in a folder dated 2026-12-12 or later or
 added or changed by the pull request, older evidence not being swept, and that in a folder dated 2026-12-27 or later
@@ -349,26 +322,7 @@ lint_bands() {
 
 layout_names=0
 layout_order=0
-# The player's own game and editor must keep Godot's default user:// folder: a project.godot that
-# sets a custom one sends their save, logs and telemetry to an agent's folder, and the tools that
-# delete that folder with its worktree then delete the player's. An agent worktree's folder is set
-# in its git-ignored override.cfg (tools/lib_user_dir.sh), which Godot's own project-settings save
-# can copy into project.godot; this is where that copy is caught.
-lint_project_godot() {
-    local f="$1" n content
-    [[ -f "$f" ]] || { echo "tools/lint.sh: no such file: $f" >&2; exit 2; }
-    while IFS=: read -r n content; do
-        report "$f" "$n" "project.godot sets a custom user:// folder (${content%%=*}); only a worktree's override.cfg may" "$content"
-    done < <(grep -nE '^config/(use_custom_user_dir|custom_user_dir_name)[[:space:]]*=' "$f")
-}
-if [[ $# -eq 0 ]]; then
-    [[ ! -f project.godot ]] || lint_project_godot project.godot
-fi
-
 for f in "${files[@]}"; do
-    case "$f" in
-        project.godot|*/project.godot) lint_project_godot "$f"; continue ;;
-    esac
     case "$f" in
         docs/todo/*|docs/decisions/*|docs/review/*|docs/playtests/*) layout_names=1 ;;
     esac
@@ -398,9 +352,9 @@ for f in "${files[@]}"; do
     lint_status_marker "$f"
 done
 
-# Every tracked SVG is well-formed XML. Godot's importer forgives a comment containing `--`, which
-# the XML grammar forbids, so a picture can boot and draw here and still be a parse error to
-# every other reader — GitHub refuses to render it. Checked with python3's own parser, which CI
+# Every tracked SVG is well-formed XML. A comment containing `--` is what the XML grammar forbids and
+# some readers forgive, so a picture can draw in one and be a parse error to
+# every other — GitHub refuses to render it. Checked with python3's own parser, which CI
 # and every development machine carry; a missing python3 is reported rather than skipped, since
 # a check that silently does nothing is the failure this whole script exists to prevent. When
 # called with explicit files (the hook's way), only SVGs among them are checked. Default scans
@@ -495,182 +449,6 @@ lint_citations() {
     if [[ "$status" -ne 0 && -z "$out" ]]; then
         echo "tools/lint.sh: tools/check_citations.py failed without naming a line" >&2
         hits=$((hits + 1))
-    fi
-}
-
-# Every override of a project class carries its `## Overrides Class.method.` doc line, and every such
-# line is true (tools/check_overrides.py, under the host's python3, reading src/ and tests/ as text).
-# It reads the whole tree, so it runs on a full lint and when a `.gd` file is among the arguments.
-lint_overrides() {
-    local f run=0 out status
-    [[ $# -eq 0 ]] && run=1
-    for f in "$@"; do
-        [[ "$f" == *.gd ]] && run=1
-    done
-    [[ "$run" -eq 0 ]] && return
-    if ! command -v python3 >/dev/null 2>&1; then
-        echo "tools/lint.sh: python3 is needed to check the overrides and was not found" >&2
-        hits=$((hits + 1))
-        return
-    fi
-    out="$(python3 tools/check_overrides.py 2>&1)"
-    status=$?
-    if [[ "$status" -ne 0 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            printf '%s\n' "$line"
-            # The script's own summary line is not a hit; each `path:line:` line is.
-            [[ "$line" == tools/check_overrides.py:* ]] || hits=$((hits + 1))
-        done <<< "$out"
-    fi
-}
-
-# No street is closed, nor the closed ground written, anywhere under src/ that the closure planner
-# does not reach (tools/check_closure_writers.py, under the host's python3, reading src/ as text).
-# It reads the whole of src/, so it runs on a full lint and when a `.gd` file under src/ is named.
-lint_closure_writers() {
-    local f run=0 out status
-    [[ $# -eq 0 ]] && run=1
-    for f in "$@"; do
-        [[ "$f" == src/*.gd ]] && run=1
-    done
-    [[ "$run" -eq 0 ]] && return
-    if ! command -v python3 >/dev/null 2>&1; then
-        echo "tools/lint.sh: python3 is needed to check the closure writers and was not found" >&2
-        hits=$((hits + 1))
-        return
-    fi
-    out="$(python3 tools/check_closure_writers.py 2>&1)"
-    status=$?
-    if [[ "$status" -ne 0 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            printf '%s\n' "$line"
-            # The script's own summary line is not a hit; each `path:line:` line is.
-            [[ "$line" == tools/check_closure_writers.py:* ]] || hits=$((hits + 1))
-        done <<< "$out"
-    fi
-}
-
-# None of the numbers the city's streets are laid out by is read anywhere but in the street lattice
-# (tools/check_lattice_readers.py, under the host's python3, reading src/, tests/ and tools/ as text).
-# It reads all three, so it runs on a full lint and when a `.gd` file under one of them is named.
-lint_lattice_readers() {
-    local f run=0 out status
-    [[ $# -eq 0 ]] && run=1
-    for f in "$@"; do
-        [[ "$f" == src/*.gd || "$f" == tests/*.gd || "$f" == tools/*.gd ]] && run=1
-    done
-    [[ "$run" -eq 0 ]] && return
-    if ! command -v python3 >/dev/null 2>&1; then
-        echo "tools/lint.sh: python3 is needed to check the lattice readers and was not found" >&2
-        hits=$((hits + 1))
-        return
-    fi
-    out="$(python3 tools/check_lattice_readers.py 2>&1)"
-    status=$?
-    if [[ "$status" -ne 0 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            printf '%s\n' "$line"
-            # The script's own summary line is not a hit; each `path:line:` line is.
-            [[ "$line" == tools/check_lattice_readers.py:* ]] || hits=$((hits + 1))
-        done <<< "$out"
-    fi
-}
-
-# No place under src/ is turned into a tile, or a tile into a place, by arithmetic on the tile's size anywhere
-# but in the tile grid (tools/check_tile_arithmetic.py, under the host's python3, reading src/ as text), so it
-# runs on a full lint and when a `.gd` file under src/ is named.
-lint_tile_arithmetic() {
-    local f run=0 out status
-    [[ $# -eq 0 ]] && run=1
-    for f in "$@"; do
-        [[ "$f" == src/*.gd ]] && run=1
-    done
-    [[ "$run" -eq 0 ]] && return
-    if ! command -v python3 >/dev/null 2>&1; then
-        echo "tools/lint.sh: python3 is needed to check the tile arithmetic and was not found" >&2
-        hits=$((hits + 1))
-        return
-    fi
-    out="$(python3 tools/check_tile_arithmetic.py 2>&1)"
-    status=$?
-    if [[ "$status" -ne 0 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            printf '%s\n' "$line"
-            # The script's own summary line is not a hit; each `path:line:` line is.
-            [[ "$line" == tools/check_tile_arithmetic.py:* ]] || hits=$((hits + 1))
-        done <<< "$out"
-    fi
-}
-
-# No way under src/ is measured in the screen's own px but where the check's tables hold it: the run's ground
-# rule is asked (tools/check_ground_lengths.py, under the host's python3, reading src/ as text), so it runs on a
-# full lint and when a `.gd` file under src/ is named.
-lint_ground_lengths() {
-    local f run=0 out status
-    [[ $# -eq 0 ]] && run=1
-    for f in "$@"; do
-        [[ "$f" == src/*.gd ]] && run=1
-    done
-    [[ "$run" -eq 0 ]] && return
-    if ! command -v python3 >/dev/null 2>&1; then
-        echo "tools/lint.sh: python3 is needed to check the ground lengths and was not found" >&2
-        hits=$((hits + 1))
-        return
-    fi
-    out="$(python3 tools/check_ground_lengths.py 2>&1)"
-    status=$?
-    if [[ "$status" -ne 0 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            printf '%s\n' "$line"
-            # The script's own summary line is not a hit; each `path:line:` line is.
-            [[ "$line" == tools/check_ground_lengths.py:* ]] || hits=$((hits + 1))
-        done <<< "$out"
-    fi
-}
-
-# No doc or code comment names a tests/ file that does not exist (tools/check_test_paths.py, under
-# the host's python3). On a full lint it reads everything it covers; given files, the ones of them
-# it covers (a governed doc, or a .gd file under src/, tests/ or tools/).
-lint_test_paths() {
-    local targets=() f out status
-    if [[ $# -gt 0 ]]; then
-        for f in "$@"; do
-            [[ -f "$f" ]] || continue
-            # The script's own scope, so a lint of a file it does not read never starts it.
-            case "$f" in
-                docs/DECISIONS.md|docs/*/*) ;;
-                AGENTS.md|CLAUDE.md|README.md|.claude/skills/*.md|docs/*.md) targets+=("$f") ;;
-                src/*.gd|tests/*.gd|tools/*.gd) targets+=("$f") ;;
-            esac
-        done
-        [[ ${#targets[@]} -eq 0 ]] && return
-    fi
-    if ! command -v python3 >/dev/null 2>&1; then
-        echo "tools/lint.sh: python3 is needed to check the named test files and was not found" >&2
-        hits=$((hits + 1))
-        return
-    fi
-    if [[ ${#targets[@]} -eq 0 ]]; then
-        out="$(python3 tools/check_test_paths.py 2>&1)"
-    else
-        out="$(python3 tools/check_test_paths.py "${targets[@]}" 2>&1)"
-    fi
-    status=$?
-    if [[ "$status" -ne 0 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            printf '%s\n' "$line"
-            [[ "$line" == tools/check_test_paths.py:* ]] || hits=$((hits + 1))
-        done <<< "$out"
-        if [[ -z "$out" ]]; then
-            echo "tools/lint.sh: tools/check_test_paths.py failed without naming a line" >&2
-            hits=$((hits + 1))
-        fi
     fi
 }
 
@@ -844,23 +622,12 @@ lint_local_paths() {
 }
 
 lint_svgs "$@"
-lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
-    lint_closure_writers
-    lint_lattice_readers
-    lint_tile_arithmetic
-    lint_ground_lengths
-    lint_test_paths
     lint_doc_paths
     lint_queue_layout
     lint_evidence_folders
     lint_local_paths
 else
-    lint_closure_writers "${files[@]}"
-    lint_lattice_readers "${files[@]}"
-    lint_tile_arithmetic "${files[@]}"
-    lint_ground_lengths "${files[@]}"
-    lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
     lint_queue_layout "${files[@]}"
     lint_evidence_folders "${files[@]}"

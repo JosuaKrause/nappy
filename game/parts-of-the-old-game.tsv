@@ -1,6 +1,6 @@
 # Which part of the new game answers for which script of the old one: the script's class (its file's name where it has
 # none), then the crate, and for a crate cut into modules the module. Every script of src/ stands here once.
-# tools/game_contracts.py reads it.
+# Its scripts are those of the game made with Godot, at the tag last-godot.
 AskedAgain	an-event	the_event
 ChargeRecord	an-event	the_event
 EventBehaviour	an-event	the_event

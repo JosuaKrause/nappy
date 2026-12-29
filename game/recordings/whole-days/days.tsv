@@ -1,5 +1,5 @@
 # The whole days both games are laid beside each other in, each from her door to the park and home where the day lets her.
-# days.py records them of the old game, plays them in the new one and compares them; README.md says what is held.
+# The old game walked them; days.py plays them in the new one and compares the two; README.md says what is held.
 # after: the walk whose run it begins on, as a page opened again begins on its save; `-` for a fresh run.
 # how: the old game's dev flags. `--tasks N`: the first N tasks are done as the day begins, so that the day's own is on offer.
 # `run-…` is one run from its first day to its last evening. Its day 12 leaves the mark alone: with the task done the police

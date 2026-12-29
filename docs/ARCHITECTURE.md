@@ -22,7 +22,6 @@ assets/                   what the bake and the page read beside the art: the li
                           sheet (atlases/membership.json) and a few tables
 scene-recipes/            staged scenes, a file each
 tools/                    every script: game.sh (check, test, build the page), the bake, the lints, the release
-src/, scenes/, tests/     the old game, in Godot, which gets nothing new
 docs/                     design documentation (this folder)
 .claude/                  the skills and hooks a session works under
 ```
@@ -366,7 +365,7 @@ ground in view, the light, the lamps, the scenery's clock) is on the list too (`
 - **The screen is laid out in a box of 1280 by 720.** A phone held upright turns the whole layer when it is
   painted, so a screen only turns back the places it is given.
 
-**The pictures are baked before the page is built.** `tools/bake-atlases.sh --without-godot`, which
+**The pictures are baked before the page is built.** `tools/bake-atlases.sh`, which
 `tools/game.sh page` runs, draws `art/` into sheets, by the one list of what is on which
 (`assets/atlases/membership.json`), with a table of where each picture lies. **A day's pictures are there before
 they are seen**: all that can show up on the day is asked for as it is made (`the-game/src/play/days_sheets.rs`)

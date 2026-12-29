@@ -1284,7 +1284,7 @@ def documented_event_names() -> list[str]:
     and are not names, so they are skipped."""
     text = TELEMETRY_DOC.read_text(encoding="utf-8")
     start = text.index("The events:")
-    end = text.index("Every signal named above", start)
+    end = text.index("Every value the play tells purely for this page", start)
     names: list[str] = []
     for token in re.findall(r"`(nappy-[A-Za-z0-9<>-]+)`", text[start:end]):
         name = token[len("nappy-") :]

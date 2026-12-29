@@ -39,7 +39,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_agent_role.sh"
 # removed, and the sorting of a worktree's ignored files into those and everything else.
 # shellcheck source=tools/lib_regenerable_ignored.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_regenerable_ignored.sh"
-# agent_user_dir_name, remove_agent_user_dir: the worktree's own user:// folder goes with it.
+# agent_user_dir_name, remove_agent_user_dir: the user folder an older worktree has goes with it.
 # shellcheck source=tools/lib_user_dir.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_user_dir.sh"
 
@@ -56,8 +56,8 @@ and ignored files other than these regenerable caches (an entry with an inner / 
   $REGENERABLE_IGNORED
 Brief headers in the main or target checkout must say "cleanup: ready" to release ownership;
 a released brief in the main checkout is deleted with its branch.
-The worktree's own user:// folder (Nappy-agent-<name>, from its override.cfg; tools/lib_user_dir.sh)
-is removed with it; the player's folder never is.
+A user folder of its own (Nappy-agent-<name>, from the override.cfg a worktree from the time of the
+game in Godot has; tools/lib_user_dir.sh) is removed with it; the player's folder never is.
 Never unlocks or force-removes worktrees. Protects the main checkout and caller's worktree.
 
   --in-rollup <pr>

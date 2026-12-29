@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
-import stat
 import subprocess
 import sys
 import tempfile
@@ -21,7 +19,7 @@ mq: Any = importlib.util.module_from_spec(SPEC)
 sys.modules["machine_quiet"] = mq
 SPEC.loader.exec_module(mq)
 
-PS = """ 95.7 77199 /Applications/Godot.app/Contents/MacOS/Godot
+PS = """ 95.7 77199 /opt/rust/bin/rustc
  80.5 70884 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Helper (Renderer)
   3.0 1 /sbin/launchd
 """
@@ -52,10 +50,10 @@ class ThresholdTests(unittest.TestCase):
 
 
 class ParseTests(unittest.TestCase):
-    def test_processes_are_named_by_basename_and_godot_is_marked(self) -> None:
+    def test_processes_are_named_by_basename_and_a_build_is_marked(self) -> None:
         found = mq.parse_processes(PS, limit=2)
-        self.assertEqual([p.name for p in found], ["Godot", "Google Chrome Helper (Renderer)"])
-        self.assertEqual([p.godot for p in found], [True, False])
+        self.assertEqual([p.name for p in found], ["rustc", "Google Chrome Helper (Renderer)"])
+        self.assertEqual([p.builds for p in found], [True, False])
 
 
 class CliTests(unittest.TestCase):
@@ -96,68 +94,6 @@ class CliTests(unittest.TestCase):
 
 LIB = Path(__file__).resolve().parent / "lib_quiet_machine.sh"
 BASH = "/bin/bash"  # macOS's is 3.2, where an empty array is unbound under set -u
-
-
-class GateLibraryTests(unittest.TestCase):
-    """tools/lib_quiet_machine.sh under /bin/bash with set -euo pipefail, as run.sh sources it."""
-
-    def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        self.addCleanup(self.tmp.cleanup)
-        # A stand-in for uv: it writes the --record file, so no real machine is read.
-        fake = self.root / "bin"
-        fake.mkdir()
-        script = fake / "uv"
-        script.write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = --record ] && echo "{}" > "$2"; shift; done\n')
-        script.chmod(script.stat().st_mode | stat.S_IXUSR)
-        self.env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}", "TMPDIR": str(self.root)}
-        self.env.pop("QUIET_MACHINE_WAIT", None)
-        self.records = self.root / "frame-records"
-        self.records.mkdir()
-
-    def run_gate(self, log_lines: str) -> subprocess.CompletedProcess[str]:
-        """before, a game that wrote its log, after, then a line proving the shell went on."""
-        script = f"""set -euo pipefail
-source {LIB}
-quiet_machine_before {self.root}
-printf '%s' '{log_lines}' > "$QUIET_MACHINE_GAME_LOG"
-quiet_machine_after {self.root}
-echo still-running
-"""
-        return subprocess.run([BASH, "-c", script], capture_output=True, text=True, env=self.env)
-
-    def test_runs_under_bash_with_no_wait_set_and_names_this_runs_record(self) -> None:
-        own, sibling = self.records / "own.json", self.records / "sibling.json"
-        own.write_text("{}")
-        sibling.write_text("{}")  # newer than own, in the same folder
-        done = self.run_gate(f"booting\nFrame record: {own}\n")
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("still-running", done.stdout)
-        self.assertTrue((self.records / "own.machine-before.json").exists())
-        self.assertTrue((self.records / "own.machine-after.json").exists())
-        self.assertFalse((self.records / "sibling.machine-before.json").exists())
-
-    def test_a_trace_path_is_read_the_same_way(self) -> None:
-        trace = self.records / "t.json"
-        trace.write_text("{}")
-        self.run_gate(f"Frame trace: {trace}\n")
-        self.assertTrue((self.records / "t.machine-after.json").exists())
-
-    def test_no_printed_path_or_unwritable_folder_never_fails_the_run(self) -> None:
-        done = self.run_gate("nothing here\n")
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("still-running", done.stdout)
-        self.records.chmod(0o500)
-        self.addCleanup(self.records.chmod, 0o700)
-        done = self.run_gate(f"Frame record: {self.records}/x.json\n")
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("still-running", done.stdout)
-
-    def test_wait_is_passed_when_asked(self) -> None:
-        self.env["QUIET_MACHINE_WAIT"] = "5"
-        done = self.run_gate("")
-        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 if __name__ == "__main__":

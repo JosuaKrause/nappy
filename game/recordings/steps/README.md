@@ -397,6 +397,8 @@ it.
 
 ## The recorder of the old game
 
+It left with the old game; [../README.md](../README.md) says how to have it again.
+
 ```sh
 game/recordings/steps/record.sh day-06.walk day-06 -- --seed 4242 --day 6 --route mark,task,calm,home
 game/recordings/steps/record.sh whole.walk day-06 --whole 400-405 --of 525 -- --seed 4242 --day 6 --route mark,task,calm,home
@@ -416,7 +418,7 @@ none of these.
 another system can be another set, which is no fault of the walk.
 
 **`small/` holds the walks of `small.tsv`, each packed with gzip**: `gunzip -c small/NAME.walk.gz > NAME.walk` before it is
-compared. `record.sh small` makes them again.
+compared. `record.sh small` made them.
 
 **Nothing of `src/` is changed and nothing of it copied.** What no state and no signal tells is heard by the subclasses in
 `heard/`: one is put on the living thing (`Notes.put_on()`), which keeps every value it holds, and each of its functions
