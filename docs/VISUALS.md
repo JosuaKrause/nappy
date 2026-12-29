@@ -144,8 +144,9 @@ color, so there a page by number takes as much as any other. What stands still o
 - **The painter reads the colors** of a picture drawn with `Shine::ByNumber` and the line of its page's colors
   (`game/crates/painter/`). Whoever lays such a picture like any other shows black and white noise, so whoever draws one asks
   `paint::Region::is_by_number` and says that line.
-- **What is shown small is never one of them.** A thought bubble and a badge lay every picture as it is on its page and filter it, so
-  the water main has a small picture of its own for those, in its colors (`rows::StreetLoop::icon()`).
+- **What is shown small is never one of them.** A badge lays every picture as it is on its page and filters it, and so does a
+  thought bubble with what it shows as the street draws it (a loud van), so the water main's badge picture is a small one of
+  its own, in its colors (`rows::StreetLoop::icon()`).
 - **The shader reads whole pixels**, whatever filter the sheet has, since a mix of two numbers is the number of some third
   color. So a page by number suits pictures drawn at their own size, and its colors keep the day's light, the dye of what is
   drawn and the draw order of any other picture.
