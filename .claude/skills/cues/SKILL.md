@@ -1,9 +1,13 @@
 ---
 name: cues
-description: The visual danger vocabulary — what may be drawn to signal danger, why there are no rings, and the rules that make a short vocabulary work. Load this BEFORE adding or changing any danger cue, caret, screen-edge badge, exclamation mark, HUD element, or anything in src/ui/ or Sprites.
+description: The visual danger vocabulary — what may be drawn to signal danger, why there are no rings, and the rules that make a short vocabulary work. Load this BEFORE adding or changing any danger cue, caret, screen-edge badge, exclamation mark, HUD element, or anything in game/crates/screens, game/crates/hints or the looks of game/crates/paint.
 ---
 
 # The visual vocabulary
+
+This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
+still ships and gets nothing new.
+A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**
 
@@ -19,8 +23,8 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
-- **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
-- **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
+- **Only an event that ends the day (`LethalSpec::ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec::by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
+- **Every caret is `paint`'s `caret()` or `carets()`** (`paint/src/looks.rs`): no second hand-drawn chevron.
 - **The lamps of a vehicle on a call flash** (inbox #2681 in fluffy-chipmunk): on its roof, and lower down on its
   front and its back. *Read as no mark, and as no licence for another thing that blinks* ("Proposed, not asked for"): they stand on the
   vehicle, in its own picture, and say only that it is on a call (`docs/EVENTS.md`, "The visual vocabulary").
@@ -37,10 +41,10 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   holds the line of text, when the cloud stands alone (below).
 
 Three reference files beside this one are read whole before the first edit in their area:
-`references/halo-and-projection.md` before touching `ExcitementHalo`, `EntityHalo` or what a caret
-projects; `references/drawing-and-redraw-gates.md` before touching what `EventLook`, `CrowdAgent`
-or `EntityHalo` draw or the key a redraw gate compares; `references/picture-is-an-asset.md` before
-drawing anything in a `_draw()` that a person would call an image.
+`references/halo-and-projection.md` before touching `ExcitementHalo`, `trace_halo()` or what a caret
+projects; `references/drawing-and-redraw-gates.md` before touching what an event's or the crowd's look
+(`event-looks`, `figures`) draws or leaves out; `references/picture-is-an-asset.md` before
+drawing in code anything a person would call an image.
 
 ## No circles around entities
 
@@ -62,16 +66,16 @@ since it is a warning put up before its thing exists.
 
 - the **entity itself** carries most of it
 - a **caret above the entity** for anything projected to net her that much if both keep doing what
-  they are doing — amber at `Tuning.EXPECTED_IMPACT_POINTS`, or when a man whose catch is a stop, the one a
+  they are doing — amber at `tuning::EXPECTED_IMPACT_POINTS`, or when a man whose catch is a stop, the one a
   patrol car lets out, is about to stop her (`references/halo-and-projection.md`); doubled deep red when the source's own
   course, her position held fixed, reaches its lethal reach, except for the man an unmarked van
-  lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`) while his hand is up;
+  lets out (the escape van's included, `WarningSpec::by_the_raised_hand_alone()`) while his hand is up;
   flashing and hollow while it has not started yet, steady and filled once it has
 - a **badge at the screen edge** for something lethal or faster than a walk that is warned of
   before it exists, and for the escape city's explosion, the player's explicit ask
   (minty-lemur #785), as the loose dog is their explicit exception the other way: up for the
   whole of its warning, pointing at where it will come from, then carried on to the thing until
-  any of it is in sight (`VisibleView`) or it is gone (minty-dolphin #852), carrying what is coming, a
+  any of it is in sight (`ports::InView`) or it is gone (minty-dolphin #852), carrying what is coming, a
   white pictogram where one is drawn and else its own silhouette, so it says *what* is coming, with a small yellow warning sign that
   flashes over it and says *that* something is (inbox #3062 in amber-hedgehog); **a charger already in
   the world never carries one, wherever its charge begins**: only an off-screen charger has a
@@ -79,7 +83,7 @@ since it is a warning put up before its thing exists.
   bouncy-owl #1774); nothing in the world is measured for one — **for the things that telegraph**: a thing telegraphs
   its coming only if it goes fast, comes toward her (PLAYTEST-145 18-23), and carries a heavy
   penalty (olive-hedgehog #598), ending the day or a heavy hit. One that does not
-  (`EventDef.telegraphs_its_coming()`) — the loose dog and the cat, the player's own — is outside the badge and
+  (`EventDef::telegraphs_its_coming()`) — the loose dog and the cat, the player's own — is outside the badge and
   warning-first placement rather than exempted from them, as are `alley_mouse`, `pigeon_flock`,
   `police_patrol` and the `dog_walker` the director sends ahead of her by the rule's numbers
   (`docs/EVENTS.md`, "What telegraphs")
@@ -97,12 +101,12 @@ the entities actively causing excitement, a hint at what to walk away from
 
 **The reasoning above is about danger — what a thing will do to you — and it is not what this cue
 answers.** What it answers is *the meter is going up right now and nothing on screen says which of
-the things around her is doing it.* The arithmetic is the `ExcitementHalo` class docstring and the
+the things around her is doing it.* The arithmetic is the module doc of `screens/src/halo.rs` and the
 "Entity halo" row of `docs/EVENTS.md`, "The visual vocabulary". **The exception is narrow, and the
 narrowness is what stops it from being the next ring somebody wants:**
 
 - **One cue, not a general licence to draw.** Nothing else gets a halo by analogy to this one;
-  `ExcitementHalo._select_sources()` decides which entities earn one and `EntityHalo` is the one
+  `ExcitementHalo::step()` decides which entities earn one and `trace_halo()` (`paint`) is the one
   place that draws.
 - **Traced from the thing, never sized to its reach** (M89-a-halo-says-what-is-costing-her). **A
   radius that means anything about reach is the ring this exception does not authorise.**
@@ -135,20 +139,20 @@ count.
   15 points and up read whole. The palest rim is a yellowish tan, the color a road takes under about three quarters
   of this light, so **the feet of a rim of 5 points and fewer are lost on the road and the crosswalk for about half a
   minute late in the day**, at its very end on day 1 and a little before it on day 9. A change to the light's color,
-  strength or shape, or to the rim's, is measured with `tests/probes/spotted_moose_rims_in_the_lamp_light.tscn` at
-  its nine moments and looked at, since a pale rim is lost at whichever moment the lit ground passes through its color.
+  strength or shape, or to the rim's, is looked at through the day's dusk (`tools/game.sh shot`, with `--daylight`),
+  since a pale rim is lost at whichever moment the lit ground passes through its color; no tool measures it.
 - **It is the same at every lamp**, and never changed by her, the baby or the meter: only the day's light
-  and the city's power reach it (`StreetLamps`).
+  and the city's power reach it (`street_lamps_strength()`, `paint/src/now.rs`).
 - **It never moves, pulses or flickers**, and its strength grows with the dusk in steps too small to see.
 - **It lies on the ground**, under every mark, halo, shadow, figure and vehicle
-  (`DrawLayer.Layer.GROUND_LIGHT`).
+  (`paint::Layer::GroundLight`).
 - **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
-- **A park's lamp is lit by the same switch and lays the same light**, round its foot (`ParkThing`; the record minty-ibis).
-- **The lanterns at the city's edge are lamps of the street too**: the tunnel's, the bridge's and the quay's burn by the same switch and lay the same light (`CityEdge`, `QuayLantern`; the record curly-walrus-round-rabbit).
+- **A park's lamp is lit by the same switch and lays the same light**, round its foot (`street-things`; the record minty-ibis).
+- **The lanterns at the city's edge are lamps of the street too**: the tunnel's, the bridge's and the quay's burn by the same switch and lay the same light (`water-and-edge`; the record curly-walrus-round-rabbit).
 - **Nothing else gets a light by analogy**: no thing but the lamps of the streets, the parks and the city's edge lays a light on the ground, and the glow of a
   light for people on foot, which stays on its post, is no licence for another.
 
-`FixtureSprite` and a park's `ParkThing` draw it, each through one `LampLight` (`LampShine`).
+`street-things` and `water-and-edge` draw it, each through one `paint::LampLight`.
 
 ## A light for people on foot glows
 
@@ -157,12 +161,12 @@ the housing and the air beside it, so that red is told from green from the side,
 crossings show it. **It is a light's and no danger's mark**: a few px on a post, smaller and calmer than a caret,
 still, with no badge; it lays nothing on the ground or on anybody; the traffic lights beside it have none. It is shown
 for the lit figure alone and is off with the power. It is the orchestrating session's pick ("Proposed, not asked for").
-`WalkLight` draws it (`LampShine`, the `_glow` picture of the way it is turned).
+`street-things/src/fixed.rs` draws it (the `_glow` picture of the way it is turned).
 
 **With the power out nothing of any light of the street is red, amber or green** (inbox #2703 in spry-marten): no glow, no lit
 picture, and the glass of a lamp that is off, on both kinds of light, is near black and of no hue, since a dim red or
-green glass reads as lit at the game's size. `tests/test_walk_light.gd` and `tests/test_traffic_light.gd` hold it on
-the pictures' own pixels.
+green glass reads as lit at the game's size. `no_glass_is_colored_with_the_power_out`
+(`street-things/src/fixed/tests.rs`) holds it on the pictures' own pixels.
 
 ## The rules that make a short vocabulary work
 
@@ -171,9 +175,9 @@ that bite when you are writing the code.
 
 ### The entity carries most of it, so one picture per row
 
-**No two rows share a look, no two looks share a silhouette.** `EventPictures.icon_for()` is the
-single table, and it is also what the badge draws. `tests/test_events_catalogue.gd` holds both
-halves.
+**No two rows share a look, no two looks share a silhouette.** `event_pictures::icon_for()` (`rows`) is
+the single table, and it is also what the badge draws. `picture-tables/tests/pictures_of_the_catalogue.rs`
+holds both halves.
 
 **A *category* in an enum is a list waiting to happen.** Rows collapse into it until several are
 one drawing, and a player can only report *"the robber"* — so two rows drawn as the same man are one
@@ -184,23 +188,24 @@ row as far as any feedback is concerned. The crowd is the deliberate opposite; s
 
 **And a cue that marks the wrong things says something false** (PLAYTEST-37 5). What decides the
 mark is what the thing is **projected** to net her, not a row's declared cost: every source
-(`ExcitementSource`, which `EventInstance` and `CrowdAgent` each compose) answers
-`expected_impact_at()` and `will_be_lethal()`. `tests/test_danger.gd` holds
-the scenarios: a cat dashing at her is unmarked, a cyclist or a car whose line reaches her is red
-and one passing wide is not, and a crowd at ordinary arterial density around a standing player marks
-nobody.
+(`ports::ExcitementSources`, which the events and the crowd each implement) answers
+`expected_impact()` and `will_be_lethal()`. The scenarios: a cat dashing at her is unmarked, a cyclist or a car
+whose line reaches her is red and one passing wide is not, and a crowd at ordinary arterial density around a
+standing player marks nobody. `an-event/src/that_drive_or_leave/route_walk/tests.rs` and
+`crowd/src/keeper/excitement/tests.rs` hold the ones about one thing; no test stands her in a crowd and counts
+the marks.
 
 - **The projection lives on the entity's source, not on a second table.** It is written once
-  (`ExcitementSource`) over the same field the present rate is (`contribution_at()`) and, for an
-  event, the reach `is_lethal_at()` uses, so there is no second formula for what a thing costs to
+  (`ports::expected_impact()`, `ports/src/shared.rs`) over the same field the present rate is (`gives_at()`) and, for
+  an event, the reach that ends the day, so there is no second formula for what a thing costs to
   disagree with the first.
-- **A colour is the wrong channel for a phase.** `EVENT_STREAM_RADIUS` is 900px and a telegraph
+- **A colour is the wrong channel for a phase.** `tuning::EVENT_STREAM_RADIUS` is 900px and a telegraph
   lasts a few seconds, so an "amber means telegraphing" rule would only ever be seen on the rows
   sited in front of her and would read as *near*. **The flash and the hollow caret carry the
   phase**: a flash is read over time, a shape in one glance, so each covers what the other misses.
-- **Cache the projection once a frame.** `_wants_a_mark()`, `_mark_colour()` and the drawing all ask
-  in the same frame; `ExcitementSource.caret_strength()` computes it once, keyed on the entity's
-  own clock, and for an event on where she is too.
+- **The projection is worked out once and written down.** What lands from all sources is found once a picture
+  (`ports::all_that_lands()`), and each owner writes its caret on what its look is handed (`EventSeen`,
+  `CrowdSeen`), so no drawing asks the world again.
 
 ### The mark breathes
 
@@ -210,8 +215,8 @@ hurts at random.
 
 ### A cue is a claim about a *moment*
 
-**A cue is lowered by the system that can see its condition.** `Stroller.warn()` takes a source and
-`stand_down()` lowers only that source's own mark, so a hold that bridges a gap in the danger — the
+**A cue is lowered by the system that can see its condition.** `HerOrder::Warn` takes a source and
+`HerOrder::StandDown` lowers only that source's own mark, so a hold that bridges a gap in the danger — the
 space between two cars in one lane — does not also bridge the danger being over.
 
 **And measure the thing, not the gap — except where the player asked for the gap on purpose.**
@@ -222,20 +227,20 @@ thing exists, so her walking can neither raise one nor bring one down (minty-dol
 
 **The amber caret is the one exception**: it is the net gain she very likely gets if she keeps doing
 what she is doing, so it moves her too, and the halo roughly matches it when she does
-(PLAYTEST-115 7). How `expected_impact_at()` nets it is `references/halo-and-projection.md`.
+(PLAYTEST-115 7). How `expected_impact()` nets it is `references/halo-and-projection.md`.
 
-Nothing in `tests/test_danger.gd` can see a moment, which is why the `cue` telemetry entry exists.
+No test of one question can see a moment, which is why the `cue` telemetry entry exists.
 
 ## The exclamation mark is the load-bearing one
 
 Every other cue says *a thing exists*. That one says **the fairness contract is now about you and
 the clock has started**, which is the difference between information and instruction.
 
-**Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise it, and not the man an unmarked van lets out (the escape van's included) while his hand is up**: the man who comes for her and the man who takes a passer-by give the same raised hand, told apart once he is out by the one each looks at (inbox #2329 in pebbly-otter), and he raises it from his first charging frame. His warning in that second is still two channels with the sound off, the raised hand (a picture) and the van stopping to let him out (a motion), after the van's badge, so the two-channel rule holds and only the mark is withheld. Raised for every telegraph it would mean "a
+**Only an event that ends the day (`LethalSpec::ends_the_day()`) and a closing car raise it, and not the man an unmarked van lets out (the escape van's included) while his hand is up**: the man who comes for her and the man who takes a passer-by give the same raised hand, told apart once he is out by the one each looks at (inbox #2329 in pebbly-otter), and he raises it from his first charging frame. His warning in that second is still two channels with the sound off, the raised hand (a picture) and the van stopping to let him out (a motion), after the van's badge, so the two-channel rule holds and only the mark is withheld. Raised for every telegraph it would mean "a
 number is about to move faster" for most of the catalogue — which the meter already says, and the
 player's verdict on that (PLAYTEST-05 3) was that she can just keep doing what she was doing.
 
-Its `NOW` level is **two** conditions: within `WarningBoard.LETHAL_MARK_LEAD` of the radius that ends the day,
+Its `Alert::Now` level is **two** conditions: within `LETHAL_MARK_LEAD` (`ports/src/shared.rs`) of the radius that ends the day,
 **and closing**.
 
 Note that it uses the **relative** rate where the badge measures no rate at all: the badge says *a
@@ -245,7 +250,7 @@ sentences, two answers to the same-looking question — do not unify them.**
 
 ## A cue that belongs to the vocabulary does not belong to a class
 
-The caret lives in `Sprites.draw_caret()`, not on `EventInstance` — otherwise "the entity carries
+The caret lives in `paint`'s `caret()`, not in an event's look — otherwise "the entity carries
 its own cue" quietly means "the *event* entity does", and the one lethal thing in the game that is
 not in the catalogue, a car, has nothing at all.
 
@@ -253,21 +258,20 @@ If a new kind of thing needs a cue from the table, it draws the same shape from 
 second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 
 **Nothing the world hangs over the street covers a mark.** Her exclamation mark, the baby's cue and the thought are on
-`DrawLayer.Layer.WARNING`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
-lanterns, lies under that layer and says what it covers (`Overhangs`), and a caret there is drawn on a node raised to it
-(`MarkNode`). Something new that hangs over the street adds its area there. **A caret never stands over a thing nobody can see
+`paint::Layer::Warning`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
+lanterns, lies under that layer and says what it covers (`paint::Overhangs`), and a caret there is raised to it. Something new that hangs over the street adds its area there. **A caret never stands over a thing nobody can see
 yet**: where what hangs there hides a thing whole, the tunnel's full dark, the thing has none until its near end is out
-(`Overhangs.hides()`), so it never points at bare rock.
+(`Overhangs::hides()`), so it never points at bare rock.
 
-`Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
-ground she is standing on in the same frame and a setter lets whichever runs second clear what the
-first just said. `stand_down(source)` is the smallest thing that is not a setter.
+`HerOrder::Warn` is additive rather than a setter, because the crowd and the events both watch the
+ground she is standing on in the same step and a setter lets whichever runs second clear what the
+first just said. `HerOrder::StandDown(source)` is the smallest thing that is not a setter.
 
 ## The thought bubble is a cloud, a street sign and at most one beside it
 
 **Every thought bubble teaches one true lesson** (inbox #2066 in velvet-kestrel): every possible bubble is judged for the lesson it teaches and how, and one that teaches nothing or a wrong lesson is not raised or is altered until it teaches one. Before a bubble is added, or its trigger or its picture is widened, its case is written down in `docs/EVENTS.md`, "What each thought teaches": what the player knows or does after it, and how the picture, the sign and the words each say that.
 
-*The orchestrator's readings of those words, open to the player's overturn:* a bubble teaches nothing or a wrong lesson when its lesson is false for that thing; when its picture shows a part that is not the lesson (the picture is the part of the thing that is the lesson, the source of the noise, never a figure who only stands beside it: the dog and not the walker who holds its lead); when she cannot act on it in the time it gives; or when the thought that follows undoes it. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. **A row declares which thought it may raise, or none** (`ThoughtSpec`, written in the catalogue under a `# **Thought**:` comment with its reason), and a thing is named only by the cases its row declares: no thought comes from a rule that sorts every row alike (**events**, "Adding a row").
+*The orchestrator's readings of those words, open to the player's overturn:* a bubble teaches nothing or a wrong lesson when its lesson is false for that thing; when its picture shows a part that is not the lesson (the picture is the part of the thing that is the lesson, the source of the noise, never a figure who only stands beside it: the dog and not the walker who holds its lead); when she cannot act on it in the time it gives; or when the thought that follows undoes it. A passer-by is neither to avoid nor to point at, so a person who makes no noise is in no cloud. **A row declares which thought it may raise, or none** (`ThoughtSpec`, written in the catalogue under a `// Thought:` comment with its reason), and a thing is named only by the cases its row declares: no thought comes from a rule that sorts every row alike (**events**, "Adding a row").
 
 **A thought about a thing in the street, or a guard's door, comes only for what she sees, ahead of her on her own side of the street she walks, and has to act on**
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
@@ -276,14 +280,16 @@ corner she has not turned, at the picture's edge in part or seen before and gone
 (turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark, the walk home once the baby sleeps) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
-`tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.
+`the-game/src/play/tests/thought_of_what_she_sees.rs` holds on real days that a thought names nothing but what is in the
+picture (two days by itself, all fourteen with `OLD_SWEEPS=all`). **A change to when a thought is asked is measured over
+every day**: how many go up, about what and when, no tool counts, so the measuring is written for the change.
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, to herself, stands in a
 label low in the picture that the teaching line gives way to while it stands, never two texts at once
-(`HudLines` ranks the run lesson, her words and the teaching line; `HintWords` says which hint says what, from `Texts`).
-`HintWatch` reports what the cloud says through one place (`EventBus.thought_put_up` with the hint's
-id and its arrow's direction, `thought_taken_down`), so the line mirrors the cloud: up when it
+(`HudLines` ranks the run lesson, her words and the teaching line; `screens/src/words.rs` says which hint says what, from `texts`).
+`HintWatch` reports what the cloud says through one place (`Told::ThoughtPutUp` with the hint's
+id and its arrow's direction, `Told::ThoughtTakenDown`), so the line mirrors the cloud: up when it
 goes up, changed when its arrow comes off or a higher hint replaces it, down when it comes down, and
 down while the exclamation mark has the column, with no timer and no tail of its own, **except while
 the run lesson holds the line of text** (`HudLines`: one line of text at a time, inbox
@@ -300,11 +306,11 @@ however far the camera leads her, so that it never lies over them, and every lin
 
 **No text says what a rim means.** The rim round a thing that costs her is a cue the picture carries, beside her thought about the thing; no line on the HUD explains it, and the player learns the connection unaided by correlating the thought bubble with the halo (inbox #2086 in merry-bison).
 
-**Her words are first person singular, to herself, and name what the thing does** (inbox #2079 and #2080 in dappled-otter): a man shouting is "that guy is yelling", and a thought about him goes on to what she does ("I should cross the street"); no line says a burst, a timing or a rule. *Proposed, not asked for* (leafy-goose's filer; the plainer alternative is a table of names keyed by row id, which a new row would have to remember to join): each row that raises a thought declares what she calls it and, where it is loud, the sound it makes (`ThoughtSpec.called()`; `Texts.THING_NAMES` and `THING_SOUNDS`), and `HintWords` says the sentence of its case about that name, "That guy is yelling. I'll cross the street." A new line is written in that voice, and a new thing is named by its row, never by a sentence of its own.
+**Her words are first person singular, to herself, and name what the thing does** (inbox #2079 and #2080 in dappled-otter): a man shouting is "that guy is yelling", and a thought about him goes on to what she does ("I should cross the street"); no line says a burst, a timing or a rule. *Proposed, not asked for* (leafy-goose's filer; the plainer alternative is a table of names keyed by row id, which a new row would have to remember to join): each row that raises a thought declares what she calls it and, where it is loud, the sound it makes (`ThoughtSpec::called()`; `texts::THING_NAMES` and `THING_SOUNDS`), and `screens/src/words.rs` says the sentence of its case about that name, "That guy is yelling. I'll cross the street." A new line is written in that voice, and a new thing is named by its row, never by a sentence of its own.
 
 *The orchestrator's readings of those words, open to the player's overturn:* (1) a thought names the thing she sees ("a dog") and not a case of it, and it is also the thought of the hints that are not about a thing seen (the way to the park said on the doorstep, the wrong way), which are her words about where she is and not a rule; the note says neither. (2) The rule's width, that no text explains a cue, a rule or a picture, is the filer's; the note says that text should not explain things and should be only her thoughts, and does not list what else is reached. (3) *Not covered, kept on the player's earlier words:* the walking lesson and the title and pause bodies (PLAYTEST-33 4; the run button's wording, inbox #533 in misty-toad), the pause and run lessons (M60-what-a-thumb-can-reach; inbox #533 in misty-toad), the day briefs (PLAYTEST-142 1; inbox #479 in quiet-yak), the chalk marks' words and the task line (PLAYTEST-117 12, PLAYTEST-117 13, PLAYTEST-122 4; inbox #479 in quiet-yak; olive-koala 5). *Not covered on the filer's reading alone, no earlier word of the player's asking for them:* the endings and the arrows' and meters' labels, which name an ending, a bar or a direction. (4) *A lost day's reason collides with the note*: the player asked for the loss message during the scene (inbox #1974 in tall-lemur, statement 7) so that ambiguous scenes are still explained (statement 10), and the new note says text should not explain things. The reading: both hold, the reason stays and is said as her thought about what happened, in her voice, first person ("He caught me on the stairs."); if the player means the reason gone, it goes.
 
-The bubble over her (`ThoughtLook` in the game in Rust, the "Thought bubble over the player" row of
+The bubble over her (`figures/src/thought_look.rs`, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
 shape and colour, holding **street signs, by the rules of the street** (inbox #3056 in mossy-elk; inbox #3062 in amber-hedgehog):
 
@@ -333,9 +339,10 @@ last second. The way to the park carries the straight arrow on day 1 (the route'
 
 **An arrow is true or it is not there**: one of the four screen directions, read from the world (the
 street and the side of the barrier she is on, the first step of the shortest walk back to the route,
-`WayToRoute.toward()`, or the route's own way on, `TutorialRoute.way_on()` and `TutorialRoute.Bend.way_on()`) and never from the way she
+`toward()` in `hints/src/way_to_route.rs`, or the route's own way on, `way_on()` of `TutorialRoute` and of its bend,
+`facts/src/ways/tutorial_route.rs`) and never from the way she
 faces, bar one tie: of two equally good steps the wrong-way arrow takes the one more against her
-heading (`WayToRoute.toward()`), which happens off a street (a junction box, an alley, open ground), on
+heading (`toward()`), which happens off a street (a junction box, an alley, open ground), on
 a street where both of its ends lead to the route, and on a tile a seal or a closure holds that she
 stands on. The turn-back arrow is a way she can walk from where she stands; the wrong-way arrow is the
 first step of a walk back that knows the day's closures and soft seals and no other body, so **its first
@@ -345,33 +352,33 @@ otherwise says only whether the wrong-way bubble speaks: not on a tick she alrea
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the shut street's sign and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
-blocked, curly-moose #819). The cross arrow's direction is the street's own fact (`FarSidewalk.way_across()`), and it is over where crossing is no longer
-the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the same street abreast of where the thing stands
+blocked, curly-moose #819). The cross arrow's direction is the street's own fact (`FarSidewalk::way_across()`), and it is over where crossing is no longer
+the answer to the thing, which `is_still_to_cross_for()` (`hints/src/seen.rs`) asks of the same street abreast of where the thing stands
 now, unless she follows it (crossing that street toward the far sidewalk, or across it). An arrow that stops being true comes
 off the cloud that tick
-(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, and the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns) and the bubble becomes obsolete, an arrow she is following being true
-and staying to the end; **the turn's arrow** is over once she stands where the way on cannot be walked (`TurnHereWatcher.is_over()`), and the thought belongs to the way out alone, never put up once she has been past the turn or in the park; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
+(a watcher's `is_over()`, `hints/src/watchers/`; the way itself, its `way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, and the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns) and the bubble becomes obsolete, an arrow she is following being true
+and staying to the end; **the turn's arrow** is over once she stands where the way on cannot be walked (`watchers/turn_here.rs`'s `is_over()`), and the thought belongs to the way out alone, never put up once she has been past the turn or in the park; **the turn-back bubble is obsolete as soon as she walks away** (`watchers/turn_back.rs`'s `is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
 the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); **the wrong-way bubble** is obsolete when she has walked a quarter tile the arrow's way from the point
-furthest against it she has stood at since it went up, and beside the park (`BackToRouteWatcher.is_obsolete()`), loses its arrow when the way back is no longer the one it went
+furthest against it she has stood at since it went up, and beside the park (`watchers/back_to_route.rs`'s `is_obsolete()`), loses its arrow when the way back is no longer the one it went
 up with, or when she stands off the route and no way back exists (`is_over()`), and otherwise stands its
 time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
 dappled-hawk). **The walk home is the one exception to the second**: it says what has just happened, so it comes
 although she may already be walking home, and turning home does not end it (inbox #2853 in spotted-squirrel; the
-filer's reading, open to the player's overturn, "Proposed, not asked for"). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
+filer's reading, open to the player's overturn, "Proposed, not asked for"). Each watcher owns its test of "she already does what this asks" (its `is_obsolete()`: the crosswalk's on the
 stripes, on the sidewalk beyond them or on the road headed onto them, the turn's heading the way the route takes, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
 sidewalk band (the corner square, a side street's stripes) only headed across (`HerPlace`), or stepping toward the
 carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
-bubble whose test starts to hold, or whose arrow is untrue, is **obsolete**: it stands `HintWatch.OBSOLETE_SECONDS` (1 s) more
+bubble whose test starts to hold, or whose arrow is untrue, is **obsolete**: it stands `OBSOLETE_SECONDS` (`hints/src/watch.rs`, 1 s) more
 or what is left of its four seconds if that is less, and has its time back if she stops doing it before the fade begins. **Every bubble
-ends in a fade**: the last `HintWatch.FADE_SECONDS` (0.4 s) of its time, obsolete or timed out, the cloud
-(`ThoughtBubble.fade_to()`) and her words (`EventBus.thought_leaving`) fade together. A thought whose test is not built yet, or that asks no move, stands its time. The U-turn arrow goes
+ends in a fade**: the last `FADE_SECONDS` (0.4 s) of its time, obsolete or timed out, the cloud
+(`thought_look.rs`) and her words (`Told::ThoughtLeaving`) fade together. A thought whose test is not built yet, or that asks no move, stands its time. The U-turn arrow goes
 only on a head-on press against its barrier, since from the side no side of the barrier is the one she
 came by; pressed from a junction box (every road closure's barrier stands against one) it points back
-along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
+along the street she last walked that the day has not shut (`hints/src/way_back.rs`). With no such street an arm of
 the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes.
 
 ### A small picture is judged small and blurred
@@ -423,7 +430,7 @@ sufficient on its own — **the game has to play identically with the sound off.
 first and judge it alone; audio is added afterwards as redundancy.
 
 An event whose telegraph only works "because you hear it coming" is unfinished, and the fairness
-contract cannot catch it: `validate_event()` checks the geometry, not whether the player was
+contract cannot catch it: `EventDef::validate()` checks the geometry, not whether the player was
 actually warned. See `docs/EVENTS.md`, "Showing the danger".
 
 ## Adding things
@@ -432,38 +439,34 @@ actually warned. See `docs/EVENTS.md`, "Showing the danger".
 already exists.** The vocabulary is deliberately short and adding to it is a design decision, not a
 drawing one. Never a ring.
 
-**Add a HUD element** — `scenes/ui/hud.tscn` plus `src/ui/hud.gd` (her thought line is one: it hears
-`EventBus.thought_put_up` and `thought_taken_down` and asks `HintWords`, holding nothing of the world; what stands is `HudLines`'). The HUD listens to `EventBus`, hears
-the day being walked from the run flow (`use_the_day()`, which `main` connects to
-`RunFlow.day_started`) and holds **no reference to the world or the event system**; it keeps the
-run it is handed (a `RunState`, through `use_run()`) and the baby and the stroller, each found by a
-group lookup. Anything that has to *ask the world* where things are every
-frame does not belong in it: `DangerEdge` is its own layer, created by `main`, for exactly that
-reason.
+**Add a HUD element** — `screens/src/hud.rs` (her thought line is one: it hears
+`Told::ThoughtPutUp` and `ThoughtTakenDown` and asks `screens/src/words.rs`, holding nothing of the world; what stands is `HudLines`'). The HUD is told what happened
+(`Hud::hear()`), is told the day being walked (`use_the_day()`), is handed what it reads at each picture
+(`HudNow`) and holds **no reference to the world or the event system**. Anything that has to *ask the world*
+where things are every picture does not belong in it: `DangerEdge` (`screens/src/badges.rs`) is its own thing,
+for exactly that reason.
 
 ## A picture is an asset, never code
 
 **Anything that is a *picture* — a glyph, an icon, a silhouette, a symbol — is authored as an image
-file under `art/` and drawn as a texture, never assembled at runtime out of `draw_circle`,
-`draw_rect`, `draw_line`, `draw_arc` or `draw_colored_polygon`** (PLAYTEST-29 3). The reason is the
+file under `art/` and drawn from its sheet (`Shape::Picture`), never assembled at runtime out of the list's filled
+shapes and lines (`Shape::Filled`, `Shape::Outline`, `Shape::Line`)** (PLAYTEST-29 3). The reason is the
 feedback loop (woolly-finch 3): a file can be opened and judged on its own, and a picture assembled
-in `_draw()` can only be judged by booting the game. Layout is not a picture: a bar's fill, a scrim,
+in code can only be judged by playing the game. Layout is not a picture: a bar's fill, a scrim,
 a debug overlay, a knob whose position is live state.
 
 **Three symbols are drawn in code today**, each a filled polygon with an outline
-(`draw_colored_polygon()` and `draw_polyline()`): the caret above an entity
-(`Sprites.draw_caret()`), whose hollow form for a thing still in its warning is its own second
+(`Shape::Outline` and `Shape::Line`): the caret above an entity
+(`paint::looks::caret()`), whose hollow form for a thing still in its warning is its own second
 state, drawn where the caret is drawn, and would be its second image file if the caret became a
 picture; the arrow that points the way home and, from a second instance, to the
-day's resistance task (`HomeArrow._draw_chevron()`); and the pointer on the screen-edge badge
-(`DangerEdge._draw_chevron()`), whose backing disc and rim are a `draw_circle()` and a
-`draw_arc()`. The player's rule names none of them as an exemption (PLAYTEST-29 3). A new symbol is
+day's resistance task (`HomeArrow`, `screens/src/way.rs`); and the pointer on the screen-edge badge
+(`DangerEdge`, which calls the same `chevron()`), whose backing disc and rim are a filled disc and a
+line round it. The player's rule names none of them as an exemption (PLAYTEST-29 3). A new symbol is
 an image file.
 
 The rule in full — SVG or PNG, why an icon on a control is no exception, where the line between a
-picture and layout runs, and the engine's own data before any drawing — is
-`references/picture-is-an-asset.md`. The **godot** skill carries the short version for every
-`_draw()`.
+picture and layout runs — is `references/picture-is-an-asset.md`.
 
 ## Proposed, not asked for
 
@@ -487,7 +490,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   that section's list; and the size, the color and the growth: the player approved a picture (the record
   spotted-moose-woolly-llama) of the light as first built, an ellipse 96 by 64 px in a warm yellow (`#ffc46e`) of which
   full dusk adds 0.42 at its middle, 0.35 of that strength as the lamp comes on and growing evenly to dusk
-  (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). That the light stays so although the feet of a pale
+  (`art/props/street_lamp_light.svg`, `paint::LAMPS_GLOW_AT_FIRST`). That the light stays so although the feet of a pale
   rim are lost in it for a while is the orchestrating session's reading of that approval, not put to the player as such.
   The alternatives are an even middle, which moves the loss earlier in the day and not away, and a weak orange light,
   which keeps the pale rims and reads pink and dull, a red cast in a game whose red means danger.
@@ -514,7 +517,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   both men, which says something false on every day below the hunting rung and rebuilds the
   PLAYTEST-05 3 complaint, and the mark for the dangerous man only, which is honest and is the tell a
   second before the lunge. Once he is out, the way he looks tells the two men apart, which the player
-  asked for (inbox #2329 in pebbly-otter); the pick here is only that no mark says it too. The setting is the vehicle's own (`HuntSpec.warning_by_his_raised_hand_alone()`),
+  asked for (inbox #2329 in pebbly-otter); the pick here is only that no mark says it too. The setting is the vehicle's own (`HuntSpec`'s `warning_by_his_raised_hand_alone()`),
   the alternative being every man a vehicle lets out, the raid's included.
 
 - **A thought bubble's hint is also said as a short line of words on the HUD, every time the bubble
@@ -610,16 +613,16 @@ picture and layout runs, and the engine's own data before any drawing — is
   (3 world px for a shape or a gap, 2 for a line) and that a plain light and a plain dark ground are looked at are the builder's.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
-  anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the
+  anything warned first that stands where it comes (`EventDef::comes_all_at_once()`), and the
   explosion is the one row that does. The player asked for the explosion's warning sign
   (minty-lemur #785) and named no class; a second row that came all at once would be badged by
   this without being asked about. The plainer alternative is a setting the explosion's row
   states.
 
 - **Whether the three symbols drawn in code stay drawn in code or become pictures is not decided**:
-  the caret above an entity (`Sprites.draw_caret()`), the arrow that points home or to the day's
-  task (`HomeArrow._draw_chevron()`) and the pointer on the screen-edge badge
-  (`DangerEdge._draw_chevron()`). The player's rule names no exemption (PLAYTEST-29 3). A new symbol
+  the caret above an entity (`paint::looks::caret()`), the arrow that points home or to the day's
+  task (`HomeArrow`) and the pointer on the screen-edge badge
+  (`DangerEdge`). The player's rule names no exemption (PLAYTEST-29 3). A new symbol
   is a picture.
 
 - **How a bubble leaves, and what "she already does it" is per hint**: the player asked that no bubble

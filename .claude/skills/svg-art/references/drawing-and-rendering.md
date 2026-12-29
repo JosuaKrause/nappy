@@ -53,8 +53,7 @@ untracked file use `xmllint --noout path/to/file.svg` or pass its path explicitl
 XML comments cannot contain double hyphens.
 
 Render with `tools/svg-preview.sh --out <scratch> [--scale N]... [--grid] <svgs>`: it draws them with
-the painter of the bake without Godot (`tools/bake-without-godot/`), so no engine and no import is
-needed, and writes per scale the raw `<name>@<scale>x.png` and `<name>@<scale>x-rulers.webp` (`--png`
+the painter of the bake (`tools/bake-without-godot/`), and writes per scale the raw `<name>@<scale>x.png` and `<name>@<scale>x-rulers.webp` (`--png`
 writes it as PNG), the same render over a neutral background with rulers in the SVG's own user
 coordinates (its viewBox origin and size applied) along the top and left.
 **Open the rulers picture where this skill asks you to look**, and read a position, a width or a gap
@@ -62,22 +61,9 @@ off its ticks (`--grid` adds a faint line at each labelled step), which is the c
 the file, instead of guessing it; the raw picture is the one the defect check reads, and it refuses
 a rulers picture. One call takes SVGs of distinct names only.
 
-**The old game's pages are still Godot's until the new game takes its place**, and Godot's reader is
-not this one:
-
-- **A drawing the painter cannot paint fails by name** (a text, a mask, a filter, an image, an element
-  or attribute it does not know, a color name it does not know, XML that is not well formed), though
-  Godot's reader may draw it without what is named. Change the drawing: the new game's bake stops
-  on it.
-- **A paint Godot's reader does not read, it paints black or not at all, without a word.** It reads a
-  color's name, `#rgb`, `#rrggbb`, `rgb()` of three values with commas, `hsl()` of three values with
-  no unit on the hue, `none`, `currentColor` and `url()`, as far as drawings made for it showed.
-  The preview names any other paint in a `note:` line: `rgba()`, a hex color with an alpha,
-  `transparent`, `inherit`, `rgb()` without commas or with a fourth value, `hsla()` among them. Write
-  `none`, or a color with `fill-opacity` or `stroke-opacity`.
-- **Smoothed edges differ a little, a dash on a curve begins a pixel or so otherwise, and where a
-  stroke crosses itself Godot's pixel is the more solid one.** To see the old game's own pixels, bake
-  (`tools/bake-atlases.sh`) and read the page.
+**A drawing the painter cannot paint fails by name** (a text, a mask, a filter, an image, an element
+or attribute it does not know, a color name it does not know, XML that is not well formed). Change
+the drawing: the game's bake stops on it.
 
 **Open and inspect the saved images.** A successful command only proves that a file was written.
 Run `uv run python tools/art-defect-check.py --scale <render scale> --overlay-dir <scratch> <raw PNGs>`

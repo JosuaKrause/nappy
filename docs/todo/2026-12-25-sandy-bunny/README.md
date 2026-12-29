@@ -62,7 +62,7 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 
 **The band `now`** is the filer's proposal, the player having named none.
 
-**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), and, after the switch, lilac-osprey (faults of the old game carried over).
+**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), minty-moose (a run and the trailer recorded from the new game, before the old code goes), downy-walrus (the page again), velvet-panda (small leftovers), and, after the switch, the faults of the old game carried over: lilac-osprey, calm-hedgehog (a patrol car at the curb), misty-gecko (the column's truck), tawny-tapir (what appears or goes in sight), coral-ferret (the caret over a horn), tall-badger (a birch in an archway) and plush-pelican (a morning car at the map's edge).
 
 **Items,** in the plan's order.
 1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0

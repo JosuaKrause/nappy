@@ -1060,6 +1060,12 @@ impl shell::Game for Page {
         self.keeping.as_ref().map(|keeping| keeping.file(store))
     }
 
+    /// On the title and in the pause, where she does not walk. No screen is drawn before the streets lie.
+    fn offers_the_links(&self) -> bool {
+        matches!(self.stage, Some(Stage::Waiting(_) | Stage::Walked(_)))
+            && matches!(self.front.stands(), Stands::Title | Stands::Pause)
+    }
+
     fn file_link(&self) -> Option<&'static str> {
         self.debug.keeps_a_record().then_some(debug_view::LINK)
     }
