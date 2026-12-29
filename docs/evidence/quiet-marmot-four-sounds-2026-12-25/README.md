@@ -1,21 +1,38 @@
 # Four sounds to guess: their pictures
 
 **The claim:** each of the four sounds of `tools/guess-the-sound.py` has the parts the facts in the record
-`docs/decisions/2026-12-25-quiet-marmot.md` name, where they name them. **The limit:** a picture shows that a
-part is there, never what the sound is like or whether anybody knows it. No one has listened. Which letter a
-sound was given is not said here.
+`docs/decisions/2026-12-25-quiet-marmot.md` name, where they name them, and her steps and the baby's cry in their
+second version lie within what real ones measure where the first version did not. **The limit:** a picture shows that a
+part is there, never what the sound is like. Nobody has listened to the second version.
 
-**How:** commit `4004fa3403e76d430ad61e3630cd7975843616ae` (`refs/pull/2843/head`),
-`uv run python tools/guess-the-sound.py --output <folder> --key <another folder>`, the default seed 261225.
+**How:** commit `5a120629ba5c114ac61286775ff1acdf29bbc7ab` (`refs/pull/2843/head`),
+`uv run python tools/guess-the-sound.py --output <folder> --key <another folder>`, the default seed 261225. The first
+version is that of commit `4004fa3403e76d430ad61e3630cd7975843616ae` (the same ref) from the same command.
 
-- `ice-cream-truck.png`, `car-horn-near-and-far.png`, `steps-with-the-stroller.png`,
-  `baby-fussing-to-crying.png`: each whole file of 8 s, its wave over its spectrum from 40 Hz to 16 kHz (faint
-  lines at 100 Hz, 1 kHz and 10 kHz), as the generator writes them.
-- `cry-and-horn-beside-real-ones.png`: from the top, 5.5 s of a real newborn's cry, the synthesized baby, a real
-  car horn and the synthesized one near and far, on one scale from 60 Hz to 16 kHz with ticks each half second.
-  The two synthesized ones are of an earlier round, whose cry and horn differ only in level and in the silence after them. In
-  the cries, compare the fast rise and slow fall, the short falling gasp after each, the burst of
-  noise and the line at half the pitch; in the horns, the rows of partials and the bright ones at 3 to 3.5 kHz.
+- `steps-beside-real-ones.webp`: on the left 4 s each of real steps outdoors, the first version and the second, the
+  wave over its spectrum up to 12 kHz. On the right, how loud a step still is after its heel, in three bands, as the
+  middle one of all steps: 200 real ones of four recordings, 33 of the first version, 103 of the second from eight seeds.
+  The level is the mean power over 6 ms; what each recording has in its quietest moments is taken off.
+- `cries-beside-real-ones.webp`: on the left 3.8 s each of a real newborn's cry, a harder one, the first version and the
+  second, up to 9 kHz. On the right, the partials of the voice, and how unlike two swings of it in a row are: their
+  difference over the size of the first, the middle of 20 swings for each dot. The dots over the gray are where the
+  first version is disordered: from 5.73 to 6.06 s, and at the ends of its cries.
+- `ice-cream-truck.webp`, `car-horn-near-and-far.webp`, `steps-with-the-stroller.webp`,
+  `baby-fussing-to-crying.webp`: each whole file of 8 s, its wave over its spectrum from 40 Hz to 16 kHz (faint
+  lines at 100 Hz, 1 kHz and 10 kHz), as the generator draws them.
+- `horn-beside-a-real-one.webp`: a real car horn over the synthesized one near and far, from 60 Hz to 16 kHz with ticks
+  each half second. Compare the rows of partials and the bright ones at 3 to 3.5 kHz. The synthesized one is of an
+  earlier round, which differs only in level and in the silence after it.
 
-The two recordings were measured and are not in the repository: "Crying newborn baby" by the_yura and "Car Horn"
-by 15HPanska_Ruttner_Jan, both CC0, on Wikimedia Commons.
+**The recordings**, all CC0, were measured and are not in the repository. Steps:
+[Fast Steps on Concrete 1318](https://bigsoundbank.com/fast-steps-on-concrete-s1318.html) and
+[1319](https://bigsoundbank.com/fast-steps-on-concrete-s1319.html) by Joseph Sardin,
+[concrete footsteps](https://freesound.org/people/seth-m/sounds/271039/) by seth-m,
+[concrete footsteps 1](https://freesound.org/people/patchytherat/sounds/535052/) by patchytherat. Cries:
+[Crying newborn baby](https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg) and
+[Crying newborn baby child 3](https://freesound.org/people/the_yura/sounds/211527/) by the_yura,
+[Newborn baby cry](https://freesound.org/people/blaubeerbenno/sounds/690629/) by blaubeerbenno,
+[Baby Cry](https://freesound.org/people/deleted_user_2104797/sounds/346663/) and
+[baby crying](https://freesound.org/people/eguaus/sounds/321712/) by eguaus. Horn: "Car Horn" by
+15HPanska_Ruttner_Jan on Wikimedia Commons. Those of Freesound were measured on its 128 kbit/s previews, which say little
+above 16 kHz.

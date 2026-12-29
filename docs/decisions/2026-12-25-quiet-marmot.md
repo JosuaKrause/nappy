@@ -2,12 +2,19 @@
 
 The player asked for a new start with sound and took test 1 as proposed: "yeah a principled approach to generation
 works best. let's try the simple tests 1-4 first" (inbox #2835 in bouncy-bunny). `tools/guess-the-sound.py` makes the four sounds.
-Nobody has listened to them: what follows is what their numbers and pictures show. Nothing is installed in the game.
+The player guessed all four and named two faults, and her steps and the baby were made anew on their word ("The second
+version", below); nobody has listened to those two. What follows is what numbers and pictures show. Nothing is
+installed in the game.
+
+**What the experiment is**, as the player corrected it (inbox #3089): the real sound's profile is measured and ours is
+rebuilt until the two agree. That comparing is the maker's work; the player listens to the result.
 
 **How the test stays blind.** The four WAVs (48 kHz mono, 16 bit) lie alone in one folder under the letters K, M, R
-and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All four are 8 s long and
--28.0 LUFS (ITU-R BS.1770, read again with a second meter), with peaks under -3 dBFS and silent ends: a length or a
-level says nothing about a letter. The WAVs are not committed; the same seed makes the same bytes on this setup.
+and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All four are 8 s long, with
+peaks under -3 dBFS and silent ends. Three are at -28.0 LUFS (ITU-R BS.1770), her steps at -34.0: a heel's knock is so
+much louder than the quiet around it that steps at -28 would pass the ceiling, as every recording of steps does.
+Their peaks are within 2 dB of the first version's. The four have been guessed, so a level gives
+nothing away any more. The WAVs are not committed; the same seed makes the same bytes on this setup.
 
 ## The facts, and what was made of them
 
@@ -24,15 +31,20 @@ level says nothing about a letter. The WAVs are not committed; the same seed mak
 | | harmonic, 300 to 600 Hz; one kind carries a metal plate on the membrane | Lemaitre and others, Acta Acustica 93 (2007) | a plate that rings at 3.35 kHz |
 | | partials 2 to 11 at -14 -34 -21 -28 -39 -27 -37 -15 -12 -38 dB | measured, "Car Horn" (CC0) | membrane, breaker and stop fitted to them |
 | | air takes 4.7 dB a kilometer at 1 kHz and 29 dB at 4 kHz | ISO 9613-1, computed | far is 95 m, by way of the house fronts and a scattered tail |
-| Steps | her pace is 124.2 px a second and two steps are 47.022 px: 5.28 steps a second | `src/autoload/tuning.gd`, `src/player/parent_figure.gd` | so |
-| | a slab is 32 px long, a joint every 0.26 s; the axles are 18 px apart | `art/illustrated/ground/sidewalk.png`, `art/illustrated/stroller/east.png` | each axle clicks at each joint, the rear one 0.145 s after the front |
-| | people walk 1.25 to 2.08 steps a second; heel, then sole | Visell and others, 2009 | two contacts, 0.04 s apart at her pace |
-| | heel to sole takes about 0.1 s at a usual walk | a study of footsteps in buildings (abstract) | shortened with her step |
-| | small wheels on concrete are loudest from 200 to 500 Hz | indoor rolling noise model, arXiv 2105.04365 | rubber that rings there, met by single grains |
-| Baby | a calm newborn's cry: periodic, about 360 Hz, harmonics past 10 kHz; upset: a second tone, then noise; two cries of about 1 s | Facchini and others, arXiv nlin/0502014 | periodic, then every other period weaker, then disordered |
-| | the pitch goes from about 450 to 500-600 Hz in the first third of the cry and down to 320-400; 0.6 to 1.1 s; 0.05 s later a gasp of 0.1 s from about 700 to 475 Hz | measured, "Crying newborn baby" (CC0) | the same arc, spacing and gasp |
-| | fusses of 0.05 to 0.35 s at 400 to 460 Hz | measured, "Babys disappointed crying" (public domain) | four fusses of 0.13 to 0.27 s |
-| | a throat 7.5 cm long, closed at one end, rings near 1.1, 3.4 and 5.7 kHz | tube formula, computed | those, the lower two moved by the mouth |
+| Steps | people walk 1.25 to 2.08 steps a second | Visell and others, 2009 | 1.75 a second, 0.62 m each |
+| | 1.73 a second, and one pair of steps to the next differs by 3 to 9 percent | measured, "Fast Steps on Concrete" 1318 (Joseph Sardin, CC0), 103 steps outdoors; "concrete footsteps" (seth-m, CC0), a sidewalk | 1.75, 3 percent |
+| | the heel is a dull knock: half a swing of 360 to 560 Hz, 15 to 20 dB down within 20 ms, no tone left | measured, those two, 1319 of the same maker, "concrete footsteps 1" (patchytherat, CC0) | one push of about 2 ms on a heel of 450 to 550 Hz that swings once or twice |
+| | then the sole rolls down for 150 to 200 ms, 20 to 35 dB under the knock, strongest near 40 and again near 100 ms, from 700 Hz to 5 kHz | the same four | grit breaking under the sole: about 2,000 grains a second, few strong and most faint, each at its own pitch |
+| | the ball lands about 0.1 s after the heel | the same four; a study of footsteps in buildings (abstract) | 0.10 s, a little otherwise each time |
+| | a slab is 32 px long; the axles are 18 px apart | `art/illustrated/ground/sidewalk.png`, `art/illustrated/stroller/east.png` | at that pace each axle meets a joint every 1.2 s |
+| | small wheels on concrete are loudest from 200 to 500 Hz | indoor rolling noise model, arXiv 2105.04365 | soft tires, even, 12 dB under her steps |
+| Baby | a calm newborn's cry: periodic, harmonics past 10 kHz; upset: a second tone, then noise | Facchini and others, arXiv nlin/0502014 | periodic, then every other period weaker and the air torn |
+| | the pitch slides up into the note in 50 ms, tops in the first third at 500 to 690 Hz, sinks to 370 to 510; 0.6 to 1.1 s; 0.05 s later a gasp that falls | measured, "Crying newborn baby" and "Crying newborn baby child 3" (the_yura, CC0) | the same arc, spacing and gasp |
+| | one period is almost the last one again (0.3 to 0.9 percent off in length, as the middle cry of each); what moves is slow: 10 to 23 cents, about 1 dB, a few times a second | the same two; "Newborn baby cry" (blaubeerbenno), "Baby Cry" (Freesound 346663), both CC0 | so, and a tremble at the end of a long breath |
+| | even in the hardest crying the beat holds and the noise lies over it | "Crying newborn baby child 3", 11 to 13 s | so |
+| | a cry fades over about 0.2 s, and the pauses at their quietest are 39 to 64 dB under it | the same four | so, with a breath and the street's tail in the pauses |
+| | fusses of 0.05 to 0.35 s at 400 to 460 Hz | measured, "Babys disappointed crying" (public domain) | three of 0.20 to 0.36 s with a breath in after each |
+| | a throat 7.5 cm long, closed at one end, rings near 1.1, 3.4 and 5.7 kHz | tube formula, computed | those, the lower two moved by the mouth all through a cry |
 
 ## The rounds
 
@@ -45,25 +57,64 @@ level says nothing about a letter. The WAVs are not committed; the same seed mak
    notes. A baby's head sends high tones forward. The frame's steel rings longer than a shoe.
 5. The car stands where both notes arrive alike; each cry has its own arc; one length for all.
 6. The wheels were 0.6 dB louder than the steps, against "a step needs to be way more subtle and wheel sound is even
-   quieter" (copper-lark); they are 6 dB quieter now, and the rolling itself 19 dB. How subtle a step is in the
-   game is not settled here, since the test plays all four sounds equally loud.
+   quieter" (copper-lark); 6 dB quieter from here on, and the rolling itself 19 dB. How subtle a step is in the
+   game is not settled by this test.
+
+The baby and the steps of these rounds are the first version. The truck ("the ice cream truck is fine") and the horn
+("the car horn is fine for now") are still those of round 6, byte for byte; the player said both of pull request #2843.
+
+## The second version
+
+**What was wrong.** "K is like what an 80s game would use for walking. you intended it to be walking but it doesn't
+sound at all like footsteps" and "R is a baby crying but with some places where the wave maxes out and some skipping"
+(inbox #3089; K was the steps, R the baby). Measured in the first version:
+
+- **Steps:** 5.28 a second; two clean clicks 40 ms apart and then nothing, where a real sole goes on for a fifth of a
+  second; the same tones at 1.1, 2.1 and 3.4 kHz in every joint, from the stroller's frame, 13 dB out of the spectrum
+  around them (7.5 to 8.7 in the recordings); a heel at 890 Hz, twice as high as a real one.
+- **Baby, what maxes out:** nothing is clipped (the peak is 0.17), but from 5.73 to 6.06 s the periods were thrown
+  about at random, 4 percent in length, over a loudness that stood within 3 dB of its top for 65 percent of that cry.
+- **Baby, what skips:** a break into the octave took the lowest partial away for 90 ms, 14 dB down at 6.17 s and back at
+  6.26 s; at the ends of four cries (3.6, 5.0, 6.5 and 7.7 s) every other period nearly failed; and every sound began
+  and ended in digital silence, which was 22 percent of the file.
+
+**What was changed**, eleven rounds on the steps and seven on the baby, each measured like the recordings:
+
+| | Recordings | First | Second |
+|---|---|---|---|
+| Steps: a second | 1.3 to 2.5 | 5.28 | 1.75 |
+| 700 to 2,000 Hz, 60 ms after the heel | -23 to -34 dB | -34, a second click before it | -27 |
+| the same, 150 ms after | -29 to -36 dB | -40 | -32 |
+| the strongest lines over the spectrum around them | 7.5 to 8.7 dB | 13.0 to 13.3 | 7.6 |
+| Baby: two swings in a row unlike each other, nine tenths of the time under | 0.62 to 1.32 | 1.21 | 0.27 |
+| the lowest partial's largest fall in 20 ms inside a cry | 15 to 23 dB | 14 | 3 |
+| of the file below -60 dB | 0 (one of 10) percent | 22 | 2 |
+| 1.4 to 2.8 kHz in the whole cry | -5 to -13 dB | -15 | -8 |
+
+A real cry has breaks as large as the first version's; it has them in the disorder of a hard cry, not in a clear note.
+
+**No recording, sample or copied course of one is in a sound:** the numbers above set the ranges a seed draws from.
 
 ## What still differs from the real thing
 
 - **Truck:** no open recording of one was found, so the horn speaker is held against data sheets and the engine
   against papers' summaries only.
 - **Horn:** the octave at 8 kHz is about 8 dB weaker than in the measured one.
-- **Steps:** 5.28 steps a second is two and a half times the fastest usual walk. The only steps measured
-  ("ZapSibAudio-Steps", MaksimPinigin, CC BY-SA 4.0) are on an unnamed floor and strongest at 125 Hz, these at 0.5 to
-  2 kHz; no recording of a stroller was found.
-- **Baby:** the octaves at 2 and 8 kHz are 2 to 3 dB under the weakest of three real cries, which differ among
-  themselves by 8 and 15 dB; 4 kHz lies within them.
+- **Steps:** from 10 to 25 ms after the heel they are up to 5 dB quieter than the quietest recording (11 dB over 5 kHz);
+  at 100 ms the ball is up to 3 dB louder than the loudest; the steps are a little more alike than real ones (their
+  spectra spread by 2.5 dB, real ones by 3.2 to 4.4). No recording of a stroller on a sidewalk under an open license was
+  found, so the wheels are held against the paper only.
+- **Baby:** a hard cry is smoother than a real one, on purpose after the player's word; the pitch wavers by 10 cents
+  where the newborn's does by 16; the lowest partial is 12 dB under the second, the newborn's 1 dB and the others' 0 to
+  14; the cries stay near their top a little longer (54 percent of a cry within 3 dB, real ones 24 to 45).
 
-**Picks open to the player's overturn:** the steps keep the game's pace, as the entry's proposal has it, though that is
-faster than anybody walks; the tune was composed for this and resembles none its maker knows of, which no search
-has checked; the far horn is 13 dB under the near one, as the distance and the tail give it.
+**Picks open to the player's overturn:** the steps take a walking pace and not her legs' in the picture
+(5.28 a second), which would have to be settled if they came into the game; the tune was composed for this and
+resembles none its maker knows of, which no search has checked; the far horn is 13 dB under the
+near one, as the distance and the tail give it.
 
 **Rejected:** partials set one by one for the horn (a fit without a mechanism has nothing to say about another pitch);
-the earlier recipes as a start (the player's word); a steady noise for the wheels, which reads as surf (copper-lark).
+the earlier recipes as a start (the player's word); a steady noise for the wheels, which reads as surf (copper-lark);
+wheels that swell once a turn, for the same reason; periods thrown about at random for the hard cry, which no recording has.
 
-**Evidence:** `docs/evidence/quiet-marmot-four-sounds-2026-12-25/` (the pictures).
+**Evidence:** `docs/evidence/quiet-marmot-four-sounds-2026-12-25/` (the pictures, and where each recording is).
