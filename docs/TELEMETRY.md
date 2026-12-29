@@ -402,9 +402,9 @@ names to the old game's answers. What differs is where it is switched on and one
 | Count | When |
 |---|---|
 | `nappy-fault-save-not-kept` | The browser did not keep a write or a deletion of the save, which the save's symbol shows too |
-| `nappy-fault-save-broken` | The page's own save is there and is no save |
+| `nappy-fault-save-broken` | The page's own save is there and is no save, or holds a number no game writes |
 | `nappy-fault-old-save-did-not-come` | The page looked for a run of the old game's and the browser did not say whether there is one: it has no database for the page, one of another shape, or gave no answer within five seconds |
-| `nappy-fault-old-save-broken` | The old game's file is there and is no save |
+| `nappy-fault-old-save-broken` | The old game's file is there and is no save, or holds a number no game writes |
 
   No old game in the browser is no fault, nor is a save of another format, which the old game drops without a word too.
 

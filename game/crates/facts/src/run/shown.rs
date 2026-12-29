@@ -5,6 +5,10 @@
 use crate::below::*;
 use crate::record::{cell_of, list, record, whole};
 
+/// How often something that is counted over a run may have come: far more often than fourteen days have room for, and no more
+/// than is drawn again in a moment, since a bag is brought back to where a run left it draw by draw.
+const COUNTED: std::ops::RangeInclusive<i64> = 0..=100_000;
+
 /// How many times each thought-bubble hint has shown this run (`HintWatch`): the count that makes a bubble appear
 /// only a few times per lesson (`Tuning.HINT_SHOWS_PER_LESSON`) and never again.
 #[derive(Clone, Debug, PartialEq)]
@@ -88,6 +92,13 @@ impl HintLedger {
         *shown = counts_from_data(data.get("shown"));
         *dawn_shown = counts_from_data(data.get("dawn_shown"));
     }
+
+    /// [`RunState::is_one_the_game_writes`].
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self { shown, dawn_shown } = self;
+        let mut counts = shown.iter().chain(dawn_shown.iter());
+        counts.all(|(_, count)| COUNTED.contains(count))
+    }
 }
 
 /// How many cyclists this run has drawn from its pelican bag: how far into the bag the next cyclist draws. Run-
@@ -141,6 +152,12 @@ impl PelicanState {
         let Self { draws, dawn } = self;
         *draws = whole(data.get("draws")).unwrap_or(0);
         *dawn = whole(data.get("dawn")).unwrap_or(0);
+    }
+
+    /// [`RunState::is_one_the_game_writes`].
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self { draws, dawn } = self;
+        COUNTED.contains(draws) && COUNTED.contains(dawn)
     }
 }
 
@@ -343,6 +360,23 @@ impl PosterState {
             }
             _ => None,
         };
+    }
+
+    /// [`RunState::is_one_the_game_writes`]. A sheet or a tear there is none of is drawn by nobody.
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self {
+            cells: _,
+            pasted_through,
+            tears,
+            dawn,
+        } = self;
+        let is_one = |pasted_through: &i64, tears: &i64| {
+            (0..=tuning::RUN_LENGTH_DAYS).contains(pasted_through) && COUNTED.contains(tears)
+        };
+        is_one(pasted_through, tears)
+            && dawn
+                .as_ref()
+                .is_none_or(|dawn| is_one(&dawn.pasted_through, &dawn.tears))
     }
 }
 

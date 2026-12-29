@@ -174,6 +174,21 @@ impl AttemptSpendState {
         *dawn_scars = scars_from_data(data.get("_dawn_scars"));
         *dawn_city_state = cast_dawn_city_state(data.get("_dawn_city_state"));
     }
+
+    /// [`RunState::is_one_the_game_writes`]. How far a block has come may be any number: [`CityState::restore`] says what
+    /// each is taken for.
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self {
+            consumed_one_shots: _,
+            scars,
+            city_state: _,
+            dawn_consumed_one_shots: _,
+            dawn_scars,
+            dawn_city_state: _,
+        } = self;
+        let mut scars = scars.iter().chain(dawn_scars);
+        scars.all(|scar| (1..=tuning::RUN_LENGTH_DAYS).contains(&scar.since_day))
+    }
 }
 
 /// What the resistance has done this run: the steps completed and failed, the progress they earned, whether the
@@ -403,6 +418,26 @@ impl ResistanceRunState {
         *dawn_progress = whole(data.get("_dawn_progress")).unwrap_or(0);
         *dawn_sabotage_done = truth(data.get("_dawn_sabotage_done")).unwrap_or(false);
         *dawn_carrying_package = truth(data.get("_dawn_carrying_package")).unwrap_or(false);
+    }
+
+    /// [`RunState::is_one_the_game_writes`]. A day has one task that counts at most. A step no calendar has is asked for by
+    /// nobody.
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self {
+            completed_steps: _,
+            failed_steps: _,
+            progress,
+            sabotage_done: _,
+            carrying_package: _,
+            dawn_completed_steps: _,
+            dawn_failed_steps: _,
+            dawn_progress,
+            dawn_sabotage_done: _,
+            dawn_carrying_package: _,
+        } = self;
+        [progress, dawn_progress]
+            .into_iter()
+            .all(|count| (0..=tuning::RUN_LENGTH_DAYS).contains(count))
     }
 }
 
