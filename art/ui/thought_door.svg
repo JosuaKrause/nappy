@@ -1,7 +1,12 @@
-<!-- A street sign of a thought bubble, blue: good, this is the place. A door she may walk through: one who walks, in an open doorway, after the German sign 133-10.
+<!-- A street sign of a thought bubble, blue: good, this is the place. A checkpoint's guardhouse she may walk through: the hut with its door and window, and the barrier's arm beside it.
      Canvas 88x88, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
   <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
-  <path d="M8.2 44.6 V7.4 H43.8 V44.6" fill="none" stroke="#fbf9f2" stroke-width="4.37" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 28.14 13.86 C 28.14 15.38 26.91 16.62 25.38 16.62 C 23.86 16.62 22.63 15.38 22.63 13.86 C 22.63 12.34 23.86 11.10 25.38 11.10 C 26.91 11.10 28.14 12.34 28.14 13.86 Z M 29.52 22.07 L 29.52 30.07 L 24.00 30.07 L 24.00 23.45 L 20.42 28.97 C 19.69 30.09 18.20 30.41 17.08 29.69 L 23.87 19.23 C 24.91 17.63 27.05 17.18 28.64 18.21 C 28.76 18.29 28.87 18.37 28.98 18.46 L 33.61 22.35 C 34.08 22.74 34.35 23.32 34.35 23.93 L 34.35 27.32 C 34.35 28.65 33.27 29.73 31.94 29.73 L 31.94 24.10 L 29.52 22.07 Z M 26.77 32.16 L 20.25 44.16 C 19.52 45.50 17.84 46.00 16.51 45.27 L 23.84 31.77 C 23.95 31.56 24.00 31.33 24.00 31.11 L 24.00 30.77 L 29.52 30.77 L 29.52 31.11 C 29.52 31.33 29.58 31.56 29.69 31.77 L 35.17 41.86 C 35.90 43.20 35.40 44.88 34.06 45.60 Z" fill="#fbf9f2" fill-rule="evenodd"/>
+  <path d="M6.5 7.6 H32.6 L34.6 16.6 H4.5 Z" fill="#fbf9f2"/>
+  <rect x="7.3" y="19.0" width="24.5" height="26.5" rx="0" fill="#fbf9f2"/>
+  <rect x="10.5" y="24.6" width="7.6" height="20.9" rx="0" fill="#1d5fb4"/>
+  <rect x="21.1" y="24.6" width="7.6" height="7.6" rx="0" fill="#1d5fb4"/>
+  <rect x="31.3" y="29.6" width="16.2" height="7" rx="0" fill="#fbf9f2"/>
+  <path d="M36.6 29.3 h3 l-3 7.6 h-3 Z" fill="#1d5fb4"/>
+  <path d="M42.7 29.3 h3 l-3 7.6 h-3 Z" fill="#1d5fb4"/>
 </svg>

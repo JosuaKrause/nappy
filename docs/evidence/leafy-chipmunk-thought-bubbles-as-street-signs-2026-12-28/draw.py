@@ -1,12 +1,13 @@
 """Writes the street signs of the thought bubbles, art/ui/thought_*.svg, the two clouds they stand in, and the sign at the
 screen's edge for what is coming, art/ui/edge_*.svg.
 
-Run at the repository's root: `python3 <this folder>/draw.py`. One file so that every rim, stroke and head has one
+Run at the repository's root: `python3 <this folder>/draw.py`, or with the names of the functions to run, `draw.py turns guardhouse`. One file so that every rim, stroke and head has one
 measure. A symbol that an official sign has is that sign's own outline, out of `symbols.py`, which `take_over.py` writes; the
 README says sign by sign which, and what was changed. The signs are what is drawn; `compose.py` beside it puts them into the
 bubbles, and `edge.py` the edge's onto a picture of the game.
 """
 import re
+import sys
 from math import cos, hypot, radians, sin
 from pathlib import Path
 
@@ -23,7 +24,7 @@ YELLOW, COSTS, ENDS = "#fcd116", "#e8b64a", "#8f2f38"
 # takes its lines from here.
 RIM = 4.8  # the red rim
 OUTLINE = 2.2  # the cloud's outline, and a colored sign's white border
-LINE = 3.7  # a line that carries the sign: the strokes of the man who shouts and of the crash, a door's frame
+LINE = 3.7  # a line that carries the sign: the arrows have about this width
 FINE = 2  # a detail inside a sign: a leash, a bark, an arc of sound, a stem; a thinner line grays when small (`measure.py`)
 EDGE = 1.2  # at the screen's edge: the dark line round what stands on the street
 BLACK = 3  # and the black line inside the edge of the solid yellow sign
@@ -76,10 +77,10 @@ def arcs_over(x, y):
     return [stroke(f"M{x - r * sin(a):.2f} {y - r * cos(a):.2f} A{r:.2f} {r:.2f} 0 0 1 {x + r * sin(a):.2f} {y - r * cos(a):.2f}", FINE) for r, a in out]
 
 
-def outline(name, k, x, y, color=INK, flip=False, turn=False, grow=0.0, shapes=None, more=()):
+def outline(name, k, x, y, color=INK, flip=False, turn=False, grow=0.0, shapes=None, more=(), join="round"):
     """An official sign's own outline (`symbols.py`), `k` times as large, its corner at (x, y). `flip` mirrors it, `turn` lays
-    it over, up to the left and left up; `grow` widens every line of it by so many px of the world; `shapes` picks some,
-    and `more` are paths of our own in the outline's units."""
+    it over, up to the left and left up; `grow` widens every line of it by so many px of the world, its corners as `join`
+    says; `shapes` picks some, and `more` are paths of our own in the outline's units."""
     _, width, height, paths = SYMBOLS[name]
 
     def put(a, b):
@@ -93,7 +94,7 @@ def outline(name, k, x, y, color=INK, flip=False, turn=False, grow=0.0, shapes=N
     for i, path in enumerate([*paths, *more]):
         if shapes is None or i in shapes or i >= len(paths):
             d = re.sub(r"(-?[\d.]+(?:e-\d+)?) (-?[\d.]+(?:e-\d+)?)", lambda at: put(float(at[1]), float(at[2])), path)
-            line = f' stroke="{color}" stroke-width="{grow}px" stroke-linejoin="round"' if grow else ""
+            line = f' stroke="{color}" stroke-width="{grow}px" stroke-linejoin="{join}"' if grow else ""
             out.append(f'<path d="{d}" fill="{color}" fill-rule="evenodd"{line}/>')
     return out
 
@@ -215,9 +216,6 @@ def tutorial():
     k = 0.32
     disc("thought_go", "Blue: go this way, after the German sign 211. Drawn pointing right, laid in quarter turns.",
          *outline("arrow", k, 21 - 50 * k, 21 - SYMBOLS["arrow"][2] * k / 2, WHITE))
-    k = 0.25
-    disc("thought_turn", "Blue: turn round, this is the way back, after the US sign R3-4. Drawn with its head pointing left, laid in quarter turns.",
-         *outline("turn", k, 21 - 50 * k, 21 - SYMBOLS["turn"][1] * k / 2, WHITE, turn=True))
     # The bar as the file has it: 520 of the red round's 580 across, and 90 high.
     disc("thought_shut", "Red: no entry, this street is shut, after the German sign 267.", box(3.07, 17.9, 35.86, 6.2, 0, WHITE), color=RED, size=88)
 
@@ -282,13 +280,42 @@ def later_days():
     k = 0.27
     disc("thought_look", "Blue: what is this, go and look. The question mark of the AIGA and US Department of Transportation's symbol signs.",
          *outline("question mark", k, 21 - SYMBOLS["question mark"][1] * k / 2, 21 - 50 * k, WHITE))
-    k = 0.345
-    square("thought_door", "A door she may walk through: one who walks, in an open doorway, after the German sign 133-10.",
-           stroke("M8.2 44.6 V7.4 H43.8 V44.6", LINE, WHITE), *outline("walker", k, 26 - SYMBOLS["walker"][1] * k / 2, 45.6 - 100 * k, WHITE))
+
+
+def turns():
+    """The two arrows that turn, as wide in their line as the straight one's 13.86 at its 0.32. The one that turns round is
+    scaled to it; the one that turns to the side has the straight one's scale, by the measures of the two signs, and its line,
+    which is thinner in the file, is widened. Each stands in the round where its own sign has it, a little off the middle of its
+    own box (4.84 and 9.58 of 100, read off the files): so its ends keep the same distance from the rim all round."""
+    line = 13.86 * 0.32
+    k = line / 19.6
+    disc("thought_turn", "Blue: turn round, this is the way back, after the German sign 272 without its bar and rim. Drawn with its head pointing left, laid in quarter turns.",
+         *outline("turn", k, 21 + (4.84 - 50) * k, 21 - SYMBOLS["turn"][1] * k / 2, WHITE, turn=True))
+    k = 0.32 * 390.48 / 452.2
+    # The file has five points within 0.07 of each other at the arrow's tip, where a wider line with sharp corners would throw a
+    # spike: the outermost alone is kept.
+    SYMBOLS["bend"][3][0] = SYMBOLS["bend"][3][0].replace("L 76.76 26.65 L 76.83 26.65 L 76.79 26.62 L 76.81 26.6 L 76.77 26.6", "L 76.83 26.62")
+    disc("thought_bend", "Blue: turn here, after the German sign 209. Drawn turning to the right.",
+         *outline("bend", k, 21 + (9.58 - SYMBOLS["bend"][1] / 2) * k, 21 - 50 * k, WHITE, join="miter", grow=round((line - 13.86 * k) * 36 / 42, 2)))
+
+
+def guardhouse():
+    """The checkpoint's hut from the front, as the game draws it (`art/illustrated/barrier-kit/hut_left_open.png`): the high
+    roof that stands out over the wall, the door on the left and the window on the right. Two versions: with the barrier's arm
+    beside it, which is down, since the way is through the hut; and alone, larger, with the stove pipe on its roof."""
+    gap = 2.4
+
+    def hut(x, width, top, roof, over):
+        slope = f"M{x - over + 2:.1f} {top} H{x + width + over - 2:.1f} L{x + width + over:.1f} {top + roof} H{x - over:.1f} Z"
+        return [shape(slope, WHITE), box(x, top + roof + gap, width, round(45.5 - top - roof - gap, 1), 0, WHITE)]
+
+    stripes = [shape(f"M{x + 1.5:.1f} 29.3 h3 l-3 7.6 h-3 Z", BLUE) for x in (35.1, 41.2)]
+    square("thought_door", "A checkpoint's guardhouse she may walk through: the hut with its door and window, and the barrier's arm beside it.",
+           *hut(7.3, 24.5, 7.6, 9, 2.8), box(10.5, 24.6, 7.6, 20.9, 0, BLUE), box(21.1, 24.6, 7.6, 7.6, 0, BLUE), box(31.3, 29.6, 16.2, 7, 0, WHITE), *stripes)
+    square("thought_door_b", "A checkpoint's guardhouse she may walk through, a version to choose from: the hut alone, with the pipe on its roof.",
+           box(32.4, 5, 9.2, 3.2, 1.2, WHITE), box(35, 7, 4, 4, 0, WHITE), *hut(8.5, 35, 10.6, 10, 3.5), box(12.7, 27, 9.8, 18.5, 0, BLUE), box(27, 27, 12.3, 9, 0, BLUE))
 
 
 if __name__ == "__main__":
-    clouds()
-    tutorial()
-    later_days()
-    edge()
+    for part in sys.argv[1:] or ("clouds", "tutorial", "turns", "guardhouse", "later_days", "edge"):
+        globals()[part]()

@@ -1,4 +1,4 @@
-"""The catalogue of the symbols the player has said yes to, each alone and once, as one page.
+"""The catalogue of the symbols the player has said yes to, each alone and once, and under a line the new ones, as one page.
 
 Run at the repository's root as `python3 catalogue.py OUT.html`; it reads art/ui/thought_*.svg.
 """
@@ -20,7 +20,15 @@ APPROVED = [
     ("chalk_mark", "Chalk mark"),
     ("look", "Question mark"),
 ]
-TO_LOOK_AT = [("shouting", "Shouting man"), ("dog", "Barking dog"), ("crash", "Crash")]
+TO_LOOK_AT = [
+    ("shouting", "Shouting man"),
+    ("dog", "Barking dog"),
+    ("crash", "Crash"),
+    ("turn", "U-turn arrow"),
+    ("bend", "Turn arrow"),
+    ("door", "Guardhouse A"),
+    ("door_b", "Guardhouse B"),
+]
 
 
 def tile(name: str, title: str) -> str:
@@ -42,7 +50,7 @@ Path(sys.argv[1]).write_text(
     ".row{display:flex;align-items:flex-end;gap:16px;height:160px}b{display:block;margin-top:8px}</style>"
     "<h1>Approved</h1><div class=grid>"
     + "".join(tile(*line) for line in APPROVED)
-    + "</div><h1 class=second>New: three thinner sound lines. Yes or no?</h1><div class=grid>"
+    + "</div><h1 class=second>New: yes or no?</h1><div class=grid>"
     + "".join(tile(*line) for line in TO_LOOK_AT)
     + "</div>"
 )

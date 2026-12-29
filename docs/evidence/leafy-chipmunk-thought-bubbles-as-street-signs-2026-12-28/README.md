@@ -40,11 +40,12 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 | The crash | [Zusatzzeichen 1006-31 - Unfallgefahr, StVO 2017](https://commons.wikimedia.org/wiki/File:Zusatzzeichen_1006-31_-_Unfallgefahr,_StVO_2017.svg) | The burst's rays are lost when small: the three strokes the player has said yes to take their place. The line of the road is left out. The cars are 0.5 px wider all round and their windows 0.2. |
 | People who are loud | [ISO 7010 M003](https://commons.wikimedia.org/wiki/File:ISO_7010_M003.svg) | The face is 0.84 of its size, so that there is paper between it and the ear defenders, and filled; in B it is 0.9 of its size and a line, as in the file. The band is a line `FINE` wide. |
 | Use the crosswalk, Cross the street | [MUTCD W11-2](https://commons.wikimedia.org/wiki/File:MUTCD_W11-2.svg), she; [MUTCD RS-111](https://commons.wikimedia.org/wiki/File:MUTCD_RS-111.svg), the stroller; [Zeichen 350-10 - Fußgängerüberweg (rechts), StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_350-10_-_Fu%C3%9Fg%C3%A4nger%C3%BCberweg_(rechts),_StVO_1992.svg), the stripes | Put together from three, since no sign has a woman with a stroller. W11-2's walker has an arm forward, which holds the stroller. Both are mirrored. The second and the fourth stripe are whole: the file cuts them for the walker's feet. |
-| The open door | [Zeichen 133-10 - Fußgänger (Aufstellung rechts), StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_133-10_-_Fu%C3%9Fg%C3%A4nger_(Aufstellung_rechts),_StVO_1992.svg) | The door round the walker is ours. |
 | The park | [Zusatzzeichen 1006-39 - Eingeschränktes Lichtraumprofil durch Bäume (600x600), StVO 1992](https://commons.wikimedia.org/wiki/File:Zusatzzeichen_1006-39_-_Eingeschr%C3%A4nktes_Lichtraumprofil_durch_B%C3%A4ume_(600x600),_StVO_1992.svg) | The tree alone. A truck covers the lower left of its crown there: closed with its lower right, mirrored. The ground is a line of ours. |
 | The walk home | [MUTCD RS-015](https://commons.wikimedia.org/wiki/File:MUTCD_RS-015.svg) | Without the flag on its roof. |
 | The arrow | [Zeichen 211 - Vorgeschriebene Fahrtrichtung, hier rechts, StVO 2017](https://commons.wikimedia.org/wiki/File:Zeichen_211_-_Vorgeschriebene_Fahrtrichtung,_hier_rechts,_StVO_2017.svg) | Nothing. |
-| Turn back, the wrong way | [MUTCD R3-4](https://commons.wikimedia.org/wiki/File:MUTCD_R3-4.svg) | Laid on its side, and without the red bar over it. |
+| Turn back, the wrong way | [Zeichen 272, Verbot des Wendens, StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_272,_Verbot_des_Wendens,_StVO_1992.svg) | Without its red bar and rim. Mirrored and laid on its side, so that its end points left at the foot, as the arrow's before it did. Its size is the one at which its line is as wide as the straight arrow's. The file's arrow has no head wider than its line, only a pointed end. |
+| Turn here | [Zeichen 209 - Vorgeschriebene Fahrtrichtung, rechts, StVO 2017](https://commons.wikimedia.org/wiki/File:Zeichen_209_-_Vorgeschriebene_Fahrtrichtung,_rechts,_StVO_2017.svg) | At the straight arrow's scale. Its line, 0.5 px thinner there than the straight arrow's, is widened to it. Five points at its tip, closer together than can be seen, are one. |
+| The guardhouse | Ours, after the checkpoint's hut in the game (`art/illustrated/barrier-kit/hut_left_open.png`) | "draw a guardhouse instead" (inbox #3062): the high roof that stands out over the wall, the door on the left, the window on the right. A has the barrier's arm beside it, B the pipe on the roof. |
 | A shut street | [Zeichen 267 - Verbot der Einfahrt, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_267_-_Verbot_der_Einfahrt,_StVO_1970.svg) | Nothing: the bar is drawn by the file's measures, 520 of the red round's 580 across and 90 high. |
 | The question mark | [AIGA information](https://commons.wikimedia.org/wiki/File:AIGA_information.svg) | Nothing. It is one of the symbol signs of the US Department of Transportation. |
 | The warning at the edge | [Zeichen 101 - Gefahrstelle, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_101_-_Gefahrstelle,_StVO_1970.svg) | The mark, at the height it has in its triangle there. The yellow triangle is ours, after [ISO 7010 W001](https://commons.wikimedia.org/wiki/File:ISO_7010_W001.svg). |
@@ -59,11 +60,11 @@ loudspeaker and no music. For the pigeons, [MUTCD-PA W11-26](https://commons.wik
 is a sailing boat on waves. The brown sign's border follows the US manual of road signs (MUTCD 2009, section 2M.04 and figures 2M-4 and 2M-5,
 https://mutcd.fhwa.dot.gov/htm/2009/part2/part2m.htm), whose designs are in the public domain.
 
-**Two widths of lines inside a sign.** `LINE`, 3.7 px of the world, carries a sign: the strokes of the man who shouts and of the crash, a door's frame.
-`FINE`, 2 px, is for details: the leash, the bark, the arcs of the loudspeaker and the van, the stems of the notes, the band over the head, the bicycle's frame.
+**Two widths of lines inside a sign.** `LINE`, 3.7 px of the world, carries a sign: the three arrows have about that width.
+`FINE`, 2 px, is for details: the leash, the bark, the strokes of the man who shouts and of the crash, the arcs of the loudspeaker and the van, the stems of the notes, the band over the head, the bicycle's frame.
 2 px is measured: `measure.py` lays a black line on white where the pixels of the smallest phone meet it worst. At 2 px it keeps
 all of its darkness there and 39 percent of it blurred; at 1.6 px 85 and 32, and at 1.2 px 62 and 24. Rims, borders and the cloud keep theirs.
-Tried in `FINE` and left at `LINE`: the strokes over the crash, which blurred were nearly gone.
+The strokes over the crash are `FINE` since the player asked for thinner ones; blurred they are gray, and still three.
 
 What the finer width gave: the dog has its leash and its bark and is still a dog when blurred, so that the three versions to choose from are one drawing;
 the bicycle has its upper tube again; the loudspeaker is larger and its arcs stand apart; the notes have paper between their stems.
@@ -113,10 +114,20 @@ warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pic
 `edge_parts.py art/ui` writes the truck and the robber, `tools/svg-preview.sh --out RAW --scale 1.625 --scale 1.21875 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
 and `tools/glance_sheet.py` lays out what it writes into `RAW/alone`.
 
-**The door's walker has no stroller:** she with the stroller ran into the door post when blurred.
+**The three arrows** have one line width, 3.8 px, and each stands in the round where its own sign has it, which is not the middle of its
+box: so its ends keep about the same distance from the rim.
+
+**The guardhouse, two to choose from:** A, `art/ui/thought_door.svg`, with the barrier's arm; B, `art/ui/thought_door_b.svg`, the hut alone and larger. The arm is down, since she
+goes through the hut: under a raised one the guard comes after her. Tried and left out: a raised arm, for that reason; a guard in the window, whose
+head runs into the wall when blurred, and the hut looks like a ticket booth; a hut with a door and no window, which is only a doorway; an arm on a post of its own, which
+looks like a fence. Blurred, A is a hut with something beside it, the arm's stripes one gray, and B is a hut.
+
+**The U-turn arrow does not read small.** With its bend and its two ends it is clear when large; in the pixels of the smallest phone and
+blurred its pointed end is lost, and it is a hook that points nowhere. The turn arrow, with its wide head, reads in both.
 
 **`art/ui` is what holds, not `draw.py`**: the script wrote the signs as of 8d8070b72. The truck, the robber, the red sign and the
 signs of the catalogue that the player chose in an earlier version are written over what it makes, so it is not run again whole.
+`draw.py turns guardhouse` wrote the two arrows that turn and the two guardhouses, and nothing else.
 
 **One set of values**, in px of the world, at the top of `draw.py`, and read back off the drawings by `measure.py`:
 
@@ -137,10 +148,10 @@ and then blurred, over the sidewalk; one frame with the danger cues beside a bub
 are laid. `for_the_reviewer.py` composes the second and the third from the old bubble's own numbers and the game's pictures, a mockup too,
 and `beside_the_references.py` the first.
 
-**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small, and under a line the three
-that were drawn again with three thinner sound lines, as they asked: "it's the sound lines. three plus thinner", "also for the car
-accident" (inbox #3062). `art/ui` holds the versions they chose: the park, the house, the bar, the sitting dog and the turn arrow as they
-were at 98832c8e2, the crosswalk of then with the stripes of today, and everything else as of 8d8070b72, the straight arrow included.
+**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small, and under a line the new ones,
+which wait for a yes or no: the two arrows that turn, the two guardhouses, and the three that were drawn again with three thinner sound lines, as they asked: "it's the sound lines. three plus thinner", "also for the car
+accident" (inbox #3062). `art/ui` holds the versions they chose: the park, the house, the bar and the sitting dog as they
+were at 98832c8e2, the crosswalk of then with the stripes of today, the two arrows that turn and the guardhouses of today, and everything else as of 8d8070b72, the straight arrow included.
 Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
 

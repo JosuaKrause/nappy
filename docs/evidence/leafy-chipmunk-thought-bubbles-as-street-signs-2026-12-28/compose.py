@@ -22,7 +22,7 @@ BUBBLES = {
     "the-wrong-way": ["turn", "park"],
     "turn-back": ["turn", "shut"],
     "no-way-through": ["shut"],
-    "turn-here": ["shut", "go"],
+    "turn-here": ["shut", "bend"],
     "the-walk-home": ["home", "go"],
     "people-who-are-loud": ["people", "go"],
     "people-who-are-loud-b": ["people_b", "go"],
@@ -33,7 +33,8 @@ BUBBLES = {
     "the-street-musician": ["music", "go"],
     "the-pigeons": ["birds"],
     "the-chalk-mark": ["chalk_mark", "look"],
-    "the-open-door": ["door"],
+    "the-guardhouse": ["door"],
+    "the-guardhouse-b": ["door_b"],
 }
 
 

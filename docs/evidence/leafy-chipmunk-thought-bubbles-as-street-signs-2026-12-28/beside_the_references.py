@@ -17,8 +17,8 @@ PAIRS = {
     "exclamation mark": ("edge_sign_lines", "edge_sign_solid"), "fire truck": ("edge_plate_fire_truck",), "runner": ("edge_plate_robber",),
     "dog": ("thought_dog", "thought_dog_loose"), "children": ("thought_kids",), "bicycle": ("thought_bicycle",), "truck": ("thought_van",),
     "crash": ("thought_crash",), "head with ear defenders": ("thought_people", "thought_people_b"), "crossing": ("thought_crossing",),
-    "walker, one arm forward": ("thought_crossing",), "stroller": ("thought_crossing",), "walker": ("thought_door",), "tree": ("thought_park",),
-    "house": ("thought_home",), "arrow": ("thought_go",), "turn": ("thought_turn",), "question mark": ("thought_look",), "no entry": ("thought_shut",),
+    "walker, one arm forward": ("thought_crossing",), "stroller": ("thought_crossing",), "tree": ("thought_park",),
+    "house": ("thought_home",), "arrow": ("thought_go",), "turn": ("thought_turn",), "bend": ("thought_bend",), "question mark": ("thought_look",), "no entry": ("thought_shut",),
 }
 OTHER = {"no entry": "Zeichen_267_-_Verbot_der_Einfahrt_StVO_1970.svg"}
 SIDE, GAP, LINE, COLUMNS = 180, 10, 26, 4
