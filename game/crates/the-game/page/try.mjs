@@ -213,21 +213,29 @@ try {
     await until(due ? `the links to save the figures and the log are not there ${where}` : `the links to save the figures and the log lie over the picture ${where}`,
       async () => (await ask('["figures", "log"].map((id) => document.getElementById(id).checkVisibility()).join()')) === `${due},${due}`);
   };
-  // A finger on the link itself, which hands over the log and is no press on the screen under it: that stays as it was.
-  const tapTheLogsLink = async (before, sentence, name) => {
+  // "Save the log" used by `use` hands over the log and is no press on the screen under it: that stays as it was.
+  const useTheLogsLink = async (use, how, before, sentence, name) => {
     if (await isTheRelease()) return;
-    const { x, y } = await ask('(() => { const box = document.getElementById("log").getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()');
     await ask(`void (window.handed = null, (() => {
       const click = HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; window.handed = this.download; };
     })())`);
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-    await morePictures(1);
-    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await until('a tap on "Save the log" hands no file over', async () => (await ask('window.handed')) === 'nappy-log.txt');
+    await use();
+    await until(`${how} on "Save the log" hands no file over`, async () => (await ask('window.handed')) === 'nappy-log.txt');
     const from = await steps();
     await until(`the game stands frozen: no step of it in ${WAIT_MS / 1000} s`, async () => (await steps()) >= from + APART_STEPS);
     if (shareChanged(before, await picture(name)) > QUIET) throw new Error(sentence);
+  };
+  const aFingerOnTheLogsLink = async () => {
+    const { x, y } = await ask('(() => { const box = document.getElementById("log").getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()');
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await morePictures(1);
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  // With the keyboard's focus on the link, as after Tab or a click.
+  const enterOnTheLogsLink = async () => {
+    await ask('void document.getElementById("log").focus()');
+    await press('Enter');
   };
   const hasCome = (sentence, ...moments) => until(sentence, async () => {
     const figures = await saved('figures');
@@ -373,9 +381,10 @@ try {
   step = 'the pause';
   const walked = await settled('the street does not come to rest after the walk', 'the-walk');
   await press('Escape');
-  await paused(walked);
+  const dimmed = await paused(walked);
   await theLinks(true, 'in the pause');
   passed('Escape pauses');
+  await useTheLogsLink(enterOnTheLogsLink, 'Enter', dimmed, 'Enter on "Save the log" ends the pause', 'the-pause-by-a-key');
   await press('Escape');
   await goneOn(walked);
   await theLinks(false, 'after the pause');
@@ -388,7 +397,7 @@ try {
   await hasCome('the title does not come on a touchscreen', 'at_the_title');
   const title = await settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
   await theLinks(true, 'on a touchscreen\'s title');
-  await tapTheLogsLink(title, 'a tap on "Save the log" leaves the title: it has begun the day', 'the-title-on-a-phone');
+  await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', title, 'a tap on "Save the log" leaves the title: it has begun the day', 'the-title-on-a-phone');
   await tap(TITLE_TAP_BUTTON);
   await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
   await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
@@ -405,16 +414,22 @@ try {
   await tap(PAUSE_BUTTON);
   const stopped = await paused(there);
   await theLinks(true, 'in a touchscreen\'s pause');
-  await tapTheLogsLink(stopped, 'a tap on "Save the log" ends the pause', 'the-pause');
+  await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', stopped, 'a tap on "Save the log" ends the pause', 'the-pause');
   await tap(CONTINUE_BUTTON);
   await goneOn(there);
   passed('a tap pauses and goes on');
   await readTheLog();
-  // A game that stops on a fault says nothing more to the page, here in the middle of her walk: the mark the page's own
-  // sentence carries then (`data-over`) is what brings the links back.
+  // A game that has stopped on a fault hands no file over, so no link is left, and after the page's sentence stands where
+  // the log is. The mark that sentence carries then (`data-over`) is written here by hand, in a pause, which has the
+  // links until then.
   await theLinks(false, 'after the pause by a tap');
+  await tap(PAUSE_BUTTON);
+  await theLinks(true, 'in the next pause');
   await ask('void (document.getElementById("says").dataset.over = "yes")');
-  await theLinks(true, 'where the game has stopped on a fault');
+  await theLinks(false, 'where the game has stopped on a fault');
+  const after = await ask('getComputedStyle(document.getElementById("says"), "::after").content');
+  const due = (await isTheRelease()) ? 'none' : '" The log can be saved on the title after that."';
+  if (after !== due) throw new Error(`where the game has stopped on a fault, after its sentence stands ${after} and not ${due}`);
   healthy();
   failed = false;
   console.log('the page of the new game starts and is played');

@@ -543,8 +543,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
   knows, and what the old game printed as an engine error or warning and played on after.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
 - **The release candidate's page, and one built with no channel, logs without being asked**, since it is there to be
-  tried, and its link "Save the log", on the title and in the pause, hands the log over as a file. The release's page
-  logs nobody.
+  tried, and its link "Save the log", on the title and in the pause, hands the log over as a file; where the game has
+  stopped on a fault there is no link, and the log is had on the title after going on. The release's page logs nobody.
 
 The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
 

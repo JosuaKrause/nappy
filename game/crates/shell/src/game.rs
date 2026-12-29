@@ -67,7 +67,8 @@ pub trait Game {
 
     /// Whether the two links that save the page's figures and its log are to be had now, on a page that has them
     /// ([`Asks::shows_figures`]). Asked after each picture. They lie over the picture, so a game offers them only where
-    /// nothing under them is played. A page that stopped on a fault shows them whatever was said last (`index.html`).
+    /// nothing under them is played. A page that stopped on a fault puts them away whatever was said last, since none
+    /// hands a file over then (`index.html`).
     fn offers_the_links(&self) -> bool {
         true
     }
