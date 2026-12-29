@@ -13,7 +13,7 @@
 from what stands at dawn, so nothing that comes later in the day is in it. A headless Chrome that draws by software took the clips. They say when the
 bubble comes, not how it feels in play.
 
-**How:** the new version is this pull request's (COMMITHERE), the one before is `main` at
+**How:** the new version is this pull request's (commit f7e11a2b531356348d9455e21e21883a10cc0c99), the one before is `main` at
 99ceb681842435d0530536d68d77d7d4d4256291, of which `turn_here.rs` alone was put in the other's place. The clips:
 `tools/game.sh burst --from 8.9 --rate 12 FOLDER 3 --seed 3 --day 1 --invincible --no-save --walk 3.9e1.75s9e` at 1280 by 720, each picture halved to the game's own 640 by 360, then `tools/clip.sh --crop 40,0,560,330`. The probe is put into
 `game/crates/the-game/tests/zz_turn/main.rs` beside a copy of `tests/real_days/rig.rs` and run with `DAY_ONE_SEEDS=1,2,3` and `DAY_ONE_OUT=FILE` as the test `turn`
