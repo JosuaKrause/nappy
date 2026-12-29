@@ -12,10 +12,11 @@ use paint::DrawList;
 use ports::{Page, Store, Told};
 use rows::RunConfig;
 use saves_and_counts::{
-    Counted, GameSave, Gate, TakenUp, VisitCounter, Walk, read, take_up, take_up_after_a_fault,
+    Counted, GameSave, Gate, OldRun, Resumed, StoreFault, TakenUp, VisitCounter, Walk, take_up,
+    take_up_after_a_fault,
 };
 use screens::{Paper, SaveSign};
-use shell::Settled;
+use shell::{OldFile, Settled};
 
 /// One change of the save that is owed, in the order they come up.
 #[derive(Debug)]
@@ -65,15 +66,10 @@ pub(crate) fn counted(run: &RunState, walk_day: i64) -> Counted {
 }
 
 impl KeptRun {
-    /// `gate` says whether this page may count at all, and `has_taken_over` whether it takes up the old game's save.
-    pub fn new(
-        build: &BuildInfo,
-        build_text: String,
-        config: &RunConfig,
-        gate: Gate,
-        has_taken_over: bool,
-    ) -> Self {
-        let mut save = GameSave::new(build, has_taken_over);
+    /// `gate` says whether this page may count at all. Whether it goes on with a run of the old game's is the build's to
+    /// say, by where it is published.
+    pub fn new(build: &BuildInfo, build_text: String, config: &RunConfig, gate: Gate) -> Self {
+        let mut save = GameSave::new(build);
         save.configure(config);
         Self {
             save,
@@ -89,19 +85,26 @@ impl KeptRun {
         self.save.old_file_to_ask_for(store)
     }
 
-    /// The run a page or a restart begins with: the one that was saved, else the one in `old_save`, the text of the old
-    /// game's file where it was asked for and came, either at the cost of the day it was closed in, else a fresh one. The second is what became of a saved one, `None` for a run that is new. `has_broken` where a fault of ours
-    /// stopped the page before this start.
+    /// The run a page or a restart begins with: the one that was saved, else the one in `old_save`, what became of the old
+    /// game's file where it was asked for, either at the cost of the day it was closed in, else a fresh one. The second is
+    /// what became of a saved one, `None` for a run that is new. `has_broken` where a fault of ours stopped the page before
+    /// this start.
     pub fn begin(
         &mut self,
         (seed, config): (i64, &RunConfig),
         has_broken: bool,
-        old_save: Option<&str>,
+        old_save: Option<&OldFile>,
         (store, page): Outside<'_>,
     ) -> (RunState, Option<TakenUp>) {
         let mut run = RunState::new();
+        if self.save.is_broken(store) {
+            let trace = &mut self.notes;
+            trace.note("save", "the save cannot be read".to_owned());
+            self.counter.hear_a_fault(StoreFault::SaveIsBroken, page);
+        }
         let saved = self.save.try_resume(&mut run, store);
-        let resumed = saved.or_else(|| read(&mut run, old_save?));
+        let resumed =
+            saved.or_else(|| self.go_on_with_the_old_run(&mut run, old_save?, (store, page)));
         if resumed.is_none() {
             run = run_of(seed, config);
         }
@@ -127,6 +130,46 @@ impl KeptRun {
             self.carry_out(vec![Due::Clear], (store, page));
         }
         (run, Some(taken_up))
+    }
+
+    /// The run in the old game's file, where it is the one that goes on here. Every other answer is a line of the log, and
+    /// one that is a fault is counted.
+    fn go_on_with_the_old_run(
+        &mut self,
+        run: &mut RunState,
+        old_save: &OldFile,
+        (store, page): Outside<'_>,
+    ) -> Option<Resumed> {
+        let text = match old_save {
+            OldFile::There(text) => Some(text.as_str()),
+            OldFile::NotThere => None,
+            OldFile::DidNotCome(why) => {
+                let line = format!("the old game's save did not come ({why})");
+                self.notes.note("save", line);
+                let fault = StoreFault::OldSaveDidNotCome;
+                self.counter.hear_a_fault(fault, page);
+                return None;
+            }
+        };
+        let (line, resumed) = match self.save.try_the_old_run(run, text, store) {
+            OldRun::GoesOn(resumed) => {
+                let day = run.day();
+                let line = format!("the old game's run goes on here, on day {day}");
+                (line, Some(resumed))
+            }
+            OldRun::NotOurs => ("no run of the old game's goes on here".to_owned(), None),
+            OldRun::OfAnotherFormat => {
+                let line = "the old game's save is of another format, and stays there";
+                (line.to_owned(), None)
+            }
+            OldRun::Broken => {
+                self.counter
+                    .hear_a_fault(StoreFault::OldSaveIsBroken, page);
+                ("the old game's save cannot be read".to_owned(), None)
+            }
+        };
+        self.notes.note("save", line);
+        resumed
     }
 
     /// The run as its next city takes it over at a checkpoint: what a save would give back, and nothing after it.

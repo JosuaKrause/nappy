@@ -1,10 +1,11 @@
-//! The page as it will stand once the new game has taken the old one's place: a run of the old game's is there to go on
-//! with. The trial never does any of this (`kept.rs`). The saves beside this file (`old_save/`) are ones the old game
+//! The page the site publishes: a run of the old game's is there to go on with. A page tried out never does any of this
+//! (`kept.rs`). The saves beside this file (`old_save/`) are ones the old game
 //! wrote, kept as they are: nothing here makes such a text, and the loader has to go on reading it.
 
 use super::kept::*;
 use super::*;
 use rows::day_spec::Section;
+use saves_and_counts::{Walk, file_text};
 
 /// Day 5 of a run, closed between two days, with all its nerves. The file fills every field, the escape's section too, which
 /// a run on its fifth day is not in; [`IN_THE_ESCAPES_CITY`] is that file as it is.
@@ -56,7 +57,7 @@ fn a_run_left_behind_is_there_to_go_on_with() {
         assert!(!asks_for_the_mode(&page));
         assert_eq!(stands(&page), (5, ALL));
         assert_eq!(play_of(&page).city().map.city_seed(), 3_465_896_529);
-        assert!(browser.changes_of_the_save().is_empty(), "only looked at");
+        assert!(released_save(&browser).is_none(), "only looked at");
     }
     let (mut page, mut desk) = visit(&browser);
     walks_out(&mut page, &mut desk);
@@ -118,8 +119,122 @@ fn a_browser_with_no_old_save_to_read_begins_a_new_run() {
         assert_eq!(desk.asked_for, ["save.json"]);
         assert!(asks_for_the_mode(&page));
         assert_eq!(stands(&page), (1, ALL));
-        assert!(browser.changes_of_the_save().is_empty());
+        assert!(released_save(&browser).is_none());
     }
+}
+
+/// Each address looks at the old game of its own channel, before the switch as after it, and keeps its run apart.
+#[test]
+fn the_candidates_page_goes_on_with_the_candidates_run() {
+    for (has_taken_over, kept_as) in [
+        (false, "nappy-rust-trial/save-rc"),
+        (true, "nappy-game/save-rc"),
+    ] {
+        let browser = of_the_old_game(HARD_LAST_NERVE);
+        let mut files = browser.old_game.borrow_mut();
+        files.insert("save-rc.json".to_owned(), between_days());
+        drop(files);
+        let channel = BuildInfo::RELEASE_CANDIDATE;
+        let (mut page, mut desk) =
+            Desk::open_published(browser.clone(), "", channel, has_taken_over);
+        to_the_title(&mut page, &mut desk);
+        assert_eq!(desk.asked_for, ["save-rc.json"]);
+        assert_eq!(stands(&page), (5, ALL));
+        walks_out(&mut page, &mut desk);
+        assert!(browser.kept.borrow().contains_key(kept_as));
+    }
+}
+
+/// Played on in the old game, which stays on the site: the run is taken up where it stands there, until she has walked
+/// here. One begun there afterwards stays there.
+#[test]
+fn a_run_begun_in_the_old_game_later_stays_there() {
+    let browser = of_the_old_game(&between_days());
+    visit(&browser);
+    let mut files = browser.old_game.borrow_mut();
+    files.insert("save.json".to_owned(), DAY_UNDER_WAY.to_owned());
+    drop(files);
+    let (page, _) = visit(&browser);
+    assert!(asks_for_the_mode(&page));
+    assert_eq!(stands(&page), (1, ALL));
+    let (_, desk) = visit(&browser);
+    assert!(desk.asked_for.is_empty(), "that is settled");
+}
+
+/// Two windows look at the same old run. It is one run here, and once it has ended in one of them no later visit finds
+/// it.
+#[test]
+fn an_old_run_opened_in_two_windows_is_one_run() {
+    let browser = of_the_old_game(&between_days());
+    let (mut one, mut ones) = visit(&browser);
+    let (mut other, mut others) = visit(&browser);
+    walks_out(&mut one, &mut ones);
+    walks_out(&mut other, &mut others);
+    others.press(&mut other, Key::Escape);
+    others.press(&mut other, Key::Sign('R'));
+    assert!(released_save(&browser).is_none());
+    let (page, desk) = visit(&browser);
+    assert!(desk.asked_for.is_empty());
+    assert!(asks_for_the_mode(&page));
+}
+
+/// A browser that hands over no database, or never says anything of it, still begins a run, and the old one is asked for
+/// again the next time.
+#[test]
+fn a_browser_that_does_not_hand_over_the_old_game_begins_a_new_run() {
+    for old_database in [OldDatabase::Refuses, OldDatabase::NeverAnswers] {
+        let mut browser = of_the_old_game(&between_days());
+        browser.old_database = old_database;
+        let (mut page, mut desk) = Desk::open_switched(browser.clone(), "");
+        let mut pictures = 0;
+        while matches!(page.stage, Some(Stage::Told | Stage::Asking(..))) {
+            assert!(pictures < 60, "it waits for ever");
+            desk.show_after(&mut page, 0.1, (0, 0.0), &[]);
+            pictures += 1;
+        }
+        to_the_title(&mut page, &mut desk);
+        assert!(asks_for_the_mode(&page));
+        assert!(browser.changes_of_the_save().is_empty());
+
+        browser.old_database = OldDatabase::Answers;
+        let (page, _) = visit(&browser);
+        assert_eq!(stands(&page), (5, ALL));
+    }
+}
+
+/// A page left in the background, or busy with its own start, is no browser that does not answer.
+#[test]
+fn a_long_picture_gives_the_old_game_time_to_answer() {
+    let mut browser = of_the_old_game(&between_days());
+    browser.old_database = OldDatabase::NeverAnswers;
+    let (mut page, mut desk) = Desk::open_switched(browser, "");
+    for _ in 0..3 {
+        desk.show_after(&mut page, 60.0, (0, 0.0), &[]);
+    }
+    assert!(matches!(page.stage, Some(Stage::Asking(..))));
+}
+
+/// A private window may keep nothing at all. She plays, and what the browser refuses is said by the save's sign.
+#[test]
+fn a_browser_that_keeps_nothing_plays_the_old_run_all_the_same() {
+    let browser = of_the_old_game(&between_days());
+    *browser.refuses.borrow_mut() = Some("not allowed".to_owned());
+    let (mut page, mut desk) = visit(&browser);
+    assert_eq!(stands(&page), (5, ALL));
+    walks_out(&mut page, &mut desk);
+    assert!(browser.kept.borrow().is_empty());
+    assert_eq!(browser.old_game.borrow()["save.json"], between_days());
+}
+
+/// The run reached here goes before the old one, whichever was begun first.
+#[test]
+fn a_run_of_this_page_goes_before_the_old_one() {
+    let browser = of_the_old_game(&between_days());
+    let own = file_text(&a_run(3, 2, false), Walk::Nothing, "v1");
+    browser.kept.borrow_mut().insert(RELEASED.to_owned(), own);
+    let (page, desk) = visit(&browser);
+    assert!(desk.asked_for.is_empty());
+    assert_eq!(stands(&page), (3, 2));
 }
 
 /// The shell tells of a fault in the first picture, and the old save comes after it.

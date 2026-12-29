@@ -233,7 +233,7 @@ const cases = [
   async function the_old_games_files() {
     await open('old=save.json');
     const nothing = await logged('old save.json');
-    holds('no old game: nothing is read', nothing.includes('old save.json: None'), nothing);
+    holds('no old game: nothing is read', nothing.includes('old save.json: NotThere'), nothing);
     holds('and no database is left behind', (await ask('indexedDB.databases().then((all) => all.length)')) === 0);
     // The database as the old page keeps it, with its folders, and beside the recorded save the release's and a broken one.
     const [store] = oldDatabase.stores;
@@ -260,13 +260,28 @@ const cases = [
         done(JSON.stringify([version, keys.result, values.result.map((value) => [value.timestamp, value.mode, value.contents && [value.contents.constructor.name, ...value.contents]])])); };
     }; })`);
     const before = await everything();
-    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `Some(${JSON.stringify(text)})`]), ['broken.json', 'None'], ['away.json', 'None']]) {
+    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `There(${JSON.stringify(text)})`]), ['broken.json', 'DidNotCome("what it holds is no text")'], ['away.json', 'NotThere']]) {
       await open(`old=${name}`);
       const log = await logged(`old ${name}`);
       holds(`the old game's ${name} is read as it is`, log.includes(`old ${name}: ${text}`), log);
     }
     holds('and the old database is as it was', (await everything()) === before, [before, await everything()]);
-    await ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
+    const away = () => ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
+    await away();
+    // A database of the same name and another shape: a version of its own, and no store of files in it.
+    const other = 'indexedDB.databases().then((all) => JSON.stringify(all))';
+    await ask(`new Promise((done) => { const open = indexedDB.open("/userfs", 3); open.onupgradeneeded = () => open.result.createObjectStore("OTHER"); open.onsuccess = () => { open.result.close(); done(1); }; })`);
+    await open('old=save.json');
+    const odd = await logged('old save.json');
+    holds('a database of another shape is said to be one', odd.includes('old save.json: DidNotCome('), odd);
+    holds('and stays as it is', (await ask(other)) === '[{"name":"/userfs","version":3}]', await ask(other));
+    await away();
+    // Private windows of some browsers have no database at all.
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: 'IDBFactory.prototype.open = () => { throw new DOMException("it is not allowed here", "SecurityError"); };' });
+    await open('old=save.json');
+    const refused = await logged('old save.json');
+    holds('a browser that hands over no database says why', refused.includes('old save.json: DidNotCome("it is not allowed here")'), refused);
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   },
   async function sheets_and_a_lost_surface() {
     await open('sheet=sheet.png&noise=noise.png');

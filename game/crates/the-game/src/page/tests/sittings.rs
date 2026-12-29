@@ -242,7 +242,7 @@ fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
             ..BUILD
         };
         let gate = Gate::of(true, &config, &build, true);
-        page.kept = KeptRun::new(&build, String::new(), &config, gate, false);
+        page.kept = KeptRun::new(&build, String::new(), &config, gate);
     }
     while !matches!(page.stage, Some(Stage::Walked(_))) {
         desk.show(&mut page, 0, 0.0, &[]);

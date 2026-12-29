@@ -20,6 +20,14 @@ fn candidate() -> BuildInfo {
     }
 }
 
+/// A page that is not published, as `/rc/next/` is.
+fn tried_out() -> BuildInfo {
+    BuildInfo {
+        channel: "next",
+        ..release()
+    }
+}
+
 /// A windowed run of a release build, with `args` as its flags.
 fn config(args: &[&str], query: &str, debug_build: bool) -> RunConfig {
     let args: Vec<String> = args.iter().map(|&word| word.to_owned()).collect();
@@ -27,7 +35,7 @@ fn config(args: &[&str], query: &str, debug_build: bool) -> RunConfig {
 }
 
 fn a_keeper() -> GameSave {
-    let mut save = GameSave::new(&release(), false);
+    let mut save = GameSave::new(&tried_out());
     save.configure(&config(&[], "", false));
     save
 }
@@ -96,7 +104,7 @@ fn nothing_is_ever_written_or_deleted_under_an_old_name() {
                 .0
                 .push((name.to_owned(), "the old save".to_owned()));
         }
-        let mut save = GameSave::new(&build, false);
+        let mut save = GameSave::new(&build);
         save.configure(&config(&[], "", false));
         around.write(&mut save, &a_run(), Walk::Day);
         around.clear(&mut save);
@@ -104,7 +112,7 @@ fn nothing_is_ever_written_or_deleted_under_an_old_name() {
         for name in old {
             assert_eq!(around.store.read(name), Some("the old save".to_owned()));
         }
-        assert_eq!(around.store.0.len(), 3);
+        assert_eq!(around.store.0.len(), 4, "its save and the mark beside it");
     }
 }
 
@@ -133,7 +141,7 @@ fn only_the_players_own_game_has_a_save() {
 #[test]
 fn without_a_configuration_nothing_is_read_written_or_deleted() {
     let mut around = Around::default();
-    let mut save = GameSave::new(&release(), false);
+    let mut save = GameSave::new(&tried_out());
     around.store.0.push((
         key_of(&release()).to_owned(),
         file_text(&a_run(), Walk::Nothing, BUILD_TEXT),
@@ -347,39 +355,58 @@ fn a_run_with_no_save_yet_resumes_nothing() {
     assert_eq!(run, before);
 }
 
-/// A keeper of the page as it stands once the new game has taken the old one's place.
-fn a_switched_keeper(build: &BuildInfo) -> GameSave {
-    let mut save = GameSave::new(build, true);
+/// A keeper of a page the site publishes, at its own address.
+fn a_published_keeper(build: &BuildInfo) -> GameSave {
+    let mut save = GameSave::new(build);
     save.configure(&config(&[], "", false));
     save
 }
 
+/// The old game's file with a run of the seed `seed` on day 7, between two days.
+fn an_old_run(seed: i64) -> String {
+    let mut run = RunState::new();
+    run.start_run(seed);
+    run.header_mut().set_day(7);
+    file_text(&run, Walk::Nothing, "v0 (old)")
+}
+
+/// What a page does with the old game's file as it opens, `None` where it does not ask for it.
+fn opens(save: &GameSave, file: Option<&str>, store: &mut FakeStore) -> Option<OldRun> {
+    save.old_file_to_ask_for(store)?;
+    Some(save.try_the_old_run(&mut RunState::new(), file, store))
+}
+
+const GOES_ON: OldRun = OldRun::GoesOn(Resumed {
+    day_under_way: false,
+});
+
 #[test]
-fn before_the_switch_the_old_save_is_never_asked_for_and_only_the_save_is_kept() {
-    for build in [release(), candidate()] {
-        let mut around = Around::default();
-        let mut save = GameSave::new(&build, base::THE_NEW_GAME_HAS_TAKEN_OVER);
-        save.configure(&config(&[], "", false));
-        assert_eq!(save.old_file_to_ask_for(&around.store), None);
-        around.write(&mut save, &a_run(), Walk::Day);
-        let names: Vec<&str> = around
-            .store
-            .0
-            .iter()
-            .map(|(name, _)| name.as_str())
-            .collect();
-        assert_eq!(names, [key_of(&build)]);
-        around.clear(&mut save);
-        assert!(around.store.0.is_empty());
-    }
+fn a_page_tried_out_never_asks_for_an_old_run_and_keeps_only_its_save() {
+    let mut around = Around::default();
+    let mut save = a_published_keeper(&tried_out());
+    assert_eq!(save.old_file_to_ask_for(&around.store), None);
+    around.write(&mut save, &a_run(), Walk::Day);
+    let names: Vec<&str> = around
+        .store
+        .0
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .collect();
+    assert_eq!(names, ["save"]);
+    around.clear(&mut save);
+    assert!(around.store.0.is_empty());
 }
 
 #[test]
-fn the_old_save_is_asked_for_until_the_page_has_a_save_or_a_run_has_ended_in_it() {
+fn an_old_run_goes_on_until_this_page_has_a_save_and_never_once_a_run_has_ended_here() {
     for (build, file) in [(release(), "save.json"), (candidate(), "save-rc.json")] {
         let mut around = Around::default();
-        let mut save = a_switched_keeper(&build);
-        assert_eq!(save.old_file_to_ask_for(&around.store), Some(file));
+        let mut save = a_published_keeper(&build);
+        for _ in 0..2 {
+            assert_eq!(save.old_file_to_ask_for(&around.store), Some(file));
+            let old = an_old_run(77);
+            assert_eq!(opens(&save, Some(&old), &mut around.store), Some(GOES_ON));
+        }
         around.write(&mut save, &a_run(), Walk::Day);
         assert_eq!(save.old_file_to_ask_for(&around.store), None, "its own");
         // The run ends, and the old file still lies where it lay.
@@ -388,31 +415,87 @@ fn the_old_save_is_asked_for_until_the_page_has_a_save_or_a_run_has_ended_in_it(
     }
 }
 
+/// The old game stays on the site: what is begun there after this page has looked is its own.
+#[test]
+fn a_run_begun_in_the_old_game_after_the_first_look_stays_there() {
+    // A run was there, and another is now.
+    let save = a_published_keeper(&candidate());
+    let mut store = FakeStore::default();
+    let (first, later) = (an_old_run(77), an_old_run(78));
+    assert_eq!(opens(&save, Some(&first), &mut store), Some(GOES_ON));
+    assert_eq!(
+        opens(&save, Some(&later), &mut store),
+        Some(OldRun::NotOurs)
+    );
+    assert_eq!(opens(&save, Some(&later), &mut store), None);
+
+    // There was none.
+    let mut store = FakeStore::default();
+    assert_eq!(opens(&save, None, &mut store), Some(OldRun::NotOurs));
+    assert_eq!(opens(&save, Some(&later), &mut store), None);
+}
+
+/// The same run played on in the old game is still the one that goes on, from where it stands now.
+#[test]
+fn an_old_run_played_on_there_is_taken_up_where_it_stands() {
+    let save = a_published_keeper(&candidate());
+    let mut store = FakeStore::default();
+    opens(&save, Some(&an_old_run(77)), &mut store);
+    let mut later = RunState::new();
+    later.start_run(77);
+    later.header_mut().set_day(9);
+    let text = file_text(&later, Walk::Nothing, "v0 (old)");
+    let mut run = RunState::new();
+    let old = save.try_the_old_run(&mut run, Some(&text), &mut store);
+    assert_eq!((old, run.day()), (GOES_ON, 9));
+}
+
+/// It may be whole the next time, and until then nothing says whose run it is.
+#[test]
+fn a_file_that_holds_no_run_this_game_reads_is_asked_for_again() {
+    let whole = an_old_run(77);
+    let earlier = whole.replace("\"format_version\":7", "\"format_version\":1");
+    assert_ne!(whole, earlier);
+    let save = a_published_keeper(&release());
+    for (text, came_to) in [
+        (&whole[..300], OldRun::Broken),
+        ("", OldRun::Broken),
+        ("{}", OldRun::Broken),
+        (earlier.as_str(), OldRun::OfAnotherFormat),
+    ] {
+        let mut store = FakeStore::default();
+        assert_eq!(opens(&save, Some(text), &mut store), Some(came_to));
+        assert!(store.0.is_empty());
+        assert_eq!(opens(&save, Some(&whole), &mut store), Some(GOES_ON));
+    }
+}
+
 /// A run taken up from the old game can end before this page has written it anywhere.
 #[test]
 fn a_run_that_ends_before_it_was_ever_written_is_not_asked_for_again() {
     let mut around = Around::default();
-    let mut save = a_switched_keeper(&release());
+    let mut save = a_published_keeper(&release());
+    opens(&save, Some(&an_old_run(77)), &mut around.store);
     assert_eq!(around.clear(&mut save), None, "there is nothing to delete");
     assert!(around.told.is_empty());
     assert_eq!(save.old_file_to_ask_for(&around.store), None);
 }
 
-/// The run it holds is the one to go on with.
+/// The run it holds is the one to go on with, whichever of the two was begun first.
 #[test]
 fn a_page_with_a_save_of_its_own_asks_for_no_other() {
-    let save = a_switched_keeper(&release());
+    let save = a_published_keeper(&release());
     let store = FakeStore(vec![(key_of(&release()).to_owned(), "a save".to_owned())]);
     assert_eq!(save.old_file_to_ask_for(&store), None);
 }
 
-/// The release candidate is served beside the release, and each takes up the old game of its own channel.
+/// The release candidate is served beside the release, and each looks at the old game of its own channel.
 #[test]
 fn what_ended_in_one_channel_stops_nothing_for_the_other() {
     let mut around = Around::default();
-    around.write(&mut a_switched_keeper(&release()), &a_run(), Walk::Day);
-    around.clear(&mut a_switched_keeper(&release()));
-    let candidate = a_switched_keeper(&candidate());
+    around.write(&mut a_published_keeper(&release()), &a_run(), Walk::Day);
+    around.clear(&mut a_published_keeper(&release()));
+    let candidate = a_published_keeper(&candidate());
     assert_eq!(
         candidate.old_file_to_ask_for(&around.store),
         Some("save-rc.json")
@@ -421,8 +504,21 @@ fn what_ended_in_one_channel_stops_nothing_for_the_other() {
 
 #[test]
 fn a_day_tried_out_asks_for_no_old_save() {
-    let mut save = GameSave::new(&release(), true);
+    let mut save = GameSave::new(&release());
     assert_eq!(save.old_file_to_ask_for(&FakeStore::default()), None);
     save.configure(&config(&["--seed", "3"], "", true));
     assert_eq!(save.old_file_to_ask_for(&FakeStore::default()), None);
+}
+
+/// A save of another format is dropped as the old game drops it; one that is no save at all is a fault.
+#[test]
+fn a_save_that_is_none_is_broken_and_one_of_another_format_is_not() {
+    let save = a_keeper();
+    let whole = an_old_run(77);
+    let other = whole.replace("\"format_version\":7", "\"format_version\":8");
+    for (text, is_broken) in [(&whole[..], false), (&other, false), (&whole[..300], true)] {
+        let store = FakeStore(vec![("save".to_owned(), text.to_owned())]);
+        assert_eq!(save.is_broken(&store), is_broken);
+    }
+    assert!(!save.is_broken(&FakeStore::default()), "there is none");
 }

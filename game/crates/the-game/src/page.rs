@@ -20,7 +20,7 @@ use rows::controls_mode::Mode;
 use rows::{EventCatalogue, RunConfig};
 use saves_and_counts::{Gate, TakenUp};
 use screens::Pressed;
-use shell::{Asks, Clock, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
+use shell::{Asks, Clock, Lent, OldFile, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 use the_run_log::{Keeping, keeps_a_log};
 
@@ -69,10 +69,17 @@ impl WorkClock for DevicesClock {
     }
 }
 
+/// How long the start waits for the old game's file, in the seconds of the pictures drawn meanwhile. A browser answers in
+/// a fraction of one; there are browsers whose database never does, and then the page begins a new run.
+const WAITS_FOR_THE_OLD_FILE: f64 = 5.0;
+/// The most one picture adds to that wait, so that a page left in the background or held up by its own start does not
+/// give up on an answer the browser had no chance to hand over.
+const A_PICTURE_WAITS_AT_MOST: f64 = 0.25;
+
 /// How far the start is.
 enum Stage {
-    /// The old game's file of this name is asked for, and the run waits for it.
-    Asking(&'static str),
+    /// The old game's file of this name is asked for, and the run waits for it, for so many seconds by now.
+    Asking(&'static str, f64),
     /// The page has said that the city is made.
     Told,
     /// The city stands, and what lies round her is worked out.
@@ -211,7 +218,7 @@ impl Page {
             // Who it is comes with the run, in the first picture.
             parent: "mother",
             comers: None,
-            kept: KeptRun::new(&build, named.clone(), &config, gate, has_taken_over),
+            kept: KeptRun::new(&build, named.clone(), &config, gate),
             has_broken: false,
             run: None,
             log: RunLog::default(),
@@ -248,7 +255,7 @@ impl Page {
     }
 
     /// The run this start plays: the one that was saved, the one `old_save` holds, or a new one.
-    fn begin_a_run(&mut self, old_save: Option<&str>, lent: &mut Lent<'_>) {
+    fn begin_a_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) {
         let begins = (self.seed, &self.config);
         let has_broken = std::mem::take(&mut self.has_broken);
         let (run, taken_up) = self.kept.begin(
@@ -353,17 +360,22 @@ impl Page {
                 match self.kept.old_file_to_ask_for(lent.store) {
                     Some(name) => {
                         lent.old_files.ask(name);
-                        Stage::Asking(name)
+                        Stage::Asking(name, 0.0)
                     }
                     None => self.begin_the_first_run(None, lent),
                 }
             }
             // The browser takes a moment for the file, and answers for every one, also where there is none.
-            Stage::Asking(name) => {
+            Stage::Asking(name, waited) => {
+                let waited = waited + lent.turn.seconds.min(A_PICTURE_WAITS_AT_MOST);
                 let came = lent.old_files.take().into_iter().find(|(of, _)| of == name);
-                match came {
-                    Some((_, text)) => self.begin_the_first_run(text.as_deref(), lent),
-                    None => Stage::Asking(name),
+                let given_up = || OldFile::DidNotCome("no answer".to_owned());
+                let file = came
+                    .map(|(_, file)| file)
+                    .or_else(|| (waited > WAITS_FOR_THE_OLD_FILE).then(given_up));
+                match file {
+                    Some(file) => self.begin_the_first_run(Some(&file), lent),
+                    None => Stage::Asking(name, waited),
                 }
             }
             Stage::Told => {
@@ -499,7 +511,7 @@ impl Page {
     }
 
     /// The run of a page that has just been opened, and the sheets every street of it has on it.
-    fn begin_the_first_run(&mut self, old_save: Option<&str>, lent: &mut Lent<'_>) -> Stage {
+    fn begin_the_first_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) -> Stage {
         self.begin_a_run(old_save, lent);
         let sheets = self.sheets_named(|name| self.is_first(name));
         lent.sheets.need(&sheets, *lent.now);
@@ -927,7 +939,7 @@ impl shell::Game for Page {
             Some(Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play)) => {
                 Some(play.run())
             }
-            Some(Stage::Asking(_) | Stage::Told) | None => self.run.as_ref(),
+            Some(Stage::Asking(..) | Stage::Told) | None => self.run.as_ref(),
         };
         let seed = run.map_or(self.seed, |run| run.header().run_seed());
         self.debug.file(seed, time_of_day)

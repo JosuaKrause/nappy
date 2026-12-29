@@ -104,7 +104,8 @@ const shareChanged = (one, other) => {
 
 const profile = await mkdtemp(join(tmpdir(), 'nappy-try-'));
 const chrome = spawn(asked.browser, ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
-  '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // The released page brings a counter's script, which nothing here may reach.
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 
 // Each named step keeps its last picture, for a failure.
 const kept = new Map();

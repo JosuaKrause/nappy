@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Plays the page of the new game in a headless Chrome, closes it and opens it again, and holds it to what only a browser can
 // show of a kept run: that it is there after a reload, that a private window has none and leaves this one's alone, that a
-// browser which keeps nothing costs no play, that the old game's save in the same browser stays as it is, and that the page
-// sends nobody anything.
+// browser which keeps nothing costs no play, that a run the old game saved in the same browser goes on where the page is
+// published and is left alone where it is not, that the old game's save stays as it is either way, and that the page sends
+// nobody anything. **It holds of a page built for any channel** (NAPPY_CHANNEL: `release`, `rc` or none), which it reads off
+// the page.
 //
 //   tools/game.sh page
 //   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--pictures FOLDER]
@@ -30,21 +32,25 @@ if (!asked.browser) { console.error(`kept.mjs: --browser is missing\n${USAGE}`);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const page = join(root, 'target/page/game');
-const [oldDatabase] = JSON.parse(await readFile(join(root, 'recordings/shell/old-database.json'), 'utf8'));
+// The old game's database as its own web page left it, at two moments of a run and once by the release before the new game
+// (recordings/shell/old-runs.json; recordings/README.md says how they were made).
+const oldRuns = JSON.parse(await readFile(join(root, 'recordings/shell/old-runs.json'), 'utf8'));
 const server = await servePage(page);
 const here = server.address;
 
-const SAVE = 'nappy-rust-trial/save';
+// Where the page keeps its save, which its own script says beside the name of a fault: under the trial's names or the
+// released game's, and the release candidate's apart from the other's.
+let SAVE = null;
+const FAULTS = ['nappy-rust-trial/fault', 'nappy-rust-trial/fault-rc', 'nappy-game/fault', 'nappy-game/fault-rc'];
 const EARLIER = 'nappy-rust/save';
-// A page built as the release candidate keeps a save of its own, under this name in place of the other.
-const CANDIDATE_SAVE = `${SAVE}-rc`;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let held = 0;
 const holds = (what, is, found = '') => { if (!is) throw new Error(`does not hold: ${what} ${found}`); held += 1; console.log(`  holds: ${what}`); };
 
 const profile = await mkdtemp(join(tmpdir(), 'nappy-kept-'));
 const chrome = spawn(asked.browser, ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
-  '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // The released page brings a counter's script, which nothing here may reach.
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let failed = true;
 try {
   let errors = '';
@@ -87,19 +93,32 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
     // A counter that is there, so that a page which counted would be heard.
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.counted = []; window.goatcounter = { count: (what) => window.counted.push(what) };${script ?? ''}` });
-    const press = async (key) => {
-      const named = { key: key === 'Space' ? ' ' : key, code: key };
+    const press = async (code, key = code === 'Space' ? ' ' : code) => {
+      const named = { key, code };
       await send('Input.dispatchKeyEvent', { type: 'keyDown', ...named });
       await wait(120);
       await send('Input.dispatchKeyEvent', { type: 'keyUp', ...named });
       await wait(250);
     };
-    const save = async () => {
-      const text = await ask(`localStorage.getItem(${JSON.stringify(SAVE)}) ?? localStorage.getItem(${JSON.stringify(CANDIDATE_SAVE)})`);
-      return text === null ? null : JSON.parse(text);
-    };
+    const save = async () => JSON.parse(await ask(`localStorage.getItem(${JSON.stringify(SAVE)})`));
+    // Puts the old game's database into this browser, `files` in place of the files that hold a run.
+    const leaveTheOldGame = (database, files) => ask(`new Promise((done, failed) => {
+      const form = ${JSON.stringify(database)}, files = ${JSON.stringify(files)}, store = form.stores[0];
+      const folder = store.files.find((file) => file.kind).key.replace(/[^/]*$/, '');
+      const open = indexedDB.open(form.name, form.version); open.onerror = failed;
+      open.onupgradeneeded = () => { const made = open.result.createObjectStore(store.name); for (const index of store.indexes) made.createIndex(index.name, index.keyPath, { unique: index.unique }); };
+      open.onsuccess = () => {
+        const put = open.result.transaction(store.name, 'readwrite'), into = put.objectStore(store.name);
+        for (const file of store.files) if (!file.kind) into.put({ timestamp: new Date(0), mode: file.mode }, file.key);
+        for (const [name, text] of Object.entries(files)) into.put({ timestamp: new Date(0), mode: 33206, contents: new Int8Array(new TextEncoder().encode(text).buffer) }, folder + name);
+        put.oncomplete = () => { open.result.close(); done(1); }; put.onerror = failed;
+      };
+    })`);
+    const oldFiles = () => ask(`new Promise((done) => { const open = indexedDB.open('/userfs'); open.onsuccess = () => {
+      const files = open.result.transaction('FILE_DATA').objectStore('FILE_DATA'), keys = files.getAllKeys(), all = files.getAll();
+      all.onsuccess = () => { const version = open.result.version; open.result.close(); done(JSON.stringify([version, all.result.map((file, line) => [keys.result[line], +file.timestamp, file.mode, file.contents && new TextDecoder().decode(file.contents)])])); }; }; })`);
     return {
-      ask, press, save,
+      ask, press, save, leaveTheOldGame, oldFiles,
       visit: async () => {
         await send('Page.navigate', { url: `${here}/` });
         for (const from = Date.now(); ; await wait(100)) {
@@ -123,25 +142,19 @@ try {
   };
   const isUnderWay = (window) => async () => (await window.save())?.day_under_way === true;
 
-  // The old game's save, as its own page leaves it in this browser: a run on its ninth day.
+  // What the release before the new game left in this browser: a run whose cities the new game does not build.
   const one = await openWindow();
   await one.visit();
-  const [store] = oldDatabase.stores;
-  await one.ask(`new Promise((done, failed) => {
-    const form = ${JSON.stringify(oldDatabase)}, store = form.stores[0];
-    const open = indexedDB.open(form.name, form.version); open.onerror = failed;
-    open.onupgradeneeded = () => { const made = open.result.createObjectStore(store.name); for (const index of store.indexes) made.createIndex(index.name, index.keyPath, { unique: index.unique }); };
-    open.onsuccess = () => {
-      const put = open.result.transaction(store.name, 'readwrite'), files = put.objectStore(store.name);
-      for (const file of store.files) files.put({ timestamp: new Date(0), mode: file.fields.mode }, file.key);
-      files.put({ timestamp: new Date(0), mode: 33206, contents: new TextEncoder().encode('{"format_version":7,"state":{"day":9}}') }, '/userfs/godot/app_userdata/Nappy/save.json');
-      put.oncomplete = () => { open.result.close(); done(1); }; put.onerror = failed;
-    };
-  })`);
-  const oldFiles = () => one.ask(`new Promise((done) => { const open = indexedDB.open(${JSON.stringify(oldDatabase.name)}); open.onsuccess = () => {
-    const files = open.result.transaction(${JSON.stringify(store.name)}).objectStore(${JSON.stringify(store.name)}), keys = files.getAllKeys(), all = files.getAll();
-    all.onsuccess = () => { open.result.close(); done(JSON.stringify(all.result.map((file, line) => [keys.result[line], +file.timestamp, file.contents && new TextDecoder().decode(file.contents)]))); }; }; })`);
-  const oldBefore = await oldFiles();
+  const fault = await one.ask('window.nappyFaultName');
+  holds('a fault is kept under a name the page has for its channel', FAULTS.includes(fault), fault);
+  SAVE = fault.replace('fault', 'save');
+  const isPublished = await one.ask('document.getElementById("first-look").hidden');
+  const mayCount = isPublished && fault === 'nappy-game/fault';
+  // The mark that says which run of the old game's goes on: a published page has one from its first look on.
+  const OLD_RUN = `${SAVE}-old-run`;
+  await one.ask('localStorage.clear()');
+  await one.leaveTheOldGame(oldRuns.released.database, { 'save.json': oldRuns.released.save });
+  const oldBefore = await one.oldFiles();
 
   // What a try of the trial left under the name it had then, which nobody reads any more.
   await one.ask(`localStorage.setItem(${JSON.stringify(EARLIER)}, 'an earlier try')`);
@@ -149,8 +162,6 @@ try {
   await one.visit();
   await one.picture('1-a-new-run');
   holds('a page that is only looked at keeps nothing', (await one.save()) === null);
-  const fault = await one.ask('window.nappyFaultName');
-  holds("a fault would be kept under the trial's own name", [SAVE, CANDIDATE_SAVE].some((name) => fault === name.replace('save', 'fault')), fault);
   await one.walkOut(isUnderWay(one));
   await one.picture('2-she-walks-and-it-is-kept');
   const first = await one.save();
@@ -172,7 +183,9 @@ try {
   // The run's log lies beside the save, in pieces.
   const LOGS = SAVE.replace('save', 'nappy-log-');
   const keys = await one.ask(`JSON.stringify(Object.keys(localStorage).filter((name) => !name.startsWith(${JSON.stringify(LOGS)})).sort())`);
-  holds('nothing but the log is kept under any other name', [SAVE, CANDIDATE_SAVE].some((name) => keys === JSON.stringify([name, EARLIER])), keys);
+  // Its own file is not there for the candidate's page, which leaves its mark; the release's is of another format.
+  const names = [SAVE, EARLIER, ...(isPublished && SAVE.endsWith('-rc') ? [OLD_RUN] : [])];
+  holds('nothing but the log is kept under any other name', keys === JSON.stringify(names.sort()), keys);
   holds('what an earlier try left is as it was', (await one.ask(`localStorage.getItem(${JSON.stringify(EARLIER)})`)) === 'an earlier try');
 
   const { browserContextId } = await call('Target.createBrowserContext');
@@ -201,10 +214,45 @@ try {
   const refused = (await log()).split('did not keep the save (').length - 1;
   holds('a browser that keeps nothing is said once, and she plays on', refused === 1 && (await refusing.save()) === null, `${refused}`);
 
-  holds("the old game's save is as it was", (await oldFiles()) === oldBefore);
+  holds("the old game's save is as it was", (await one.oldFiles()) === oldBefore);
+
+  // A run the old game's own page saved in the middle of its tenth day, under the names of both channels.
+  const { late, lateGoneOn } = oldRuns;
+  const { browserContextId: ofTheOldGame } = await call('Target.createBrowserContext');
+  const moved = await openWindow(ofTheOldGame, 'window.asksForADatabase = 0; const open = IDBFactory.prototype.open; IDBFactory.prototype.open = function (...of) { window.asksForADatabase += 1; return open.apply(this, of); };');
+  await moved.visit();
+  await moved.ask('localStorage.clear()');
+  await moved.leaveTheOldGame(late.database, { 'save.json': late.save, 'save-rc.json': late.save });
+  const lateBefore = await moved.oldFiles();
+  await moved.visit();
+  await moved.picture('7-a-run-of-the-old-game');
+  if (isPublished) {
+    // What the old page made of the same file when it was opened again, but for the build's own name.
+    const [here, there] = [await moved.save(), JSON.parse(lateGoneOn.save)].map(({ build, ...run }) => JSON.stringify(run));
+    holds('a run of the old game goes on, to the last value as the old game itself goes on with it', here === there, `${here}\n${there}`);
+    await moved.walkOut(isUnderWay(moved));
+    await moved.picture('8-its-day');
+    // Escape and R throw it away, and the page is on a new run's title.
+    await moved.press('Escape');
+    await moved.ask('new Promise((done) => setTimeout(done, 1000))');
+    for (const from = Date.now(); (await moved.save()) !== null; await wait(500)) {
+      if (Date.now() - from > 60000) throw new Error('the run is not thrown away');
+      await moved.press('KeyR', 'r');
+    }
+    await moved.visit();
+    await moved.picture('9-it-does-not-come-back');
+    holds('thrown away it does not come back', (await moved.save()) === null && (await moved.ask('window.asksForADatabase')) === 0);
+    await moved.walkOut(isUnderWay(moved));
+    holds('and a new run begins', (await moved.save()).state.day === 1);
+  } else {
+    holds('a page that is not published asks for no old game', (await moved.save()) === null && (await moved.ask('window.asksForADatabase')) === 0);
+  }
+  holds("and the old game's own files are as they were", (await moved.oldFiles()) === lateBefore);
+
   const counted = await one.ask('window.counted.length');
-  holds('nothing is counted', counted === 0, `${counted}`);
-  const away = requests.filter((url) => !url.startsWith(here) && !/^(data|blob|about):/.test(url));
+  holds(mayCount ? 'the released page counts' : 'nothing is counted', counted > 0 === mayCount, `${counted}`);
+  const COUNTER = 'https://gc.zgo.at/count.js';
+  const away = requests.filter((url) => !url.startsWith(here) && !/^(data|blob|about):/.test(url) && !(mayCount && url === COUNTER));
   holds(`and nothing is sent: all ${requests.length} requests were for the page's own files`, requests.length > 20 && away.length === 0, away.join(' '));
   console.log(`kept.mjs: ${held} hold`);
   failed = false;

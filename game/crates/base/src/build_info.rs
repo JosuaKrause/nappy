@@ -1,8 +1,9 @@
 //! Replaces `src/build_info.gd`: which build of the game this is.
 
 /// **Whether the new game has taken the old one's place.** Until it has, its page is one for trying out: it counts
-/// nothing, keeps its run log without being asked, keeps everything under names of its own, which the released game
-/// never reads, and leaves the old game's save alone. The switch sets it, once, here, among its other steps:
+/// nothing, keeps its run log without being asked, and keeps everything under names of its own, which the released game
+/// never reads. **Whether a page goes on with a run of the old game's is not this constant's to say but the channel's**
+/// ([`BuildInfo::is_published()`]). The switch sets it, once, here, among its other steps:
 /// docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md has them all.
 pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
 
@@ -60,7 +61,8 @@ impl BuildInfo {
         }
     }
 
-    /// Whether the site publishes this build as the game, at the root or at `/rc/`, rather than one tried out.
+    /// Whether the site publishes this build as the game, at the root or at `/rc/`, rather than one tried out. Only a
+    /// published page goes on with a run the old game saved.
     pub fn is_published(&self) -> bool {
         self.channel == Self::RELEASE || self.is_the_release_candidate()
     }
