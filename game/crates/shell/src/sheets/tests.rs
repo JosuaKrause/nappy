@@ -216,3 +216,44 @@ fn what_is_still_to_come_is_all_that_is_not_here() {
     sheets.came(HER, 10, 10);
     assert_eq!(sheets.still_to_come(), ["house.png"]);
 }
+
+/// A day's sheets are many, and a slow line that sends one after another would leave the last of them unheard past what a
+/// fetch is given: they are asked for a few at a time, in the day's order, and what a picture draws waits for none of them.
+#[test]
+fn of_what_the_day_needs_a_few_are_on_their_way_at_once() {
+    let names: Vec<String> = (0..AT_ONCE + 3).map(|line| format!("{line}.png")).collect();
+    let files = names.iter().map(|name| SheetFile {
+        address: name.clone(),
+    });
+    let mut sheets = Sheets::new(files.collect());
+    let sheet = |line: usize| SheetId(u16::try_from(line).expect("a few"));
+    let asked = |line: usize| fetch(sheet(line), &names[line]);
+    let day: Vec<SheetId> = (0..AT_ONCE + 2).map(sheet).collect();
+    sheets.need(&day, 0.0);
+    let first: Vec<SheetOrder> = (0..AT_ONCE).map(asked).collect();
+    assert_eq!(sheets.take_orders(), first);
+    sheets.tidy(1.0);
+    assert!(sheets.take_orders().is_empty());
+
+    // One that a picture draws from does not wait its turn, and takes a place of the few.
+    sheets.name(&[sheet(AT_ONCE + 1)], 2.0);
+    assert_eq!(sheets.take_orders(), [asked(AT_ONCE + 1)]);
+    sheets.came(sheet(0), 8, 8);
+    sheets.tidy(3.0);
+    assert!(sheets.take_orders().is_empty());
+    sheets.came(sheet(1), 8, 8);
+    sheets.tidy(4.0);
+    assert_eq!(sheets.take_orders(), [asked(AT_ONCE)]);
+    assert_eq!((sheets.ready(), sheets.missing()), ((2, AT_ONCE + 2), 0));
+}
+
+/// What waited its turn while another day began is not asked for any more.
+#[test]
+fn what_is_held_back_for_its_turn_is_still_waited_for() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    assert_eq!(sheets.ready(), (0, 2));
+    sheets.take_orders();
+    sheets.tidy(STAYS_MS * 10.0);
+    assert!(sheets.take_orders().is_empty());
+}

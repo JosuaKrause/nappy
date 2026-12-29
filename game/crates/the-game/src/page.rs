@@ -116,8 +116,9 @@ pub struct Page {
     has_broken: bool,
     /// The sheet of who walks.
     parent: &'static str,
-    /// The day that is walked or comes next, by its number and section, and all its sheets (`play/days_sheets.rs`).
-    day_sheets: Option<((i64, Section), Vec<SheetId>)>,
+    /// The day that is walked or comes next, by its number and section, once its sheets are asked for
+    /// (`play/days_sheets.rs`).
+    day_asked: Option<(i64, Section)>,
     /// A press that begins a walk, kept while the day's pictures are still coming.
     held: Option<Pressed>,
     stage: Option<Stage>,
@@ -207,7 +208,7 @@ impl Page {
             seed,
             // Who it is comes with the run, in the first picture.
             parent: "mother",
-            day_sheets: None,
+            day_asked: None,
             held: None,
             kept: KeptRun::new(&BUILD, build.to_owned(), &config, gate, has_taken_over),
             has_broken: false,
@@ -323,19 +324,16 @@ impl Page {
             .collect()
     }
 
-    /// The day's sheets are asked for as soon as its streets stand, behind a day's screen the next one's, and named at
-    /// every picture, so that none that the day after needs again is let go of between them.
+    /// The day's sheets are asked for as soon as its streets stand, behind a day's screen the next one's. They are held
+    /// until the day after asks for its own, so that none it needs again is let go of between them.
     fn ask_for_the_day(&mut self, play: &mut Play, lent: &mut Lent<'_>) {
         let spec = play.day_to_walk();
         let day = (spec.day_number(), spec.section_kind());
-        if self.day_sheets.as_ref().is_none_or(|(of, _)| *of != day) {
+        if self.day_asked != Some(day) {
             let mut sheets = Vec::new();
             play.sheets_of_the_day(self.parent, &mut sheets);
             lent.sheets.need(&sheets, *lent.now);
-            self.day_sheets = Some((day, sheets));
-        }
-        if let Some((_, sheets)) = &self.day_sheets {
-            lent.sheets.name(sheets, *lent.now);
+            self.day_asked = Some(day);
         }
     }
 
@@ -430,17 +428,19 @@ impl Page {
                 lent.loading.say("the city", 1, 1);
                 lent.figures.reach("the_city_is_made", *lent.now);
                 let mut sheets = play.sheets_in_view();
-                (self.day_sheets, self.held) = (None, None);
+                (self.day_asked, self.held) = (None, None);
+                let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
+                let names: Vec<&str> = names.collect();
+                self.page_notes
+                    .push(format!("the first picture needs {}", names.join(", ")));
+                // All at once: the picture waits for them.
+                lent.sheets.name(&sheets, *lent.now);
                 // The page's first picture waits for what it shows alone. A city made anew stands behind a screen that
                 // has been left, and waits for its whole day.
                 if self.start.is_some() {
                     play.sheets_of_the_day(self.parent, &mut sheets);
                 }
                 lent.sheets.need(&sheets, *lent.now);
-                let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
-                let names: Vec<&str> = names.collect();
-                self.page_notes
-                    .push(format!("the first picture needs {}", names.join(", ")));
                 self.write_the_log(Some(&mut play), lent);
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
@@ -468,7 +468,6 @@ impl Page {
                 Stage::Walked(play)
             }
             Stage::Walked(mut play) => {
-                // Before the picture's own sheets are named, which stay the last that are.
                 self.ask_for_the_day(&mut play, lent);
                 if lent.picture.is_multiple_of(PICTURES_BETWEEN_LOOKS) {
                     let sheets = play.sheets_of_the_events();
@@ -511,6 +510,7 @@ impl Page {
     fn begin_the_first_run(&mut self, old_save: Option<&str>, lent: &mut Lent<'_>) -> Stage {
         self.begin_a_run(old_save, lent);
         let sheets = self.sheets_named(|name| self.is_first(name));
+        lent.sheets.name(&sheets, *lent.now);
         lent.sheets.need(&sheets, *lent.now);
         Stage::Told
     }

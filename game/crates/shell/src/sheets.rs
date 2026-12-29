@@ -10,6 +10,10 @@ const STAYS_MS: f64 = 30_000.0;
 /// not asked all day.
 const AGAIN_AFTER_MS: f64 = 5_000.0;
 const AT_MOST_AGAIN_AFTER_MS: f64 = 40_000.0;
+/// How many sheets are on their way before no more of those the day needs are asked for. Asked for all together, the last
+/// of a day's may hear nothing for longer than a fetch is given (`silence.rs`) on a slow line where they arrive one after
+/// another, and be told as missing. What a picture names is asked for at once, however many are on their way.
+const AT_ONCE: usize = 6;
 /// Bytes of one px once it is decoded, the one figure that says what a phone's memory has to bear.
 const PX_BYTES: u64 = 4;
 
@@ -56,9 +60,10 @@ pub struct SheetsNow {
 
 /// The sheets as a game asks for them: [`Sheets`] in the browser. What the browser does with them it does past this.
 pub trait DaySheets {
-    /// The day that begins needs these, and they are held until another day says otherwise.
+    /// The day that begins needs these, and they are held until another day says otherwise. They are fetched a few at a
+    /// time, in this order, whether or not anybody names them.
     fn need(&mut self, sheets: &[SheetId], now: f64);
-    /// The picture at `now` draws from these. A number no file answers to is passed over.
+    /// The picture at `now` draws from these, which are fetched at once. A number no file answers to is passed over.
     fn name(&mut self, sheets: &[SheetId], now: f64);
     /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told. What is
     /// held from the start to the end counts among them.
@@ -106,18 +111,13 @@ impl Sheets {
         Self { always, ..self }
     }
 
-    /// Lets go of what nobody named for a while, and asks again for what the day needs and did not come: nobody else would
-    /// before she stands where it is drawn. Called once a picture.
+    /// Lets go of what nobody named for a while, and asks for what the day needs and is still to come or did not come.
+    /// Called once a picture.
     pub fn tidy(&mut self, now: f64) {
         if let Some(sheet) = self.always {
             self.name(&[sheet], now);
         }
-        for at in 0..self.needed.len() {
-            let sheet = self.needed[at];
-            if self.is_missing(sheet) {
-                self.name(&[sheet], now);
-            }
-        }
+        self.ask_for_the_needed(now);
         for (line, is) in self.is.iter_mut().enumerate() {
             let sheet = SheetId(line as u16);
             let is_old = now - self.named_at[line] > STAYS_MS;
@@ -186,6 +186,28 @@ impl Sheets {
             .collect()
     }
 
+    /// Whether naming it now would fetch it.
+    fn is_due(&self, sheet: SheetId, now: f64) -> bool {
+        match self.is.get(usize::from(sheet.0)) {
+            Some(Is::Away) => true,
+            Some(Is::Refused { until }) => now >= *until,
+            Some(Is::Coming { .. } | Is::Here { .. }) | None => false,
+        }
+    }
+
+    /// Asks for what the day needs and is due, in the day's order, while few enough are on their way: nobody else would
+    /// before she stands where one is drawn.
+    fn ask_for_the_needed(&mut self, now: f64) {
+        let mut coming = self.now().coming;
+        for at in 0..self.needed.len() {
+            let sheet = self.needed[at];
+            if coming < AT_ONCE && self.is_due(sheet, now) {
+                self.name(&[sheet], now);
+                coming += 1;
+            }
+        }
+    }
+
     fn is_missing(&self, sheet: SheetId) -> bool {
         let refused = self.refused.get(usize::from(sheet.0));
         refused.is_some_and(|times| *times > 0)
@@ -217,21 +239,22 @@ impl Sheets {
 impl DaySheets for Sheets {
     fn need(&mut self, sheets: &[SheetId], now: f64) {
         self.needed = sheets.to_vec();
-        self.name(sheets, now);
+        for sheet in sheets {
+            if let Some(at) = self.named_at.get_mut(usize::from(sheet.0)) {
+                *at = now;
+            }
+        }
+        self.ask_for_the_needed(now);
     }
 
     fn name(&mut self, sheets: &[SheetId], now: f64) {
         for sheet in sheets {
             let line = usize::from(sheet.0);
+            let is_due = self.is_due(*sheet, now);
             let Some(is) = self.is.get_mut(line) else {
                 continue;
             };
             self.named_at[line] = now;
-            let is_due = match *is {
-                Is::Away => true,
-                Is::Refused { until } => now >= until,
-                Is::Coming { .. } | Is::Here { .. } => false,
-            };
             if is_due {
                 *is = Is::Coming { is_second: false };
                 let address = self.files[line].address.clone();

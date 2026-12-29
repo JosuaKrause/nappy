@@ -72,17 +72,12 @@ fn a_press_that_begins_a_day_waits_for_its_sheets() {
     assert_eq!(sentence(&desk), None);
 }
 
-/// What the day after needs too is named at every picture from one walk to the next, so that the browser never lets it go.
+/// What the day after needs too is needed from one walk to the next without a break, so that the browser never lets it
+/// go.
 #[test]
-fn a_sheet_of_two_days_is_named_in_every_picture_between_them() {
+fn a_sheet_of_two_days_is_needed_all_the_way_between_them() {
     let (mut page, mut desk) = Desk::walked(WON_AT_ONCE, WIDE, false);
-    desk.show(&mut page, 1, 0.0, &[]);
-    let of_the_day = |page: &Page, desk: &Desk| -> BTreeSet<String> {
-        desk.sheets_needed(page).into_iter().collect()
-    };
-    let first = of_the_day(&page, &desk);
-    let from = desk.sheets.named.len();
-    let began = desk.now;
+    let from = desk.sheets.needed.len() - 1;
     desk.until(&mut page, 300, |page| {
         page.front.stands() == Stands::Summary
     });
@@ -91,19 +86,15 @@ fn a_sheet_of_two_days_is_named_in_every_picture_between_them() {
     });
     desk.press(&mut page, Key::Space);
     desk.until(&mut page, 300, is_walked);
-    let both: BTreeSet<String> = &first & &of_the_day(&page, &desk);
+    let asked: Vec<BTreeSet<String>> = desk.sheets.needed[from..]
+        .iter()
+        .map(|(sheets, _)| names(&page, sheets).into_iter().collect())
+        .collect();
+    let (first, last) = (&asked[0], asked.last().expect("asked"));
+    let both: BTreeSet<String> = first & last;
     assert!(both.contains(UNSEEN), "{both:?}");
-
-    let mut pictures: BTreeMap<u64, BTreeSet<String>> = BTreeMap::new();
-    for (sheets, at) in &desk.sheets.named[from..] {
-        let named = names(&page, sheets);
-        pictures.entry(at.to_bits()).or_default().extend(named);
-    }
-    let shown = ((desk.now - began) / 20.0).round() as usize;
-    assert!(pictures.len() >= shown, "{} of {shown}", pictures.len());
-    for (at, named) in &pictures {
-        let let_go: Vec<&String> = both.difference(named).collect();
-        assert!(let_go.is_empty(), "at {}: {let_go:?}", f64::from_bits(*at));
+    for needed in &asked {
+        assert!(both.is_subset(needed), "{needed:?}");
     }
 }
 

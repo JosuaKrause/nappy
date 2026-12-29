@@ -788,14 +788,6 @@ fn held_upright(on_the_layout: Vec2) -> Vec2 {
 
 // ------------------------------------------------------------------------------------------------------------ the start
 
-/// The sheets named in the last picture, each once.
-fn named_last(page: &Page, desk: &Desk) -> BTreeSet<String> {
-    let last = desk.sheets.named.last().expect("named").1.to_bits();
-    let all = desk.sheets.named.iter();
-    let of_it = all.filter(|(_, at)| at.to_bits() == last);
-    of_it.flat_map(|(sheets, _)| names(page, sheets)).collect()
-}
-
 /// The sheet the table lays this picture on.
 fn sheet_of(page: &Page, picture: &str) -> String {
     let id = page.made.pictures().find(picture).expect("in the table");
@@ -809,10 +801,10 @@ fn a_picture_of(figure: &str) -> String {
     of_him.next().expect("he has pictures")
 }
 
-/// Whom a day can bring comes before he is needed and stays: his sheet is named at every picture once she walks. Whom it
-/// cannot bring is never asked for.
+/// Whom a day can bring comes before he is needed and stays: his sheet is among what the day needs once she walks. Whom
+/// it cannot bring is never asked for.
 #[test]
-fn the_sheets_of_whom_the_day_can_bring_are_named_while_she_walks() {
+fn the_sheets_of_whom_the_day_can_bring_are_needed_while_she_walks() {
     let after_her = ["policeman", "guard", "robber", "policeman-carrying"];
     for (day, brings) in [
         (1, [false, false, false, false]),
@@ -824,17 +816,17 @@ fn the_sheets_of_whom_the_day_can_bring_are_named_while_she_walks() {
         let (mut page, mut desk) = Desk::walked(&format!("day={day}"), WIDE, false);
         for _ in 0..3 {
             desk.show(&mut page, 1, 0.0, &[]);
-            let named = named_last(&page, &desk);
+            let needed = desk.sheets_needed(&page);
             for (figure, comes) in after_her.iter().zip(brings) {
                 let sheet = sheet_of(&page, &a_picture_of(figure));
-                assert_eq!(named.contains(&sheet), comes, "day {day}, {figure}");
+                assert_eq!(needed.contains(&sheet), comes, "day {day}, {figure}");
             }
         }
     }
 }
 
-/// A day that follows another under the same page names its own people, and names no more those of the day before whom
-/// it cannot bring, so that their sheets are let go.
+/// A day that follows another under the same page needs its own people, and no more those of the day before whom it
+/// cannot bring, so that their sheets are let go.
 #[test]
 fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
     let (mut page, mut desk) = Desk::walked("day=1", WIDE, false);
@@ -843,14 +835,14 @@ fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
     desk.show(&mut page, 1, 0.0, &[]);
     let first = std::mem::replace(&mut page.stage, twelfth.stage.take());
     desk.show(&mut page, 1, 0.0, &[]);
-    let named = named_last(&page, &desk);
+    let named = desk.sheets_needed(&page);
     assert!(
         after_her.iter().all(|sheet| named.contains(sheet)),
         "{named:?}"
     );
     page.stage = first;
     desk.show(&mut page, 1, 0.0, &[]);
-    let named = named_last(&page, &desk);
+    let named = desk.sheets_needed(&page);
     assert!(
         !after_her.iter().any(|sheet| named.contains(sheet)),
         "{named:?}"
