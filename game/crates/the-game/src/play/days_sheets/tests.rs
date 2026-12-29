@@ -3,6 +3,7 @@
 use super::*;
 use crate::play::tests::{play_with, plays, put};
 use crate::tried::sheets;
+use base::Cell;
 use std::collections::BTreeSet;
 
 /// One that is named wrongly is asked for on every day, and nothing says so.

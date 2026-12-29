@@ -23,6 +23,7 @@ mod meters;
 mod screens;
 mod signs;
 mod sittings;
+mod stamp;
 mod stands_still;
 mod taken_over;
 
@@ -209,7 +210,7 @@ impl Desk {
     /// something.
     fn open_switched(browser: Browser, query: &str) -> (Page, Self) {
         let start = start(table(), query, false);
-        let (page, asks) = Page::standing(&start, true);
+        let (page, asks) = Page::standing(&start, true, BUILD);
         (page, Self::around(browser, &start, &asks, WIDE, false))
     }
 

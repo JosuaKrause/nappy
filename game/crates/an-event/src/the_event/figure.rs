@@ -100,7 +100,7 @@ fn heading(now: &EventNow, seen: &EventSeen) -> Vec2 {
         .as_ref()
         .is_some_and(|posts| posts.chaser_side == 0)
     {
-        return event_boxes::guard_post_heading(seen.axis.y() != 0.0, 1);
+        return event_boxes::guard_post_heading(seen.lies_up(), 1);
     }
     seen.looks_at_her
         .filter(|_| now.row.look().picture() == Look::Robber && now.is.waiting)

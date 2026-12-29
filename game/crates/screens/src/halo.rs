@@ -76,7 +76,7 @@ impl ExcitementHalo {
                 total_landed += owner.landed(source).lately;
                 alive.push((source, number));
             }
-            for (source, gives) in owner.sources_at(world, here) {
+            for (source, gives) in owner.loud_at(world, here) {
                 if gives > CONTRIBUTION_FLOOR && !owner.is_outranked(source) {
                     ranked.push((gives, source, number));
                 }

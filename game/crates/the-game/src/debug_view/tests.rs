@@ -306,3 +306,17 @@ fn a_kept_pictures_name_has_no_folder_in_it() {
         "burst-7-001-burst.json"
     );
 }
+
+/// **The building shows what the city shows, the debug view with it**, as in the old game: its fields are outlined and its
+/// boxes traced there too.
+#[test]
+#[ignore = "a fault: the debug view lays none of its layers over the escape's building (start-escape=1, city 4242)"]
+fn in_the_building_the_debug_view_lays_its_fields_and_boxes() {
+    use crate::play::tests::escape as last_night;
+    let mut play = last_night::escape("start-escape=1");
+    last_night::continue_on(&mut play);
+    walk(&mut play, Vec2::ZERO, 1);
+    for layer in ["fields", "bodies"] {
+        assert!(!lines_of(layer, &mut play).is_empty(), "no {layer}");
+    }
+}
