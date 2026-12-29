@@ -32,9 +32,9 @@ tines run into one another and it reads by its shape.
 `art/ui/thought_restaurant.svg` and the blue version, and
 `uv run python docs/evidence/leafy-chipmunk-restaurant-sign-2026-12-29/sheet.py Aiga_restaurant.svg` the two sheets. Both use the
 scripts of the set in `leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28`. The sheets are of commit
-f17dce84433d0daf55e05d087e0227912bdab3ec (`refs/pull/3116/head`).
+0e4978c18ce58b2744796ac3e0b684fecaf41075 (`refs/pull/3116/head`).
 
-The running game is the page of the same commit, built by `NAPPY_CHANNEL=rc tools/game.sh page`, then
+The running game is the page of commit f17dce84433d0daf55e05d087e0227912bdab3ec, built by `NAPPY_CHANNEL=rc tools/game.sh page`, then
 `RESOLUTION=844x390 tools/game.sh burst --no-build --rate 1 FOLDER 16 --seed 4242 --force cafe_tables 3 --invincible --no-title --no-focus-pause --walk 2s14e`,
 a headless Chrome that draws by software. The picture is the 14th of the burst, the black at its two ends cut off with
 `tools/evidence_picture.py --crop 76,0,693,390`. `--force cafe_tables` puts the tables down ahead of her, so it shows how the
