@@ -15,6 +15,9 @@ Search the records (`tools/decisions.sh <noun>`) before designing anything. No t
 Each entry is one git branch, squash-merged to `main` through its pull request. An item somebody
 is mid-way through says so in its own text.
 
+**An entry that names a file under `src/` or `tests/` was written for the old game and is built in the one in Rust**: what
+it asks for stands, and `game/parts-of-the-old-game.tsv` says which crate answers for which old script.
+
 ---
 
 ## The order is `tools/queue.sh`

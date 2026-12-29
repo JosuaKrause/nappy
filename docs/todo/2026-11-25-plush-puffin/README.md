@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # plush-puffin — Streaming's lookup costs 165 microseconds a tick more than before the refactor · filed 2026-11-25
+
+**It is about the old game** (what a tick of the old game's events costs), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **The ask.** None. The remeasure's README asked whether a cheaper lookup in `EventStreaming.stream_around()` (the call that decides each tick which placed events are live around her) is worth an entry; the orchestrator ruled that the comparison is v0.29.0, the refactor's own additions (row 3a's plan questions and the state table, #1598), and by that comparison the answer is yes.
 

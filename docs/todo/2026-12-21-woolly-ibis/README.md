@@ -1,7 +1,9 @@
 priority: next
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # woolly-ibis — The route rig walks in a loop at a checkpoint's hut, and a probe calls open streets shut · filed 2026-12-21
+
+**It is about the old game** (a rig and a probe of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Found by the assistant, not asked for by the player**, while the game was measured on the new streets (golden-pelican's step G, pull request #2511). Both are faults of the project's own measuring tools. Neither is made by the new streets; what they cost, as first seen, is a wrong number in a measurement, and a player is not held or shut out by either. Whether a player is held at the door of day 12 that the first item names too is not known.
 

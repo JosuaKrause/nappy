@@ -1,6 +1,6 @@
 # sandy-bunny — Gate 2 of the move to Rust is passed for speed · 2026-12-28
 
-Step 2 of the plan of the move to Rust (`docs/todo/2026-12-25-sandy-bunny/plan.md`) gives the new game the city
+Step 2 of the plan of the move to Rust (`docs/todo/2026-12-29-leafy-quail/plan.md`) gives the new game the city
 with its people, cars and traffic lights. Its gate asks for 50 pictures a second with them on the player's phone,
 beside the old game on the same street.
 

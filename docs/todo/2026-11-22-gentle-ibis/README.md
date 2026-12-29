@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # gentle-ibis — The prediction audit no longer instruments the tree · filed 2026-11-22
+
+**It is about the old game** (a script that measures the old game's code), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Found** by the agent of pull request #1631 (minty-quail row 4b), whose build of the probe failed.
 

@@ -1,7 +1,9 @@
 priority: now
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # downy-plover — A test audit, and the audit as a skill · filed 2026-12-10
+
+**It is about the old game** (what the audit found in the old game's suites), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **The player's words** (inbox #2103 in curly-dolphin; the playtest file is `docs/playtests/2026-12-10-curly-dolphin.md`), direct quote: "let's schedule a test audit. it should look at tests that change frequently which can be a smell that they're not well formulated. also look for tests that can be removed without losing coverage. are those necessary? are they testing something unique or are they overlapping? lastly, check for tests that only restate code or settings".
 
