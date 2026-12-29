@@ -69,7 +69,7 @@ matters least for what nobody sees (inbox #2389 in jolly-otter).
 **The game is the one in Rust, in `game/`, whole, and `/rc/` plays it.** It is refined there by the queue, and it is
 released when the player says that it is ready (inbox #3106 in breezy-llama): no release is prepared,
 and nobody asks them for one. **The old game, made with Godot, gets nothing new any more, and its code
-leaves the repository** (inbox #3109 in breezy-llama), by the queue's leafy-quail. It plays on at `/old/`, and at the front address,
+is out of the repository** (inbox #3109 in breezy-llama), kept at the tag `last-godot`. It plays on at `/old/`, and at the front address,
 as its release v0.29.2, until the new one is released. **orchestrating**, "The game in Rust and the old one", has
 the rest; **rust** has the rules of the code.
 
