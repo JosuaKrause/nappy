@@ -31,14 +31,16 @@ been loaded".
 | the park | 397 | 148 · 133 · 106 |
 | what stands in the street | 249 | 171 · 76 |
 | events | 196 | 129 · 68 |
+| who walks a dog | 523 | 325 · 189 |
 | the escape's rooms | 626 | 172 · 134 · 126 · 99 · 39 |
 | a fallen front | 580 | 135 · 115 · 115 · 109 · 95 |
 | the fire in the fronts | 365 | 129 · 118 · 107 · 101 · 82 |
 
-**A person is still heavier than that**, since a person stays together: the father 683 kB, the policeman 645, the mother 634, the
+**What is one thing can still be heavier than the limit**, a kind of part too (the front's heaviest sheet is 330,000 bytes as a PNG).
+Of the people and machines it is the father 683 kB, the policeman 645, the mother 634, the
 crew at a dug-up sidewalk 622, the police with the barrier's poles 556, the parents carrying the baby 549 and 519, the man who
-shouts 415, the guard 379, the crowd's people 377, the robber 365, the dog walker 325. All together the sheets weigh as much as
-before (13.68 MB, 13.60 before) and take as much memory (132 MiB, 131 before).
+shouts 415, the guard 379, the crowd's people 377, the robber 365, the dog walker 325, the charging dog 266 and the
+repair van 258. All together the sheets weigh as much as before (13.68 MB, 13.60 before) and take as much memory (132 MiB, 131 before).
 
 MEASURED
 
@@ -57,10 +59,10 @@ Her own sheet is in none of these figures. Under 250 kB only what is one thing i
 **Tried and rejected:**
 
 - **A later day that begins with what is near her door, the rest right after.** It was built: with the parts of a page that nothing
-  within 1280 px of her door is drawn from, 0.7 to 0.9 MB could come while she walks, 3 to 4 s of the dark at 2 Mbit/s. It was
-  taken out again, since the player's words are that a day stalls until everything that can show up on it is there (inbox #3062 in
-  amber-hedgehog, above), and they had turned down the same idea in the message before. **Open to the player**, should they want the
-  shorter dark.
+  within 1280 px of her door is drawn from, about 0.7 MB could come while she walks, some 3 s of the dark at 2 Mbit/s and 0.6 s at 10.
+  It was taken out again, since the player's words are that a day stalls until everything that can show up on it is there, and "don't
+  make the "just to look at" distinction" (both inbox #3062 in amber-hedgehog). **Open to the player**, should they want the shorter
+  dark.
 - **The parts of a front told apart by whether they are lit, burnt or boarded up.** A lit window and the same room with its lamp off
   are one thing, and the title shows some of both.
 - **Another order of the pictures on a sheet**, to make a person lighter: the file came out the same to 4 % for the father, the
@@ -68,5 +70,9 @@ Her own sheet is in none of these figures. Under 250 kB only what is one thing i
 - **The ground and the buildings** stay whole: some of the ground's pictures are put together from others on the page, and the
   buildings' outlines are read off theirs. Both are small.
 
-**Our picks, open to the player's overturn:** the number itself; that a person's long shadow stays with them; that the crowd's cars
-lie apart from its people.
+**A house is not on one sheet, and the player was told it would be.** A house has no picture of its own: every front is put together
+from the same parts, bricks, windows, doors and shops, so there is no sheet a single house could have to itself. What stays
+together is each kind of part.
+
+**Our picks, open to the player's overturn:** the number itself; how the fronts' parts are told apart; that a person's long shadow stays with
+them; that the crowd's cars lie apart from its people.
