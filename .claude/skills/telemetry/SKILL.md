@@ -25,8 +25,10 @@ to bottom with no tool. It records what the code **cannot recompute**, above all
 that branch a run: a one-shot that fired, a block arc that advanced. Those depend on run history, so
 no seed reproduces them.
 
-A page keeps the runs in the browser's store and saves them by a link; a release page logs nobody,
-and a debug page when its address asks by `?telemetry=1` (`the-run-log/src/gate.rs`). The table of
+A page keeps the runs in the browser's store and saves them by a link. **The release's page logs nobody**, but for a
+debug build whose address asks by `?telemetry=1`; every other page, the candidate at `/rc/` among them, is there to be
+tried and logs without being asked (`the-run-log/src/gate.rs`). `./tools/telemetry.sh` reads the old game's folder, which
+no run of this game writes. The table of
 entry kinds is `docs/TELEMETRY.md`, and so are the kinds the log leaves out and why it takes no
 picture by itself (the list is `is_left_out_of_the_log()` in `base/src/run_trace.rs`).
 
@@ -140,6 +142,7 @@ each one cannot see". The `cue` entry exists because no test of the carets can s
 
 ## Whose run is it
 
-A log is headed `run` when a person is at the controls and `rig` when nobody is
-(`Book::open()`). **The page heads every log `run`**, a walk a script drove by keys included, so
-such a log is long, busy, entirely unplayed and not told apart by its heading.
+**A log says whether anybody was playing**: it is headed `run` when a person is at the controls and `rig` when nobody
+is (`Book::open()`), since tests that look like plays skew what is read off the logs (PLAYTEST-17 3). A size-based
+proxy cannot tell the difference. **Nothing in the page meets this rule**: it heads every log `run`, a walk a script drove
+by keys included, so such a log is long, busy, entirely unplayed and not told apart by its heading.

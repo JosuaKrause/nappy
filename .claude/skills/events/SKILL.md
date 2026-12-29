@@ -144,8 +144,9 @@ off to make a contract pass**: whether it telegraphs is the rule's question, not
 
 **A row that arrives from off screen under the badge is warned first, for at most
 `tuning::WARNING_ALONE_MAX`, and is then created just out of sight** (PLAYTEST-145 2; busy-quail
-#569; calm-kestrel #559), with **no pop-in** (olive-hedgehog #598), which no test walks over every
-bearing and camera. **The warning time is the row's own number** (PLAYTEST-145 1): nothing about where a thing is
+#569; calm-kestrel #559), with **no pop-in** (olive-hedgehog #598), which
+`the-game/src/play/tests/no_pop_in.rs` holds on real days walked and run every way (`references/warned-first.md` says
+what it lets by). **The warning time is the row's own number** (PLAYTEST-145 1): nothing about where a thing is
 created is derived from its telegraph. **No pursuer gives up on a walker** (olive-hedgehog #598),
 but one something shut holds with no short way round in her view, which stares and turns away
 (`docs/EVENTS.md`, "A chase never stands running against something shut").
@@ -166,8 +167,9 @@ of the code.
 **Nothing else happens inside a lethal event's field.** A lethal event (`ends_the_day()`) keeps its whole
 outer radius clear of every other event at placement (`placing::room_around()` in `facts`), and it
 is the one spacing rule with no fallback — one that cannot find room is not placed. A new lethal row
-inherits this, not just the telegraph. **Who is exempt is held and the rest is not**:
-`facts/src/plan/event_plan/tests.rs` holds who is exempt (below). **No test walks a planned day** from
+inherits this, not just the telegraph. Held are the judge, which refuses a place inside such a field and such a field
+round a thing that stands (`street-judge/src/tests.rs`), a waiting mast on a real day with a lethal row put beside it
+by hand (`the-game/src/placements/tests/fields.rs`), and who is exempt (below). **No test walks a planned day** from
 `plan_the_dawn()` for the rule, because the walk would find no field to ask:
 `role_for()` makes a lethal row placed on a tile a `Wall`, which is exempt, except
 a one-shot, a scenery row or an ambient one (it returns `None` for the last two before it reaches

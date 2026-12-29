@@ -149,8 +149,9 @@ reach him: he walks on as if it had not happened, with no error, off the screen,
   knows. The curb is asked by its own count (`WaitAtTheCurb::is_quiet_for()`), so **a new way for the curb to change his pace
   between two looks ends the plan**, as a car that stands before him does.
 - **A placement ends the plan before it starts the picture or the curb afresh**, since ending tells both of the ticks gone.
-- **No test steps one crowd with plans and one without on real days**, so a missing end of a plan shows nowhere by
-  itself. **So each new writer gets a row in `whatever_is_written_to_somebody_on_a_plan_ends_it`**
+- **A crowd with plans and one without are laid side by side on bare streets alone**
+  (`nobody_seen_or_not_walks_another_way_for_it`, `crowd/src/walkers/tests.rs`), never on a real day, so a missing end of a
+  plan for a car, a body or a hut shows nowhere by itself. **So each new writer gets a row in `whatever_is_written_to_somebody_on_a_plan_ends_it`**
   (`crowd/src/walkers/body/tests/on_a_street.rs`), seen red with its ender out. No player walks in that test, so what
   she does to a walker is held by such rows.
 - **A test whose walker is not unseen lays no plan**, so no other test says anything about them.

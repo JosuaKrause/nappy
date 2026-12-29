@@ -90,7 +90,10 @@ no caret, and its rim reports it.
   the decay moves. He is amber on every ground; where the ground gives much back (a precinct, calm
   ground) and the bar is not calm, his rim then reads under the caret. He never carries the doubled
   red caret and raises no mark over her head, since his catch does not end the day.
-- **The agreement of the caret and the rim holds only where she keeps her line**; no tool measures it. And **a rig
+- **The agreement of the caret and the rim holds only where she keeps her line.** For a car
+  `crowd/src/keeper/excitement/tests/caret_halo.rs` plays the course out and holds what the caret promised to what lands;
+  its ignored test names the break, a car that hoots, whose caret counts the horn as if it went on. For an event nothing
+  measures it. And **a rig
   that reads a thing's ledger (`landed()`) retires the finished first, as the game's step does**: a finished thing's clock has stopped, so its ledger never
   drains, it reads as a rim from anywhere, and it sits in the total the decay is shared over, which
   raises every other rim.

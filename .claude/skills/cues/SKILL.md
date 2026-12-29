@@ -278,7 +278,9 @@ corner she has not turned, at the picture's edge in part or seen before and gone
 (turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark, the walk home once the baby sleeps) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
-A change to when a thought is asked is measured over every day; no tool does it, so the measuring is written for the change.
+`the-game/src/play/tests/thought_of_what_she_sees.rs` holds on real days that a thought names nothing but what is in the
+picture (two days by itself, all fourteen with `OLD_SWEEPS=all`). **A change to when a thought is asked is measured over
+every day**: how many go up, about what and when, no tool counts, so the measuring is written for the change.
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, to herself, stands in a

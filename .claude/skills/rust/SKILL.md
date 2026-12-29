@@ -8,6 +8,8 @@ description: Rules for the game in Rust — how a part is laid out, ownership wi
 **The game is in `game/`.** How a type and its collaborators are shaped, the layers included, is
 **designing-classes**'. **The ones not to miss:**
 
+- **Until the new game has taken the old one's place everywhere, it plays the same as the old one** ("It plays the same
+  until the switch is over", below).
 - **Nobody keeps a reference between steps**: a number stands for the thing. What is told goes on a list where
   nothing later in the step reads what it changes.
 - **A place's number is `v.x()`, never the field**, in what is reckoned: a place is held in 32 bits and
@@ -20,6 +22,16 @@ description: Rules for the game in Rust — how a part is laid out, ownership wi
   is never recorded again to make a change pass.
 - **`tools/game.sh check <part>` is green before a part is handed in**, on your own machine; GitHub runs the
   same command when the pull request lands.
+
+## It plays the same until the switch is over
+
+**Everything stays the same for the rewrite, which is what makes it checkable, and features resume once the switch is over
+everywhere** (amber-kestrel under "Keep everything the same"; inbox #2897 in calm-ibis). It is not over while the front
+address serves the old game. So a difference in play from the old game (`src/`, the tag `last-godot`) is a fault, but where
+the player has asked for it in the new game since, as they have for the street signs in her thoughts, and then the pull
+request names their words. **A fault of the old game is carried over as it is**, written into the report and filed for
+after the switch, never mended on the way; one that keeps somebody from playing is mended in both games
+(**orchestrating**, "The move to Rust").
 
 ## How a part is laid out
 
@@ -157,6 +169,9 @@ are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, `hash`,
 - **A recording does not see a moment it does not hold**, so every rule has a test of its own.
 - **A recording leaves once the rule it stood in for has a test of its own**, and so does one whose rule a
   change means to move.
+- **A number no command prints comes from a throwaway test**: in the part, or in `the-game` where a whole day is asked. It
+  ends in a panic that says its numbers, since `tools/game.sh test` shows what a failed test printed and nothing of one
+  that passed, and it is deleted before the commit.
 - **One thing is held by its rules and not to the bit**: the escape's building, whose numbers the player does
   not hold to (inbox #2890 in plush-hedgehog). **Her slide is held to the bit**, with the old machine's angles:
   it is the old engine's solver cut down to her two circles, every sum in that order. One thing of it cannot be
@@ -184,7 +199,7 @@ the part's tests; without a name it checks the whole workspace.
 
 ## Proposed, not asked for
 
-The player decided that parts are written side by side with tests that need no other part, and that boxes are
+The player decided that everything stays the same until the switch is over, that parts are written side by side with tests that need no other part, and that boxes are
 an accepted way out (inbox #2897 in calm-ibis). All else here is the two planners' plan or the builder's
 reading of it, and open to the player's correction; the file for a module's tests and the rule on `#[allow]`
 are the builder's own.

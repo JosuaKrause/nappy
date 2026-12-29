@@ -46,7 +46,7 @@ things must not be inside each other, move them apart; do not ask them to want t
 **Between the crowd and an event figure only the crowd moves** (plaid-raven #884): each
 crowd body's proposed step is cleared of, or held short of, the event figures, event cars and
 cordon officers at its own step, before its check (`LaneKind::give_way_on_the_step()`, through
-`SeparationPass`), and an event reaches the crowd only through the seams the composition root wires (the crate `the-game`), three, the crowd choosing and moving in each and the event only asking: `ports::PassersBy` (the nearest walker on a sidewalk or a crossing, whole in her view, that a van's stop and the man it lets out may choose, `walker_near()`; the walker he is already after, in her view or out of it and over a road tile on its way across the street, `walker_still_near()`; and the one walker the crowd gives up when he reaches them, `give_up_the_walker()`, which re-enters that walker at the field's edge in a new coat, so the crowd's count is the day's); `DoorHolds` (today's checkpoint huts as the crowd holds them, where the morning neighbor queues in the walkers' line); and the body listener (`recycle_cars_on()`, which has the crowd recycle a car standing on the ground a body is placed on after dawn). **A move's body radius
+`SeparationPass`), and an event reaches the crowd only through the seams the composition root wires (the crate `the-game`), three, the crowd choosing and moving in each and the event only asking: `ports::PassersBy` (the nearest walker on a sidewalk or a crossing, whole in her view, that a van's stop and the man it lets out may choose, `walker_near()`; the walker he is already after, in her view or out of it and over a road tile on its way across the street, `walker_still_near()`; and the one walker the crowd gives up when he reaches them, `give_up_the_walker()`, which re-enters that walker at the field's edge in a new coat, so the crowd's count is the day's); `ports::HutLines` (today's checkpoint huts as the crowd holds them, where the morning neighbor queues in the walkers' line); and the body listener (`recycle_cars_on()`, which has the crowd recycle a car standing on the ground a body is placed on after dawn). **A move's body radius
 (`MoveProposal::body_radius()`) is the circle round the whole body**, which for a vehicle is its
 length, but for a vehicle at its real size, which is a row of circles as wide as it is, nose to tail (`MoveProposal::use_a_long_body()`): one
 circle round the fire engine pushes the walkers of the whole sidewalk aside. A car's lane test counts at most its own half width of it
@@ -193,7 +193,7 @@ the recorded answers of `finding-the-way/tests/old_game/` hold it to the bit: an
 meant to change is a number kept for the wrong place, never a test to loosen.
 
 `finding-the-way/src/past_her/tests.rs` holds the question; `the-game/tests/curbs/crosswalk_step_out.rs`,
-`crosswalk_step_out_past_a_junction.rs` and `event_car_step_out.rs` a part of the steps off a curb.
+`crosswalk_step_out_past_a_junction.rs` and `event_car_step_out.rs` a part of the steps off a curb, and more of it with `OLD_SWEEPS=all`.
 **Before a merge that touches any of these files, compare it with `main` over every arm, way, light and crosswalk of a
 junction**; no tool walks that table, so the walk is written for the change. **Where she has the right no car strikes her, ever, in any
 cell.** Elsewhere, where the cars have the light or the power is out, a cell may have more strikes than `main` only once every

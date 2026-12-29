@@ -59,7 +59,8 @@ cell of the declared table. To see where a number reaches a walked day, a walk o
 says how.
 
 A count per day is the only honest way to set a density; where no command prints the
-count in question, a throwaway test takes two minutes to write (**verify**). **Measure four things and not one:**
+count in question, a throwaway test takes two minutes to write
+(**rust**, "Tests of a part, and recordings"). **Measure four things and not one:**
 
 - **placed per day**
 - **live inside `EVENT_STREAM_RADIUS`**

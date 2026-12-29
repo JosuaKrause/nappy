@@ -52,8 +52,9 @@ belongs to a frontage, a lorry backing in or a poster crew.
 the sidewalk, and the strip it leaves on either side, is `SidewalkStance`'s for every street width, never worked out
 again beside it. `EventDef::validate()` faults an object or a vehicle that leaves 28px on one kind of street and
 does not set `leaves_a_lane`, and one that sets it and leaves less; change the body or the lane it
-wants, not the check. `rows/tests/catalogue_rules.rs` asks that of every row, and `seals/src/sites/tests/shut.rs`
-holds the widest strip the bodies leave her.
+wants, not the check. `rows/tests/catalogue_rules.rs` asks that of every row, `seals/src/sites/tests/shut.rs`
+holds the widest strip the bodies leave her, and `the-game/src/play/tests/shut_sidewalks.rs` walks her at the row on every
+line of the sidewalk.
 
 **`departs_at` is only a decision for a stationary event with a `duration`.** Anything mobile
 already leaves at its own speed, and anything without a duration never ends.

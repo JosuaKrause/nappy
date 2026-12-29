@@ -79,7 +79,11 @@ interaction between objects goes through the other's methods, so a stored field 
 computation without any of its readers changing. A field is private unless it says `pub`; open fields
 stand on plain values and on what is lent for one call (**rust**, "How a part is laid out"). **Review
 holds the rule where the compiler leaves a field open**: privacy is by module, so a `pub(crate)` or
-`pub(super)` field is read by others, and two types of one module read each other's.
+`pub(super)` field is read by others, and two types of one module read each other's. **What the player asked of the old
+game's code for this rule, the compiler does here**: a read that a conversion of a field to a method left behind does not
+compile, so no search for the field's old name is shown (inbox #1385 in silver-tapir), and every receiver has a type and
+every line is typed (inbox #1268 and #1280 in olive-ferret). In `src/`, **godot** has those rules, a conversion shows
+that search in its pull request, and a property is used only inside its own class (inbox #1173 in gray-dolphin).
 
 **The shape a design takes in Rust**:
 

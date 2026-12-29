@@ -36,8 +36,10 @@ cyclist and the charging dog), moves along that line only.
 Then the thing is created **just off screen** (calm-kestrel #559), where its ground has a place for
 it from where she is by then: `SpawnSiting::just_out_of_sight()` (`finding-the-way`) puts everything it can
 draw (`event_boxes::footprint_of()` in `rows`) wholly outside the camera's whole view, corners included, never
-nearer than the view's half height (`offscreen::min_boundary()`). **No pop-in** (olive-hedgehog #598); no
-test walks it over every bearing and camera. Each kind of row has its own ground, listed in the doc; a
+nearer than the view's half height (`offscreen::min_boundary()`). **No pop-in** (olive-hedgehog #598):
+`the-game/src/play/tests/no_pop_in.rs` walks and runs real days over eight bearings and fails where anything appears or
+goes in her picture, two walks by itself and the fourteen days with `OLD_SWEEPS=all`. It lets two breaks by, which its
+ignored test names: a queued car pushed back into the picture, and a chaser who gave up and ends in it. Each kind of row has its own ground, listed in the doc; a
 pursuer sent from out of her sight (the resistance's trap, the torn poster's man on foot) is one
 `SpawnSiting` search under its named rules (`ports::StartRule`; `sent_to_her/poster_pursuer.rs`,
 `resistance/src/tasks/pursuers.rs`).
@@ -101,8 +103,8 @@ field.
 **The day-3 dog keeps its gold timing, in the player's terms**: the warning is badge to visible,
 the chase is lunge to catch, and the chase has three answers, one each for her walking into the
 dog, standing, and walking away from it. `the_lessons_dog_keeps_its_gold_timing`
-(`an-event/src/that_chase/tests/walked.rs`) fails if one of the three moves; the warning's own time,
-the badge before the dog exists, is the row's number (`badged_for()`), and no test holds it. **No pursuer gives up on a walker**
+(`an-event/src/that_chase/tests/walked.rs`) fails if one of the three moves, and `the-game/tests/real_days/lesson_dog.rs` if the
+warning does: the badge up alone until there is a dog, and the dog in the picture as the row's time (`warned_for()`) ends. **No pursuer gives up on a walker**
 (olive-hedgehog #598): every chase lasts `tuning::PURSUIT_TIME`, a long cap, so walking away loses by
 construction; running ends it at `PURSUIT_SHAKEN_OFF`'s rate. **The one other end is something shut**: a chaser it
 holds, with no short way round that she sees the whole of, stares for a moment and turns away

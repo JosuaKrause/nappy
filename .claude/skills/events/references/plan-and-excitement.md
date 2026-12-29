@@ -59,7 +59,7 @@ yet.
 
 - **Nothing may be seen to appear.** Both radii are wider than half the viewport diagonal.
 - **`tuning::EVENT_STREAM_RADIUS` must stay wider than the widest field in the catalogue.** Otherwise
-  streaming is a way of dropping events on people. No test asserts it, so a wider field is checked by hand.
+  streaming is a way of dropping events on people. `rows/tests/catalogue_rules.rs` asks it of every row, day and heat.
 - **A spent plan stays spent, and a running one resumes.** Streaming may take a running event away
   and give it back; it may never rewind one that has finished, and the bookkeeping an event does
   once — a scar, a block arc — happens on its first instantiation and never again. `EventSave` (`facts`) carries
@@ -76,7 +76,7 @@ her walk's on purpose; never the streaming.
 **The streaming asks only the plans near her.** So a plan of the walk that is stood somewhere else is told to it
 (`move_the_body()`), and an event enters the world through the streaming (`stream_in()`); a write that goes past
 either leaves the pick holding the plan's old place. `the-event-manager/src/manager/tests/kept.rs` holds when plans
-come in and go out; nothing holds the streaming to what asking every plan gives.
+come in and go out, and `streamed.rs` beside it holds the streaming to what asking every plan gives.
 
 ## Excitement is a pure query
 

@@ -55,8 +55,8 @@ The shape of it is easy to get wrong:
   that needs road to come over in before it leaves a car that stopped at a barrier standing there for good.
 - **How much road the turn takes is asked in four places, and they must agree** (`CarTurn::about_face_reach()`): where a car stops
   before what shuts the road, whether a street it turns into has room to come back out of, whether the lane back has, and where
-  a car may be put down (`can_go_on_from_here()`). `crowd/src/cars/tests/driving.rs` holds that a car before a shut
-  road turns off or round and comes away.
+  a car may be put down (`can_go_on_from_here()`). **No car stands there for good, wherever in the block the road
+  is shut**; `crowd/src/cars/tests/driving.rs` holds that one before a shut road turns off or round and comes away.
 - **A half turn in the street asks where she stands before it begins** (`would_turn_into_her()`), and on every
   tick of its arc: no crosswalk is near, so `WayPastHer` has no ground of hers to ask about there. A body between two
   straight headings is asked by its own outline (`VehicleTouch::gap_in_a_turn()`), since the rectangle `VehicleThere::gap()` takes
