@@ -89,7 +89,6 @@ fn a_body_that_leaves_her_no_room_ahead_asks_once_with_the_arrow_across() {
     let mut walk = Walk::shut();
     assert!(walk.ask_here());
     assert_eq!(walk.way(), Way::walk(Cell::DOWN));
-    assert_eq!(walk.watcher.across_the_street(), Cell::DOWN);
     assert!(walk.ask_here(), "it asks until it is shown");
     walk.shown();
     assert!(!walk.ask_here(), "once for this body");

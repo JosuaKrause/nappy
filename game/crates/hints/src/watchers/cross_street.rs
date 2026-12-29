@@ -157,10 +157,6 @@ impl Watcher for CrossStreet {
         Way::walk(self.direction)
     }
 
-    fn across_the_street(&self) -> Cell {
-        self.direction
-    }
-
     /// Whether the way across is no longer the one the bubble went up with.
     fn is_over(&mut self, _ask: &mut Ask<'_, '_>, _frame: &HintFrame) -> bool {
         self.direction != self.shown_direction

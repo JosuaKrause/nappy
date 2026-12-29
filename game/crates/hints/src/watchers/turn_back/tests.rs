@@ -109,27 +109,6 @@ fn a_new_walk_and_a_break_in_the_press_count_it_afresh() {
 }
 
 #[test]
-fn a_shut_parks_fence_is_the_picture_of_its_press() {
-    let (mut ground, mut watcher, at) = closed();
-    for _ in 0..30 {
-        press(&mut ground, &mut watcher, at, Vec2::LEFT);
-    }
-    assert_eq!(watcher.subject(), None, "a closed street's barrier");
-    ground.fenced = ground.closed.clone();
-    ground.close(&[]);
-    for _ in 0..30 {
-        press(&mut ground, &mut watcher, at, Vec2::LEFT);
-    }
-    assert_eq!(watcher.subject(), Some(Subject::ParksFence));
-    ground.fenced.clear();
-    ground.close(&[]);
-    for _ in 0..30 {
-        press(&mut ground, &mut watcher, at, Vec2::LEFT);
-    }
-    assert_eq!(watcher.subject(), None, "the next closed street's barrier");
-}
-
-#[test]
 fn a_second_press_under_the_standing_cloud_is_the_one_the_cloud_follows() {
     let (mut ground, mut watcher, at) = closed();
     // Pressed from the side, down against the barrier: no arrow.
@@ -208,7 +187,6 @@ fn a_body_that_shuts_its_street_is_pressed_by_her_or_by_the_pram() {
             (0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)),
             "{at:?}"
         );
-        assert!(watcher.subject().is_some());
     }
     ground.today = facts::Today::new(&ground.map);
     let mut watcher = TurnBack::default();

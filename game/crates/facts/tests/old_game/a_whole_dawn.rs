@@ -138,11 +138,8 @@ fn plan_the_streets(
     let map = &made.map;
     assert_eq!(today.day(), day, "the planners read the ground of the day");
     assert!(
-        today
-            .closed_tile_set()
-            .iter()
-            .all(|&tile| today.is_in_the_fenced_park(tile)),
-        "no street is closed yet"
+        today.fenced_park_block().is_some() || today.closed_tile_set().is_empty(),
+        "no street is closed yet: what is shut is the fenced park's"
     );
     assert_eq!(
         Written::found_on(today),

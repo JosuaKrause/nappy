@@ -53,7 +53,6 @@ frame-figures/graph.rs classes
 frame-figures/switches.rs stand_ready
 her/mother.rs press_for
 picture-tables/sheets.rs can_paint_faded
-picture-tables/thought.rs thought_picture_of
 ports/answers.rs say_at
 ports/around.rs ResistanceNow
 ports/fingerprint.rs StepWriter

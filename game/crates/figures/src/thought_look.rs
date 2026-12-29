@@ -1,29 +1,52 @@
-//! The bubble over her head: one hint's picture and at most one sign beside it, in a paper-white cloud.
+//! The bubble over her head: the street sign of what she thinks of and, beside it, the sign of what to do about it, in a
+//! paper-white cloud.
 //!
 //! Replaces `src/player/hints/thought_bubble.gd` and the turning of `src/city/scenery_drawer.gd`.
 //!
-//! **One scale for every layer of a picture, never above 1, with the aspect kept**: the whole picture fits its box. A
-//! picture so wide that fitting its width would take it under `LEAST_SCALE` is cut to its middle instead, unless its
-//! height takes it under that anyway. **A sign is laid at its own size, never scaled**, in a seat beside the picture,
-//! the pair centered on the paper, or on the picture where the sign says so.
+//! **A sign is laid at the one size it was judged at and never scaled**: the cloud is the one that fits, round one sign or
+//! round two. The action stands beside the thing and never on it, to its left where its arrow points left.
+//!
+//! **A thing that has no sign yet is shown as the street draws it** (the loud vans), in the small cloud and with the small
+//! marks such a picture has beside it, until the player has chosen its sign.
 
-use base::{Color, Rect, Vec2, floats};
+use base::{Cell, Color, Rect, Vec2, floats};
 use paint::{DrawList, Drawn, Layer, Look, PictureId, Pictures, Shape, Turn};
-use ports::{HerSeen, SignSeen, ThoughtSeen};
+use ports::{ActionSign, HerSeen, ThingSeen, ThoughtSeen};
+use rows::ThingSign;
 
-const FRAME: &str = "ui/thought_bubble";
-/// From her place to the frame's bottom-center anchor, the trailing dot's foot.
+/// From her place to the foot of the cloud's trailing dots, at the bottom center of either cloud.
 const FOOT_HEIGHT: f64 = 50.0;
-/// The cloud's paper, 44 by 20 px, centered this far from the foot.
+
+/// The clouds round one sign and round two.
+const CLOUD_OF_ONE: &str = "ui/thought_cloud_one";
+const CLOUD_OF_TWO: &str = "ui/thought_cloud_pair";
+/// A sign and its cloud are drawn at twice their size in the world.
+const DRAWN_AT: f64 = 2.0;
+/// The signs' middle in either cloud, over its foot.
+const SIGNS_OVER_THE_FOOT: f64 = 46.5;
+/// Between the two signs.
+const SIGN_GAP: f64 = 4.0;
+/// The blue rounds: the arrow on, drawn pointing right; the one back, its head pointing left; the turn, up and then to the
+/// right; and the question mark.
+const GO_ON: &str = "ui/thought_go";
+const TURN_BACK: &str = "ui/thought_turn";
+const TAKE_THE_TURN: &str = "ui/thought_bend";
+const LOOK: &str = "ui/thought_look";
+
+/// The cloud round a thing as the street draws it, and its paper: 44 by 20 px, centered this far from the foot.
+const CLOUD_OF_A_PICTURE: &str = "ui/thought_bubble";
 const PAPER_CENTER: Vec2 = Vec2::new(0.0, -28.0);
 const PAPER: Vec2 = Vec2::new(44.0, 20.0);
-/// A sign's seat is at least this wide, and this far from the picture.
-const SIGN_SEAT: f64 = 14.0;
-const SIGN_GAP: f64 = 2.0;
-/// The box a picture is fitted in when it stands alone.
-const PICTURE_ALONE: Vec2 = Vec2::new(34.0, 20.0);
-/// The smallest a picture is drawn at for its width.
-const LEAST_SCALE: f64 = 0.4;
+/// The mark beside such a picture: an arrow on (drawn pointing right) or back (pointing left), or the lines of a noise to
+/// keep away from. Its seat is at least this wide, and this far from the picture.
+const MARK_GO_ON: &str = "ui/hint_sign_move";
+const MARK_TURN_BACK: &str = "ui/hint_sign_turn";
+const MARK_NOISE: &str = "ui/hint_sign_noise";
+const MARK_SEAT: f64 = 14.0;
+const MARK_GAP: f64 = 2.0;
+
+/// The four screen steps in the order a clockwise quarter turn takes one to the next.
+const CLOCKWISE: [Cell; 4] = [Cell::RIGHT, Cell::DOWN, Cell::LEFT, Cell::UP];
 
 /// What the bubble is drawn from: the thought, and her, over whose head it stands. Lent for one picture.
 #[derive(Clone, Copy, Debug)]
@@ -32,116 +55,181 @@ pub struct ThoughtOverHer<'a> {
     pub thought: &'a ThoughtSeen,
 }
 
-/// The look of the bubble. The frame is found once; a picture's layers change with the thought and are asked by name.
-#[derive(Clone, Debug)]
-pub struct ThoughtLook {
-    frame: Option<PictureId>,
-}
+/// The look of the bubble. Its pictures are found by name while it stands, which is seldom and for seconds.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ThoughtLook;
 
 impl ThoughtLook {
-    pub fn new(pictures: &dyn Pictures) -> Self {
-        Self {
-            frame: pictures.find(FRAME),
-        }
+    /// The names of its pictures that no sheet has.
+    pub fn missing(pictures: &dyn Pictures) -> impl Iterator<Item = &'static str> {
+        let of_its_own = [
+            CLOUD_OF_ONE,
+            CLOUD_OF_TWO,
+            GO_ON,
+            TURN_BACK,
+            TAKE_THE_TURN,
+            LOOK,
+            CLOUD_OF_A_PICTURE,
+            MARK_GO_ON,
+            MARK_TURN_BACK,
+            MARK_NOISE,
+        ];
+        of_its_own
+            .into_iter()
+            .chain(ThingSign::ALL.map(ThingSign::picture))
+            .filter(move |name| pictures.find(name).is_none())
     }
 }
 
-/// The bubble's place and colors in one picture, and what it lays.
+/// How many clockwise quarter turns take `from` to `to`.
+fn quarter_turns(from: Cell, to: Cell) -> u8 {
+    let place = |step| {
+        let at = CLOCKWISE.iter().position(|one| *one == step);
+        at.expect("a way is one of the four screen steps") as u8
+    };
+    (place(to) + 4 - place(from)) % 4
+}
+
+/// The arrow's drawing and how it is laid, so that it points the way it names.
+fn sign_of(action: ActionSign) -> (&'static str, Turn) {
+    let turned = |quarters: u8, is_mirrored| Turn {
+        angle: f64::from(quarters) * std::f64::consts::FRAC_PI_2,
+        is_mirrored,
+    };
+    match action {
+        ActionSign::GoOn(way) => (GO_ON, turned(quarter_turns(Cell::RIGHT, way), false)),
+        ActionSign::TurnBack(way) => (TURN_BACK, turned(quarter_turns(Cell::LEFT, way), false)),
+        ActionSign::TakeTheTurn { came, way_on } => {
+            let is_to_the_left = quarter_turns(came, way_on) == 3;
+            let turn = turned(quarter_turns(Cell::UP, came), is_to_the_left);
+            (TAKE_THE_TURN, turn)
+        }
+        ActionSign::Look => (LOOK, Turn::default()),
+    }
+}
+
+/// Whether the action stands to the left of its thing: where it points there.
+fn stands_left(action: ActionSign) -> bool {
+    match action {
+        ActionSign::GoOn(way) | ActionSign::TurnBack(way) => way == Cell::LEFT,
+        ActionSign::TakeTheTurn { way_on, .. } => way_on == Cell::LEFT,
+        ActionSign::Look => false,
+    }
+}
+
+/// The small mark beside a thing as the street draws it, and its quarter turns.
+fn mark_of(action: Option<ActionSign>) -> (&'static str, u8) {
+    match action {
+        Some(ActionSign::GoOn(way) | ActionSign::TakeTheTurn { way_on: way, .. }) => {
+            (MARK_GO_ON, quarter_turns(Cell::RIGHT, way))
+        }
+        Some(ActionSign::TurnBack(way)) => (MARK_TURN_BACK, quarter_turns(Cell::LEFT, way)),
+        Some(ActionSign::Look) | None => (MARK_NOISE, 0),
+    }
+}
+
+/// The bubble's foot and color in one picture, and what it lays.
 struct Laid<'a> {
-    at: Vec2,
+    foot: Vec2,
+    /// Where she stands, which says what lies before it.
+    feet: f64,
     tint: Color,
     pictures: &'a dyn Pictures,
 }
 
 impl Laid<'_> {
-    fn lay(&self, list: &mut DrawList, what: Shape, tint: Color) {
-        let tint = Color {
-            r: tint.r * self.tint.r,
-            g: tint.g * self.tint.g,
-            b: tint.b * self.tint.b,
-            a: tint.a * self.tint.a,
-        };
-        list.add(Drawn::new(Layer::Warning, self.at.y(), what).tinted(tint));
+    fn lay(&self, list: &mut DrawList, picture: PictureId, on: Rect, turn: Turn) {
+        let what = Shape::Picture { picture, on, turn };
+        list.add(Drawn::new(Layer::Warning, self.feet, what).tinted(self.tint));
     }
 
-    /// Lays every layer of the picture at the middle `center` of `box_size`, by one scale for all of them.
-    fn picture(&self, list: &mut DrawList, thought: &ThoughtSeen, center: Vec2, box_size: Vec2) {
-        let size = thought.size;
-        let fit = fit(size, box_size);
-        let kept = floats::minf(size.x(), box_size.x() / fit);
-        let shown = Rect::at(
-            Vec2::new((size.x() - kept) * 0.5, 0.0),
-            Vec2::new(kept, size.y()),
-        );
-        for &(name, layer, tint) in &thought.layers {
-            let part = layer.intersection(shown);
-            if !part.has_area() {
-                continue;
-            }
-            let Some(picture) = self.pictures.find(name) else {
-                continue;
-            };
-            let whole = self.pictures.region(picture).size;
-            let middle = shown.position + shown.size * 0.5;
-            let on = Rect::at(
-                self.at + (center + (part.position - middle) * fit),
-                part.size * fit,
-            );
-            let what = if part == layer {
-                Shape::picture(picture, on)
-            } else {
-                let ratio = whole / layer.size;
-                let from = Rect::at((part.position - layer.position) * ratio, part.size * ratio);
-                Shape::Part {
-                    picture,
-                    part: from,
-                    on,
-                }
-            };
-            self.lay(list, what, tint);
+    /// Lays a cloud drawn at `drawn_at` times its size, on its foot.
+    fn cloud(&self, list: &mut DrawList, name: &str, drawn_at: f64) {
+        if let Some(cloud) = self.pictures.find(name) {
+            let size = self.pictures.region(cloud).size / drawn_at;
+            let corner = self.foot - Vec2::new(size.x() * 0.5, size.y());
+            self.lay(list, cloud, Rect::at(corner, size), Turn::default());
         }
     }
 
-    /// Lays the sign at its own size, turned as it says, centered on `middle`.
-    fn sign(&self, list: &mut DrawList, sign: SignSeen, middle: Vec2) {
-        let Some(picture) = self.pictures.find(sign.picture) else {
-            return;
+    /// Lays the thing's sign, and the action's beside it, the two centered in their cloud.
+    fn signs(&self, list: &mut DrawList, thing: ThingSign, action: Option<ActionSign>) {
+        let cloud = if action.is_some() {
+            CLOUD_OF_TWO
+        } else {
+            CLOUD_OF_ONE
         };
-        let size = self.pictures.region(picture).size;
-        let laid = turned(size, sign.quarter_turns);
-        let corner = (middle - laid * 0.5).round();
-        // A turned picture is laid unturned about the middle of the box it fills turned.
-        let on = Rect::at(self.at + (corner + laid * 0.5 - size * 0.5), size);
-        let turn = Turn {
-            angle: f64::from(sign.quarter_turns % 4) * std::f64::consts::FRAC_PI_2,
-            is_mirrored: false,
+        self.cloud(list, cloud, DRAWN_AT);
+        let mut signs = vec![(thing.picture(), Turn::default())];
+        if let Some(action) = action {
+            let place = if stands_left(action) { 0 } else { 1 };
+            signs.insert(place, sign_of(action));
+        }
+        let found: Vec<(PictureId, Vec2, Turn)> = signs
+            .into_iter()
+            .filter_map(|(name, turn)| {
+                let picture = self.pictures.find(name)?;
+                let size = self.pictures.region(picture).size / DRAWN_AT;
+                Some((picture, size, turn))
+            })
+            .collect();
+        let gaps = SIGN_GAP * found.len().saturating_sub(1) as f64;
+        let whole = found.iter().fold(gaps, |sum, one| sum + one.1.x());
+        let mut left = -whole * 0.5;
+        for (picture, size, turn) in found {
+            let corner = Vec2::new(left, -SIGNS_OVER_THE_FOOT - size.y() * 0.5);
+            // On a whole px of its drawing, so that its edges stay as sharp as they are drawn.
+            let corner = (corner * DRAWN_AT).round() / DRAWN_AT;
+            self.lay(list, picture, Rect::at(self.foot + corner, size), turn);
+            left += size.x() + SIGN_GAP;
+        }
+    }
+
+    /// Lays a thing as the street draws it with its mark beside it, the pair centered on the paper. The picture is never
+    /// enlarged, and its pictures lie over one canvas.
+    fn as_in_the_street(
+        &self,
+        list: &mut DrawList,
+        layers: &[String],
+        size: Vec2,
+        action: Option<ActionSign>,
+    ) {
+        self.cloud(list, CLOUD_OF_A_PICTURE, 1.0);
+        let (mark, quarters) = mark_of(action);
+        let mark = self.pictures.find(mark);
+        let unturned = mark.map_or(Vec2::ZERO, |mark| self.pictures.region(mark).size);
+        let turned = if quarters % 2 == 0 {
+            unturned
+        } else {
+            Vec2::new(unturned.y(), unturned.x())
         };
-        self.lay(list, Shape::Picture { picture, on, turn }, Color::WHITE);
+        let seat = floats::maxf(MARK_SEAT, turned.x());
+        let room = Vec2::new(PAPER.x() - MARK_GAP - seat, PAPER.y());
+        let fits = floats::minf(room.x() / size.x(), room.y() / size.y());
+        let shown = size * floats::minf(1.0, fits);
+        let center = self.foot + PAPER_CENTER;
+        let left = center.x() - (shown.x() + MARK_GAP + seat) * 0.5;
+        let is_left = action.is_some_and(stands_left);
+        let (picture_left, seat_middle) = if is_left {
+            (left + seat + MARK_GAP, left + seat * 0.5)
+        } else {
+            (left, left + shown.x() + MARK_GAP + seat * 0.5)
+        };
+        let on = Rect::at(Vec2::new(picture_left, center.y() - shown.y() * 0.5), shown);
+        for picture in layers.iter().filter_map(|name| self.pictures.find(name)) {
+            self.lay(list, picture, on, Turn::default());
+        }
+        if let Some(mark) = mark {
+            let corner = (Vec2::new(seat_middle, center.y()) - turned * 0.5 - self.foot).round();
+            // A turned picture is laid unturned about the middle of the box it fills turned.
+            let on = Rect::at(self.foot + corner + (turned - unturned) * 0.5, unturned);
+            let turn = Turn {
+                angle: f64::from(quarters) * std::f64::consts::FRAC_PI_2,
+                is_mirrored: false,
+            };
+            self.lay(list, mark, on, turn);
+        }
     }
-}
-
-/// The size a picture of `size` fills after so many quarter turns.
-fn turned(size: Vec2, quarter_turns: u8) -> Vec2 {
-    if quarter_turns % 2 == 0 {
-        size
-    } else {
-        Vec2::new(size.y(), size.x())
-    }
-}
-
-/// The scale a picture of `size` is laid at in `box_size`: never above 1, aspect kept, a width under `LEAST_SCALE` cut
-/// instead of shrunk, unless its height takes it under that anyway: then it is whole.
-fn fit(size: Vec2, box_size: Vec2) -> f64 {
-    let by_height = box_size.y() / size.y();
-    let least = if by_height >= LEAST_SCALE {
-        LEAST_SCALE
-    } else {
-        0.0
-    };
-    floats::minf(
-        1.0,
-        floats::minf(by_height, floats::maxf(box_size.x() / size.x(), least)),
-    )
 }
 
 impl<'a> Look<ThoughtOverHer<'a>> for ThoughtLook {
@@ -159,8 +247,10 @@ impl<'a> Look<ThoughtOverHer<'a>> for ThoughtLook {
         // It hangs over her and goes into the dark of a tunnel with what else does, and it leaves by fading.
         let left = (1.0 - floats::clampf(her.in_the_dark, 0.0, 1.0)) as f32;
         let strength = floats::clampf(thought.strength, 0.0, 1.0) as f32;
+        let at = her.place_before.lerp(her.place, between);
         let laid = Laid {
-            at: her.place_before.lerp(her.place, between),
+            foot: at - Vec2::new(0.0, FOOT_HEIGHT),
+            feet: at.y(),
             tint: Color {
                 r: left,
                 g: left,
@@ -169,45 +259,12 @@ impl<'a> Look<ThoughtOverHer<'a>> for ThoughtLook {
             },
             pictures,
         };
-        let foot = Vec2::new(0.0, -FOOT_HEIGHT);
-        if let Some(frame) = self.frame {
-            let size = pictures.region(frame).size;
-            let corner = foot - Vec2::new(size.x() * 0.5, size.y());
-            let on = Rect::at(laid.at + corner, size);
-            laid.lay(list, Shape::picture(frame, on), Color::WHITE);
+        match &thought.thing {
+            ThingSeen::Sign(sign) => laid.signs(list, *sign, thought.action),
+            ThingSeen::FromTheStreet { layers, size } => {
+                laid.as_in_the_street(list, layers, *size, thought.action);
+            }
         }
-        let center = foot + PAPER_CENTER;
-        let Some(sign) = thought.sign else {
-            laid.picture(list, thought, center, PICTURE_ALONE);
-            return;
-        };
-        if sign.is_on_the_picture {
-            laid.picture(list, thought, center, PICTURE_ALONE);
-            laid.sign(list, sign, center);
-            return;
-        }
-        let Some(picture) = pictures.find(sign.picture) else {
-            laid.picture(list, thought, center, PICTURE_ALONE);
-            return;
-        };
-        let seat = floats::maxf(
-            SIGN_SEAT,
-            turned(pictures.region(picture).size, sign.quarter_turns).x(),
-        );
-        let box_size = Vec2::new(PAPER.x() - SIGN_GAP - seat, PAPER.y());
-        let width = {
-            let fit = fit(thought.size, box_size);
-            floats::minf(thought.size.x(), box_size.x() / fit) * fit
-        };
-        let left = center.x() - (width + SIGN_GAP + seat) * 0.5;
-        let (picture_left, seat_middle) = if sign.sits_left {
-            (left + seat + SIGN_GAP, left + seat * 0.5)
-        } else {
-            (left, left + width + SIGN_GAP + seat * 0.5)
-        };
-        let middle = Vec2::new(picture_left + width * 0.5, center.y());
-        laid.picture(list, thought, middle, box_size);
-        laid.sign(list, sign, Vec2::new(seat_middle, center.y()));
     }
 }
 

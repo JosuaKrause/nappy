@@ -1,47 +1,53 @@
-//! The bubble over her head: the frame, one scale for every layer of a picture, a cut only for what is too wide, a sign
-//! at its own size beside the picture or on it, and how it leaves. Carried from `tests/test_thought_bubble.gd`.
+//! The bubble over her head: the thing's sign and the action's beside it, each at its own size in the cloud that fits, the
+//! arrow pointing where it says; a thing as the street draws it in the small cloud; and how it leaves.
 
 use super::*;
 use paint::FakePictures;
 
-const WHOLE: Rect = Rect::new(0.0, 0.0, 0.0, 0.0);
-
+/// The size each drawing has, twice that of the world.
 fn table() -> FakePictures {
+    let signs = ThingSign::ALL.map(|sign| (sign.picture(), 88.0, 88.0));
+    let others = [
+        (CLOUD_OF_ONE, 148.0, 160.0),
+        (CLOUD_OF_TWO, 228.0, 160.0),
+        (GO_ON, 72.0, 72.0),
+        (TURN_BACK, 72.0, 72.0),
+        (TAKE_THE_TURN, 72.0, 72.0),
+        (LOOK, 72.0, 72.0),
+        (CLOUD_OF_A_PICTURE, 66.0, 46.0),
+        (MARK_GO_ON, 18.0, 8.0),
+        (MARK_TURN_BACK, 14.0, 14.0),
+        (MARK_NOISE, 12.0, 20.0),
+        ("van", 150.0, 98.0),
+        ("wheels", 150.0, 98.0),
+    ];
     FakePictures(
-        [
-            (FRAME, Vec2::new(66.0, 46.0)),
-            ("coat", Vec2::new(100.0, 100.0)),
-            ("trim", Vec2::new(100.0, 100.0)),
-            ("question", Vec2::new(10.0, 16.0)),
-            ("slim", Vec2::new(18.0, 8.0)),
-        ]
-        .into_iter()
-        .map(|(name, size)| (name.to_owned(), size))
-        .collect(),
+        others
+            .into_iter()
+            .chain(signs)
+            .map(|(name, wide, high)| (name.to_owned(), Vec2::new(wide, high)))
+            .collect(),
     )
 }
 
-/// A picture of `size` of a coat over all of it and a trim over its left half, in the colors given.
-fn thought(wide: f64, high: f64, sign: Option<SignSeen>) -> ThoughtSeen {
-    let red = Color::new(1.0, 0.0, 0.0);
+fn about(sign: ThingSign, action: Option<ActionSign>) -> ThoughtSeen {
     ThoughtSeen {
-        layers: vec![
-            ("coat", Rect::new(0.0, 0.0, wide, high), red),
-            ("trim", Rect::new(0.0, 0.0, wide / 8.0, high), Color::WHITE),
-        ],
-        size: Vec2::new(wide, high),
-        sign,
+        thing: ThingSeen::Sign(sign),
+        action,
         strength: 1.0,
     }
 }
 
-fn sign(picture: &'static str, quarter_turns: u8, sits_left: bool, on: bool) -> Option<SignSeen> {
-    Some(SignSeen {
-        picture,
-        quarter_turns,
-        sits_left,
-        is_on_the_picture: on,
-    })
+fn a_van(action: Option<ActionSign>) -> ThoughtSeen {
+    let layers: &'static [String] = vec!["van".to_owned(), "wheels".to_owned()].leak();
+    ThoughtSeen {
+        thing: ThingSeen::FromTheStreet {
+            layers,
+            size: Vec2::new(150.0, 98.0),
+        },
+        action,
+        strength: 1.0,
+    }
 }
 
 fn her() -> HerSeen {
@@ -67,144 +73,151 @@ fn her() -> HerSeen {
     }
 }
 
-/// What is laid: each picture's name, the box it fills as seen (turned), the part of it taken and its tint.
-fn laid(her: &HerSeen, thought: &ThoughtSeen) -> Vec<(String, Rect, Rect, Color)> {
+/// What is laid: each picture's name, the box it is laid in before it is turned, how it is turned, and its tint.
+fn laid(her: &HerSeen, thought: &ThoughtSeen) -> Vec<(String, Rect, Turn, Color)> {
     let pictures = table();
     let mut list = DrawList::default();
     let over = ThoughtOverHer { her, thought };
-    ThoughtLook::new(&pictures).draw(&over, 1.0, &pictures, &mut list);
+    ThoughtLook.draw(&over, 1.0, &pictures, &mut list);
     list.drawn()
         .iter()
         .map(|drawn| {
             assert_eq!(drawn.layer, Layer::Warning);
-            let (picture, on, part) = match drawn.what {
-                Shape::Picture { picture, on, turn } => {
-                    let quarters = (turn.angle / std::f64::consts::FRAC_PI_2).round() as u8;
-                    let seen = turned(on.size, quarters);
-                    let on = Rect::at(on.position + on.size * 0.5 - seen * 0.5, seen);
-                    (picture, on, WHOLE)
-                }
-                Shape::Part { picture, part, on } => (picture, on, part),
-                _ => panic!("a picture"),
+            let Shape::Picture { picture, on, turn } = drawn.what else {
+                panic!("a picture");
             };
-            (pictures.name(picture).to_owned(), on, part, drawn.tint)
+            (pictures.name(picture).to_owned(), on, turn, drawn.tint)
         })
         .collect()
 }
 
-/// The paper's middle, in the world, with her at its corner.
-fn paper() -> Rect {
-    Rect::at(Vec2::new(-22.0, -88.0), PAPER)
+fn names(drawn: &[(String, Rect, Turn, Color)]) -> Vec<&str> {
+    drawn.iter().map(|one| one.0.as_str()).collect()
 }
 
-fn holds(outer: Rect, inner: Rect) -> bool {
-    outer.grow(0.01).has_point(inner.position) && outer.grow(0.01).has_point(inner.end())
+/// Where a step on the drawing lies once it is laid: mirrored first, then turned.
+fn seen(step: Vec2, turn: Turn) -> Cell {
+    let x = if turn.is_mirrored {
+        -step.x()
+    } else {
+        step.x()
+    };
+    let quarters = (turn.angle / std::f64::consts::FRAC_PI_2).round() as usize;
+    let start = Cell::new(x as i32, step.y() as i32);
+    let at = CLOCKWISE.iter().position(|one| *one == start);
+    CLOCKWISE[(at.expect("a step") + quarters) % 4]
 }
 
-fn near(one: f64, other: f64) -> bool {
-    (one - other).abs() < 0.001
-}
-
-#[test]
-fn the_frame_comes_first_in_white_then_every_layer_in_its_tint() {
-    let drawn = laid(&her(), &thought(20.0, 10.0, None));
-    let names: Vec<&str> = drawn.iter().map(|one| one.0.as_str()).collect();
-    assert_eq!(names, [FRAME, "coat", "trim"]);
-    assert_eq!(drawn[0].3, Color::WHITE);
-    assert_eq!(drawn[1].3, Color::new(1.0, 0.0, 0.0));
-    assert!(holds(drawn[0].1, drawn[1].1));
-    // Not enlarged, and in the middle of the paper.
-    assert_eq!(drawn[1].1.size, Vec2::new(20.0, 10.0));
-    assert_eq!(
-        drawn[1].1.position + drawn[1].1.size * 0.5,
-        Vec2::new(0.0, -78.0)
-    );
-}
+const STEPS: [Cell; 4] = [Cell::RIGHT, Cell::DOWN, Cell::LEFT, Cell::UP];
 
 #[test]
-fn one_scale_fits_the_whole_picture_and_a_tall_one_is_never_cut() {
-    let drawn = laid(&her(), &thought(32.0, 40.0, None));
-    assert_eq!(drawn[1].1.size, Vec2::new(16.0, 20.0));
-    assert_eq!(drawn[2].1.size, Vec2::new(2.0, 20.0));
-    assert_eq!(drawn[1].2, WHOLE);
-    // Too tall for the least scale: laid whole, under it.
-    let tall = laid(&her(), &thought(150.0, 98.0, None));
-    assert!(near(tall[1].1.size.y(), 20.0) && tall[1].2 == WHOLE);
-    assert!(holds(paper(), tall[1].1));
-}
-
-#[test]
-fn a_picture_too_wide_is_cut_to_its_middle_and_a_layer_outside_it_is_not_laid() {
-    let drawn = laid(&her(), &thought(200.0, 40.0, None));
-    // The trim lies wholly left of the middle that is kept: 85 px of the 200.
-    assert_eq!(drawn.len(), 2);
-    assert_eq!(drawn[1].1.size, Vec2::new(34.0, 16.0));
-    // The part taken is of the baked picture, 100 px wide over a layer 200 wide.
-    assert!(near(drawn[1].2.position.x(), 28.75) && near(drawn[1].2.size.x(), 42.5));
-}
-
-#[test]
-fn a_sign_stands_beside_the_picture_at_its_own_size_the_pair_centered() {
-    for sits_left in [false, true] {
-        let drawn = laid(
-            &her(),
-            &thought(56.0, 36.0, sign("question", 0, sits_left, false)),
+fn a_sign_alone_stands_in_the_middle_of_the_small_cloud_at_half_its_drawings_size() {
+    for sign in ThingSign::ALL {
+        let drawn = laid(&her(), &about(sign, None));
+        assert_eq!(names(&drawn), [CLOUD_OF_ONE, sign.picture()]);
+        let (cloud, sign) = (drawn[0].1, drawn[1].1);
+        // The cloud stands on its trailing dots, 50 px over where she stands.
+        assert_eq!(
+            (cloud.size, cloud.end().y()),
+            (Vec2::new(74.0, 80.0), -50.0)
         );
-        let (picture, mark) = (drawn[1].1, drawn[3].1);
-        assert_eq!(mark.size, Vec2::new(10.0, 16.0));
-        assert!(near(picture.size.x(), 28.0), "{picture:?}");
-        assert_eq!(mark.position.x() < picture.position.x(), sits_left);
-        assert!(holds(paper(), picture) && holds(paper(), mark));
-        // The seat is 14 wide, 2 px from the picture.
-        let left = if sits_left {
-            picture.position.x() - 16.0
-        } else {
-            picture.position.x()
-        };
-        assert!(near(left + (28.0 + 2.0 + 14.0) * 0.5, 0.0), "{left}");
+        assert_eq!(cloud.center().x(), 0.0);
+        assert_eq!(sign.size, Vec2::new(44.0, 44.0));
+        // The middle of the cloud's paper, as it is drawn.
+        assert_eq!(sign.center(), Vec2::new(0.0, cloud.position.y() + 33.5));
     }
 }
 
+/// Beside it and never on it, to the left where the arrow points left, the pair in the middle of the wide cloud.
 #[test]
-fn a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits() {
-    let drawn = laid(
-        &her(),
-        &thought(200.0, 50.0, sign("question", 0, false, false)),
-    );
-    assert!(drawn[1].2.has_area());
-    assert!(holds(paper(), drawn[1].1) && holds(paper(), drawn.last().expect("a sign").1));
-}
-
-#[test]
-fn an_arrow_is_one_picture_turned_and_its_seat_as_wide_as_it_lies() {
-    for (turns, size) in [(0, Vec2::new(18.0, 8.0)), (1, Vec2::new(8.0, 18.0))] {
-        for sits_left in [false, true] {
-            let thought = thought(52.0, 40.0, sign("slim", turns, sits_left, false));
-            let drawn = laid(&her(), &thought);
-            let (picture, mark) = (drawn[1].1, drawn[3].1);
-            assert_eq!(mark.size, size);
-            assert!(holds(paper(), picture) && holds(paper(), mark));
-            // Lying, the seat is 18 and the picture's box 24; standing, the seat stays 14 and the box 28.
-            assert!(
-                near(picture.size.x(), if turns == 0 { 24.0 } else { 26.0 }),
-                "{picture:?}"
-            );
+fn what_to_do_stands_beside_the_thing_on_the_side_it_points_to() {
+    let turn = |way_on: Cell| {
+        let came = if way_on.x == 0 { Cell::RIGHT } else { Cell::UP };
+        ActionSign::TakeTheTurn { came, way_on }
+    };
+    let mut actions = vec![(ActionSign::Look, false)];
+    for step in STEPS {
+        for action in [
+            ActionSign::GoOn(step),
+            ActionSign::TurnBack(step),
+            turn(step),
+        ] {
+            actions.push((action, step == Cell::LEFT));
         }
     }
+    for (action, is_left) in actions {
+        let drawn = laid(&her(), &about(ThingSign::Crosswalk, Some(action)));
+        assert_eq!(drawn[0].0, CLOUD_OF_TWO, "{action:?}");
+        let (left, right) = (drawn[1].1, drawn[2].1);
+        assert_eq!(drawn[1].0 != "ui/thought_crossing", is_left, "{action:?}");
+        assert_eq!(right.position.x() - left.end().x(), SIGN_GAP, "{action:?}");
+        assert_eq!(left.position.x() + right.end().x(), 0.0, "{action:?}");
+        assert_eq!(left.center().y(), right.center().y());
+        let cloud = drawn[0].1;
+        assert!(left.position.x() > cloud.position.x() && right.end().x() < cloud.end().x());
+    }
 }
 
+/// The head of the arrow on is drawn at the right, that of the one back at the left, and the turn comes up from below and
+/// leaves to the right.
 #[test]
-fn a_move_is_laid_on_the_pictures_middle_and_takes_no_seat() {
-    let alone = laid(&her(), &thought(20.0, 16.0, None));
-    let drawn = laid(&her(), &thought(20.0, 16.0, sign("slim", 0, false, true)));
-    assert_eq!(drawn[1].1, alone[1].1);
-    let middle = |rect: Rect| rect.position + rect.size * 0.5;
-    assert!(middle(drawn[3].1).distance_to(middle(drawn[1].1)) <= 0.5);
+fn each_arrow_points_where_it_says_all_four_ways() {
+    let arrow = |action| {
+        let drawn = laid(&her(), &about(ThingSign::Park, Some(action)));
+        let it = drawn
+            .into_iter()
+            .find(|one| one.0 != "ui/thought_park" && one.0 != CLOUD_OF_TWO);
+        let (name, _, turn, _) = it.expect("an arrow");
+        (name, turn)
+    };
+    let (up, right, left) = (Vec2::UP, Vec2::RIGHT, Vec2::LEFT);
+    for way in STEPS {
+        let (name, turn) = arrow(ActionSign::GoOn(way));
+        assert_eq!((name.as_str(), seen(right, turn)), (GO_ON, way));
+        let (name, turn) = arrow(ActionSign::TurnBack(way));
+        assert_eq!((name.as_str(), seen(left, turn)), (TURN_BACK, way));
+        for came in STEPS {
+            if (came.x == 0) == (way.x == 0) {
+                continue;
+            }
+            let (name, turn) = arrow(ActionSign::TakeTheTurn { came, way_on: way });
+            assert_eq!(name, TAKE_THE_TURN);
+            assert_eq!((seen(up, turn), seen(right, turn)), (came, way), "{came:?}");
+        }
+    }
+    assert_eq!(arrow(ActionSign::Look), (LOOK.to_owned(), Turn::default()));
+}
+
+/// A loud van as the street draws it, its wheels over its body, in the small old cloud with the small mark it had.
+#[test]
+fn a_thing_with_no_sign_is_drawn_as_the_street_draws_it_beside_its_small_mark() {
+    for (action, mark, is_left) in [
+        (None, MARK_NOISE, false),
+        (Some(ActionSign::GoOn(Cell::DOWN)), MARK_GO_ON, false),
+        (Some(ActionSign::GoOn(Cell::LEFT)), MARK_GO_ON, true),
+        (Some(ActionSign::TurnBack(Cell::UP)), MARK_TURN_BACK, false),
+    ] {
+        let drawn = laid(&her(), &a_van(action));
+        assert_eq!(names(&drawn), [CLOUD_OF_A_PICTURE, "van", "wheels", mark]);
+        let paper = Rect::at(Vec2::new(-22.0, -88.0), PAPER);
+        let (van, small) = (drawn[1].1, drawn[3].1);
+        assert_eq!(van, drawn[2].1, "over one canvas");
+        assert!((van.size.x() / van.size.y() - 150.0 / 98.0).abs() < 1e-3);
+        assert!(paper.grow(0.01).has_point(van.position) && paper.grow(0.01).has_point(van.end()));
+        assert_eq!(small.center().x() < van.center().x(), is_left, "{action:?}");
+    }
+    // One smaller than the paper is not enlarged.
+    let mut small = a_van(None);
+    small.thing = ThingSeen::FromTheStreet {
+        layers: vec!["van".to_owned()].leak(),
+        size: Vec2::new(15.0, 10.0),
+    };
+    assert_eq!(laid(&her(), &small)[1].1.size, Vec2::new(15.0, 10.0));
 }
 
 #[test]
 fn it_leaves_by_fading_goes_dark_with_her_and_is_not_over_who_is_not_shown() {
-    let mut faded = thought(20.0, 10.0, None);
+    let mut faded = about(ThingSign::Dog, Some(ActionSign::GoOn(Cell::UP)));
     faded.strength = 0.25;
     let mut seen = her();
     assert!(laid(&seen, &faded).iter().all(|one| one.3.a == 0.25));
@@ -212,15 +225,12 @@ fn it_leaves_by_fading_goes_dark_with_her_and_is_not_over_who_is_not_shown() {
     assert!(laid(&seen, &faded).iter().all(|one| one.3.a == 0.0));
     faded.strength = 1.0;
     seen.in_the_dark = 0.5;
-    assert_eq!(
-        laid(&seen, &faded)[0].3,
-        Color {
-            r: 0.5,
-            g: 0.5,
-            b: 0.5,
-            a: 0.5
-        }
-    );
+    let half = Color::with_alpha(0.5, 0.5, 0.5, 0.5);
+    assert!(laid(&seen, &faded).iter().all(|one| one.3 == half));
+    // Past full dark it is gone and no darker.
+    seen.in_the_dark = 1.5;
+    let gone = Color::with_alpha(0.0, 0.0, 0.0, 0.0);
+    assert!(laid(&seen, &faded).iter().all(|one| one.3 == gone));
     seen.is_shown = false;
     assert!(laid(&seen, &faded).is_empty());
 }
@@ -230,82 +240,29 @@ fn between_two_steps_the_bubble_is_over_where_she_is_drawn() {
     let pictures = table();
     let mut her = her();
     (her.place_before, her.place) = (Vec2::new(0.0, 100.0), Vec2::new(10.0, 120.0));
-    let thought = thought(20.0, 10.0, None);
+    let thought = about(ThingSign::Home, None);
     let mut list = DrawList::default();
     let over = ThoughtOverHer {
         her: &her,
         thought: &thought,
     };
-    ThoughtLook::new(&pictures).draw(&over, 0.5, &pictures, &mut list);
+    ThoughtLook.draw(&over, 0.5, &pictures, &mut list);
     let Shape::Picture { on, .. } = list.drawn()[0].what else {
-        panic!("the frame");
+        panic!("the cloud");
     };
-    // The frame's lower edge has its middle 50 px over her, who is halfway, at (5, 110).
+    // The cloud's lower edge has its middle 50 px over her, who is halfway, at (5, 110).
     let foot = on.position + Vec2::new(on.size.x() / 2.0, on.size.y());
     assert_eq!(foot, Vec2::new(5.0, 60.0));
     assert!(list.drawn().iter().all(|drawn| drawn.feet == 110.0));
 }
 
 #[test]
-fn a_part_of_a_layer_that_does_not_begin_at_the_corner_is_taken_from_the_layers_own_px() {
-    // A coat from 60 px in: what is kept of 200 px begins at 57.5, so the coat is taken from its own start.
-    let mut thought = thought(200.0, 40.0, None);
-    thought.layers = vec![("coat", Rect::new(60.0, 0.0, 100.0, 40.0), Color::WHITE)];
-    let drawn = laid(&her(), &thought);
-    assert_eq!(drawn.len(), 2);
-    assert!(near(drawn[1].1.size.x(), 33.0), "{:?}", drawn[1].1);
-    // 82.5 of the coat's 100 px are kept, from its first.
-    let part = drawn[1].2;
-    assert!(
-        part.size.x() > 0.0 && near(part.position.x(), 0.0),
-        "{part:?}"
-    );
-    assert!(near(part.size.x(), 82.5), "{part:?}");
-}
-
-#[test]
-fn what_is_both_too_wide_and_too_tall_for_the_least_scale_is_laid_whole() {
-    let drawn = laid(&her(), &thought(200.0, 60.0, None));
-    let size = drawn[1].1.size;
-    assert!(near(size.x(), 34.0) && near(size.y(), 10.2), "{size:?}");
-}
-
-#[test]
-fn a_sign_lies_on_whole_px() {
-    // A seat of 14 beside a box of 28 puts the sign's corner on a half px.
-    let thought = thought(21.0, 20.0, sign("question", 0, false, false));
-    let drawn = laid(&her(), &thought);
-    let corner = drawn[3].1.position;
-    assert_eq!(corner, corner.round());
-}
-
-#[test]
-fn a_sign_turned_half_round_takes_the_seat_it_takes_unturned() {
-    let seat = |turns| {
-        let thought = thought(52.0, 40.0, sign("slim", turns, false, false));
-        let drawn = laid(&her(), &thought);
-        (drawn[1].1, drawn[3].1.size)
-    };
-    assert_eq!(seat(2), seat(0));
-    assert_eq!(seat(3), seat(1));
-}
-
-#[test]
-fn a_sign_the_table_has_not_leaves_the_picture_alone_on_the_paper() {
-    let alone = laid(&her(), &thought(20.0, 10.0, None));
-    let drawn = laid(&her(), &thought(20.0, 10.0, sign("gone", 0, false, false)));
-    assert_eq!(drawn, alone);
-}
-
-#[test]
-fn past_full_dark_it_is_gone_and_no_darker() {
-    let mut seen = her();
-    seen.in_the_dark = 1.5;
-    let drawn = laid(&seen, &thought(20.0, 10.0, None));
-    assert!(drawn.iter().all(|one| {
-        one.3
-            == Color::WHITE
-                .faded_to(0.0)
-                .lerp(Color::new(0.0, 0.0, 0.0).faded_to(0.0), 1.0)
-    }));
+fn a_picture_no_sheet_has_is_named() {
+    assert_eq!(ThoughtLook::missing(&table()).count(), 0);
+    let mut table = table();
+    table
+        .0
+        .retain(|(name, _)| name != "ui/thought_dog" && name != GO_ON);
+    let missing: Vec<_> = ThoughtLook::missing(&table).collect();
+    assert_eq!(missing, [GO_ON, "ui/thought_dog"]);
 }

@@ -4,13 +4,20 @@
 use super::*;
 use day_flow::Step;
 
-const CLOUD: &str = "ui/thought_bubble";
+/// The clouds round one sign and round two.
+const CLOUDS: [&str; 2] = ["ui/thought_cloud_one", "ui/thought_cloud_pair"];
 /// The first thought of the first day: the way to the park.
 const TO_THE_PARK: &str = "way_to_park";
 
-fn is_the_cloud_drawn(play: &mut Play) -> bool {
+/// Where a cloud is in the picture.
+fn cloud(play: &mut Play) -> Option<Rect> {
     let list = picture(play, 1.0);
-    !places_of(play, &list, CLOUD).is_empty()
+    let found = CLOUDS.map(|cloud| places_of(play, &list, cloud));
+    found.concat().first().copied()
+}
+
+fn is_the_cloud_drawn(play: &mut Play) -> bool {
+    cloud(play).is_some()
 }
 
 fn shows_left(play: &Play) -> i64 {
@@ -55,8 +62,7 @@ fn the_cloud_stands_over_her_as_long_as_she_thinks() {
     let mut play = play("");
     assert!(!is_the_cloud_drawn(&mut play));
     thinks(&mut play, 300).expect("the first day has a first thought");
-    let list = picture(&mut play, 1.0);
-    let cloud = places_of(&play, &list, CLOUD)[0];
+    let cloud = cloud(&mut play).expect("it stands over her");
     let her = place(&play);
     assert!((cloud.center().x() - her.x()).abs() < 1.0 && cloud.end().y() < her.y());
     let mut steps = 0;

@@ -5,6 +5,10 @@
 //! A line of the old game's lists is one call of its drawing or one line of a control it lays itself. What neither
 //! side can say is left out: the engine's own box and words of the checkbox and the button's picture inside a line
 //! of help, whose place the engine does not tell.
+//!
+//! **What is no longer the old game's, by the player's word (inbox #3062)**, and is not compared: the distance under a badge,
+//! which is gone, the yellow sign over it, and the pictograms of the fire truck and the robber. The recorded sheets have none
+//! of these pictures, so that a badge is drawn here without them, and all else of it is held as it was.
 
 use crate::badges::{BadgeModel, Subject};
 use crate::blast::FlashRhythm;
@@ -738,7 +742,10 @@ fn old_game_screens_lay_what_the_new_ones_lay() {
             "save" => save_state(state, &sheet, &mut list),
             other => panic!("an unknown screen: {other}"),
         }
-        let old = old_items(state);
+        let mut old = old_items(state);
+        if state.screen == "badges" {
+            old.retain(|item| item.kind != "text");
+        }
         let mut new = joined(new_items(&list, &sheet));
         if state.screen == "title" && state.is("new_game") {
             // The checkbox's rim, tick and words are the engine's own drawing there; its frame is compared.

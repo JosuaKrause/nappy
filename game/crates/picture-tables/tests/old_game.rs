@@ -6,13 +6,13 @@ use base::{CitySizes, Json, OrderedMap, Rect, StreetLattice, Vec2};
 use facts::{CityMap, DrawnBox, EventPlan, hut_doorway};
 use picture_tables::{
     LookFamily, PlacementPictures, can_paint_faded, look_family, modelled, pursuer_pose,
-    roadblock_man, scenery_layers, thought_picture_of,
+    roadblock_man, scenery_layers,
 };
 use ports::{
     DrawnBoxes, EventIs, EventNow, EventPhase, EventSeen, FakeCity, FigurePose, ModelledFigure,
 };
 use rows::event_def::Look;
-use rows::{EventCatalogue, PictureSizes, barrier_kit};
+use rows::{EventCatalogue, PictureSizes};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -195,19 +195,9 @@ fn every_table_answers_as_the_old_game_did() {
                     assert_eq!(word_of(figure), words.word(), "{line}");
                 }
             }
-            "thought" => {
-                let look = look_named(words.word());
-                let force =
-                    [barrier_kit::Force::Police, barrier_kit::Force::Army][words.whole() as usize];
-                let picture = thought_picture_of(&sizes, look, force);
-                assert_eq!(picture.size(), words.place(), "{line}");
-                let parts = words.whole();
-                assert_eq!(picture.names().count() as i64, parts, "{line}");
-                for (at, name) in picture.names().enumerate() {
-                    assert_eq!(name, words.word(), "{line}");
-                    assert_eq!(picture.rect(at), words.rect(), "{line}");
-                }
-            }
+            // What the old game's bubble showed of each thing. Its bubbles are street signs now, by the player's word
+            // (inbox #3062), so that the table of those pictures is gone and this line is not compared.
+            "thought" => {}
             "layers" => {
                 let picture = words.word();
                 let turned = if words.whole() != 0 { -1.0 } else { 1.0 };

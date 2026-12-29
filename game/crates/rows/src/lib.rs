@@ -78,7 +78,7 @@ pub mod take_spec;
 #[cfg(test)]
 mod test_art;
 pub mod texts;
-pub mod thought_picture;
+pub mod thing_sign;
 pub mod thought_spec;
 pub mod trash_kit;
 pub mod tree_pictures;
@@ -120,6 +120,7 @@ pub use sidewalk_filling::SidewalkFilling;
 pub use sidewalk_stance::SidewalkStance;
 pub use street_loop::StreetLoop;
 pub use take_spec::TakeSpec;
+pub use thing_sign::ThingSign;
 pub use thought_spec::ThoughtSpec;
 pub use vehicle_kit::VehicleKit;
 pub use vehicle_spec::VehicleSpec;

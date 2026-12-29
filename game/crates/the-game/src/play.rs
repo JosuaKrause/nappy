@@ -32,7 +32,6 @@ use ports::{
     HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
     TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
-use rows::barrier_kit::force_on;
 use rows::{EventCatalogue, RunConfig};
 use screens::BlastLight;
 use slide::BodySlide;
@@ -189,7 +188,7 @@ pub struct Play {
     events: Events,
     /// What the last picture found of all that excites the baby, `None` before the first of the day.
     pub(crate) lands: Option<AllThatLands>,
-    /// The scenery's clock.
+    /// The seconds of play in this city, which nothing adds to while the world stands: the scenery's clock.
     seconds: f64,
     solid: SolidNearHer,
     moved: Moved,
@@ -758,7 +757,6 @@ impl Play {
             sizes: &self.made.sizes,
             route: self.day.lesson_walked(),
             mark: self.events.mark_on_offer(),
-            force: force_on(self.day.spec.day_number()),
         };
         let mut says = hints::Says {
             ledger: self.run.hints_mut(),
@@ -827,6 +825,11 @@ impl Play {
     /// How the day ended, `None` while it runs.
     pub fn end(&self) -> Option<&DayOver> {
         self.day.end()
+    }
+
+    /// The seconds of play in this city so far.
+    pub(crate) fn seconds(&self) -> f64 {
+        self.seconds
     }
 
     /// Everything told in the last step, in order.
