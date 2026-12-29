@@ -12,6 +12,15 @@ mod said;
 
 use std::path::PathBuf;
 
+/// **Where this game speaks otherwise than the old one on purpose**: the walk, and how the first step that differs begins.
+/// Up to there the walk is held to the bit; what comes after it stands under another thought and is not compared. Day 1's
+/// thought to turn comes as she steps off the near curb of the crossing street, which the player asked for (inbox #3062 in
+/// amber-hedgehog), and in the old game once she is across.
+const SAID_OTHERWISE: [(&str, &str); 1] = [(
+    "turn.walk",
+    "step 334, what was told:\n  old \n  new told\tup\tturn_here\t",
+)];
+
 fn folder() -> PathBuf {
     std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
         || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
@@ -37,7 +46,12 @@ fn old_game_says_the_same_in_every_step_of_every_walk() {
             .to_string_lossy()
             .into_owned();
         let text = std::fs::read_to_string(path).expect("a walk in letters");
+        let on_purpose = SAID_OTHERWISE.iter().find(|(walk, _)| *walk == name);
         match said::replay(&folder, &text) {
+            Err(first) if on_purpose.is_some_and(|(_, begins)| first.starts_with(begins)) => {
+                println!("{name}: otherwise on purpose from here on: {first}");
+            }
+            Ok(_) if on_purpose.is_some() => differing.push(format!("{name}: it differs no more")),
             Ok(seen) => println!("{name}: {seen}"),
             Err(first) => differing.push(format!("{name}: {first}")),
         }
