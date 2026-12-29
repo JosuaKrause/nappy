@@ -342,7 +342,6 @@ class LintRunsTheCheckTests(unittest.TestCase):
         for name in (
             "lint.sh",
             "check_citations.py",
-            "check_test_paths.py",
             "check_doc_paths.py",
             "check_queue_layout.py",
             "queue.sh",

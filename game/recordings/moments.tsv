@@ -1,5 +1,5 @@
 # Every moment that must happen at least once on some walk of the old game, and how a script tells it did.
-# The new game is proven by walks the old one writes down (docs/todo/2026-12-25-sandy-bunny/plan.md, section 8).
+# The new game is proven by walks the old one writes down (docs/todo/2026-12-29-leafy-quail/plan.md, section 8).
 # step is the step of that plan's section 9 the moment is first needed for; proves is the crate, or crates, it holds.
 # told_by is a pattern over the facts game/recordings/moments/count.gd says; its header lists their shapes.
 # not_by is the cases in which the moment must not come, ` | ` between two, which `count.sh check` tries: a fact near to it, or

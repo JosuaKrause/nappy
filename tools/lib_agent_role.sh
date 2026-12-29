@@ -20,7 +20,7 @@
 # `tools/release.sh minor push` themself is not that call, and gets exactly what running it always
 # got: their own `gh`/git login.
 #
-# Not a script of its own -- `source` it (matching tools/lib_dev_flags.sh's own convention). Needs
+# Not a script of its own -- `source` it (matching tools/lib_platform.sh's own convention). Needs
 # no PROJECT_DIR or root variable from the caller: it finds this checkout's own root, and
 # tools/agent-identity.py under it, from its own location.
 _agent_role_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

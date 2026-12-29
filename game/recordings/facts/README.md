@@ -1,17 +1,13 @@
 # What the old game answers, for `facts`
 
-**`game/recordings/facts/ask.sh` asks everything, in one of two sets**, and `--help` says how the tests are held to it:
+The scripts that asked left with the old game ([../README.md](../README.md)). They asked everything in two sets, each twice
+and kept only when both times gave the same:
 
-- **the small set**, with no word after it, stands in `crates/facts/tests/old_game/answers/` and is part of the crate's
-  tests;
-- **the large set** goes to the folder named, outside the repository, and `large.sha256` here has its checksums.
+- **the small set** stands in `crates/facts/tests/old_game/answers/` and is part of the crate's tests;
+- **the large set** went to a folder outside the repository, and `large.sha256` here has its checksums; the tests read
+  another folder's answers with `OLD_GAME_ANSWERS`.
 
-Each is asked twice and kept only when both times give the same. It needs a checkout with the project imported and the
-sheets baked (`tools/check.sh` does both), and asks nothing without them: a tree or a car whose picture is not baked has
-no body, and the old game says nothing of it.
-
-`ask.gd` is what Godot is started with. Each subject is a script beside it that writes its own files, and has a test of
-the same name in `crates/facts/tests/old_game/` (`cities.gd` has `the_city.rs`, `scenes.gd` has `the_scenes.rs`, `plan_rules.gd` has `plans/rules.rs`):
+Each subject was a script that wrote its own files, and has a test of the same name in `crates/facts/tests/old_game/` (`cities.gd` has `the_city.rs`, `scenes.gd` has `the_scenes.rs`, `plan_rules.gd` has `plans/rules.rs`):
 
 | Script | What the old game is asked | Small set | Large set |
 |---|---|---|---|

@@ -17,7 +17,7 @@
 //! - What none of this paints (a mask, a filter, a blend mode, an image, a text, a broken
 //!   reference, a name that is not known) stops the bake and is named (`unpainted.rs`).
 //!
-//! The constants below were set against Godot's own bake of the drawings (`tools/compare-bakes.py`).
+//! The constants below were set against Godot's own bake of the drawings.
 
 use resvg::{tiny_skia, usvg};
 use tiny_skia::{

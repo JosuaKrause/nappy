@@ -342,11 +342,11 @@ in the chat. What a release needs is kept in the entry polite-heron, in the band
 
 - **Work on how the game plays starts from the queue, in its order, and is built in `game/`.** Nothing waits for the move
   any more ("resume features" once switched over: amber-kestrel under "Keep everything the same").
-- **The old game, in `src/`, `tests/` and `scenes/`, gets nothing new, no fault is mended there, and its code goes**: both are
-  proven equivalent, and what is left are bug reports and tasks like any other (inbox #3109 in breezy-llama; the entry leafy-quail).
+- **The old game gets nothing new, no fault is mended there, and its code is gone from `main`** (the tag `last-godot` has it): both are
+  proven equivalent, and what is left are bug reports and tasks like any other (inbox #3109 in breezy-llama).
   `/old/` plays it from a tag of its own.
 - **An entry that names files of the old game is built in the new one**: `docs/TODO.md` says how its crate is found. One that is
-  about the old game's own suites, probes or tools waits for leafy-quail and closes with it.
+  about the old game's own suites, probes or tools is closed by leafy-quail (its item the-entries-about-the-old-games-tools).
 - **The pull requests that stayed open for the move** (inbox #2897 in calm-ibis) are brought up to date for the game in
   Rust, each in the turn of its entry; leafy-quail lists them. None is closed before what it holds is in the new game.
 - **A brief for `game/` names the part, the contracts it is handed and what of the recordings it moves on purpose**, and

@@ -1,9 +1,7 @@
 //! Whether this page may count at all, and what holds a name until the counter's script is there.
 //!
 //! **One gate, one rule**: a page counts only when it is the game's own page as the player meets it. Not outside a
-//! browser, not on a debug build, not behind `?debug=1`, not on a release candidate, and **not before the new game has
-//! taken the old one's place**: until then its page is one for trying out and counts nothing, as the old game's
-//! candidate page does.
+//! browser, not on a debug build, not behind `?debug=1` and not on a release candidate.
 //!
 //! Replaces `src/telemetry/goatcounter_outbox.gd` and `src/telemetry/goatcounter_platform.gd`.
 
@@ -18,12 +16,10 @@ pub struct Gate {
 }
 
 impl Gate {
-    /// The gate of the page this build runs in. `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web`
-    /// is false where the game runs outside a browser.
-    pub fn of(has_taken_over: bool, config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
+    /// The gate of the page this build runs in. `on_web` is false where the game runs outside a browser.
+    pub fn of(config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {
-            may_send: has_taken_over
-                && on_web
+            may_send: on_web
                 && !config.is_debug_build()
                 && !config.asks_for_the_readout()
                 && !build.is_the_release_candidate(),

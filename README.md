@@ -199,7 +199,7 @@ tools/game.sh test crowd          # that crate's tests alone
 
 ## License
 
-The **code** — `game/`, `src/`, `tests/`, `tools/`, the project configuration — is [MIT](LICENSE). The
+The **code** — `game/`, `tools/`, the project configuration — is [MIT](LICENSE). The
 **game** — the art under `art/`, the documents under `docs/`, the title, the narrative and its
 characters — is [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC
 BY-NC-ND 4.0)](LICENSE-ASSETS): read it, share it unmodified with credit, do not sell it, do not

@@ -2,7 +2,7 @@
 
 They are models now, in place of the old drawings: the tunnel in its stone front with NORTH TUNNEL over the arch, the hanging bridge with SOUTH BRIDGE on its first tower, the mountainside, the sea wall with its rail and lanterns, and the fence at the west and the east. What stops her and what drives there is as it was. The look is the assistant's pick, in the game and open to the player's overturn.
 
-`tools/run.sh --seed 4242 --day 3 --invincible` and a walk up or down the main road shows either end; with `--daylight 0.05` the lanterns burn.
+https://nappy.josuakrause.com/rc/?debug=1&seed=4242&day=3&invincible=1 and a walk up or down the main road shows either end; with the lanterns burning it is `tools/game.sh serve --open --seed 4242 --day 3 --invincible --daylight 0.05`.
 
 **Do they look right, and are the names easy enough to read at dusk?** No lamp shines on the plates, so they are dimmer then; a small lamp over each is the alternative.
 

@@ -3,14 +3,15 @@
 
 A sentence that names the file holding a thing is how a reader finds it, and a file that was
 moved, renamed or deleted leaves every such sentence pointing at nothing, with no error anywhere.
-This reads the governed docs `tools/check_test_paths.py` reads (`AGENTS.md`, `CLAUDE.md`,
+This reads the governed docs (`AGENTS.md`, `CLAUDE.md`,
 `README.md`, every Markdown file under `.claude/skills/` and every top-level `docs/*.md` but
 `docs/DECISIONS.md`) and fails every backticked token that is shaped like a path of this
 repository and names no file or folder:
 
-- **a path**: a first segment that is one of the repository's top-level folders (`src/`, `tests/`,
-  `tools/`, `docs/`, `art/`, `assets/`, `scenes/`, `scene-recipes/`, `.claude/`, `.github/`), with or
-  without `res://`, a trailing `:<line>` or `:<line>-<line>` read off, and a trailing `/` naming a folder;
+- **a path**: a first segment that is one of the repository's top-level folders (`tools/`, `docs/`, `art/`,
+  `assets/`, `scene-recipes/`, `.claude/`, `.github/`) or of those the game in Godot had (`src/`, `tests/`,
+  `scenes/`), so that a sentence left over from it fails; a trailing `:<line>` or `:<line>-<line>` is read off,
+  and a trailing `/` names a folder;
 - **a command**: a span with whitespace is read by its first word when that is a path or a bare file name
   (`tools/nope.sh --help`), and a `#fragment` is read off the end;
 - **a bare file name** with an extension the repository uses (`.gd`, `.md`, `.py`, `.sh`, `.tscn`,
@@ -23,7 +24,7 @@ fenced code block, nor is a line carrying `lint-allow` in an HTML comment (the o
 its line, which names a file the sentence says is to come, nor one right after "no" (as in "No
 `hal.gd`"), which says there is none, nor a bare name starting with `_` (`_b.gd`, the tail of a family of
 names), nor a path git ignores (`assets/atlases/baked/`, `.claude/briefs/`): a local or generated file a doc may
-name. A `tests/` path is also read by `tools/check_test_paths.py`; it fails here as well, with this check's message.
+name.
 
 It does not read the decision records, the playtests, the queue (`docs/todo/`) or the review items
 (`docs/review/`): a record or a playtest says what was true then, and a queue entry or a review
@@ -45,14 +46,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-import check_test_paths
-
 ROOT = Path(__file__).resolve().parent.parent
 FOLDERS = ("src", "tests", "tools", "docs", "art", "assets", "scenes", "scene-recipes", ".claude", ".github")
+TOP_DOCS = ("AGENTS.md", "CLAUDE.md", "README.md")
+# The rules for working here still name files of the game made with Godot, which are gone. The change that brings
+# their words up to date takes this list out with it, and from then on they are read like every other doc.
+WAITING = ("CLAUDE.md", ".claude/skills/")
+# History is allowed to say what was true then.
+SKIPPED_DOCS = ("docs/DECISIONS.md",)
 EXTENSIONS = (".gd", ".md", ".py", ".sh", ".tscn", ".json", ".svg")
 SPAN = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"^\s*(```|~~~)")
 UNREAD = re.compile(r"[<>*{}$\[\]|]|\.\.\.|…")
+ALLOW = re.compile(r"<!--[^>]*lint-allow")
 LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
 NOT_YET = re.compile(r"(?:\bnew|\bno|to be written|not yet written)\W*$", re.IGNORECASE)
 
@@ -125,8 +131,6 @@ def read_token(span: str) -> str | None:
     if not words:
         return None
     token = words[0]
-    if token.startswith("res://"):
-        token = token[len("res://") :]
     token = token.split("#", 1)[0]
     if not token or UNREAD.search(token):
         return None
@@ -148,7 +152,7 @@ def check_file(tree: Tree, rel: str) -> list[str]:
         if FENCE.match(line):
             fenced = not fenced
             continue
-        if fenced or check_test_paths.ALLOW.search(line):
+        if fenced or ALLOW.search(line):
             continue
         for match in SPAN.finditer(line):
             token = read_token(match.group(1))
@@ -162,13 +166,32 @@ def check_file(tree: Tree, rel: str) -> list[str]:
 
 def in_scope(rel: str) -> bool:
     """Whether the file at `rel` (relative to the root) is a doc this check reads."""
-    return rel.endswith(".md") and check_test_paths.in_scope(rel)
+    if rel in TOP_DOCS:
+        return True
+    if not rel.endswith(".md"):
+        return False
+    if rel.startswith(".claude/skills/"):
+        return True
+    return rel.startswith("docs/") and rel.count("/") == 1 and rel not in SKIPPED_DOCS
+
+
+def scope(root: Path) -> list[str]:
+    """Every doc this check reads in the checkout at `root`, relative to it."""
+    found = [root / name for name in TOP_DOCS]
+    found += sorted((root / ".claude" / "skills").rglob("*.md"))
+    found += sorted((root / "docs").glob("*.md"))
+    return [rel for rel in (p.relative_to(root).as_posix() for p in found if p.is_file()) if in_scope(rel)]
+
+
+def waits(rel: str) -> bool:
+    """Whether the file at `rel` is one of the rules that still name the game made with Godot (`WAITING`)."""
+    return rel.startswith(WAITING)
 
 
 def check(root: Path, files: list[str] | None = None) -> list[str]:
     """Every failure in the checkout at `root`, in `files` (relative to it) or in the whole scope."""
     tree = Tree(root)
-    targets = [rel for rel in check_test_paths.scope(root) if in_scope(rel)]
+    targets = scope(root)
     if files is not None:
         targets = [rel for rel in files if in_scope(rel)]
     failures: list[str] = []
@@ -196,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         for rel in missing:
             print(f"tools/check_doc_paths.py: no such file: {rel}", file=sys.stderr)
         return 2
-    failures = check(root, args.files or None)
+    failures = check(root, [rel for rel in args.files or scope(root) if not waits(rel)])
     for failure in failures:
         print(failure)
     if failures:

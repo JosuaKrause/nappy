@@ -12,12 +12,10 @@ use std::process::ExitCode;
 use bake_without_godot::picture::{Picture, write_png};
 use bake_without_godot::svg::rasterize_at;
 
-mod godot;
-
 const USAGE: &str = "\
 usage: svg-preview [--help|-h] --out DIR --scale N [--scale N]... FILE.svg...
 
-Writes DIR/<name>@<N>x.png for each FILE and each scale, painted as the bake without Godot paints
+Writes DIR/<name>@<N>x.png for each FILE and each scale, painted as the bake paints
 it. tools/svg-preview.sh is the way in, and builds this program first.
 
   --out DIR   the folder the pictures go to, which has to be there
@@ -96,15 +94,6 @@ fn main() -> ExitCode {
     };
     let mut failed = false;
     for file in &arguments.files {
-        // A file that cannot be read is told by the render below.
-        let source = std::fs::read_to_string(file).unwrap_or_default();
-        for written in godot::not_read_by_godot(&source) {
-            println!(
-                "note: {}: Godot's reader does not read `{written}` and paints black there, or \
-                 nothing, so the old game shows it otherwise than this picture",
-                file.display()
-            );
-        }
         for (label, scale) in &arguments.scales {
             match render(&arguments.out, file, label, *scale) {
                 Ok((to, picture)) => println!(
@@ -115,9 +104,7 @@ fn main() -> ExitCode {
                 ),
                 Err(problem) => {
                     eprintln!(
-                        "SVG render failed: {}: {problem}\n  The bake without Godot stops at this \
-                         drawing. Godot's reader is more forgiving and may draw it all the same, \
-                         without what is named above.",
+                        "SVG render failed: {}: {problem}\n  The bake stops at this drawing.",
                         file.display()
                     );
                     failed = true;

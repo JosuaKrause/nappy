@@ -1,14 +1,15 @@
 # The signs the moments are told by
 
 [moments.tsv](../moments.tsv) lists the moments the recorded walks have to meet, [walks.tsv](../walks.tsv) the walks.
-`count.gd` reads a run of the old game, `signs.gd` says what a reading comes to, and `count.sh --help` says how to ask.
+`count.gd` read a run of the old game, `signs.gd` said what a reading comes to, and `count.sh` asked them; they left with the
+old game, and [../README.md](../README.md) says how to have them again.
 A sign is wrong when something else in the old game makes it true as well: the walk then says it holds a moment
 that is not on it.
 
 **How far each sign is held.** Those of steps 1 and 2 were gone through as a whole: below stands for each what it
 reads and what else could make it true. Each such case that one step can show is one of the cases in `not_by` that
-`count.sh check` tries; those that take two steps (put down anew, a new morning, out of sight for a while) are told by
-what `count.gd` keeps from the step before, and only the walks hold them.
+`count.sh check` tried; those that take two steps (put down anew, a new morning, out of sight for a while) are told by
+what `count.gd` kept from the step before, and only the walks hold them.
 **Those of steps 3 to 5 were each held to one case only.** Whoever records the walks of a step goes through that
 step's signs in the same way just before, adds them here, and counts that step's walks again.
 
@@ -102,23 +103,21 @@ They were held to one case each, and four that said too much are mended: `does_b
 and `closure_park_closed` is told as every other closing is. **`lose_to_...` by a line of the log asks for a day lost to being
 struck**: a baby who cries beside a robber is a loss `to alley-robbery` in the log too.
 
-**The edge of the city** stops her as well, and no moment names it; the counter says `her:blocked edge`.
+**The edge of the city** stops her as well, and no moment names it; the counter said `her:blocked edge`.
 
 ## Which moments the compared walks meet
 
-`count.sh compared FOLDER RECORDINGS` says it of every walk on which the two games are laid beside each other step by step:
-those of [days.tsv](../whole-days/days.tsv), of `../steps/small.tsv`, and the sittings from the title on. The old game walks
-each once more with the counter looking on, and **a walk counts only where it is the one that was recorded**: its last step, or
-each picture of a sitting, has to be the recording's.
+Counted over every walk on which the two games are laid beside each other step by step:
+those of [days.tsv](../whole-days/days.tsv), of `../steps/small.tsv`, and the sittings from the title on. The old game walked
+each once more with the counter looking on (`count.sh compared`), and **a walk counted only where it was the one that was
+recorded**: its last step, or each picture of a sitting, had to be the recording's.
 
 - [met.tsv](met.tsv) has each moment that is met, with the first walk that comes to it and the step.
 - [missing.tsv](missing.tsv) has each that is not, the worst first, and what a player does to come to it.
 - [scripts.tsv](scripts.tsv) has walks that come to some of the missing ones in the old game. None was recorded and none laid
-  beside the new game, so they prove nothing yet. One becomes a compared walk as a line of `days.tsv`, by `days.py record`,
-  `again` and `compare`; the three with `--force` need that flag and `--pelican` read in `runner-and-comparer` (`new_game.rs`, `READ`) first.
+  beside the new game, so they prove nothing. Recording one takes the old game.
 
-The sum ends with 1 where a moment of `met.tsv` is met no more, or one is in neither. `compared --keep FOLDER` writes `met.tsv`
-anew, once a walk was added.
+The three stay as they were counted: no command writes them any more.
 
 **What it does not say:** a moment that is met was compared as far as those walks are compared, so nothing of sound or of the
 light. A moment that is missing may be held by a part's own comparison (`../an-event`, `../hints`, `../rigs`, the staged
