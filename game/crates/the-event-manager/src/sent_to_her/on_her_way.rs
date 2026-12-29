@@ -1,5 +1,5 @@
 //! What stands on her way because she walks it: what the day left her walk to place, what a unit drawn since hands it, and
-//! what a marble of her route names. Once she has walked for a while and is away from home, a look a second gives each its
+//! what a marble of her route names; not the house that burns, which `burning_front.rs` lights. Once she has walked for a while and is away from home, a look a second gives each its
 //! place ahead of her, and one she has turned away from another.
 //!
 //! Replaces `site_what_is_on_her_way()` of `src/events/simulation/event_director.gd` and of
@@ -17,7 +17,7 @@ mod tests;
 
 /// How long she has to have walked today, in seconds, and how far from home she is, in px.
 const AFTER: f64 = 18.0;
-const BEYOND_HOME: f64 = 400.0;
+pub(super) const BEYOND_HOME: f64 = 400.0;
 /// How often she is looked at, in seconds of walking.
 const LOOKS_EVERY: f64 = 1.0;
 /// How long a place is behind her before it is given up for another, and how far round she has to have turned: the cosine
@@ -53,7 +53,10 @@ impl OnHerWay {
         let mut on_her_way = Self::default();
         for id in plans.ids() {
             let plan = plans.plan(*id);
-            if plan.is_sited_from_her_walk() && !plan.is_placed() {
+            if plan.is_sited_from_her_walk()
+                && !plan.is_a_set_piece_on_her_way()
+                && !plan.is_placed()
+            {
                 on_her_way.owe(*id);
             }
         }
@@ -152,12 +155,9 @@ impl OnHerWay {
         laid
     }
 
-    /// One crew of a row at a time: the next waits until the one with a place is real. A set piece waits for nobody.
+    /// One crew of a row at a time: the next waits until the one with a place is real.
     fn waits_its_turn(&self, line: usize, plans: &dyn DaysPlans) -> bool {
         let plan = plan_of(&self.waiting[line].it, plans);
-        if plan.is_a_one_shot() {
-            return false;
-        }
         self.waiting.iter().enumerate().any(|(other, waiting)| {
             other != line
                 && plan_of(&waiting.it, plans).is_the_same_row_as(plan)

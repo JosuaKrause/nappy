@@ -281,6 +281,11 @@ pub(super) fn open_ground() -> Street {
 /// middle of a block: on the upper sidewalk of a street across the screen, or on the left one of a street up it. The next
 /// box is 160 px from her on the first, which her view reaches, and 192 px on the second, which it does not.
 pub(super) fn crossroads(runs_up: bool) -> Street {
+    crossroads_with(runs_up, |_| {})
+}
+
+/// The same with what `lay` lays on the map before it is finished.
+pub(super) fn crossroads_with(runs_up: bool, lay: impl FnOnce(&mut CityDraft)) -> Street {
     let mut street = Street::new();
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let tile = |x, y| {
@@ -298,7 +303,8 @@ pub(super) fn crossroads(runs_up: bool) -> Street {
         .map(|y| (0..60).map(|x| tile(x, y)).collect())
         .collect();
     let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
-    let map = CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    let mut map = CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    lay(&mut map);
     street.ground = FakeCity::new(map.finish());
     let block = Vec2::new(1056.0, 1056.0);
     let place = if runs_up {

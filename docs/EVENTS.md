@@ -862,8 +862,8 @@ on the sidewalk".)* Each kind of row has its own ground:
   second ends only how far along that sidewalk it starts is found, just out of sight from where she then stands, so
   she cannot move it by turning, and the badge does not come down with no dog after it.
 - **The fire engine, on the road on its way to the fire** (`ComesBy::ToAStop`). Its
-  route is the fire's own street, from one end (a coin flip on the day's stream) to its stop before the fire, which the dawn
-  keeps open for it (`FireStreets`; `docs/CITY.md`, "The streets kept open for the fire's engine"). **Where a fire burns elsewhere and its street is shut both ways, it comes round the corner of the next crossing**, from
+  route is the fire's own street, from one end (a coin flip on the day's stream) to its stop before the fire. The dawn
+  keeps some streets open for it (`FireStreets`; `docs/CITY.md`, "The streets kept open for the fire's engine"), and what lies on the road of the fire's own street is gone as it is lit. **Where that street is shut both ways all the same, it comes round the corner of the next crossing**, from
   either side of it (`ports::roads_to_a_stop()`). **It stays on a road all the way**: each of those roads
   ends the engine's own reach short of the first pedestrian street's paving on it (`short_of_paving()`, `ports/src/warnings.rs`), the
   box a precinct crosses a street in included. **A fire on or beside a pedestrian street has its engine where the road
@@ -2246,7 +2246,7 @@ from the doorstep to the calm areas still worth reaching.
 | a **pacing** row that leaves no line past it and whose beat passes no way off its sidewalk (`homeless_yeller`, where its beat is truncated short of one) | **wall** | the same, decided per placement rather than per row |
 | a **pacing** row whose beat passes a junction's crosswalk or a side route (`homeless_yeller`, almost everywhere) | **friction** | `ON_THE_ROUTES_WEIGHT` toward the corridor, the route's own sidewalk included |
 | everything else placed on a tile, `food_cart` among them (a standing row at the kerb that leaves her the frontage lane) | **friction** | `ON_THE_ROUTES_WEIGHT` toward the corridor |
-| a `EventKind::OneShot` | **set piece** | one placement with no position (`OnHerWay`, which `EventDef::validate()` requires of a one-shot), put on a tile of its own ground ahead of her (a building face for day 3's fire) once her heading for the day is clear |
+| a `EventKind::OneShot` | **set piece** | one placement with no position (`OnHerWay`, which `EventDef::validate()` requires of a one-shot), put on a tile of its own ground ahead of her (a building face for day 3's fire) as she is about to see it |
 | `EventKind::Ambient`, `SpawnMode::AheadOfPlayer`, a scar, a park spoiler, `Role::Scenery` (`pigeon_flock`) | **none** | wherever its own rule says |
 
 **The second row is a question about the ground, not about the price, and it is asked two ways.**
@@ -2378,74 +2378,52 @@ An authored one-shot has to be **met**: one that fires on a street she never wal
 fairness contract and a silhouette spent on nothing. There are two ways of guaranteeing that, and
 which one a row gets is `OnHerWay`.
 
-**The fire is sited from the walk she is taking, on the path she is on.** `burning_building`, day
-3's one-shot and the only set piece carrying the flag, is planned at dawn with **no position at
-all**.
-Once she has been walking `event_rules::ON_HER_WAY_AFTER` seconds and is `on_her_way::BEYOND_HOME`
-pixels clear of the doorstep — far enough in that a heading means something, and past the day's run
-lesson — `Director::site_what_is_on_her_way()` puts it on a building face **on the branch of the
-day's `RouteTree` she is walking**, and nowhere else: *"valid spawn locations are only on the path"*
-(PLAYTEST-119).
+**The fire is lit on the way she is going, as she is about to see it.** `burning_building`, day 3's one-shot and the only
+set piece carrying the flag, is planned at dawn with **no position at all**, and nothing is chosen for it before the last
+moment: a front picked far ahead is one she turns off before. `BurningFront` (`sent_to_her/burning_front.rs`) looks at her
+four times a second once she has walked `event_rules::ON_HER_WAY_AFTER` seconds (past the day's run lesson), is
+`BEYOND_HOME` pixels clear of the doorstep, is on a street and has kept to one way for half a second. It lights the nearest
+house front that
 
-The window is the day's own route rather than a line from her. The route tree answers the cells of
-every route through the cell she is standing on (`RouteTree::cells_ahead()`), in the direction that
-agrees with the way she is travelling, and `Siting::lay_ahead()` offers the free locations holding
-tiles of the row's own ground on them (`sent_to_her/siting.rs`) — a
-building face for the fire and the poster crews, a mast's site for a mast. **It takes the nearest
-free location on that route beyond the near end, a unit's that has not drawn before one a drawn
-unit left empty**, so the unit draws round it, a location at a time, at most
-`siting::LOCATIONS_A_LOOK` a look, read along the route through every corner and junction, which is how
-much further she actually has to walk. **The near end is a distance across the block**, the streaming radius plus its hysteresis, because that is what
-decides whether the placement is in the world at all: a site 1200px along a route that doubles back
-can be 500px away as the crow flies, streamed in and so real and unmovable on the frame it was
-placed. A straight line is never longer than the route to the same place, so clearing the streaming
-band clears both ends at once.
+- **she comes to**: ahead of her, with a good part of its wall in her picture as she passes it if she goes on as she goes
+  (`A_GOOD_PART`, a third). The street need not be one of the day's routes: *"the fire needs to spawn on the current path
+  the player is on"* (PLAYTEST-119).
+- **is not in her picture yet and will be within the next steps**: all that is drawn of it, the smoke over the wall with it,
+  is outside her picture as it stands off for a thing that is put down, and at most `ABOUT_TO_BE_SEEN` past that. Nothing
+  appears before her eyes.
+- **is not behind a calm area while the baby is awake**, since that is where she is going.
+- **the city lets burn** (`GroundForRows::fronts_to_burn()`, `street-judge/src/row_ground.rs`): every front but those of her
+  own street and the streets kept for her at home, the power station's, one a lamp stands before, and those of a
+  street a road closure shuts, which she cannot walk into, so that it is never on her way. A road has to end within the
+  engine's field of it (`stops_for()`).
 
-Three consequences worth stating, because none of them is true of a rule stated as a straight line:
-
-- **At a fork, either way out is a site**, since every route through her own cell is walked. Once
-  she commits, her cell carries one of them and an unseen fire on the other moves onto the way she
-  took.
-- **Momentarily off the tree she waits.** A park cut, an alley, a thinned seal — there is no branch
-  to be ahead on, so the attempt is refused and asked again a second later. Nothing is ever sited
-  off the path to answer a wait.
-- **The walk from the siting to the first sight is a walk of the route**, not of a line, so it is
-  longer than the straight-line band suggests.
+**What the day has put there makes room for it** *(inbox #3114: "the fire should override existing blockages (unless it's
+buildings in the way)")*: every plan nearer the fire than the day puts things to each other, and everything whose body lies
+on the carriageway of its street, a seal with them, is spent and gone as the fire is lit. The front passes the judge among
+what is left. **What is in her picture keeps its place, and the next front is asked**: nothing goes before her eyes. (So would a
+region's door or wall, a mast and another one-shot; day 3 has none of them.) Taking bodies away only opens ground, so no
+way that was there is lost by it.
 
 *"the fire should come first and be on your way **guaranteed** (a dynamic event dependent on the
-route you chose that day)"* (PLAYTEST-117). Three things make that hold:
+route you chose that day)"* (PLAYTEST-117). What holds that beside the late choice:
 
-- **It is a place, sited late, not a moment with no place.** The tile, the role, the corridor's own
-  questions, the doors, the protected calm and the body in the street are all exactly what dawn
-  would have asked; the siting (`Siting`, `sent_to_her/siting.rs`) is handed the day's rules,
-  corridor and ground, so that one candidate is judged against the same ground as every other
-  placement. What waits is only *which* of the legal locations it takes.
-- **It may be moved until it is real, and never after.** If it has stopped being on the way she is
-  walking — behind her past `on_her_way::BEHIND`, or off the branch she is now on — for
-  `on_her_way::TURNED_AWAY_FOR` seconds of walking, it is sited again on the way she is going now. **The
-  walk home changes nothing**: *"if they managed to avoid it thus far they should still have to try
-  avoid it further. only once the event has actually taken place does it become fixed"*
-  (PLAYTEST-120). Nothing in the rule asks which leg of the day she is on. The
-  moment it streams in it has recorded its scar and moved its block along its arc, and from then on
-  it stands where it burned for the rest of the run. That line is drawn at the streaming radius
-  rather than at the screen edge, which is six seconds of walking earlier than she could have seen
-  it.
-- **Nothing is placed illegally to satisfy the guarantee.** No building face on the branch ahead of
-  her (for another row, no tile of its own ground), a door's clear ground, calm she has not used, a
-  site that would close her own way out — any of these and the siting is simply refused and asked
-  again a second later, from wherever she has got to. A day she walks into a corner is a day it
-  waits. One ask offers at most `siting::LOCATIONS_A_LOOK` locations, the nearest to walk to first; a
-  beat none of them takes waits for the next look, from further along, and it never leaves the tree.
-- **And a day she wins while it waited still burns.** *"I agree with the fire fix"* (PLAYTEST-121).
-  The row runs on day 3 and no other day and is spent where it enters the world, so a won day on
-  which every siting was refused would leave the run with no fire, no scar and no shell — and the
-  shell is what the city remembering day 3 is made of. `Director::light_what_she_never_met()`
-  lights it at the end of such a day, **off her path**: past the streaming band from where she
-  finished, so it is nowhere she could have seen it happen, and off the ground the day's routes run
+- **It may be moved until she has seen it, and never after.** Where she turns off before she sees it, it is put out and lit at
+  the next front she comes to. *"only once the event has actually taken place does it become fixed"* (PLAYTEST-120): that is
+  the step in which she has met it (`has_met()`), with a good part of the wall in her picture or, however little of a high
+  wall that is, with the fire's place on the street and the ground floor over it (`OF_THE_GROUND_FLOOR`, 32px each way). Only
+  then are its scar, its block's step along its arc and the one-shot spent written (`PlanToday::wait_to_be_seen()`) and its
+  engine called, so that no fire is used up without one. Where she sees less of it than that and turns off, it stays while any of it is in her picture and burns at the next
+  front after. Nothing in the rule asks which leg of the day she is on.
+- **It is a guarantee as far as there is a wall to see.** Houses show their fronts to the south alone, so a walk that ends
+  before she passes under one, or that keeps to the outer lane of the far sidewalk all the way (further from the wall than
+  her picture is high), meets none. No front is lit in her picture or against a rule to make up for that.
+- **A day she wins without seeing it still burns.** *"I agree with the fire fix"* (PLAYTEST-121). The row runs on day 3
+  and no other day, so the run would else have no fire, no scar and no shell, and the
+  shell is what the city remembering day 3 is made of. `Director::light_what_she_never_met()` lets one that is lit and unseen
+  come to pass where it burns, and lights one that never was **off her path**: past the streaming band from where she
+  finished, and off the ground the day's routes run
   along where there is any, by the same acceptance rules every other site is chosen by. It records
-  what a fire records — the scar, the block's arc, the one-shot spent — and is taken back out of the
-  world, since the day is over. Meeting it stays the strong guarantee; this is what the weak one
-  owes. A **lost** day never lights one: a loss gives the whole attempt back (`RunState::finish_day()`, `facts/src/run/calendar.rs`)
+  what a fire records — the scar, the block's arc, the one-shot spent — and burns no more, since the day is over. A **lost** day never lights one: a loss gives the whole attempt back (`RunState::finish_day()`, `facts/src/run/calendar.rs`)
   and the retry owes a fire again.
 
 The fire engine is not part of this. It is never scheduled at all, and arrives only once the
@@ -2458,7 +2436,7 @@ it in front of her rather than because she picked the street, so the pair of the
 somewhere to go. Three things hold at the moment she first sees it, and all three are checked rather
 than argued. She is **outside the inner radius where the field is at full strength, with the walk
 out of the rest of it inside the 2.2s telegraph** — which is the contract's own worst case rather
-than a hole in it: the fire stands on the route she is walking, so it can come into view from any
+than a hole in it: the fire stands on the way she is walking, so it can come into view from any
 direction, and the view is 180px deep against the fire's 260px field, so an approach up or down the
 screen has the outer edge of the field on her already. The engine is **warned first and created
 just off screen on its road** (see "Everything arrives from off screen"), and its field reaches
@@ -2468,18 +2446,13 @@ the warning before it exists, from the badge to the earliest it can reach her, a
 own minimum (see "Telegraph contract"), from anywhere the sighting allows her to be, which is up to
 the view's half diagonal up the street rather than directly under the fire. The same holds for day
 13's column, whose 395px of forward reach is created about 180px up its lane plus its own picture.
-**Nothing about the site is checked live**: the fire has no body and the engine parks on the
+**No way round is searched for live**: the fire has no body and the engine parks on the
 carriageway, so what it costs her street is the engine's field, and the site is whatever the day's
 own placement rules accept on her way.
 
 **A one-shot without the flag is refused** (`EventDef::validate()`): a set piece has to be met
 wherever she goes (M50-the-city-points-somewhere), and one placed at dawn would be met only if she
-walked there. Her walk lays it as a rigged marble: on a location of the next unit on her way that
-has not drawn.
-
-**The moment it becomes real is the moment of walking there.** `stream_in()` (`manager/streaming.rs`) is where
-an event becomes real — where its scar is recorded and its block moves along its arc — so the
-fire's own freedom to move stops on the same frame rather than when it finishes.
+walked there.
 
 **Nothing lethal may be planned where a set piece stands**: she would meet a lethal field and a set
 piece at once, which is exactly the sum the telegraph contract refuses. A siting made from her walk
@@ -2498,9 +2471,19 @@ changing. So `poster_crew` carries an `OnHerWay` with `OnHerWay::pastes_a_front(
 unit that draws a crew keeps it with no position at the location it lays it on**
 (`dawn-draws/src/job.rs`), so no
 row drawn after it is spaced from a place it never stands at, and
-`Director::site_what_is_on_her_way()` sites it the way it sites the fire — on the branch
-of the day's route tree she is walking, on the nearest free location beyond the streaming band,
-moved while unreal, fixed once real — with three differences. **One at a time**: the next crew waits while another is sited and
+`Director::site_what_is_on_her_way()` sites it on the branch
+of the day's route tree she is walking. The route tree answers the cells of
+every route through the cell she is standing on (`RouteTree::cells_ahead()`), in the direction that
+agrees with the way she is travelling, and `Siting::lay_ahead()` offers the free locations holding
+tiles of the row's own ground on them (`sent_to_her/siting.rs`). **It takes the nearest
+free location on that route beyond the near end, a unit's that has not drawn before one a drawn
+unit left empty**, so the unit draws round it, a location at a time, at most
+`siting::LOCATIONS_A_LOOK` a look. **The near end is a distance across the block**, the streaming radius plus its hysteresis, because that is what
+decides whether the placement is in the world at all: a site 1200px along a route that doubles back
+can be 500px away as the crow flies, streamed in and so real and unmovable on the frame it was
+placed. Off the tree she waits, and is asked about again a second later. Behind her past `on_her_way::BEHIND`, or off the branch
+she is now on, for `on_her_way::TURNED_AWAY_FOR` seconds of walking, the crew is sited again on the way she is going now; once in the world
+it stands where it is. **One at a time**: the next crew waits while another is sited and
 not yet in the world, so the day's crews are spread along her walk rather than bunched in one band.
 **At a front**: its ground is the frontage lane in front of a blank ground-floor cell
 (`Pavement::AtTheFront`, narrowed to the fronts the poster walls have, `manager/posters.rs`), facing the wall, and the line rules
@@ -2819,7 +2802,7 @@ All implemented.
 | `busker` | Recurring | 2 | Park and square spoiler. Nothing about it is threatening; it is simply interesting, which is the whole problem. Solid at 11px, which is a man to walk around and not a park closed — see `spoilers::BODY_A_PARK_CAN_HOLD`. |
 | `construction` | Recurring | 2 | A dug-up sidewalk, a barrier round the hole, its spoil and its tools, from the houses to the curb (`SidewalkFilling`), 137px along a street running across and 105px along one running up; at half of the sites two people work in it (`rows/src/site_crew.rs`). It leaves no gap, which is what makes it a **wall** by passability although it is silent and cheap, since a band with no lane left is a band with no line along it. Since a street is sidewalk\|road\|sidewalk the road is always still there, so it costs time, never the day. Silent, like `delivery_van`: a hoarding is not a source. |
 | `repair_van` | Recurring | 2 | A utility crew at work on the sidewalk: their van, parked on it, with its work site behind it (an open manhole behind a yellow and red barrier, orange cones and somebody at work), from day 2 with no last day *(minty-hedgehog 13: "sewer/cable/electricity repair van with orange cones and manhole")*. **A wall by fit, and silent**, like `delivery_van`: `Pavement::Parked`, its body, the ground the van and its work site cover together (`VehicleFootprint`), leaves her no strip of 28px (`sidewalk_stance::HER_WIDTH`), and a row of cones on the road along its street side, one of them tipped over, stops her as the van does while the cars' lane stays open (`BodySpec::with_a_row_on_the_road()`); walking through it costs nothing; so the street it stands on is one she walks the far side of, and the day spreads it along streets as it spreads the parked van rather than pulling it to the junction rims. Peak 0 at the parked van's radii, a 1.3s warning, never in a junction box (weight 0 there). It is one of three crews, which of them read off its tile (`LookSpec::variant_at()`), so the same van is the same crew every time it streams in, and all three stand on one ground with one row of cones: the sewer crew (a gray-green van with a suction hose, a worker who climbs, works and looks round in the manhole), the cable crew (a white van with blue panels and a ladder, a drum on a stand and a worker on his knees feeding its cable down the hole) and the power crew (a yellow van with a ladder, a flash plate and a roll of cable, an opened street cabinet under a lamp, a small generator and a worker turning a wrench). Each is drawn from its model on every street (`VehicleKit`), and each worker works on a clock of his own (`event-looks/src/vehicles_and_barriers/vehicle.rs`), which takes the sewer crew's round at random and goes through the set round of each of the other two (`VehicleKit::worker_round()`). It is known by the sewer crew's side (`icon_for()`). Weight 1.0, cap 9. The picks (a silent wall by fit, no last day) are open to overturn. |
-| `burning_building` | OneShot | 3 | Against the one face of a building the city actually draws, `Pavement::AtTheFront` — never `Pavement::AgainstTheBuilding`, the way `reversing_lorry` sites, since that catches only an east-or-west wall the city never puts a facade on — and never the power station's front, whose facade does not draw burnt and whose transformer yard has no wall. **On a street the dawn keeps open for its engine** (`FireStreets`), wherever her way ahead holds a free one no more than ten blocks further to walk to than the nearest front (`siting::A_KEPT_STREET_WITHIN`), so the engine comes straight along the house's own street. Where it holds none, **first a front the engine can drive to**: the engine stays on a road all the way, so of the places a look at her way offers, one whose street has road for it (`ports::is_short_of_road()`: no precinct's paving near, or 1372px of road on one side at least (`ROOM_BUT_FOR_ITS_LENGTH` of `ports/src/shared.rs` and the engine's own length), what the engine's warning takes wherever she sees the fire from) comes before one on a pedestrian street or cut off by one, which burns only where there is no other within a block's walk of it and a road ends within the engine's field of it (`sent_to_her/siting.rs`), so a way along a pedestrian street still has its fire. **Sited from the walk she is taking** (`OnHerWay`) rather than from a street chosen at dawn: on the branch of the day's route tree she is walking and never off it, off screen, in the nearest free location beyond the streaming band across the block. It may be moved while she has not reached it and never once it is real. `aftermath.calls_in()` calls `fire_truck` in the moment she first sees it. **The fire itself has no field and no obstacle — the truck it calls in is the danger, not the fire** (*"the fire goes on the building. the challenge is the fire truck not the fire"*, PLAYTEST-144, statement 12): `FireLook` paints the fire on the facade of the building it stands against, and the sidewalk in front stays clear. Every window of that facade burns, and its entrance, its shops and a place on its roof where the roof has room (`event-looks/src/vehicles_and_barriers/fire.rs`), with dark smoke from the heads of the top floor's burning windows. The flames stay inside the facade: never on a neighbor's tile, and never on a column another building's roof covers; only smoke leans past its east end, by up to half a tile, the farthest from a door in the last column (*"the fire should be on the whole building not only the door"*, sandy-egret). Burns for the rest of the day; from the next morning on, the scar it leaves is the building itself drawn burnt (`Condition::Burnt`, `houses/src/houses.rs`): windows black and broken under soot, the door boarded, the parapet charred. The `burnt_shell` row at the scar has no body and no picture of its own on the sidewalk, only its faint 2.5/s field — *"the building is what needs to be burnt, not an object next to the building"*. |
+| `burning_building` | OneShot | 3 | Against the one face of a building the city actually draws, `Pavement::AtTheFront` — never `Pavement::AgainstTheBuilding`, the way `reversing_lorry` sites, since that catches only an east-or-west wall the city never puts a facade on — and never the power station's front, whose facade does not draw burnt and whose transformer yard has no wall. **Lit on the way she is going, as she is about to see it** (`OnHerWay`, `sent_to_her/burning_front.rs`), rather than on a street chosen at dawn: at the nearest front she comes to whose fire is still out of her picture, wherever a road ends within the engine's field of it, in the place of what the day had put there ("A set piece happens where she is going"). It may be moved while she has not seen it and never once she has. `aftermath.calls_in()` calls `fire_truck` in the moment she first sees it. **The fire itself has no field and no obstacle — the truck it calls in is the danger, not the fire** (*"the fire goes on the building. the challenge is the fire truck not the fire"*, PLAYTEST-144, statement 12): `FireLook` paints the fire on the facade of the building it stands against, and the sidewalk in front stays clear. Every window of that facade burns, and its entrance, its shops and a place on its roof where the roof has room (`event-looks/src/vehicles_and_barriers/fire.rs`), with dark smoke from the heads of the top floor's burning windows. The flames stay inside the facade: never on a neighbor's tile, and never on a column another building's roof covers; only smoke leans past its east end, by up to half a tile, the farthest from a door in the last column (*"the fire should be on the whole building not only the door"*, sandy-egret). Burns for the rest of the day; from the next morning on, the scar it leaves is the building itself drawn burnt (`Condition::Burnt`, `houses/src/houses.rs`): windows black and broken under soot, the door boarded, the parapet charred. The `burnt_shell` row at the scar has no body and no picture of its own on the sidewalk, only its faint 2.5/s field — *"the building is what needs to be burnt, not an object next to the building"*. |
 | `fire_truck` | — | — | Never scheduled: a Scripted def with no day, created only once `burning_building` has been seen. Drives an arterial at 190px/s with a 340px radius, warned of first — its badge goes up alone the moment the fire is seen, pointing up the fire's own street, or round the corner of the next crossing where a fire burns on a street shut both ways, for its one-second telegraph (and at most a second more where there is no place then), and it is then created just off screen on that road — and driving in its lane to its stop before the middle of what burns, or to the end of the road beside it where the fire is on a pedestrian street. Where every road to the fire is shut, no badge goes up and no engine comes while that is so. **It parks there for the rest of the day** (its route parks where it arrives): a standing 26/s field out to 340px beside a fire she was led to is what makes the pair a street to turn round on — *"a fire engine has a high cost"*, *"you're not supposed to go past it"* (PLAYTEST-119). It has a body, the patrol car's construction (see "A car is solid and never drives into her"): solid while it drives and once it has parked, lethal only in front of it while it drives its route, and harmless once parked. What it closes is still the ground its field covers rather than the road itself: the body closes none (`obstructs_within()` is zero). Its nose reaches 22px past the field's 70px inner radius, which takes nothing off the field she stands in there: against the nose it is still 98% of the whole. A loss to it names `fire_truck` as its cause. |
 
 **And the rest of act I**, which is where its variety and its danger come from — a

@@ -34,6 +34,11 @@ pub trait GroundForRows {
     /// The house fronts whose road is too short for the vehicle that comes to them. They are offered too, after the
     /// others: the engine still comes near.
     fn fronts_short_of_road(&self, row: &Rc<EventDef>) -> &[Cell];
+    /// The fronts of houses a fire on her way may take, whatever the day has put into their streets: all the city draws but
+    /// those of her own street, the power station's and those of a street closed off today.
+    fn fronts_to_burn(&self, _row: &Rc<EventDef>) -> &[Cell] {
+        &[]
+    }
     /// Where such a vehicle stops for a front at `at`, nearest first; `burning` is the middle of what burns there
     /// ([`crate::middle_of_the_fire`]). The roads to a stop are [`crate::roads_to_a_stop`].
     fn stops_for(&self, city: CityNow<'_>, at: Vec2, within: f64, burning: Vec2) -> Vec<FrontStop>;
@@ -311,6 +316,8 @@ pub struct FakeStreet {
     pub posters: Vec<Cell>,
     /// What [`GroundForRows::fronts_short_of_road`] answers.
     pub short_of_road: Vec<Cell>,
+    /// What [`GroundForRows::fronts_to_burn`] answers.
+    pub to_burn: Vec<Cell>,
     /// What [`GroundForRows::may_hold_a_mast`] answers, wherever it is asked.
     pub holds_masts: bool,
 }
@@ -327,6 +334,9 @@ impl GroundForRows for FakeStreet {
     }
     fn fronts_short_of_road(&self, _row: &Rc<EventDef>) -> &[Cell] {
         &self.short_of_road
+    }
+    fn fronts_to_burn(&self, _row: &Rc<EventDef>) -> &[Cell] {
+        &self.to_burn
     }
     fn stops_for(
         &self,

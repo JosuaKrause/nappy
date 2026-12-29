@@ -123,3 +123,12 @@ The three stay as they were counted: no command writes them any more.
 light. A moment that is missing may be held by a part's own comparison (`../an-event`, `../hints`, `../rigs`, the staged
 scenes), which lays less beside each other than a whole walk. A walk begun on the run of the one before counts as the morning
 after it.
+
+**Three screens count as met and no walk lays them side by side:** the summary of a won day 14 (`flow_into_escape`), that of
+a lost section of the escape (`flow_section_lost`) and the last screen's words (`flow_epilogue`). The games were compared in
+what leads to them and follows them.
+
+**Two losses read as missing though she is caught on compared days:** the guard of the van who gives chase
+(`lose_to_van_guard_giving_chase`) on day 7 of both cities, and the guard sent after her (`lose_to_task_guard_sent`) on
+day 13, each in the same step of both games. `--invincible` keeps the day from ending, so the day's end by them was never
+compared.

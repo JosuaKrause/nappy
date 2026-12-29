@@ -122,6 +122,8 @@ pub(crate) struct RowGround {
     sites: DaysSites,
     /// What a scan offers, and the fronts it leaves out for want of road alone.
     scans: Kept<ScanKey, (Offers, Vec<Cell>)>,
+    /// Where a house may burn on her way, whatever the day has put there.
+    to_burn: OnceCell<Vec<Cell>>,
     offers: Kept<GroundKey, Offers>,
     role_offers: Kept<RoleKey, Offers>,
 }
@@ -143,6 +145,7 @@ impl RowGround {
             corridor: corridor.cloned(),
             sites,
             scans: Kept::new(),
+            to_burn: OnceCell::new(),
             offers: Kept::new(),
             role_offers: Kept::new(),
         }
@@ -244,6 +247,18 @@ impl RowGround {
             };
             open.iter().filter(is_offered).copied().collect()
         })
+    }
+
+    /// A front a fire may take: what the day stands in a street or across it is no reason against one.
+    fn may_burn(&self, row: &Rc<EventDef>, tile: Cell) -> bool {
+        let is_held_for_good = self.city().is_held_at(tile) && !self.city().is_barred_at(tile);
+        self.is_the_lane(tile, Pavement::AtTheFront)
+            && !is_held_for_good
+            && !self.today.is_closed(tile)
+            && !self.doorstep.has_cell(tile)
+            && !self.map.fixtures().refused_tiles().has(&tile)
+            && !self.is_the_stations_front(true, tile)
+            && !self.is_refused_at_a_corner(row, tile)
     }
 
     fn is_refused_at_a_corner(&self, row: &Rc<EventDef>, tile: Cell) -> bool {
@@ -394,6 +409,17 @@ impl GroundForRows for RowGround {
         } else {
             &[]
         }
+    }
+
+    fn fronts_to_burn(&self, row: &Rc<EventDef>) -> &[Cell] {
+        if !row.burns_its_front() {
+            return &[];
+        }
+        self.to_burn.get_or_init(|| {
+            let city = self.city();
+            let sidewalks = city.tiles_of_type(TileType::Sidewalk).iter().copied();
+            sidewalks.filter(|tile| self.may_burn(row, *tile)).collect()
+        })
     }
 
     fn stops_for(&self, city: CityNow<'_>, at: Vec2, within: f64, burning: Vec2) -> Vec<FrontStop> {

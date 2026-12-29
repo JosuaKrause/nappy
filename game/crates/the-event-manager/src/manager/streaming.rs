@@ -213,7 +213,8 @@ impl Living {
         if let Some(id) = self.streamed.get(&plan).and_then(|kept| kept.live) {
             return id;
         }
-        let is_the_first_time = !on.plans.today(plan).has_been_in_the_world();
+        let today = on.plans.today(plan);
+        let is_the_first_time = !today.has_been_in_the_world() && !today.is_waiting_to_be_seen();
         let asked = Spawn::of_plan(on.plans.plan(plan));
         let id = self.create(on, &asked, is_the_first_time);
         let of_it = on.plans.plan(plan);

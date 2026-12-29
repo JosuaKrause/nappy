@@ -10,6 +10,7 @@ use ports::{Crowd, Dressing, LiveEvents};
 mod a_days_ground;
 mod chases;
 mod cordon;
+mod day_three;
 pub(crate) mod escape;
 mod mornings;
 mod no_pop_in;

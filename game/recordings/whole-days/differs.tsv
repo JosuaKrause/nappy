@@ -2,6 +2,16 @@
 # `drawn, old: NAME` is a picture or a line of text the old game alone draws there, `drawn, new: NAME` the new one alone.
 # first: the step from which on it may, `last` where in the walk's last step alone; most: in how many steps, or lines of the log, at most.
 walk	group	first	most	why
+11-day-03	events	1078	484	day 3's fire is lit on her way in this step, which the old game never lets her meet, and its engine comes (downy-bison)
+11-day-03	told	1078	11	the same: the fire, its scar and the engine, and who bumps into her when
+11-day-03	warnings	1121	30	the same: the engine is warned of
+11-day-03	cars	1152	410	the same: they make way for the engine
+11-day-03	walkers	1156	406	the same: so do they
+11-day-03	orders to her	1263	8	the same: somebody who made way bumps into her at another moment
+11-day-03	log	0	6	the same: the scar and the burnt block are where she met it, and the engine is written
+11-day-03	drawn, new: *	1114	440	the same: the burning house, the engine's badge, and the people and cars that made way for it
+11-day-03	drawn, old: *	1162	206	the same: these people and cars, where the old game has them
+11-day-03	drawn, both: *	1186	275	the same of the cars
 *	given	18	2	she is put down before her door in this step: the old recorder notes her before it, the new game after it
 *	drawn, *: shadows/oval	18	1	the same step: her shadow lies where she was before it
 *	drawn, *: awake*	18	1	the same step: her pace is read before she is put down in the one and after it in the other
