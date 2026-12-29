@@ -2,9 +2,9 @@ priority: next
 
 # minty-moose — A run and the trailer are recorded from the game in Rust · filed 2026-12-29
 
-**What the player gets:** a video of any walk a script plays, to watch and judge, and the trailer rendered again from the new game, each by one command. Both exist for the old game alone (`tools/record.sh`, `tools/trailer.sh`) and go with it; they stay in the tag `last-godot`.
+**What the player gets:** a video of any walk a script plays, to watch and judge, and the trailer rendered again from the new game, each by one command. The old game had both (`tools/record.sh`, `tools/trailer.sh`); they left with it and are in the tag `last-godot`.
 
-**It waits for nothing**, and the old game's code does not wait for it (leafy-quail). The plan of the move says that these tools keep their command and get a new inside (`docs/todo/2026-12-29-leafy-quail/plan.md`, section 12); the review of pull request #3077 found that no item held it.
+**It waits for nothing.** The plan of the move says that these tools keep their command and get a new inside (`docs/todo/2026-12-29-leafy-quail/plan.md`, section 12); the review of pull request #3077 found that no item held it.
 
 **The player's words**, direct quotes:
 

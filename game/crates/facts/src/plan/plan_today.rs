@@ -17,6 +17,15 @@ pub struct Standing {
     pub facing: Vec2,
 }
 
+/// Whether a plan comes to pass only as she sees it, and how far that is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ToBeSeen {
+    /// It comes to pass as it enters the world.
+    Never,
+    StillWaits,
+    HasComeToPass,
+}
+
 /// The state of one plan while its day is walked. It begins as the plan has it (`PlanToday::of()`), never empty: dawn
 /// itself silences a mast and gives an event its age.
 #[derive(Clone, Debug, PartialEq)]
@@ -30,6 +39,8 @@ pub struct PlanToday {
     /// It stays in the world for the rest of the day wherever she walks.
     kept_in_the_world: bool,
     has_been_in_the_world: bool,
+    /// Whether it comes to pass only as she sees it: until then it leaves no scar, calls nothing in and is not spent.
+    to_be_seen: ToBeSeen,
     /// The resistance silenced it for the rest of the day.
     silenced: bool,
     /// What it was in the middle of when it was last taken out of the world.
@@ -46,6 +57,7 @@ impl PlanToday {
             spent: false,
             kept_in_the_world: false,
             has_been_in_the_world: false,
+            to_be_seen: ToBeSeen::Never,
             silenced: plan.is_silent_from_dawn(),
             saved: EventSave::aged(plan.arrives_aged()),
         }
@@ -87,6 +99,26 @@ impl PlanToday {
         self.has_been_in_the_world
     }
 
+    /// From here on its instance comes to pass only as she sees it: a set piece that is put before her may still be put
+    /// elsewhere while she has not, so what is done exactly once (its scar, the one-shot spent) waits for that.
+    pub fn wait_to_be_seen(&mut self) {
+        self.to_be_seen = ToBeSeen::StillWaits;
+    }
+
+    /// Its wait is over: she has seen it, or the day has ended. What is done exactly once is done by whoever says so.
+    pub fn comes_to_pass(&mut self) {
+        self.to_be_seen = ToBeSeen::HasComeToPass;
+    }
+
+    pub fn is_waiting_to_be_seen(&self) -> bool {
+        self.to_be_seen == ToBeSeen::StillWaits
+    }
+
+    /// Whether it waited to be seen and waits no more. One that never had to wait answers false.
+    pub fn has_come_to_pass(&self) -> bool {
+        self.to_be_seen == ToBeSeen::HasComeToPass
+    }
+
     /// Tells the plan its instance has entered the world, standing where `where` says: streaming says it as it puts
     /// the instance there (`EventStreaming.stream_in()`).
     pub fn enter_the_world(&mut self, stands: Standing) {
@@ -120,6 +152,7 @@ impl PlanToday {
         self.event_is_over = false;
         self.saved = save;
     }
+
     /// Silences it for the rest of the day, so a mast silenced while out of reach is still silent the next time she
     /// comes near it.
     pub fn silence(&mut self) {

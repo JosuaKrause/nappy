@@ -43,7 +43,9 @@ impl Summons {
         self.looked_at = 0;
     }
 
-    /// Every plan whose event she sees and that has called nothing yet calls in what its row names.
+    /// Every plan whose event she sees and that has called nothing yet calls in what its row names. One that waits to be
+    /// seen is seen when whoever watches it says so ([`facts::PlanToday::comes_to_pass`]), so that it never comes to pass
+    /// with nothing called; of any other the place it stands at is in her picture.
     /// `turns` lays the corners a vehicle comes round.
     pub fn call_in_what_is_seen(
         &mut self,
@@ -55,11 +57,11 @@ impl Summons {
         for call in &mut self.calls {
             let plan = around.on.plans.plan(call.plan);
             let today = around.on.plans.today(call.plan);
-            if !today.is_in_the_world() || call.called.is_some() {
+            if !today.is_in_the_world() || today.is_waiting_to_be_seen() || call.called.is_some() {
                 continue;
             }
             let at = today.where_it_stands_now(plan);
-            if !around.view.sees(at) {
+            if !today.has_come_to_pass() && !around.view.sees(at) {
                 continue;
             }
             let caller = Rc::clone(plan.row());

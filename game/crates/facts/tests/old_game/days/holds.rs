@@ -280,7 +280,7 @@ fn day_streets(
     faults.same("nothing kept open", old.yes(), day.fires().is_empty());
     for _ in 0..12 {
         let key = old.key();
-        faults.same("may burn on", old.yes(), day.fires().may_burn_on(key));
+        faults.same("may burn on", old.yes(), day.fires().may_burn.has(&key));
         faults.same("keeps open", old.yes(), day.fires().keeps_open(key));
     }
     let walk = escape(&old.rects());

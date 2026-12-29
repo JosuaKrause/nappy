@@ -19,9 +19,9 @@ over:
                 and their color are compared
   turn          a whole turn more: a sign turned by three quarters one way is the one turned by a quarter the other way
   redraw        a place less than 0.3 px off: the old game draws a figure anew only where its picture changes
-  signs         what a thought over her head shows, and what a badge at the edge shows of a robber or a fire truck: the
-                new game has the street signs the player approved there and says no distance (#3094). That a thought is
-                up is compared, and that such a badge is, and where
+  signs         what a thought over her head shows, and what a badge at the edge shows of a robber, a fire truck or the
+                dog that charges at her: the new game has street signs and pictograms there and says no distance (#3094,
+                #3096). That a thought is up is compared, and that such a badge is, and where
 
   --step N      also prints what differs in that step. Without it the first of each kind is named.
 
@@ -58,7 +58,10 @@ ACROSS, HEIGHT, TURNED, TINT = 6, 9, 10, 13
 OLD_THOUGHT, NEW_THOUGHT = "ui/thought_bubble", "ui/thought_"
 A_THOUGHT: Thing = ("a thought", 0.0, 0.0, 0.0, 0.0, OVER_HER, 0.0, 0.0, 0.0, 0.0, 0.0, 0, -1, 0)
 # The badges with a pictogram of their own in the new game, by the old game's pictures and by the new one's.
-SIGNED_BADGE = re.compile(r"illustrated/robber/|illustrated/event-vehicles/fire_truck_|ui/edge_(robber|fire_truck)$")
+SIGNED_BADGE = re.compile(
+    r"illustrated/robber/|illustrated/event-vehicles/fire_truck_|illustrated/charging-dog/badge$"
+    r"|ui/edge_(robber|fire_truck|dog)$"
+)
 SIGN_BESIDE_A_BADGE = "ui/edge_sign_solid"
 # The distance under a badge is written this high, and that under the arrow home lower.
 BADGES_WORDS = 14.0
