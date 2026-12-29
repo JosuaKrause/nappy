@@ -314,6 +314,21 @@ try {
   }, COMES_TO_REST_MS);
   const goneOn = (before) => until('the game does not go on: the pause stays', async () => shareChanged(before, await picture('after-the-pause')) < SCROLLED);
 
+  // **Day 1 opens on a shot of the city, and a press cuts it to her door only while it runs**: once she walks, Escape
+  // opens the pause and a tap walks her. So the press that is to cut it is given as soon as the morning stands, with no
+  // wait for a picture at rest, which a slow machine may first meet when the shot has ended by itself. `begin` takes the
+  // title to the morning. Where she walks all the same before the press can be given, the day is begun again on a fresh
+  // page, `afresh`.
+  const beginTheShot = async (begin, afresh) => {
+    for (let turn = 1; ; turn++) {
+      await begin();
+      if (!(await saved('figures')).includes('"pictures_apart_ms_while_she_walks_middle"')) return;
+      if (turn === 3) throw new Error('the press that cuts the opening shot came too late three times: she walked before it, so what it does in the shot is not tried');
+      passed('she walks before the press that cuts the opening shot: again on a fresh page');
+      await afresh();
+    }
+  };
+
   await send('Runtime.enable');
   await send('Page.enable');
 
@@ -361,11 +376,16 @@ try {
   passed('the title stands');
 
   step = 'a day begun by a key';
-  await press('Enter');
-  await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
-  await settled('the day does not begin: the picture after the title never comes to rest', 'the-morning');
-  // The morning shows the city before her door and waits for a press. Only from her door is a walk told: the press
-  // that ends the morning moves the picture by itself. Escape is a press like any other there, and opens no pause.
+  await beginTheShot(async () => {
+    await press('Enter');
+    await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
+    await picture('the-morning');
+  }, async () => {
+    await open(false);
+    await hasCome('the title does not come', 'at_the_title');
+  });
+  // The morning shows the city before her door. Only from her door is a walk told: the press that cuts to it moves the
+  // picture by itself. Escape is a press like any other while the shot runs, and opens no pause.
   await press('Escape');
   await hasCome('the morning stays: Escape does not bring her to her door', 'while_she_walks');
   const atHerDoor = await settled('the day does not come to her door: the picture never comes to rest', 'the-door');
@@ -393,15 +413,19 @@ try {
   await readTheLog();
 
   step = 'a day begun by a tap';
-  await open(true);
-  await hasCome('the title does not come on a touchscreen', 'at_the_title');
-  const title = await settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
+  const openTheTouchTitle = async () => {
+    await open(true);
+    await hasCome('the title does not come on a touchscreen', 'at_the_title');
+    return settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
+  };
+  let title = await openTheTouchTitle();
   await theLinks(true, 'on a touchscreen\'s title');
   await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', title, 'a tap on "Save the log" leaves the title: it has begun the day', 'the-title-on-a-phone');
-  await tap(TITLE_TAP_BUTTON);
-  await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
-  await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
-  await settled('the day does not begin after the tap: the picture never comes to rest', 'the-morning-on-a-phone');
+  await beginTheShot(async () => {
+    await tap(TITLE_TAP_BUTTON);
+    await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
+    await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
+  }, async () => { title = await openTheTouchTitle(); });
   await tap(MIDDLE);
   await hasCome('the morning stays: a tap does not bring her to her door', 'while_she_walks');
   const door = await settled('the day does not come to her door after a tap: the picture never comes to rest', 'the-door-on-a-phone');
