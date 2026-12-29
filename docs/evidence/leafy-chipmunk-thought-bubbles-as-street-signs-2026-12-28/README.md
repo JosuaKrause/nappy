@@ -33,11 +33,11 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 
 | Sign | Taken from | What was changed, and why |
 |---|---|---|
-| The dog that barks, and the loose dog | [MUTCD RS-017](https://commons.wikimedia.org/wiki/File:MUTCD_RS-017.svg) | The leash stands steeper, since the triangle is narrow at the top, and is a line `FINE` wide. Two strokes stand before the mouth: it barks. The loose dog has no leash. |
+| The dog that barks, and the loose dog | [MUTCD RS-017](https://commons.wikimedia.org/wiki/File:MUTCD_RS-017.svg) | The leash stands steeper, since the triangle is narrow at the top, and is a line `FINE` wide. Three thin strokes stand before the mouth: it barks. The loose dog has no leash. The player chose the sitting dog, ours, for the dog walker's dog; the one on its leash is `thought_dog_leash.svg`, shown beside it as they asked: "do three thin lines as in the other ones. and put both leash without leash and sitting next to each other" (inbox #3062). |
 | The kids | [Zeichen 136-20 - Kinder, Aufstellung links, StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_136-20_-_Kinder,_Aufstellung_links,_StVO_1992.svg) | Every line 0.5 px wider, since the small child's limbs gray when small. |
 | The biker | [Zeichen 138-10 - Radverkehr, StVO 2013](https://commons.wikimedia.org/wiki/File:Zeichen_138-10_-_Radverkehr,_StVO_2013.svg) | Every line 0.8 px wider, which makes the frame `FINE`: as thin as in the file it is lost when small. |
 | The loud van | [MUTCD W11-10](https://commons.wikimedia.org/wiki/File:MUTCD_W11-10.svg) | Two arcs over the roof. |
-| The crash | [Zusatzzeichen 1006-31 - Unfallgefahr, StVO 2017](https://commons.wikimedia.org/wiki/File:Zusatzzeichen_1006-31_-_Unfallgefahr,_StVO_2017.svg) | The burst's rays are lost when small: the three strokes the player has said yes to take their place. The line of the road is left out. The cars are 0.5 px wider all round and their windows 0.2. |
+| The crash | Ours, no longer the sign's | Two flat cars nose to nose and a jagged star where they meet, under three thin strokes: "make the cars a tad flatter. do something crash looking in the middle" (inbox #3062). A, `thought_crash.svg`, has a white star over the hoods; B, `thought_crash_b.svg`, a black one between the cars. |
 | People who are loud | [ISO 7010 M003](https://commons.wikimedia.org/wiki/File:ISO_7010_M003.svg) | The face is 0.84 of its size, so that there is paper between it and the ear defenders, and filled; in B it is 0.9 of its size and a line, as in the file. The band is a line `FINE` wide. |
 | Use the crosswalk, Cross the street | [MUTCD W11-2](https://commons.wikimedia.org/wiki/File:MUTCD_W11-2.svg), she; [MUTCD RS-111](https://commons.wikimedia.org/wiki/File:MUTCD_RS-111.svg), the stroller; [Zeichen 350-10 - Fußgängerüberweg (rechts), StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_350-10_-_Fu%C3%9Fg%C3%A4nger%C3%BCberweg_(rechts),_StVO_1992.svg), the stripes | Put together from three, since no sign has a woman with a stroller. W11-2's walker has an arm forward, which holds the stroller. Both are mirrored. The second and the fourth stripe are whole: the file cuts them for the walker's feet. |
 | The park | [Zusatzzeichen 1006-39 - Eingeschränktes Lichtraumprofil durch Bäume (600x600), StVO 1992](https://commons.wikimedia.org/wiki/File:Zusatzzeichen_1006-39_-_Eingeschr%C3%A4nktes_Lichtraumprofil_durch_B%C3%A4ume_(600x600),_StVO_1992.svg) | The tree alone. A truck covers the lower left of its crown there: closed with its lower right, mirrored. The ground is a line of ours. |
@@ -49,8 +49,8 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 | A shut street | [Zeichen 267 - Verbot der Einfahrt, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_267_-_Verbot_der_Einfahrt,_StVO_1970.svg) | Nothing: the bar is drawn by the file's measures, 520 of the red round's 580 across and 90 high. |
 | The question mark | [AIGA information](https://commons.wikimedia.org/wiki/File:AIGA_information.svg) | Nothing. It is one of the symbol signs of the US Department of Transportation. |
 | The warning at the edge | [Zeichen 101 - Gefahrstelle, StVO 1970](https://commons.wikimedia.org/wiki/File:Zeichen_101_-_Gefahrstelle,_StVO_1970.svg) | The mark, at the height it has in its triangle there. The yellow triangle is ours, after [ISO 7010 W001](https://commons.wikimedia.org/wiki/File:ISO_7010_W001.svg). |
-| The fire truck at the edge | Ours, `edge_parts.py` | A truck of today: "the firetruck silhouette uses the version from the us road signs which is a very old firetruck and is almost unrecognizable. let's use something that looks more like a stylized fire truck" (inbox #3062). |
-| The robber at the edge | Ours, `edge_parts.py` | A knitted hat and a mask over the eyes: "for the robber just do the beanie and the eye mask. nothing else". The running man of ISO 7010 E002, shown first, "doesn't look like a robber it looks like a running man" (inbox #3062). |
+| The fire truck at the edge | Ours, `edge_parts.py` | The idea of one, short, with a raised ladder: "make it shorter and more stylized. like the idea of a fire truck not the ingame model", and before that "the firetruck silhouette uses the version from the us road signs which is a very old firetruck and is almost unrecognizable. let's use something that looks more like a stylized fire truck" (inbox #3062). |
+| The robber at the edge | Ours, `edge_parts.py` | A knitted hat in one piece ("remove the white line in the beanie maybe?") and a mask over the eyes: "for the robber just do the beanie and the eye mask. nothing else". The running man of ISO 7010 E002, shown first, "doesn't look like a robber it looks like a running man" (inbox #3062). |
 
 **No reference found, drawn by us:** the man who shouts, after the player's own example picture, which is not in the repository; the loudspeaker; the street musician's notes; the pigeons; the
 paper boat, which is the chalk mark as the game draws it. Looked for in the two tables, in the symbol signs of the US Department of Transportation and
@@ -75,7 +75,7 @@ as a line, as the sign has it.
 **The warning at the screen's edge, asked for:** "You can use 101 stvo for the warning exclamation mark for incoming objects", "Not in
 a thought bubble but at the screen edge", and of the red-rimmed one shown first: "The off screen warning sign. Can you show two
 variations. Yellow warning exclamation mark (either with lines only or solid yellow with black exclamation) and the version that is
-currently in game. Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062). So there are three,
+currently in game. Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062). So there are four,
 each with the pictogram of what comes, turned the way it comes:
 
 - **A1**, `edge-a1-*.webp`: the sign in yellow lines, open inside, with a dark edge along every line, without which yellow is lost on
@@ -85,6 +85,8 @@ each with the pictogram of what comes, turned the way it comes:
 - **B**, `edge-b-*.webp`: the badge as `game/crates/screens/src/badges.rs` draws it today, by its own numbers: the dark round, its
   colored ring and pointer. The pictogram takes the place of the thing's picture, as large as that is, and is white, since
   black is lost on the dark round.
+- **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" Where the
+  thing comes from above, the pointer is there and the sign stands under the badge.
 
 In A1, A2 and C everything is laid at three quarters of its drawn size (`SIZE` in `edge.py`), so the sign is 45 by 41 px of the world with its edge, where the badge is a round of 25,
 and the pictogram stands beside it on a white plate. **Today the badge is amber where the thing costs her and dark red where it ends
@@ -95,7 +97,7 @@ Each is laid at the place the badge has today, over stills of the new game: a ph
 held upright, where the game lies on its side as it does today. A fire truck comes down the road and a robber along the sidewalk.
 `edge-??-alone.webp` and `edge-b-alone.webp` are the warnings alone on the two plain grounds. Blurred, A2 reads best: a solid yellow
 triangle with its mark on either ground, where the inside of A1 runs together on the light one. The robber's hat and mask are
-still a hat and a mask when blurred, and the fire truck is a long vehicle. **No version says how far off it is**: "remove the meters" (inbox #3062).
+still a hat and a mask when blurred, and the fire truck is a truck with something aslant on it. In D the triangle keeps its shape and its yellow, and its mark is a spot. **No version says how far off it is**: "remove the meters" (inbox #3062).
 
 **What else the game warns of at the edge.** Every row that is warned of before it is there (`EventDef::announces_its_coming` and a
 warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pictogram. None of these is drawn:
@@ -111,23 +113,21 @@ warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pic
 
 **How the edge was made:** the stills are the page built on edfaed11f3cad699978c1f80d98c20b3b8968dd6 (with changes to its code for taking pictures alone), seed 4242, day 3, she walks south for 1.2 s and east for 1.5 s
 (`game/crates/the-game/page/look.mjs --size 844x390 --ratio 3 --touch --bare --game-time`, and `--size 390x844`).
-`edge_parts.py art/ui` writes the truck and the robber, `tools/svg-preview.sh --out RAW --scale 1.625 --scale 1.21875 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
+`edge_parts.py art/ui` writes the truck and the robber, `tools/svg-preview.sh --out RAW --scale 1.625 --scale 1.21875 --scale 0.52 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
 and `tools/glance_sheet.py` lays out what it writes into `RAW/alone`.
 
 **The three arrows** have one line width, 3.8 px, and each stands in the round where its own sign has it, which is not the middle of its
 box: so its ends keep about the same distance from the rim.
 
-**The guardhouse, two to choose from:** A, `art/ui/thought_door.svg`, with the barrier's arm; B, `art/ui/thought_door_b.svg`, the hut alone and larger. The arm is down, since she
-goes through the hut: under a raised one the guard comes after her. Tried and left out: a raised arm, for that reason; a guard in the window, whose
-head runs into the wall when blurred, and the hut looks like a ticket booth; a hut with a door and no window, which is only a doorway; an arm on a post of its own, which
-looks like a fence. Blurred, A is a hut with something beside it, the arm's stripes one gray, and B is a hut.
+**The guardhouse**, `art/ui/thought_door.svg`: the hut alone, which the player chose over one with the barrier's arm beside it. Tried and left out as well: a guard in the
+window, whose head runs into the wall when blurred, and the hut looks like a ticket booth; a hut with a door and no window, which is only a doorway.
 
-**The U-turn arrow does not read small.** With its bend and its two ends it is clear when large; in the pixels of the smallest phone and
-blurred its pointed end is lost, and it is a hook that points nowhere. The turn arrow, with its wide head, reads in both.
+**The U-turn arrow** is the turn arrow's line with the straight arrow's head. The one of Zeichen 272 has no wide head: small or blurred it is a hook that points
+nowhere, and the player chose this one.
 
 **`art/ui` is what holds, not `draw.py`**: the script wrote the signs as of 8d8070b72. The truck, the robber, the red sign and the
 signs of the catalogue that the player chose in an earlier version are written over what it makes, so it is not run again whole.
-`draw.py turns guardhouse` wrote the two arrows that turn and the two guardhouses, and nothing else.
+The crash, the loudspeaker and the U-turn arrow are drawn by hand in their files.
 
 **One set of values**, in px of the world, at the top of `draw.py`, and read back off the drawings by `measure.py`:
 
@@ -138,7 +138,7 @@ signs of the catalogue that the player chose in an earlier version are written o
 | Outline of the cloud, white border of the brown sign, border of a plate | 2.2 (`OUTLINE`) |
 | A line that carries the sign | 3.7 (`LINE`) |
 | A detail | 2 (`FINE`) |
-| Arcs of sound | 7.5 and 13.5 from the loudspeaker's mouth, 7 and 12.5 over the van |
+| Arcs of sound | three over 4 px apart at the loudspeaker, 7 and 12.5 over the van |
 | Symbol to the red rim | 0.7 to 1.6 at the sides, bar the shouting man's stroke, 0.5; 1.2 or more at the foot |
 
 A symbol taken over keeps the line widths of its file, bar where the table says that it was widened.
@@ -148,15 +148,10 @@ and then blurred, over the sidewalk; one frame with the danger cues beside a bub
 are laid. `for_the_reviewer.py` composes the second and the third from the old bubble's own numbers and the game's pictures, a mockup too,
 and `beside_the_references.py` the first.
 
-**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small, and under a line the new ones,
-which wait for a yes or no: the two arrows that turn, the two guardhouses, and the three that were drawn again with three thinner sound lines, as they asked: "it's the sound lines. three plus thinner", "also for the car
-accident" (inbox #3062). `art/ui` holds the versions they chose: the park, the house, the bar and the sitting dog as they
-were at 98832c8e2, the crosswalk of then with the stripes of today, the two arrows that turn and the guardhouses of today, and everything else as of 8d8070b72, the straight arrow included.
-Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
+**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small; under a line the new ones, which wait for a yes or no:
+the crash in two versions, the loudspeaker with a third arc ("A loud machine -- needs three arcs", inbox #3062), the fire truck and the robber; then the three dogs beside each other; the birds in three versions, two arcs each and one seen from above beside the first ("can you put all three next to each other?", inbox #3062); and last
+the new ones as they were before. Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
-
-**The second U-turn arrow**, `art/ui/thought_turn_b.svg`: the one of Zeichen 272 has no wide head and is a hook when small, so this one is
-the same bend with the head the straight arrow has. It is ours; the player has both to choose from.
 
 **Both versions** (`both-*.webp`, made by `versions.py`): each settled sign that was drawn again, the earlier picture above
 today's. "Before" is the picture of 185f27fab2 that the player said yes to, and of 98832c8e2 for `both-cross-the-street.webp`.

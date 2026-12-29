@@ -1,12 +1,11 @@
-<!-- A street sign of a thought bubble, blue: good, this is the place. A checkpoint's guardhouse she may walk through: the hut with its door and window, and the barrier's arm beside it.
+<!-- A street sign of a thought bubble, blue: good, this is the place. A checkpoint's guardhouse she may walk through: the hut alone, with the pipe on its roof.
      Canvas 88x88, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
   <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
-  <path d="M6.5 7.6 H32.6 L34.6 16.6 H4.5 Z" fill="#fbf9f2"/>
-  <rect x="7.3" y="19.0" width="24.5" height="26.5" rx="0" fill="#fbf9f2"/>
-  <rect x="10.5" y="24.6" width="7.6" height="20.9" rx="0" fill="#1d5fb4"/>
-  <rect x="21.1" y="24.6" width="7.6" height="7.6" rx="0" fill="#1d5fb4"/>
-  <rect x="31.3" y="29.6" width="16.2" height="7" rx="0" fill="#fbf9f2"/>
-  <path d="M36.6 29.3 h3 l-3 7.6 h-3 Z" fill="#1d5fb4"/>
-  <path d="M42.7 29.3 h3 l-3 7.6 h-3 Z" fill="#1d5fb4"/>
+  <rect x="32.4" y="5" width="9.2" height="3.2" rx="1.2" fill="#fbf9f2"/>
+  <rect x="35" y="7" width="4" height="4" rx="0" fill="#fbf9f2"/>
+  <path d="M7.0 10.6 H45.0 L47.0 20.6 H5.0 Z" fill="#fbf9f2"/>
+  <rect x="8.5" y="23.0" width="35" height="22.5" rx="0" fill="#fbf9f2"/>
+  <rect x="12.7" y="27" width="9.8" height="18.5" rx="0" fill="#1d5fb4"/>
+  <rect x="27" y="27" width="12.3" height="9" rx="0" fill="#1d5fb4"/>
 </svg>

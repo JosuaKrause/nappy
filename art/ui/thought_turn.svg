@@ -1,6 +1,6 @@
-<!-- A street sign of a thought bubble. Blue: turn round, this is the way back, after the German sign 272 without its bar and rim. Drawn with its head pointing left, laid in quarter turns.
+<!-- A street sign of a thought bubble. Blue: turn round, this is the way back: a bend with the head of the straight arrow of the German sign 211. Drawn with its head pointing left, laid in quarter turns.
      Canvas 72x72, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
   <circle cx="21" cy="21" r="20" fill="#1d5fb4"/>
-  <path d="M 10.79 16.63 L 24.97 16.63 C 30.36 17.53 30.32 24.36 25.03 25.35 L 14.13 25.35 L 10.78 27.56 L 14.19 29.79 L 25.46 29.79 C 35.35 28.84 36.77 14.08 25.46 12.21 L 10.78 12.21 L 14.12 14.40 L 10.79 16.63 Z" fill="#fbf9f2" fill-rule="evenodd"/>
+  <path transform="translate(0.5 -2.5)" d="M8 27.5 L15 20.5 H19 L14 25.5 H24.5 A4.5 4.5 0 0 0 24.5 16.5 H12 V12.5 H24.5 A8.5 8.5 0 0 1 24.5 29.5 H14 L19 34.5 H15 Z" fill="#fbf9f2"/>
 </svg>

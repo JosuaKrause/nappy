@@ -1,9 +1,10 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. A machine that is loud: a loudspeaker and two arcs of sound.
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A machine that is loud: a loudspeaker and three arcs of sound.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M17 32.4 H21.2 L27.6 25.2 V45.6 L21.2 38.4 H17 Z" fill="#1b1920"/>
-  <path d="M32.83 30.48 A8.18 8.18 0 0 1 32.83 40.32" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M38.06 26.54 A14.73 14.73 0 0 1 38.06 44.26" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 33.4 H19.2 L25.6 26.2 V46.6 L19.2 39.4 H15 Z" fill="#1b1920"/>
+  <path d="M29.57 32.43 A6.6 6.6 0 0 1 29.57 40.37" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round"/>
+  <path d="M33.08 29.78 A11 11 0 0 1 33.08 43.02" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round"/>
+  <path d="M36.60 27.13 A15.4 15.4 0 0 1 36.60 45.67" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round"/>
 </svg>

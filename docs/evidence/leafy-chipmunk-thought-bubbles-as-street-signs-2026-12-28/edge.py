@@ -1,12 +1,13 @@
 """Lays the warning at the screen's edge, art/ui/edge_*.svg, over a still of the game: what is coming, and from where.
 
 Run at the repository's root: `uv run python <this folder>/edge.py RAW ACROSS UPRIGHT [FOLDER]`. RAW holds the PNGs that
-`tools/svg-preview.sh --out RAW --scale 1.625 --scale 1.21875 --png art/ui/edge_*.svg` writes; ACROSS and UPRIGHT are stills of the game on a
+`tools/svg-preview.sh --out RAW --scale 1.625 --scale 1.21875 --scale 0.52 --png art/ui/edge_*.svg` writes; ACROSS and UPRIGHT are stills of the game on a
 phone of 844 by 390 CSS px, held either way, with 3 px to a CSS px. The place on the edge is the badge's own
 (game/crates/screens/src/badges.rs); the rest is a mockup. A1: the sign in yellow lines, with the pointer and what is coming on a
 plate, all of it a quarter smaller than drawn (`SIZE`). A2: the same, the sign solid yellow. C: the same, white with a red rim. B: the
-badge as that file draws it today, by its numbers, with the pictogram where it shows the thing's picture. No version says how far. It also writes each alone, into RAW/alone, for `tools/glance_sheet.py`.
+badge as that file draws it today, by its numbers, with the pictogram where it shows the thing's picture. D: B with A2's sign small on top of it. No version says how far. It also writes each alone, into RAW/alone, for `tools/glance_sheet.py`.
 """
+
 import sys
 from math import atan2, cos, degrees, pi, sin
 from pathlib import Path
@@ -22,6 +23,7 @@ OUT = Path(sys.argv[4]) if len(sys.argv) > 4 else Path(__file__).parent
 K = 3.25  # px of the still for one px of the world, which is two of the design box
 BOX, MARGIN = (1280, 720), (104, 116, 104, 148)
 SIZE = 0.75  # of the signs of A1, A2 and C, against the size they are drawn in
+SMALL = 0.32  # of A2's sign on top of the badge in D
 # What comes: its picture, and whether it ends the day, which decides the badge's color in the game.
 TRUCK, ROBBER = ("fire_truck", False), ("robber", True)
 # The game's own colors of the badge: `OUTLINE`, `MARK_LETHAL` and `MARK_COSTLY` in game/crates/base/src/palette.rs.
@@ -80,6 +82,12 @@ def badge(on, x, y, way, coming, _look=None):
     lay(on, faced(name, way, 1), x, y)
 
 
+def badge_and_sign(on, x, y, way, coming, _look=None):
+    """D: the badge with A2's sign small on top of it, or under it where the thing comes from above and the pointer is there."""
+    badge(on, x, y, way, coming)
+    lay(on, part("sign_solid", SMALL), x, y + (1 if sin(way) < -0.7 else -1) * 17.5 * K)
+
+
 def on_the_edge(still, way, coming, drawn, look):
     """Where the badge's own rule puts it for something that comes from `way`."""
     middle = [side / 2 for side in BOX]
@@ -95,7 +103,13 @@ def on_the_edge(still, way, coming, drawn, look):
 # A still, whether it is turned on the glass, and from where the truck and the robber come, in design px off
 # the middle: the truck down a road, the robber along a sidewalk.
 STILLS = {"across": (sys.argv[2], False, (900, 30), (-900, -150)), "upright": (sys.argv[3], True, (5, 900), (900, 270))}
-for letter, drawn, look in (("a1", sign, "lines"), ("a2", sign, "solid"), ("b", badge, None), ("c", sign, "red")):
+for letter, drawn, look in (
+    ("a1", sign, "lines"),
+    ("a2", sign, "solid"),
+    ("b", badge, None),
+    ("c", sign, "red"),
+    ("d", badge_and_sign, None),
+):
     for held, (file, turned, truck, robber) in STILLS.items():
         still = Image.open(file).convert("RGBA")
         if turned:
@@ -112,11 +126,15 @@ for letter, drawn, look in (("a1", sign, "lines"), ("a2", sign, "solid"), ("b", 
         sheet = Image.new("RGB", (3 * w + 2 * gap, h) if turned else (w, 3 * h + 2 * gap), "white")
         for i, look_ in enumerate(looks):
             sheet.paste(look_, (i * (w + gap), 0) if turned else (0, i * (h + gap)))
-        save_still(sheet.resize((sheet.width // 2, sheet.height // 2), Image.Resampling.LANCZOS), OUT / f"edge-{letter}-{held}.webp")
+        save_still(
+            sheet.resize((sheet.width // 2, sheet.height // 2), Image.Resampling.LANCZOS),
+            OUT / f"edge-{letter}-{held}.webp",
+        )
     # The robber comes from the left, the truck from the right.
-    wide, high, left, right = (225, 52, 40, 185) if drawn is sign else (100, 34, 25, 75)
+    wide, high, left, right = (225, 52, 40, 185) if drawn is sign else (100, 34 if drawn is badge else 50, 25, 75)
+    high_at = {sign: 25, badge: 17, badge_and_sign: 33}[drawn]
     alone = Image.new("RGBA", (round(wide * K), round(high * K)))
-    drawn(alone, left * K, (25 if drawn is sign else 17) * K, pi, ROBBER, look)
-    drawn(alone, right * K, (25 if drawn is sign else 17) * K, 0.0, TRUCK, look)
+    drawn(alone, left * K, high_at * K, pi, ROBBER, look)
+    drawn(alone, right * K, high_at * K, 0.0, TRUCK, look)
     (RAW / "alone").mkdir(exist_ok=True)
     alone.save(RAW / "alone" / f"edge-{letter}-alone@3.25x.png")

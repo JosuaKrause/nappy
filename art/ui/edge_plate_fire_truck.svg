@@ -1,7 +1,7 @@
-<!-- What is coming, on a plate beside the sign at the screen's edge: a fire truck of today, drawn for this set. It faces left.
-     Canvas 128x64, laid at half that in the world. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 64 32" shape-rendering="geometricPrecision">
-  <rect x="1" y="1" width="62" height="30" rx="5.9" fill="#1b1920"/>
-  <rect x="3.2" y="3.2" width="57.6" height="25.6" rx="3.7" fill="#fbf9f2"/>
-  <path transform="translate(5 5.2)" d="M0 17.4 V11 L2.8 5.8 H15.6 V17.4 H11.97 A4.4 4.4 0 0 0 3.23 17.4 Z M4.1 7.6 H8.9 V11.6 H2 Z M10.4 7.6 H14 V11.6 H10.4 Z M16.8 5.8 H54 V11.8 H16.8 Z M16.8 13.4 H54 V17.4 H48.87 A4.4 4.4 0 0 0 40.13 17.4 H16.8 Z M5.6 2.6 H11.4 V4.8 H5.6 Z M15 0 H54 V1.4 H15 Z M15 3.4 H54 V4.8 H15 Z M20 1.4 H21.2 V3.4 H20 Z M25 1.4 H26.2 V3.4 H25 Z M30 1.4 H31.2 V3.4 H30 Z M35 1.4 H36.2 V3.4 H35 Z M40 1.4 H41.2 V3.4 H40 Z M45 1.4 H46.2 V3.4 H45 Z M50 1.4 H51.2 V3.4 H50 Z M7.6 14.4 A3.5 3.5 0 1 1 7.59 14.4 Z M7.6 16.6 A1.3 1.3 0 1 0 7.61 16.6 Z M44.5 14.4 A3.5 3.5 0 1 1 44.49 14.4 Z M44.5 16.6 A1.3 1.3 0 1 0 44.51 16.6 Z" fill="#1b1920" fill-rule="evenodd"/>
+<!-- What is coming, on a plate beside the sign at the screen's edge: the idea of a fire truck, drawn for this set. It faces left.
+     Canvas 92x72, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="72" viewBox="0 0 46 36" shape-rendering="geometricPrecision">
+  <rect x="1" y="1" width="44" height="34" rx="5.9" fill="#1b1920"/>
+  <rect x="3.2" y="3.2" width="39.6" height="29.6" rx="3.7" fill="#fbf9f2"/>
+  <g transform="translate(6.2 5.3) scale(0.93)"><path d="M0 21.5 V14.4 L2.8 9 Q3.2 8.2 4.2 8.2 H12 V21.5 A4.8 4.8 0 0 0 2.4 21.5 Z M3 14.2 H8.8 V10.7 H4.8 Z M13.4 13.2 H36 V20.3 Q36 21.5 34.8 21.5 H32.8 A4.8 4.8 0 0 0 23.2 21.5 H13.4 Z M4.4 6.9 V6 A2.4 2.4 0 0 1 9.2 6 V6.9 Z M7.2 18.1 A3.5 3.5 0 1 1 7.19 18.1 Z M7.2 20.3 A1.3 1.3 0 1 0 7.21 20.3 Z M28 18.1 A3.5 3.5 0 1 1 27.99 18.1 Z M28 20.3 A1.3 1.3 0 1 0 28.01 20.3 Z" fill="#1b1920" fill-rule="evenodd"/><path transform="translate(34.6 12.2) rotate(197)" d="M0 0 H24 V1.7 H0 Z M0 3.7 H24 V5.4 H0 Z M2.2 1.7 H3.9000000000000004 V3.7 H2.2 Z M8.2 1.7 H9.899999999999999 V3.7 H8.2 Z M14.2 1.7 H15.899999999999999 V3.7 H14.2 Z M20.2 1.7 H21.9 V3.7 H20.2 Z" fill="#1b1920"/></g>
 </svg>

@@ -34,7 +34,6 @@ BUBBLES = {
     "the-pigeons": ["birds"],
     "the-chalk-mark": ["chalk_mark", "look"],
     "the-guardhouse": ["door"],
-    "the-guardhouse-b": ["door_b"],
 }
 
 

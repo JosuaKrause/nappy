@@ -1,6 +1,0 @@
-<!-- A street sign of a thought bubble. Blue: turn round, this is the way back: a bend with the head of the German sign 211's straight arrow. To choose from, beside thought_turn.svg. Drawn with its head pointing left, laid in quarter turns.
-     Canvas 72x72, laid at half that in the world. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
-  <circle cx="21" cy="21" r="20" fill="#1d5fb4"/>
-  <path transform="translate(0.5 -2.5)" d="M8 27.5 L15 20.5 H19 L14 25.5 H24.5 A4.5 4.5 0 0 0 24.5 16.5 H12 V12.5 H24.5 A8.5 8.5 0 0 1 24.5 29.5 H14 L19 34.5 H15 Z" fill="#fbf9f2"/>
-</svg>
