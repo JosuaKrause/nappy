@@ -64,6 +64,9 @@ pub struct Camera {
     on: On,
     /// It stands where it wants to be in each step and eases nowhere.
     is_steady: bool,
+    /// It eases after where it wants to be. A focus ends that, whose own way onto the place and back is the ease, until the
+    /// picture is on her again; who gives it back to her with no focus before has it trail on.
+    trails: bool,
     /// Where the camera is to be, without its lead, and where it has eased to.
     wants: Vec2,
     eased: Vec2,
@@ -91,6 +94,7 @@ impl Camera {
         Self {
             on: On::Her,
             is_steady: false,
+            trails: true,
             wants: place,
             eased: place,
             offset: Vec2::ZERO,
@@ -140,6 +144,9 @@ impl Camera {
                 let (share, eased) = eased(*since);
                 self.wants = from.lerp(her.place, eased);
                 if share >= 1.0 {
+                    // The picture of this step begins where the camera is as it is handed back, not where the last one ended.
+                    self.ease(delta);
+                    self.drawn[1] = self.middle();
                     self.rest_on(her.place);
                 }
             }
@@ -171,9 +178,9 @@ impl Camera {
         self.shaken_by = shake;
     }
 
-    /// Eases on by one step of `delta` seconds, if it is on her; a steady one, and one on its way to a hut or back, is where it wants to be.
+    /// Eases on by one step of `delta` seconds; a steady one, and one on its way to a hut or back, is where it wants to be.
     pub fn ease(&mut self, delta: f64) {
-        if self.on != On::Her || self.is_steady {
+        if !self.trails || self.is_steady {
             self.eased = self.wants;
             return;
         }
@@ -263,6 +270,7 @@ impl Camera {
             to: point,
             since: 0.0,
         };
+        self.trails = false;
         (self.offset, self.shaken_by) = (Vec2::ZERO, Vec2::ZERO);
         self.up_reach = 0.0;
         self.growth.forget();
@@ -297,6 +305,7 @@ impl Camera {
 
     fn rest_on(&mut self, place: Vec2) {
         self.on = On::Her;
+        self.trails = true;
         (self.wants, self.eased) = (place, place);
     }
 
