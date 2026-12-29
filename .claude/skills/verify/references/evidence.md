@@ -10,7 +10,7 @@ run folders go and what a frame may be said to prove is **session-captures**'s.
 **Every log, telemetry map or screenshot a doc points at gets copied into `docs/evidence/` in the
 same commit as the sentence that points at it.**
 
-A run log stays in the page's own store and in the file a run of `look.mjs --log` prints, and nothing keeps
+A run log stays in the page's own store, and `look.mjs --log` prints one, and nothing keeps
 either for long, so a finding whose evidence lives only there stops being checkable.
 
 Evidence cannot be recovered by replaying: **a run log that records a player's relevant actions is
