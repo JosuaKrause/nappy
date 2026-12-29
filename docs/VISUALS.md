@@ -70,12 +70,12 @@ are the game's, not the picture's.
 
 ## Baked atlases
 
-`tools/bake-atlases.sh --without-godot` writes one PNG page per group of `assets/atlases/membership.json` into
+`tools/bake-atlases.sh` writes one PNG page per group of `assets/atlases/membership.json` into
 the gitignored `build/bake-without-godot/`, beside `build/bake-without-godot/regions.json` — where
 each picture sits on its page, how big it is and which part of it the page holds —, the compact form
 of that table the game reads (`build/bake-without-godot/pictures.txt`), and
 `build/bake-without-godot/bake_manifest.json`, which records the SHA-256 of every input the bake
-read. Without the flag the script runs the old game's bake. The new one is a program of its own (`tools/bake-without-godot/`), run on our machines only: a
+read. The baker is a program of its own (`tools/bake-without-godot/`), run on our machines only: a
 PNG is taken as it is, an authored SVG is painted at its own size, and the colors of a picture's
 clear edges are filled in. Sprite groups get a transparent one-pixel border around each region
 and opaque tile families an extruded one, so a filtered sample at a region's edge reads the
@@ -97,7 +97,7 @@ download, since empty canvas costs next to nothing in a compressed page.
 illustrated PNG wherever one exists beside the SVG, the authored SVG's raster everywhere else, and
 direct PNG members in both modes. A PNG whose size is not its SVG's fails the bake by name rather
 than being quietly swapped for the SVG, since the game has no second copy to fall back to.
-`tools/bake-atlases.sh --without-godot --svg` selects authored rasters for paired assets while
+`tools/bake-atlases.sh --svg` selects authored rasters for paired assets while
 retaining direct PNGs, which have no vector fallback. That is a custom local build:
 `tools/game.sh page` packs the default bake. A run cannot ask for the other mode, because the
 pixels on the page are the ones the build chose.
@@ -110,12 +110,11 @@ other's, so changing a picture only the other mode draws leaves this tree up to 
 in a default bake, and two whole pictures in an `--svg` bake. Any other key in a group record, or a
 picture listed twice in the mode being baked, fails the bake by name.
 
-**The new game's bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`,
-read by that bake alone): the policeman, the guard, the robber, the man who shouts, the man with the
+**The bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`): the policeman, the guard, the robber, the man who shouts, the man with the
 leaf blower, whoever walks a dog (with the dog) and the charging dog, each with his long shadow, what is in the parks with
 its shadows, the ground at the city's edge and the smoke of the burning building lie on pages of their own, so that a day
 fetches nothing of a page it cannot show, and a run's first picture waits for nobody who is not in it. A page of
-which the cuts leave nothing (`men`) is none of the new game's. A cut names the beginnings of paths, so a new picture in
+which the cuts leave nothing (`men`) is not written. A cut names the beginnings of paths, so a new picture in
 such a folder goes to its page by itself. The pictures keep their names and pixels.
 
 **The pages are baked on demand and never committed.** `tools/game.sh page`, and so
@@ -217,7 +216,7 @@ selected by city seed and tile coordinates, so a daily repaint keeps them where 
 its transfer in a default bake. **Grass and
 forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
 carried out, for a missing base or grass feature, fails the bake and names what was missing.
-A `tools/bake-atlases.sh --without-godot --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
+A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
 in both.
 
 Each runtime replacement matches the SVG's native dimensions and functional anchors.

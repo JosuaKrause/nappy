@@ -228,41 +228,27 @@ impl Desk {
     ) -> (Page, Self) {
         let start = start(table, query, has_touch);
         let (page, asks) = Page::of(&start);
-        (
-            page,
-            Self::around(browser, &start, &asks, window, Page::IS_A_TRIAL),
-        )
+        (page, Self::around(browser, &start, &asks, window))
     }
 
     /// The released page, in a browser that may have kept something.
-    fn open_switched(browser: Browser, query: &str) -> (Page, Self) {
-        Self::open_published(browser, query, BuildInfo::RELEASE, true)
+    fn open_released(browser: Browser, query: &str) -> (Page, Self) {
+        Self::open_published(browser, query, BuildInfo::RELEASE)
     }
 
-    /// The page as the site publishes it on `channel`, with the switch as `has_taken_over` has it.
-    fn open_published(
-        browser: Browser,
-        query: &str,
-        channel: &'static str,
-        has_taken_over: bool,
-    ) -> (Page, Self) {
+    /// The page as the site publishes it on `channel`.
+    fn open_published(browser: Browser, query: &str, channel: &'static str) -> (Page, Self) {
         let start = start(table(), query, false);
         let build = BuildInfo { channel, ..BUILD };
-        let (page, asks) = Page::standing(&start, has_taken_over, build);
-        let desk = Self::around(browser, &start, &asks, WIDE, !has_taken_over);
+        let (page, asks) = Page::built_as(&start, build);
+        let desk = Self::around(browser, &start, &asks, WIDE);
         (page, desk)
     }
 
-    fn around(
-        browser: Browser,
-        start: &Start,
-        asks: &Asks,
-        window: Vec2,
-        is_a_trial: bool,
-    ) -> Self {
+    fn around(browser: Browser, start: &Start, asks: &Asks, window: Vec2) -> Self {
         Self {
             query: start.query.clone(),
-            store: KeptStore::new(browser.clone(), is_a_trial),
+            store: KeptStore::new(browser.clone()),
             browser,
             chance: FakeChance { comes_to: CITY },
             old_files: OldFiles::default(),

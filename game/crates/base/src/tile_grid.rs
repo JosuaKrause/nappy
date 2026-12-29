@@ -6,7 +6,7 @@ use crate::{floats, tuning};
 /// **Where every tile of a map lies, in px**: the one object that owns the size of a tile. A reader that has a
 /// place and wants its tile, or has a tile and wants its place, asks the grid its map hands out
 /// (`WorldMap::grid()`), and no other reader divides by a tile's size or multiplies a tile's number by it
-/// (`tools/check_tile_arithmetic.py`).
+/// (`tools/lib_game_crates.py`).
 ///
 /// A tile need not be square, and its columns need not all be as wide as its rows are high: the grid is two
 /// axes (`TileAxis`), the columns along x and the rows along y, each a pattern of sizes that repeats. The

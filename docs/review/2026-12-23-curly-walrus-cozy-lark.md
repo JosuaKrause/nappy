@@ -1,6 +1,6 @@
 # curly-walrus — The escape: the flames and the stairwell's floor · 2026-12-25
 
-Play `tools/run.sh --start-escape` once or twice at your own pace, down the left stairs to the fire, back out through the
+Play https://nappy.josuakrause.com/rc/?debug=1&escape=1 once or twice at your own pace, down the left stairs to the fire, back out through the
 door, along the hallway and down the right stairs from the masked man. The hallways, the stairwells and the fire are the
 models in the running game.
 

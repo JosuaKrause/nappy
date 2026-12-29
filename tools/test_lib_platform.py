@@ -16,7 +16,6 @@ import lib_platform
 
 TOOLS = Path(__file__).resolve().parent
 SHELL_LIB = TOOLS / "lib_platform.sh"
-MAC_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 BASE_PATH = "/usr/bin:/bin"
 
 MEMINFO = """MemTotal:       16384000 kB
@@ -28,17 +27,17 @@ SwapFree:        3145728 kB
 
 # What machine.env may hold and what both halves must read from it (None: no value).
 MACHINE_ENV_CASES: list[tuple[str, str | None]] = [
-    ("GODOT=/m/godot\n", "/m/godot"),
-    ('export GODOT="/m/with space/godot"\n', "/m/with space/godot"),
-    ("GODOT='/m/godot'\n", "/m/godot"),
-    ("GODOT=~/g/Godot\n", "/home/someone/g/Godot"),
-    ("GODOT=$HOME/g/Godot\n", "/home/someone/g/Godot"),
-    ("GODOT=/first\n# note\nGODOT=/last\n", "/last"),
-    ("  GODOT=/indented  \n", "/indented"),
-    ("GODOT=\n", None),
-    ("# GODOT=/m/godot\n", None),
-    ("OTHER=/m/godot\n", None),
-    ("GODOT=/no/newline", "/no/newline"),
+    ("LD_LIBRARY_PATH=/m/lib\n", "/m/lib"),
+    ('export LD_LIBRARY_PATH="/m/with space/lib"\n', "/m/with space/lib"),
+    ("LD_LIBRARY_PATH='/m/lib'\n", "/m/lib"),
+    ("LD_LIBRARY_PATH=~/g/lib\n", "/home/someone/g/lib"),
+    ("LD_LIBRARY_PATH=$HOME/g/lib\n", "/home/someone/g/lib"),
+    ("LD_LIBRARY_PATH=/first\n# note\nLD_LIBRARY_PATH=/last\n", "/last"),
+    ("  LD_LIBRARY_PATH=/indented  \n", "/indented"),
+    ("LD_LIBRARY_PATH=\n", None),
+    ("# LD_LIBRARY_PATH=/m/lib\n", None),
+    ("OTHER=/m/lib\n", None),
+    ("LD_LIBRARY_PATH=/no/newline", "/no/newline"),
 ]
 
 
@@ -56,7 +55,6 @@ class Environment(unittest.TestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
-        os.environ.pop("GODOT", None)
         os.environ.pop("PLATFORM_MEMINFO", None)
 
 
@@ -83,7 +81,7 @@ class MachineEnvTests(Environment):
         self.assertEqual(lib_platform.machine_env_path(), Path("/home/someone/.config/nappy/machine.env"))
 
     def test_a_missing_file_has_no_setting(self) -> None:
-        self.assertIsNone(lib_platform.machine_setting("GODOT"))
+        self.assertIsNone(lib_platform.machine_setting("LD_LIBRARY_PATH"))
 
     def test_a_key_the_layer_does_not_read_is_refused(self) -> None:
         with self.assertRaises(KeyError):
@@ -93,9 +91,9 @@ class MachineEnvTests(Environment):
         for text, expected in MACHINE_ENV_CASES:
             with self.subTest(text=text):
                 self.env_file.write_text(text)
-                self.assertEqual(lib_platform.machine_setting("GODOT"), expected, "python")
+                self.assertEqual(lib_platform.machine_setting("LD_LIBRARY_PATH"), expected, "python")
                 shell = subprocess.run(
-                    ["bash", "-c", f'source "{SHELL_LIB}"; platform_machine_setting GODOT'],
+                    ["bash", "-c", f'source "{SHELL_LIB}"; platform_machine_setting LD_LIBRARY_PATH'],
                     capture_output=True,
                     text=True,
                     env={**os.environ, "PATH": BASE_PATH},
@@ -114,7 +112,7 @@ ENV_KEY_NAMES = (
 
 
 class EnvironmentKeyTests(Environment):
-    """machine.env's environment keys: what a tool's processes get before Godot renders."""
+    """machine.env's environment keys: what a tool's processes get before anything draws."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -165,7 +163,7 @@ class EnvironmentKeyTests(Environment):
         )
 
     def test_an_unknown_key_does_nothing(self) -> None:
-        self.env_file.write_text("UNLISTED_KEY=1\nGODOT=/m/godot\n")
+        self.env_file.write_text("UNLISTED_KEY=1\n")
         self.assertEqual(self.exported_by_shell(), {})
         self.assertNotIn("UNLISTED_KEY", lib_platform.machine_environment())
 
@@ -200,67 +198,6 @@ class EnvironmentKeyTests(Environment):
                 self.env_file.write_text(text)
                 python = {k: v for k, v in lib_platform.machine_environment().items() if k in ENV_KEY_NAMES and v}
                 self.assertEqual(python, self.exported_by_shell())
-
-
-class GodotTests(Environment):
-    def shell_answer(self) -> str:
-        done = subprocess.run(
-            ["bash", "-c", f'source "{SHELL_LIB}"; platform_godot'],
-            capture_output=True,
-            text=True,
-            env={**os.environ, "PATH": BASE_PATH},
-            check=False,
-        )
-        return done.stdout.strip()
-
-    def test_macos_defaults_to_the_application_bundle(self) -> None:
-        os.environ["NAPPY_PLATFORM"] = "darwin"
-        self.assertEqual(lib_platform.godot_default(), MAC_GODOT)
-        self.assertEqual(lib_platform.godot_binary(), MAC_GODOT)
-
-    def test_the_environment_wins_over_machine_env_which_wins_over_the_default(self) -> None:
-        os.environ["NAPPY_PLATFORM"] = "darwin"
-        self.env_file.write_text("GODOT=/from/file\n")
-        self.assertEqual(lib_platform.godot_from_settings(), ("/from/file", str(self.env_file)))
-        self.assertEqual(lib_platform.godot_binary(), "/from/file")
-        os.environ["GODOT"] = "/from/env"
-        self.assertEqual(lib_platform.godot_from_settings(), ("/from/env", "GODOT"))
-        self.assertEqual(lib_platform.godot_binary(), "/from/env")
-
-    def test_linux_looks_on_path_then_in_local_bin_then_gives_the_bare_word(self) -> None:
-        path_dir, home = self.root / "bin", self.root / "home"
-        (home / ".local" / "bin").mkdir(parents=True)
-        path_dir.mkdir()
-        with mock.patch.dict(os.environ, {"HOME": str(home), "PATH": str(path_dir)}):
-            self.assertIsNone(lib_platform.godot_default())
-            self.assertEqual(lib_platform.godot_binary(), "godot")
-            local = home / ".local" / "bin" / "godot4"
-            local.write_text("#!/bin/sh\n")
-            local.chmod(0o755)
-            self.assertEqual(lib_platform.godot_default(), str(local))
-            on_path = path_dir / "godot"
-            on_path.write_text("#!/bin/sh\n")
-            on_path.chmod(0o755)
-            self.assertEqual(lib_platform.godot_default(), str(on_path))
-
-    def test_both_halves_give_the_same_binary(self) -> None:
-        for platform, text, env_godot in (
-            ("darwin", None, None),
-            ("darwin", "GODOT=~/g/Godot\n", None),
-            ("darwin", "GODOT=/from/file\n", "/from/env"),
-            ("linux", "GODOT='/q r/godot'\n", None),
-        ):
-            with self.subTest(platform=platform, text=text, env_godot=env_godot):
-                os.environ["NAPPY_PLATFORM"] = platform
-                if env_godot:
-                    os.environ["GODOT"] = env_godot
-                else:
-                    os.environ.pop("GODOT", None)
-                if text is None:
-                    self.env_file.unlink(missing_ok=True)
-                else:
-                    self.env_file.write_text(text)
-                self.assertEqual(lib_platform.godot_binary(), self.shell_answer())
 
 
 class MemoryTests(Environment):

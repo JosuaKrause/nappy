@@ -4,22 +4,18 @@
 # script of its own -- `source` it:
 #
 #   source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
-#   GODOT="$(platform_godot)"
+#   platform_disk_free_mb .
 #
 # **macOS keeps exactly the answers it always had.** Linux gets the equivalents. A host that is
 # neither (a BSD) is answered as Linux, which is what every `case` in tools/ did before this file.
-# tools/lib_platform.py is the Python half, for the few answers a Python tool needs (the Godot
-# binary, the environment a process it starts gets, the memory pressure of tools/machine-quiet.py);
+# tools/lib_platform.py is the Python half, for the few answers a Python tool needs (the
+# environment a process it starts gets, the memory pressure of tools/machine-quiet.py);
 # tools/test_lib_platform.py checks that the two read machine.env alike.
 #
 # What it answers:
 #
 #   platform_name                    darwin, or linux
-#   platform_godot                   the Godot binary: $GODOT, else machine.env's GODOT, else the
-#                                    platform's own default (below)
-#   platform_godot_default           that default alone
-#   platform_godot_data_dir          where Godot keeps its data (export templates, app_userdata)
-#   platform_user_data_base          the folder a custom user:// folder is made in
+#   platform_user_data_base          where programs keep a person's data
 #   platform_machine_setting KEY     one key of machine.env (below), failing when it is not set
 #   platform_export_machine_env      exports each environment key machine.env sets (below); sourcing
 #                                    this file calls it, so a tool needs no call of its own
@@ -34,7 +30,7 @@
 #   platform_ancestor_pid NAME       the nearest ancestor process whose command is NAME
 #   platform_disk_free_mb PATH       the space free on the volume holding PATH, MiB
 #
-# **The one per-machine file.** What cannot be derived (where this machine's Godot is installed)
+# **The one per-machine file.** What cannot be derived (which driver this machine's graphics need)
 # is read from one optional, untracked file, never committed:
 #
 #   $NAPPY_MACHINE_ENV, else ${XDG_CONFIG_HOME:-$HOME/.config}/nappy/machine.env
@@ -42,25 +38,20 @@
 # Plain `KEY=value` lines, `#` comments, an optional `export `, a value in single or double
 # quotes or bare (the rest of the line, no trailing comment), a leading `~/` or `$HOME/` expanded,
 # the last assignment of a key wins. It is parsed, never sourced, so a line that is not an
-# assignment of a key below does nothing. The keys it reads (PLATFORM_MACHINE_KEYS):
-#
-#   GODOT    the path of the Godot binary (what `GODOT=/path tools/check.sh` says per run)
-#
-# and the environment keys (PLATFORM_ENV_KEYS), which a machine may need before Godot renders on
-# its graphics hardware: a driver choice, a library path. Sourcing this file exports each of them
+# assignment of a key below does nothing. The keys it reads
+# (PLATFORM_ENV_KEYS) are environment variables a machine may need before a browser draws on its graphics
+# hardware: a driver choice, a library path. Sourcing this file exports each of them
 # that machine.env sets, so every process a tool starts has them:
 #
 #   GALLIUM_DRIVER, LD_LIBRARY_PATH, MESA_D3D12_DEFAULT_ADAPTER_NAME, MESA_LOADER_DRIVER_OVERRIDE,
 #   LIBGL_ALWAYS_SOFTWARE
 #
-# A variable a person sets in the environment wins over the file, and the file over the default;
-# for an environment key, "sets" means a non-empty value. Each machine keeps its own file, so the
+# A variable a person sets in the environment, to a value that is not empty, wins over the file. Each machine keeps its own file, so the
 # values one machine needs stay on it. A file looks like:
 #
-#   GODOT=~/godot/Godot_v4.7.2-stable_linux.x86_64
 #   LIBGL_ALWAYS_SOFTWARE=1
 #
-# A tool that starts Godot sources this file (a shell tool) or takes `lib_platform.machine_environment()`
+# A tool that starts a browser sources this file (a shell tool) or takes `lib_platform.machine_environment()`
 # as the `env` of the process it starts (a Python tool).
 #
 # Environment for tests and for faking another platform: NAPPY_PLATFORM (darwin, or anything else
@@ -69,8 +60,6 @@
 # Bash 3.2-safe, like the rest of tools/.
 
 PLATFORM_ENV_KEYS="GALLIUM_DRIVER LD_LIBRARY_PATH MESA_D3D12_DEFAULT_ADAPTER_NAME MESA_LOADER_DRIVER_OVERRIDE LIBGL_ALWAYS_SOFTWARE"
-PLATFORM_MACHINE_KEYS="GODOT $PLATFORM_ENV_KEYS"
-PLATFORM_DARWIN_GODOT="/Applications/Godot.app/Contents/MacOS/Godot"
 
 platform_name() {
     case "${NAPPY_PLATFORM:-$(uname -s 2>/dev/null)}" in
@@ -86,9 +75,9 @@ platform_machine_env_file() {
 # The value machine.env gives KEY, or exit 1 when the file or the key is not there.
 platform_machine_setting() {
     local key="$1" file line value found=""
-    case " $PLATFORM_MACHINE_KEYS " in
+    case " $PLATFORM_ENV_KEYS " in
         *" $key "*) ;;
-        *) echo "lib_platform: machine.env holds no key $key (it reads: $PLATFORM_MACHINE_KEYS)" >&2; return 2 ;;
+        *) echo "lib_platform: machine.env holds no key $key (it reads: $PLATFORM_ENV_KEYS)" >&2; return 2 ;;
     esac
     file="$(platform_machine_env_file)"
     [[ -f "$file" ]] || return 1
@@ -125,48 +114,6 @@ platform_export_machine_env() {
     return 0
 }
 platform_export_machine_env
-
-# macOS: the application bundle, whether or not it is installed. Linux: godot, godot4 or Godot on
-# PATH, else one in ~/.local/bin, else the bare word godot, which the tool's own "not found" names.
-platform_godot_default() {
-    local name found
-    if [[ "$(platform_name)" == darwin ]]; then
-        printf '%s\n' "$PLATFORM_DARWIN_GODOT"
-        return 0
-    fi
-    for name in godot godot4 Godot; do
-        if found="$(command -v "$name" 2>/dev/null)" && [[ -n "$found" ]]; then
-            printf '%s\n' "$found"
-            return 0
-        fi
-    done
-    for name in godot godot4 Godot; do
-        if [[ -x "$HOME/.local/bin/$name" ]]; then
-            printf '%s\n' "$HOME/.local/bin/$name"
-            return 0
-        fi
-    done
-    printf '%s\n' godot
-}
-
-platform_godot() {
-    local value
-    if [[ -n "${GODOT:-}" ]]; then
-        printf '%s\n' "$GODOT"
-    elif value="$(platform_machine_setting GODOT)"; then
-        printf '%s\n' "$value"
-    else
-        platform_godot_default
-    fi
-}
-
-platform_godot_data_dir() {
-    if [[ "$(platform_name)" == darwin ]]; then
-        printf '%s\n' "$HOME/Library/Application Support/Godot"
-    else
-        printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/godot"
-    fi
-}
 
 platform_user_data_base() {
     if [[ "$(platform_name)" == darwin ]]; then

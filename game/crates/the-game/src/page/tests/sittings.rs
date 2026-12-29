@@ -242,7 +242,7 @@ fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
             channel: BuildInfo::RELEASE,
             ..BUILD
         };
-        let gate = Gate::of(true, &config, &build, true);
+        let gate = Gate::of(&config, &build, true);
         // The old game has no other save to look for, so the page under it is one that looks for none.
         page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
     }

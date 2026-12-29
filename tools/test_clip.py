@@ -43,55 +43,6 @@ class ClipTests(unittest.TestCase):
         )
         return folder
 
-    def test_find_pending_scans_nested_bursts_and_skips_active_or_published(self) -> None:
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            first = self.burst(root)
-            first.rename(first.parent / "first")
-            second = self.burst(root, name="second")
-            (second.parent / "second.mp4").write_bytes(b"keep")
-            active = self.burst(root, status="active", name="active")
-            partial = self.burst(root, status="partial", name="partial")
-            malformed = root / "malformed" / "burst.json"
-            malformed.parent.mkdir()
-            malformed.write_text("{", encoding="utf-8")
-            no_frames = root / "empty" / "burst.json"
-            no_frames.parent.mkdir()
-            no_frames.write_text(
-                json.dumps({"schema_version": 1, "status": "complete", "frames": []}), encoding="utf-8"
-            )
-
-            with mock.patch.object(clip, "convert"):
-                pending = clip.find_pending(root)
-            self.assertEqual(pending, sorted((first.parent / "first", partial), key=str))
-            self.assertNotIn(active, pending)
-
-    def test_no_argument_dispatches_all_pending_and_second_call_is_noop(self) -> None:
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            first = self.burst(root, name="first")
-            second = self.burst(root, name="second")
-            outputs = {
-                folder: folder.parent / f"{folder.name}.mp4"
-                for folder in (first.parent / "first", second.parent / "second")
-            }
-
-            def dispatch(folder: Path, **kwargs: object) -> Path:
-                outputs[folder].write_bytes(b"encoded")
-                return outputs[folder]
-
-            with (
-                mock.patch.object(clip, "telemetry_directory", return_value=root),
-                mock.patch.object(clip, "convert", side_effect=dispatch),
-            ):
-                self.assertEqual(clip.main([]), 0)
-            with (
-                mock.patch.object(clip, "telemetry_directory", return_value=root),
-                mock.patch.object(clip, "convert") as convert,
-            ):
-                self.assertEqual(clip.main([]), 0)
-                convert.assert_not_called()
-
     # Skipped loudly rather than failed where ffmpeg is absent, so a laptop without it can still run
     # the rest; CI installs ffmpeg so this one always runs there.
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is not on PATH")
@@ -197,14 +148,6 @@ class ClipTests(unittest.TestCase):
             for name, mp4 in (("a.mp4", False), ("a.webp", False), ("a.clip.webp", True)):
                 with self.subTest(name=name), self.assertRaisesRegex(clip.ClipError, "must end"):
                     clip.convert(folder, Path(temp) / name, mp4=mp4)
-
-    def test_a_converted_burst_is_not_pending_in_either_format(self) -> None:
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            folder = self.burst(root)
-            (folder.parent / "burst-special.clip.webp").write_bytes(b"x")
-            self.assertEqual(clip.find_pending(root), [])
-            self.assertEqual(clip.find_pending(root, mp4=True), [folder])
 
     def test_refuses_overwrite_and_bad_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

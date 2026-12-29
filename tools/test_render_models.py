@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of tools/render_models.py's table and its command line. No Blender and no Godot runs."""
+"""Tests of tools/render_models.py's table and its command line. No Blender runs."""
 
 from __future__ import annotations
 
