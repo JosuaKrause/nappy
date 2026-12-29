@@ -20,6 +20,8 @@ description: Create, revise and visually review the repository's SVG game graphi
   again (**illustrated-png**).
 - **Look before designing**: the existing SVG, a rendered image of it, and its binding in
   `docs/GRAPHICS.md`.
+- **An approved drawing is not redrawn unasked**, and one that is changed is shown beside the approved one
+  (inbox #3062 in amber-hedgehog; **playtest-feedback**, "What is approved stays as it is").
 - **World position, visible bounds and collision are three things.** Art never repairs physics.
 - **Whoever lives moves, and some things that do not** (**illustrated-png**, "Whoever lives moves").
 - **A side view and an end view are separate drawings**; rotating one does not make the other.

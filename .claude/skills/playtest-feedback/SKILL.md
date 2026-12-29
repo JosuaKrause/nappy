@@ -13,6 +13,7 @@ description: How to handle playtest feedback and design decisions — write it d
 - **What the player says of a model goes into that model's work item**, under `## What the player said of it`, and the item is read whole before work on the model starts, goes on or is shown.
 - **A mechanism the player did not name is filed under "Proposed, not asked for:"**, and each sentence about their ask is a marked quote or a `Read as:`.
 - **Nothing the player asked for is dropped, narrowed, parked or reinterpreted before they are asked, on the board.**
+- **What the player has approved is not changed unasked, and a change to it is shown beside the approved one** (inbox #3062 in amber-hedgehog).
 - **For now, a choice the player's words leave open is built on the orchestrator's pick and named open to their overturn, not asked first** (inbox #1831 in dotted-raven): they judge it by playing.
 - **A parked option comes back as a question, never as a plan.**
 - **A bug that does not reproduce here stays open.**
@@ -238,6 +239,15 @@ When a decision **is** overturned with agreement, the note says so in the player
 `asked for X · overturned to Y on <date>, because Z`. A status line that cannot name who agreed is a
 silent overturn that has not been noticed yet.
 
+## What is approved stays as it is
+
+**A picture, a sound or a thing the player has said yes to is not changed unasked** (inbox #3062 in
+amber-hedgehog), not to match a new reference, a new rule or the rest of its set either. A later word that sets a rule for
+the whole set is met in what is still open; whether it reaches what is approved is asked.
+
+**Where it is changed, both versions are put up together**, the approved one and the new one, each named, with
+what is different in a line (inbox #3062 in amber-hedgehog). The approved one holds until the player chooses the new one.
+
 ## A choice the words leave open is built, for now, not asked
 
 **For now, a design or a build whose choice the player's words do not settle is built on the orchestrator's pick, and the player judges it by playing** (inbox #1831 in dotted-raven). The brief, the pull request's description and the record name each such pick as open to their overturn and say which words were read for it, so the playtest can reverse it cheaply. It holds while the player asks for it. It does not reach the section above, and does not decide whether work nobody asked for is built: a pick that would drop, narrow, park or reinterpret what they asked for is still asked first, and a choice whose undoing is very costly (the class a blocking board question names, **board**) goes to the board (**board**, "Build first, ask only where building cannot").
@@ -294,6 +304,11 @@ corrects them. The citation is the player's word each one extends:
   models is split, the section's name and form, that it narrows inbox #1387 in mossy-bunny for a
   model with an open item, that the record takes the section over with an answer to each sentence,
   and that a later item starts with it again.
+- **How far "approved stays" reaches** ("What is approved stays as it is"): the player's words are that
+  what is approved is normally not changed and that a change shows both versions (inbox #3062 in
+  amber-hedgehog), said of drawings. That it holds for a sound and any other thing, that a rule for the whole
+  set does not reach what is approved without a question, and that the approved one holds until they choose are
+  the filer's readings.
 - **Where a set-aside idea is kept** ("A parked option comes back as a question, never as a
   plan"): in a record with a name of its own under `docs/decisions/`, never one named after an
   entry, which the entry it was weighed for names (curly-moose #829, #831).
