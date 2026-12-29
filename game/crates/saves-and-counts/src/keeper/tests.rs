@@ -20,7 +20,7 @@ fn candidate() -> BuildInfo {
     }
 }
 
-/// A page that is not published, as `/rc/next/` is.
+/// A page that is not published.
 fn tried_out() -> BuildInfo {
     BuildInfo {
         channel: "next",

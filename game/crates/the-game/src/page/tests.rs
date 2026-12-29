@@ -234,8 +234,7 @@ impl Desk {
         )
     }
 
-    /// The page as it will stand once the new game has taken the old one's place, in a browser that may have kept
-    /// something.
+    /// The released page, in a browser that may have kept something.
     fn open_switched(browser: Browser, query: &str) -> (Page, Self) {
         Self::open_published(browser, query, BuildInfo::RELEASE, true)
     }

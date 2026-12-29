@@ -1,0 +1,111 @@
+# The release the root served before this one stays built, so that a going back (one line in
+# tools/root-release.txt) does not wait for a build. Every push to `main` reads that release's build from
+# the cache the deploys saved it in, and GitHub drops what nothing has read for 7 days, and sooner while the
+# repository's 10 GB are full; where it is gone, it is built from the tag with the tag's own recipe and cached under the deploy's own key. Which
+# release it is comes from the file's history (`tools/release-tags.py site`), and there is none while the
+# file never named another. Nothing is published here.
+name: keep-release-before
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# **A workflow of its own, so that it never makes a deploy wait**: a build of a tag of the game in Godot
+# takes long, and deploys run one at a time, each until the last of its jobs has ended. One of these runs
+# at a time and the newest waits behind it; none is cancelled, so a long build comes to its end.
+concurrency:
+  group: keep-release-before
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      before: ${{ steps.site.outputs.before }}
+      before_commit: ${{ steps.site.outputs.before_commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Read which release the root served before this one
+        id: site
+        shell: bash
+        run: |
+          set -euo pipefail
+          answer="$RUNNER_TEMP/site.txt"
+          uv run --quiet python tools/release-tags.py site --main "$GITHUB_SHA" > "$answer"
+          grep -E '^before(_commit)?=' "$answer" | tee -a "$GITHUB_OUTPUT"
+
+  build-before:
+    needs: plan
+    if: needs.plan.outputs.before != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      # An empty ref would check out the pushed commit, which is main, not the release before.
+      - name: Refuse an empty name
+        env:
+          TAG: ${{ needs.plan.outputs.before }}
+          TAG_COMMIT: ${{ needs.plan.outputs.before_commit }}
+        run: |
+          if [[ -z "$TAG" || -z "$TAG_COMMIT" ]]; then
+            echo "refusing: the plan named no tag, or no commit, for the release before" >&2
+            exit 1
+          fi
+
+      - name: Restore the tag's build
+        id: cached
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/site-release
+          key: site-release-${{ needs.plan.outputs.before }}-${{ needs.plan.outputs.before_commit }}
+
+      # Same partial clone and sparse checkout as ci.yml's jobs: nothing a page is built from lies under
+      # docs/evidence/. docs/DECISIONS.md, M201, a CI job does not download the evidence.
+      - uses: actions/checkout@v7
+        if: steps.cached.outputs.cache-hit != 'true'
+        with:
+          ref: ${{ needs.plan.outputs.before_commit }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/
+
+      - name: Build the tag's page and verify it in Chrome
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: ./.github/actions/web-browser-check
+        with:
+          release-tag: ${{ needs.plan.outputs.before }}
+
+      - name: Keep browser verification evidence
+        if: always() && steps.cached.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: before-web-browser
+          path: ${{ runner.temp }}/browser-result
+          if-no-files-found: warn
+
+      - name: Set the build aside for the cache
+        if: steps.cached.outputs.cache-hit != 'true'
+        shell: bash
+        run: cp -R build/web "$RUNNER_TEMP/site-release"
+
+      - name: Cache the tag's build
+        if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/site-release
+          key: site-release-${{ needs.plan.outputs.before }}-${{ needs.plan.outputs.before_commit }}
