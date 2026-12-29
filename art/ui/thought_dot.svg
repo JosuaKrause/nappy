@@ -1,0 +1,6 @@
+<!-- A trailing dot of the thought bubble's cloud, the one by the cloud.
+     Canvas 24x24, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 12 12" shape-rendering="geometricPrecision">
+  <circle cx="6" cy="6" r="5.6" fill="#1b1920"/>
+  <circle cx="6" cy="6" r="3.4" fill="#fbf9f2"/>
+</svg>

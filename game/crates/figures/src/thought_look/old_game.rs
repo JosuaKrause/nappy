@@ -127,6 +127,9 @@ fn the_old_game_draws_the_bubble_the_same() {
         let over = ThoughtOverHer {
             her: &her,
             thought: &thought,
+            // Such a picture's cloud stands over her wherever she is.
+            view: Rect::default(),
+            side: CloudSide::default(),
         };
         let mut list = DrawList::default();
         look.draw(&over, 1.0, &sheets, &mut list);

@@ -8,8 +8,10 @@ use paint::FakePictures;
 fn table() -> FakePictures {
     let signs = ThingSign::ALL.map(|sign| (sign.picture(), 88.0, 88.0));
     let others = [
-        (CLOUD_OF_ONE, 148.0, 160.0),
-        (CLOUD_OF_TWO, 228.0, 160.0),
+        (CLOUD_OF_ONE, 148.0, 134.0),
+        (CLOUD_OF_TWO, 228.0, 134.0),
+        (DOT, 24.0, 24.0),
+        (SMALL_DOT, 20.0, 20.0),
         (GO_ON, 72.0, 72.0),
         (TURN_BACK, 72.0, 72.0),
         (TAKE_THE_TURN, 72.0, 72.0),
@@ -73,11 +75,33 @@ fn her() -> HerSeen {
     }
 }
 
-/// What is laid: each picture's name, the box it is laid in before it is turned, how it is turned, and its tint.
+/// A picture of the game's size with her in its middle, who stands at (0, 0).
+fn around_her() -> Rect {
+    Rect::at(Vec2::new(-320.0, -180.0), Vec2::new(640.0, 360.0))
+}
+
+/// What is laid, but for the cloud's dots: each picture's name, the box it is laid in before it is turned, how it is turned, and its tint.
 fn laid(her: &HerSeen, thought: &ThoughtSeen) -> Vec<(String, Rect, Turn, Color)> {
+    let mut laid = laid_in(around_her(), CloudSide::Right, her, thought);
+    laid.retain(|one| one.0 != DOT && one.0 != SMALL_DOT);
+    laid
+}
+
+/// All that is laid in a picture that shows `view`.
+fn laid_in(
+    view: Rect,
+    side: CloudSide,
+    her: &HerSeen,
+    thought: &ThoughtSeen,
+) -> Vec<(String, Rect, Turn, Color)> {
     let pictures = table();
     let mut list = DrawList::default();
-    let over = ThoughtOverHer { her, thought };
+    let over = ThoughtOverHer {
+        her,
+        thought,
+        view,
+        side,
+    };
     ThoughtLook.draw(&over, 1.0, &pictures, &mut list);
     list.drawn()
         .iter()
@@ -116,15 +140,10 @@ fn a_sign_alone_stands_in_the_middle_of_the_small_cloud_at_half_its_drawings_siz
         let drawn = laid(&her(), &about(sign, None));
         assert_eq!(names(&drawn), [CLOUD_OF_ONE, sign.picture()]);
         let (cloud, sign) = (drawn[0].1, drawn[1].1);
-        // The cloud stands on its trailing dots, 50 px over where she stands.
-        assert_eq!(
-            (cloud.size, cloud.end().y()),
-            (Vec2::new(74.0, 80.0), -50.0)
-        );
+        assert_eq!(cloud.size, Vec2::new(74.0, 67.0));
         assert_eq!(cloud.center().x(), 0.0);
         assert_eq!(sign.size, Vec2::new(44.0, 44.0));
-        // The middle of the cloud's paper, as it is drawn.
-        assert_eq!(sign.center(), Vec2::new(0.0, cloud.position.y() + 33.5));
+        assert_eq!(sign.center(), cloud.center());
     }
 }
 
@@ -215,6 +234,86 @@ fn a_thing_with_no_sign_is_drawn_as_the_street_draws_it_beside_its_small_mark() 
     assert_eq!(laid(&her(), &small)[1].1.size, Vec2::new(15.0, 10.0));
 }
 
+/// How high her head reaches over where she stands, and how far she reaches to either side, in her pictures.
+const HER_HEAD: f64 = 46.0;
+const HER_SIDE: f64 = 10.0;
+
+/// With her higher and higher in the picture, as the camera leads her down the screen, the cloud stays whole in it and
+/// under the clock, never lies over her, moves without a jump, and its dots lead from it to her head.
+#[test]
+fn a_cloud_with_no_room_over_her_slides_down_beside_her() {
+    let her_box = Rect::at(
+        Vec2::new(-HER_SIDE, -HER_HEAD),
+        Vec2::new(2.0 * HER_SIDE, HER_HEAD),
+    );
+    // Her head is narrower than she is with her arms at the handle.
+    let her_head = her_box.grow_individual(-3.0, 0.0, -3.0, 0.0);
+    for (action, side) in [
+        (None, CloudSide::Right),
+        (Some(ActionSign::Look), CloudSide::Right),
+        (None, CloudSide::Left),
+        (Some(ActionSign::Look), CloudSide::Left),
+    ] {
+        let mut before: Option<Vec2> = None;
+        let mut last = Rect::default();
+        // From the middle of the picture to where the longest walk down leaves her, 78 px over it.
+        for quarter in 0..=4 * 78 {
+            let led = f64::from(quarter) / 4.0;
+            let mut view = around_her();
+            view.position += Vec2::new(0.0, led);
+            let drawn = laid_in(view, side, &her(), &about(ThingSign::Park, action));
+            let of = |name: &str| drawn.iter().find(|one| one.0 == name).expect("laid").1;
+            let cloud = of(if action.is_some() {
+                CLOUD_OF_TWO
+            } else {
+                CLOUD_OF_ONE
+            });
+            assert!(
+                cloud.position.y() >= view.position.y() + 22.0 - 1e-9,
+                "{led}: the clock"
+            );
+            // Its corners are round, so it is a little less than its box.
+            assert!(!cloud.grow(-3.0).intersects(her_box), "{led}: {cloud:?}");
+            let (dot, small) = (of(DOT), of(SMALL_DOT));
+            assert!(small.grow(-1.0).intersects(dot.grow(-1.0)) || led > 0.0);
+            assert!(!small.grow(-1.0).intersects(her_head), "{led}: {small:?}");
+            if let Some(before) = before {
+                assert!(cloud.center().distance_to(before) < 3.0, "{led}: a jump");
+            }
+            before = Some(cloud.center());
+            last = cloud;
+            if led == 0.0 {
+                assert_eq!(cloud.center().x(), 0.0, "over her");
+            }
+        }
+        let is_left = side == CloudSide::Left;
+        assert_eq!(last.end().x() < -HER_SIDE, is_left);
+        assert_eq!(last.position.x() > HER_SIDE, !is_left);
+    }
+}
+
+/// Behind her as she walks across, so that it covers neither the stroller nor what she walks to, unless there is no room.
+#[test]
+fn the_cloud_goes_to_the_side_she_comes_from() {
+    let mut her = her();
+    let view = around_her();
+    for (facing, side) in [
+        (Vec2::RIGHT, CloudSide::Left),
+        (Vec2::LEFT, CloudSide::Right),
+        (Vec2::DOWN, CloudSide::Right),
+        (Vec2::UP, CloudSide::Right),
+    ] {
+        her.facing = facing;
+        assert_eq!(CloudSide::for_her(&her, view), side, "{facing:?}");
+    }
+    // At the city's right edge, where the pause button is.
+    (her.facing, her.place) = (Vec2::DOWN, Vec2::new(200.0, 0.0));
+    assert_eq!(CloudSide::for_her(&her, view), CloudSide::Left);
+    // And at its left one, under the meters.
+    (her.facing, her.place) = (Vec2::RIGHT, Vec2::new(-150.0, 0.0));
+    assert_eq!(CloudSide::for_her(&her, view), CloudSide::Right);
+}
+
 #[test]
 fn it_leaves_by_fading_goes_dark_with_her_and_is_not_over_who_is_not_shown() {
     let mut faded = about(ThingSign::Dog, Some(ActionSign::GoOn(Cell::UP)));
@@ -245,14 +344,16 @@ fn between_two_steps_the_bubble_is_over_where_she_is_drawn() {
     let over = ThoughtOverHer {
         her: &her,
         thought: &thought,
+        view: around_her(),
+        side: CloudSide::Right,
     };
     ThoughtLook.draw(&over, 0.5, &pictures, &mut list);
     let Shape::Picture { on, .. } = list.drawn()[0].what else {
         panic!("the cloud");
     };
-    // The cloud's lower edge has its middle 50 px over her, who is halfway, at (5, 110).
-    let foot = on.position + Vec2::new(on.size.x() / 2.0, on.size.y());
-    assert_eq!(foot, Vec2::new(5.0, 60.0));
+    // The lowest dot is right over her, who is halfway, at (5, 110).
+    assert_eq!(on.center().x(), 5.0);
+    assert!(on.end().y() < 110.0 - HER_HEAD);
     assert!(list.drawn().iter().all(|drawn| drawn.feet == 110.0));
 }
 

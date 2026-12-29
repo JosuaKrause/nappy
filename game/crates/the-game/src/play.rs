@@ -20,7 +20,7 @@ use day_flow::{
     StepOut, TheLoss, finish_day, what_ended_the_day,
 };
 use facts::{CityNow, RunState, WorldMap};
-use figures::ThoughtOverHer;
+use figures::{CloudSide, ThoughtOverHer};
 use hints::HintWatch;
 use paint::{
     DrawList, Drawn, HaloNow, Harbor, Layer, Look, PictureNow, Pictures, Shape, SheetId, Shine,
@@ -231,6 +231,8 @@ pub struct Play {
     halo: screens::ExcitementHalo,
     /// What she thinks. One for the whole run, since what it has taught her is counted there.
     hints: HintWatch,
+    /// Beside her or not, the side its cloud goes to: chosen as it goes up.
+    cloud_side: CloudSide,
     /// The title stands, going to black included: she is not there yet.
     is_at_the_title: bool,
     /// She waits behind the title or her door: nothing of the day sees her yet.
@@ -398,6 +400,7 @@ impl Play {
             loss_behind: None,
             halo: screens::ExcitementHalo::default(),
             hints: HintWatch::new(),
+            cloud_side: CloudSide::default(),
             still: None,
             is_at_the_title: plays.opens == Opens::AtTheTitle,
             stands_aside: !is_on_her_walk,
@@ -777,8 +780,15 @@ impl Play {
     /// [`StepPart::Hints`]. **Behind the title and at her door she thinks nothing**, though the order of a step has the part
     /// go on there: nobody walks yet.
     fn think(&mut self, delta: f64) {
-        if !self.stands_aside {
-            self.with_her_thoughts(|hints, around, her, says| hints.step(around, her, delta, says));
+        if self.stands_aside {
+            return;
+        }
+        let told_before = self.told.len();
+        self.with_her_thoughts(|hints, around, her, says| hints.step(around, her, delta, says));
+        let is_new = |told: &Told| matches!(told, Told::ThoughtPutUp(_));
+        if self.told[told_before..].iter().any(is_new) {
+            let picture = self.day.view().picture;
+            self.cloud_side = CloudSide::for_her(self.day.her.seen(), picture);
         }
     }
 
@@ -1014,7 +1024,12 @@ impl Play {
             let her = day.her.seen();
             made.her.draw(her, hers, &made.pictures, list);
             if let Some(thought) = self.hints.bubble() {
-                let over = ThoughtOverHer { her, thought };
+                let over = ThoughtOverHer {
+                    her,
+                    thought,
+                    view: list.now().view,
+                    side: self.cloud_side,
+                };
                 made.thought.draw(&over, hers, &made.pictures, list);
             }
         }
