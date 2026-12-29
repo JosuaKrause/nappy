@@ -1,0 +1,7 @@
+<!-- What is coming, on a plate beside the sign at the screen's edge: a robber, a knitted hat and a mask over the eyes and nothing else.
+     Canvas 76x80, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="80" viewBox="0 0 38 40" shape-rendering="geometricPrecision">
+  <rect x="1" y="1" width="36" height="38" rx="5.9" fill="#1b1920"/>
+  <rect x="3.2" y="3.2" width="31.6" height="33.6" rx="3.7" fill="#fbf9f2"/>
+  <path transform="translate(5.2 6) scale(1.15)" d="M1.4 9.4 H1.6 V8.2 C1.6 3 5.6 0 12 0 C18.4 0 22.4 3 22.4 8.2 V9.4 H22.6 A1.4 1.4 0 0 1 24 10.8 V12.4 A1.4 1.4 0 0 1 22.6 13.8 H1.4 A1.4 1.4 0 0 1 0 12.4 V10.8 A1.4 1.4 0 0 1 1.4 9.4 Z M0.6 17 C4 15.6 8.6 16 12 17.4 C15.4 16 20 15.6 23.4 17 C24 21.4 21.6 24.4 18 24.4 C15 24.4 13.6 22.2 12 21.6 C10.4 22.2 9 24.4 6 24.4 C2.4 24.4 0 21.4 0.6 17 Z M4.1 20.2 A2.5 1.7 0 1 1 9.1 20.2 A2.5 1.7 0 1 1 4.1 20.2 Z M14.9 20.2 A2.5 1.7 0 1 1 19.9 20.2 A2.5 1.7 0 1 1 14.9 20.2 Z" fill="#1b1920" fill-rule="evenodd"/>
+</svg>

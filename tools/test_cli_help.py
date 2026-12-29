@@ -42,6 +42,7 @@ ENTRY_POINTS = (
     "art-rulers.py",
     "clip.py",
     "evidence_picture.py",
+    "glance_sheet.py",
     "page-branch.py",
     "reference.py",
     "remove-checkerboard.py",

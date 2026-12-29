@@ -1,0 +1,49 @@
+<!-- The thought bubble's cloud round two signs, the thing's and the arrow's: paper-white in the near-black outline, on two trailing dots.
+     The signs' middle is (57, 33.5), the lower dot's foot (57, 80).
+     Canvas 228x160, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="160" viewBox="0 0 114 80" shape-rendering="geometricPrecision">
+  <g transform="translate(57.0 33.5)">
+  <rect x="-45.2" y="-23.2" width="90.4" height="46.4" fill="#1b1920"/>
+  <circle cx="-43.0" cy="-21" r="10.4" fill="#1b1920"/>
+  <circle cx="-28.7" cy="-21" r="11.8" fill="#1b1920"/>
+  <circle cx="-14.3" cy="-21" r="10.4" fill="#1b1920"/>
+  <circle cx="0.0" cy="-21" r="11.8" fill="#1b1920"/>
+  <circle cx="14.3" cy="-21" r="10.4" fill="#1b1920"/>
+  <circle cx="28.7" cy="-21" r="11.8" fill="#1b1920"/>
+  <circle cx="43" cy="-21.0" r="10.4" fill="#1b1920"/>
+  <circle cx="43" cy="-7.0" r="11.8" fill="#1b1920"/>
+  <circle cx="43" cy="7.0" r="10.4" fill="#1b1920"/>
+  <circle cx="43.0" cy="21" r="11.8" fill="#1b1920"/>
+  <circle cx="28.7" cy="21" r="10.4" fill="#1b1920"/>
+  <circle cx="14.3" cy="21" r="11.8" fill="#1b1920"/>
+  <circle cx="-0.0" cy="21" r="10.4" fill="#1b1920"/>
+  <circle cx="-14.3" cy="21" r="11.8" fill="#1b1920"/>
+  <circle cx="-28.7" cy="21" r="10.4" fill="#1b1920"/>
+  <circle cx="-43" cy="21.0" r="11.8" fill="#1b1920"/>
+  <circle cx="-43" cy="7.0" r="10.4" fill="#1b1920"/>
+  <circle cx="-43" cy="-7.0" r="11.8" fill="#1b1920"/>
+  <circle cx="3.5" cy="35.4" r="5.6" fill="#1b1920"/>
+  <circle cx="0" cy="41.6" r="4.1" fill="#1b1920"/>
+  <rect x="-43" y="-21" width="86" height="42" fill="#fbf9f2"/>
+  <circle cx="-43.0" cy="-21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-28.7" cy="-21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="-14.3" cy="-21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="0.0" cy="-21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="14.3" cy="-21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="28.7" cy="-21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="43" cy="-21.0" r="8.2" fill="#fbf9f2"/>
+  <circle cx="43" cy="-7.0" r="9.6" fill="#fbf9f2"/>
+  <circle cx="43" cy="7.0" r="8.2" fill="#fbf9f2"/>
+  <circle cx="43.0" cy="21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="28.7" cy="21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="14.3" cy="21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="-0.0" cy="21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-14.3" cy="21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="-28.7" cy="21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-43" cy="21.0" r="9.6" fill="#fbf9f2"/>
+  <circle cx="-43" cy="7.0" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-43" cy="-7.0" r="9.6" fill="#fbf9f2"/>
+  <circle cx="3.5" cy="35.4" r="3.4" fill="#fbf9f2"/>
+  <circle cx="0" cy="41.6" r="1.9" fill="#fbf9f2"/>
+  </g>
+</svg>

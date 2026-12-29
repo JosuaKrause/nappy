@@ -366,6 +366,15 @@ came by; pressed from a junction box (every road closure's barrier stands agains
 along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
 the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes, and no other sign is blue.
 
+### A small picture is judged small and blurred
+
+**Every small cue, a bubble's picture, a badge, a mark, an icon, is judged as a glance on a small screen gives it, never by its sharp
+picture alone** (inbox #3053 and #3056 in mossy-elk): scaled down to the pixels of the smallest phone, and blurred, alone on a light and on a
+dark ground. What does not read in both is drawn again, with fewer and heavier parts. `tools/glance_sheet.py` lays the
+three out beside each other; its header says how small and how blurred. In practice, at the size a bubble has: a shape or
+a gap under 3 world px wide is lost, a line of its own under 2 turns gray, lines beside each other run into one gray, and **an action laid on its thing
+is lost with it, so it stands beside the thing with paper round it** (inbox #3053 in mossy-elk).
+
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
 wins it, so a second one inside a cloud would be a second exclamation that means something else.
@@ -588,6 +597,28 @@ picture and layout runs, and the engine's own data before any drawing — is
   the arrow laid over the pram); one picture on every street, a signalled crossing on the main road
   included (the alternative is the main road's own dotted crossing in its bubble); and the stripes
   laid the way the street runs on the screen (the alternative is one layout on every street).
+
+- **The bubbles as street signs, drawn and not yet in the game** (the entry leafy-chipmunk): street signs are the style and
+  their rules hold, a red rim for danger and what to avoid, blue for what is good, and an arrow is an arrow sign of its own
+  beside the thing's (inbox #3056 in mossy-elk); brown is a place of interest, as the US manual of road signs has it. A figure's symbol (which it is, its stance, how it is
+  simplified) is looked up in the table of German signs, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
+  or of US ones, https://en.wikipedia.org/wiki/Road_signs_in_the_United_States, and **its real outline is taken over from a file marked public
+  domain, never drawn by eye or from memory** (inbox #3062; `take_over.py` beside `draw.py` does it); only what the size or a rule of the set needs is changed, and the
+  README there says what and why, and which symbols have no reference. The style and the colors stay the set's own, since the player's references are meant for
+  the symbols (inbox #3062). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
+  widths** (inbox #3062), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`:
+  **inside a sign there are two widths, the finer for details** (a leash, a bark, an arc of sound), since a line that is too thick spoils a good
+  picture (inbox #3062); that the finer one is 2 world px, the thinnest that keeps its darkness on the smallest phone, is the builder's (`measure.py` there);
+  a good place to go to (the park, home, the crosswalk, an open door) is a blue square. **Straight sound strokes say that somebody or
+  something shouts or barks, a clear source; arcs say general noise** (inbox #3062). **At the screen's edge a yellow warning sign with an exclamation mark
+  is to say that something is coming**, on the street and in no cloud, or the badge as it is today, and either way what is coming is a pictogram and not the
+  game's own picture (inbox #3062). Which of the versions it is, in lines, solid or today's badge, is
+  open, and so is that the mark over her keeps its own meaning, *the clock on you has started*, beside it. The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
+  drawings are installed: *no "!", no caret and no ring in a bubble; the cloud is one and paper-white, and the signs in it
+  carry the color: red says keep away or shut, blue says what to do or where it is good to go, brown says a place worth a look.
+  No sound stroke stands up over a head, which reads as anger. A sign in the cloud is never drawn over a thing
+  in the street, and no cue over a thing takes a sign's shape.* The number of "A small picture is judged small and blurred"
+  (3 world px for a shape or a gap, 2 for a line) and that a plain light and a plain dark ground are looked at are the builder's.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the
