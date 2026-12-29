@@ -13,6 +13,9 @@ extends Node
 ## - `STEPS_RUN`: a file with a save, whose day is walked as the game walks it once a run was sent back to its checkpoint:
 ##   on what the save says and nothing else. A save that stands in the escape is taken up as the game goes on into it from a
 ##   won day 14, at the brief of its section. Without it a fresh run of the flags' seed.
+## - `STEPS_MOMENTS`: a path beside which `game/recordings/moments/count.gd` writes which moments the walk comes to, where that is
+##   asked for. `STEPS_MOMENTS_AFTER`: what it wrote as `.stands.json` of the walk before, for a walk on its run.
+## - `STEPS_THEN`, `STEPS_THEN_FROM`: keys that take over from the rig that walks her (`heard/keys.gd`).
 ## - `STEPS_PAST`: past how many screens the walk goes on: that of a section of the escape that was lost, whose continue
 ##   tries it again.
 ##
@@ -41,6 +44,8 @@ const Blocked := preload("res://game/recordings/steps/heard/blocked.gd")
 const Listeners := preload("res://game/recordings/steps/heard/listeners.gd")
 const Canvas := preload("res://game/recordings/steps/heard/canvas.gd")
 const Rig := preload("res://game/recordings/steps/heard/rig.gd")
+const Walker := preload("res://game/recordings/steps/heard/walker.gd")
+const Counter := preload("res://game/recordings/moments/count.gd")
 const NOTES_WHAT_IS_GIVEN := "NotesWhatIsGiven"
 ## The generators that draw at dawn alone, by their holder: what they drew is in the recordings of the cities.
 const OF_DAWN: Array[String] = ["_rng of park_layout.gd"]
@@ -107,9 +112,12 @@ class InItsTurn extends Node:
 ## lines are laid out as the real log lays them, and kept only where somebody asks for them.
 class SilentLog extends "res://tests/recording_log.gd":
 	var keeps := false
+	var tell := Callable()
 
 	## Overrides Telemetry.note.
 	func note(kind: String, text: String) -> void:
+		if tell.is_valid():
+			tell.call(kind, text)
 		if keeps:
 			lines.append("%6.1f  %-8s %s" % [clock(), kind, text])
 
@@ -141,6 +149,7 @@ func _ready() -> void:
 	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
 	_main.use_run_log(_silent)
 	_state = State.new(_main)
+	_count_the_moments()
 	if not _take_up_the_run(OS.get_environment("STEPS_RUN")):
 		_fail("no run could be read from %s" % OS.get_environment("STEPS_RUN"))
 		return
@@ -156,6 +165,8 @@ func _node_came(node: Node) -> void:
 	_state.node_came(node)
 	if node is RouteRig:
 		_put_on(node, Rig)
+	elif node is BuildingWalker:
+		_put_on(node, Walker)
 	if _alone:
 		return
 	Canvas.node_came(node)
@@ -170,6 +181,18 @@ func _node_came(node: Node) -> void:
 			var notes := InItsTurn.new(_note_what_is_given, false)
 			notes.name = NOTES_WHAT_IS_GIVEN
 			node.add_child(notes), CONNECT_ONE_SHOT)
+
+
+## Has the counter of moments look on, where somebody asked for it.
+func _count_the_moments() -> void:
+	var beside := OS.get_environment("STEPS_MOMENTS")
+	if beside.is_empty():
+		return
+	var counter := Counter.new()
+	counter.look_on(_main, beside, func() -> int: return _steps)
+	counter.goes_on_from(OS.get_environment("STEPS_MOMENTS_AFTER"))
+	_silent.tell = counter.hear_the_log
+	add_child(counter)
 
 
 ## Puts the run of a save where the game looks for one that goes on in a new boot. True without a save too.

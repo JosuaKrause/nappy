@@ -7,7 +7,8 @@
 # by the police stands there for ever.
 # `lost-in-the-ring` goes by a script of keys: she runs a little way from the robber the swing sends, who gives up, and stands
 # in the park until the police have taped it shut. A walk to somewhere would be caught by him or be out in time.
-# `--past N` at its head is the recorder's: a section of the escape that is lost is tried again, N times.
+# At its head stands what is the recorder's (`../steps/record.sh --help`): `--past N`, a section of the escape that is lost is
+# tried again, N times; `--then KEYS` with `--from N`, keys that take over from the rig.
 walk	city	after	how
 4242-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
 4242-day-02	4242	-	--seed 4242 --day 2 --route calm,home --invincible
