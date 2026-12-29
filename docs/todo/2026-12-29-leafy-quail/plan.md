@@ -18,6 +18,10 @@ fails a sentence for the screen outside `rows`' `texts.rs` (section 12). And two
 put right: the order of a step (section 7), and that the baked sheets are in the repository (section 11). The new
 game's address is `/rc/next/`, and a save of the old game is tried at step 4 and not at step 1.
 
+**Where the plan stands:** steps 0 to 5 are built and `/rc/` plays the new game (the record sandy-bunny-teal-sparrow names what each left). Of step 6 the old
+code going is left, which is this entry, and the front address, which the player calls (polite-heron). Changes to how the new game plays no longer wait
+for it, so what sections 9, 13 and 14 say about nothing new before the switch is over.
+
 ## For the player
 
 **What happens.** The game is written again in Rust, without Godot, and put beside the game you have. It grows at an

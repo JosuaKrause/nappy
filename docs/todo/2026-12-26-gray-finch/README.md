@@ -10,7 +10,6 @@ after: 2026-12-25-sandy-bunny
 - The body at the trunk of the parks' trees goes, for her and for whoever else it stops, and no other standing tree gets one.
 - The trees stay where they stand, although the parks' were spaced to keep her way between their trunks: the note asks for the bodies to go, and not for the trees to be placed anew.
 - That she walks through a trunk drawn from its model looks wrong, and the picture is where that is solved, never a body.
-- It is built in the game in Rust, since the old one stands still in how it plays.
 
 **What it overturns:** the record striped-kestrel, which gave the parks' trees their body (inbox #2846 in gentle-sparrow) and measured that the street trees can have one too. Both games have the parks' bodies.
 

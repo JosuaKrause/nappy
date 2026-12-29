@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # woolly-heron — Test gaps the reviews of the excitement, spacing and event-view work found · filed 2026-11-23
+
+**It is about the old game** (suites of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **What this is.** Checks that no suite holds, found by the adversarial reviews of pull requests
 1662 and 1663 and not filed. No playtest note is behind it; the band, `later`, is the filer's

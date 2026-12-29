@@ -1,5 +1,4 @@
 priority: now
-after: 2026-12-25-sandy-bunny
 
 # teal-badger — The tutorial's direct way to the shown park is blocked · filed 2026-12-28
 
@@ -11,6 +10,14 @@ passed on as feedback from a playtester:
 > - the direct path to the shown park needs to be hard blocked off (crane/water break/tree/etc). the soft blocks in the other way can stay (there should be a softblock behind the player at the start so they don't immediately turn around) and softblocks at the corner. paths to other parks should come off the tutorial path only where it is safe / not confusing to a first time player. always assume a player will walk directly to what they see and not follow the path they were shown. so we need to hard block off that path so they can't even try
 
 (inbox #3053 in mossy-elk)
+
+**And of where an arrow points** (the playtest file is `docs/playtests/2026-12-29-breezy-llama.md`), direct quotes, in the order said:
+
+- "in the tutorial any location that indicates a new direction must not have an opening in that direction. imagine someone seeing the arrow and then just switching to go in that direction. the street should be blocked off so the player doesn't wander off"
+- "those can be soft closures like construction / vans etc. only the concave closures must be full closures so players don't walk on the street"
+- "yes that's what I mean by concave", of our reading that "concave" is the inner side of the way's bend.
+
+(inbox #3111 in breezy-llama)
 
 **Read as** (the filer's reading, not the player's words, open to their correction):
 
@@ -26,14 +33,15 @@ passed on as feedback from a playtester:
 - A way to another park leaves the tutorial's route only where a first-time player is not misled by
   it.
 - The tutorial is laid out for a player who walks to what they see.
+- Wherever a thought on day 1 shows an arrow, to the other sidewalk as well as to turn, somebody who at once walks the way it points gets into no opening but the one it means. What leads off there is shut softly, something on each sidewalk and the road open; from house to house only on the inner side of the way's bend.
 
-**It needs a design before it is built**: it is structural, the geometry of the tutorial's ground and
-what is placed on it.
+**How it is built** is in [plan.md](plan.md): what shuts the straight way, what stands behind her, where the ways to other parks leave,
+and what was counted in 100 cities. The plan holds round-newt (the turn bubble comes as she crosses) too, which is built apart and first.
 
-**The band `now`** is the note being one from playing. It waits for the game in Rust (sandy-bunny):
-it changes how the game plays, and the old game stands still in how it plays (inbox #2897 in
-calm-ibis).
+**Its picks are ours,** but for the corners, where the player has said what is shut and how (the words above, inbox #3111 in breezy-llama). Of the others they have seen all and named nothing against them, which is no yes: each is built and open to their overturn.
+
+**The band `now`** is the note being one from playing.
 
 **Items,** in order.
-1. [the-design-of-the-blocked-direct-way.md](the-design-of-the-blocked-direct-way.md)
-2. [the-direct-way-blocked-in-the-game.md](the-direct-way-blocked-in-the-game.md)
+1. [the-straight-way-is-shut.md](the-straight-way-is-shut.md)
+2. [the-block-behind-her.md](the-block-behind-her.md), after the first

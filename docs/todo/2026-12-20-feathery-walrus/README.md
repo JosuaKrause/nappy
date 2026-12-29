@@ -3,6 +3,8 @@ after: 2026-12-25-sandy-bunny
 
 # feathery-walrus — The shadow sheet is one eight-bit channel, on disk and in memory · filed 2026-12-20
 
+**In the game in Rust** the sheet is made by `tools/bake-without-godot/` and `tools/page-files.py` and put on the graphics card by `game/crates/shell/src/browser/card.rs`, which gives every sheet four channels; the files named below are the old game's.
+
 **The player's words** (the playtest file is `docs/playtests/2026-12-20-teal-ferret.md`, inbox #2485 in teal-ferret). Direct quotes, in the order they were said: "I think one lesson to learn is maybe creating a separate atlas for shadows and storing it as a 1bit texture?"; "2.3MB is not nothing. and shadows are only going to get worse as more entities are converted. single channel is a compromise but 1-bit would really be enough -- is that not supported?"; "what about on-disk storage?"; and, last, after the assistant measured that about 29 percent of the shadow sheet's non-empty pixels are partly transparent and that one bit makes each fully shadow or empty with hard, stepped edges once scaled up: "since you need partial transparency let's do one channel for both GPU and storage?".
 
 **Read as** (the assistant's reading, not the player's words):

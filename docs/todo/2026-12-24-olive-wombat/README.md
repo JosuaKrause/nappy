@@ -3,6 +3,8 @@ after: 2026-12-25-sandy-bunny
 
 # olive-wombat — On the phone the game lags and she jumps · filed 2026-12-24
 
+**It was said of the old game, and is asked of the game in Rust now.** On the player's phone that drew 82 pictures a second on day 5 with people and cars and no events (the record sandy-bunny-sandy-otter); a late day with everything in it is theirs to try (the review item sandy-bunny). It closes if that is smooth.
+
 **The player's words** (the playtest file is `docs/playtests/2026-12-24-grassy-pelican.md`), direct quotes, in the order said:
 
 - "The intro camera movement is very laggy on the phone now but then it gets better when the game starts but also later starts lagging again. Should I create a performance profile dump" (inbox #2808 in grassy-pelican).
@@ -17,5 +19,4 @@ after: 2026-12-25-sandy-bunny
 **The band `now`** is the note's.
 
 **Items.**
-1. [she-is-not-thrown-ahead.md](she-is-not-thrown-ahead.md)
-2. [the-later-day-runs-smoothly.md](the-later-day-runs-smoothly.md)
+1. [the-later-day-runs-smoothly.md](the-later-day-runs-smoothly.md)
