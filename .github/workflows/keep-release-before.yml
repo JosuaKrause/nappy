@@ -1,7 +1,7 @@
 # The release the root served before this one stays built, so that a going back (one line in
 # tools/root-release.txt) does not wait for a build. Every push to `main` reads that release's build from
-# the cache the deploys saved it in, and GitHub drops only what nothing has read for 7 days; where it is
-# gone, it is built from the tag with the tag's own recipe and cached under the deploy's own key. Which
+# the cache the deploys saved it in, and GitHub drops what nothing has read for 7 days, and sooner while the
+# repository's 10 GB are full; where it is gone, it is built from the tag with the tag's own recipe and cached under the deploy's own key. Which
 # release it is comes from the file's history (`tools/release-tags.py site`), and there is none while the
 # file never named another. Nothing is published here.
 name: keep-release-before

@@ -67,9 +67,9 @@ each is built once and reused at every push (the filer's proposal, sunny-hawk; t
 is rebuilding it each time). **The release the root served before this one stays built**: a workflow of its own,
 `.github/workflows/keep-release-before.yml`, reads it from the cache at every push to `main`, and
 builds it where it is gone, as `tools/root-release.txt`'s history names it, so that no deploy waits
-for it, since GitHub drops a cache nothing has read for 7 days and a going back should not wait for a
-build. A site no push has published for 7 days has lost its caches, and the next deploy builds them
-anew. `tools/release-tags.py site` names the tags: the release, the one before it and the old game's
+for it, since GitHub drops a cache nothing has read for 7 days, and sooner while the repository's 10 GB are
+full, and a going back should not wait for a build. A site no push has published for some days may have
+lost its caches, and the next deploy builds them anew. `tools/release-tags.py site` names the tags: the release, the one before it and the old game's
 with their commits, and `main` by `git describe` against the newest release reachable from it
 (`v0.29.3-27-gab12cd3`), the version its build names itself by. The root page forwards `?rc=1` to
 `rc/`, and `rc/next/` forwards to `rc/`, each with the query kept.

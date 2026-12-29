@@ -13,4 +13,4 @@ A part of step 6 of the plan of the move to Rust. The site's `/rc/` is the game 
 
 ## The way back
 
-The change is one commit on `main`, so taking it back is reverting that one, and it lands alone for that reason. Nothing it does writes into the old game's files, and the runs of the new game stay in the browser under names the old game does not read. **The constant alone is no way back**: a published page does not compile without it.
+The change is one commit on `main`, so taking it back is reverting that one, and it lands alone for that reason. Nothing it does writes into the old game's files, and the runs of the new game stay in the browser under names the old game does not read. Once #3074 has rewritten `releasing.md` and the verify skill, the revert keeps that pull request's words in the two. **The constant alone is no way back**: a published page does not compile without it.
