@@ -221,13 +221,11 @@ the kind is, what it holds, what to write instead and, where the tree has one, a
   each is made by running the code and keeping what came out, so it passes on the code that made it,
   fails on every change to that code or to anything the code reads, and is cured by recording again,
   which no reader can tell from a defect hidden; a restatement doubles the work of a change
-  (PLAYTEST-67). It says nothing about what the output is for. (The recorded walk of the route walk, the rig
-  that walks a planned route, stays, the one
-  recording kept by the player's choice: it is the only suite that notices a change in where events are placed, so it
-  is re-recorded when placement changes on purpose until another suite notices that, and a walk run only now and
-  then is no substitute, since it would be forgotten and never run; inbox #2491 in mossy-lark. No test of the
-  game re-records such a walk: `game/crates/rigs` holds only walks of the old game, which are given where the
-  events stand.) **Write the property the recording
+  (PLAYTEST-67). It says nothing about what the output is for. (A recorded walk of a planned route
+  stays, the one recording kept by the player's choice, until a test notices a change in where events are placed:
+  it is recorded again when placement changes on purpose, and a walk run only now and then is no substitute, since
+  it would be forgotten and never run; inbox #2491 in mossy-lark. The walks under `game/recordings/` hold where
+  events stand on their days, and no test is named as the one that notices it instead.) **Write the property the recording
   stood in for**: for a log, the lines the module under test writes for each event it handles and
   their order, leaving every other module's lines to its own suite; for a seed, the hand-drawn map
   built to the case, since a case that needs a seed to come out right is a case to mock ("Which map
@@ -276,7 +274,7 @@ the kind is, what it holds, what to write instead and, where the tree has one, a
 ## In Rust
 
 - **Where a module's tests stand, and what a part's tests may name, is rust's.** A test that uses only
-  what a crate makes public stands in the crate's `tests/`, and one that needs a second part belongs to
+  what a crate makes public stands in the crate's own folder of tests, and one that needs a second part belongs to
   the root, `the-game`.
 - **Two floats are compared with `==` where a recording is held to the bit**, and within a
   stated bound where the rule is about play.

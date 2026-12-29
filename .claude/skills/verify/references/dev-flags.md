@@ -4,7 +4,7 @@ Part of **verify**. Read it before planning a capture, a walk script or a rig ru
 the flags do to a run and which trap each one has. `game/crates/rows/src/dev_flags.rs` declares them
 and `README.md`'s "Dev flags" section documents them; this file is about using them to verify.
 
-`tools/game.sh serve` and `shot` take them and turn them into words of the page's address, and the words
+`tools/game.sh serve`, `shot` and `burst` take them and turn them into words of the page's address, and the words
 themselves are taken too (`day=6&seed=4711`). `--help` of each lists the flags it takes; one the page does
 not act on is refused by name (`NOT_YET` in `tools/game_run.py`), so a run is the one that was asked for.
 
@@ -12,7 +12,7 @@ not act on is refused by name (`NOT_YET` in `tools/game_run.py`), so a run is th
 are built around her, and the director only puts something in front of her while she is going
 somewhere.
 
-- **`--walk north|south|east|west`**, which `shot` alone takes, holds a direction down for the whole time.
+- **`--walk north|south|east|west`**, which `shot` and `burst` alone take, holds a direction down for the whole time.
   **From the doorstep, north goes nowhere**: the home is a notch two tiles deep, cut into the south edge of
   its lot, and the doorstep is the sidewalk tile just south of it, so walking north climbs the front step,
   reaches the door within a second and stands there for the rest of the run, and its log looks exactly like
@@ -28,8 +28,6 @@ somewhere.
   A malformed step fails the whole script.
 - **A walk script is blind**: a step that presses into a curb, a wall or a body holds her still while the
   script's clock runs on. The run log says where (`without moving`).
-- **A still's seconds are counted in the game's own steps**, from when she can walk, so a busy machine
-  walks her as far as a quiet one.
 - **`--seed N`** fixes the city, so a capture or a fault can be made again: every capture names it.
   **`--day N`** starts on a later day.
 - **`--daylight SHARE`** starts the day with that share of its light and clock left, so a capture at dusk
@@ -50,8 +48,8 @@ somewhere.
   middle of a tile, as the run log names a place.
 - **`--touch` and `RESOLUTION=WIDTHxHEIGHT`** make a phone's page and its shape.
 - **`--chargers` changes what the readout says and nothing else**: the rows keep their shipped timing.
-- **A key or a tap is pressed by `look.mjs --walk`** (`Escape`, `Space`, `Enter`, the debug view's keys,
-  `Tap@640@300`, each with its milliseconds); `shot` itself holds only the walking keys. The debug view's
+- **`--press KEY SECONDS`**, of `shot` and `burst`, presses `pause` or a key (`key:r`, `key:escape`, `key:enter`,
+  `key:space`) at that second. **A tap** is `look.mjs --walk`'s (`Tap@640@300`, with its milliseconds). The debug view's
   layers are `docs/TELEMETRY.md`, "The debug view".
 
 **Where a cue cannot be triggered on demand, relax its condition, look, and put it back.** The

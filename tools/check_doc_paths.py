@@ -49,9 +49,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FOLDERS = ("src", "tests", "tools", "docs", "art", "assets", "scenes", "scene-recipes", ".claude", ".github")
 TOP_DOCS = ("AGENTS.md", "CLAUDE.md", "README.md")
-# The rules for working here still name files of the game made with Godot, which are gone. The change that brings
-# their words up to date takes this list out with it, and from then on they are read like every other doc.
-WAITING = ("CLAUDE.md", ".claude/skills/")
 # History is allowed to say what was true then.
 SKIPPED_DOCS = ("docs/DECISIONS.md",)
 EXTENSIONS = (".gd", ".md", ".py", ".sh", ".tscn", ".json", ".svg")
@@ -183,11 +180,6 @@ def scope(root: Path) -> list[str]:
     return [rel for rel in (p.relative_to(root).as_posix() for p in found if p.is_file()) if in_scope(rel)]
 
 
-def waits(rel: str) -> bool:
-    """Whether the file at `rel` is one of the rules that still name the game made with Godot (`WAITING`)."""
-    return rel.startswith(WAITING)
-
-
 def check(root: Path, files: list[str] | None = None) -> list[str]:
     """Every failure in the checkout at `root`, in `files` (relative to it) or in the whole scope."""
     tree = Tree(root)
@@ -219,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
         for rel in missing:
             print(f"tools/check_doc_paths.py: no such file: {rel}", file=sys.stderr)
         return 2
-    failures = check(root, [rel for rel in args.files or scope(root) if not waits(rel)])
+    failures = check(root, args.files or None)
     for failure in failures:
         print(failure)
     if failures:

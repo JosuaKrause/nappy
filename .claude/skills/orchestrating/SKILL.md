@@ -390,10 +390,6 @@ per pull request holds. `references/writing-a-brief.md` says what each of those 
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
 
-**A brief for `game/` names the part, the contracts it is handed and the recording it is held to**, where
-there is one, and **rust** among the skills. A part's builder changes no contract: the contracts' keeper
-does.
-
 **A brief names its work items on a line of its own** (inbox #2788 in olive-lemur):
 `Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md`. `.claude/hooks/project-rules.sh` refuses
 every edit in the brief's worktree until the agent making it has read each whole, with the Read tool

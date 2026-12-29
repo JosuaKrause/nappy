@@ -59,13 +59,13 @@ it was told at spawn time.
 - **The layer its work belongs to**, and for a pull request that changes
   `tools/` or `game/` the ask for the architecture questions' answers (**pr-review**'s
   `references/architecture-questions.md`) in the report and the description.
-- **Which parts of the local run the change owes** (**verify**, "What runs where"). An agent left to judge it will run the whole thing to be safe. A change that is large
-  or touches many files does not owe more by its size, and a local full run is a
-  wait long enough to go to the background, which notifies the orchestrating session and the player
+- **Which parts of the local run the change owes** (**verify**, "What runs where"). An agent left to judge it
+  will run the whole thing to be safe. A change that is large or touches many files does not owe more by
+  its size, and a local full run is a wait long enough to go to the background, which notifies the orchestrating session and the player
   (inbox #870 in minty-dolphin). A brief copied from an earlier one is checked for this line, not
   inherited.
 - **Whether the evidence is a still or a burst.** Anything about motion — a turn, a gait, a wing
-  beat, a shadow rotating — is a burst (no command of the game writes one yet: see **verify** and
+  beat, a shadow rotating — is a burst (`tools/game.sh burst`: see **verify** and
   **session-captures**), and an agent told to take a screenshot of motion
   will spend its budget on stills that land beside the moment. The format and size of either, and
   whether it goes on the page of pictures' branch, are **session-captures**', not the brief's.

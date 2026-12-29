@@ -5,10 +5,12 @@ Part of **verify**. Read it before planning a capture or a measurement, and when
 ## How a picture is taken
 
 `tools/game.sh shot OUT.webp [seconds] [flags...]` builds the page where its code or pictures have changed,
-plays it in a headless Chrome and keeps one still (it needs Chrome and Node; `--help` has the rest). The page
-is drawn by software there.
+plays it in a headless Chrome and keeps one still; `tools/game.sh burst FOLDER [seconds] [flags...]` keeps a
+row of pictures, for `tools/clip.sh`. Both need Chrome and Node; `--help` has the rest. The page is drawn by
+software there. **Both step the game rather than time it**: a picture is of an exact step, counted from when she
+can walk, and the same words give the same picture however busy or slow the machine is.
 
-`game/crates/the-game/page/look.mjs` is what `shot` runs, and does more on a built page
+`game/crates/the-game/page/look.mjs` is what they run, and does more on a built page
 (`tools/game.sh page`): keys and taps held one after another (`--walk`), a still after each
 (`--each`) and before the walk (`--first`), the run log (`--log`), a phone (`--touch`, `--size`, `--ratio`),
 the start on a slow line (`--slow`) and what each long picture was busy with (`--long`). Its `--help` is the

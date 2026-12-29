@@ -24,7 +24,7 @@ log, which is read.
 
 ## No window on the player's screen
 
-`tools/game.sh shot` and the page's own scripts play the page in a headless Chrome, in a browser profile of
+`tools/game.sh shot`, `burst` and the page's own scripts play the page in a headless Chrome, in a browser profile of
 their own that is thrown away, so they open no window and reach nobody's save, and several may run at once,
 from different worktrees. `tools/game.sh serve --open` opens the player's browser, so an agent leaves
 `--open` out: a window that opens takes their screen, and one that loses focus may never close
@@ -40,6 +40,7 @@ tools/game.sh test crowd           # its tests alone
 ./tools/pycheck.sh                 # ruff, mypy and the unit tests for tools/*.py, if you touched one
 tools/cost-table.sh --check        # docs/COSTS.md against the rows, if a row or a constant moved
 tools/game.sh shot out.webp 3      # one still, 3 seconds after she can walk (--png: a PNG)
+tools/game.sh burst folder 3       # a folder of pictures of those 3 seconds, for tools/clip.sh
 tools/game.sh serve                # the page built and served, to play
 ```
 
@@ -60,9 +61,6 @@ reviewer reads in place of CI.
   which plants one break of each kind and has the check name it; `tools/ci-local.sh --only gates,hooks,cost-table,rust`
   where the pull request carries more than `game/`. A red one at GitHub is reproduced here with the same
   command, never by pushing to ask a question.
-- **A change that moves where anything is at a given moment** (her pace, the camera, the crowd, a
-  vehicle's size or arrival, what stands on a sidewalk or in a park, a scene recipe or what plays it):
-  `tools/game.sh scenes` too. No CI job plays a staged scene to its end, so this run is what holds their checks.
 - **A change to what the page does in a browser** (the shell, the root's page, `index.html`, what the page
   fetches): `tools/ci-local.sh --only page` too, which needs a Chrome (`--browser PATH`).
 - **Only the parts that read it, where nothing the game is made of changed** (a tool, a skill, a doc):
@@ -70,6 +68,8 @@ reviewer reads in place of CI.
 
 ## What the check holds and cannot see
 
+- **It plays every staged scene of `scene-recipes/` to its end** (the crate `scene-recipes`), so a change that
+  moves where anything is at a given moment can fail there; `tools/game.sh scenes <name>` plays one.
 - **It runs natively and unoptimized**: an overflow stops a test and passes silently on the page, and a
   fetch, a key, the store and WebGL are only on the page. `check` runs no browser.
 - **A comparison with a recording of the old game is made on the builders' Linux, not at GitHub**: the old
@@ -166,7 +166,7 @@ thing ran.
 
 **A green `check` says nothing about whether a *run* behaves.** A run writes an ordered log; if you changed
 anything the player experiences, **play a minute of it and read the log back**
-(`game/crates/the-game/page/look.mjs --query "telemetry=1" --walk ... --log`, or play it in `serve`). A meter
+(`game/crates/the-game/page/look.mjs --walk ... --log`, or play it in `serve`). A meter
 that climbs while its breakdown says nothing feeds it, or a line that calls a far thing "in reach", shows
 nowhere else.
 
@@ -202,9 +202,7 @@ committed with `git add --sparse <path>`.
 **A picture of a standing player is a picture of almost nothing**, since the crowd and the
 events are built around her while she is going somewhere: a capture walks (`--walk`), and from the
 doorstep north only climbs her front step to the door. **Evidence about anything that moves is a burst, not a
-still** (PLAYTEST-56; woolly-finch 16). No command writes a burst of the new game yet:
-`look.mjs --each` keeps a still after each entry of a walk, and motion is otherwise judged by eye, played in
-`serve`; a report says that no burst was taken. **Any capture whose timing is hard to hit adds
+still** (`tools/game.sh burst`; PLAYTEST-56; woolly-finch 16). **Any capture whose timing is hard to hit adds
 `--invincible`** (woolly-finch 17), unless it is meant to show a cost or a loss. `references/dev-flags.md`
 has the flags with their traps, and `references/captures.md` how a picture is taken and why one fails; read
 them before planning a capture or a walk.

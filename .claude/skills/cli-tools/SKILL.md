@@ -13,7 +13,7 @@ description: What every command-line entry point owes — help on --help and -h,
 
 **Everything reachable from a shell prints help and refuses what it does not understand**
 (M100-small-real-and-nobodys-every-command-line-entry-point-owes-help). That is every script in
-`tools/`, shell or Python, and the game's own dev-flag surface behind `tools/game.sh serve` and `shot`
+`tools/`, shell or Python, and the game's own dev-flag surface behind `tools/game.sh serve`, `shot` and `burst`
 and the page's address.
 
 Three obligations, each checked before the tool does anything else:
@@ -43,7 +43,7 @@ one that matches.
 `tools/*.sh` and `tools/*.py` entry point.
 
 **The dev-flag list is the game's, read live.** `game/crates/rows/src/dev_flags.rs` declares every flag
-and its arity in one table; `tools/game_run.py` reads it for `tools/game.sh serve` and `shot`, so a flag
+and its arity in one table; `tools/game_run.py` reads it for `tools/game.sh serve`, `shot` and `burst`, so a flag
 added to the game is accepted without a second edit and a flag the game does not know is rejected before
 any work starts. Which of those flags the page does nothing with is that script's `NOT_YET`: it refuses
 them, and a change that makes the root act on one takes its name out.
