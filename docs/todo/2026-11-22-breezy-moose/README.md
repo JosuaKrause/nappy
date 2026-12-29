@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # breezy-moose — The crowd asks the drawn view the same question the events ask · filed 2026-11-22
+
+**It is about the old game** (one question written twice in the old game's code), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 No player's words name this; it is the reviewer's follow-up in the recheck of [#1638](https://github.com/JosuaKrause/nappy/pull/1638#issuecomment-7085694378).
 

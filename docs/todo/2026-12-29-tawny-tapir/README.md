@@ -9,7 +9,7 @@ after: 2026-12-25-sandy-bunny
 
 **The player's words it goes against**, direct quotes: "I don't want any pop in" · "just to be clear objects don't spawn "at the edge of the screen" they spawn *offscreen*" (olive-hedgehog #598). **Read as** (the assistant's reading): nothing goes in her sight either. `docs/EVENTS.md`, "Going away", has it as a rule: "Nothing vanishes while you are looking at it."
 
-**The band `bug`** is the rule for a fault a refactor finds in code it carries over (inbox #1519 in breezy-magpie), not a word of the player's on this one. **It waits for the move to Rust** (sandy-bunny), since both games do it and are compared as they are: "Keep everything the same for the rewrite which makes it verifiable. After we switched over completely we can resume features etc" (amber-kestrel, "Keep everything the same").
+**The band `bug`** is the rule for a fault a refactor finds in code it carries over (inbox #1519 in breezy-magpie), not a word of the player's on this one. It is mended in the game in Rust alone.
 
 **Looked into, and right as they are:** the checkpoint's guard who stands at his hut once she has gone under the boom ("Or guards that pursue her should spawn at the huts", 2026-09-24, in `docs/EVENTS.md`); the man who gets out of a van or a patrol car and back in, until its door opens (pebbly-egret); the neighbor who goes in at a door or a hut; and a walker who makes room at once for a cyclist or a charging dog ("a charging dog doesn't care but a pedestrian doesn't want to get overrun", #884 in plaid-raven). A cat came in 1 px inside the picture's edge once, which nobody sees.
 

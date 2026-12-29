@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # brisk-beaver — Day 13's chalk mark frames cost 96 and 49 ms · filed 2026-11-25
+
+**It is about the old game** (what a frame of the old game costs), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **The ask.** None. The end remeasure set day 13's chalk marks beside minty-quail-sunny-owl's record: the frame on which she reads a mark that swaps a roadblock in costs 96.1 ms at the median (max 180.8) against 35 (max 41), and the frame that finds a roadblock costs 48.8 ms (max 384.1) against 4; the whole-city walk inside the swap is unchanged (36.4 ms median, 33 to 36 before), so something else on those frames grew. Swaps rose from 40 to 58 of 480 marks.
 
