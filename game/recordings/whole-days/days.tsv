@@ -2,8 +2,9 @@
 # days.py records them of the old game, plays them in the new one and compares them; README.md says what is held.
 # after: the walk whose run it begins on, as a page opened again begins on its save; `-` for a fresh run.
 # how: the old game's dev flags. `--tasks N`: the first N tasks are done as the day begins, so that the day's own is on offer.
-# `run-…` is one run from its first day to its last evening. Its day 12 leaves the mark alone: with the task done the police
-# shut her in the park, and a walk that cannot lose stands there for ever.
+# `run-…` is one run from its first day through the escape to the last screen, with every task of the resistance done. Its
+# day 12 settles the baby before the swing is touched, so that she has only to walk out: a walk that cannot lose and is shut in
+# by the police stands there for ever.
 # `--past N` at its head is the recorder's: a section of the escape that is lost is tried again, N times.
 walk	city	after	how
 4242-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
@@ -53,9 +54,11 @@ run-day-08	4242	run-day-07	--seed 4242 --route mark,task,calm,home --invincible
 run-day-09	4242	run-day-08	--seed 4242 --route mark,task,calm,home --invincible
 run-day-10	4242	run-day-09	--seed 4242 --route mark,task,calm,home --invincible
 run-day-11	4242	run-day-10	--seed 4242 --route mark,task,calm,home --invincible
-run-day-12	4242	run-day-11	--seed 4242 --route calm,home --invincible
+run-day-12	4242	run-day-11	--seed 4242 --route mark,calm,task,home --invincible
 run-day-13	4242	run-day-12	--seed 4242 --route mark,task,calm,home --invincible
 run-day-14	4242	run-day-13	--seed 4242 --route mark,task,calm,home --invincible
+run-escape-by-the-bridge	4242	run-day-14	--seed 4242 --route bridge --invincible
+run-escape-by-the-tunnel	4242	run-day-14	--seed 4242 --route tunnel --invincible
 escape-by-the-bridge	4242	-	--seed 4242 --start-escape --route bridge --invincible
 escape-by-the-tunnel	4242	-	--seed 4242 --start-escape --route tunnel --invincible
 escape-lost-in-the-building	4242	-	--past 1 --seed 4242 --start-escape --route tunnel --day-length 12

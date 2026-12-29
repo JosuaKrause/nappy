@@ -3,8 +3,8 @@
 use super::Walk;
 use crate::Book;
 use crate::session::whole;
-use base::{OrderedMap, StreetId, run_trace};
-use facts::{EventId, RoadClosure};
+use base::{Cell, OrderedMap, StreetId, run_trace};
+use facts::{Closed, EventId, RoadClosure};
 
 /// A line is written again once the distance has fallen to this share of the one written last.
 const CLOSER_FRACTION: f64 = 0.55;
@@ -58,11 +58,28 @@ impl Near {
     }
 }
 
+/// A barrier as it is told from the day's others: a closed street, or one side of a shut park, each of which is seen
+/// for itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Barrier {
+    Street(StreetId),
+    /// Where its strip begins, and whether it runs across: two sides of a park begin in the same corner.
+    SideOfAPark(Cell, bool),
+}
+
+impl Barrier {
+    fn of(closure: &RoadClosure) -> Self {
+        match closure.closed() {
+            Closed::Street(street) => Self::Street(street.key()),
+            Closed::Park(side) => Self::SideOfAPark(side.strip.position, side.outward.y != 0),
+        }
+    }
+}
+
 /// What she saw that is written once.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Sights {
-    /// The streets whose barrier has been seen, by their number; the one fenced park of a day has none.
-    seen_closures: Vec<Option<StreetId>>,
+    seen_closures: Vec<Barrier>,
     has_seen_the_mark: bool,
 }
 
@@ -78,8 +95,8 @@ impl Sights {
         };
         let here = walk.her.place;
         for closure in streets.closures() {
-            let street = closure.street_key();
-            if self.seen_closures.contains(&street) {
+            let barrier = Barrier::of(closure);
+            if self.seen_closures.contains(&barrier) {
                 continue;
             }
             let mouths = closure.mouth_centers(city.map);
@@ -90,7 +107,7 @@ impl Sights {
             let on = closure.street_words();
             let text = format!("saw the {name} on {on} from {}", walk.tile(here));
             book.note("closure", &text);
-            self.seen_closures.push(street);
+            self.seen_closures.push(barrier);
         }
     }
 
