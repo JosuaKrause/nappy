@@ -3,7 +3,7 @@
 //! `OLD_GAME_ANSWERS` names another folder of answers, the large set.
 //!
 //! **What is no longer compared**: the cases no bubble is drawn from any more, since a street sign has their place, by the
-//! player's word (inbox #3062): a picture with no sign beside it or the question mark, one with the arrow laid on it, one
+//! player's word (inbox #3062 in amber-hedgehog): a picture with no sign beside it or the question mark, one with the arrow laid on it, one
 //! put together of parts beside each other or in a color, and one so wide that the old bubble cut it to its middle.
 
 use super::*;
@@ -129,7 +129,7 @@ fn the_old_game_draws_the_bubble_the_same() {
             thought: &thought,
             // Such a picture's cloud stands over her wherever she is.
             view: Rect::default(),
-            side: CloudSide::default(),
+            stands: CloudStand::goes_up(&her, Rect::default()),
         };
         let mut list = DrawList::default();
         look.draw(&over, 1.0, &sheets, &mut list);

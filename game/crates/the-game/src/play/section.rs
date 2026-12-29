@@ -299,12 +299,10 @@ impl Play {
 
     /// The picture of the building, in place of the city's: its rooms, she in the fire's light, and what happens there.
     pub(super) fn draw_the_building(&mut self, between: f64) -> &mut DrawList {
-        let looks = self.view(between);
         let hers = drawn_at(self.moved.her, between);
         let of_the_events = drawn_at(self.moved.events, between);
         let mut glows = self.rims_now();
-        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
-        let view = Rect::at(looks.center - half, half * 2.0);
+        let view = self.shown(between);
         let (list, day, made) = (&mut self.list, &self.day, &*self.made);
         let indoors = self.indoors.as_ref();
         let indoors = indoors.expect("the building is drawn for whoever walks in it");

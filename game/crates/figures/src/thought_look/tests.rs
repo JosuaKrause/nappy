@@ -82,15 +82,28 @@ fn around_her() -> Rect {
 
 /// What is laid, but for the cloud's dots: each picture's name, the box it is laid in before it is turned, how it is turned, and its tint.
 fn laid(her: &HerSeen, thought: &ThoughtSeen) -> Vec<(String, Rect, Turn, Color)> {
-    let mut laid = laid_in(around_her(), CloudSide::Right, her, thought);
+    let mut laid = laid_in(
+        around_her(),
+        stands_at(CloudSide::Right, 0.0),
+        1.0,
+        her,
+        thought,
+    );
     laid.retain(|one| one.0 != DOT && one.0 != SMALL_DOT);
     laid
 }
 
-/// All that is laid in a picture that shows `view`.
+/// A cloud that is `down` px lower than over her head, or on its way beside her to that side.
+fn stands_at(side: CloudSide, down: f64) -> CloudStand {
+    let down = [down, down];
+    CloudStand { side, down }
+}
+
+/// All that is laid `between` two steps in a picture that shows `view`.
 fn laid_in(
     view: Rect,
-    side: CloudSide,
+    stands: CloudStand,
+    between: f64,
     her: &HerSeen,
     thought: &ThoughtSeen,
 ) -> Vec<(String, Rect, Turn, Color)> {
@@ -100,9 +113,9 @@ fn laid_in(
         her,
         thought,
         view,
-        side,
+        stands,
     };
-    ThoughtLook.draw(&over, 1.0, &pictures, &mut list);
+    ThoughtLook.draw(&over, between, &pictures, &mut list);
     list.drawn()
         .iter()
         .map(|drawn| {
@@ -238,14 +251,26 @@ fn a_thing_with_no_sign_is_drawn_as_the_street_draws_it_beside_its_small_mark() 
 const HER_HEAD: f64 = 46.0;
 const HER_SIDE: f64 = 10.0;
 
+/// She, in her pictures.
+fn her_box() -> Rect {
+    Rect::at(
+        Vec2::new(-HER_SIDE, -HER_HEAD),
+        Vec2::new(2.0 * HER_SIDE, HER_HEAD),
+    )
+}
+
+/// The picture with her `led` px over its middle.
+fn led(led: f64) -> Rect {
+    let mut view = around_her();
+    view.position += Vec2::new(0.0, led);
+    view
+}
+
 /// With her higher and higher in the picture, as the camera leads her down the screen, the cloud stays whole in it and
 /// under the clock, never lies over her, moves without a jump, and its dots lead from it to her head.
 #[test]
 fn a_cloud_with_no_room_over_her_slides_down_beside_her() {
-    let her_box = Rect::at(
-        Vec2::new(-HER_SIDE, -HER_HEAD),
-        Vec2::new(2.0 * HER_SIDE, HER_HEAD),
-    );
+    let her_box = her_box();
     // Her head is narrower than she is with her arms at the handle.
     let her_head = her_box.grow_individual(-3.0, 0.0, -3.0, 0.0);
     for (action, side) in [
@@ -259,9 +284,9 @@ fn a_cloud_with_no_room_over_her_slides_down_beside_her() {
         // From the middle of the picture to where the longest walk down leaves her, 78 px over it.
         for quarter in 0..=4 * 78 {
             let led = f64::from(quarter) / 4.0;
-            let mut view = around_her();
-            view.position += Vec2::new(0.0, led);
-            let drawn = laid_in(view, side, &her(), &about(ThingSign::Park, action));
+            let view = self::led(led);
+            let stands = stands_at(side, pushed_down(Vec2::ZERO, view));
+            let drawn = laid_in(view, stands, 1.0, &her(), &about(ThingSign::Park, action));
             let of = |name: &str| drawn.iter().find(|one| one.0 == name).expect("laid").1;
             let cloud = of(if action.is_some() {
                 CLOUD_OF_TWO
@@ -289,6 +314,46 @@ fn a_cloud_with_no_room_over_her_slides_down_beside_her() {
         let is_left = side == CloudSide::Left;
         assert_eq!(last.end().x() < -HER_SIDE, is_left);
         assert_eq!(last.position.x() > HER_SIDE, !is_left);
+    }
+}
+
+/// She turns off a long walk down the screen and the camera is over her again in four steps. The cloud goes back over her head
+/// on the side it was, a little in each step, never under the clock nor over her, and is there within the second.
+#[test]
+fn a_cloud_beside_her_goes_back_over_her_head_softly() {
+    const STEP: f64 = 1.0 / 30.0;
+    /// About the most a cloud goes in a step as it comes down with the camera on a walk.
+    const SOFT: f64 = 6.5;
+    let (her, two) = (her(), about(ThingSign::Park, Some(ActionSign::Look)));
+    for (side, sign) in [(CloudSide::Right, 1.0), (CloudSide::Left, -1.0)] {
+        let cloud = |stands, between, view| laid_in(view, stands, between, &her, &two)[2].1;
+        let mut stands = stands_at(side, pushed_down(Vec2::ZERO, led(60.0)));
+        let mut before = cloud(stands, 1.0, led(60.0));
+        for step in 1..=30 {
+            let view = led(floats::maxf(60.0 - 15.0 * f64::from(step), 0.0));
+            stands.stands_on(&her, view, STEP);
+            let now = cloud(stands, 1.0, view);
+            let across = (now.center().x() - before.center().x()).abs();
+            assert!(across < SOFT, "{step}: {across} px across in one step");
+            assert!(now.center().x() * sign >= 0.0, "{step}: the other side");
+            assert!(
+                now.position.y() >= view.position.y() + 22.0 - 1e-9,
+                "{step}"
+            );
+            assert!(!now.grow(-3.0).intersects(her_box()), "{step}: {now:?}");
+            let half = cloud(stands, 0.5, view).center();
+            let ends = [before.center().x() * sign, now.center().x() * sign];
+            assert!(
+                ends[1] <= half.x() * sign && half.x() * sign <= ends[0],
+                "{step}"
+            );
+            before = now;
+        }
+        assert_eq!(before.center().x(), 0.0, "over her head again");
+        // The clock is over her in one step, and the cloud is clear of it in the same one.
+        stands.stands_on(&her, led(60.0), STEP);
+        let now = cloud(stands, 1.0, led(60.0));
+        assert!(now.position.y() >= led(60.0).position.y() + 22.0 - 1e-9);
     }
 }
 
@@ -345,7 +410,7 @@ fn between_two_steps_the_bubble_is_over_where_she_is_drawn() {
         her: &her,
         thought: &thought,
         view: around_her(),
-        side: CloudSide::Right,
+        stands: stands_at(CloudSide::Right, 0.0),
     };
     ThoughtLook.draw(&over, 0.5, &pictures, &mut list);
     let Shape::Picture { on, .. } = list.drawn()[0].what else {

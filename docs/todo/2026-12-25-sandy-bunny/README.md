@@ -2,13 +2,15 @@ priority: now
 
 # sandy-bunny — The whole game moves from Godot to Rust · filed 2026-12-25
 
-**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It plays as nearly the same as can be checked. It stands at `/rc/`, the old one at `/old/` and, until a release of the new one, at the front address. **Until then nothing new comes into how the old game plays.**
+**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It plays as nearly the same as can be checked. **Until the new one has taken the old one's place nothing new comes into how the old game plays.**
 
-**How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6; each that is still open is an item below, and from step 1 on each is something the player opens on the phone. **Step 1 is built and gate 1 is passed** (inbox #2978 in lilac-penguin; the record sandy-bunny-cozy-newt), so the wave of parts behind it is open. **Gate 2, with people and cars, is passed for speed** (amber-kestrel, "The new page on the phone"; the record sandy-bunny-sandy-otter).
+**Where it stands:** the whole game is there, from day 1 to the last screen, and plays at https://nappy.josuakrause.com/rc/. The old game plays at `/old/`, and its release v0.29.2 at the front address until the player says that the new one is released. Fourteen days, the escape and every staged scene are the same as in the old game, step by step (the record sandy-bunny-plaid-heron). **What is still missing before a release is one item,** [before-the-front-address.md](before-the-front-address.md).
 
-**What waits for the player,** both due now that step 1 stands: what share of the helpers' work goes into the rewrite, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
+**How it is built:** [plan.md](plan.md), signed by two planners. The plan has seven steps, 0 to 6. **Steps 0 to 5 are built** (the records sandy-bunny-cozy-newt, sandy-bunny-sandy-otter and sandy-bunny-plaid-heron), and of step 6, the new game taking the old one's place, `/rc/` has turned (sandy-bunny-frosty-hawk). The release, the last comparisons and the old code going are left.
 
-**The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md`, `docs/playtests/2026-12-26-calm-ibis.md` and `docs/playtests/2026-12-27-amber-kestrel.md`), direct quotes, in the order said:
+**What waits for the player:** whether the release waits for the cars and for day 1's lesson, the word "release", and what only they can try on their own devices; all are in that item.
+
+**The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md`, `docs/playtests/2026-12-26-calm-ibis.md`, `docs/playtests/2026-12-27-amber-kestrel.md` and `docs/playtests/2026-12-28-freckled-marmot.md`), direct quotes, in the order said:
 
 - "Why not rip out godot completely? That could improve load times. We just need to reimplement the missing parts" · "Also we could switch to a different language like rust with wasm" (inbox #2865 in gentle-lynx).
 - "But pictures can be loaded on demand. Godot must be loaded before anything is down. Loading godot takes like a minute right now" · "I meant replacing all godot and game code we use with rust" · "Typescript would also be an option" · "C++ I would avoid" · "Yes build a small rust test / typescript test. It would be a different url?" (inbox #2866 in gentle-lynx).
@@ -22,11 +24,12 @@ priority: now
 - "yes", asked whether the old game may stand still for three weeks to two months so that the rewrite can start (inbox #2897 in calm-ibis).
 - "I thought you had merged all open PRs? if not, that's fine as well. need to update the PRs later for after the migration" (inbox #2897 in calm-ibis).
 - "Keep everything the same for the rewrite which makes it verifiable. After we switched over completely we can resume features etc" (amber-kestrel, "Keep everything the same").
+- "When is /rc/ going to be the rust version? I want to switch ASAP" (inbox #3082 in freckled-marmot).
 
 **Read as** (the assistant's reading, not the player's words):
 
 - The rewrite does not wait for every open pull request. What is nearly ready goes into the old game; what is not stays open and is brought up to date for the new one after the switch.
-- "Pictures can be loaded on demand" is why the start can get short without Godot: the page starts with what the title and the first day draw, and each further picture sheet is downloaded before the day that needs it. That way of doing it was the orchestrating session's proposal and not an order of the player's; it came into scope with the signed plan and is part of steps 1 and 3 below.
+- "Pictures can be loaded on demand" is why the start can get short without Godot: the page starts with what the title and the first day draw, and each further picture sheet is downloaded before the day that needs it. That way of doing it was the orchestrating session's proposal; the player then said what is loaded when: "load everything that can show up at that day" (inbox #3062 in amber-hedgehog), and it is built so.
 - The escape is held to its rules, not to its numbers.
 - No change in play, controls or UI comes into the new game before the switch is complete; features resume after it.
 
@@ -62,12 +65,9 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 
 **The band `now`** is the filer's proposal, the player having named none.
 
-**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), and, after the switch, lilac-osprey (faults of the old game carried over).
+**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), minty-moose (a run and the trailer recorded from the new game, before the old code goes), velvet-panda (small leftovers), plaid-magpie (the first page), leafy-toad (staged scenes on the page), and, after the switch, the faults of the old game carried over: lilac-osprey, calm-hedgehog (a patrol car at the curb), misty-gecko (the column's truck), tawny-tapir (what appears or goes in sight), coral-ferret (the caret over a horn), tall-badger (a birch in an archway) and plush-pelican (a morning car at the map's edge).
 
-**Items,** in the plan's order.
-1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0
-2. [people-cars-and-traffic-lights.md](people-cars-and-traffic-lights.md), step 2
-3. [the-whole-of-day-one.md](the-whole-of-day-one.md), step 3
-4. [fourteen-days-the-resistance-and-saving.md](fourteen-days-the-resistance-and-saving.md), step 4
-5. [the-escape-and-every-ending.md](the-escape-and-every-ending.md), step 5
-6. [the-new-game-takes-the-old-ones-place.md](the-new-game-takes-the-old-ones-place.md), step 6
+**Items,** in order.
+1. [before-the-front-address.md](before-the-front-address.md): what is missing before the new game is released
+2. [the-last-comparisons-with-the-old-game.md](the-last-comparisons-with-the-old-game.md): done before the old code goes; a release does not wait for it
+3. [the-new-game-takes-the-old-ones-place.md](the-new-game-takes-the-old-ones-place.md): the old code goes, and the pull requests that waited are taken up

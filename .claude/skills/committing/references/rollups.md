@@ -88,7 +88,7 @@ is mended on `main` at once.
 **One commit for the whole rollup**, since the repository allows squash merges alone (`rulesets.md`). Its
 message is the rollup's description: a table with each part's number, title, approved head and review, then
 each part's own title and description. So a search of `git log` for a number or a word finds it, and the
-release notes give each part its own line. GitHub takes 65536 characters; where the descriptions are longer
+release notes give each part of the game its own line. GitHub takes 65536 characters; where the descriptions are longer
 together, the longest are cut and say so, and the whole text stays on the part's pull request.
 
 **A fault found in `main` later** is traced past that one commit through the rollup's branch, which GitHub

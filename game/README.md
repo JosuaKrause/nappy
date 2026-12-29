@@ -1,7 +1,7 @@
 # The new game in Rust
 
-The game written again without Godot, beside the one that ships. Nothing here is on the page players open, and
-the Godot game reads none of it: `.gdignore` keeps Godot out.
+The game written again without Godot, in place of the one in `src/`. `/rc/` plays it, and the address itself does
+once `tools/root-release.txt` names a release of it. The Godot game reads none of it: `.gdignore` keeps Godot out.
 
 ## How it is laid out
 
@@ -20,7 +20,9 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
   answers for which old script a line of `parts-of-the-old-game.tsv`. **What meets each call**, every function, field
   and signal one part asks of another, is a line of the three lists in `calls/`: a head, or why nobody asks it any
   more. `tools/game_contracts.py` holds all of them to the old scripts and to the contracts' source. **A part that
-  needs one more head adds it to the contract with its line here**; changing or taking away one is the keeper's.
+  needs one more head adds it to the contract with its line here**, names it in the architecture questions and checks
+  the whole workspace (`tools/game.sh check` without a name). A head that is there is changed or taken away only where
+  the brief says so.
 - **The order of a step** is one list, `ports::CITY_STEP`, and what of a step is compared with the old game another,
   `ports::fingerprint`.
 
@@ -40,19 +42,29 @@ The game played and photographed:
 tools/game.sh serve --open                                  # builds what is stale, serves it, opens the browser
 tools/game.sh serve --day 6 --seed 4711 --invincible        # the old game's flags, as words of the address
 tools/game.sh shot door.webp 4 --seed 4242 --walk 2s3e      # one still from a headless Chrome
+tools/game.sh burst turn 3 --from 1 --seed 4242 --walk 2s3e # a folder of pictures, which tools/clip.sh makes a clip of
 ```
 
-A new run draws a city of its own. `shot`, `look.mjs`, `try.mjs` and `kept.mjs` play city 4242 where none is named, so
-that two runs of one can be laid beside each other. `serve` and `shot` build the page where its code, its pictures or the words it is built from (below) have changed
-(`--no-build` takes it as it is), serve a copy of it to this machine alone. `--help` of each lists the flags it takes;
-one the page does not act on yet is refused.
+A new run draws a city of its own. `shot`, `burst`, `look.mjs`, `try.mjs` and `kept.mjs` play city 4242 where none is
+named, so that two runs of one can be laid beside each other. `serve`, `shot` and `burst` build the page where its code,
+its pictures or the words it is built from (below) have changed (`--no-build` takes it as it is), and serve a copy of it
+to this machine alone. `--help` of each lists the flags it takes; one the page does not act on yet is refused.
+
+**`shot` and `burst` step the page; they do not time it.** The browser that takes the pictures puts a few lines into the
+page before its own scripts run (`crates/the-game/page/stepped.mjs`): no picture comes but the one asked for, and the
+page's clock goes on by a sixtieth of a second with each, so every second one has a step. A sheet that is still on its
+way is waited for with the clock standing. So the same words give the same pictures, to the byte where the processor
+draws, and a slow machine only takes longer. The page holds no code for it, and a published one cannot be asked for it.
+`burst.json` names the step of each picture. **The old game's picture of the same moment** is
+`tools/shot.sh --exact` with the same seconds and flags; where it takes `--spawn`, its run log names the tile she starts
+on, and `tile=X,Y` puts her there on the page.
 
 **What a Mac needs for them**, beside git:
 
 - uv: `brew install uv`
-- Node: `brew install node` (22 or later for `shot`)
+- Node: `brew install node` (22 or later for `shot` and `burst`)
 - Apple's command line tools, for their linker: `xcode-select --install`
-- for `shot` alone, Chrome: `brew install --cask google-chrome`
+- for `shot` and `burst` alone, Chrome: `brew install --cask google-chrome`
 
 The first start needs the network: it fetches Rust, its crates and Python, about 1 GB on disk.
 
@@ -78,8 +90,10 @@ seconds of its start and saves them as a file, as on the old game's page (`docs/
 `NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the
 build. The version heads a log, and a whole commit handed in as either word is cut to its first seven characters. A
 page of either channel shows the version on its title and no line that calls it a first look. The candidate has the
-links "Save the figures" and "Save the log" under the picture, since it is there to be tried; the release has them only
-under `?debug=1`. Either channel is built only while `THE_NEW_GAME_HAS_TAKEN_OVER` (`crates/base/src/build_info.rs`) is set.
+links "Save the figures" and "Save the log" over the picture's lower left, since it is there to be tried; the release
+has them only under `?debug=1`. A page that has them shows them on the title and in the pause, not while she walks or
+over any other screen. Where the game has stopped on a fault they are put away, since a stopped game hands no file
+over, and the page's sentence says that the log can be saved on the title. Either channel is built only while `THE_NEW_GAME_HAS_TAKEN_OVER` (`crates/base/src/build_info.rs`) is set.
 
 The page built with no channel is a debug build, which a published one is not. On it the number keys, `M` and
 `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,

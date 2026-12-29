@@ -129,6 +129,8 @@ pub struct Page {
     park_is_asked: bool,
     /// How long the day has waited for them.
     wait: Wait,
+    /// The day was walked without a picture that did not come in time, and not all are here yet.
+    goes_without: bool,
     /// The walk begins with no screen before it, so its first picture waits for the whole day.
     has_no_screen: bool,
     /// A press that begins a walk, kept while the day's pictures are still coming.
@@ -239,6 +241,7 @@ impl Page {
             day_asked: None,
             park_is_asked: false,
             wait: Wait::default(),
+            goes_without: false,
             has_no_screen: false,
             held: None,
             cuts: false,
@@ -414,7 +417,8 @@ impl Page {
     }
 
     /// What the page says of the pictures: how many are here while the player waits, and that one is missing where the day
-    /// is walked without it once it was waited for.
+    /// is walked without it once it was waited for. That stands until all are here: another that comes in meanwhile begins the
+    /// wait anew and brings nothing of the missing one.
     fn say_what_is_waited_for(&mut self, lent: &mut Lent<'_>) {
         let (here, of) = lent.sheets.ready();
         let waits = self.waits_now();
@@ -422,8 +426,10 @@ impl Page {
             .say("the pictures", if waits { here } else { of }, of);
         let stands = self.front.stands();
         lent.loading.behind_a_screen(stands != Stands::Nothing);
-        let goes_without = stands == Stands::Nothing && here < of && self.has_waited(lent);
-        *lent.says = goes_without.then(|| PICTURE_MISSING.to_owned());
+        let is_walked = stands == Stands::Nothing;
+        self.goes_without = here < of && (self.goes_without || is_walked && self.has_waited(lent));
+        let says_so = self.goes_without && is_walked;
+        *lent.says = says_so.then(|| PICTURE_MISSING.to_owned());
     }
 
     /// From now on a press starts her walk and nothing is waited for any more (docs/TELEMETRY.md, "The page's start, in
@@ -525,7 +531,7 @@ impl Page {
                 let mut sheets = play.sheets_in_view();
                 (self.day_asked, self.held) = (None, None);
                 (self.park_is_asked, self.cuts, self.rests) = (false, false, false);
-                self.wait = Wait::default();
+                (self.wait, self.goes_without) = (Wait::default(), false);
                 let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
                 let names: Vec<&str> = names.collect();
                 self.page_notes
@@ -899,7 +905,9 @@ impl Page {
                         ..
                     }
                 );
-            if is_escape && self.front.stands() != Stands::Pause {
+            // The opening shot takes Escape as it takes every key, and no pause opens over it.
+            let is_a_pause = is_escape && !play.is_on_the_opening_shot();
+            if is_a_pause && self.front.stands() != Stands::Pause {
                 self.pause(play);
             } else if self.front.stands() == Stands::Nothing {
                 if is_down && play.is_on_the_opening_shot() && !self.has_waited(lent) {
@@ -1058,6 +1066,12 @@ impl shell::Game for Page {
 
     fn log_file(&self, store: &dyn Store) -> Option<String> {
         self.keeping.as_ref().map(|keeping| keeping.file(store))
+    }
+
+    /// On the title and in the pause, where she does not walk. No screen is drawn before the streets lie.
+    fn offers_the_links(&self) -> bool {
+        matches!(self.stage, Some(Stage::Waiting(_) | Stage::Walked(_)))
+            && matches!(self.front.stands(), Stands::Title | Stands::Pause)
     }
 
     fn file_link(&self) -> Option<&'static str> {

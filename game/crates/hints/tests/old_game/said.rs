@@ -64,7 +64,7 @@ fn id_of(text: &str) -> EventId {
 /// **What of the bubble is compared with the old game's**: whether it is up and how far it has faded, the way its arrow
 /// points and whether that is on or back, and the whole picture of a loud van, which is shown as it was. **What is not**: the
 /// picture and the sign of everything else and their places, since the bubbles are street signs now, by the player's word
-/// (inbox #3062). Which sign each hint shows is held by `src/pictures/tests.rs`.
+/// (inbox #3062 in amber-hedgehog). Which sign each hint shows is held by `src/pictures/tests.rs`.
 fn said_bubble(watch: &HintWatch) -> String {
     let Some(bubble) = watch.bubble() else {
         return "bubble\t-".to_owned();

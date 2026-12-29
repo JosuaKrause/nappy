@@ -76,6 +76,7 @@ run uv run python tools/test_test_churn.py
 run uv run python tools/test_mutation_run.py
 run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
+run uv run python tools/test_guess_the_sound.py
 run uv run python tools/test_ci_workflow.py
 run uv run python tools/test_cli_help.py
 run uv run python tools/test_bake_atlases.py
@@ -91,6 +92,7 @@ run uv run python tools/test_migrate_queue.py
 run uv run python tools/test_convert_queue_edits.py
 run uv run python tools/test_release_notes.py
 run uv run python tools/test_release_tags.py
+run uv run python tools/test_release_sh.py
 run uv run python tools/test_rollup.py
 run uv run python tools/test_assemble_site.py
 run uv run python tools/test_inbox.py

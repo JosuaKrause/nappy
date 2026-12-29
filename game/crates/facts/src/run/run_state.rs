@@ -112,6 +112,32 @@ impl RunState {
         }
     }
 
+    /// Whether every number is one the game could have written: what a save that was damaged or changed by hand may not hold.
+    /// Past these a run cannot be played: a day a million million days on makes its city for ever, and so many nerves have
+    /// no room on the screen. Each part says it of its own.
+    pub fn is_one_the_game_writes(&self) -> bool {
+        let Self {
+            header,
+            resistance,
+            attempt_spend,
+            settled,
+            facts,
+            posters,
+            pelican,
+            hints,
+            // It holds no number of its own, and the checkpoint is a run by itself.
+            calendar: _,
+        } = self;
+        header.is_one_the_game_writes()
+            && resistance.is_one_the_game_writes()
+            && attempt_spend.is_one_the_game_writes()
+            && settled.is_one_the_game_writes()
+            && facts.is_one_the_game_writes()
+            && posters.is_one_the_game_writes()
+            && pelican.is_one_the_game_writes()
+            && hints.is_one_the_game_writes()
+    }
+
     /// Keeps the run as it stands at this dawn, for an attempt that is begun again (`give_back()`). Each part keeps what
     /// an attempt spends and nothing else. Old name: `RunStateRegistry.photograph()`.
     pub fn photograph(&mut self) {

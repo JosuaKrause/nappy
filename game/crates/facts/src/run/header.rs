@@ -4,6 +4,11 @@
 
 use crate::below::*;
 use crate::record::{cell_of, cell_record, list, number, record, truth, whole};
+use rows::day_spec::Section;
+
+/// The most steps a run is played for, more than a thousand years of them: a saved time past it is no run's, and counting on
+/// from it would run over.
+const MOST_PLAY_TICKS: i64 = 1 << 40;
 
 /// Who and where a run is: its seed, the player's presentation, the calendar, nerves, how it ended and how long it
 /// has been played. Nothing here is spent by an attempt, so a lost day gives none of it back (the nerve a loss
@@ -154,6 +159,21 @@ impl RunHeader {
             (seconds * tuning::STEPS_PER_SECOND as f64).round() as i64
         });
     }
+
+    /// [`RunState::is_one_the_game_writes`]. Every whole number is some city's seed.
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self {
+            run_seed: _,
+            player_is_male: _,
+            day,
+            nerves,
+            ending: _,
+            play_ticks,
+        } = self;
+        (1..=tuning::RUN_LENGTH_DAYS).contains(day)
+            && (0..=tuning::STARTING_NERVES).contains(nerves)
+            && (0..=MOST_PLAY_TICKS).contains(play_ticks)
+    }
 }
 
 /// The run's facts that ride beside the `"state"` snapshot, each read with a default for its absence so a save from
@@ -297,6 +317,22 @@ impl RunFacts {
         *last_day_seconds = number(data.get("last_day_seconds")).unwrap_or(fresh.last_day_seconds);
         *reloaded_mid_day = truth(data.get("reloaded_mid_day")).unwrap_or(fresh.reloaded_mid_day);
     }
+
+    /// [`RunState::is_one_the_game_writes`]. A tile that is none of the map's is answered by the map.
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self {
+            escape_section,
+            completed_resistance_alley_tiles: _,
+            fenced_park: _,
+            fenced_park_act,
+            last_day_seconds,
+            reloaded_mid_day: _,
+        } = self;
+        let most_seconds = MOST_PLAY_TICKS as f64 / tuning::STEPS_PER_SECOND as f64;
+        (Section::None as i64..=Section::City as i64).contains(escape_section)
+            && (0..=tuning::ACT_START_DAYS.len() as i64).contains(fenced_park_act)
+            && (-1.0..=most_seconds).contains(last_day_seconds)
+    }
 }
 
 /// The calm block she settled in on each day, so the next day's calm ground is somewhere else. Not photographed:
@@ -356,6 +392,13 @@ impl SettledState {
                 settled_in.insert(day, block);
             }
         }
+    }
+
+    /// [`RunState::is_one_the_game_writes`].
+    pub(super) fn is_one_the_game_writes(&self) -> bool {
+        let Self { settled_in } = self;
+        let mut days = settled_in.iter().map(|(day, _)| day);
+        days.all(|day| (1..=tuning::RUN_LENGTH_DAYS).contains(day))
     }
 }
 

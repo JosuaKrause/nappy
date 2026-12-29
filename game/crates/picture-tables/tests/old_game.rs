@@ -196,7 +196,7 @@ fn every_table_answers_as_the_old_game_did() {
                 }
             }
             // What the old game's bubble showed of each thing. Its bubbles are street signs now, by the player's word
-            // (inbox #3062), so that the table of those pictures is gone and this line is not compared.
+            // (inbox #3062 in amber-hedgehog), so that the table of those pictures is gone and this line is not compared.
             "thought" => {}
             "layers" => {
                 let picture = words.word();
