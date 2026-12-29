@@ -100,6 +100,35 @@ fn a_press_waits_for_a_silent_line_no_longer_than_twenty_seconds() {
     assert_eq!(desk.says, None);
 }
 
+/// Two did not come in time, and one of them comes later: the page goes on saying that a picture is missing, after a pause
+/// too, until the other is here as well.
+#[test]
+fn that_a_picture_is_missing_is_said_until_all_are_here() {
+    let (mut page, mut desk) = at_the_evening();
+    (desk.sheets.ready, desk.sheets.missing) = ((7, 9), 2);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, TWENTY_SECONDS * 2, |page| {
+        page.front.stands() == Stands::Nothing
+    });
+    let says_so = |desk: &Desk| desk.says.as_deref() == Some(PICTURE_MISSING);
+    assert!(says_so(&desk));
+    (desk.sheets.ready, desk.sheets.missing) = ((8, 9), 1);
+    desk.sheets.pieces += 1;
+    for _ in 0..30 {
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert!(says_so(&desk));
+    }
+    desk.until(&mut page, 300, is_walked);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!((page.front.stands(), &desk.says), (Stands::Pause, &None));
+    desk.press(&mut page, Key::Escape);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(says_so(&desk));
+    desk.sheets.ready = (9, 9);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.says, None);
+}
+
 /// Escape over a won day's screen while its press waits: the pause stands alone, with no sentence over it, and the day begins
 /// once the pause is closed and not behind it.
 #[test]
