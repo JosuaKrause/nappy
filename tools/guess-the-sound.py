@@ -41,6 +41,9 @@ DEFAULT_KEY: Final = Path("build/guess-the-sound/key")
 LETTERS: Final = ("K", "M", "R", "T")
 
 TARGET_LUFS: Final = -28.0
+# A step is a short knock and long quiet, so steps as loud as the rest over a whole file would go through the ceiling
+# with every heel (recorded ones do).
+STEPS_LUFS: Final = -34.0
 PEAK_CEILING: Final = 0.70
 # all four are as long as each other, so that a length seen anywhere else says nothing about a letter
 FILE_SECONDS: Final = 8.0
@@ -74,6 +77,11 @@ def _curve(points: Curve, at: float) -> float:
         if at < t1:
             return v0 + (v1 - v0) * (at - t0) / (t1 - t0)
     return points[-1][1]
+
+
+def _smooth_curve(points: Curve, at: float, reach: float = 0.05) -> float:
+    """The same line with its corners rounded over `reach` to either side."""
+    return sum(_curve(points, at + reach * step / 3.0) for step in range(-3, 4)) / 7.0
 
 
 def _add(into: Signal, what: Sequence[float], at: float, gain: float = 1.0) -> None:
@@ -383,194 +391,252 @@ def _standing(metres: float) -> Callable[[float], float]:
 
 
 # -------------------------------------------------------------------------------- 3, her steps and the stroller
+# The pace somebody pushing a stroller walks at. Her legs in the picture go three times as fast (`WALK_CYCLE` at
+# `WALK_SPEED` is 5.28 steps a second), faster than anybody walks.
+STEPS_PER_SECOND: Final = 1.75
+STEP_METRES: Final = 0.62
 # The wheels stay well under the steps: "a step needs to be way more subtle and wheel sound is even quieter"
-# (copper-lark). At these two they are together 6 dB quieter than the steps.
-JOINT_LEVEL: Final = 0.19
-ROLLING_LEVEL: Final = 0.16
+# (copper-lark). At these two they are together about 12 dB quieter than the steps.
+JOINT_LEVEL: Final = 0.0072
+ROLLING_LEVEL: Final = 0.0010
+# the grit under a sole against the heel's knock, as four recordings of steps on concrete have it
+GRIT_LEVEL: Final = 0.0042
 
 
-def _step(rng: random.Random, side: int, strength: float) -> tuple[Signal, Signal]:
-    """One footfall on concrete, which does not ring: what sounds is the shoe. The heel's block, then the flat sole."""
-    detune = 1.0 + 0.03 * side + rng.uniform(-0.03, 0.03)
-    heel_modes = [
-        Mode(235.0 * detune, 0.030, 0.30),
-        Mode(560.0 * detune, 0.030, 0.9),
-        Mode(1_240.0 * detune, 0.018, 1.0),
-        Mode(2_650.0 * detune, 0.010, 0.9),
+class Shoe(NamedTuple):
+    """One of her two shoes on one step: how its heel is built and how the foot comes down this time."""
+
+    heel_hz: float
+    contact_ms: float
+    strength: float
+    # seconds after the heel at which the ball of the foot is down
+    toe: float
+    grit: float
+
+
+def _grains(
+    rng: random.Random, seconds: float, load: Callable[[float], float], rate: float, middle_hz: float
+) -> Signal:
+    """What grit between a sole and a slab gives off as weight comes over it: thousands of separate small breaks.
+
+    Few are strong and most are faint, and a small one is met for a shorter time, so it is higher. Every patch of
+    sole it is pressed into answers at its own pitch and is still after a few swings, so no pitch stays.
+    """
+    out = _silence(seconds + 0.02)
+    at = 0.0
+    while True:
+        at += rng.expovariate(rate)
+        if at >= seconds:
+            return out
+        weight = load(at)
+        if weight < 0.01:
+            continue
+        size = min(2.6, rng.gauss(0.0, 1.0))
+        hz = min(14_000.0, middle_hz * 2.0 ** (rng.gauss(0.0, 1.05) - 0.35 * size))
+        strength = weight * math.exp(1.25 * size - 0.25) * rng.choice((-1.0, 1.0))
+        rings = 5.0 / hz
+        _add(out, _ring(_contact(110.0 / hz), [Mode(hz, rings, 1.0)], 1.2 * rings), at, strength)
+
+
+def _bump(at: float, middle: float, before: float, after: float) -> float:
+    """A rise and a slower fall, 1 at the middle."""
+    return math.exp(-(((at - middle) / (before if at < middle else after)) ** 2))
+
+
+def _footfall(rng: random.Random, shoe: Shoe) -> Signal:
+    """One step on a sidewalk: the heel's dull knock, the sole rolling down over grit, the ball, and the push off.
+
+    A heel on concrete does not ring. It is one push of about 2 ms and the rubber's swing back, gone within 10 ms;
+    the leg above it gives a little under 200 Hz. What makes it a step is what comes then, 20 to 30 dB lower and
+    twenty times as long: grit under the sole, most as the foot rocks off the heel and again as the ball lands.
+    """
+    out = _silence(0.52)
+    heel = [
+        Mode(150.0 * rng.uniform(0.8, 1.25), 0.040, 0.16),
+        Mode(shoe.heel_hz, 0.011, 1.0),
+        Mode(2.3 * shoe.heel_hz, 0.008, 0.9),
     ]
-    sole_modes = [
-        Mode(310.0 * detune, 0.026, 0.20),
-        Mode(820.0 * detune, 0.022, 0.6),
-        Mode(1_900.0 * detune, 0.013, 0.9),
-        Mode(4_100.0 * detune, 0.007, 0.8),
-    ]
-    heel = _ring(_contact(0.45), heel_modes, 0.09)
-    sole = _ring(_contact(0.35), sole_modes, 0.07)
-    _add(sole, _scrape(rng, 0.022, 1_600.0, 7_000.0), 0.001, 0.10)
-    return [strength * value for value in heel], [0.62 * strength * value for value in sole]
+    push = _contact(shoe.contact_ms)
+    # the two faces are rough, so the push itself is uneven
+    push = [value * (1.0 + rng.gauss(0.0, 0.15)) for value in push]
+    _add(out, _ring(push, heel, 0.08), 0.004, shoe.strength)
+    if rng.random() < 0.35:
+        # the edge of the heel comes down first, or it lands twice
+        _add(out, _ring(_contact(0.8 * shoe.contact_ms), heel[1:], 0.03), 0.004 + rng.uniform(0.008, 0.022), 0.22)
+    ball = [Mode(rng.uniform(260.0, 380.0), 0.016, 1.0), Mode(rng.uniform(700.0, 1_100.0), 0.009, 0.6)]
+    _add(out, _ring(_contact(rng.uniform(2.0, 3.2)), ball, 0.05), shoe.toe, rng.uniform(0.05, 0.14))
+    rocks, leaves = rng.uniform(0.032, 0.046), rng.uniform(0.27, 0.31)
+    shares = (rng.uniform(0.5, 1.3), rng.uniform(0.3, 0.9), rng.uniform(0.12, 0.35))
 
+    def load(at: float) -> float:
+        rolling = shares[0] * _bump(at, rocks, 0.030, 0.040)
+        landing = shares[1] * _bump(at, shoe.toe + 0.006, 0.030, 0.075)
+        striking = 3.0 * math.exp(-at / 0.0015)
+        return striking + rolling + landing + shares[2] * _bump(at, leaves, 0.110, 0.060)
 
-def _joint(rng: random.Random, axle: int) -> Signal:
-    """An axle over a joint: each wheel drops off one edge and climbs the next, and the frame above it rattles."""
-    speed = WALK_SPEED / PX_PER_METRE
-    # the tire's own thud, then the steel tubes, which ring four times as long as a shoe does
-    frame = [
-        Mode(330.0 + 25.0 * axle, 0.022, 0.35),
-        Mode(1_130.0 + 70.0 * axle, 0.070, 0.45),
-        Mode(2_140.0 - 110.0 * axle, 0.062, 0.7),
-        Mode(3_420.0 + 160.0 * axle, 0.050, 0.8),
-        Mode(5_150.0 - 210.0 * axle, 0.036, 0.6),
-    ]
-    out = _silence(0.14)
-    for wheel in range(2):
-        start = wheel * rng.uniform(0.003, 0.009)
-        for edge in range(2):
-            blow = _ring(_contact(0.3), frame, 0.12)
-            _add(out, blow, start + edge * 0.010 / speed, rng.uniform(0.75, 1.1) * (0.6 if edge == 0 else 1.0))
-    # a buckle and a folding joint, loose in their holes, bounce on after the blow
-    at, strength = 0.008, 0.45
-    while strength > 0.06:
-        tick = _ring(_contact(0.12), [Mode(rng.uniform(3_800.0, 6_200.0), 0.010, 1.0)], 0.02)
-        _add(out, tick, at, strength)
-        at += rng.uniform(0.007, 0.016)
-        strength *= rng.uniform(0.55, 0.8)
+    _add(out, _grains(rng, 0.45, load, 2_000.0, 2_300.0 * 2.0 ** rng.gauss(0.0, 0.35)), 0.004, shoe.grit)
     return out
 
 
-def _rolling(seconds: float, rng: random.Random) -> Signal:
-    """Four rubber wheels on troweled concrete: separate grains under the tread, never a steady wash.
+def _joint(rng: random.Random) -> Signal:
+    """An axle over a joint between two slabs: two soft tires drop off one edge and climb the next."""
+    out = _silence(0.12)
+    speed = STEPS_PER_SECOND * STEP_METRES
+    for _ in range(2):
+        start = rng.uniform(0.0, 0.012)
+        tire = [Mode(rng.uniform(170.0, 230.0), 0.035, 1.0), Mode(rng.uniform(420.0, 560.0), 0.018, 0.5)]
+        for edge, share in ((0, 0.5), (1, 1.0)):
+            blow = _ring(_contact(rng.uniform(3.0, 4.5)), tire, 0.06)
+            _add(out, blow, start + edge * 0.010 / speed, share * rng.uniform(0.7, 1.1))
+    # what is loose in the frame shakes after the blow, never twice at one pitch
+    _add(out, _grains(rng, 0.07, lambda at: math.exp(-at / 0.02), 500.0, 2_600.0), 0.003, 0.05)
+    return out
 
-    Each wheel meets a grain now and then, harder at one place on its own turn, and passes it to the rubber, which
-    lets little through above a kilohertz.
-    """
+
+def _wheels(seconds: float, rng: random.Random) -> Signal:
+    """Four rubber tires on a sidewalk: grains under the tread, evenly, since a slow swell reads as surf."""
+    out = _grains(rng, seconds - 0.05, lambda _at: 1.0, 700.0, 420.0)
+    out = [value * ROLLING_LEVEL for value in out[: round(seconds * RATE)]]
+    speed = STEPS_PER_SECOND * STEP_METRES
+    for axle in range(2):
+        at = 0.33 + axle * WHEELBASE / PX_PER_METRE / speed
+        while at < seconds - 0.2:
+            _add(out, _joint(rng), at, JOINT_LEVEL * rng.uniform(0.7, 1.2))
+            at += SLAB / PX_PER_METRE / speed
+    return out
+
+
+def _walk(seconds: float, rng: random.Random) -> Signal:
+    """Her steps: a left and a right shoe that differ, and a foot that never comes down the same way twice."""
     out = _silence(seconds)
-    turn = WALK_SPEED / (math.tau * WHEEL_RADIUS)
-    for wheel in range(4):
-        phase = rng.random()
-        modes = [
-            Mode(265.0 + 22.0 * wheel, 0.022, 0.8),
-            Mode(640.0 + 45.0 * wheel, 0.014, 0.6),
-            Mode(1_500.0, 0.008, 0.3),
-        ]
-        at = 0.0
-        while at < seconds - 0.05:
-            at += rng.expovariate(26.0)
-            flat = 0.5 + 0.5 * math.cos(math.tau * (at * turn * (1.0 + 0.01 * wheel) + phase))
-            _add(out, _ring(_contact(1.2), modes, 0.03), at, (0.25 + 0.75 * flat**3) * rng.uniform(0.2, 1.0) ** 2)
+    shoes = [
+        Shoe(rng.uniform(450.0, 490.0), 2.0, 0.74, 0.105, 1.0),
+        Shoe(rng.uniform(500.0, 550.0), 1.8, 0.64, 0.098, 1.2),
+    ]
+    at, side = 0.08, 0
+    while at < seconds - 0.5:
+        built = shoes[side]
+        step = Shoe(
+            built.heel_hz * 2.0 ** max(-0.3, min(0.3, rng.gauss(0.0, 0.2))),
+            built.contact_ms * rng.uniform(0.85, 1.35),
+            built.strength * 10.0 ** (max(-3.0, min(2.0, rng.gauss(0.0, 1.8))) / 20.0),
+            built.toe + rng.gauss(0.0, 0.012),
+            built.grit * GRIT_LEVEL * 10.0 ** (rng.gauss(0.0, 1.8) / 20.0),
+        )
+        _add(out, _footfall(rng, step), at)
+        at += rng.gauss(1.0, 0.03) / STEPS_PER_SECOND
+        side = 1 - side
     return out
 
 
 def steps_with_stroller(rng: random.Random) -> Signal:
-    seconds = 6.4
-    out = _silence(seconds)
-    step_every = 0.5 * WALK_CYCLE / WALK_SPEED
-    # heel to sole is a tenth of a second at a stroll of two steps a second, and shrinks with the step
-    heel_to_sole = 0.100 * step_every / 0.5
-    at, side = 0.10, 1
-    while at < seconds - 0.25:
-        heel, sole = _step(rng, side, (1.0 if side > 0 else 0.86) * rng.uniform(0.85, 1.12))
-        begins = at + rng.uniform(-0.006, 0.006)
-        _add(out, heel, begins)
-        _add(out, sole, begins + heel_to_sole * rng.uniform(0.9, 1.1))
-        _add(out, _scrape(rng, 0.03, 1_200.0, 5_000.0), begins + 0.62 * 2.0 * step_every, 0.012)
-        at += step_every
-        side = -side
-    for axle in range(2):
-        at = 0.17 + axle * WHEELBASE / WALK_SPEED
-        while at < seconds - 0.2:
-            _add(out, _joint(rng, axle), at + rng.uniform(-0.003, 0.003), JOINT_LEVEL * rng.uniform(0.8, 1.15))
-            at += SLAB / WALK_SPEED
-    _add(out, _rolling(seconds, rng), 0.0, ROLLING_LEVEL)
+    seconds = 7.7
+    out = _walk(seconds, rng)
+    _add(out, _wheels(seconds, rng), 0.0)
     return _heard_from(out, _standing(1.2), 1.5, 2, 0.0)
 
 
 # ------------------------------------------------------------------------------------------------- 4, the baby
 class Voiced(NamedTuple):
-    """One breath out, or the gasp in after it: its pitch, loudness, open mouth and roughness over its own length."""
+    """One breath out, or the gasp in after it. Each curve runs over its own length, from 0 to 1."""
 
     at: float
     seconds: float
     pitch: Curve
     level: Curve
-    mouth: float
+    mouth: Curve
     rough: Curve
     breath: float
-    # the share of it, from and to, in which the voice breaks into the octave
-    breaks: tuple[float, float] = (0.0, 0.0)
 
 
 VOICE_OVERSAMPLE: Final = 4
 # the speed of sound over a head 11 cm across, round its edge
 HEAD_BAFFLE_HZ: Final = 1_000.0
+# how wide the throat's lowest three tones are, in Hz: soft wet walls and an open mouth
+FORMANT_WIDTHS: Final = (420.0, 280.0, 300.0)
+# how much of the flow in the worst of a cry is torn air
+TEARING: Final = 0.5
+
+
+def _wavering(rng: random.Random, low: float, high: float) -> Callable[[float], float]:
+    """A slow unrest around 0 with a spread of 1, as of a muscle that holds: a few swings a second, never regular."""
+    swings = [(rng.uniform(low, high), rng.uniform(0.0, math.tau)) for _ in range(5)]
+    return lambda at: math.sqrt(2.0 / 5.0) * sum(math.sin(math.tau * hz * at + phase) for hz, phase in swings)
 
 
 def _folds(sound: Voiced, rng: random.Random) -> Signal:
     """The flow the vocal folds let through, as its rate of change: open slowly, shut at once, period by period.
 
-    Every period is a little off in length and strength. Upset, two things come on top: every other period grows
-    weaker, which puts tones halfway between the harmonics, and at the worst the periods lose their order.
+    One period is almost the last one again, a quarter of a percent off in length and in strength: what moves is
+    slow, the pitch by some cents and the loudness by about a decibel a few times a second. Louder is also
+    sharper, since folds pressed harder meet faster. In the worst of a cry every other period is weaker, which
+    puts tones halfway between the harmonics, and the air tears as it is let through; the beat itself holds.
     """
     rate = RATE * VOICE_OVERSAMPLE
     count = round(sound.seconds * rate)
     out = [0.0] * count
-    index, period_number, wander = 0.0, 0, 0.0
+    index, period_number = 0.0, 0
     lowest = math.sin(1.45 * math.pi)
+    drift, tremble, swell = _wavering(rng, 2.0, 6.0), _wavering(rng, 6.0, 15.0), _wavering(rng, 3.0, 12.0)
+    torn = 0.0
     while index < count:
-        share = index / count
+        share, now = index / count, index / rate
         rough = _curve(sound.rough, share)
-        wander = 0.92 * wander + rng.gauss(0.0, 0.004)
-        chaos = rng.gauss(0.0, 0.10 * max(0.0, rough - 0.5) * 2.0)
-        if sound.breaks[0] <= share < sound.breaks[1]:
-            rough = 0.0
-        hz = (
-            _curve(sound.pitch, share)
-            * (2.0 if sound.breaks[0] <= share < sound.breaks[1] else 1.0)
-            * (1.0 + wander + rng.gauss(0.0, 0.006) + max(-0.3, min(0.3, chaos)))
-        )
-        length = rate / hz
-        strength = _curve(sound.level, share) * (1.0 + rng.gauss(0.0, 0.04 + 0.25 * max(0.0, rough - 0.5)))
+        # towards the end of a long breath the hold gives way and the pitch trembles
+        tired = max(0.0, share - 0.55) * min(1.0, sound.seconds)
+        cents = 20.0 * drift(now) + (10.0 + 14.0 * rough + 55.0 * tired) * tremble(now) + rng.gauss(0.0, 3.0)
+        length = rate / (_smooth_curve(sound.pitch, share) * 2.0 ** (cents / 1_200.0))
+        level = _smooth_curve(sound.level, share, 0.02)
+        strength = level * 10.0 ** ((0.7 * swell(now) + rng.gauss(0.0, 0.25 + 0.4 * rough)) / 20.0)
         if period_number % 2:
-            strength *= 1.0 - 0.55 * min(1.0, 1.6 * rough)
-        opens, shuts = 0.56 * length, 0.010 * length
+            strength *= 1.0 - 0.4 * rough
+        pressed = min(1.0, level)
+        opens, shuts = (0.60 - 0.20 * pressed**2) * length, (0.006 + 0.030 * (1.0 - pressed) ** 2) * length
         for sample in range(math.ceil(index), min(count, math.ceil(index + length))):
             t = sample - index
             if t < opens:
                 # the flow swells and turns; its rate of change is at its lowest as the folds meet
-                out[sample] = strength * math.sin(1.45 * math.pi * t / opens) * (t / opens) ** 0.8
+                flowing = math.sin(1.45 * math.pi * t / opens) * (t / opens) ** 0.8
+                torn += 0.35 * (rng.gauss(0.0, 1.0) - torn)
+                out[sample] = strength * (flowing + TEARING * rough * torn * math.sin(math.pi * t / opens))
             else:
                 out[sample] = strength * lowest * math.exp(-(t - opens) / shuts)
         index += length
         period_number += 1
     smooth: Signal = out
     for _ in range(2):
-        smooth = sfx._lowpass(smooth, 14_000.0 / VOICE_OVERSAMPLE)
+        smooth = sfx._lowpass(smooth, 18_000.0 / VOICE_OVERSAMPLE)
     return smooth[::VOICE_OVERSAMPLE]
 
 
-def _tract(flow: Signal, mouth: float) -> Signal:
-    """A throat and mouth 7.5 cm long, closed at the folds: a tube that rings near 1.1, 3.3, 5.5 kHz and on up.
+def _tract(flow: Signal, mouth: Curve) -> Signal:
+    """A throat and mouth 7.5 cm long, closed at the folds: a tube that rings near 1.1, 3.4, 5.7 kHz and on up.
 
-    An open mouth lifts the lower two. The tones above matter as much as the first: leave them out and the voice
-    loses everything over 4 kHz, where a cry has a second hump.
+    A mouth thrown open lifts the first and lowers the second, as in any "ah", and it moves all through a cry. The
+    tones above matter as much as the first: leave them out and the voice loses everything over 4 kHz.
     """
     voice = flow
+    block = 48
     for number in range(11):
-        hz = 1_120.0 * (2 * number + 1)
-        if number == 0:
-            hz = 640.0 + 480.0 * mouth
-        elif number == 1:
-            hz = 2_750.0 + 750.0 * mouth
-        elif number == 2:
-            hz = 5_200.0
-        if hz > 23_000.0:
+        nominal = 1_120.0 * (2 * number + 1)
+        if nominal > 23_000.0:
             break
-        bandwidth = (330.0, 260.0, 300.0)[number] if number < 3 else 170.0 + 0.055 * hz
+        bandwidth = FORMANT_WIDTHS[number] if number < len(FORMANT_WIDTHS) else 170.0 + 0.055 * nominal
         radius = math.exp(-math.pi * bandwidth / RATE)
-        a1, a2 = 2.0 * radius * math.cos(math.tau * hz / RATE), -radius * radius
-        gain = 1.0 - a1 - a2
+        a1 = gain = 0.0
+        a2 = -radius * radius
         y1 = y2 = 0.0
         shaped = [0.0] * len(voice)
         for index, value in enumerate(voice):
+            if index % block == 0:
+                opened = _curve(mouth, index / len(voice))
+                hz = nominal
+                if number == 0:
+                    hz = 740.0 + 560.0 * opened
+                elif number == 1:
+                    hz = 3_300.0 - 550.0 * opened
+                a1 = 2.0 * radius * math.cos(math.tau * hz / RATE)
+                gain = 1.0 - a1 - a2
             y0 = gain * value + a1 * y1 + a2 * y2
             y2, y1 = y1, y0
             shaped[index] = y0
@@ -587,60 +653,93 @@ def _breathed(sound: Voiced, rng: random.Random) -> Signal:
     mixed = [
         value + sound.breath * _curve(sound.level, index / count) * noise[index] for index, value in enumerate(flow)
     ]
-    voice = _tract(mixed, sound.mouth)
-    edge = round(0.012 * RATE)
-    for index in range(min(edge, count // 2)):
-        gain = math.sin(0.5 * math.pi * index / edge) ** 2
-        voice[index] *= gain
-        voice[-1 - index] *= gain
-    return voice
+    return _ease_out(_tract(mixed, sound.mouth), 0.02)
 
 
-def _cry(
-    at: float, seconds: float, top: float, level: float, rough: Curve, peak: float = 0.27, mouth: float = 1.0
-) -> list[Voiced]:
-    """A breath out, up at once to its top (at the share `peak`) and slowly down, then the gasp in: short, falling."""
-    rise = [(0.0, 0.76 * top), (0.4 * peak, 0.93 * top), (peak, top)]
-    left = 1.0 - peak
-    fall = [(peak + 0.4 * left, 0.89 * top), (peak + 0.75 * left, 0.78 * top), (1.0, 0.62 * top)]
-    swell = [(0.0, 0.25 * level), (0.12, 0.8 * level), (0.35, level), (0.8, 0.7 * level), (1.0, 0.12 * level)]
-    out = Voiced(at, seconds, rise + fall, swell, mouth, rough, 0.05)
+def _over(seconds: float, points: Curve) -> Curve:
+    """Points given in seconds from the start (or, below 0, from the end), as shares of the whole."""
+    return [((at if at >= 0.0 else seconds + at) / seconds, value) for at, value in points]
+
+
+def _cry(rng: random.Random, at: float, seconds: float, top: float, level: float, rough: Curve) -> list[Voiced]:
+    """A breath out and the gasp in after it.
+
+    The voice slides up into the note in 50 ms, climbs to its top within the first third, sinks, and slides off at
+    the end while its breath runs out over the last sixth of a second.
+    """
+    peak = rng.uniform(0.2, 0.42) * seconds
+    middle = 0.5 * (peak + seconds)
+    pitch = _over(
+        seconds,
+        [
+            (0.0, 0.72 * top),
+            (0.05, rng.uniform(0.86, 0.92) * top),
+            (0.6 * peak, rng.uniform(0.92, 0.96) * top),
+            (peak, top),
+            (middle, rng.uniform(0.87, 0.93) * top),
+            (-0.14, rng.uniform(0.80, 0.86) * top),
+            (0.999 * seconds, 0.68 * top),
+        ],
+    )
+    swell = _over(
+        seconds,
+        [
+            (0.0, 0.03 * level),
+            (0.045, 0.55 * level),
+            (0.13, 0.85 * level),
+            (peak, level),
+            (middle, rng.uniform(0.66, 0.86) * level),
+            (-0.17, 0.56 * level),
+            (-0.06, 0.25 * level),
+            (0.999 * seconds, 0.01 * level),
+        ],
+    )
+    mouth = _over(
+        seconds,
+        [(0.0, 0.2), (0.10, 0.7), (peak, rng.uniform(0.85, 1.0)), (middle, rng.uniform(0.6, 0.95)), (-0.05, 0.3)],
+    )
+    out = Voiced(at, seconds, pitch, swell, mouth, rough, 0.008)
+    gulp = rng.uniform(0.10, 0.15)
     gasp = Voiced(
-        at + seconds + 0.055,
-        0.125,
-        [(0.0, 720.0), (0.4, 660.0), (1.0, 480.0)],
-        [(0.0, 0.3 * level), (0.3, 0.42 * level), (1.0, 0.1 * level)],
-        0.75,
-        [(0.0, 0.05)],
-        0.7,
+        at + seconds + rng.uniform(0.03, 0.06),
+        0.30,
+        _over(0.30, [(0.0, 690.0), (0.4 * gulp, 640.0), (gulp, 470.0)]),
+        _over(
+            0.30,
+            [(0.0, 0.2 * level), (0.012, 0.75 * level), (0.4 * gulp, 0.35 * level), (gulp, 0.07 * level), (0.299, 0.0)],
+        ),
+        [(0.0, 0.9), (1.0, 0.5)],
+        [(0.0, 0.3)],
+        0.4,
     )
     return [out, gasp]
 
 
 def baby_fussing_to_crying(rng: random.Random) -> Signal:
     seconds = 7.9
-    creaky: Curve = [(0.0, 0.5), (0.4, 0.1), (1.0, 0.45)]
-    sounds: list[Voiced] = []
-    for at, long, start, end, level, mouth in (
-        (0.10, 0.17, 425.0, 395.0, 0.30, 0.10),
-        (0.48, 0.13, 440.0, 400.0, 0.26, 0.10),
-        (0.86, 0.27, 400.0, 415.0, 0.38, 0.25),
-        (1.42, 0.20, 455.0, 405.0, 0.42, 0.35),
-    ):
-        bend = [(0.0, start * 0.94), (0.3, max(start, end) * 1.04), (1.0, end * 0.95)]
-        swell = [(0.0, 0.3 * level), (0.35, level), (1.0, 0.15 * level)]
-        sounds.append(Voiced(at, long, bend, swell, mouth, creaky, 0.30))
-    sounds += _cry(1.95, 0.58, 465.0, 0.42, [(0.0, 0.0)], 0.40, 0.55)
-    sounds += _cry(2.95, 0.78, 515.0, 0.70, [(0.0, 0.0), (0.8, 0.0), (1.0, 0.3)], 0.22, 0.85)
-    sounds += _cry(4.12, 0.95, 555.0, 0.92, [(0.0, 0.1), (0.3, 0.0), (0.7, 0.0), (0.85, 0.4), (1.0, 0.4)], 0.33)
-    hard: Curve = [(0.0, 0.2), (0.22, 0.1), (0.3, 0.75), (0.5, 0.7), (0.58, 0.1), (0.8, 0.3), (1.0, 0.5)]
-    broken = _cry(5.45, 1.12, 590.0, 1.0, hard, 0.18)
-    sounds += [broken[0]._replace(breaks=(0.64, 0.72)), broken[1]]
-    sounds.append(_cry(6.96, 0.80, 600.0, 0.95, [(0.0, 0.2), (0.4, 0.6), (0.6, 0.2), (1.0, 0.5)], 0.45)[0])
     out = _silence(seconds)
+    sounds: list[Voiced] = []
+    for at, long, start, top, level in (
+        (0.08, 0.24, 385.0, 430.0, 0.20),
+        (0.56, 0.20, 400.0, 445.0, 0.18),
+        (0.98, 0.36, 395.0, 465.0, 0.30),
+    ):
+        bend = _over(long, [(0.0, 0.9 * start), (0.05, start), (0.45 * long, top), (0.999 * long, 0.84 * start)])
+        swell = _over(long, [(0.0, 0.0), (0.06, 0.8 * level), (0.45 * long, level), (0.999 * long, 0.0)])
+        sounds.append(Voiced(at, long, bend, swell, [(0.0, 0.0), (0.5, 0.35), (1.0, 0.1)], [(0.0, 0.25)], 0.10))
+        # between them she breathes in through her nose and lips
+        _add(out, _tract(_scrape(rng, 0.17, 700.0, 6_000.0), [(0.0, 0.2)]), at + long + 0.03, 0.10 * level)
+    calm: Curve = [(0.0, 0.0)]
+    sounds += _cry(rng, 1.62, 0.62, 480.0, 0.45, calm)
+    sounds += _cry(rng, 2.64, 0.80, 530.0, 0.68, calm)
+    sounds += _cry(rng, 3.84, 0.96, 580.0, 0.86, [(0.0, 0.0), (0.7, 0.0), (0.85, 0.25), (1.0, 0.1)])
+    sounds += _cry(
+        rng, 5.20, 1.16, 640.0, 1.0, [(0.0, 0.0), (0.2, 0.1), (0.34, 0.6), (0.55, 0.45), (0.7, 0.1), (1.0, 0.2)]
+    )
+    sounds += _cry(rng, 6.76, 0.86, 620.0, 0.95, [(0.0, 0.0), (0.4, 0.4), (0.7, 0.1), (1.0, 0.1)])[:1]
     for sound in sounds:
         _add(out, _breathed(sound, rng), sound.at)
-    return _heard_from(out, _standing(1.0), 1.5, 2, 0.0)
+    return _heard_from(out, _standing(1.0), 1.5, 3, 0.13)
 
 
 # ---------------------------------------------------------------------------------------- levels, letters, files
@@ -680,17 +779,17 @@ def loudness_lufs(values: Sequence[float]) -> float:
     return level(sum(loud) / len(loud))
 
 
-def finish(values: Signal) -> Signal:
-    """Clean ends, then the one loudness and length all four share. One too spiky for it is an error, never clipped."""
+def finish(values: Signal, lufs: float = TARGET_LUFS) -> Signal:
+    """Clean ends, the length all four share, and the loudness. One too spiky for it is an error, never clipped."""
     ended: Signal = sfx._prepare(sfx._biquad(values, "highpass", 25.0))
     if len(ended) > round(FILE_SECONDS * RATE):
         raise ValueError(f"the sound is longer than the {FILE_SECONDS} s every file has")
     ended[0] = ended[-1] = 0.0
     ended += [0.0] * (round(FILE_SECONDS * RATE) - len(ended))
-    scale = 10.0 ** ((TARGET_LUFS - loudness_lufs(ended)) / 20.0)
+    scale = 10.0 ** ((lufs - loudness_lufs(ended)) / 20.0)
     ended = [value * scale for value in ended]
     if _peak(ended) > PEAK_CEILING:
-        raise ValueError(f"peak {_peak(ended):.2f} at {TARGET_LUFS} LUFS is over the ceiling of {PEAK_CEILING}")
+        raise ValueError(f"peak {_peak(ended):.2f} at {lufs} LUFS is over the ceiling of {PEAK_CEILING}")
     return ended
 
 
@@ -702,7 +801,8 @@ def letters_for(seed: int) -> dict[str, str]:
 
 
 def make(name: str, seed: int) -> Signal:
-    return finish(SOUNDS[name](sfx._rng(seed, name)))
+    lufs = STEPS_LUFS if name == "steps-with-the-stroller" else TARGET_LUFS
+    return finish(SOUNDS[name](sfx._rng(seed, name)), lufs)
 
 
 def _report(values: Signal, data: bytes, picture: Path) -> dict[str, object]:
@@ -722,7 +822,7 @@ def _report(values: Signal, data: bytes, picture: Path) -> dict[str, object]:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Make the four sounds to guess: 48 kHz mono PCM16 WAVs of one loudness, named by neutral letters in "
+            "Make the four sounds to guess: 48 kHz mono PCM16 WAVs of one length, named by neutral letters in "
             "shuffled order. What each letter is goes to a folder of its own. It never plays them."
         ),
         epilog="example: uv run python tools/guess-the-sound.py --output build/guess/listen --key build/guess/key",

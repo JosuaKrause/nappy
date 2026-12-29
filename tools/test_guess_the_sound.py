@@ -92,17 +92,57 @@ class BodyTests(unittest.TestCase):
             self.assertLess(second, -10.0)
             self.assertGreater(second, -30.0)
 
-    def test_the_folds_keep_the_pitch_they_are_given_and_break_into_the_octave(self) -> None:
-        def folds(breaks: tuple[float, float]) -> list[float]:
-            sound = guess.Voiced(0.0, 0.4, [(0.0, 450.0)], [(0.0, 1.0)], 1.0, [(0.0, 0.0)], 0.0, breaks)
+    def test_the_folds_keep_the_pitch_they_are_given_through_the_worst_of_a_cry(self) -> None:
+        """Roughness weakens every other period, a tone at half the pitch, and never moves the beat itself."""
+
+        def folds(rough: float) -> list[float]:
+            sound = guess.Voiced(0.0, 0.4, [(0.0, 450.0)], [(0.0, 1.0)], [(0.0, 1.0)], [(0.0, rough)], 0.0)
             flow: list[float] = guess._folds(sound, random.Random(4))
             return flow[RATE // 10 : 3 * RATE // 10]
 
         def nearest(values: list[float], hz: float) -> float:
             return max(level_at(values, hz * (0.94 + 0.01 * step)) for step in range(13))
 
-        self.assertGreater(nearest(folds((0.0, 0.0)), 450.0), 3.0 * nearest(folds((0.0, 1.0)), 450.0))
-        self.assertGreater(nearest(folds((0.0, 1.0)), 900.0), 3.0 * nearest(folds((0.0, 1.0)), 450.0))
+        calm, hard = folds(0.0), folds(1.0)
+        for flow in (calm, hard):
+            self.assertGreater(nearest(flow, 450.0), 3.0 * nearest(flow, 560.0))
+        self.assertGreater(nearest(hard, 225.0), 3.0 * nearest(calm, 225.0))
+
+
+class StepTests(unittest.TestCase):
+    """What the recorded steps have in common, which the first ones of this tool lacked."""
+
+    @staticmethod
+    def steps(count: int) -> list[list[float]]:
+        rng = random.Random(3)
+        shoe = guess.Shoe(470.0, 2.0, 0.74, 0.10, guess.GRIT_LEVEL)
+        return [guess._footfall(rng, shoe) for _ in range(count)]
+
+    def test_after_the_heel_the_sole_goes_on_quietly_for_a_fifth_of_a_second(self) -> None:
+        for step in self.steps(4):
+            heel, sole, after = (
+                rms(step[round(start * RATE) : round(end * RATE)])
+                for start, end in ((0, 0.012), (0.03, 0.2), (0.46, 0.5))
+            )
+            under = 20.0 * math.log10(heel / sole)
+            self.assertGreater(under, 10.0)
+            self.assertLess(under, 35.0)
+            self.assertLess(after, 0.1 * sole)
+
+    def test_nothing_in_a_step_rings_on_at_one_pitch(self) -> None:
+        """Two steps of one shoe share no tone after the heel: their waves have nothing to do with each other."""
+        first, second = (step[round(0.03 * RATE) : round(0.2 * RATE)] for step in self.steps(2))
+        together = sum(a * b for a, b in zip(first, second, strict=True)) / len(first)
+        self.assertLess(abs(together), 0.2 * rms(first) * rms(second))
+
+    def test_she_walks_at_a_pace_people_walk_at(self) -> None:
+        """1.25 to 2.08 steps a second (Visell and others, 2009)."""
+        self.assertGreater(guess.STEPS_PER_SECOND, 1.25)
+        self.assertLess(guess.STEPS_PER_SECOND, 2.08)
+
+    def test_the_wheels_stay_well_under_her_steps(self) -> None:
+        walk = guess.loudness_lufs(guess._walk(4.0, random.Random(1)))
+        self.assertLess(guess.loudness_lufs(guess._wheels(4.0, random.Random(1))), walk - 6.0)
 
 
 class StreetTests(unittest.TestCase):
