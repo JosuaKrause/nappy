@@ -1,19 +1,21 @@
 # quiet-marmot — Four sounds to guess, each computed from what vibrates · 2026-12-25
 
 The player asked for a new start with sound and took test 1 as proposed: "yeah a principled approach to generation
-works best. let's try the simple tests 1-4 first" (inbox #2835 in bouncy-bunny). `tools/guess-the-sound.py` makes the four sounds.
-The player guessed all four and named two faults, and her steps and the baby were made anew on their word ("The second
-version", below); nobody has listened to those two. What follows is what numbers and pictures show. Nothing is
-installed in the game.
+works best. let's try the simple tests 1-4 first" (inbox #2835 in bouncy-bunny). `tools/guess-the-sound.py` makes the
+sounds. The player guessed all four and named two faults, and her steps and the baby were made anew on their word
+("The second version", below). Then the steps and the wheels became two sounds ("The steps and the wheels apart"), so
+there are five. **Approved:** the truck ("the ice cream truck is fine"), the horn ("the car horn is fine for now") and
+the baby ("baby cry is fine", all inbox #3089). **Waiting for the player's ear:** her steps alone, and the wheels,
+which nobody has listened to. What follows is what numbers and pictures show. Nothing is installed in the game.
 
 **What the experiment is**, as the player corrected it (inbox #3089): the real sound's profile is measured and ours is
 rebuilt until the two agree. That comparing is the maker's work; the player listens to the result.
 
-**How the test stays blind.** The four WAVs (48 kHz mono, 16 bit) lie alone in one folder under the letters K, M, R
-and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All four are 8 s long, with
-peaks under -3 dBFS and silent ends. Three are at -28.0 LUFS (ITU-R BS.1770), her steps at -34.0: a heel's knock is so
+**How the test stays blind.** The five WAVs (48 kHz mono, 16 bit) lie alone in one folder under the letters K, M, P, R
+and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All five are 8 s long, with
+peaks under -3 dBFS and silent ends. Four are at -28.0 LUFS (ITU-R BS.1770), her steps at -34.0: a heel's knock is so
 much louder than the quiet around it that steps at -28 would pass the ceiling, as every recording of steps does.
-Their peaks are within 2 dB of the first version's. The four have been guessed, so a level gives
+The first four have been guessed, so a level gives
 nothing away any more. The WAVs are not committed; the same seed makes the same bytes on this setup.
 
 ## The facts, and what was made of them
@@ -36,8 +38,12 @@ nothing away any more. The WAVs are not committed; the same seed makes the same 
 | | the heel is a dull knock: half a swing of 360 to 560 Hz, 15 to 20 dB down within 20 ms, no tone left | measured, those two, 1319 of the same maker, "concrete footsteps 1" (patchytherat, CC0) | one push of about 2 ms on a heel of 450 to 550 Hz that swings once or twice |
 | | then the sole rolls down for 150 to 200 ms, 20 to 35 dB under the knock, strongest near 40 and again near 100 ms, from 700 Hz to 5 kHz | the same four | grit breaking under the sole: about 2,000 grains a second, few strong and most faint, each at its own pitch |
 | | the ball lands about 0.1 s after the heel | the same four; a study of footsteps in buildings (abstract) | 0.10 s, a little otherwise each time |
-| | a slab is 32 px long; the axles are 18 px apart | `art/illustrated/ground/sidewalk.png`, `art/illustrated/stroller/east.png` | at that pace each axle meets a joint every 1.2 s |
-| | small wheels on concrete are loudest from 200 to 500 Hz | indoor rolling noise model, arXiv 2105.04365 | soft tires, even, 12 dB under her steps |
+| Wheels | a slab is 32 px long; the axles are 18 px apart; a wheel is 9 px across | `art/illustrated/ground/sidewalk.png`, `art/illustrated/stroller/east.png` | at her pace each axle meets a joint every 1.2 s, the back one 0.66 s after the front one, and a wheel turns once a second |
+| | small wheels on concrete are loudest from 200 to 500 Hz; the ground's roughness drives them, a joint strikes as the wheel climbs its far edge | indoor rolling noise model, arXiv 2105.04365 | the sidewalk's grain, its stones and its joints push four tires, each a body with the same few low tones for all it meets |
+| | at 1.09 m/s a grain of 5 mm is met at 200 Hz, one of 1 mm at 1 kHz | computed | the grain's push falls from 400 Hz up, where a soft tire closes over it |
+| | a low, unbroken rolling, 16 to 23 dB down at 1 kHz in most, and over it separate knocks: 4 to 10 a second stand 9 dB out of it, down by half within 5 ms and gone in 15 | measured, "Rolling around a suitcase on the street" (franciscopcoutinho), "Luggage_rolling3" (schaft), "Rolling Luggage Across A Concrete Floor" (distressbear), "luggage casters on sidewalk plus street noise" (overmedium), all CC0 | so, 6.5 a second |
+| | rubber wheels are smoother: hardly a knock on an indoor floor | measured, "SILLA RUEDAS", a wheelchair (el.kanty, CC0) | between that and the suitcases |
+| | a small wheel knocks once a turn, its worn spot: 6.3 times a second | measured, "Luggage_rolling3" | once a turn for each wheel, each at its own moment |
 | Baby | a calm newborn's cry: periodic, harmonics past 10 kHz; upset: a second tone, then noise | Facchini and others, arXiv nlin/0502014 | periodic, then every other period weaker and the air torn |
 | | the pitch slides up into the note in 50 ms, tops in the first third at 500 to 690 Hz, sinks to 370 to 510; 0.6 to 1.1 s; 0.05 s later a gasp that falls | measured, "Crying newborn baby" and "Crying newborn baby child 3" (the_yura, CC0) | the same arc, spacing and gasp |
 | | one period is almost the last one again (0.3 to 0.9 percent off in length, as the middle cry of each); what moves is slow: 10 to 23 cents, about 1 dB, a few times a second | the same two; "Newborn baby cry" (blaubeerbenno), "Baby Cry" (Freesound 346663), both CC0 | so, and a tremble at the end of a long breath |
@@ -60,8 +66,8 @@ nothing away any more. The WAVs are not committed; the same seed makes the same 
    quieter" (copper-lark); 6 dB quieter from here on, and the rolling itself 19 dB. How subtle a step is in the
    game is not settled by this test.
 
-The baby and the steps of these rounds are the first version. The truck ("the ice cream truck is fine") and the horn
-("the car horn is fine for now") are still those of round 6, byte for byte; the player said both of pull request #2843.
+The baby and the steps of these rounds are the first version. The truck and the horn are still those of round 6, byte
+for byte.
 
 ## The second version
 
@@ -93,7 +99,43 @@ sound at all like footsteps" and "R is a baby crying but with some places where 
 
 A real cry has breaks as large as the first version's; it has them in the disorder of a hard cry, not in a clear note.
 
-**No recording, sample or copied course of one is in a sound:** the numbers above set the ranges a seed draws from.
+**No recording, sample or copied course of one is in a sound:** the numbers here set the ranges a seed draws from.
+
+## The steps and the wheels apart
+
+The player asked of the second version "the new steps have some noise. is that intentional or an artefact?", and then:
+"keep concerns separate. have one step sound and one wheel sound. in escape for example we only need the step sound
+anyway" (inbox #3089). `steps-with-the-stroller` became `her-steps` and `stroller-wheels`.
+
+- **Her steps** are the second version's, sample for sample, without the wheels: they draw from the source they were
+  heard under, so what differs from the version the player heard is the wheels alone. Whether the grit under the sole
+  should be less is asked of the player.
+- **The wheels** are made anew. Before, they were 700 separate grains a second, each at a pitch of its own, so nothing
+  in them belonged to one thing, and between the grains there was next to nothing: a crackle.
+- **How loud the one lies under the other** is in neither sound. In the mix the wheels were 13.4 dB quieter than the
+  steps (LUFS, both as heard), after "a step needs to be way more subtle and wheel sound is even quieter"
+  (copper-lark). The files are at -34 and -28 LUFS, so **the game plays the wheels' file 19.4 dB lower than the steps'
+  file** to have that again.
+
+Seven rounds on the wheels: (1) one push for each tire, of grain, stones, joints and a worn spot, through one body:
+the knocks were right and everything over 1 kHz 10 to 20 dB too weak; (2) finer grain: the top was a steady hiss; (3)
+smaller and shorter stones: the joints sank into the rolling; (4) coarser grain, harder stones: nothing between 700 Hz
+and 3 kHz; (5) the rim's tones up, the lowest one down; (6) a grain that falls off more gently; (7) 8 kHz up, 250 Hz
+down. Held against 15 stretches of seven recordings (those above, and a doll's stroller, "Old squeaky stroller" 1 and
+2, Joseph Sardin, CC0):
+
+| Wheels | Recordings | Before | Now, eight seeds |
+|---|---|---|---|
+| knocks that stand 9 dB out, a second | 0 to 11 | 14.5 | 5 to 8 |
+| how far the quiet moments lie under the middle, 500 to 1,500 Hz | 3.6 to 8.5 dB | 10.3 | 5.4 |
+| the same, 1,500 to 5,000 Hz | 3.5 to 11.4 dB | 12.1 | 3.9 |
+| crackle, 1,500 to 5,000 Hz (kurtosis; an even hiss has 3) | 3.7 to 52 | 54 | 5.9 |
+| the body's own tones over the spectrum around them | 2.8 to 8.4 dB | 2.1 | 5.8 |
+| 1 kHz under the whole | -23 to -6 dB | -13 | -16 |
+| 8 kHz under the whole | -32 to -10 dB | -38 | -30 |
+| slow swell, 0.5 to 1 a second | 4 to 34 percent | 5 | 5 |
+
+The joints stand 13 to 22 dB out of the rolling.
 
 ## What still differs from the real thing
 
@@ -102,8 +144,12 @@ A real cry has breaks as large as the first version's; it has them in the disord
 - **Horn:** the octave at 8 kHz is about 8 dB weaker than in the measured one.
 - **Steps:** from 10 to 25 ms after the heel they are up to 5 dB quieter than the quietest recording (11 dB over 5 kHz);
   at 100 ms the ball is up to 3 dB louder than the loudest; the steps are a little more alike than real ones (their
-  spectra spread by 2.5 dB, real ones by 3.2 to 4.4). No recording of a stroller on a sidewalk under an open license was
-  found, so the wheels are held against the paper only.
+  spectra spread by 2.7 dB, real ones by 3.2 to 4.4). Between two steps the file is silent, where a street never is.
+- **Wheels:** no recording of a stroller on a sidewalk under an open license was found; the suitcases have smaller and
+  harder wheels, the wheelchair rolls indoors, and the squeaky stroller is a doll's. The octave at 250 Hz is 1 dB
+  stronger than in the strongest recording. Real ones have rarer and sharper knocks over 1.5 kHz (15 in the middle
+  one, where ours have 5.9), and their loudness drifts more. Nothing squeaks or rattles. The joints are held against
+  no recording.
 - **Baby:** a hard cry is smoother than a real one, on purpose after the player's word; the pitch wavers by 10 cents
   where the newborn's does by 16; the lowest partial is 12 dB under the second, the newborn's 1 dB and the others' 0 to
   14; the cries stay near their top a little longer (54 percent of a cry within 3 dB, real ones 24 to 45).
@@ -115,6 +161,7 @@ near one, as the distance and the tail give it.
 
 **Rejected:** partials set one by one for the horn (a fit without a mechanism has nothing to say about another pitch);
 the earlier recipes as a start (the player's word); a steady noise for the wheels, which reads as surf (copper-lark);
-wheels that swell once a turn, for the same reason; periods thrown about at random for the hard cry, which no recording has.
+wheels that swell once a turn, for the same reason (a worn spot is a knock); a pitch of its own for each grain under
+the wheels, which leaves no wheel to hear; periods thrown about at random for the hard cry, which no recording has.
 
 **Evidence:** `docs/evidence/quiet-marmot-four-sounds-2026-12-25/` (the pictures, and where each recording is).

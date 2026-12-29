@@ -1,8 +1,14 @@
-# Four sounds, heard without their names
+# Four sounds, heard without their names, and the steps and wheels apart
 
-**What the player gets:** four short files of sound, named by neutral letters, and they say what each is.
+**What the player gets:** five short files of sound. They have guessed the four of the list below. Three are approved: the truck ("the ice cream truck is fine"), the horn ("the car horn is fine for now") and the baby ("baby cry is fine", all inbox #3089).
 
-**The four,** as proposed to them and taken (inbox #2835 in bouncy-bunny):
+**What is open:**
+
+- **Her steps**, alone: "keep concerns separate. have one step sound and one wheel sound. in escape for example we only need the step sound anyway" (inbox #3089). Whether the grit under the sole should be less is asked of the player, after "the new steps have some noise. is that intentional or an artefact?" (inbox #3089).
+- **The stroller's wheels**, alone, made anew: nobody has listened to them.
+- **How loud the wheels lie under the steps** is the game's to set when it plays both; the record has the number.
+
+**The four they guessed,** as proposed to them and taken (inbox #2835 in bouncy-bunny):
 
 1. The ice cream truck with its jingle.
 2. A car horn, near and far.
