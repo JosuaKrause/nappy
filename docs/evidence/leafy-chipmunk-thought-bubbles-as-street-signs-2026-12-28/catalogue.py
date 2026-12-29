@@ -21,7 +21,10 @@ APPROVED = [
     ("people_b", "Loud people"),
     ("music", "Musician"),
     ("shouting", "Shouting man"),
-    ("dog", "Barking dog"),
+    ("loud", "Loud machine"),
+    ("dog", "Sitting dog"),
+    ("dog_leash", "Dog on its leash"),
+    ("dog_loose", "Loose dog"),
     ("kids", "Kids"),
     ("bicycle", "Biker"),
     ("chalk_mark", "Chalk mark"),
@@ -32,16 +35,12 @@ APPROVED = [
 TO_LOOK_AT = [
     ("crash", "Crash A"),
     ("crash_b", "Crash B"),
-    ("loud", "Loud machine"),
 ]
-# The three dogs beside each other.
-DOGS = [("dog", "Sitting (approved)"), ("dog_leash", "On its leash"), ("dog_loose", "Without a leash")]
 BIRDS = [("birds", "Birds A"), ("birds_arcs", "Birds B: two arcs"), ("birds_above", "Birds C: from above")]
 # The same ones as they were shown the time before, at this commit.
 BEFORE = "f539b1f7c951d926605ad70e31cc6519b53517c2"
 AS_THEY_WERE = [
     ("crash", "Crash"),
-    ("loud", "Loud machine"),
 ]
 
 
@@ -67,8 +66,6 @@ Path(sys.argv[1]).write_text(
     + "".join(tile(*line) for line in APPROVED)
     + "</div><h1 class=second>New: yes or no?</h1><div class=grid>"
     + "".join(tile(*line) for line in TO_LOOK_AT)
-    + "</div><h1 class=second>The three dogs</h1><div class=grid>"
-    + "".join(tile(*line) for line in DOGS)
     + "</div><h1 class=second>The birds: which one?</h1><div class=grid>"
     + "".join(tile(*line) for line in BIRDS)
     + "</div><h1 class=second>Before</h1><div class=grid>"
