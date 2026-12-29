@@ -117,12 +117,19 @@ between passes (a `static var`, an autoload field) before CI does.
 ## The game in Rust
 
 **The new game is played with `tools/game.sh serve` and photographed with `tools/game.sh shot`**, as
-`run.sh` and `shot.sh` do the old one. Both take the old flags and turn them into words of the page's
-address. `shot` opens no window: a headless Chrome plays the page (it needs Chrome and Node), its
-seconds count the game's steps from when she can walk, and `--walk` holds the page's keys, so a
-bearing is one of eight. `--force` stages an event and `--start-escape [word]` opens the escape, as on
-the old game. A flag the new page does not act on yet (`--spawn`, `--follow`, `--press`, `--flee`,
-`--ending` among them) is refused by name, so a capture of the new game has no burst.
+`run.sh` and `shot.sh` do the old one; `tools/game.sh burst` keeps a folder of pictures for `tools/clip.sh`. All take
+the old flags and turn them into words of the page's
+address. `shot` and `burst` open no window: a headless Chrome plays the page (it needs Chrome and Node) and is stepped
+from outside, so a picture is of an exact step, counted from when she can walk, and the same words give the same
+picture however busy or slow the machine is. `--walk` holds the page's keys, so a
+bearing is one of eight, and `--press pause 2` or `--press key:r 3.5` presses one. `--force` stages an event and `--start-escape [word]` opens the escape, as on
+the old game. A flag the new page does not act on yet (`--spawn`, `--follow`, `--flee`,
+`--ending` among them) is refused by name.
+
+**The two games are laid side by side with `tools/shot.sh --exact` and `tools/game.sh shot --png`**, at the same seconds,
+flags and `RESOLUTION`. The old game's movie (`tools/record.sh`) is no yardstick for it: its camera trails her by 12 px
+more than in a window. For `--spawn`, take the tile of the `start` line in the old run's log to the new page as
+`tile=X,Y`. On a screen wider than 16:9 the old picture leaves out the black bars, which the new one has.
 
 **`tools/game.sh check` is the whole local check of `game/`**, and the commands that start
 Godot say nothing about it, since Godot does not read that folder. `check <part>` is a part's own,

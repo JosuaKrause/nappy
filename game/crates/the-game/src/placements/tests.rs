@@ -67,3 +67,5 @@ fn what_each_day_places() {
         }
     }
 }
+
+mod fields;

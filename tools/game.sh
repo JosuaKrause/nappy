@@ -60,6 +60,7 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
                      (game/crates/the-game/src/main.rs). It fails while there is none.
   serve ...          The page built where it is stale, served to this machine alone: play it (serve --help).
   shot OUT ...       One still of the new game from a headless Chrome (shot --help).
+  burst FOLDER ...   Many of them, at exact steps of the game, for tools/clip.sh (burst --help).
   page TRIAL         One of the shell's try-out pages (game/crates/shell/src/bin/), into
                      game/target/page/TRIAL. Any web server shows the folder:
                      python3 -m http.server --directory game/target/page/one_box
@@ -86,7 +87,7 @@ crate=""
 name=""
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
-    serve|shot)
+    serve|shot|burst)
         # Their words and their help are tools/game_run.py's, which builds with `page` below.
         if ! command -v uv >/dev/null 2>&1; then
             # The help is had without uv, from the machine's own Python: a first start looks there.
@@ -96,9 +97,9 @@ case "${1:-}" in
             cat >&2 <<NEEDS
 tools/game.sh: $1 needs uv on the PATH. What a Mac needs for the new game:
   brew install uv
-  brew install node                    (22 or later for shot)
+  brew install node                    (22 or later for pictures)
   xcode-select --install               Apple's command line tools, for their linker
-  brew install --cask google-chrome    (for shot alone)
+  brew install --cask google-chrome    (for shot and burst alone)
 NEEDS
             exit 127
         fi
