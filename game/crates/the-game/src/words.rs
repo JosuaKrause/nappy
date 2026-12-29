@@ -11,7 +11,7 @@ pub fn run_config(query: &str) -> RunConfig {
     read(query, true)
 }
 
-/// The same as the page of `build` reads it. **From the switch on a published page is a release build**, which takes
+/// The same as the page of `build` reads it. **A published page is a release build**, which takes
 /// the flags the old one takes (those `?debug=1` opens) and may count, at the root and at `/rc/` alike; every other
 /// build stays a developer's, which never counts.
 pub(crate) fn run_config_of_the_page(
@@ -64,7 +64,7 @@ fn layers_of(query: &str) -> impl Iterator<Item = &str> {
 }
 
 /// **Where a developer's words put her down**: `at` a place of the ground, or else `tile`, the middle of a tile. Both
-/// are a developer's alone, so a published page takes neither from the switch on, and a place that is none, off the
+/// are a developer's alone, so a published page takes neither, and a place that is none, off the
 /// city's ground, is refused as any other bad word is.
 pub(crate) fn put_down(query: &str, config: &RunConfig, map: &CityMap) -> Option<Vec2> {
     if !config.is_debug_build() {

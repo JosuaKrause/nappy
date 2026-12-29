@@ -6,7 +6,7 @@ use base::tuning;
 use ports::{FakePage, FakeStore};
 use saves_and_counts::file_text;
 
-/// The page as it stands once the new game has taken over, with a browser that keeps what it is given.
+/// The released page, with a browser that keeps what it is given.
 struct Around {
     kept: KeptRun,
     config: RunConfig,

@@ -1,21 +1,21 @@
 //! Whether this page keeps a run log at all, in one place. Replaces `src/telemetry/telemetry_page.gd` and the web half
 //! of `Telemetry.begin_run()`.
 //!
-//! **A release page logs nobody, and a debug page does when its address asks by `?telemetry=1`.** Outside a browser
-//! every run is logged but for `--no-telemetry`, on every build. **Until the new game has taken the old one's place** its
-//! page is one for trying out and keeps its log without being asked, for its link that saves it. Nothing is ever sent
-//! anywhere: the log stays in the page.
+//! **The release's page logs nobody**, but for a debug build whose address asks by `?telemetry=1`. **Every other page is
+//! there to be tried**, the release candidate's and one built with no channel, and keeps its log without being asked, for
+//! its link that saves it. Outside a browser every run is logged but for `--no-telemetry`, on every build. Nothing is ever
+//! sent anywhere: the log stays in the page.
 
-use base::THE_NEW_GAME_HAS_TAKEN_OVER;
+use base::BuildInfo;
 use rows::RunConfig;
 
-/// Whether a run of this page is logged. `on_web` is false where the game runs outside a browser. The root opens the
-/// book only where this says so.
-pub fn keeps_a_log(config: &RunConfig, on_web: bool) -> bool {
+/// Whether a run of the page built as `build` says is logged. `on_web` is false where the game runs outside a browser.
+/// The root opens the book only where this says so.
+pub fn keeps_a_log(config: &RunConfig, build: &BuildInfo, on_web: bool) -> bool {
     may_keep(
         !config.refuses_telemetry(),
         on_web,
-        THE_NEW_GAME_HAS_TAKEN_OVER,
+        build.is_the_release(),
         was_asked_for(config),
     )
 }
@@ -25,8 +25,8 @@ fn was_asked_for(config: &RunConfig) -> bool {
     config.is_debug_build() && asks_for_telemetry(&config.page_query_string())
 }
 
-fn may_keep(is_wanted: bool, on_web: bool, has_taken_over: bool, was_asked_for: bool) -> bool {
-    is_wanted && (!on_web || !has_taken_over || was_asked_for)
+fn may_keep(is_wanted: bool, on_web: bool, is_the_release: bool, was_asked_for: bool) -> bool {
+    is_wanted && (!on_web || !is_the_release || was_asked_for)
 }
 
 /// `telemetry=1` among the address's parameters, with or without the `?` before them.

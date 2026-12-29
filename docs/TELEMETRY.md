@@ -41,12 +41,15 @@ The server sees the browser's user agent and derives a country from the address,
 does. GoatCounter sets no cookie and stores nothing on the device, which is why the page shows no
 consent banner, and a visitor is never followed across days or sites. **A page carrying
 `?debug=1` loads none of it**, so neither its visit nor anything played on it is counted
-(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does the release candidate**, the
-build of `main` served at `/rc/` beside the release at the root
-(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` exports it with
-`CHANNEL=rc`, which takes the `count.js` script off its page, so not even its visit is counted, and
-bakes the channel into the build, so the game's own gate refuses its events as well (below) and the
-candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
+(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does a build made with the channel
+`rc`**: the build of `main` served at `/rc/` beside the release at the root, and the old game in Godot
+served at `/old/` (`.claude/skills/committing/references/releasing.md`). The deploy hands the channel
+to the action that builds each. In the game in Godot `tools/export-web.sh` takes `CHANNEL=rc`, which
+takes the `count.js` script off its page, so not even its visit is counted, and bakes the channel into
+the build, so the game's own gate refuses its events as well (below) and that build served anywhere
+counts nothing. The page of the game in Rust is told the channel as `NAPPY_CHANNEL`, and its gate
+(`game/crates/saves-and-counts/src/gate.rs`) sends nothing on a release candidate.
+`count.js` itself ignores `localhost`,
 private network addresses, `file:`, a page inside a frame, a prerendered page and a browser that
 has opted out through GoatCounter's own `#toggle-goatcounter` (`skipgc` in its local storage), and
 flags a browser driven by WebDriver as a bot, which GoatCounter does not count, so
@@ -355,7 +358,7 @@ through `GoatCounterPlatform.is_on_the_web()`), it is not a debug build
 channel is not the release candidate's (`GoatCounterPlatform.build_channel()`, in the game
 `BuildInfo.exported_channel()`, the channel the export baked, read by
 `BuildInfo.is_the_release_candidate()`: exactly
-`rc`, which the deploy's export of `main` for `/rc/` bakes), the page was not asked for `?debug=1`
+`rc`, which the deploy bakes into the old game it serves at `/old/`), the page was not asked for `?debug=1`
 (`RunConfig.asks_for_the_readout()`, from the run's configuration `main` hands the counter at
 boot — nothing is sent before then), and `window.goatcounter.count` actually exists as a callable —
 `count.js` can fail to load or be blocked by the visitor's own browser, and `?debug=1` already
@@ -379,12 +382,11 @@ line: `VisitCounter` in `saves-and-counts` sends every name above with the same 
 names to the old game's answers. What differs is where it is switched on and one thing it adds:
 
 - **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
-  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`) once
-  the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`). The release candidate's page, one
-  built with no channel and every page before the switch load nothing, so neither their visit nor anything played on
-  them is counted.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`).
+  The release candidate's page and one built with no channel load nothing, so neither their visit nor anything played
+  on them is counted.
 - **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
-  build, which every page is that is not published, and nothing before the switch.
+  build, which every page is that is not published.
 - **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
   names:
 
@@ -540,8 +542,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
 - **Two kinds of line are its own, `page` and `fault`** (their rows stand under "The entry kinds"): what the page alone
   knows, and what the old game printed as an engine error or warning and played on after.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
-- **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
-  `?telemetry=1` is asked of it only from then on.
+- **The release candidate's page, and one built with no channel, logs without being asked**, since it is there to be
+  tried, and its link "Save the log" hands the log over as a file. The release's page logs nobody.
 
 The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
 
