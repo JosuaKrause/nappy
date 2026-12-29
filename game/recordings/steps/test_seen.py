@@ -79,13 +79,13 @@ def badge(name: str, down: float = 97.0) -> tuple[object, ...]:
 # A picture the old game draws in a badge for each thing that comes, with the wheels of a vehicle that has them apart.
 OLD_BADGES = {
     "robber": ["illustrated/robber/lunge_south-east"],
-    "fire_truck": ["illustrated/event-vehicles/fire_truck_e", "illustrated/event-vehicles/fire_truck_wheels_e_0"],
+    "fire_truck": ["illustrated/event-vehicles/fire_truck_east", "illustrated/event-vehicles/fire_truck_east_wheels"],
     "dog": ["illustrated/charging-dog/badge"],
     "bicycle": ["events/cyclist"],
     "policeman": ["illustrated/policeman/lunge_east"],
     "soldier": ["illustrated/guard/lunge_north"],
-    "army_truck": ["events/army_truck", "events/army_truck_side_wheels"],
-    "van": ["events/unmarked_van", "events/unmarked_van_side_wheels"],
+    "army_truck": ["events/army_truck", "events/army_truck_wheels"],
+    "van": ["events/unmarked_van", "events/unmarked_van_wheels"],
     "explosion": ["events/explosion"],
 }
 
