@@ -1,5 +1,5 @@
 # The moments of ../moments.tsv that the walks both games are compared on come to: the first walk of its table that does, and at
-# which step or picture. `count.sh compared --keep` writes it; `sitting-` stands before the name of a sitting, `small-` before one of ../steps/small.tsv.
+# which step or picture. `count.sh compared --keep` wrote it (README.md); `sitting-` stands before the name of a sitting, `small-` before one of ../steps/small.tsv.
 moment	walk	step
 row_playground_active	4242-day-08	1221
 row_squirrels_waiting	4242-day-01	426

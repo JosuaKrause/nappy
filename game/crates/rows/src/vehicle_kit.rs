@@ -439,8 +439,8 @@ fn beats(rows: &[(&str, f64, f64)]) -> Vec<Beat> {
 /// shadows in `art/illustrated/long-shadows/`; `docs/GRAPHICS.md`, "The vehicles at real size").
 ///
 /// **Data, with no scene and no choice**: the pictures are named and never loaded. A vehicle that stands is
-/// drawn from its row where its event's body names it (`BodySpec::vehicles()`), its picture in a badge or a
-/// thought too (`icon()`), and one that drives where its row says that the game draws it (`driving_as()`). The
+/// drawn from its row where its event's body names it (`BodySpec::vehicles()`), the picture it is known by
+/// too (`icon()`), and one that drives where its row says that the game draws it (`driving_as()`). The
 /// others wait for the step of golden-pelican's plan that brings them to real size
 /// (`docs/todo/2026-12-14-golden-pelican/plan.md`, section 8: J and K); until then their pages are loaded by
 /// nothing and the game draws what their event's look draws.
@@ -556,7 +556,7 @@ impl VehicleKit {
         self.ways.clone()
     }
 
-    /// The picture that stands for it at any size, in a badge or a thought: its side.
+    /// The picture that stands for it at any size, the one it is known by: its side.
     pub fn icon(&self) -> String {
         let way = if self.ways.contains(&"east") {
             "east"

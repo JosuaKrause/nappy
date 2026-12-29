@@ -31,7 +31,7 @@ fn goes_on_with(text: &str) -> (Page, Option<String>) {
     files.insert("save-rc.json".to_owned(), text.to_owned());
     drop(files);
     let channel = BuildInfo::RELEASE_CANDIDATE;
-    let (mut page, mut desk) = Desk::open_published(browser.clone(), "", channel, true);
+    let (mut page, mut desk) = Desk::open_published(browser.clone(), "", channel);
     to_the_title(&mut page, &mut desk);
     let kept = browser.kept.borrow().get("nappy-game/save-rc").cloned();
     (page, kept)
@@ -74,7 +74,7 @@ fn the_first_sheets_are_asked_for_as_the_old_run_comes() {
     files.insert("save-rc.json".to_owned(), of_the_old_page("late"));
     drop(files);
     let channel = BuildInfo::RELEASE_CANDIDATE;
-    let (mut page, mut desk) = Desk::open_published(browser, "", channel, true);
+    let (mut page, mut desk) = Desk::open_published(browser, "", channel);
     desk.show(&mut page, 0, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Asking(..))));
     assert!(desk.sheets.needed.is_empty(), "there is no run yet");

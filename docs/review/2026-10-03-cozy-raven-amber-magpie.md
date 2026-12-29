@@ -1,7 +1,7 @@
 # cozy-raven — The robber chased by a policeman on day 3 · 2026-12-02
 
 **What to do.** Start seed 4242 on day 3 with nothing but the street chase sent at her
-(`tools/run.sh --seed 4242 --day 3 --force street_chase --invincible`): the director hands one out
+(`tools/game.sh serve --open --seed 4242 --day 3 --force street_chase --invincible`): the director hands one out
 every six seconds down whatever sidewalk she walks. Walk along a sidewalk and meet a few: stand still
 for one, step to the other lane for one, cross the street before one arrives, and walk round a corner
 just as one comes. Then play an ordinary day 3 from the start and note when you meet it; it comes

@@ -9,7 +9,7 @@ state and says which it is.
 What it reads, and why that and not something else:
 
 * **CPU load**: the 1-minute load average divided by the logical core count. The 1-minute figure is
-  the one that still shows the work of a few seconds ago (a sibling's Godot run that has just
+  the one that still shows the work of a few seconds ago (a sibling's build that has just
   ended), and the core count turns it into a number that means the same on any machine.
 * **Memory pressure**: macOS's own level from `sysctl -n kern.memorystatus_vm_pressure_level` (1 normal,
   2 warning, 4 critical), the figure the system's Memory Pressure graph is drawn from. The free
@@ -17,7 +17,7 @@ What it reads, and why that and not something else:
   with the file cache on a healthy machine. Linux has no such level, so `tools/lib_platform.py`
   derives one from MemAvailable over MemTotal (under 15 percent warning, under 5 critical); a host
   that gives neither reads as unknown and is not called busy for it.
-* **The top CPU processes** (`ps`), the Godot ones marked: a sibling agent's engine run is the
+* **The top CPU processes** (`ps`), the building ones marked: a sibling agent's build is the
   commonest thing that makes a measurement unfair, and it is the one a person can wait out.
 
 It never blocks a measurement (the player was not sure it should outright block one, inbox #1829 in misty-bison):
@@ -54,12 +54,16 @@ TOP_PROCESSES = 5
 MEMORY_LEVEL_NAMES = {1: "normal", 2: "warning", 4: "critical"}
 
 
+# What a build of the game runs as.
+BUILDERS = ("cargo", "rustc", "rust-lld", "wasm-opt")
+
+
 @dataclass
 class Process:
     cpu_percent: float
     pid: int
     name: str
-    godot: bool
+    builds: bool
 
 
 @dataclass
@@ -76,8 +80,8 @@ class Reading:
         return self.load_1min / max(self.cores, 1)
 
     @property
-    def godot_cpu_percent(self) -> float:
-        return sum(p.cpu_percent for p in self.processes if p.godot)
+    def building_cpu_percent(self) -> float:
+        return sum(p.cpu_percent for p in self.processes if p.builds)
 
 
 @dataclass
@@ -110,7 +114,7 @@ def parse_processes(text: str, limit: int = TOP_PROCESSES) -> list[Process]:
         if match is None:
             continue
         name = match.group(3).rsplit("/", 1)[-1]
-        found.append(Process(float(match.group(1)), int(match.group(2)), name, "godot" in name.lower()))
+        found.append(Process(float(match.group(1)), int(match.group(2)), name, name.startswith(BUILDERS)))
         if len(found) == limit:
             break
     return found
@@ -139,12 +143,12 @@ def describe(reading: Reading, busy: list[str]) -> str:
         f"({reading.load_per_core:.2f} per core); memory pressure {memory}",
         "top CPU: "
         + (
-            ", ".join(f"{p.name}{' [godot]' if p.godot else ''} {p.cpu_percent:.0f}%" for p in reading.processes)
+            ", ".join(f"{p.name}{' [builds]' if p.builds else ''} {p.cpu_percent:.0f}%" for p in reading.processes)
             or "unavailable"
         ),
     ]
-    if reading.godot_cpu_percent > 0:
-        lines.append(f"Godot processes in the top: {reading.godot_cpu_percent:.0f}% CPU together")
+    if reading.building_cpu_percent > 0:
+        lines.append(f"Builds in the top: {reading.building_cpu_percent:.0f}% CPU together")
     lines.append("BUSY: " + "; ".join(busy) if busy else "quiet")
     return "\n".join(lines)
 

@@ -398,7 +398,7 @@ const cases = [
     await until(`!window.sameVisit && location.search === "" && ${says} === ""`, 'the new start');
     await key('keyUp', 'ArrowRight');
     const log = await saved('log');
-    holds('the next start knows of it, once', /fault at .*one_box\.rs:\d+:\d+ in one box: broken on purpose/.test(log) && !(await ask('localStorage.getItem("nappy-rust-trial/fault")')), log);
+    holds('the next start knows of it, once', /fault at .*one_box\.rs:\d+:\d+ in one box: broken on purpose/.test(log) && !(await ask('localStorage.getItem("nappy-game/fault")')), log);
   },
   async function a_picture_cut_to_a_part_of_the_canvas() {
     await send('Emulation.setDeviceMetricsOverride', { width: 800, height: 450, deviceScaleFactor: 1, mobile: false });

@@ -174,9 +174,11 @@ fn every_row_the_catalogue_holds_is_fair() {
     let men = men_out_of_vehicles.iter().map(|(_, row)| row);
     for row in all.iter().chain(heated).chain(men).chain(alone) {
         keeps_its_contracts(row);
-        // The copies what is sent to her is made from: a row the director sends ahead of her, and a row warned of.
+        // The copies what is sent to her is made from: a row the director sends ahead of her, and a row warned of, which is
+        // one that says what its badge shows, or one a place or a lane sends.
         keeps_its_contracts(&row.as_sent_ahead());
-        if row.pursues() || row.is_set_off_by_a_place() || row.is_warned_in_its_lane() {
+        let has_a_badge = row.look().pictogram().is_some();
+        if has_a_badge || row.is_set_off_by_a_place() || row.is_warned_in_its_lane() {
             keeps_its_contracts(&row.as_warned());
         }
         if let Some(called) = held.by_id(row.calls_in()) {
@@ -453,6 +455,7 @@ fn a_row_warned_first_by_a_copy_keeps_its_pieces() {
     assert!(pieces >= 2, "a crash is more than one part");
     let mut widened = crash.redraft();
     widened.warning = crate::WarningSpec::lasting(5.0);
+    widened.look = widened.look.announced_as(crate::Pictogram::Van);
     let warned = widened.build().as_warned_first();
     keeps_its_contracts(&warned);
     assert_eq!(warned.body().declared_pieces().len(), pieces);

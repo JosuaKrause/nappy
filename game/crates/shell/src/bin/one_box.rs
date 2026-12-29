@@ -296,7 +296,7 @@ fn main() {
     };
     let card = move |query: &str| setup(noise(query));
     let build = BuildInfo::handed_in(None, None, None);
-    shell::run(true, &build, &[], &[], card, |start: &Start| {
+    shell::run(&build, &[], &[], card, |start: &Start| {
         let middle = Vec2::new(360.0, 360.0);
         let game = OneBox {
             at: middle,

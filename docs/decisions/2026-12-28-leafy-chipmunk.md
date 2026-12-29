@@ -8,7 +8,7 @@ for how long, its words, sounds and costs did not change. The drawings are pull 
 and what was tried), the game's part is #3094's, with stills and clips of it in
 `docs/evidence/leafy-chipmunk-street-signs-in-the-running-game-2026-12-29/` (`beside-and-back.clip.webp` is the cloud beside her, below).
 
-**Still open:** the loud van's sign and the pictograms of what else comes from beyond the edge (the entry leafy-chipmunk), the arrow
+**Still open:** the loud van's sign (the entry leafy-chipmunk), the arrow
 beside the house (golden-kestrel, her thought of home shows a house and an arrow), and whether the cyclist raises a thought
 (coral-ibis).
 
@@ -62,7 +62,7 @@ The last word on each, and how it was met; words these replace are in the playte
 
 - 2026-12-29: "can we get the signs we approved in the game?" · "with that let's get all those symbols into the game" (inbox #3062 in amber-hedgehog): every approved sign is in the game but the biker's, which no thought raises.
 - 2026-12-28, the edge: "You can use 101 stvo for the warning exclamation mark for incoming objects" · "Not in a thought bubble but at the screen edge" (inbox #3062 in amber-hedgehog): the mark is at the screen's edge and in no bubble; the red-rimmed sign gave way to the yellow one, below.
-- 2026-12-28, the edge: "Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062 in amber-hedgehog): met for the fire truck and the robber. **Open for all else that comes**: the item the-pictograms-still-to-draw-at-the-edge has it.
+- 2026-12-28, the edge: "Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062 in amber-hedgehog): met for the fire truck and the robber here, and for all else that comes in the record leafy-chipmunk-amber-osprey.
 - 2026-12-28, the edge: "remove the meters" (inbox #3062 in amber-hedgehog): no badge says a distance any more (`screens/src/badges.rs`). The arrow home keeps its number: it is no badge.
 - 2026-12-28, the edge: "offscreen -- how about B with a small A2 on top?" · "put a gap between warning and object" · "off screen with the gap looks good" (inbox #3062 in amber-hedgehog): today's badge with the yellow sign small over it and a gap between the two, under it where the thing comes from above (`screens/src/badges/tests.rs`, `edge-badges.webp`).
 - 2026-12-29, the edge: "can the yellow warning side be flashing?" · "and the object stays opaque" · "blinking warning looks good" (inbox #3062 in amber-hedgehog): the yellow sign is on for 0.5 s and off for 0.3 s and the badge is steady, as in the clip they saw; it stands still in a pause (`screens/src/badges/tests.rs`, `fire-truck-comes.clip.webp`).

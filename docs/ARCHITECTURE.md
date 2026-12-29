@@ -22,10 +22,22 @@ assets/                   what the bake and the page read beside the art: the li
                           sheet (atlases/membership.json) and a few tables
 scene-recipes/            staged scenes, a file each
 tools/                    every script: game.sh (check, test, build the page), the bake, the lints, the release
-src/, scenes/, tests/     the old game, in Godot, which gets nothing new
 docs/                     design documentation (this folder)
 .claude/                  the skills and hooks a session works under
 ```
+
+## Which commit holds which game
+
+The game was first made with Godot, in the folders src, tests and scenes, and then written again in Rust, in `game/`. None of
+the three folders is on `main`; the game made with Godot is kept in git:
+
+| What | Where |
+|---|---|
+| The release the site's address plays while `tools/root-release.txt` names it, made with Godot | tag `v0.29.2`, commit [094536ab0](https://github.com/JosuaKrause/nappy/commit/094536ab0a34842aa4dfd523dde2191d8c6814e5) |
+| The game made with Godot, last and whole: what [/old/](https://nappy.josuakrause.com/old/) is built from (`tools/old-game.txt`) | tag `last-godot`, commit [73e2808cf](https://github.com/JosuaKrause/nappy/commit/73e2808cf3c5a07ee1fe5943aafe2aa19c5fe581) |
+| Its code as changed on `main` after that tag, in two commits, neither of which changes how it plays | [1122e0cd8](https://github.com/JosuaKrause/nappy/commit/1122e0cd8598c9fd3328eb87d0e61ecb7b19acdf): the words of a comment in the event catalogue and in two test files. [772d6e730](https://github.com/JosuaKrause/nappy/commit/772d6e730147a045fe6ce07567c031b9c889be1d): two tests, which leave out the pictures of the street signs that are the game in Rust's alone |
+| The game in Rust as what [/rc/](https://nappy.josuakrause.com/rc/) plays | from [d1f4ec2f1](https://github.com/JosuaKrause/nappy/commit/d1f4ec2f1d6bcc46bddf44bf3cb029ffbb1e54a8) on: `main` is the game in Rust since then |
+| The last commit of `main` that holds both games | the parent of the commit that deleted `project.godot`: `git rev-parse "$(git log -1 --diff-filter=D --format=%H origin/main -- project.godot)^"` |
 
 ## Layers
 
@@ -366,7 +378,7 @@ ground in view, the light, the lamps, the scenery's clock) is on the list too (`
 - **The screen is laid out in a box of 1280 by 720.** A phone held upright turns the whole layer when it is
   painted, so a screen only turns back the places it is given.
 
-**The pictures are baked before the page is built.** `tools/bake-atlases.sh --without-godot`, which
+**The pictures are baked before the page is built.** `tools/bake-atlases.sh`, which
 `tools/game.sh page` runs, draws `art/` into sheets, by the one list of what is on which
 (`assets/atlases/membership.json`), one too heavy to be waited for alone on several (docs/VISUALS.md, "Baked
 atlases"), with a table of where each picture lies. **A day's pictures are there before

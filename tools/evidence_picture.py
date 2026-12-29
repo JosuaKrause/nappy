@@ -9,7 +9,7 @@ named, and a picture its camera data says is turned is turned first. The caps by
 `tools/check_evidence_folders.py`'s, and a picture over its cap is written with a warning, since the
 folder's check is what fails it.
 
-tools/shot.sh writes its stills through this, tools/clip.py its clips and tools/art-rulers.py its
+tools/clip.py writes its clips through this and tools/art-rulers.py its
 ruled sheets.
 
   tools/evidence_picture.py --crop 320,180,640,360 frame.png docs/evidence/<folder>/door.webp

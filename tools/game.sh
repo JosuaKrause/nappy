@@ -301,10 +301,10 @@ install_page_tool() {
     mv "$new" "$into"
 }
 
-# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked anew without Godot and packed.
+# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked where they are stale and packed.
 lay_the_files_beside_it() {
     local out="$1"
-    "$root/tools/bake-atlases.sh" --without-godot >&2 || return 1
+    "$root/tools/bake-atlases.sh" >&2 || return 1
     mkdir -p "$out/assets/shaders" || return 1
     cp "$root/assets/shaders/harbor_noise.png" "$out/assets/shaders/" || return 1
     (cd "$root" && uv run --quiet python tools/page-files.py --into "$out")

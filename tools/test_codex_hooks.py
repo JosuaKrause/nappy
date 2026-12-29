@@ -166,19 +166,19 @@ class CodexHooksTest(unittest.TestCase):
 
     def test_multifile_patch_loads_all_matching_skills_once(self) -> None:
         text = self.call(
-            command="*** Begin Patch\n*** Update File: src/events/a.gd\n"
-            "*** Add File: src/city/b.gd\n*** Update File: src/events/c.gd\n"
+            command="*** Begin Patch\n*** Update File: game/crates/an-event/a.rs\n"
+            "*** Add File: game/crates/city-making/b.rs\n*** Update File: game/crates/an-event/c.rs\n"
             "*** End Patch\n"
         )
-        for skill in ("events", "city", "godot", "orchestrating"):
+        for skill in ("events", "city", "rust", "orchestrating"):
             self.assertEqual(text.count(f"RULE_CONTENT_{skill}"), 1)
         self.assertNotIn("RULE_CONTENT_cues", text)
-        self.assertEqual(self.call(command="*** Update File: src/events/a.gd\n"), "")
+        self.assertEqual(self.call(command="*** Update File: game/crates/an-event/a.rs\n"), "")
 
     def test_rename_destination_loads_its_rules(self) -> None:
-        text = self.call(command="*** Update File: notes.txt\n*** Move to: src/ui/panel.gd\n")
+        text = self.call(command="*** Update File: notes.txt\n*** Move to: game/crates/screens/panel.rs\n")
         self.assertIn("RULE_CONTENT_cues", text)
-        self.assertIn("RULE_CONTENT_godot", text)
+        self.assertIn("RULE_CONTENT_rust", text)
 
     def test_evidence_edit_loads_verify_through_the_adapter(self) -> None:
         text = self.call(command="*** Update File: docs/evidence/experiment/README.md\n")
@@ -186,7 +186,7 @@ class CodexHooksTest(unittest.TestCase):
 
     def test_compaction_reloads_session_and_path_rules(self) -> None:
         self.assertIn("RULE_CONTENT_orchestrating", self.call(kind="SessionStart", source="startup"))
-        patch = "*** Update File: src/events/a.gd\n"
+        patch = "*** Update File: game/crates/an-event/a.rs\n"
         self.assertIn("RULE_CONTENT_events", self.call(command=patch))
         self.assertEqual(self.call(command=patch), "")
         self.assertIn("RULE_CONTENT_orchestrating", self.call(kind="SessionStart", source="compact"))
@@ -201,7 +201,7 @@ class CodexHooksTest(unittest.TestCase):
         self.env = dict(os.environ, TMP=str(alternate))
         self.env.pop("TMPDIR", None)
         try:
-            patch = "*** Update File: src/events/a.gd\n"
+            patch = "*** Update File: game/crates/an-event/a.rs\n"
             self.assertIn("RULE_CONTENT_orchestrating", self.call(kind="SessionStart"))
             self.assertIn("RULE_CONTENT_events", self.call(command=patch))
             self.assertIn("RULE_CONTENT_orchestrating", self.call(kind="SessionStart", source="compact"))
@@ -210,7 +210,7 @@ class CodexHooksTest(unittest.TestCase):
             self.env = original_env
 
     def test_sessions_worktrees_and_agents_do_not_share_rules(self) -> None:
-        patch = "*** Update File: src/events/a.gd\n"
+        patch = "*** Update File: game/crates/an-event/a.rs\n"
         self.call(command=patch)
         variants: tuple[dict[str, Any], ...] = (
             {"session_id": "other-session"},
@@ -901,7 +901,8 @@ class CodexHooksTest(unittest.TestCase):
 
     def test_paths_outside_repository_do_not_load_rules(self) -> None:
         text = self.call(
-            command="*** Update File: ../outside/src/events/a.gd\n*** Update File: /tmp/outside/src/city/b.gd\n"
+            command="*** Update File: ../outside/game/crates/an-event/a.rs\n"
+            "*** Update File: /tmp/outside/game/crates/city-making/b.rs\n"
         )
         self.assertEqual(text, "")
 

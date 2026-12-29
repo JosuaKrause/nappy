@@ -36,7 +36,7 @@ passed on as feedback from a playtester:
 - Wherever a thought on day 1 shows an arrow, to the other sidewalk as well as to turn, somebody who at once walks the way it points gets into no opening but the one it means. What leads off there is shut softly, something on each sidewalk and the road open; from house to house only on the inner side of the way's bend.
 
 **How it is built** is in [plan.md](plan.md): what shuts the straight way, what stands behind her, where the ways to other parks leave,
-and what was counted in 100 cities. The plan holds round-newt (the turn bubble comes as she crosses) too, which is built apart and first.
+and what was counted in 100 cities.
 
 **Its picks are ours,** but for the corners, where the player has said what is shut and how (the words above, inbox #3111 in breezy-llama). Of the others they have seen all and named nothing against them, which is no yes: each is built and open to their overturn.
 

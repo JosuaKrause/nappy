@@ -1,6 +1,6 @@
-# Day 1: the straight way shut, and the turn bubble in time
+# Day 1: the straight way shut
 
-A plan for teal-badger (the direct way to the shown park is blocked) and round-newt (the turn bubble comes as she crosses), both in the game in Rust.
+A plan for teal-badger (the direct way to the shown park is blocked), in the game in Rust.
 
 **The picks in it are ours, not the player's,** but for what stands at the corners, which they have said since (inbox #3111 in breezy-llama). Of the others they have seen all and named nothing against them, which is no yes. Each is built as it stands here and open to their overturn.
 
@@ -34,15 +34,7 @@ Cities 1 to 20, played in the game in Rust without a screen; 1 to 100 as a check
 - **She gets there.** In 10 of the 13 a simple walker reached the park's edge in 19 to 23 seconds and walked none of the four lesson streets. In 3 it stopped at something drawn on the way that it is too simple to walk round.
 - **Where it is shut she mostly finds out late**: in 5 of the 7, on the second or third street.
 
-| The turn bubble, if she walks straight on over the crossing street | of 20 | of 100 |
-|---|---|---|
-| she stayed on the sidewalk the truck sent her to: it comes | **4** | 20 |
-| she went back to her own sidewalk after the truck: it comes | 17 | 90 |
-| the street ahead is closed by barriers instead of things: it never comes | 3 | 7 |
-
-- **Most players who do what the truck asks never get it.** They get "turn back", which waits until she presses against the block. That is very likely what the player saw.
-- **Why**: it asks for half of *both* blocks in the picture. In the 20 cities, 21 to 55 percent of the upper block is seen from the lower sidewalk. The bubble's own test uses a taller picture than the game's, so it does not notice.
-- **Where it does come, it is late**: about 75 px, or 0.6 seconds of walking, before she is stopped.
+**The turn bubble comes in time**, about 1.6 seconds before she would be stopped, on both sidewalks in all 100 cities, barriers included (the record round-newt).
 
 ![A typical and the worst city](../../evidence/teal-badger-plans-2026-12-29/map.webp)
 
@@ -62,11 +54,11 @@ In 1 of 100 that street does not exist and nobody gets through. A crane cannot s
 - **No other park's way uses the three streets**, so no yellow line leads down them. The second and third are blocked like any street off the day's ways.
 - **Behind her**, between her door and the other end of her street: scaffolding on her sidewalk, a dumpster across from it, the road free. By their sizes they fit (103 and 154 px, in 160); this has not been laid in the game yet.
 - **At the corners.** The turn keeps its soft blocks. At the first corner the street away from the park gets one too, a thing on each sidewalk and the road open: the ways to other parks leave along that road. On day 1 whatever leads off where an arrow points is shut in this way; from house to house only on the inner side of the bend, where the straight way to the park is (inbox #3111 in breezy-llama).
-- **Not counted yet:** where else an arrow on day 1, to the other sidewalk or to turn, points at an opening. It is counted before the blocks are built.
+- **Where an arrow on day 1 points at an opening** is counted in the record round-newt (`docs/decisions/2026-12-29-round-newt.md`, "Where the arrows of day 1 point"), by city and side of the bend.
 
 **A way always stays.** With the three streets and the way behind her shut, every other park could still be reached in 98 of 100 cities. In the other 2 the street away from the park does not exist; there the block behind her is left out and other ways leave behind her, as today. The rule: the block behind her is put down only if another park is still reached. No city is drawn again for any of this. These cities were counted with the street away from the park wholly open; with its soft block they are counted again.
 
-**The turn bubble** comes from the moment she steps off the near curb, still heading straight on, if half of the block on her own side is in the picture and any of the other. Barriers count as a block. That is about 205 px, or 1.6 seconds, before she would be stopped. In the 20 cities both blocks were in view by then, except in the 3 with barriers, which are to be measured when built. As today it stays silent if she already turns, after the turn, and on the way home.
+**The turn bubble** comes from the moment she steps off the near curb, still heading straight on, if half of the block on her own side is in the picture and any of the other. Barriers count as a block. That is about 205 px, or 1.6 seconds, before she would be stopped. It stays silent if she already turns, after the turn, and on the way home.
 
 **What changes for whom.** Day 1 only. Days 2 to 14 keep their streets, blocks and draws, since each day draws from numbers of its own; only what she herself did on day 1 carries over, as today. On day 1 everything placed after the blocks may land elsewhere, all over the city.
 
@@ -82,16 +74,14 @@ In 1 of 100 that street does not exist and nobody gets through. A crane cannot s
 
 | Pull request | What the player can look at |
 |---|---|
-| 1. **The turn bubble in time** (round-newt). `hints` alone | A clip of the turn on each sidewalk, before and new |
-| 2. **The straight way shut** (teal-badger). The block at the first corner; a soft block wherever an arrow points at an opening; the three streets off every other way | Day 1 at `/rc/`: walk straight at the park, and the way each arrow points. A picture of the corner up and down the screen, and the map before and new |
-| 3. **The block behind her** (teal-badger). The pair, and other ways leaving at the first corner | The first picture of play, before and new |
+| 1. **The straight way shut** (teal-badger). The block at the first corner; a soft block wherever an arrow points at an opening; the three streets off every other way | Day 1 at `/rc/`: walk straight at the park, and the way each arrow points. A picture of the corner up and down the screen, and the map before and new |
+| 2. **The block behind her** (teal-badger). The pair, and other ways leaving at the first corner | The first picture of play, before and new |
 
-1 and 2 do not depend on each other; 3 needs 2. After 2 and 3 the bubble is measured once more, since the day's draws have moved.
+2 needs 1. After each the turn bubble is measured once more, since the day's draws have moved.
 
-**The three picks a player is most likely to want otherwise**
+**The two picks a player is most likely to want otherwise**
 
 1. **Where ways to other parks leave:** at the first corner, on the side away from the park, along the road past the soft block the player's words put there. It leaves one road open beside a first-time player. The other choice is behind her; then no soft block can stand there.
 2. **What shuts the straight way is nearly always the burst water main,** with a tree where one stands. More variety means closing the street with barriers, as roadworks or a crash, which reads less clearly as one big thing in the way.
-3. **The bubble comes when she sees half of the block on her side and only a part of the other.** Asking for half of both is what keeps it away today.
 
 The probes, their output and how they are run are in `docs/evidence/teal-badger-plans-2026-12-29/`.

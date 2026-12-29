@@ -5,24 +5,19 @@ The first measure of the test audit (.claude/skills/test-audit/SKILL.md): a coun
 test file and per module over a window, from `git log`, so two runs of the same history agree.
 Every test file gets a count, paired with a module or not.
 
-Which files are tests: tests/test_<x>.gd, tools/test_<x>.py and tools/test_<x>.sh, and in game/ every tests.rs,
+Which files are tests: tools/test_<x>.py and tools/test_<x>.sh, and in game/ every tests.rs,
 every <x>_tests.rs and every Rust file under a folder named tests.
 
 Which modules a test is paired with, by the first rule that finds one:
-  name    tests/test_<x>.gd is paired with every src/**/<x>.gd, and a tools test with tools/<x>.py or
+  name    a tools test is paired with tools/<x>.py or
           tools/<x>.sh (a _ in <x> also as -); then the same with each word of <x> made singular
-          (events_scheduler as event_scheduler). A Rust test is paired with the module it stands beside:
+          (test_agent_leftovers as agent-leftover). A Rust test is paired with the module it stands beside:
           x/tests.rs and x/tests/*.rs with x.rs, x/y_tests.rs with x/y.rs where there is one and else with x.rs,
           src/tests.rs with src/lib.rs, and a crate's own tests/ folder with every file of its src/, counted
           together
-  header  the modules the suite's own leading comment names as what it tests (writing-tests asks a
-          combined suite to say which and why): a backticked src/ path, a backticked <name>.gd, or a
-          backticked class name (EventManager is event_manager.gd). A .gd suite is read from the first
-          paragraph of its `##` header (up to the first bare `##` line) only, so a suite that
-          names its module later (test_resistance_arrow.gd, test_heat.gd, test_barrier_stays.gd) is
-          unpaired and the judging step pairs it by hand; it pairs only with src/ modules, never a
-          tools/ script; a tools test is read from its first 40 lines. The churn of the modules is counted together
-  none    the header names none: the suite is unpaired, and its own churn is still shown
+  header  the scripts the first 40 lines of a tools test name in backticks (`tools/<x>.sh`, `<x>.py`). The churn of
+          the modules is counted together
+  none    the header names none: the test is unpaired, and its own churn is still shown
 The pairing is printed beside each test so a reader knows how far to trust it; it is never read
 from what a test imports.
 
@@ -56,7 +51,7 @@ formulated test. Two flags count around it:
 
 After the table the tool prints, for each commit that touched a flagged test, the classification
 the judging step makes: the commit's subject, the lines changed in its test files, the test files
-and the flagged tests it touched, the functions added and removed (a `func`, `def` or `fn` line, or a
+and the flagged tests it touched, the functions added and removed (a `def` or `fn` line, or a
 shell `name() {` or `function name` line),
 and the seed or golden names edited in place (a name containing seed or golden that a file's diff both
 removes and adds an assignment to; a new constant counts nothing).
@@ -89,12 +84,11 @@ FIELD = "\x1f"
 HEADER_LINES = 40
 DEFAULT_DAYS = 90
 FUNC = re.compile(
-    r"^[+-]\s*(?:(?:static\s+)?(?:func|def)\s|(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s|function\s+\w"
+    r"^[+-]\s*(?:def\s|(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s|function\s+\w"
     r"|[A-Za-z_][\w-]*\s*\(\)\s*\{)"
 )
-SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|var|let(?:\s+mut)?)\s+)?(\w*(?:seed|golden)\w*)\s*(?::[^=]*)?=(?!=)")
+SEED = re.compile(r"(?i)^[+-]\s*(?:(?:const|let(?:\s+mut)?)\s+)?(\w*(?:seed|golden)\w*)\s*(?::[^=]*)?=(?!=)")
 TEST_PATHS = (
-    "tests/test_*.gd",
     "tools/test_*.py",
     "tools/test_*.sh",
     "game/crates/*/tests.rs",
@@ -228,15 +222,13 @@ def is_test(f: str) -> bool:
     name = Path(f).name
     if f.startswith("game/"):
         return rust_test(f)
-    if f.startswith("tests/"):
-        return f.count("/") == 1 and re.fullmatch(r"test_.*\.gd", name) is not None
     return f.startswith("tools/") and f.count("/") == 1 and re.fullmatch(r"test_.*\.(py|sh)", name) is not None
 
 
 def is_module_file(f: str) -> bool:
     if f.startswith("game/crates/"):
         return f.endswith(".rs") and Path(f).parts[3:4] == ("src",) and not rust_test(f)
-    return f.startswith("src/") or (f.startswith("tools/") and f.count("/") == 1 and not is_test(f))
+    return f.startswith("tools/") and f.count("/") == 1 and not is_test(f)
 
 
 def beside(test: str, files: list[str]) -> tuple[str, ...]:
@@ -260,7 +252,7 @@ def by_name(test: str, files: list[str]) -> tuple[str, ...]:
     stem = Path(test).stem.removeprefix("test_")
     singular = re.sub(r"(?<=[a-z])s(?=_|$)", "", stem)
     stems = {stem, stem.replace("_", "-"), singular, singular.replace("_", "-")}
-    names = {f"{s}.{ext}" for s in stems for ext in (("gd",) if test.startswith("tests/") else ("py", "sh"))}
+    names = {f"{s}.{ext}" for s in stems for ext in ("py", "sh")}
     return tuple(f for f in files if is_module_file(f) and f != test and Path(f).name in names)
 
 
@@ -269,17 +261,6 @@ def header_of(test: str, root: Path) -> list[str]:
         lines = (root / test).read_text(errors="replace").splitlines()
     except OSError:
         return []
-    if test.endswith(".gd"):
-        block: list[str] = []
-        for line in lines:
-            if not line.startswith("##"):
-                if block:
-                    break
-                continue
-            if line.strip() == "##" and block:
-                break
-            block.append(line)
-        return block
     return lines[:HEADER_LINES]
 
 
@@ -291,14 +272,8 @@ def by_header(test: str, files: list[str], root: Path) -> tuple[str, ...]:
             if head is None:
                 continue
             word = head.group(0)
-            if word.endswith("/") or word.startswith("tests/"):
-                continue
-            if re.fullmatch(r"[A-Z][A-Za-z0-9]*", word.split(".")[0]) and "/" not in word:
-                word = re.sub(r"(?<!^)(?=[A-Z])", "_", word.split(".")[0]).lower() + ".gd"
             for f in files:
-                if not is_module_file(f) or f == test or not (f == word or Path(f).name == Path(word).name):
-                    continue
-                if not test.endswith(".gd") or f.startswith("src/"):
+                if is_module_file(f) and f != test and (f == word or Path(f).name == Path(word).name):
                     found.add(f)
     return tuple(sorted(found))
 

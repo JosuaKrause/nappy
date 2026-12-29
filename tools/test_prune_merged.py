@@ -1,10 +1,8 @@
 """Retirement safety against local repositories; gh is a deterministic fixture."""
 
-import hashlib
 import os
 import shutil
 import subprocess
-import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -391,7 +389,7 @@ class RetirementTests(unittest.TestCase):
         lint = scripts / "lint.sh"
         lint.write_text("#!/bin/sh\nexit 0\n")
         lint.chmod(0o755)
-        check = scripts / "check.sh"
+        check = scripts / "game.sh"
         check.write_text(
             '#!/bin/sh\ncase "$FIXTURE_UPDATE_MODE" in\n'
             "  fail-clean) exit 1;;\n"
@@ -499,148 +497,6 @@ class RetirementTests(unittest.TestCase):
         self.assertIn("creation failed; directory is not empty", result.stderr)
 
 
-class BuildScratchTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.scratch = tempfile.TemporaryDirectory(prefix="build-cleanup-test-")
-        self.addCleanup(self.scratch.cleanup)
-        self.root = Path(self.scratch.name)
-        self.repo = self.root / "repo"
-        config = self.repo / "tools/web-template"
-        config.mkdir(parents=True)
-        self.script = self.repo / "tools/build-web-template.sh"
-        shutil.copy2(ROOT / "tools/build-web-template.sh", self.script)
-        shutil.copy2(ROOT / "tools/lib_disk_headroom.sh", self.repo / "tools/lib_disk_headroom.sh")
-        self.bin = self.root / "bin"
-        self.bin.mkdir()
-        # The disk preflight still runs, against an estimate and a reserve of nothing, so these
-        # cases never depend on the free space of the machine running them.
-        self.env = dict(
-            os.environ,
-            PATH=f"{self.bin}:{os.environ['PATH']}",
-            NAPPY_HEADROOM_PEAK_MIB_WEB_TEMPLATE_BUILD="0",
-            NAPPY_HEADROOM_RESERVE_MIB="0",
-        )
-        hashes = {}
-        for name in ("godot", "emsdk"):
-            source = self.root / name
-            source.mkdir()
-            if name == "godot":
-                (source / "engine.cpp").write_text("one\ntwo\nthree\n")
-                (source / "object.h").write_text("\tvirtual Variant callp(const StringName &p_method);\n")
-            if name == "emsdk":
-                installer = source / "emsdk"
-                installer.write_text("#!/bin/sh\nexit 0\n")
-                installer.chmod(0o755)
-                (source / "emsdk_env.sh").write_text("# fixture\n")
-            archive = self.root / f"{name}.tar.gz"
-            with tarfile.open(archive, "w:gz") as package:
-                package.add(source, arcname=name)
-            hashes[name] = hashlib.sha256(archive.read_bytes()).hexdigest()
-            self.env[f"FIXTURE_{name.upper()}_ARCHIVE"] = str(archive)
-        (config / "pins.env").write_text(
-            f"GODOT_REVISION=fixture\nGODOT_SHA256={hashes['godot']}\n"
-            f"EMSDK_REVISION=fixture\nEMSDK_SHA256={hashes['emsdk']}\nEMSDK_VERSION=fixture\nSCONS_VERSION=fixture\n"
-        )
-        (config / "profile.args").write_text("# fixture\n")
-        self.executable("emcc", "#!/bin/sh\nexit 0\n")
-        self.executable(
-            "curl",
-            '#!/bin/sh\narchive="$FIXTURE_EMSDK_ARCHIVE"\n'
-            'for arg in "$@"; do case "$arg" in *godotengine*) archive="$FIXTURE_GODOT_ARCHIVE";; esac; done\n'
-            'while [ "$1" != -o ]; do shift; done\ncp "$archive" "$2"\n',
-        )
-        self.executable(
-            "uv",
-            '#!/bin/sh\n[ "${FIXTURE_BUILD_FAIL:-0}" = 0 ] || exit 17\n'
-            "mkdir -p bin\necho template > bin/godot.web.template_release.wasm32.nothreads.zip\n",
-        )
-
-    def executable(self, name: str, content: str) -> None:
-        file = self.bin / name
-        file.write_text(content)
-        file.chmod(0o755)
-
-    def name_a_patch(self, removed: str, name: str = "godot-1.0-fixture.patch", pin: str | None = None) -> None:
-        """Names an engine patch in pins.env that takes `removed` for the source's second line."""
-        config = self.repo / "tools/web-template"
-        (config / "patches").mkdir()
-        (config / "patches" / "callp-overrides.txt").write_text("# known\n1 object.h\n")
-        patch = config / "patches" / name
-        patch.write_text(f"--- a/engine.cpp\n+++ b/engine.cpp\n@@ -1,3 +1,3 @@\n one\n-{removed}\n+patched\n three\n")
-        pin = pin or hashlib.sha256(patch.read_bytes()).hexdigest()
-        with (config / "pins.env").open("a") as pins:
-            pins.write(f"GODOT_VERSION=1.0\nENGINE_PATCH={name}\nENGINE_PATCH_SHA256={pin}\n")
-
-    def build(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run([str(self.script), *args], env=self.env, capture_output=True, text=True, check=False)
-
-    def test_success_keeps_template_and_removes_owned_scratch(self) -> None:
-        result = self.build()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((self.repo / "build/web-template/template.zip").is_file())
-        self.assertEqual(list((self.repo / "build/web-template-work").iterdir()), [])
-        self.assertFalse((self.repo / "build/web-template/.build-lock").exists())
-        self.assertEqual(self.build("--verify").returncode, 0)
-
-    def test_failure_retains_diagnostics_and_releases_own_lock(self) -> None:
-        self.env["FIXTURE_BUILD_FAIL"] = "1"
-        result = self.build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("scratch retained", result.stderr)
-        self.assertTrue(list((self.repo / "build/web-template-work").iterdir()))
-        self.assertFalse((self.repo / "build/web-template/.build-lock").exists())
-
-    def test_the_engine_patch_is_on_the_source_that_is_built(self) -> None:
-        self.name_a_patch("two")
-        self.env["FIXTURE_BUILD_FAIL"] = "1"  # The failed build keeps its source, which shows what was built.
-        self.assertNotEqual(self.build().returncode, 0)
-        (source,) = (self.repo / "build/web-template-work").glob("*/godot/engine.cpp")
-        self.assertEqual(source.read_text(), "one\npatched\nthree\n")
-        del self.env["FIXTURE_BUILD_FAIL"]
-        retry = self.build()
-        self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
-
-    def test_an_engine_patch_that_does_not_go_on_builds_nothing(self) -> None:
-        self.name_a_patch("another line")
-        for _attempt in range(2):
-            result = self.build()
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("does not go on cleanly", result.stderr)
-        self.assertFalse((self.repo / "build/web-template/template.zip").exists())
-
-    def test_an_engine_patch_other_than_the_pinned_one_is_refused_in_every_mode(self) -> None:
-        self.name_a_patch("two", pin="0" * 64)
-        for args in ((), ("--key",), ("--verify",)):
-            result = self.build(*args)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("not the one pins.env names", result.stderr)
-        self.assertFalse((self.repo / "build").exists())
-
-    def test_a_class_with_a_callp_the_patch_does_not_know_builds_nothing(self) -> None:
-        self.name_a_patch("two")
-        (self.repo / "tools/web-template/patches/callp-overrides.txt").write_text("# known\n1 another.h\n")
-        result = self.build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("a callp() of their own are not those", result.stderr)
-        self.assertFalse((self.repo / "build/web-template/template.zip").exists())
-
-    def test_an_engine_patch_for_another_godot_is_refused(self) -> None:
-        self.name_a_patch("two", name="godot-0.9-fixture.patch")
-        result = self.build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("is not written for Godot 1.0", result.stderr)
-
-    def test_existing_lock_is_not_removed(self) -> None:
-        lock = self.repo / "build/web-template/.build-lock"
-        lock.mkdir(parents=True)
-        (lock / "pid").write_text("another owner\n")
-        result = self.build()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("already owned", result.stderr)
-        self.assertEqual((lock / "pid").read_text(), "another owner\n")
-        self.assertFalse((self.repo / "build/web-template-work").exists())
-
-
 class SparseLintTests(unittest.TestCase):
     def setUp(self) -> None:
         self.scratch = tempfile.TemporaryDirectory(prefix="sparse-lint-test-")
@@ -653,12 +509,6 @@ class SparseLintTests(unittest.TestCase):
             "lint.sh",
             "queue.sh",
             "check_citations.py",
-            "check_overrides.py",
-            "check_closure_writers.py",
-            "check_lattice_readers.py",
-            "check_tile_arithmetic.py",
-            "check_ground_lengths.py",
-            "check_test_paths.py",
             "check_doc_paths.py",
             "check_queue_layout.py",
             "check_evidence_folders.py",

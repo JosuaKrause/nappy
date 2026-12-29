@@ -255,42 +255,6 @@ fn a_badge_stays_clear_of_the_clock_and_of_the_meters() {
     }
 }
 
-/// Where what comes has no pictogram it carries the thing's own picture in its disc, fitted with its shape kept.
-#[test]
-fn a_badge_carries_the_picture_of_what_is_coming() {
-    let rows = rows();
-    let row = &rows.by_id("abduction").expect("a van with no pictogram");
-    let names = event_pictures::silhouette_of(row.picture(), Force::Police);
-    assert!(!names.is_empty());
-    let pictures = FakePictures(
-        names
-            .iter()
-            .map(|name| ((*name).to_owned(), Vec2::new(68.0, 34.0)))
-            .collect(),
-    );
-    let letters = FakeLetters(paint::SheetId(0));
-    let paper = Paper {
-        pictures: &pictures,
-        letters: &letters,
-    };
-    let edge = measured(&[warned(row, 1, Vec2::new(6400.0, 0.0), 1.0)]);
-    let mut list = DrawList::default();
-    edge.draw(camera(), FLAT, &paper, &mut list);
-    let laid: Vec<(String, Rect)> = list
-        .drawn()
-        .iter()
-        .filter_map(|one| match &one.what {
-            Shape::Picture { picture, on, .. } => Some((pictures.name(*picture).to_owned(), *on)),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(laid.len(), names.len());
-    for (laid, name) in laid.iter().zip(&names) {
-        assert_eq!(laid.0, *name);
-        assert_eq!(laid.1, Rect::new(1176.0 - 17.0, 360.0 - 8.5, 34.0, 17.0));
-    }
-}
-
 /// The soonest to arrive lies on top.
 #[test]
 fn the_soonest_badge_lies_on_the_others() {
@@ -357,11 +321,10 @@ fn the_masked_man_on_the_stairs_is_badged_from_his_warning_until_she_sees_him() 
 /// The pictures of the badge's own, at the size they are drawn at, and what an edge that measured `badges` lays of them:
 /// each with its box and whether it is mirrored.
 fn pictures_laid(edge: &DangerEdge) -> Vec<(String, Rect, bool)> {
-    let pictures = FakePictures(vec![
-        (SIGN.to_owned(), Vec2::new(121.0, 110.0)),
-        (FIRE_TRUCK.to_owned(), Vec2::new(38.0, 38.0)),
-        (ROBBER.to_owned(), Vec2::new(38.0, 38.0)),
-    ]);
+    let of_a_pictogram = |what: Pictogram| (what.picture().to_owned(), Vec2::new(38.0, 38.0));
+    let mut table = vec![(SIGN.to_owned(), Vec2::new(121.0, 110.0))];
+    table.extend(Pictogram::ALL.map(of_a_pictogram));
+    let pictures = FakePictures(table);
     let letters = FakeLetters(paint::SheetId(0));
     let paper = Paper {
         pictures: &pictures,
@@ -384,26 +347,26 @@ fn sign_of(edge: &DangerEdge) -> Option<Rect> {
     signs.next().map(|one| one.1)
 }
 
-/// The fire truck and the robber are white pictograms, drawn facing left and turned the way they come.
+/// The badge carries the pictogram its row names, alone, at its own size: drawn facing left and turned the way it comes.
 #[test]
-fn a_fire_truck_and_a_robber_are_shown_by_their_pictograms() {
+fn a_badge_shows_the_pictogram_its_row_names() {
     let rows = rows();
-    for (id, name) in [
-        ("fire_truck", FIRE_TRUCK),
-        ("alley_robbery", ROBBER),
-        ("robber_giving_chase", ROBBER),
-    ] {
-        let row = rows.by_id(id).unwrap_or_else(|| panic!("{id}"));
+    for pictogram in Pictogram::ALL {
+        let mut rows = rows.all().iter();
+        let row = rows
+            .find(|row| row.look().pictogram() == Some(pictogram))
+            .unwrap_or_else(|| panic!("a row is announced by {pictogram:?}"));
         for (from, comes_from_the_left) in [(6400.0, false), (-6400.0, true)] {
-            let edge = measured(&[warned(&row, 1, Vec2::new(from, 0.0), 1.0)]);
-            let laid = pictures_laid(&edge);
+            let edge = measured(&[warned(row, 1, Vec2::new(from, 0.0), 1.0)]);
+            let mut laid = pictures_laid(&edge);
+            laid.retain(|one| one.0 != SIGN);
             let middle = Vec2::new(if from > 0.0 { 1176.0 } else { 104.0 }, 360.0);
             let want = (
-                name.to_owned(),
+                pictogram.picture().to_owned(),
                 Rect::at(middle - Vec2::new(19.0, 19.0), Vec2::new(38.0, 38.0)),
                 comes_from_the_left,
             );
-            assert_eq!(laid[0], want, "{id}");
+            assert_eq!(laid, [want], "{pictogram:?}");
         }
     }
 }
@@ -479,5 +442,5 @@ fn the_sign_flashes_and_the_badge_does_not() {
 fn a_picture_of_its_own_no_sheet_has_is_named() {
     let table = FakePictures(vec![(SIGN.to_owned(), Vec2::ONE)]);
     let missing: Vec<_> = DangerEdge::missing(&table).collect();
-    assert_eq!(missing, [FIRE_TRUCK, ROBBER]);
+    assert_eq!(missing, Pictogram::ALL.map(Pictogram::picture));
 }

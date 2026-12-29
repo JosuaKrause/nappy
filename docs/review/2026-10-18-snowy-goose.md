@@ -1,6 +1,6 @@
 # snowy-goose — Look at the explosion's flash, shake and badge in the escape city · 2026-11-25
 
-**What to do.** Play the escape on the desktop build (`tools/run.sh --seed 4242 --start-escape city`)
+**What to do.** Play the escape's city on the build of a checkout (`tools/game.sh serve --open --seed 4242 --start-escape city`)
 and walk along the streets until an explosion goes off, a few times. The stills and a clip of one
 are in `docs/evidence/snowy-goose-explosion-badge-flash-shake-2026-11-25/` (its README says what each
 frame shows).

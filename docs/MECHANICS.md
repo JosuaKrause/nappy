@@ -1712,6 +1712,12 @@ route before the park and runs its bag from the park on, and the way-to-park bub
 come into view (`TutorialRoute::is_walked_again()`). `docs/EVENTS.md`, "The lessons on the tutorial route", has
 the lessons and their rows.
 
+**On day 1 her thought to turn comes on her way over the crossing street**, once, where the route leaves her street and
+both of its sidewalks are blocked ahead: from the moment she steps off the near curb and still heads straight on, once half
+of what blocks her own sidewalk is in the picture and any of what blocks the other, the barriers of a shut street
+included. So she can turn before she has walked up to it (inbox #3062 in amber-hedgehog). It is silent for one who
+already turns and on her walk home (`game/crates/hints/src/watchers/turn_here.rs`).
+
 ## Tearing a poster down
 
 **She tears a poster down by pushing against its wall**, and there is no button for it. Her heading has to point

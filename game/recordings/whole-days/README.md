@@ -5,16 +5,14 @@ place given, and laid beside each other step by step**: rung 6 of the proof (`do
 section 8). `days.tsv` names the days and how each is walked.
 
 ```sh
-game/recordings/whole-days/days.py record FOLDER     # the old game walks them; one that is there is left alone
-game/recordings/whole-days/days.py again FOLDER      # once more: both walks have to be the same, then their sums are kept
 game/recordings/whole-days/days.py compare FOLDER    # the new game plays them, and the table says what is the same
 ```
 
 `compare` ends with 0 only where nothing differs but what `differs.tsv` has with its reason. The walks are too large for the
-repository, 5 to 35 MB packed each: `again` writes their sums into `large.sha256`, and `compare` refuses a walk that has none there.
-**Whoever has none of them has the old game walk them again**: `record`, then `sums`, which says whether they are the ones that
-were compared. A walk takes one to four minutes. The sums are those of the builders' Linux, whose sines the old game used: on
-another system every sum may differ with nothing wrong, and `again` in a folder of its own is what holds there.
+repository, 5 to 35 MB packed each: `large.sha256` has their sums, and `compare` refuses a walk that has none there.
+**Whoever has none of them needs the old game to walk them again**, with the recorder that left with it
+([../README.md](../README.md)); `sums` says whether they are the ones that were compared. The sums are those of the builders'
+Linux, whose sines the old game used: on another system every sum may differ with nothing wrong.
 **Every check plays `small/`**, which `days.py small` cuts out of them: `small.tsv` says after how many steps and what each is
 there for, and `runner-and-comparer/tests/small_walks/whole_days.rs` holds them.
 

@@ -30,7 +30,7 @@ impl Around {
             commit: "abc",
             channel: BuildInfo::RELEASE,
         };
-        let gate = Gate::of(true, &config, &build, true);
+        let gate = Gate::of(&config, &build, true);
         Self {
             kept: KeptRun::new(&build, "v1".to_owned(), &config, gate),
             config,

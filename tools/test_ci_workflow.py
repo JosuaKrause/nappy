@@ -5,14 +5,14 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 
 - a push to a branch and an opened pull request start nothing; a push to main and the label
   `run-tests` run everything; any other label reports no check named `test`
-- `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
-- the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and a
+- `test` passes only when every job passed
+- the game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and a
   push to main alike, and it is built by the action and with the channel the deploy builds main with
 - the deploy builds each page of the site by the action of the tree it builds, keeps only what passed, hands a page its
   version, commit and channel in one place, lets the old game hold nothing back, and publishes a push that only moves
   the root whatever main's tests came to
 - the job `rust` runs in two legs that hold each of its checks once between them
-- main takes twelve shards at once and is never canceled by a newer commit, a pull request six
+- a run of main is never canceled by a newer commit
 - tools/ci-local.sh has a step for every script CI runs
 - tools/request-ci.sh asks, or leaves alone, as the head stands; tools/land-prs.sh asks by itself;
   tools/await-merge.sh names a head nobody asked for
@@ -101,7 +101,7 @@ class WhenItRunsTests(unittest.TestCase):
                 self.assertLessEqual(set(push.get("branches", [])), {"main"}, path.name)
 
     def asked_jobs(self, event: dict[str, Any]) -> set[str]:
-        """The jobs an event runs, taking every job as passed and the change as one the Godot game may read."""
+        """The jobs an event runs, taking every job as passed and the change as one the page is built from."""
         running: set[str] = set()
         for name, job in JOBS.items():
             condition = str(job.get("if", "true"))
@@ -141,14 +141,6 @@ class WhenItRunsTests(unittest.TestCase):
         self.assertEqual(evaluate(group, labeled("run-tests")), 42)
         self.assertEqual(evaluate(group, labeled("bug")), "no-tests-8")
 
-    def test_main_takes_every_shard_at_once_and_a_pull_request_six(self) -> None:
-        strategy = JOBS["shards"]["strategy"]
-        self.assertEqual(evaluate(strategy["max-parallel"], PUSH), CI["env"]["SHARD_COUNT"])
-        self.assertEqual(len(strategy["matrix"]["shard"]), CI["env"]["SHARD_COUNT"])
-        self.assertEqual(evaluate(strategy["max-parallel"], labeled("run-tests")), 6)
-        text = (ROOT / "tools" / "await-merge.sh").read_text()
-        self.assertIn("\nPR_SHARDS_AT_ONCE=6\n", text)
-
 
 NEEDED = tuple(name for name in JOBS if name != "test")
 
@@ -157,13 +149,12 @@ class WhatTestSaysTests(unittest.TestCase):
     def closing(
         self,
         asked: str = "true",
-        skips_old_game: str = "false",
         skips_new_page: str = "false",
         event: str = "pull_request",
         **results: str,
     ) -> subprocess.CompletedProcess[str]:
         step = JOBS["test"]["steps"][0]
-        env = {"PATH": os.environ["PATH"], "ASKED": asked, "SKIPS_OLD_GAME": skips_old_game}
+        env = {"PATH": os.environ["PATH"], "ASKED": asked}
         env |= {"SKIPS_NEW_PAGE": skips_new_page, "EVENT": event}
         for key, value in step["env"].items():
             job = re.search(r"needs\.([\w-]+)\.result", str(value))
@@ -174,12 +165,11 @@ class WhatTestSaysTests(unittest.TestCase):
     def verdict(
         self,
         asked: str = "true",
-        skips_old_game: str = "false",
         skips_new_page: str = "false",
         event: str = "pull_request",
         **results: str,
     ) -> int:
-        return self.closing(asked, skips_old_game, skips_new_page, event, **results).returncode
+        return self.closing(asked, skips_new_page, event, **results).returncode
 
     def test_a_run_nobody_asked_for_ends_well_and_says_so(self) -> None:
         skipped = {job.replace("-", "_"): "skipped" for job in NEEDED}
@@ -196,23 +186,13 @@ class WhatTestSaysTests(unittest.TestCase):
 
     def test_red_when_any_job_failed_was_canceled_or_was_skipped(self) -> None:
         for job in NEEDED:
-            if job == "costs":
-                continue
             for result in ("failure", "cancelled", "skipped"):
                 got = self.verdict(**{job.replace("-", "_"): result})
                 self.assertNotEqual(got, 0, (job, result))
 
-    def test_a_change_the_old_game_does_not_read_may_skip_its_tests_and_nothing_else(self) -> None:
-        skipped = {"game": "skipped", "plan": "skipped", "shards": "skipped"}
-        self.assertEqual(self.verdict(skips_old_game="true", costs="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", gates="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", rust="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", shards="failure"), 0)
-
-    def test_the_new_games_page_may_be_skipped_where_classify_says_so_and_only_there(self) -> None:
+    def test_the_page_may_be_skipped_where_classify_says_so_and_only_there(self) -> None:
         self.assertEqual(self.verdict(skips_new_page="true", page="skipped"), 0)
         self.assertNotEqual(self.verdict(skips_new_page="false", page="skipped"), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", page="skipped"), 0)
         self.assertNotEqual(self.verdict(skips_new_page="true", rust="skipped", page="skipped"), 0)
         self.assertEqual(JOBS["page"]["if"], "needs.classify.outputs.skips_new_page != 'true'")
         self.assertEqual(JOBS["classify"]["outputs"]["skips_new_page"], "${{ steps.classify.outputs.skips_new_page }}")
@@ -223,11 +203,6 @@ class WhatTestSaysTests(unittest.TestCase):
                 closed = self.closing(event=event, page=result)
                 self.assertNotEqual(closed.returncode, 0, (event, result))
                 self.assertIn(f"FAILED: page is {result}", closed.stderr)
-
-    def test_the_old_games_jobs_are_skipped_by_that_flag_alone(self) -> None:
-        for name in ("game", "plan", "shards"):
-            self.assertEqual(JOBS[name]["if"], "needs.classify.outputs.skips_old_game != 'true'", name)
-        self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
 
 
 def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
@@ -245,10 +220,8 @@ def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
     wanted = {
         "./tools/game.sh check": ["check"],
         "./tools/test_game.sh": ["breaks-and-bake"],
-        "./tools/bake-atlases.sh --test-without-godot": ["breaks-and-bake"],
-        "./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check": [
-            "breaks-and-bake"
-        ],
+        "./tools/bake-atlases.sh --test": ["breaks-and-bake"],
+        "./tools/bake-atlases.sh && ./tools/bake-atlases.sh --check": ["breaks-and-bake"],
     }
     faults = [f"{command}: in {ran.get(command, [])}" for command, legs in wanted.items() if ran.get(command) != legs]
     faults += [f"{command}: a step this list does not know" for command in ran if command not in wanted]
@@ -263,7 +236,7 @@ def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
 
 
 class RustLegTests(unittest.TestCase):
-    """The new game's checks run in two legs of one job, side by side."""
+    """The game's checks run in two legs of one job, side by side."""
 
     def test_the_two_legs_hold_every_check_once_and_test_waits_for_both(self) -> None:
         self.assertEqual(rust_faults(JOBS), [])
@@ -614,39 +587,14 @@ class DeployTests(unittest.TestCase):
 
 
 class LocalRunTests(unittest.TestCase):
-    def test_every_shard_is_run_once_whatever_the_number_of_lanes(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            tree = Path(folder)
-            for name in ("tools/ci-local.sh", ".github/workflows/ci.yml"):
-                (tree / name).parent.mkdir(parents=True, exist_ok=True)
-                (tree / name).write_text((ROOT / name).read_text())
-            (tree / "tools" / "test.sh").write_text('echo "$2" >> shards\n')
-            (tree / "tools" / "check.sh").write_text("")
-            (tree / "uv").write_text("#!/bin/sh\n")
-            for name in ("tools/ci-local.sh", "tools/test.sh", "tools/check.sh", "uv"):
-                (tree / name).chmod(0o755)
-            for name in ("tools/test.sh", "tools/check.sh"):
-                (tree / name).write_text("#!/usr/bin/env bash\n" + (tree / name).read_text())
-            subprocess.run(["git", "init", "--quiet", str(tree)], check=True, capture_output=True)
-            done = subprocess.run(
-                [tree / "tools" / "ci-local.sh", *["--only", "shards", "--shards", "40", "--jobs", "4", "--pr", "1"]],
-                env={**os.environ, "PATH": f"{tree}:{os.environ['PATH']}"},
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-            ran = (tree / "shards").read_text().split()
-            self.assertEqual(sorted(ran), sorted(f"{i}/40" for i in range(1, 41)))
-
     def test_it_has_a_step_for_every_script_ci_runs(self) -> None:
         listed = subprocess.run(
             [ROOT / "tools" / "ci-local.sh", "--list"], capture_output=True, text=True, check=True
         ).stdout
         wanted: dict[str, set[str]] = {}
         for name, job in JOBS.items():
-            # classify is asked by the script itself; plan and costs carry timings between runs.
-            if name in ("classify", "plan", "costs", "test"):
+            # classify is asked by the script itself.
+            if name in ("classify", "test"):
                 continue
             text = "\n".join(str(step.get("run", "")) for step in job["steps"])
             wanted[name] = commands(text)
@@ -654,12 +602,9 @@ class LocalRunTests(unittest.TestCase):
             action = (ROOT / ".github" / "actions" / recipe / "action.yml").read_text()
             steps = yaml.safe_load(action)["runs"]["steps"]
             wanted["page"] |= commands("\n".join(str(step.get("run", "")) for step in steps))
-        # What a job repeats of another's: tools/ci-local.sh runs each once.
-        repeated = {"game": {"tools/test_cli_help.sh"}}
         for name, scripts in wanted.items():
             own = "\n".join(line for line in listed.splitlines() if line.startswith(f"{name}: "))
-            missing = scripts - commands(own) - repeated.get(name, set())
-            missing.discard("tools/lib_suite_costs.sh")
+            missing = scripts - commands(own)
             self.assertEqual(missing, set(), f"{name}: in ci.yml and not in tools/ci-local.sh")
 
 
@@ -860,7 +805,7 @@ class WaitingTests(ToolCase):
         super().setUp()
         self.view(RUNNING)
         took = {"classify": 10, "hooks": 160, "cost-table": 100, "gates": 600, "test": 2}
-        took |= {f"shards ({i})": 1200 for i in range(1, 13)}
+        took["rust (check)"] = 1200
         jobs = [
             {
                 "name": name,
@@ -886,24 +831,19 @@ class WaitingTests(ToolCase):
         self.assertIsNotNone(found)
         return int(found[1]) if found else 0
 
-    def test_right_after_the_ask_it_reckons_with_the_shards_to_come(self) -> None:
+    def test_right_after_the_ask_it_reckons_with_the_jobs_to_come(self) -> None:
         self.jobs(("classify", "queued"), ("hooks", "queued"), ("cost-table", "queued"))
-        # Twelve of 1200 s, six at once, less the minute it looks early.
-        self.assertAlmostEqual(self.seconds(), 2 * 1200 - 60, delta=5)
-
-    def test_the_shards_that_wait_take_turns(self) -> None:
-        self.jobs(*((f"shards ({i})", "queued") for i in range(1, 13)))
-        self.assertAlmostEqual(self.seconds(), 2 * 1200 - 60, delta=5)
-        self.jobs(("shards (12)", "queued"), ("gates", "queued"))
+        # 1200 s for the longest, which the run does not list yet, less the minute it looks early.
         self.assertAlmostEqual(self.seconds(), 1200 - 60, delta=5)
 
-    def test_a_docs_only_run_waits_for_no_shards(self) -> None:
-        self.jobs(("shards", "completed"), ("gates", "queued"))
+    def test_a_job_that_ended_or_was_skipped_is_not_waited_for(self) -> None:
+        ended = ("classify", "hooks", "cost-table", "rust (check)")
+        self.jobs(*((name, "completed") for name in ended), ("gates", "queued"))
         self.assertAlmostEqual(self.seconds(), 600 - 60, delta=5)
 
     def test_it_never_gives_up_on_a_run_with_an_unfinished_job(self) -> None:
         # Long past every estimate, with no time to spare, and merged at the third look.
-        self.jobs(("shards (1)", "in_progress"), started="2026-12-25T00:00:00Z")
+        self.jobs(("rust (check)", "in_progress"), started="2026-12-25T00:00:00Z")
         (self.stub / "merges").touch()
         done = self.wait("--max-poll", "0")
         self.assertIn("merged #42", done.stdout)

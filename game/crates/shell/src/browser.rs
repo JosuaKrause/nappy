@@ -93,10 +93,9 @@ struct Page {
 /// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
 /// from its `main`. Every address is a file's plain name, and `index.html` says where it lies ([`Names`]). `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
 /// noise's address relative to the page; the browser begins with it while the files come. `ahead` are the addresses of
-/// sheets the game is sure to ask for, which the browser begins to fetch before all else. `is_a_trial` chooses the names
-/// everything is kept under ([`KeptStore`], a fault's too), and a fault's ends by the channel `build` is published on.
+/// sheets the game is sure to ask for, which the browser begins to fetch before all else. The name
+/// a fault is kept under ends by the channel `build` is published on.
 pub fn run(
-    is_a_trial: bool,
     build: &BuildInfo,
     files: &[&'static str],
     ahead: &[String],
@@ -104,7 +103,7 @@ pub fn run(
     make: impl FnOnce(&Start) -> Setup + 'static,
 ) {
     let window = web_sys::window().expect("the game runs in a page");
-    let fault_at = fault_name(is_a_trial, build);
+    let fault_at = fault_name(build);
     // For the page's own script, which keeps a fault that the program cannot.
     let _ = Reflect::set(&window, &"nappyFaultName".into(), &fault_at.as_str().into());
     FAULT_AT.with(|name| name.replace(fault_at));
@@ -137,7 +136,7 @@ pub fn run(
     let lie = files.iter().map(|file| drawn.names.of(file).to_owned());
     let lie: Vec<String> = lie.collect();
     promise::fetch_texts(&window, files, &lie, move |texts| {
-        begin(&on, is_a_trial, texts, drawn, figures, make)
+        begin(&on, texts, drawn, figures, make)
     });
 }
 
@@ -153,7 +152,6 @@ struct Drawn {
 
 fn begin(
     window: &Window,
-    is_a_trial: bool,
     texts: Vec<String>,
     drawn: Drawn,
     mut figures: Figures,
@@ -214,7 +212,7 @@ fn begin(
         pace: Pace::default(),
         away: Away::default(),
         picture: 0,
-        store: KeptStore::new(storage, is_a_trial),
+        store: KeptStore::new(storage),
         fault: fault.as_deref().map(Fault::read),
         sheets,
         names,

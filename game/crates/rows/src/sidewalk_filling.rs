@@ -192,7 +192,7 @@ impl SidewalkFilling {
         self.pictures_turned.len() == self.pictures.len()
     }
 
-    /// The picture that stands for it at any size, in a badge or a thought.
+    /// The picture that stands for it at any size, the one it is known by.
     pub fn icon(&self) -> String {
         if self.whole.is_empty() {
             self.upper().picture()

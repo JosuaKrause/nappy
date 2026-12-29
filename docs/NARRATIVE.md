@@ -26,7 +26,7 @@ abroad, the one passing through* — and the falcon is the **pilgrim** falcon, n
 being seen on passage, never where it nests. The parent has a home they cannot stay in, and the city
 belongs to them less every day. The whole game is the walk between those two facts.
 
-**These names are content and never identifiers.** Nothing in `src/` or `game/` is named after them; see
+**These names are content and never identifiers.** Nothing in `game/` is named after them; see
 `CLAUDE.md`, "Names are content, never identifiers". A name can change and a rename that has
 reached the code is a diff nobody can review.
 

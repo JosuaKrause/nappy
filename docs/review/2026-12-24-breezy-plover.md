@@ -1,7 +1,7 @@
 # breezy-plover — Do you walk round the large heaps, and does it feel right? · 2026-12-24
 
 From day 12 the large garbage heap, as high as her shoulder, stops her and everybody else.
-`tools/run.sh --seed 401 --day 12 --invincible` and a walk of a few blocks meets several.
+https://nappy.josuakrause.com/rc/?debug=1&seed=401&day=12&invincible=1 and a walk of a few blocks meets several.
 Pictures: `docs/evidence/breezy-plover-she-walks-round-a-large-heap-2026-12-25/`.
 
 ### heaps-fewer-posters
