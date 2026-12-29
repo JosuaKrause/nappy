@@ -311,8 +311,8 @@ own commits — the WIP ones and the merges of `main` among them — are scratch
 rollup is one commit for all its parts**, and its message holds each one's title and description.
 
 **A pull request's title starts with its category, `[game]` or `[tooling]`**, because the title is the
-squash commit's subject and the release notes sort each bullet into their Game or Tooling and docs
-section by that prefix (`references/releasing.md`). The bracket is followed by a space. A title
+squash commit's subject and the release notes list a change under Game or count it under Tooling
+and docs by that prefix (`references/releasing.md`). The bracket is followed by a space. A title
 without a prefix is still sorted, by the paths it changed, but sorts a comment-only or doc-only
 change that touches `src/` as Game.
 

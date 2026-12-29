@@ -64,7 +64,7 @@ so no worktree and no local branch is touched or made.
 **What main's history keeps.** The repository allows squash merges alone, so a rollup is one commit in
 main, and its message is the rollup's description: a table with each part's number, title, approved head
 and review (tools/lib_rollup.py), then each part's own title and description. A search of main's log for
-a part's number or words finds it, and tools/release-notes.py gives each part a line of its own. GitHub
+a part's number or words finds it, and tools/release-notes.py gives each part of the game a line of its own. GitHub
 takes at most 65536 characters, so where the descriptions are longer together the longest are cut, each
 with a line that says so; the lines a check reads (`Filed from #N`, `Dropped:`, `No queue item:`) stay.
 One commit for each part would need the repository's setting "Allow rebase merging".

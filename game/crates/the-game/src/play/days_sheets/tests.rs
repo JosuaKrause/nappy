@@ -260,3 +260,121 @@ fn the_crane_is_asked_for_on_the_days_it_stands() {
         }
     }
 }
+
+/// **Day 1's shot begins on nothing that was not asked for**: what a player sees of the park as the title lifts, a thing beside the
+/// picture that only reaches into it among them. In the recorded city a dumpster stands so.
+#[test]
+fn all_that_is_seen_as_the_view_rests_on_the_park_is_asked_for_first() {
+    let plays = Plays {
+        opens: Opens::AtTheTitle,
+        ..plays()
+    };
+    let mut play = play_with(plays, "");
+    let of_the_title = play.sheets_in_view();
+    let of_the_park = play.sheets_at_the_park();
+    let asked = names(&play, &[of_the_title, of_the_park].concat());
+    let ahead = crate::Page::ahead();
+    let is_there = |sheet: &String| {
+        let is_it = |address: &String| address.ends_with(&format!("/{sheet}.webp"));
+        asked.contains(sheet) || ahead.iter().any(is_it)
+    };
+
+    play.leave_the_title();
+    while play.day.flow.shot().is_none() {
+        play.advance_the_fade(1.0 / 60.0);
+    }
+    let seen = play.shown(1.0);
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: seen,
+        ..play.list.now()
+    });
+    play.write_the_city(1.0, &mut list);
+    let drawn = names(&play, &list.sheets(&play.made.pictures));
+    let late: Vec<&String> = drawn.iter().filter(|sheet| !is_there(sheet)).collect();
+    assert!(late.is_empty(), "{late:?}");
+
+    let plans = play.events.plans().plans().iter();
+    let reaches_in = plans.filter(|plan| {
+        let look = plan.row().look().picture();
+        let is_drawn =
+            |(of, looks): &(&str, &[EventLook])| looks.contains(&look) && drawn.contains(*of);
+        !seen.has_point(plan.placed_at()) && OF_THE_EVENTS.iter().any(is_drawn)
+    });
+    assert!(reaches_in.count() > 0, "nothing stands beside the picture");
+}
+
+/// How far a line of the list reaches from `at`, whichever way it is turned.
+fn reach_of(drawn: &paint::Drawn, at: Vec2) -> f64 {
+    let (paint::Shape::Picture { on, .. } | paint::Shape::Part { on, .. }) = &drawn.what else {
+        return 0.0;
+    };
+    let (from, to) = (on.position - at, on.position + on.size - at);
+    let mut reach = [-from.x(), -from.y(), to.x(), to.y()];
+    if let paint::Shape::Picture { turn, .. } = &drawn.what
+        && turn.angle != 0.0
+    {
+        let middle = (from + to) * 0.5;
+        reach = [middle.length() + on.size.length() / 2.0; 4];
+    }
+    reach.into_iter().fold(0.0, f64::max)
+}
+
+/// So far round the picture an event is asked for: none of day 1 is drawn farther from its place.
+#[test]
+fn no_event_of_the_first_day_reaches_farther_than_is_asked_round_the_park() {
+    let mut play = play_with(plays(), "day=1&no-events");
+    let at = play.day.her.now().place + Vec2::new(500.0, -300.0);
+    let mut most = 0.0;
+    for row in comers::met(&play.city.rows, &play.day.spec) {
+        for facing in [Vec2::RIGHT, Vec2::UP, Vec2::LEFT, Vec2::DOWN] {
+            let asked = ports::Spawn::at(&row, at, facing);
+            let mut id = None;
+            play.with_the_events(|events, among| id = Some(events.spawn(&asked, among)));
+            play.ahead.begin(PictureNow {
+                view: Rect::new(-60_000.0, -60_000.0, 120_000.0, 120_000.0),
+                ..play.list.now()
+            });
+            let id = id.expect("it comes");
+            play.events
+                .draw_one(id, 1.0, &play.made.pictures, &mut play.ahead);
+            let look = row.look().picture();
+            for drawn in play.ahead.drawn() {
+                let reach = reach_of(drawn, at);
+                assert!(reach <= AN_EVENT_REACHES, "{look:?} reaches {reach} px");
+                most = f64::max(most, reach);
+            }
+        }
+    }
+    assert!(most > 100.0, "a van and its shadow alone are as long");
+}
+
+/// **What an event calls in is asked for with it**: the fire engine of a burning building is no event of the day itself, and is
+/// there within seconds of the first look at the fire.
+#[test]
+fn whoever_is_called_in_is_asked_for_with_the_event_that_calls() {
+    let play = play_with(plays(), "day=13&no-events");
+    let rows = &play.city.rows;
+    let mut called = 0;
+    for row in rows.all() {
+        let Some(comes) = rows.by_id(row.calls_in()) else {
+            assert_eq!(row.calls_in(), "", "a row of that name");
+            continue;
+        };
+        let (caller, comes) = (row.look().picture(), comes.look().picture());
+        for (sheet, _) in OF_THE_EVENTS.iter().filter(|(_, of)| of.contains(&comes)) {
+            assert!(is_drawn_for(sheet, &[caller]), "{caller:?} calls {comes:?}");
+            called += 1;
+        }
+    }
+    assert!(called > 0, "a fire calls its engine");
+}
+
+/// The escape's city comes after its building in the same night, and is a walk of its own with pictures of its own to wait for.
+#[test]
+fn the_two_parts_of_the_escape_are_two_walks() {
+    let [building, city] =
+        ["start-escape", "start-escape=city"].map(|query| play_with(plays(), query).which_walk());
+    assert_eq!(building.0, city.0, "no day begins between them");
+    assert_ne!(building, city);
+}

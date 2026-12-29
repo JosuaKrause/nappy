@@ -38,6 +38,40 @@ def load(name: str, file: str) -> ModuleType:
 
 rn = load("release_notes", "release-notes.py")
 
+# GitHub's own limit, written out: a test that read the script's constant would follow it anywhere.
+GITHUB_TAKES = 125_000
+NOTHING_ELSE = "1 change to the tools, tests and documents is not listed here."
+
+
+def others_line(number: int) -> str:
+    return f"{number} changes to the tools, tests and documents are not listed here."
+
+
+def rendered(subjects: list[str], *, since: str | None = "v0.1.0") -> str:
+    """The notes of commits with these subjects, newest first. Each carries its category's prefix,
+    so no repository is asked for anything."""
+    commits = [("0" * 40, subject) for subject in subjects]
+    return str(rn.render_notes(commits, since=since, until_tag="v0.2.0", repo_slug="owner/repo", cwd=TOOLS))
+
+
+def bullets(notes: str) -> list[str]:
+    return [line for line in notes.splitlines() if line.startswith("- ")]
+
+
+def filling(length: int, letter: str) -> list[str]:
+    """Subjects of the game whose notes, listed in full, are `length` characters long: several of one
+    size and a last one that makes up the difference."""
+    fixed = len(rendered(["[game] " + letter])) - len("- " + letter)
+    # Each line of the list after the first adds its own line feed.
+    room = length - fixed - len("- ")
+    subjects: list[str] = []
+    while room > 2000:
+        number = f"{len(subjects):05d} "
+        subjects.append("[game] " + number + letter * (1000 - len(number)))
+        room -= 1000 + len("\n- ")
+    subjects.append("[game] " + letter * room)
+    return subjects
+
 
 class ReleaseNotesTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -90,19 +124,19 @@ class ReleaseNotesTests(unittest.TestCase):
         self.tag("v0.0.0")
         self.commit("docs/a.md", "docs only (#2)")
         self.tag("v0.1.0")
-        self.commit("tools/a.py", "tooling patch (#3)")
+        self.commit("src/c.gd", "first patch (#3)")
         self.tag("v0.1.1")
         self.commit("src/b.gd", "game patch (#4)")
         self.tag("v0.1.2")
 
         out_patch_one = self.notes("v0.1.1", repo="owner/repo")
-        self.assertIn("tooling patch (#3)", out_patch_one)
-        self.assertNotIn("docs only (#2)", out_patch_one)
+        self.assertIn("first patch (#3)", out_patch_one)
+        self.assertNotIn(NOTHING_ELSE, out_patch_one, "the docs commit before v0.1.0 is not counted again")
         self.assertIn("compare/v0.1.0...v0.1.1", out_patch_one)
 
         out_patch_two = self.notes("v0.1.2", repo="owner/repo")
         self.assertIn("game patch (#4)", out_patch_two)
-        self.assertNotIn("tooling patch (#3)", out_patch_two, "v0.1.2 must not fold in the previous patch")
+        self.assertNotIn("first patch (#3)", out_patch_two, "v0.1.2 must not fold in the previous patch")
         self.assertIn("compare/v0.1.1...v0.1.2", out_patch_two)
 
     def test_minor_folds_every_patch_since_the_previous_dot_zero_tag(self) -> None:
@@ -119,17 +153,12 @@ class ReleaseNotesTests(unittest.TestCase):
         self.tag("v0.2.0")
 
         out = self.notes("v0.2.0", repo="owner/repo")
-        for subject in (
-            "tooling patch (#3)",
-            "game patch (#4)",
-            "unreleased docs (#5)",
-            "unreleased game asset (#6)",
-        ):
+        for subject in ("game patch (#4)", "unreleased game asset (#6)"):
             self.assertIn(subject, out, f"{subject!r} missing from the folded minor release")
-        self.assertNotIn("docs only (#2)", out, "v0.2.0 must stop at the previous .0 tag, not the root")
+        self.assertIn(others_line(2), out, "the patch's tooling and the unreleased docs, not the docs before v0.1.0")
         self.assertIn("compare/v0.1.0...v0.2.0", out, "the compare link must name the previous .0 tag")
 
-        # Newest first, one block per section.
+        # Newest first, the game's part first.
         game_index = out.index("## Game")
         tooling_index = out.index("## Tooling and docs")
         asset_index = out.index("unreleased game asset (#6)")
@@ -140,13 +169,13 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_major_tag_is_treated_like_a_minor_tag(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")
         self.tag("v0.0.0")
-        self.commit("docs/a.md", "docs only (#2)")
+        self.commit("src/c.gd", "before the last minor (#2)")
         self.tag("v0.1.0")
         self.commit("src/b.gd", "pre-major game commit (#3)")
         self.tag("v1.0.0")
         out = self.notes("v1.0.0", repo="owner/repo")
         self.assertIn("pre-major game commit (#3)", out)
-        self.assertNotIn("docs only (#2)", out)
+        self.assertNotIn("before the last minor (#2)", out)
         self.assertIn("compare/v0.1.0...v1.0.0", out)
 
     def test_a_candidates_tag_is_no_subject_for_notes(self) -> None:
@@ -162,7 +191,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.tag("v0.1.0")
         self.commit("src/b.gd", "candidate's commit (#2)")
         self.tag("v0.2.0-rc.1")
-        self.commit("docs/c.md", "after the candidate (#3)")
+        self.commit("src/c.gd", "after the candidate (#3)")
         self.tag("v0.2.0")
 
         out = self.notes("v0.2.0", repo="owner/repo")
@@ -215,15 +244,18 @@ class ReleaseNotesTests(unittest.TestCase):
             "a commit reachable only through the merge's second parent must not be listed",
         )
         # A merge commit's own diff is empty without -m --first-parent, which would sort it as
-        # Tooling regardless of what its second parent brought in (here, src/side.gd). Sliced on
-        # the Tooling header rather than just checked with assertIn: Game always prints first, so
-        # a bare "comes before" check would pass even with the merge commit filed under Tooling.
-        game_section = out.split("## Tooling and docs", 1)[0]
-        self.assertIn(
-            "Merge feature branch (#11)",
-            game_section,
-            "the merge commit itself must be classified as Game, not Tooling",
-        )
+        # Tooling regardless of what its second parent brought in (here, src/side.gd).
+        self.assertIn("Merge feature branch (#11)", out, "the merge commit itself must be Game, not Tooling")
+
+    def test_a_line_break_inside_a_title_leaves_one_bullet(self) -> None:
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.0.0")
+        breaks = ("\u2028", "\u0085", "\x0c", "\r")
+        for number, mark in enumerate(breaks):
+            self.commit(f"src/{number}.gd", f"[game] before{mark}after {number}")
+        self.tag("v0.1.0")
+        out = self.notes("v0.1.0")
+        self.assertEqual(out.split("\n")[1:5], [f"- before after {number}" for number in (3, 2, 1, 0)])
 
     # ------------------------------------------------------------------------------ grouping ---
 
@@ -254,11 +286,11 @@ class ReleaseNotesTests(unittest.TestCase):
             self.commit(path, f"changed {number}")
         self.commit("tools/a.py", "a tool")
         self.tag("v0.1.1")
-        game, tooling = self.notes("v0.1.1").split("## Tooling and docs")
+        out = self.notes("v0.1.1")
         for number in range(4):
-            self.assertIn(f"- changed {number}", game)
-        self.assertIn("- a tool", tooling)
-        self.assertNotIn("a tool", game)
+            self.assertIn(f"- changed {number}", out)
+        self.assertIn(NOTHING_ELSE, out)
+        self.assertNotIn("a tool", out)
 
     def test_a_commit_touching_both_kinds_of_path_counts_as_game(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")
@@ -283,7 +315,8 @@ class ReleaseNotesTests(unittest.TestCase):
         self.tag("v0.1.0")
         out = self.notes("v0.1.0")
         self.assertNotIn("## Game", out)
-        self.assertIn("## Tooling and docs", out)
+        self.assertIn(others_line(2), out)
+        self.assertEqual(bullets(out), [])
 
     # ------------------------------------------------------------------------------ title category ---
 
@@ -295,12 +328,9 @@ class ReleaseNotesTests(unittest.TestCase):
         self.commit("src/c.gd", "[Game] mixed-case prefix (#4)")
         self.tag("v0.1.0")
         out = self.notes("v0.1.0")
-        game, tooling = out.split("## Tooling and docs")
-        self.assertIn("- a doc-only change filed as game (#3)", game)
-        self.assertIn("- mixed-case prefix (#4)", game)
-        self.assertIn("- a tool that lives under src (#2)", tooling)
+        self.assertEqual(bullets(out), ["- mixed-case prefix (#4)", "- a doc-only change filed as game (#3)"])
+        self.assertIn(NOTHING_ELSE, out)
         self.assertNotIn("[game]", out.lower())
-        self.assertNotIn("[tooling]", out.lower())
 
     def test_no_prefix_falls_back_to_the_path_rule_and_unknown_bracket_stays(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")
@@ -309,19 +339,17 @@ class ReleaseNotesTests(unittest.TestCase):
         self.commit("docs/a.md", "plain docs title (#3)")
         self.tag("v0.1.0")
         out = self.notes("v0.1.0")
-        game, tooling = out.split("## Tooling and docs")
-        self.assertIn("- [wip] unknown bracket on game paths (#2)", game)
-        self.assertIn("- plain docs title (#3)", tooling)
+        self.assertEqual(bullets(out), ["- [wip] unknown bracket on game paths (#2)"])
+        self.assertIn(NOTHING_ELSE, out)
 
     def test_a_bracket_not_followed_by_a_space_is_not_a_category(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")
         self.tag("v0.0.0")
-        self.commit("docs/a.md", "[game]x glued to its text (#2)")
-        self.commit("docs/b.md", "[game]: colon after the bracket (#3)")
-        self.commit("docs/c.md", "[game]")
+        self.commit("src/b.gd", "[game]x glued to its text (#2)")
+        self.commit("src/c.gd", "[game]: colon after the bracket (#3)")
+        self.commit("src/d.gd", "[game]")
         self.tag("v0.1.0")
         out = self.notes("v0.1.0")
-        self.assertNotIn("## Game", out)
         self.assertIn("- [game]x glued to its text (#2)", out)
         self.assertIn("- [game]: colon after the bracket (#3)", out)
         self.assertIn("- [game]\n", out)
@@ -337,12 +365,87 @@ class ReleaseNotesTests(unittest.TestCase):
         self.commit("src/b.gd", message)
         self.commit("src/c.gd", "[game] Rollup: by hand, with no table (#10)")
         self.tag("v0.1.0")
-        game, tooling = self.notes("v0.1.0").split("## Tooling and docs")
-        self.assertIn("- a guard moves (#3, with #9)", game)
-        self.assertIn("- Rollup: by hand, with no table (#10)", game)
-        self.assertNotIn("two things", game + tooling)
-        self.assertNotIn("#4", game + tooling)
-        self.assertEqual(tooling.strip().split("\n")[0], "- a tool (#2, with #9)")
+        out = self.notes("v0.1.0")
+        self.assertEqual(bullets(out), ["- Rollup: by hand, with no table (#10)", "- a guard moves (#3, with #9)"])
+        self.assertIn(NOTHING_ELSE, out, "the rollup's tool part is counted as one change")
+        self.assertNotIn("two things", out)
+        self.assertNotIn("#4", out)
+
+    def test_documents_and_tests_are_no_part_of_the_games_list(self) -> None:
+        prefixes = ("docs", "queue", "test", "tests", "skills", "rules", "ci", "Docs")
+        rows = [lib_rollup.Row(n, f"[{p}] part {n}", "a" * 40, "https://x") for n, p in enumerate(prefixes, 2)]
+        rows.append(lib_rollup.Row(20, "[city] a wall stays bare", "b" * 40, "https://x"))
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.0.0")
+        self.commit("src/b.gd", f"[game] Rollup: many things (#30)\n\n{lib_rollup.table(rows)}")
+        self.tag("v0.1.0")
+        out = self.notes("v0.1.0")
+        self.assertEqual(bullets(out), ["- [city] a wall stays bare (#20, with #30)"])
+        self.assertIn(others_line(len(prefixes)), out)
+
+    # ------------------------------------------------------------------------------- the order ---
+
+    def test_the_games_list_then_the_number_of_the_rest_then_the_link(self) -> None:
+        out = rendered(["[game] newest (#3)", "[tooling] a tool (#2)", "[game] oldest (#1)"])
+        self.assertEqual(
+            out,
+            "## Game\n- newest (#3)\n- oldest (#1)\n\n"
+            f"## Tooling and docs\n{NOTHING_ELSE}\n\n"
+            "**Full Changelog**: https://github.com/owner/repo/compare/v0.1.0...v0.2.0\n",
+        )
+
+    # ------------------------------------------------------------------------------- the limit ---
+
+    def test_notes_of_exactly_what_github_takes_are_whole(self) -> None:
+        subjects = filling(GITHUB_TAKES, "a")
+        out = rendered(subjects)
+        self.assertEqual(len(out), GITHUB_TAKES)
+        self.assertEqual(len(bullets(out)), len(subjects))
+        self.assertNotIn("more change", out)
+
+    def test_one_character_more_cuts_at_a_whole_entry_and_says_how_many_are_left_out(self) -> None:
+        subjects = filling(GITHUB_TAKES + 1, "a")
+        subjects.insert(0, "[game] the newest one")
+        subjects.append("[tooling] a tool")
+        out = rendered(subjects)
+        listed = bullets(out)
+        whole = [f"- {subject.removeprefix('[game] ')}" for subject in subjects[:-1]]
+        self.assertLessEqual(len(out), GITHUB_TAKES)
+        self.assertEqual(listed, whole[: len(listed)], "the newest entries, each whole, in their order")
+        left_out = len(whole) - len(listed)
+        link = "https://github.com/owner/repo/compare/v0.1.0...v0.2.0"
+        noun = "change" if left_out == 1 else "changes"
+        verb = "is" if left_out == 1 else "are"
+        counted = f"{left_out} more {noun} to the game {verb} not listed here."
+        sentence = f"\n\n{counted} Compare the two releases: {link}\n\n"
+        self.assertIn(sentence, out)
+        self.assertLess(out.index(sentence), out.index("## Tooling and docs"))
+        self.assertIn(NOTHING_ELSE, out)
+        self.assertTrue(out.endswith(f"**Full Changelog**: {link}\n"))
+        self.assertGreater(len(out) + len(whole[len(listed)]) + 1, GITHUB_TAKES, "no further entry had room")
+
+    def test_many_short_entries_fill_the_text_and_never_go_over(self) -> None:
+        for extra in range(10):  # a line is ten characters, so one of these leaves no slack
+            with self.subTest(extra=extra):
+                subjects = ["[game] " + "a" * 7] * 20_000
+                subjects[0] += "a" * extra
+                self.assertLessEqual(len(rendered(subjects)), GITHUB_TAKES)
+
+    def test_an_umlaut_and_an_emoji_count_as_one_character_each(self) -> None:
+        for letter in ("\u00e4", "\U0001f600"):
+            with self.subTest(letter=letter):
+                subjects = filling(GITHUB_TAKES, letter)
+                out = rendered(subjects)
+                self.assertEqual(len(bullets(out)), len(subjects), "cut by the bytes, not by the characters")
+                self.assertEqual(len(out), GITHUB_TAKES)
+                self.assertGreater(len(out.encode()), GITHUB_TAKES)
+                over = rendered(filling(GITHUB_TAKES + 1, letter))
+                self.assertIn("not listed here. Compare", over)
+                self.assertLessEqual(len(over), GITHUB_TAKES)
+
+    def test_an_entry_too_long_by_itself_is_counted_and_never_split(self) -> None:
+        out = rendered(["[game] " + "a" * GITHUB_TAKES], since=None)
+        self.assertEqual(out, "## Game\n1 more change to the game is not listed here.\n")
 
     # ------------------------------------------------------------------------------- repo slug ---
 
@@ -371,7 +474,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.tag("v0.1.0")
         out = self.notes("v0.1.0")
         self.assertNotIn("Full Changelog", out)
-        self.assertIn("docs only (#2)", out)
+        self.assertIn(NOTHING_ELSE, out)
 
     def test_output_is_deterministic(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")

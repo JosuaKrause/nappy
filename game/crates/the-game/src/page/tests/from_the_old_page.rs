@@ -65,3 +65,24 @@ fn a_run_of_the_release_before_begins_anew() {
     assert_eq!(play_of(&page).run().day(), 1);
     assert!(is_said(&page, rows::texts::TITLE_HARD_MODE), "a new run");
 }
+
+/// The sheets of every street are on their way while the city is made, after the wait for the old run too.
+#[test]
+fn the_first_sheets_are_asked_for_as_the_old_run_comes() {
+    let browser = Browser::default();
+    let mut files = browser.old_game.borrow_mut();
+    files.insert("save-rc.json".to_owned(), of_the_old_page("late"));
+    drop(files);
+    let channel = BuildInfo::RELEASE_CANDIDATE;
+    let (mut page, mut desk) = Desk::open_published(browser, "", channel, true);
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert!(matches!(page.stage, Some(Stage::Asking(..))));
+    assert!(desk.sheets.needed.is_empty(), "nobody knows who walks");
+    while matches!(page.stage, Some(Stage::Asking(..))) {
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    let asked = desk.sheets_needed(&page);
+    for name in FIRST_SHEETS.iter().chain(&[page.parent]) {
+        assert!(asked.iter().any(|one| one == name), "{name}");
+    }
+}
