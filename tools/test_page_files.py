@@ -74,15 +74,15 @@ class Names(unittest.TestCase):
 class Counted(unittest.TestCase):
     """Which page has the visit counter, on the shell's real `index.html`."""
 
-    def page(self, channel: str | None, taken_over: bool) -> str:
+    def page(self, channel: str | None) -> str:
         with tempfile.TemporaryDirectory() as folder:
             index = Path(folder) / "index.html"
             index.write_text(INDEX.read_text())
-            page_files.count_the_visits(index, channel, taken_over)
+            page_files.count_the_visits(index, channel)
             return index.read_text()
 
-    def test_the_release_counts_from_the_switch_on(self) -> None:
-        page = self.page("release", True)
+    def test_the_release_counts(self) -> None:
+        page = self.page("release")
         for said in (
             "https://nappy.goatcounter.com/count",
             "https://gc.zgo.at/count.js",
@@ -93,25 +93,11 @@ class Counted(unittest.TestCase):
         self.assertLess(page.index("count.js'"), page.index("</head>"))
 
     def test_no_other_page_has_anything_of_the_counter_to_load(self) -> None:
-        for channel, taken_over in (("release", False), ("rc", True), (None, True), ("next", True), ("rc", False)):
-            page = self.page(channel, taken_over)
-            self.assertNotIn("gc.zgo.at", page, f"{channel} {taken_over}")
-            self.assertNotIn("goatcounter.com", page, f"{channel} {taken_over}")
+        for channel in ("rc", None, "next"):
+            page = self.page(channel)
+            self.assertNotIn("gc.zgo.at", page, f"{channel}")
+            self.assertNotIn("goatcounter.com", page, f"{channel}")
             self.assertNotIn(page_files.COUNTED, page)
-
-    @unittest.skipUnless((TOOLS.parent / "export_presets.cfg").is_file(), "the old game's page is gone")
-    def test_the_script_is_the_old_pages_own(self) -> None:
-        self.assertIn(page_files.COUNTER, (TOOLS.parent / "export_presets.cfg").read_text())
-
-    def test_what_the_switch_says_is_read_from_the_programs_source(self) -> None:
-        line = "pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = "
-        self.assertTrue(page_files.has_taken_over(f"//! A part.\n{line}true;\n"))
-        self.assertFalse(page_files.has_taken_over(f"{line}false;\n"))
-        for source in ("", f"// {line}true;\n", f"{line}true;\n{line}false;\n"):
-            with self.assertRaises(ValueError):
-                page_files.has_taken_over(source)
-        # The source there is says it in the form that is read.
-        page_files.has_taken_over(page_files.SWITCH.read_text())
 
 
 class Head(unittest.TestCase):

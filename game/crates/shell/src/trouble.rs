@@ -1,6 +1,6 @@
 //! What is said and kept when the game breaks.
 
-use crate::kept::names_begin_with;
+use crate::kept::NAMES_BEGIN_WITH;
 use base::{BuildInfo, Json, OrderedMap};
 
 /// What the page says when the game stopped by a fault of ours.
@@ -12,13 +12,13 @@ pub const NO_START_SENTENCE: &str = rows::texts::NO_START;
 /// asked any more. It begins as every name of the page does, and the release candidate's has an end of its own, as its
 /// save has: the root and `/rc/` share the browser's store, and a fault of one page taken by another would give that
 /// page's day back for nothing.
-pub(crate) fn fault_name(is_a_trial: bool, build: &BuildInfo) -> String {
+pub(crate) fn fault_name(build: &BuildInfo) -> String {
     let of_the_channel = if build.is_the_release_candidate() {
         "-rc"
     } else {
         ""
     };
-    format!("{}fault{of_the_channel}", names_begin_with(is_a_trial))
+    format!("{NAMES_BEGIN_WITH}fault{of_the_channel}")
 }
 /// The longest text of it that is kept: the browser's store is small, and the save needs it more.
 const LONGEST: usize = 2000;

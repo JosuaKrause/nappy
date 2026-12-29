@@ -62,7 +62,7 @@ fn a_closed_gate_counts_nothing() {
         commit: "c",
         channel: base::BuildInfo::RELEASE_CANDIDATE,
     };
-    let mut counter = VisitCounter::new(Gate::of(true, &config, &build, true));
+    let mut counter = VisitCounter::new(Gate::of(&config, &build, true));
     counter.hear(&Told::PosterTorn, Counted::default(), &mut page);
     assert!(page.counts.is_empty());
 }
@@ -502,7 +502,7 @@ fn a_page_that_may_not_count_counts_no_fault_of_the_store() {
         commit: "abc",
         channel: BuildInfo::RELEASE_CANDIDATE,
     };
-    let mut counter = VisitCounter::new(Gate::of(true, &config, &candidate, true));
+    let mut counter = VisitCounter::new(Gate::of(&config, &candidate, true));
     let mut page = FakePage::default();
     counter.hear_a_fault(StoreFault::OldSaveIsBroken, &mut page);
     assert!(page.counts.is_empty());
