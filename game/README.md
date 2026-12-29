@@ -88,8 +88,10 @@ seconds of its start and saves them as a file, as on the old game's page (`docs/
 `NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the
 build. The version heads a log, and a whole commit handed in as either word is cut to its first seven characters. A
 page of either channel shows the version on its title and no line that calls it a first look. The candidate has the
-links "Save the figures" and "Save the log" under the picture, since it is there to be tried; the release has them only
-under `?debug=1`. Either channel is built only while `THE_NEW_GAME_HAS_TAKEN_OVER` (`crates/base/src/build_info.rs`) is set.
+links "Save the figures" and "Save the log" over the picture's lower left, since it is there to be tried; the release
+has them only under `?debug=1`. A page that has them shows them on the title and in the pause, not while she walks or
+over any other screen. Where the game has stopped on a fault they are put away, since a stopped game hands no file
+over, and the page's sentence says that the log can be saved on the title. Either channel is built only while `THE_NEW_GAME_HAS_TAKEN_OVER` (`crates/base/src/build_info.rs`) is set.
 
 The page built with no channel is a debug build, which a published one is not. On it the number keys, `M` and
 `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,

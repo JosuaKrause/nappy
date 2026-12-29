@@ -38,6 +38,11 @@
   #nappy-start-times:not([hidden]) { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; width: max-content; max-width: 100vw; box-sizing: border-box; padding: 2px 8px; background: rgba(0,0,0,0.85); color: #fff; font: 16px/20px sans-serif; }
   #nappy-start-times button { font-size: 16px; padding: 2px 10px; pointer-events: auto; }
   #files a { color: inherit; margin-right: 1em; pointer-events: auto; }
+  /* The two links lie over the picture, so they are there when the game offers them (`Game::offers_the_links`). Where the
+     game has stopped on a fault no link of the line hands a file over, since a press is carried out with the next
+     picture: all are put away, and on a page that has the log its sentence says where that is to be had. */
+  #files[data-put-away] :is(#figures, #log), #says[data-over] ~ #files a { display: none; }
+  #says[data-over]:has(~ #files:not([hidden]) #log:not([hidden]))::after { content: " The log can be saved on the title after that."; }
   /* While the line above offers its own file, whose second for walking is measured as the old page's is, this one would only be mistaken for it. */
   #nappy-start-times:not([hidden]) ~ #files #figures { display: none; }
 </style>
@@ -48,8 +53,9 @@
 <p id="newer" hidden><a href="#">A newer version is there: tap here to load it.</a></p>
 <div id="nappy-start-times" hidden><span id="start-times"></span><button id="save-start-times" type="button">Save figures</button></div>
 <!-- The line under the picture. What of it is read goes by the channel the page is built with (game/crates/the-game,
-     `Page`): the release's page shows none of it, and its links only under ?debug=1; its candidate's has the two links. -->
-<div id="files" hidden><span id="first-look">A first look at the new game. No sound yet.</span> <a id="figures" href="#">Save the figures</a><a id="log" href="#">Save the log</a><a id="game-file" href="#" hidden></a></div>
+     `Page`): the release's page shows none of it, and its links only under ?debug=1; its candidate's has the two links.
+     The game says on which of its screens they are to be had. -->
+<div id="files" hidden data-put-away><span id="first-look">A first look at the new game. No sound yet.</span> <a id="figures" href="#">Save the figures</a><a id="log" href="#">Save the log</a><a id="game-file" href="#" hidden></a></div>
 <noscript>The game needs JavaScript.</noscript>
 <script type="module">
   // What stops the page where its own code can say nothing any more: a file that does not come, a browser that cannot
