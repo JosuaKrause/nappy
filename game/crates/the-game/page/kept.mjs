@@ -15,7 +15,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePage } from './serve.mjs';
+import { everyRunDraws, servePage } from './serve.mjs';
 
 const USAGE = `usage: node kept.mjs [--help|-h] --browser CHROME [--page FOLDER] [--pictures FOLDER]
 
@@ -39,6 +39,8 @@ const oldRuns = JSON.parse(await readFile(join(root, 'recordings/shell/old-runs.
 const server = await servePage(page);
 const here = server.address;
 
+// The city each new run of it draws.
+const CITY = 4242;
 // Where the page keeps its save, which its own script says beside the name of a fault: under the trial's names or the
 // released game's, and the release candidate's apart from the other's.
 let SAVE = null;
@@ -98,7 +100,7 @@ try {
       const count = (what) => window.counted.push(what);
       let counter = { count };
       Object.defineProperty(window, 'goatcounter', { get: () => counter, set: (own) => { counter = { ...own, count }; } });
-    } ${script ?? ''}` });
+    } ${everyRunDraws(CITY)}${script ?? ''}` });
     const press = async (code, key = code === 'Space' ? ' ' : code) => {
       const named = { key, code };
       await send('Input.dispatchKeyEvent', { type: 'keyDown', ...named });

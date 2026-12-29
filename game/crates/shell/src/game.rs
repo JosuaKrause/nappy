@@ -2,7 +2,7 @@
 
 use crate::{Clock, DaySheets, Fault, Figures, Loading, OldFiles, Settled, SheetFile, Turn};
 use paint::card::CardWork;
-use ports::{Page, ScreenFit, ScreenInput, Store};
+use ports::{Chance, Page, ScreenFit, ScreenInput, Store};
 
 /// What the page knows before there is a game.
 #[derive(Clone, Debug)]
@@ -92,6 +92,7 @@ pub struct Lent<'a> {
     /// What stands behind `?` in the page's address.
     pub query: &'a str,
     pub store: &'a mut dyn Store,
+    pub chance: &'a mut dyn Chance,
     /// What became of the writes since the last picture.
     pub settled: &'a [Settled],
     /// The fault that stopped the page before this start, in its first picture alone.

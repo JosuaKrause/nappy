@@ -15,12 +15,17 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePage } from './serve.mjs';
+import { everyRunDraws, servePage } from './serve.mjs';
 
 // **The most a player may download before she can walk**, the one place that number is: what a phone waits for. It is
 // what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
 // here, in the pull request that makes it larger, which says by how much and why.
 const MOST_BYTES_UNTIL_SHE_WALKS = 6_600_000;
+// Every new run draws a city of its own, and what its first picture shows is another in each: the bound is held in
+// three of the heaviest cities, the first of them (6.42 MB) the heaviest of 4,001 drawn ones, and in CITY, where all is
+// played.
+const CITY = 4242;
+const HEAVIEST_CITIES = [2095127458, 3629867360, 1418276005];
 
 // How long a wait for a sign may take, and one for a screen that comes or goes to be done, which takes some seconds of
 // the game's own time and many more of the clock's where the machine is busy.
@@ -229,8 +234,12 @@ try {
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
 
-  // Opens the page and waits until she can walk: as long as the page's sentence goes on changing.
-  const open = async (hasTouch) => {
+  // Opens the page, whose new run draws `city`, and waits until she can walk: as long as the page's sentence goes on
+  // changing.
+  let draws = null;
+  const open = async (hasTouch, city = CITY) => {
+    if (draws) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: draws });
+    ({ identifier: draws } = await send('Page.addScriptToEvaluateOnNewDocument', { source: everyRunDraws(city) }));
     await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
     await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: hasTouch });
     await send('Emulation.setTouchEmulationEnabled', { enabled: hasTouch, maxTouchPoints: 5 });
@@ -272,19 +281,29 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
 
+  // What was asked for before the picture from which she can walk; what comes after it nobody waits for.
+  const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
+  const holdTheDownload = async (city) => {
+    if (!(await saved('log')).includes(`  run seed ${city}  `)) throw new Error(`the new run does not walk the city that was drawn, ${city}`);
+    const reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms;
+    const bytes = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+      .filter((one) => one.startTime <= ${Number(reached)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
+    passed(`${inMb(bytes)} downloaded before she can walk in the city ${city}, of at most ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)}`);
+    if (!(bytes > 0)) throw new Error('the download before she can walk could not be measured');
+    if (bytes > MOST_BYTES_UNTIL_SHE_WALKS && !asked['size-may-exceed']) {
+      throw new Error(`a player on a phone waits for ${inMb(bytes)} before she can walk in the city ${city}, more than the ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)} it may be (MOST_BYTES_UNTIL_SHE_WALKS in game/crates/the-game/page/try.mjs)`);
+    }
+  };
+  step = 'the start in another city';
+  for (const city of HEAVIEST_CITIES) {
+    await open(false, city);
+    await holdTheDownload(city);
+  }
+
   step = 'the start';
   await open(false);
   passed('the page starts and she can walk');
-  const reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms;
-  // What was asked for before the picture from which she can walk; what comes after it nobody waits for.
-  const bytes = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-    .filter((one) => one.startTime <= ${Number(reached)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
-  const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
-  passed(`${inMb(bytes)} downloaded before she can walk, of at most ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)}`);
-  if (!(bytes > 0)) throw new Error('the download before she can walk could not be measured');
-  if (bytes > MOST_BYTES_UNTIL_SHE_WALKS && !asked['size-may-exceed']) {
-    throw new Error(`a player on a phone waits for ${inMb(bytes)} before she can walk, more than the ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)} it may be (MOST_BYTES_UNTIL_SHE_WALKS in game/crates/the-game/page/try.mjs)`);
-  }
+  await holdTheDownload(CITY);
 
   step = 'the title';
   await hasCome('the title does not come', 'at_the_title');

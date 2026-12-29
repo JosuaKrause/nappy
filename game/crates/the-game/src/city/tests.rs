@@ -5,7 +5,8 @@ use super::*;
 use crate::tried::table;
 use crate::words::run_config;
 use base::floats::clampf;
-use base::{Vec2, tuning};
+use base::{Json, Vec2, tuning};
+use facts::record::Recorded;
 use facts::{DawnWishes, WorldMap};
 
 /// Where the old game's masts stand in the cities of 200 seeds, a city a line: its seed, then each place as the hex of
@@ -65,6 +66,50 @@ fn old_game_puts_the_masts_of_200_cities_there() {
         differ.len(),
         differ.join("\n")
     );
+}
+
+/// The folders of recorded cities: the small set `facts` keeps, and the one `DAWN_ANSWERS` names, where one is named
+/// (`game/recordings/dawn/record.sh`; the large set holds 206).
+fn recorded() -> Vec<String> {
+    let small = "../facts/tests/old_game/dawns".to_owned();
+    std::iter::once(small)
+        .chain(std::env::var("DAWN_ANSWERS"))
+        .collect()
+}
+
+/// Of a seed alone, with this game's own routes, regions, trees and lamps: every tile, block and number of the city, and
+/// the seed it was made of in the end, where the first one gave no good city.
+#[test]
+fn old_game_makes_the_same_cities() {
+    let made = Made::of(&table()).expect("the table is read");
+    let mut compared = 0;
+    for folder in recorded() {
+        let read = |name: &str| {
+            let path = format!("{folder}/{name}");
+            std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{path}: {why}"))
+        };
+        for line in read("cities.list").lines() {
+            // Each city's own sizes stand beside its seed.
+            let (seed, sizes) = line.split_once(' ').expect("a seed and its sizes");
+            let sizes = Json::parse(sizes).expect("the sizes are JSON");
+            let words = sizes.as_record().expect("a record").iter();
+            let words =
+                words.map(|(word, size)| format!("{word}={}", size.as_str().unwrap_or("?")));
+            let config = run_config(&words.collect::<Vec<_>>().join("&"));
+            let mut trace = RunTrace::new();
+            let city = City::laid(seed.parse().expect("a number"), &config, &made, &mut trace);
+            // Read as the old one is, so that a number is a number in both.
+            let new = Json::parse(&city.laid().to_json().write("", false)).expect("it is JSON");
+            let old = Json::parse(&read(&format!("city-{seed}.json"))).expect("it is JSON");
+            let old = old.get("value").and_then(Json::as_record);
+            for (name, value) in old.expect("a city is a record").iter() {
+                assert!(new.get(name) == Some(value), "city {seed}: {name}");
+            }
+            assert_eq!(trace.take(), Vec::new(), "city {seed}");
+            compared += 1;
+        }
+    }
+    assert!(compared >= 2, "{compared}");
 }
 
 /// The ground of the run's first day.
