@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tiny-bunny — The ground-frames probe measures the ground mode it names and finishes in its deadline · filed 2026-11-12
 

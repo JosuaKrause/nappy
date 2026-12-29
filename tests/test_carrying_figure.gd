@@ -132,7 +132,7 @@ func _test_the_shoes_stand_where_the_parents_pushing_do(t: TestRunner) -> void:
 		for sector in range(8):
 			var ends: Array[float] = []
 			for figure: ParentFigure in [CarryingFigure.new(father), PushingFigure.new(father)]:
-				var picture := StringName(figure.parent_picture(sector, 0.0, false))
+				var picture := StringName(figure.parent_picture(figure.way_facing(EightDirection.way(sector)), 0.0, false))
 				ends.append(figure.foot(0.0, false).y - _empty_rows_under(picture))
 			t.check(absf(ends[0] - ends[1]) <= 1.0, "facing %d the shoes end where they do pushing (%s)" % [sector, ends])
 

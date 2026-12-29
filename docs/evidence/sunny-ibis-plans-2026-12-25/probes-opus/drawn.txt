@@ -1,0 +1,14 @@
+DRAWN an event's, straight: same 7983
+DRAWN an event's, straight, its speed told: same 7983
+DRAWN the crowd's, an arc: same 12095
+DRAWN the crowd's, an arc, its speed told: same 12095
+DRAWN the crowd's, an arc, something 4455
+DRAWN the crowd's, straight: same 12094
+DRAWN the crowd's, straight, its speed told: same 12094
+DRAWN the crowd's, straight, something 3154
+DRAWN an event's, an arc: same 7828
+DRAWN an event's, an arc, its speed told: same 7828
+DRAWN an event's, an arc, something 2386
+DRAWN an event's, straight, something 1290
+DRAWN us each: today 307.1, shaped 112.2, its speed told 103.6
+DRAWN us each with an arc: today 473.1, shaped 171.3, its speed told 159.6

@@ -161,8 +161,8 @@ func draw_the_slice_front(canvas: CanvasItem, index: int) -> void:
 
 ## A firefight's slice holds a front, which draws the gunman's flash; nothing for any other rank.
 ##
-## Overrides SpreadLook._build_the_scenery_of.
-func _build_the_scenery_of(slice: Slice, _index: int) -> void:
+## Overrides SpreadLook._fill_the_slice.
+func _fill_the_slice(slice: Slice, _index: int) -> void:
 	if _look.picture() == EventDef.Look.FIREFIGHT:
 		slice.add_front()
 
@@ -170,9 +170,8 @@ func _build_the_scenery_of(slice: Slice, _index: int) -> void:
 ## the box: they are a continuous function of its clock (`_draw_muzzle_flash()`), while the gunmen
 ## under them wait for the picture's key.
 ##
-## Overrides SpreadLook._update_scenery.
+## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
-	super()
 	if _look.picture() != EventDef.Look.FIREFIGHT:
 		return
 	for slice in _slices:

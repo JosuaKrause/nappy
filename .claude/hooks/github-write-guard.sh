@@ -43,7 +43,7 @@
 # the command line and contains no `mutation`, and writes when it does or when its query comes from
 # a file, a shell expansion or `--input`, where the word cannot be checked; or one of the `tools/*.sh`
 # scripts whose own body pushes or posts (`tools/release.sh`, `tools/prune-merged.sh`,
-# `tools/land-prs.sh`, `tools/update-pr.sh` -- found with `rg` for `git push|git commit|gh pr |gh
+# `tools/land-prs.sh`, `tools/update-pr.sh`, `tools/request-ci.sh` -- found with `rg` for `git push|git commit|gh pr |gh
 # issue |gh release|gh api` over `tools/*.sh`; a script that only reads, such as
 # `tools/agent-status.sh`'s `gh pr view`, is not on this list), and only when its name is in
 # command position (the first word of a command, past any `NAME=value` assignment or a wrapper
@@ -57,7 +57,7 @@
 # its first word is in command position too --
 # never where its name is merely a read's argument
 # (`cat`, `sed`, `git log --`/`diff --`/`show`, `rg`)), and, for `release.sh`, only with its own
-# `push` argument, for `land-prs.sh`/`update-pr.sh`, only without their own `--dry-run`.
+# `push` argument, for `land-prs.sh`/`update-pr.sh`/`request-ci.sh`, only without their own `--dry-run`.
 # A `git` or `gh` whose own options hold a command substitution written outside quotes (`git -C
 # $(pwd) push`, `gh -R $(cat r) pr merge 3`) cannot be read past it, since the substitution's words
 # end the option run or are taken for the subcommand, and so can a subcommand that is itself an
@@ -1364,7 +1364,7 @@ def gh_api_field_value($v):
       then .approve_event = true else . end
   else . end;
 
-def write_tool_names: ["release.sh", "prune-merged.sh", "land-prs.sh", "update-pr.sh"];
+def write_tool_names: ["release.sh", "prune-merged.sh", "land-prs.sh", "update-pr.sh", "request-ci.sh"];
 
 # Whether the command that would start at index $j (past any assignment or wrapper word) is one
 # this hook detects: git, gh, the identity wrapper or a pushing script. A `gh api` scan stops at a
@@ -1619,7 +1619,7 @@ def script_table:
 def script_is_write($t; $base; $start):
   ($t.sw[$start] // {push: false, dry: false}) as $scan
   | if $base == "release.sh" then $scan.push
-    elif ($base == "land-prs.sh") or ($base == "update-pr.sh") then ($scan.dry | not)
+    elif $base | IN("land-prs.sh", "update-pr.sh", "request-ci.sh") then ($scan.dry | not)
     else true
     end;
 def detect_tool($w; $t; $i; $cmd_pos):
@@ -1632,7 +1632,7 @@ def detect_tool($w; $t; $i; $cmd_pos):
            # inside a written `--dry-run` replaces it (`xargs -I--dry-run tools/update-pr.sh
            # --dry-run`); appended input cannot take a written `--dry-run` away.
            or ($base == "release.sh" and ($t.xargs[$i].active // false))
-           or (($base | IN("land-prs.sh", "update-pr.sh"))
+           or (($base | IN("land-prs.sh", "update-pr.sh", "request-ci.sh"))
                and (["--dry-run"] | fixed_flags(input_tokens($t; $i)) | length) == 0)
       then {next: ($i + 1), reason: ("tools/" + $base)}
       else null
@@ -1949,7 +1949,7 @@ def loose_re($word):
   | "(?i)" + ($word | split("") | map(if . == "." then "\\." else . end) | join($skip));
 def names_a_write_tool:
   "(?:\\\\\n|[\\\\\"'$])*" as $skip
-  | "(?i)" + (["git", "gh", "release.sh", "prune-merged.sh", "land-prs.sh", "update-pr.sh"]
+  | "(?i)" + (["git", "gh", "release.sh", "prune-merged.sh", "land-prs.sh", "update-pr.sh", "request-ci.sh"]
              | map(split("") | map(if . == "." then "\\." else . end) | join($skip))
              | join("|"));
 
@@ -2025,7 +2025,7 @@ if ! command -v jq >/dev/null 2>&1; then
 	if ! stripped=$(printf '%s' "$input" | tr -d "\\\\\"'\$"); then
 		deny_unread "The write guard needs jq to read this command, jq is not installed, and the command's text could not be prepared for the search that stands in for it, so this command is denied unread. Install jq. See .claude/hooks/github-write-guard.sh."
 	fi
-	names_a_write_tool_re='git|gh|release\.sh|prune-merged|land-prs|update-pr'
+	names_a_write_tool_re='git|gh|release\.sh|prune-merged|land-prs|update-pr|request-ci'
 	shopt -s nocasematch
 	[[ $stripped =~ $names_a_write_tool_re ]]
 	matched=$?

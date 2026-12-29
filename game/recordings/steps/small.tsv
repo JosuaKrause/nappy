@@ -1,0 +1,5 @@
+# The walks that are checked in, packed, in small/: name, after how many steps it ends (0: the day ends it), dev flags.
+walk	steps	how
+day-01	0	--seed 4242 --day 1 --route calm,home --invincible
+day-06	0	--seed 4242 --day 6 --route mark,task,calm,home
+day-10	1250	--seed 777 --day 10 --tasks 4 --route mark,task,calm,home

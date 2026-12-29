@@ -1,0 +1,23 @@
+diff --git a/src/events/simulation/event_excitement.gd b/src/events/simulation/event_excitement.gd
+index 4a7c0d78e..24f661dc7 100644
+--- a/src/events/simulation/event_excitement.gd
++++ b/src/events/simulation/event_excitement.gd
+@@ -113,6 +113,18 @@ func _projection_velocity() -> Vector2:
+ func _projection_reach() -> float:
+ 	return _row.field_reach()
+ 
++## The distance past which this row's field is exactly zero whatever its rate, course or shape
++## (`EventDef.silent_beyond()`, the bound `_field()` leaves a far point out by), so a row that she and
++## it never come within that of each other of is not sampled: most of a day's rows stand further off.
++## None for a flock, whose birds carry the field elsewhere, nor for a row on its way out.
++##
++## Overrides ExcitementSource._projection_silent_squared.
++func _projection_silent_squared() -> float:
++	if _event.is_on_its_way_out() or not _event.birds().is_empty():
++		return INF
++	var reach := _row.silent_beyond()
++	return reach * reach
++
+ ## **The row's live rate** (`EventInstance.caret_intensity_over_horizon()`): its telegraph's damping
+ ## undone, its pulse at the horizon's mean. And the field's datum, so that each sample is the kernel
+ ## `EventInstance.field_at()` ends in (`EventInstance.field_distance_from()`, then the row's

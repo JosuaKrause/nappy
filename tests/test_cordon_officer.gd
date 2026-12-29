@@ -7,10 +7,12 @@ extends RefCounted
 
 const ShadowChildren := preload("res://tests/shadow_children.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
+const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const DrawnBetweenTicks := preload("res://tests/drawn_between_ticks.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_he_walks_while_he_covers_ground_and_stands_while_he_does_not(t)
+	await _test_he_moves_a_little_while_he_stands(t)
 	await _test_he_steps_between_two_ticks(t)
 	await _test_his_shadow_is_drawn_from_the_shadow_page(t)
 	await _test_with_poles_he_is_drawn_carrying_them(t)
@@ -147,3 +149,33 @@ func _test_his_shadow_is_drawn_from_the_shadow_page(t: TestRunner) -> void:
 		t.check(shadows.size() == (0 if polygons else 1), "he has %s shadow node (%d)"
 				% ["no" if polygons else "one", shadows.size()])
 		officer.free()
+
+## Standing, he is no statue (inbox #2880: "it's a general rule that living entities should have some form of movement or
+## animation"), and two who stand by each other are not in step.
+func _test_he_moves_a_little_while_he_stands(t: TestRunner) -> void:
+	var stands := ModelledPictures.of(ModelledFigure.policeman(), ModelledFigure.Pose.STANDING, 2)
+	var men: Array[CordonOfficer] = []
+	var libraries: Array[ShadowChildren.RecordingAtlas] = []
+	var seen: Array[Array] = [[], []]
+	for n in 2:
+		var library := ShadowChildren.library()
+		var officer := CordonOfficer.new()
+		officer.use_atlas(library)
+		officer.position = Vector2(100.0 + 30.0 * n, 100.0)
+		t.add_child(officer)
+		men.append(officer)
+		libraries.append(library)
+	var was := Engine.time_scale
+	Engine.time_scale = 10.0
+	var until := Time.get_ticks_msec() + 1500
+	while Time.get_ticks_msec() < until:
+		await t.get_tree().process_frame
+		for n in 2:
+			for picture: StringName in libraries[n].pictures_asked():
+				if stands.has(String(picture)):
+					seen[n].append(picture)
+	Engine.time_scale = was
+	for officer in men:
+		officer.free()
+	t.check(seen[0].size() > 3 and seen[1].size() > 3, "he is drawn standing in one picture after another (%s)" % [seen])
+	t.check(seen[0] != seen[1], "and two of them each in their own")

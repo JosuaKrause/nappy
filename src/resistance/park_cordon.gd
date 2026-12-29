@@ -1094,7 +1094,8 @@ func _send_off(person: EventInstance) -> void:
 ## **The park's own people walk out too**: the figures every park has (`ParkFigure`, handed
 ## by the world it draws in, `WorldContext.park_people_within()`). Whoever she could see gets up in
 ## turn, nearest the last gap first, `PARK_PEOPLE_STAGGER` apart, and walks out on foot down the
-## way out at `PARK_CLOSING_LEAVE_SPEED`, laid round the day's bodies (`_lay()`); whoever she could
+## way out at `PARK_CLOSING_LEAVE_SPEED`, laid round the day's bodies (`_lay()`); a child on a swing
+## sits on until the seat hangs straight down (`ParkFigure.gets_up_in()`); whoever she could
 ## not see is taken away at once, out of her sight. A seated person's bench stays, and a child's pail:
 ## who sat gets up to its front and walks round it, as everybody walks round the others.
 func _send_the_park_people_out() -> void:
@@ -1112,7 +1113,7 @@ func _send_the_park_people_out() -> void:
 		var person := Leaver.new()
 		person.figure = figure
 		person.at = figure.position
-		person.wait = walking * PARK_PEOPLE_STAGGER
+		person.wait = figure.gets_up_in(walking * PARK_PEOPLE_STAGGER)
 		person.path = _lay(person.at, _way_out_from(person.at), Rect2i())
 		_people.append(person)
 		walking += 1

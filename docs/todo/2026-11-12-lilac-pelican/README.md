@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # lilac-pelican — The parked probes that fail on main · filed 2026-11-12
 

@@ -9,14 +9,17 @@ extends RefCounted
 ## The building's events in `scene`, added under `parent`, started from `rng`'s next draw. The seed
 ## is kept on the manager's metadata so `restart()` starts the same building again. The manager is
 ## handed `run`, the caller's own `RunState`, and `atlas` as the pages it draws from where the caller
-## holds them (a manager handed none makes its own on entering the tree).
+## holds them (a manager handed none makes its own on entering the tree). With `drawer` its events are drawn through that.
 static func events_in(parent: Node, scene: InteriorScene,
-		rng: RandomNumberGenerator, run: RunState, atlas: AtlasLibrary = null) -> EventManager:
+		rng: RandomNumberGenerator, run: RunState, atlas: AtlasLibrary = null,
+		drawer: EventDrawer = null) -> EventManager:
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()) \
 			.on(scene.map()).moving_by(scene.navigator()) \
 			.drawn_in(scene)
 	if atlas != null:
 		surroundings.drawn_from(atlas)
+	if drawer != null:
+		surroundings.drawing_through(drawer)
 	var events := EventManager.new(Shipped.rows(), surroundings)
 	events.use_bus(EventBus)
 	events.stream_within(INF)
@@ -24,6 +27,7 @@ static func events_in(parent: Node, scene: InteriorScene,
 	events.setup(run)
 	var sets: Array[ExcitementSources] = [events.excitement_sources()]
 	scene.use_excitement_sources(sets)
+	scene.let_her_turn_back_while(events.is_chased)
 	events.set_meta(&"building_seed", rng.randi())
 	restart(events, scene)
 	return events
@@ -51,9 +55,9 @@ static func vents(events: EventManager) -> Array[EventPlan]:
 	return found
 
 ## **The masked man in the world, for a case about his line, his catch or his field**, where how he
-## came does not matter: made by the manager on his plan's own line from the foot of his shaft
-## (`EventManager.spawn_extra()`), his telegraph spent as a place that set him off spends it
-## (`EventSpawner.age_when_warned()`). How a place sets him off is `test_interior_masked_man.gd`'s.
+## came does not matter: made by the manager on his plan's own line from the top of his stairs
+## (`EventManager.spawn_extra()`), his telegraph spent as his warning spends it
+## (`EventSpawner.age_when_warned()`). How her step sends him is `test_interior_masked_man.gd`'s.
 ## Null where the building plans none.
 static func masked_man(events: EventManager) -> EventInstance:
 	for plan in events.plans():

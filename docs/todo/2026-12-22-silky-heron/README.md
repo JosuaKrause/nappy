@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # silky-heron — In a precinct a walker goes round a body by the nearest clear lane · filed 2026-12-22
 

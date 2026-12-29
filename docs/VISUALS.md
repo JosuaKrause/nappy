@@ -4,7 +4,7 @@
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
 registration as evidence. Rooftop equipment and fallen trees are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main, the fallen house fronts, the fence round street works and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
@@ -20,7 +20,7 @@ tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted 
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
 from models in Blender, in the drawn street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled
 car", "The modelled police car", "The modelled pedestrian", "The park's people", "The modelled policeman", "The modelled robber" and "The modelled guard"), and so are the
-parents, pushing the stroller and carrying the baby, and the stroller, in all eight directions with no mirroring ("The modelled
+parents, pushing the stroller in sixteen directions and carrying the baby in eight, and the stroller in sixteen, with no mirroring ("The modelled
 parents and the stroller" and "The modelled parents carrying the baby" there). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the
@@ -60,7 +60,8 @@ What stays under `assets/` is what the engine itself reads at runtime: the gitig
 with `assets/atlases/baked/regions.json` beside them, `assets/atlases/membership.json`, `assets/ground_tileset.tres`,
 `assets/ground_layers.json` and `assets/shaders/`. The identity images — the wordmark, the
 stroller icon sizes and the social card — are `art/`'s too; the application icon is the
-repository root's own `icon.png`, which the engine does load.
+repository root's own `icon.png`, which the engine does load, as it does the noise the harbor's water is worked out
+from (`assets/shaders/harbor_noise.png`).
 
 A region changes no picture: it reports its source's own size, the empty part of its canvas
 included, so scale, offsets, mirroring,
@@ -112,6 +113,14 @@ out of layers, so the whole authored pictures of those 46 are members of an `--s
 and the layers they are composed from are members of a default bake alone. Any other key in a
 group record, or a picture listed twice in the mode being baked, fails the bake by name.
 
+**The new game's bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`,
+read by that bake alone): the policeman, the guard, the robber, the man who shouts, the man with the
+leaf blower, whoever walks a dog (with the dog) and the charging dog, each with his long shadow, what is in the parks with
+its shadows, the ground at the city's edge and the smoke of the burning building lie on pages of their own, so that a day
+fetches nothing of a page it cannot show, and a run's first picture waits for nobody who is not in it. A page of
+which the cuts leave nothing (`men`) is none of the new game's. A cut names the beginnings of paths, so a new picture in
+such a folder goes to its page by itself. The pictures keep their names and pixels.
+
 **The pages are baked on demand and never committed.** Every tool that starts the engine calls
 the wrapper first — `tools/check.sh`, `tools/test.sh`, `tools/run.sh`, `tools/shot.sh` and
 `tools/export-web.sh`, and `tools/serve-web.sh` through the export — so nothing has to be
@@ -146,12 +155,12 @@ image on every repaint.
 
 ## Colors by number
 
-**A long loop of large pictures is held as numbers in place of colors.** The burst water main is 96 pictures as wide as a
-street, 24 for each kind of street it may stand on, all of them needed on one day: 23.3 MB on the graphics card in full
-colors and 6.2 MB by number, one byte a pixel in place of four.
+**A long loop of large pictures is held as numbers in place of colors.** The burst water main's water is 192 pictures as large as
+the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day: 5.7 MB on the graphics card in full
+colors and 1.4 MB by number, one byte a pixel in place of four. What stands still of it is one picture each, in its colors.
 
 - **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
-  (`docs/evidence/curly-walrus-the-burst-water-main-in-the-game-2026-12-24/colors.py`). A half-clear edge is a color of its own.
+  (`docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24/colors.py`). A half-clear edge is a color of its own.
 - **A group with `"by_number": true`** in `assets/atlases/membership.json` is baked as a gray page: a number for each pixel, 0
   where the picture is quite clear, and in four rows below the pictures the red, the green, the blue and the clearness of each
   number. A 256th color fails the bake.
@@ -167,11 +176,27 @@ colors and 6.2 MB by number, one byte a pixel in place of four.
 - **The page has to reach the card as it was baked**, gray and with no smaller copies of itself; `tests/test_atlas_library.gd`
   holds that and reads the colors back.
 
+## A fallen house front
+
+**The heap lies on the ground right under the gap its wall left** (inbox #2800 in brisk-alpaca). A house shows its front in the lowest
+`floors` times 64 px of its lot and its roof above that, so a roof is drawn as much farther up the screen than the ground under it as the
+house is high, and every side follows from it (`FallenWall`):
+
+- **A west or an east wall** leaves a gap in the roof's side edge, `floors` times 64 px farther up the screen than the heap. At three
+  floors the two do not meet, and the edge between them is torn down to the heap. No house of more floors loses one.
+- **A south wall** is the front itself: it stands open floor by floor over the heap at its foot, the windows beside the break empty and
+  the lowest boarded. There is such a front for each number of floors up to three, and a higher house keeps its own.
+- **A north wall** leaves its gap in the roof's far edge, and what shows past that edge is the ground right behind the wall. There the heap lies.
+  It says nothing of how high the house is, so a house of any height may lose it.
+
+Which walls a house may lose is asked of the pictures there are (`FallenWall.shows()`). A wall that fell outward leaves no brick on its roof. A heap is as deep on the sidewalk under a roof as on the other one.
+
 ## When a page loads
 
 **A page is read from disk at startup or between two days and at no other moment.** Between two days
-is a resumed day's brief and the continue that ends a day, its screen still up; both open the
-`day brief` window.
+is a resumed day's brief and the continue that ends a day, its screen still up, both of which open the
+`day brief` window, and the building of the day that follows, which `main._start()` does inside a window of its own, before
+a frame of it is walked (at the boot, the `startup` one).
 `acquire()` is a blocking `load()` in whatever frame calls it, so a page that arrives on the
 frame it is first drawn in is a stutter the player sees. `AtlasLibrary` is told which moment is
 open — `startup`, `day brief`, or `escape` for the `--start-escape` boot, which is that mode's
@@ -203,7 +228,10 @@ brief when M102, the finale, has one. And **`cordon_men`**, which only the park'
 (`ResistanceHappenings.pages_of()`): it is taken at that day's boot, at its brief where it is resumed,
 or at the continue that ends the day before, and let go as the next day starts. The table of the
 officers' hands in its pictures, `assets/cordon_hands.json`, is read with it, so the touch that sends
-for them reads nothing.
+for them reads nothing. And the three pages of **the crane** that shuts a street (`crane`, `crane_load` and `crane_load_shadow`,
+about 2 MB together), which only a day with a crane draws: which day that is, is known once its streets are shut, so what stands
+in the street takes its pages as the day is built and gives them back when the last crane goes, and a day after a day with a
+crane that has one too keeps them.
 
 The run log carries one `texture` line per page actually read, with the moment, the milliseconds
 the read took and the page's size, and one per page actually dropped, with how long it was

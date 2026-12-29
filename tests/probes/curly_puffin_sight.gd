@@ -617,7 +617,7 @@ class Walk:
 		if rec.row != "dog_walker":
 			return ""
 		for ev in _events.instances():
-			if ev.row_id() == TutorialLessons.NOISE_PASSED_WIDE and not ev.is_gone():
+			if ev.row_id() == "market_stall" and not ev.is_gone():
 				var to_it := ev.body_position() - her
 				return "%.0f px %s" % [to_it.length(), "ahead" if to_it.dot(heading) > 0.0 else "behind"]
 		return "no stall"

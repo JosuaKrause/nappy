@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # grassy-raven — A checkpoint hut does not take hold of her before she has thought of it · filed 2026-12-22
 

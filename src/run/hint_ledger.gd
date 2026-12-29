@@ -3,7 +3,8 @@ extends RunSubState
 ## How many times each thought-bubble hint has shown this run (`HintWatch`): the count that
 ## makes a bubble appear only a few times per lesson (`Tuning.HINT_SHOWS_PER_LESSON`) and never
 ## again. **A lost attempt gives its shows back**, so a day replayed is taught again the way the
-## day-3 run lesson is (`HUD._teach_the_day()`). Saved under a key of its own, so a save written
+## day-3 run lesson is (`HUD._teach_the_day()`), unless the lesson says its show stays counted
+## (`record_show()`, `HintWatcher.stays_through_a_lost_day()`). Saved under a key of its own, so a save written
 ## before the bubbles loads with none shown.
 
 const SAVE_KEY := "hints"
@@ -41,9 +42,13 @@ func shown_under(hint: StringName) -> Dictionary[StringName, int]:
 			found[StringName(String(id).trim_prefix(prefix))] = _shows_of(id)
 	return found
 
-## Counts one show of `hint` and answers how many it has had now.
-func record_show(hint: StringName) -> int:
+## Counts one show of `hint` and answers how many it has had now. A show of a lesson that
+## `stays_through_a_lost_day` is counted in the dawn's photograph too, so that no lost attempt gives it
+## back; it is a show she has seen, and is never refunded.
+func record_show(hint: StringName, stays_through_a_lost_day := false) -> int:
 	_shown[hint] = _shows_of(hint) + 1
+	if stays_through_a_lost_day:
+		_dawn_shown[hint] = int(_dawn_shown.get(hint, 0)) + 1
 	return _shows_of(hint)
 
 ## Gives back one show of `hint`, never below none: a bubble taken down before she could see it.

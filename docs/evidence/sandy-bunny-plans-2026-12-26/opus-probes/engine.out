@@ -1,0 +1,152 @@
+## bodies and slides
+move_and_slide                                             1    1   
+move_and_collide                                           1    1   
+CharacterBody2D                                            7    4   
+StaticBody2D                                              15    9   
+CollisionShape2D                                          20   10   
+CollisionPolygon2D                                         5    1   
+Area2D                                                     -
+collision_layer                                            -
+collision_mask                                             3    1   
+RectangleShape2D                                          11    7   
+CircleShape2D                                              3    2   
+ConvexPolygonShape2D                                       2    2   
+ConcavePolygonShape2D                                      -
+CapsuleShape2D                                             3    2   
+PhysicsServer2D                                            -
+direct_space_state|intersect_(?:ray|shape|point)           -
+RayCast2D                                                  -
+body_entered|body_exited|area_entered                      -
+## random
+RandomNumberGenerator                                    220   66   
+randi_range                                              104   33   
+randf_range                                               37   15   
+\brandf\(                                                110   41   
+\brandi\(                                                 13    9   
+randfn                                                     -
+rand_weighted                                              -
+randomize                                                  1    1   
+\bhash\(                                                  84   49   
+\.hash\(\)                                                 4    3   
+rand_from_seed                                             -
+\.shuffle\(                                                -
+pick_random                                                -
+FastNoiseLite                                              -
+\.seed\b                                                  71   47   
+\.state\b                                                 10    3   
+## maths
+Vector2\b                                               5598  390   
+Vector2i\b                                              3421  248   
+Rect2\b                                                 1176  197   
+Rect2i\b                                                 635   98   
+Transform2D                                               25   11   
+PackedVector2Array                                       541   91   
+Geometry2D\.\w+                                           26   15   Geometry2D.get_closest_point_to_segment:9 Geometry2D.convex_hull:3 Geometry2D.intersect_polygons:3 Geometry2D.is_point_in_polygon:3 Geometry2D.segment_intersects_segment:2 Geometry2D.is_polygon_clockwise:2 Geometry2D.merge_polygons:1 Geometry2D.triangulate_polygon:1 Geometry2D.clip_polygons:1
+Curve2D                                                    -
+Curve\b                                                    -
+AStar\w*                                                   -
+\blerp\w*\(|smoothstep\(|move_toward\(                    99   53   lerp(:46 move_toward(:27 lerpf(:19 smoothstep(:7
+\bsin\(|\bcos\(|\batan2\(|\.angle\(|\.rotated\(|from     155   54   sin(:42 .rotated(:40 cos(:27 .angle(:24 from_angle:10 pow(:7 exp(:3 atan2(:2
+## time and tree
+func _process\b                                           41   40   
+func _physics_process\b                                   26   25   
+create_timer|Timer\b                                       1    1   
+\bawait\b                                                 22   13   
+create_tween|Tween\b                                       3    1   create_tween:2 Tween:1
+process_mode|PROCESS_MODE_\w+                             74   14   process_mode:37 PROCESS_MODE_ALWAYS:21 PROCESS_MODE_PAUSABLE:12 PROCESS_MODE_INHERIT:4
+\.paused\b                                                28   10   
+Engine\.\w+                                               42   20   Engine.physics_ticks_per_second:15 Engine.get_process_frames:9 Engine.get_main_loop:7 Engine.get_physics_interpolation_fraction:3 Engine.get_version_info:3 Engine.time_scale:1 Engine.get_frames_per_second:1 Engine.get_physics_frames:1 Engine.get_frames_drawn:1
+Time\.\w+                                                 52   20   Time.get_ticks_usec:33 Time.get_ticks_msec:13 Time.get_datetime_string_from_system:6
+\bsignal\b                                                94   22   
+\.connect\(                                              107   32   
+\.emit\(                                                 114   34   
+add_child\(                                              156   52   
+queue_free\(|\.free\(                                     41   23   queue_free(:35 .free(:6
+get_tree\(                                                65   19   
+add_to_group|get_nodes_in_group|get_first_node_in_gr      17    9   get_first_node_in_group:8 is_in_group:5 add_to_group:4
+WorkerThreadPool|Thread\b|Mutex                            4    1   
+call_deferred|set_deferred                                 8    7   call_deferred:7 set_deferred:1
+physics_interpolation|PHYSICS_INTERPOLATION\w*|reset      55   19   reset_physics_interpolation:29 physics_interpolation:13 PHYSICS_INTERPOLATION_MODE_OFF:12 PHYSICS_INTERPOLATION_MODE_INHERIT:1
+Callable\b                                               255   83   
+WeakRef|weakref                                           18    6   WeakRef:10 weakref:8
+## drawing
+func _draw\b                                              54   50   
+draw_\w+\(                                               289   87   draw_on(:22 draw_through(:22 draw_standing(:21 draw_colored_polygon(:17 draw_near(:14 draw_texture_rect_region(:12 draw_rect(:12 draw_the_ground_round(:12 draw_texture_rect(:11
+queue_redraw                                             113   48   
+Sprite2D\b                                                24    4   
+AnimatedSprite2D                                           -
+TileMap\w*|TileSet\w*                                     27    6   TileSet:17 TileSetAtlasSource:8 TileMapLayer:2
+MultiMesh\w*                                               -
+Polygon2D\b                                                -
+Line2D                                                     -
+CPUParticles2D|GPUParticles2D                              -
+z_index|z_as_relative                                     10    1   z_as_relative:5 z_index:5
+y_sort_enabled                                             1    1   
+y_sort_origin                                              -
+show_behind_parent                                         1    1   
+clip_children                                              -
+ShaderMaterial                                            39    8   
+Shader\b                                                  10    4   
+CanvasItemMaterial                                        13    2   
+blend_mode|BLEND_MODE\w*                                   5    2   BLEND_MODE_ADD:2 blend_mode:2 BLEND_MODE_MIX:1
+CanvasGroup|BackBufferCopy                                 -
+CanvasModulate                                             2    1   
+PointLight2D|DirectionalLight2D|LightOccluder2D            -
+SubViewport\w*                                            21    3   
+CanvasLayer\b                                             32   18   
+Camera2D\b                                                44   13   
+\.modulate|self_modulate                                  20    9   .modulate:12 self_modulate:8
+RenderingServer\.\w+                                      30   10   RenderingServer.frame_post_draw:7 RenderingServer.canvas_item_clear:4 RenderingServer.frame_pre_draw:3 RenderingServer.force_draw:2 RenderingServer.viewport_set_measure_render_time:2 RenderingServer.get_current_rendering_method:2 RenderingServer.get_current_rendering_driver_name:2 RenderingServer.get_video_adapter_name:2 RenderingServer.is_on_render_thread:2
+VisibleOnScreen\w+                                         -
+texture_filter|TEXTURE_FILTER\w*                           6    3   texture_filter:3 TEXTURE_FILTER_LINEAR:3
+Gradient\w*                                                -
+AtlasTexture                                              17    8   
+NinePatchRect|StyleBox\w*                                  4    2   
+ImageTexture|Image\b                                      63    7   Image:62 ImageTexture:1
+get_image\(                                                3    3   
+## text and menus
+Label\b                                                   35   11   
+RichTextLabel                                              2    2   
+Button\b                                                   1    1   
+CheckBox|CheckButton|OptionButton                          1    1   
+HSlider|VSlider|Slider\b                                   -
+\w*Container\b                                             5    3   VBoxContainer:3 HBoxContainer:2
+Font\w*|ThemeDB|Theme\b                                    7    7   ThemeDB:5 Font:2
+draw_string\w*|draw_multiline\w*                           8    5   draw_string:7 draw_string_outline:1
+Panel\w*\b                                                 1    1   
+ColorRect|TextureRect                                     17   11   ColorRect:13 TextureRect:4
+grab_focus|focus_\w+                                       5    4   focus_camera_on:3 focus_design:2
+LineEdit|TextEdit                                          -
+\btr\(                                                     -
+## input
+func _(?:unhandled_|gui_|unhandled_key_)?input\b           8    8   func _unhandled_input:6 func _input:2
+Input\.\w+                                                51    8   Input.action_release:25 Input.action_press:16 Input.parse_input_event:5 Input.get_vector:3 Input.is_action_pressed:2
+InputEvent\w+                                             83    7   InputEventKey:26 InputEventMouseButton:24 InputEventScreenTouch:19 InputEventMouseMotion:8 InputEventAction:3 InputEventScreenDrag:2 InputEventJoypadButton:1
+InputMap                                                  10    3   
+## sound
+AudioStream\w*                                             -
+AudioServer\.\w+                                           -
+## files and web
+FileAccess                                                28   10   
+ConfigFile                                                 -
+JSON\b                                                    24   12   
+DirAccess                                                 10    6   
+user://                                                    -
+JavaScriptBridge                                          22    7   
+HTTPRequest|HTTPClient                                     -
+DisplayServer\.\w+                                        19    9   DisplayServer.get_name:9 DisplayServer.window_can_draw:2 DisplayServer.screen_get_refresh_rate:2 DisplayServer.window_set_flag:1 DisplayServer.WINDOW_FLAG_NO_FOCUS:1 DisplayServer.window_get_size:1 DisplayServer.screen_get_scale:1 DisplayServer.window_get_vsync_mode:1 DisplayServer.is_touchscreen_available:1
+OS\.\w+                                                   31   13   OS.get_name:10 OS.has_feature:8 OS.execute:3 OS.find_keycode_from_string:3 OS.is_debug_build:3 OS.is_userfs_persistent:2 OS.get_cmdline_user_args:1 OS.get_cmdline_args:1
+ResourceLoader|\bload\(                                    2    1   
+preload\(                                                 34   21   
+store_var|get_var|var_to_\w+|bytes_to_var|str_to_var       -
+ProjectSettings|EngineDebugger|Performance\.              28    7   Performance.:16 ProjectSettings:12
+## language
+Dictionary\b                                            1132  202   
+Array\[                                                 3199  368   
+\bVariant\b                                              140   36   
+is_instance_valid                                        114   43   
+instance_from_id|get_instance_id                          57   23   get_instance_id:55 instance_from_id:2
+sort_custom                                               62   40   
+\bfunc\s*\(                                              224   90   
+\bstatic var\b                                            41   24   
+\.duplicate\(                                            253   89   

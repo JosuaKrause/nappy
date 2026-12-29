@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # teal-finch — Is the balance right? · filed 2026-11-01
 

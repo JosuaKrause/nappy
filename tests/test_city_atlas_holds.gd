@@ -45,6 +45,8 @@ func _test_the_city_reads_the_group_once(t: TestRunner) -> void:
 	t.check(pages.loads(CityDecals.DECORATION_ATLAS) == 1,
 			"and the page is read from disk once, however many props and decals draw from it (%d)"
 			% pages.loads(CityDecals.DECORATION_ATLAS))
+	t.check(pages.held(AtlasTable.baked().group_of(Prop.BOLLARD)),
+			"and it holds the page its bollards are on")
 	# A region a real draw depends on actually resolves while the city stands.
 	var door := atlas.region(City.DOOR_TEXTURE)
 	t.check(door != null

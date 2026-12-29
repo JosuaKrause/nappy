@@ -374,6 +374,43 @@ never reached it. A missing or failing
 `window.goatcounter` never raises or prints an engine error: the existence check comes first, and
 the call itself sits inside the page's own `try`/`catch`.
 
+**The new game's page (`game/`) counts on the same site, with the same names and paths**, so the numbers go on in one
+line: `VisitCounter` in `saves-and-counts` sends every name above with the same fields, and its own suite holds the
+names to the old game's answers. What differs is where it is switched on and one thing it adds:
+
+- **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`) once
+  the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`). The release candidate's page, one
+  built with no channel and every page before the switch load nothing, so neither their visit nor anything played on
+  them is counted.
+- **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
+  build, which every page is that is not published, and nothing before the switch.
+- **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
+  names:
+
+| Count | When |
+|---|---|
+| `nappy-fault-<crate>-<file>-<line>` | A panic, named by where it stopped in the source and by nothing of the machine that built the page |
+| `nappy-fault-trap` | The game stops with no panic |
+| `nappy-fault-surface` | The browser takes the drawing surface away and does not give it back, which no place in the source is to blame for by name |
+
+- **So is what goes wrong with what the browser keeps**, each once for as long as the page is open. The game goes on, with
+  a new run where no run could be read:
+
+| Count | When |
+|---|---|
+| `nappy-fault-save-not-kept` | The browser did not keep a write or a deletion of the save, which the save's symbol shows too |
+| `nappy-fault-save-broken` | The page's own save is there and is no save |
+| `nappy-fault-old-save-did-not-come` | The page looked for a run of the old game's and the browser did not say whether there is one: it has no database for the page, one of another shape, or gave no answer within five seconds |
+| `nappy-fault-old-save-broken` | The old game's file is there and is no save |
+
+  No old game in the browser is no fault, nor is a save of another format, which the old game drops without a word too.
+
+**No fault is counted for a page that did not load, and its visit is**: `count.js` counts the visit on load, whatever
+the program does after, so a visit is no sign that the game loaded. A panic and a lost surface are counted once the
+game's first picture was asked for, and a trap once the program's start has returned, so a browser without WebGL, a
+program that never ran and a surface lost before that picture count no fault.
+
 ## Where the logs are
 
 ```sh
@@ -487,6 +524,27 @@ it. `Telemetry.begin_run()` checks `OS.has_feature("web")` and the query paramet
 nothing on that platform without it — the one caller cannot forget the check because there is only
 one place it is made.
 
+## The new game's log
+
+The game in Rust (`game/`) writes its log line for line as described here, with less in it, by the player's
+decision. A sentence elsewhere in this document about one of these is about the old game alone.
+
+- **No picture is taken by itself**: none at a chase, at the red mark or at a lost day, so there is no
+  allowance and no spacing. The picture a person asks for by key stays.
+- **No day map** is drawn.
+- **These lines are not written**: `frame` and `spike` (the page's own figures file holds what a frame cost),
+  `texture`, `turn`, the two `path` lines of stepping off and onto the corridor (the day's share and
+  `switched routes` stay), `plan regions:`, `plan hint shows left:`, a thought bubble's `obsolete`, `seen` and
+  `taken down`, `replaced` or `withheld` lines (the line as it goes up stays), and the second of two
+  identical `nerve` lines that name the run's mode.
+- **Two kinds of line are its own, `page` and `fault`** (their rows stand under "The entry kinds"): what the page alone
+  knows, and what the old game printed as an engine error or warning and played on after.
+- **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
+- **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
+  `?telemetry=1` is asked of it only from then on.
+
+The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
+
 ## What one looks like
 
 ```
@@ -555,14 +613,14 @@ the HUD draws, so a log entry and the screen never disagree.
 watched by the observer a day has, so what a day writes about the walk the escape writes too:
 
 ```
-day 15 Escape the building  run seed 1674637177  length 180.0s
-   0.0  start    entered the building at (129,2), facing 0°
-   4.2  cue      edge badge: masked_pursuer at 421px, closing 130px/s
-   5.9  cue      edge badge gone: masked_pursuer after 1.7s, now 175px away
-   6.2  near     masked_pursuer at (132,5), 120px, exc 1, in 5.5/s (crowd 0.0, events 10.2), sleep 100
-   6.9  lost     lost_hard_fail in the building after 6.9s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 25px
+day 15 Escape the building  run seed 7351  length 180.0s
+   0.0  start    entered the building at (7,1), facing 0°
+   9.6  cue      edge badge: masked_pursuer at 1686px, closing 176px/s
+  10.0  cue      edge badge gone: masked_pursuer after 0.4s, now 229px away
+  10.2  near     masked_pursuer at (196,5), 182px, exc 0, in 0.0/s (crowd 0.0, events 0.8), sleep 100
+  11.2  lost     lost_hard_fail in the building after 11.2s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 19px
 
-day 15 Escape the building  run seed 1674637177  length 180.0s
+day 15 Escape the building  run seed 7351  length 180.0s
    0.0  start    restarted the building at (7,1), facing 0°
 ```
 
@@ -728,7 +786,7 @@ is made as the warning goes up, so the first line already knows.
 | `chase` | observer | **The one encounter with a right answer, and whether she played it** — two lines per pursuit: it came for her, and how it ended. How close it actually got, how long of it she spent running, and which way it ended: it gave up, it stopped chasing, or — the man an investigating patrol car let out, whose catch is a cost rather than the end of the day — it reached her and stopped her. **A warning is not a chase** (inbox #764 in minty-lemur): a pursuer that waited for her warns for as long as she is inside its radius (`EventInstance.warns_by_radius()`), and its warning is two lines of its own — it warned her, and its warning ended after so long and how close it came, in its charge, with her out of its radius, or without a charge — so the chase's two lines start at the charge. **A man a van lets out for a passer-by is not a chase**: he never comes for her, so he writes no `chase` line and his `taken` line is what he did. The page's charging counters ("The page counts visits") count a warning and a charge apart for the same reason. Without it a trace has an event being sited, four distances and a death, all of them about the **world**, when the question is about the **exchange** |
 | `idle` | observer | **Standing still, and what it bought** — how long, on what ground, and what the two meters did across it. Written when the stand ends, like `cue`, because the duration is the point. Standing still emits nothing, so without this entry it shows up in a trace as a *gap between two lines* |
 | `blocked` | observer | **Is she stuck, or standing on purpose?** Movement input held for about a second while she goes nowhere — the direction, how long, and where. `idle` already covers the legitimate stand-still, no direction held; without this one an immobile rig's log reads exactly like a run, and a person pressing into a blocker the engine never stopped them at has no trace of having done it |
-| `cue` | observer; `HintWatch` for a thought bubble | **What was she warned about, and for how long** — the mark over her head and the screen-edge badges, each written when the span ends so the duration is on the line. A thought bubble going up (`HintWatch`, through the run's trace, written when it goes up) is a `cue` line too: `thought bubble: <hint> (show N)`, or `thought bubble: <hint>/<row> (show N), case <case>` for a thing she has seen (the hint and the thing's row; the case is `cross` or `keep_away`). A bubble that becomes obsolete (she already does what it asks, or its arrow is untrue) says so when its second begins: `thought bubble: <hint> obsolete after 1.84 s`, the seconds it had stood; it goes a second later and fades out over its last 0.4 s, which writes nothing. A bubble that had not stood long enough to read when a higher hint replaced it, or when it became obsolete (judged at that moment), gives its show back and says so in a `cue` line: `thought bubble: <hint> replaced after 0.07 s, its show given back` (or `taken down after`, or `withheld after` for one that waited under the exclamation mark and could no longer go up). A cue is a claim about a moment, and a complaint about a cue's *timing* is invisible to a trace that writes only what was marked |
+| `cue` | observer; `HintWatch` for a thought bubble | **What was she warned about, and for how long** — the mark over her head and the screen-edge badges, each written when the span ends so the duration is on the line. A thought bubble going up (`HintWatch`, through the run's trace, written when it goes up) is a `cue` line too: `thought bubble: <hint> (show N)`, or `thought bubble: <hint>/<row> (show N), case <case>` for a thing she has seen (the hint and the thing's row; the case is `cross` or `keep_away`). A bubble that becomes obsolete (she already does what it asks, or its arrow is untrue) says so when its second begins: `thought bubble: <hint> obsolete after 1.84 s`, the seconds it had stood; it goes a second later and fades out over its last 0.4 s, which writes nothing. A bubble that had not stood long enough to read when a higher hint replaced it, or when it became obsolete (judged at that moment), gives its show back and says so in a `cue` line: `thought bubble: <hint> replaced after 0.07 s, its show given back` (or `taken down after`, or `withheld after` for one that waited under the exclamation mark and could no longer go up). The walk home's thought (`head_home`) is counted only once seen, so it writes three other forms: `thought bubble: head_home (counted once seen)` as it goes up, `thought bubble: head_home seen (show 1)` once it has stood a second, and, replaced, taken down or withheld before that, the lines above ending `, not counted` in place of `, its show given back`. A cue is a claim about a moment, and a complaint about a cue's *timing* is invisible to a trace that writes only what was marked |
 | `frame` | observer | **What the frames cost on the device this was played on** — once a second, the frame rate, the worst single frame in that second, the draw calls, renderable objects and primitives the renderer was handed, and the milliseconds spent in `_process` and `_physics_process`. The one entry that is about the machine rather than about the day, and the only way a session played on a phone or on the web page can be read back at all. See "What a frame cost" below |
 | `spike` | observer | **Under `--spikes` only: which frame in the second ran past twice the mean of the frames before it, and what the game did in it.** The frame's own length and that mean, in milliseconds, followed by what changed since the previous frame — her tile or the count of live event instances — or "nothing else changed that frame" when neither did. At most one line a second, the worst of that second if more than one frame qualified. See "What a frame cost" below |
 | `texture` | `AtlasLibrary`, `GroundLayers` | **When a baked page arrived, when it went, and what each cost** — two lines per page, `atlas page 'ui' loaded in the startup: 1.4 ms, 262 x 392` when it is read from disk and `atlas page 'father' released after 31.7 s: 366 x 242` when the last reference drops it. The load line names the moment it happened in — `startup`, `day brief`, `escape`, or `OUTSIDE` for a read with no loading window open, which is also an engine error — and the release line says how long the page was resident. **One line each per page, not per call**: an `acquire()` of a page already resident reads nothing and a release above the last frees nothing, so neither writes. The ground's own sheet adds a third shape, `ground composed: …`, with how many sources it covers, how many distinct pictures those are, its pixel size and what the whole build cost. Together they are what say whether a picture was there before it was drawn rather than arriving in the frame that wanted it |
@@ -741,6 +799,8 @@ is made as the warning goes up, so the first line already knows.
 | `save` | `GameSave` | When the run was written to disk, and whether a day was under way at the time — the only record of the one thing a trace cannot otherwise see, since a closed window and a reopened one are two different runs of the game and not two lines in the same log. Followed by whether the save was kept: on the web, a line when the browser's IndexedDB copy is confirmed ("the browser kept the save") or not ("the browser did not keep the save", with the browser's own error or the timeout); anywhere, a line when the save could not be kept at all ("the save was not kept": the file could not be written, or the page's storage was refused at boot). **Deleting the save file writes the same kind** — "deleted the save" when the file was removed, then on the web "the browser dropped the deleted save" or "the browser did not drop the deleted save" (with the browser's own error or the timeout), and "the deletion was not kept" when the file could not be removed or the page's storage was refused at boot; a deletion with no file to delete writes nothing. A held restart logs its deletion's first line, because it deletes the save before the run log closes; a web deletion's later answer is logged only if a log is open when it arrives, so it may land in the next run's log after the reload |
 | `shot` | `RunSession`, `Telemetry` | **A person requested a screenshot or animation burst** — where she was, what the meters read, which screen was up, and capture start/completion/refusal context. This entry records somebody observing the game |
 | `still` | `StillWatch` | **`--quit-when-still` fired** — she moved once, then held within a few pixels of one spot for the given time. Excludes any frame she is detained (`Stroller.is_detained()`, every `detains_for()` row), a checkpoint hold that outlives the input lock (`CheckpointController.door_holding_her_at()`), or the signalled junction nearest her among those visible on screen showing her red on the main road's own light (`StillWatch.facing_a_red_light()`) — wherever on screen she herself is standing, since a mother who is really stuck is still stuck once the light turns green and the watch catches her then. A held frame restarts the count rather than freezing it, so it cannot fire the instant she is released. Her tile and the nearest live event or vehicle, so the picture that follows has a reason attached to it rather than only a place |
+| `page` | the new game alone: the root's run log (`RunLog`, the-game) | What did the player's browser meet that no rule of play says? A picture that did not load, one no sheet has, what the first picture is drawn from, and the fault that stopped the page before |
+| `fault` | the new game alone: the city's making (`city-making`), the event manager | Did something go wrong that the game played on after? What the old game printed as an engine error or warning: a city no seed near the run's satisfies, a second pedestrian street that found no place, a row that calls in one nobody knows |
 
 ### Reading the meter breakdown
 
@@ -967,6 +1027,14 @@ no pre-draw or post-draw callback, so its whole span after the process step is `
 runs in the engine's flush in every mode, so without the window the scenery cost would land in `draw`. Its share of a
 frame's `scenery` is the row's `scenery_deferred_usec`.
 
+**In the new game** the record is schema 3 (`game/crates/frame-figures/src/ledger.rs`), kept under `?framerecord=1` and
+saved by the page's link "Save the frames". What it holds under a name differs in this: `unit_draw` and `physics_tail` stay
+0, since the units drawn as she comes near are part of the events' step (`events`) and there is no engine to do anything
+after a step; `resistance` is the resistance's step, the touch of a mark and what it leads to; `scenery` is the shades
+and fronts laid out ahead of the picture, a piece at a time; `cues` is the rims' choice and the badges' measuring, and
+what lands on her is reckoned as the list is made (`draw`); `render` is laying the list out for the card and handing it
+over. A picture is kept while she walks, in the morning and in the opening shot, and under no screen.
+
 **A slow frame is one that ran into the next refresh: longer than one and a half display
 budgets.** On a display that waits for the refresh a frame lasts one budget or two, so the half
 budget of slack keeps ordinary jitter out while catching every frame that missed. The budget is
@@ -986,8 +1054,11 @@ the scenery queue's updates and how far past its budget they ran (`scenery_over_
 jobs it ran by kind (`jobs_ground`, `jobs_building`, `jobs_prop` for every other registered item,
 `jobs_shadow`, `jobs_decal`) with the guard's synchronous preparations apart
 (`guard_preparations`), whether the frame was drawn, the renderer's draw calls, objects and
-primitives, the crowd and live-event counts, her position, the day, the process frame and whether it is the
-opening shot's (`opening_shot`). A row's `physics_steps` is at most the project's
+primitives, the crowd and live-event counts, her position, the day, the process frame, whether it is the
+opening shot's (`opening_shot`), and how many of the harbor's small pictures the frame has the renderer draw (`water_pictures`: 0
+while the view does not reach the water and on a frame between two of its moments, 2 on most others there, 4 on one that draws a whole moment; the
+cost is in `render` and in the frame's length, so the harbor's is the difference between the rows round those with some, at `player_y` near the
+southern edge, and the rows further north). A row's `physics_steps` is at most the project's
 `physics/common/max_physics_steps_per_frame`; a run of rows at that number is a device on which the
 world runs slower than real time.
 
@@ -1102,6 +1173,52 @@ record keeps every one, and the spike view is fed every frame. Turning the reado
 once.
 
 ---
+
+## The page's start, in seconds
+
+A page opened with `?starttimes=1` shows one line at its top with the seconds its start took, and a
+button that saves them as a file. The line belongs to the page's first start and goes when that start
+is over, so that it lies over no button and no meter of the day: when play is asked for, or when the
+game's scene is reloaded first (the held restart, the ending's continue). It never comes again. A page
+that hands over to the walking trial (`?trial=walking`) shows none, and a
+start that walks her with no screen in front of it (a rig's command-line flag) shows none. A touch on
+it anywhere but the button reaches the game under it. It is a
+player's reading of their own phone: the figures are not sent or counted anywhere (the visit is
+counted as any other), and nothing is kept. It needs no `?debug=1`, which would draw the readout and
+change what is measured. Without the word nothing is shown and the page is not asked for any of it (`StartTimes`,
+`src/ui/start_times.gd`; `StartTimesPage` beside it is the browser).
+
+Both figures are seconds of the browser's own clock since it began to open the page
+(`performance.now()`, counted from `performance.timeOrigin`), not from the game's first line, since
+most of the wait comes before it. The new game of the move to Rust shows the same two:
+
+- **The city stands**: the run's city is generated and its scene built, and the day is not yet
+  planned. It need not be in a picture yet. The old game's figure holds the download of its whole
+  file, pictures included, and the loading of the pictures held for every day, which `main` does before
+  it builds the city (a page only one day draws loads with that day's planning). A page that fetches pictures on demand counts this moment no earlier than the
+  pictures its first view of the city needs are loaded, and says in its file what was still to come.
+- **She could walk**: the first picture drawn after which a press starts her walk with no more
+  loading. In the old game that is the first picture of the title (after an escape, of its title or
+  brief), the day planned behind it; on a page with no title it is the first picture in which a press
+  moves her. The player's time on the title is not counted, nor day 1's opening shot, which starts at
+  their press.
+
+Old and new are measured in a private tab each, so that both start at day 1: a page that finds a save
+plans the saved day, and the file does not say so.
+
+A start that builds no city (an escape resumed in its building) shows the second figure alone. The
+figures are the first start's of a page: a reload of the game's scene reads no clock.
+
+The new game's title stands before all pictures of the day are there, and they come behind it. Its second
+figure is the first picture from which nothing is waited for any more, all that can show up on the day being
+there; its line comes with that picture, and one who presses before it does not see it.
+
+The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
+the download (the bytes the page, the engine and the game's file came as, the seconds until the last
+of them had arrived, and whether any came from its cache; each null where the browser does not say),
+the screen's and the window's size, and the browser's own name (its user agent). The new game's has the
+same names, counts its sheets of pictures among the page's files, and says under `still_to_come` which
+sheets had not come when the city stood. Nothing about the player or their run.
 
 ## Three constraints on the implementation
 
@@ -1257,7 +1374,8 @@ unwritable runs are refused without fabricating images. The capture is `BurstRec
 (`TelemetryScreen`, the game's viewport, which can draw nothing headless), the engine's clock and
 the tree's timers, and the run's `asked/` folder at each start; `tests/test_burst_capture.gd` hands
 it a screen whose frames it draws, a clock it moves and a scratch folder. Run `./tools/clip.sh` to scan the whole
-telemetry folder and convert bursts whose sibling MP4 is missing, without deleting their PNGs.
+telemetry folder and convert each burst that has no clip yet into `<burst>.clip.webp` beside it (`--mp4`
+for an MP4 to watch), without deleting their PNGs.
 The scan skips active captures and existing videos; ended partial sequences with frames are
 eligible too. Pass a burst folder to select one sequence. If there is nothing to convert, the
 command reports that and succeeds.
@@ -1339,7 +1457,7 @@ build has nothing in `project.godot` to reach:
   **`readout_requested()` also gates `DevFlags.live_debug_requested()`**, the second, smaller
   bundle M193 opens on a release page beside the readout — `?day=`, `?invincible=1`, `?layers=`,
   `?controls=`, `?escape=1`, `?meters=`, `?daylength=`, `?ending=`/`?blackout=1`,
-  `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1` and the settings a run is started on
+  `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, `?trial=walking` and the settings a run is started on
   (`?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=`, `?roof-reach=`, `?up-the-screen=`) — so the
   snapshot key and everything that drives input, takes a picture or writes a file are the only
   things still unreachable from a visitor's address bar, except the frame record's own file, which
@@ -1420,6 +1538,31 @@ build has nothing in `project.godot` to reach:
   as a different picture. Built under the same `_debug or _readout_requested` gate as the others,
   off by default, `--layers 7` (or `?layers=7`) starts it on, and the `7` key toggles it in a
   debug build.
+
+**The new game in Rust has one layer more, the day's map, on the `M` key** (`game/crates/frame-figures`):
+the grid over the screen with the main road, the day's routes, what the day placed by its role (a filled
+square for what ends the day, a cross for what costs), what was built over, the calm areas, the closed
+streets, home, the way she has walked and ran since the dawn, and where she is with the way she faces,
+a line of words for each color beside it. It is as large as the screen holds, upright too, and the game
+goes on under it. `M` again takes it away, and so does a tap on the map; in a menu the key does nothing.
+A debug build alone has it, never a release page asked with `?debug=1`. `--layers map` (or `?layers=map`
+on the page, for a phone) starts it on, beside any of the numbers. What does not move is drawn once and
+kept until the day's records or what was placed change; her way is kept a tile apart whether or not the
+map shows.
+
+**What else is its own in the new game's debug view** (`game/crates/the-game/src/debug_view.rs` joins it to the page):
+
+- **Its page opens on what a player sees**, though it is a debug build: the readout comes by its key, by `?debug=1`
+  or by `4` among the layers (`?layers=1,4,map`), and the note stands under `?debug=1` alone.
+- **A key with Control, Alt or Command is the browser's** and turns nothing. Shift alone is how she runs, so a key
+  pressed meanwhile counts.
+- **`P`, `F9` and `B` hand each picture to the browser as a download**: `001-attempt1-asked.png`, and for a burst
+  `burst-<time>-001-frame-0001.png` and on, with `burst-<time>-001-burst.json` once it is over. A browser saves no
+  folder, so what was the folder's name stands before each file's. `tools/clip.sh` reads a folder: put them in one
+  and take that part of the names off.
+- **The page's window reads `unknown`**: the game is told the px its picture is drawn with and no others.
+- **A shadow drawn from a picture is outlined by that picture's box**, a passer-by's too, and a flock has a line for each
+  bird's.
 
 The mapping above is printed once on boot in a debug build. With no `--layers` flag and no
 `--spikes`, a run opens with the readout on and the other six layers off, so an unflagged debug

@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # crisp-puffin — The route grid is built anew each day for the same city · filed 2026-12-15
 

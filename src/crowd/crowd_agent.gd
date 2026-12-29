@@ -68,8 +68,9 @@ var touching := false
 
 ## This body as a thing that charges the baby (`CrowdExcitement`): its field, the jolt a contact or
 ## a horn leaves and its share of the field, its clock, its ledger of what it has landed, its
-## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, which
-## is the one channel that reaches every body in the crowd whether or not it is near a road.
+## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, while it
+## can matter to her (`CrowdExcitement.has_anything_for()`), which is the one channel by which a body
+## in the crowd hears her, whether or not it is near a road.
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them
@@ -116,8 +117,11 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WID
 ## **And only while any of it can be on the screen** (`CrowdView.drawn_box()`, `DRAWN_REACH`). Most
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
 ## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
-## is kept, every tick (`AgentLook.goes_unseen()`), so an agent coming back into the box has the
-## picture it would have had, and redraws once on that frame whatever the key says.
+## is kept (`AgentLook.advance_unseen()`, `AgentLook.goes_unseen()`), so an agent coming back into the
+## box faces the way it would have, but for a tick now and then, and redraws once on that frame whatever
+## the key says. A walker's stride and what he does while he stands (`StandingMotion`) pause off the
+## screen: he goes on from where he was last seen, and one who has stopped since comes in with both feet
+## down, looking ahead.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
@@ -159,10 +163,12 @@ func end_the_frame(delta: float) -> bool:
 	if has_a_screen:
 		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
 	if has_a_screen and not _view.drawn_box().intersects(covers):
-		_look.goes_unseen(velocity())
+		_look.goes_unseen()
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
+	# Whoever may be seen takes the whole step, from the next tick on.
+	end_the_plan()
 	var picture := _look.picture(velocity())
 	var drawn_heading := _look.heading_key()
 	var changed := _picture_is_stale or picture != _picture or drawn_heading != _drawn_heading
@@ -191,6 +197,15 @@ func end_the_frame(delta: float) -> bool:
 		queue_redraw()
 		return true
 	return false
+
+## Overrides LaneMover._is_unseen.
+func _is_unseen() -> bool:
+	return _picture_is_stale
+
+## Overrides LaneMover._ends_the_frame_unseen.
+func _ends_the_frame_unseen(delta: float, drawn: Rect2) -> bool:
+	_excitement.advance(delta)
+	return not drawn.intersects(Rect2(position + DRAWN_REACH.position, DRAWN_REACH.size))
 
 ## Overrides LaneMover._ready.
 func _ready() -> void:
@@ -291,9 +306,15 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	_look.restart()
 
+## A tick nobody saw it on is told apart (`AgentLook.advance_unseen()`): the flag is still up on the
+## tick it comes back on, and that tick's redraw follows.
+##
 ## Overrides LaneMover.advance_the_picture.
 func advance_the_picture(covered: Vector2) -> void:
-	_look.advance(covered)
+	if _picture_is_stale:
+		_look.advance_unseen(covered)
+	else:
+		_look.advance(covered)
 
 ## The coat, or the paintwork. Authored near-white and multiplied, the same trick the buildings use,
 ## so a crowd is not one silhouette in one colour ninety times over.

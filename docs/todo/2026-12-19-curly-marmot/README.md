@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 upnext: true
 
 # curly-marmot — Every street's roads and sidewalks in the middle of their vehicles, on tiles that are not square · filed 2026-12-19

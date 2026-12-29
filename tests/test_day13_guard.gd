@@ -68,7 +68,8 @@ const DAY := 13
 ## (`tests/probes/calm_pelican_day13_roadblock.gd` measures the share over more).
 const PLACEMENT_SEEDS: Array[int] = [4242, 90210, 555, 271828]
 ## The cities a guard parked at another roadblock is set on her in: on the first every other roadblock is a
-## longer walk from him than his chase lasts, on the second there is one he reaches within it.
+## longer walk from him than his chase lasts, on the second there is one he reaches within it, the day's own or,
+## where the day placed none that near, one put across a section of hers as the task puts its own.
 const PARKED_SEEDS: Array[int] = [SEED, 271828]
 ## The seed of the run each test's city stands in (`_build_city()`): the one the runner starts the
 ## live run on between suites, so the posters and everything else the run decides are what they
@@ -109,7 +110,8 @@ func run(t: TestRunner) -> void:
 	_streams = "day13-guard:"
 	var came_all_the_way := 0
 	for seed_value: int in PARKED_SEEDS:
-		came_all_the_way += int(_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, true, seed_value))
+		came_all_the_way += int(_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, true, seed_value,
+				seed_value != SEED))
 	t.check(came_all_the_way > 0, "on some city a guard parked elsewhere has the time to come all the way to her")
 	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, false, SEED)
 	_test_out_of_her_view_the_done_task_sends_him_under_a_badge(t)
@@ -121,6 +123,7 @@ func run(t: TestRunner) -> void:
 	_test_with_none_close_by_a_section_is_taken(t)
 	_test_a_section_across_the_city_is_confirmed(t)
 	_test_a_swap_replaces_what_the_section_holds(t)
+	_test_a_heap_keeps_him_from_no_place(t)
 
 func _test_the_guard_follows_her_to_the_roadblock_she_approaches(t: TestRunner) -> void:
 	var city := _build_city(t, SEED)
@@ -625,7 +628,7 @@ func _the_walk_between(map: CityMap, from: Vector2, to: Vector2) -> float:
 ## where the city has one; where it has none, he walks her way until his chase ends. Answers whether
 ## he came all the way.
 func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool,
-		seed_value: int) -> bool:
+		seed_value: int, needs_one_in_time := false) -> bool:
 	var city := _build_city(t, seed_value)
 	var director := _start_the_day(t, city, seed_value)
 	var player := _rig_player(t, director, director.contact_position())
@@ -652,6 +655,8 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 			var beside := _beside(map, roadblock.body_position(), ContactPoint.body_reach(roadblock))
 			return beside != Vector2.INF and _seconds_to_walk(map, guard, beside) <= guard.row().lasts_for()
 		touched = _her_way_to_another_roadblock(director, player, director.rider(), in_his_time)
+		if touched == null and needs_one_in_time:
+			touched = _stand_a_roadblock_within_his_time(director, player, guard, in_his_time)
 		if touched == null:
 			touched = _her_way_to_another_roadblock(director, player, director.rider())
 		t.check(touched != null, "(%s) there is another live roadblock to touch" % what)
@@ -733,6 +738,32 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 				% [what, left, street_walk, walked, guard.is_gone()])
 	_tear_down(player, director, city)
 	return has_the_time
+
+## Puts one more roadblock across a route-adjacent section, as day 13's task puts its own across one
+## (`EventManager.swap_in_a_section()`), over the sections nearest `guard` first whose roadblock is past his band and a
+## walk his chase lasts for, until the arrow points at one `accept` takes. That one, or null.
+func _stand_a_roadblock_within_his_time(director: ResistanceDirector, player: Stroller, guard: EventInstance,
+		accept: Callable) -> EventInstance:
+	var city := _city
+	var map := city.map()
+	var def := Shipped.rows().by_id("roadblock").for_day(DAY)
+	var sections := RunCity.events(city).walk_events().locations().sections_in(PlacementView.View.ROUTE_ADJACENT)
+	sections.sort_custom(func(a: Location, b: Location) -> bool:
+		return a.centre().distance_to(guard.global_position) < b.centre().distance_to(guard.global_position))
+	var band := Shipped.rows().by_id("alley_robbery").notice_within() + map.lattice().longest_period_px() * 0.25
+	for section in sections:
+		var across := EventScheduler.across_the_section(def, GamePlanBuilder.over(map), map, section,
+				RandomNumberGenerator.new())
+		if across == null or across.body_at().distance_to(guard.global_position) <= band \
+				or _the_walk_between(map, guard.global_position, across.body_at()) \
+				> guard.row().chase_speed() * guard.row().lasts_for() * 0.75:
+			continue
+		if RunCity.events(city).swap_in_a_section(section, across) == null:
+			continue
+		var touched := _her_way_to_another_roadblock(director, player, director.rider(), accept)
+		if touched != null:
+			return touched
+	return null
 
 ## How long `guard` takes to walk the streets from where he stands to `at` at his chase's speed, and a
 ## second for the tenth-second steps he is walked in.
@@ -1263,6 +1294,44 @@ func _test_a_swap_replaces_what_the_section_holds(t: TestRunner) -> void:
 			and actual.soft_sealed_tiles() == expected.soft_sealed_tiles(),
 			"(content) the map keeps no body or shut tile of anything the section held")
 	_tear_down(player, director, city)
+
+## **A garbage heap keeps him from no place** (`Mover.put_down()`): the same city's day 13 twice, the second time with a
+## body that gives way on the tile he stood on and one across his line to the roadblock, recorded before she reads the
+## mark as a large heap's tiles are (`City._add_garbage()`). He stands where he stood.
+func _test_a_heap_keeps_him_from_no_place(t: TestRunner) -> void:
+	var stood := Vector2i.ZERO
+	var across := Vector2i.ZERO
+	var rode := Vector2.INF
+	for heaped: bool in [false, true]:
+		var city := _build_city(t, SEED)
+		var director := _start_the_day(t, city, SEED)
+		var player := _rig_player(t, director, director.contact_position())
+		_view = Rect2(player.global_position - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var map := city.map()
+		if heaped:
+			var under: Array[Vector2i] = [stood]
+			var between: Array[Vector2i] = [across]
+			map.obstruct_tiles(1, under, true)
+			map.obstruct_tiles(2, between, true)
+		if director.contact():
+			director.contact().complete_now()
+		var guard := _task_guard()
+		var rider := director.rider()
+		t.check(guard != null and rider != null, "(heap) the task rides a roadblock, guarded")
+		if guard == null or rider == null:
+			_tear_down(player, director, city)
+			return
+		if not heaped:
+			stood = map.world_to_tile(guard.global_position)
+			rode = rider.body_position()
+			across = map.world_to_tile(rode.lerp(guard.global_position, 0.75))
+			t.check(across != stood and not map.is_obstructed(across) and not map.is_obstructed(stood),
+					"(heap) there is open ground for one under him and one across his line (%s, %s)" % [stood, across])
+		else:
+			t.check(rider.body_position() == rode and map.world_to_tile(guard.global_position) == stood,
+					"(heap) with a heap under him and one across his line he stands where he stood (%s, without %s)"
+					% [map.world_to_tile(guard.global_position), stood])
+		_tear_down(player, director, city)
 
 ## Every tile she can walk to from `from` today, around every closure, sealed way and standing body.
 static func _walkable_from(map: CityMap, from: Vector2) -> Dictionary:

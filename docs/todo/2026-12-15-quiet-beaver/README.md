@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-14-bouncy-penguin
+after: 2026-12-25-sandy-bunny
 
 # quiet-beaver — Her sidewalk never lies under the thumbs · filed 2026-12-15
 

@@ -13,6 +13,10 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A lethal radius its own solid body covers never fires.** `EventDef.validate()` refuses it.
 - **Anything that stands still and is drawn is solid at half its silhouette**, never a balance value.
 - **A new row owes a drawing of its own.** No two rows share a picture or a badge silhouette.
+- **A row's new figure moves while it stands, sits or waits** (**illustrated-png**, "Whoever lives
+  moves").
+- **What a row draws on a sidewalk is measured on the whole sidewalk** (**city**, "The sidewalk is measured
+  whole").
 - **Whether a row telegraphs its coming is the rule's question**, never switched to pass a contract.
 - **Nothing appears in her view and nothing vanishes while she is looking at it**, but for a figure
   going in at a door, drawn as stepping into the doorway (`EventInstance.go_in_at()`, the morning
@@ -216,7 +220,10 @@ its one man gets out no nearer her than his least gap (`PursuitSpec.least_gap_be
 distance and measured from his lunge, never from his catch). Below the hunting rung his errand is a passer-by,
 whom the crowd hands him through `PassersBy` (the van stops as the other kind does and only where one stands on the street within reach of its man's
 door, the stop's last condition `has_someone_to_take()`; he runs at one at no more than the pace every pursuer on foot is held to); he grabs the one he reaches, or walks back with nobody, and is never dangerous to her; from the hunting rung he comes for her on one van in two (the director's kind bag hands the other the cold van, `HuntSpec.one_in()`), and in the escape on every van. No van stands at dawn: it is sent ahead and warned first
-in its lane.
+in its lane. **A man a vehicle lets out looks at the one he is after from his first frame**, her or the
+passer-by, and turns with them while his hand is up (`EventPursuit.face_the_one_he_is_after()`); and he is drawn
+whole from the frame he is put down to the frame he is in, never growing out of the vehicle or shrinking into it
+(inbox #2329 in pebbly-otter).
 
 ## A fixture can move, and a pacing route (`RouteSpec.pacing()`) is how
 

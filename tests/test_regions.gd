@@ -284,32 +284,46 @@ func _wall_at_a(map: CityMap, segment: StreetNetwork.Segment) -> bool:
 			< map.region_of_node(StreetNetwork.node_of(segment.b))
 	return map.wall_stands_at_a(segment.key(), default_at_a)
 
-## The check a segment-level rule cannot do: block every boundary segment's one-tile mouth strip
-## (`Segment.mouth_rect`, at whichever end `map.wall_stands_at_a()` names) and both mouths of every
-## alley the day's plan lists, then flood from a street in **every** region. Every real segment's
-## ground (`RegionPlanner.ground_region_of`, a boundary segment's **far** end) is reached from a
-## region's seed exactly when it belongs to that region, so a crossing alley the plan missed would
-## let one region's flood into another's and fail here, whichever two regions it joins. And each
-## listed alley's two ends lie in different regions' floods, so none is listed that does not cross.
-## A boundary segment's own walled mouth tiles are excluded from the per-tile check: they are
-## blocked ground, reached from neither side.
+## The check a segment-level rule cannot do: block every boundary segment's one-tile strip — a wall's where the day's
+## plan stands its bodies, which may be a few tiles in from its mouth (`SealPlanner.place_hard_on()`), and a door's on
+## its mouth, at whichever end `map.wall_stands_at_a()` names — and both mouths of every alley the plan lists, then flood
+## from a street in **every** region. Every real segment's ground (`RegionPlanner.ground_region_of`, a boundary segment's
+## **far** end) is reached from a region's seed exactly when it belongs to that region, but for the strip before a wall
+## that stands in from its mouth, which belongs to the near region. So a crossing alley the plan missed, or one that
+## opened before a wall, would let one region's flood into another's and fail here, whichever two regions it joins. And
+## each listed alley's two ends lie in different regions' floods, so none is listed that does not cross. A boundary
+## segment's own shut tiles are excluded from the per-tile check: they are blocked ground, reached from neither side.
 func _test_flood_matches_the_partition(t: TestRunner) -> void:
 	var checked_cells := 0
 	var listed_alleys := 0
+	var before_a_wall_tiles := 0
 	for map in _maps:
-		var blocked: Dictionary[Vector2i, bool] = {}
-		var wall_mouth_tiles: Dictionary[Vector2i, bool] = {}
-		for segment in RegionPlanner.boundary_segments(map):
-			var at_a := _wall_at_a(map, segment)
-			for tile in map.rect_tiles(segment.mouth_rect(at_a)):
-				blocked[tile] = true
-				wall_mouth_tiles[tile] = true
-		# Every alley that crosses between regions, door or wall, with both its mouths shut: the day's
-		# plan names them (`RegionPlan.walled_alleys()`), and any other alley is left open.
 		var day := Tuning.REGION_WALL_FIRST_DAY
 		_repaint_for(map, day)
 		var plan := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day),
 				RouteTree.for_day(map, day, null))
+		var stood_in := _tiles_in_of_the_walls(map, plan)
+		var blocked: Dictionary[Vector2i, bool] = {}
+		var shut_tiles: Dictionary[Vector2i, bool] = {}
+		## The tiles before a wall that stands in from its mouth -> the near region, which walks them.
+		var before_a_wall: Dictionary[Vector2i, int] = {}
+		for segment in RegionPlanner.boundary_segments(map):
+			var at_a := _wall_at_a(map, segment)
+			var inward := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+			if not at_a:
+				inward = -inward
+			var mouth := segment.mouth_rect(at_a)
+			var tiles_in: int = stood_in.get(segment.key(), 0)
+			for tile in map.rect_tiles(Rect2i(mouth.position + inward * tiles_in, mouth.size)):
+				blocked[tile] = true
+				shut_tiles[tile] = true
+			var near := map.region_of_node(StreetNetwork.node_of(segment.a if at_a else segment.b))
+			for n in tiles_in:
+				for tile in map.rect_tiles(Rect2i(mouth.position + inward * n, mouth.size)):
+					before_a_wall[tile] = near
+		before_a_wall_tiles += before_a_wall.size()
+		# Every alley that crosses between regions, door or wall, with both its mouths shut: the day's
+		# plan names them (`RegionPlan.walled_alleys()`), and any other alley is left open.
 		var listed: Array[Rect2i] = []
 		listed.assign(plan.walled_alleys())
 		for rect in listed:
@@ -339,14 +353,15 @@ func _test_flood_matches_the_partition(t: TestRunner) -> void:
 			if region < 0:
 				continue
 			for tile in map.rect_tiles(segment.tile_rect()):
-				if wall_mouth_tiles.has(tile):
+				if shut_tiles.has(tile):
 					continue
+				var walked_from: int = before_a_wall.get(tile, region)
 				for from_region: int in floods:
 					checked_cells += 1
 					var does_reach := grid.reaches(tile, blocked, floods[from_region])
-					t.check(does_reach == (from_region == region),
+					t.check(does_reach == (from_region == walked_from),
 							"seed %d: tile %s of region %d's street %s reached from region %d = %s"
-							% [map.city_seed(), tile, region, segment.key(), from_region, does_reach])
+							% [map.city_seed(), tile, walked_from, segment.key(), from_region, does_reach])
 		for rect in listed:
 			var ends := _alley_end_tiles(rect)
 			var regions: Array[int] = []
@@ -362,6 +377,20 @@ func _test_flood_matches_the_partition(t: TestRunner) -> void:
 					% [map.city_seed(), rect.position, regions[0], regions[1]])
 	t.check(checked_cells > 0, "there were cells to ask (%d)" % checked_cells)
 	t.check(listed_alleys > 0, "and listed alleys to ask about (%d)" % listed_alleys)
+	t.check(before_a_wall_tiles > 0, "and ground before a wall that stands in from its mouth (%d)" % before_a_wall_tiles)
+
+## How many tiles in from its mouth each street's wall of `plan` stands, by segment key: where its bodies are.
+func _tiles_in_of_the_walls(map: CityMap, plan: RegionPlan) -> Dictionary[Vector3i, int]:
+	var found: Dictionary[Vector3i, int] = {}
+	for segment: StreetNetwork.Segment in plan.wall_segments():
+		var mouth := segment.mouth_rect(_wall_at_a(map, segment))
+		var street := map.tile_rect_to_world(segment.tile_rect())
+		for body in plan.wall_plans():
+			if not street.has_point(body.placed_at()):
+				continue
+			var off := map.world_to_tile(body.placed_at()) - mouth.position
+			found[segment.key()] = absi(off.x if segment.horizontal else off.y)
+	return found
 
 ## The two tiles an alley's rect opens onto, one past each end of its length.
 func _alley_end_tiles(rect: Rect2i) -> Array[Vector2i]:

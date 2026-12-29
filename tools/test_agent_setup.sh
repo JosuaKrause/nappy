@@ -131,7 +131,7 @@ jobs:
             /*
             !/docs/evidence/
 
-  cost-table:  # the one Godot gate
+  cost-table:  # a gate of its own
     steps:
       - with:
           sparse-checkout: |
@@ -440,7 +440,7 @@ remove_refused() {
 # The ignore rules every worktree of the scratch clone reads: a cache the repository regenerates,
 # and a build folder whose content it does not.
 mkdir -p "$main/.git/info"
-printf '.venv/\nbuild/\n' >> "$main/.git/info/exclude"
+printf '.venv/\nbuild/\ngame/target/\n' >> "$main/.git/info/exclude"
 
 refuse "--remove of a name nothing is at exits non-zero" "$tool" --remove no-such-checkout
 remove_refused "--remove of an agent's worktree (it has a branch) refused" alpha "has the branch feature/alpha"
@@ -479,6 +479,8 @@ rm "$main/.claude/worktrees/linked-out"
 # Clean, with a regenerable cache in it: removed, by git's own unforced removal.
 mkdir -p "$dwt/.venv"
 echo cache > "$dwt/.venv/pyvenv.cfg"
+mkdir -p "$dwt/game/target/debug"
+echo cache > "$dwt/game/target/debug/libbase.rlib"
 rout="$("$tool" --remove review-one 2>&1)"; status=$?
 if [[ $status -eq 0 ]] && has "$rout" "removed: $dwt"; then
     ok "--remove of a clean detached checkout exits 0 and says so"

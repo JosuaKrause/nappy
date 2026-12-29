@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # leafy-newt — Is the nerve economy right? · filed 2026-11-01
 

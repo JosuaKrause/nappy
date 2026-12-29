@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # freckled-magpie — Which trees stand where: the parks' and the streets' · filed 2026-12-19
 

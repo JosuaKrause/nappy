@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # bouncy-plover — Controller support · filed 2026-11-01
 

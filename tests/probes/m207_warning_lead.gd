@@ -370,12 +370,12 @@ static func encounters() -> Array[Dictionary]:
 			"spawn": Vector2.ZERO, "her": Vector2(0.0, robber.notice_within() + 200.0),
 			"heading": up, "warm": 0.0})
 
-	# `masked_pursuer`: waits at the foot of the stairwell until she is in it, stands out his
-	# notice, then runs up the shaft — her line.
+	# `masked_pursuer`: sent down his stairs by her step onto the door to the middle of them, so he is
+	# running from his first tick, as far above her as his row says.
 	var masked := Shipped.rows().by_id("masked_pursuer")
-	list.append({"def": masked, "how": "waits at the foot of the stairwell",
-			"path": PackedVector2Array([Vector2.ZERO, Vector2(0.0, -1600.0)]),
-			"her": Vector2(0.0, -(masked.notice_within() + 100.0)), "heading": Vector2.DOWN,
+	list.append({"def": masked, "how": "runs down the stairs at her",
+			"path": PackedVector2Array([Vector2.ZERO, Vector2(0.0, 1600.0)]),
+			"her": Vector2(0.0, masked.sets_off_within()), "heading": Vector2.UP,
 			"warm": 0.0})
 	return list
 

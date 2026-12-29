@@ -36,8 +36,10 @@ var _spec: DaySpec
 var corridor: Corridor
 var _doors := PackedVector2Array()
 var _seals: Array[EventPlan] = []
+var _falls: FallPlaces
 var _closures: Array[RoadClosure] = []
 var _standing: Array[EventPlan] = []
+var _door_plans: Array[EventPlan] = []
 var _sites: Array[MastSites.Site] = []
 var _day := 0
 var _i := 0
@@ -46,6 +48,9 @@ var _uses_parks := false
 var _used: Array[Vector2i] = []
 var _route: TutorialRoute = null
 var _calm: CalmAreas = null
+
+var _boundary := {}
+var _wall_plans: Array[EventPlan] = []
 
 ## Day `day` of the `i`th city, planned up to the dawn. `tag` names the probe whose streams the
 ## closures and the seals draw from, `parent` is where the city stands while it is asked: the
@@ -76,6 +81,10 @@ func used() -> Array[Vector2i]:
 ## The streets closed for the day.
 func closures() -> Array[RoadClosure]:
 	return _closures
+
+## The walls that could fall into a street that day, and which of them did.
+func falls() -> FallPlaces:
+	return _falls
 
 ## The day's seals.
 func seals() -> Array[EventPlan]:
@@ -114,7 +123,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	# The day's own closures, holds, region wall and seals, planned as the game plans them
 	# (`City.start_day()`, `DayPlanner._plan_a_day()`), so the seals and the wall's bodies
 	# stand as the day's standing and hold their locations.
-	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, _spec, _tree)
+	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, _spec, _tree, city.fronts().house_doors())
 	var closure_rng := RandomNumberGenerator.new()
 	closure_rng.seed = hash("%s closures:%d:%d" % [tag, _i, _day])
 	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, _spec, closure_rng,
@@ -131,7 +140,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	for segment: StreetNetwork.Segment in map.street_network().around_blocks(
 			Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
 		map.hold_segment(segment.key(), HeldStreets.Why.HOME)
-	var boundary := {}
+	var boundary := _boundary
 	for segment in region_plan.wall_segments():
 		boundary[segment.key()] = true
 	for segment in region_plan.door_segments():
@@ -140,9 +149,10 @@ func _prepare(tag: String, parent: Node) -> void:
 		boundary[rect.position] = true
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
+	_falls = city.fronts().falls()
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
 			boundary, map.held_streets(), _route, region_plan.door_plans(), region_plan.wall_plans(),
-			city.fronts().upper_windows(), city.fronts().house_doors())
+			city.fronts().upper_windows(), city.fronts().house_doors(), null, _falls)
 	if _uses_parks:
 		_calm = CalmAreas.of(map, _used, _day, ResistanceDirector.target_ground(map, _day, region_plan))
 	elif _route != null and not first_parks.is_empty():
@@ -152,11 +162,25 @@ func _prepare(tag: String, parent: Node) -> void:
 		seal.stand_as_a_seal()
 	for body in region_plan.door_plans():
 		_doors.append(body.placed_at())
+		_door_plans.append(body)
 	_standing.append_array(_seals)
 	_standing.append_array(region_plan.wall_plans())
 	for body in region_plan.wall_plans():
 		body.stand_in_the_wall()
+		_wall_plans.append(body)
 	corridor = Corridor.of(_tree)
+
+## The streets and alleys of the region's boundary, which carry no seal.
+func boundary() -> Dictionary:
+	return _boundary
+
+## The region wall's bodies.
+func wall_plans() -> Array[EventPlan]:
+	return _wall_plans
+
+## The region wall's doors: each door's huts and booms, which the day stands beside its dawn.
+func door_plans() -> Array[EventPlan]:
+	return _door_plans
 
 ## Where the bodies of the region wall's doors stand.
 func doors() -> PackedVector2Array:

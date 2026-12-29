@@ -12,8 +12,9 @@ extends RefCounted
 ## **The sector is `EightDirection`'s own indexing**, clockwise from east, held through the
 ## boundary by `EightDirection.update()`'s hysteresis. Asking for it twice from the same starting
 ## sector and the same heading answers the same way, so the drawing and every halo ring atop it may
-## ask again; what is not idempotent (a stride, a travelled distance) is advanced by `advance()`,
-## once per tick, and never by the drawing.
+## ask again; what is not idempotent (a stride, a travelled distance) is advanced once a tick at most and
+## never by the drawing: by `advance()` on a tick that follows one the agent was on the screen for, and by
+## `advance_unseen()` on the others, where a look may keep less.
 
 ## The agent this look belongs to.
 var _agent: CrowdAgent
@@ -50,8 +51,9 @@ func paint(rolled: Color) -> Color:
 func restart() -> void:
 	pass
 
-## Advances what the picture keeps by `covered`, the ground this tick took the agent over. Called once per
-## tick by the mover's strategy, never from the drawing.
+## Advances what the picture keeps by `covered`, the ground this tick took the agent over. Called by the
+## mover's strategy and never from the drawing, on the ticks that follow one the agent was on the screen for;
+## the others go to `advance_unseen()`.
 func advance(_covered: Vector2) -> void:
 	pass
 
@@ -75,10 +77,14 @@ func flipped() -> bool:
 func picture(_moving: Vector2) -> Vector3i:
 	return Vector3i(view, 1 if flipped() else 0, 0)
 
-## Keeps what `picture()` goes by, for an agent off the screen on this tick: the picture it comes back with is the one it
-## would have had if somebody had looked all the time.
-func goes_unseen(moving: Vector2) -> void:
-	picture(moving)
+## `advance()` for a tick nobody sees the agent on: a look may keep less than the whole of it.
+func advance_unseen(covered: Vector2) -> void:
+	advance(covered)
+
+## Keeps what `picture()` goes by, at the end of a tick the agent is off the screen on: it comes back facing the way
+## it has stepped or been turned since.
+func goes_unseen() -> void:
+	picture(_agent.velocity())
 
 ## The continuous half of the redraw key. Zero when nothing the look draws reads the live heading.
 func heading_key() -> Vector2i:

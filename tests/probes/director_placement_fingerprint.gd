@@ -26,7 +26,7 @@ extends RefCounted
 ##   day 13's column sent at her from a few places along the main road;
 ## - **the events' director half**: where a row comes down her line (`down_her_line()`, the
 ##   cyclist and the loose dog), along her heading (`kept_down_her_heading()`, the charging dog), on
-##   its route (`on_its_route()`, the fire engine to the kerb `CityMap.kerb_across_from()`
+##   its route (`on_its_route()`, the fire engine to its stop, `EngineStop.beside()`
 ##   gives), in its lane (`in_its_lane()`, the column), and where the men a hunting van owes get out
 ##   (`let_the_officers_out()`).
 
@@ -315,7 +315,7 @@ func _the_events_ahead(city: City, player: Stroller, label: String) -> int:
 			printed += 1
 		# The road tile against the kerb across from her when she stands on a sidewalk, from either
 		# of its two tiles; none where she is not on one.
-		var kerb := map.kerb_across_from(her)
+		var kerb := EngineStop.beside(map, her)
 		if kerb != Vector2.INF:
 			for travel in headings:
 				_print("%s ahead at %s engine to %s travel %s -> %s" % [label, tile, _point(kerb),

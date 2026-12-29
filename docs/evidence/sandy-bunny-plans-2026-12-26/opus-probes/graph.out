@@ -1,0 +1,99 @@
+files 648 code lines 85549 functions 11136
+by layer {'model': [169, 20899], 'observers': [30, 3741], 'data': [94, 10817], 'simulation': [193, 27979], 'world': [93, 11042], 'root': [20, 6897], 'flow': [19, 1522], 'view': [30, 2652]}
+by folder
+   . [23, 3292]
+   autoload [6, 1082]
+   city [114, 16678]
+   crowd [43, 6460]
+   day [18, 1387]
+   dev [22, 5872]
+   events/data [20, 3907]
+   events/data/parts [21, 1231]
+   events/model [49, 4977]
+   events/model/dawn_phases [16, 799]
+   events/model/street_rules [18, 1211]
+   events/simulation [37, 7043]
+   events/simulation/behaviours [22, 2234]
+   events/simulation/views [32, 3820]
+   finale [2, 329]
+   interior [6, 1253]
+   player [9, 1109]
+   player/hints [30, 2237]
+   resistance [20, 4899]
+   routes [25, 4905]
+   run [15, 1320]
+   telemetry [20, 2194]
+   ui [34, 3079]
+   visuals [9, 763]
+   world [37, 3468]
+by engine base
+   RefCounted [539, 60861]
+   Node [38, 10871]
+   Node2D [48, 9336]
+   StaticBody2D [1, 1497]
+   CanvasLayer [12, 1187]
+   Control [5, 754]
+   CharacterBody2D [1, 639]
+   Button [1, 187]
+   SubViewport [2, 170]
+   RichTextLabel [1, 47]
+RING 103 lines 14891
+    city 11 ChalkMarks:63 CityFixtures:165 CityGenerator:1194 CityMap:1060 GarbageSacks:278 StreetFixturePlan:179 StreetLayout:55 StreetSpots:158 StreetTrees:178 TakenGround:76 TrafficSignals:97
+    crowd 1 CrowdLanes:85
+    events/model 37 BodyStance:292 CalmAreas:42 DawnContext:189 DayEvents:40 DayLocations:206 DayReach:250 DayUnits:165 DrawnBoxes:28 EventPlan:417 EventScheduler:173 Location:84 LocationFit:42 LocationGround:22 LocationOffer:14 MarbleDraw:21 MarbleDrawJob:330 MastSites:157 PlacementUnit:66 PlanBoxes:74 PlanBuilder:150 RoadblockGround:16 RoadblockPhase:85 RoadsToAFront:154 RoomAsk:69 RoutePieceAsk:31 RowGround:245 RuledLocationGround:213 ScriptedPhase:40 StreetInvalidation:142 StreetLocations:49 StreetRule:25 UnitBags:5 UnitDraw:188 UnitFills:73 UnitRoom:45 WalkGround:308 WholeWalkBag:7
+    events/model/dawn_phases 16 DawnAmbient:97 DawnCalmKeptClean:26 DawnDraw:47 DawnLesson:14 DawnMasts:79 DawnMoments:32 DawnOneShots:14 DawnPhase:4 DawnRoadblockCount:31 DawnRoadblocks:19 DawnScars:15 DawnScripted:32 DawnSpoilers:220 DawnTutorial:71 DawnWallBodies:6 RuledRoadblockGround:92
+    events/model/street_rules 18 DoorClearanceRule:28 FixtureGroundRule:26 InViewRule:78 KeptRoadRule:20 MainRoadOpenRule:12 OneNoticeRule:20 OneSidewalkOpenRule:79 PacingOpeningRule:43 ParkGroundRule:36 QuietGroundRule:15 RouteGroundRule:43 RouteLineGround:467 RouteLineRule:18 RouteSidewalkRule:200 SharedGroundRule:84 UnusedCalmRule:15 WalkOpenRule:9 WayAcrossRule:18
+    routes 19 ArchwayTintEnd:90 CalmEdge:244 ClosureDraw:50 ClosurePlanner:302 Corridor:104 FireStreets:66 NarrowTargetPool:27 ParkClosure:90 ReachabilityFlood:35 ReachabilityGrid:149 RegionPlan:39 RegionPlanner:415 RoadClosure:102 RoadDugUp:78 RouteSource:22 RouteTree:869 SealPlanner:1049 TutorialRoute:730 TutorialWalks:17
+    world 1 WorldMap:358
+RING 79 lines 16613
+    city 1 PosterWalls:358
+    events/simulation 26 ChargeRecord:48 CheckpointController:322 DayPlanner:153 EncounterWatch:151 EventBody:107 EventDirector:939 EventExcitement:101 EventFootprints:208 EventInstance:1249 EventManager:520 EventReports:72 EventSources:44 EventSpawner:255 EventStreaming:285 EventSurroundings:150 EventWorld:98 EventsAhead:561 PendingWarning:266 PlacementPictures:62 RoadToAStop:83 SetOffWatch:68 ShotEvents:107 SitingMaker:34 WalkSiting:303 WarningBoard:117 WayOn:373
+    events/simulation/behaviours 20 EventBarrierPost:112 EventBehaviour:15 EventBehaviours:132 EventBump:114 EventCarDriving:320 EventDeparture:226 EventDoorQueue:84 EventFlock:164 EventGrab:116 EventHold:25 EventInvestigation:93 EventNoticeRun:38 EventOfficer:84 EventPursuit:201 EventRouteWalk:197 EventSeenWarning:40 EventSetOffRun:10 EventTrail:57 EventUnreachable:40 RoadblockFarGuard:78
+    events/simulation/views 25 BoomLook:63 BuildingFire:213 ChargingDogLook:78 CheckpointLook:27 CrashLook:111 DogLook:9 DogWalkerLook:74 EventDrawer:57 EventLook:446 EventLooks:56 EventPictures:719 EventVehicleLook:223 FigureLook:279 FireLook:97 FlockLook:58 HeldPasserByLook:33 LeafBlowerLook:52 LooseDogLook:48 PursuerLook:53 PursuerPose:17 RankLook:89 RoadblockLook:337 SidewalkFillingLook:31 SpreadLook:217 StreetLoopLook:64
+    resistance 7 ContactPoint:117 CordonRibbon:129 CordonStringer:101 ParkCordon:1124 RaidVans:31 ResistanceDirector:2082 ResistanceHappenings:398
+RING 20 lines 5184
+    crowd 20 AgentLook:53 CarLook:121 CarOverALine:126 CarStrategy:801 Crowd:1058 CrowdAgent:198 CrowdExcitement:121 CrowdSources:32 GapInTheTraffic:88 LaneMover:1015 LanePlaces:61 LaneRun:36 LaneStrategy:159 PanTimetable:149 PeopleOnTheRoad:85 WaitAtTheCurb:287 WalkOver:45 WalkerDoorHold:51 WalkerLook:73 WalkerStrategy:625
+RING 12 lines 1119
+    city 8 FixtureSprite:55 LampLight:28 ParkFigure:89 ParkKit:43 ParkPeople:204 ParkPersonClock:170 ParkPersonLook:187 ParkThing:139
+    world 4 DrawLayer:61 GroundShadow:83 WorldContext:34 WorldLayers:26
+RING 11 lines 3528
+    day 1 DaySpec:277
+    events/data 6 EventCatalogue:1109 EventDef:1036 EventDraft:279 SidewalkFilling:157 SidewalkStance:97 StreetLoop:103
+    events/data/parts 4 Aftermath:35 BodySpec:318 DaySwitch:17 LookSpec:100
+RING 6 lines 880
+     4 Field:14 GroundShape:280 TileGrid:53 VehicleFootprint:128
+    autoload 1 Tuning:279
+    events/data/parts 1 PursuitSpec:126
+RING 5 lines 2710
+    city 2 RecipeCityBuilder:368 RecipeCityContext:344
+    dev 3 SceneRecipe:299 SceneRecipeDraft:259 SceneRecipeRuntime:1440
+RING 3 lines 1451
+    city 3 City:1294 CityDressing:42 CityFronts:115
+RING 2 lines 321
+    city 2 CitySizes:158 StreetSection:163
+RING 2 lines 196
+    city 2 Fixture:71 FixtureKinds:125
+RING 2 lines 163
+     2 VehicleThere:140 VehicleTouch:23
+RING 2 lines 237
+    run 2 RunCalendar:152 RunState:85
+RING 2 lines 911
+    player 2 Baby:272 Stroller:639
+RING 2 lines 419
+    city 2 HouseFront:172 PublicFront:247
+RING 2 lines 176
+    city 2 BuildingShadows:155 ShadowDrawer:21
+RING 2 lines 170
+    city 2 SeaWallWater:96 SouthWaterTile:74
+RING 2 lines 1516
+    city 2 Building:1497 RoofDrawer:19
+RING 2 lines 356
+    world 2 ChaseWay:122 Navigator:234
+RING 2 lines 614
+    interior 2 InteriorMap:195 InteriorMapPlan:419
+RING 2 lines 466
+    ui 2 HelpText:47 TouchControls:419
+RING 2 lines 316
+    telemetry 2 FrameLedger:289 FrameRecord:27
+RING 2 lines 304
+    player/hints 2 HerWay:106 SeenThings:198

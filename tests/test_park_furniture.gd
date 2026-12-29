@@ -91,19 +91,25 @@ func _test_she_has_her_way_past_everything_solid(t: TestRunner, size: Vector2i, 
 			var round_it := foot.grow(ParkLayout.HER_WAY)
 			var others := solids.filter(func(other: ParkFurniture.Standing) -> bool:
 				return other != thing and other.foot().intersects(round_it) and not _are_one(thing, other) and not _are_one(other, thing))
-			if not layout.lawn().encloses(round_it) or not others.is_empty():
+			# Past the park's edge the ground goes on, and trees stand near it.
+			if not layout.lawn().encloses(foot if thing is ParkFurniture.Planted else round_it) or not others.is_empty():
 				tight.append("%d: %s at %s" % [number, thing.thing(), thing.at()])
 			if thing.at() == layout.paths().meets() or parks[number].pieces().has(thing):
 				continue
 			if not layout.is_clear(foot) or parks[number].is_on_the_open_lawn(foot):
 				tight.append("%d: %s at %s on a path or the lawn" % [number, thing.thing(), thing.at()])
 	t.check(tight.is_empty(), "she has her way past everything solid in a park of %s (not %s)" % [size, tight.slice(0, 4)])
-	t.check(kinds.has_all([&"bench", &"fountain", &"statue", &"round_bed", ParkFurniture.BIN]),
+	# Which trees a handful of parks have is chance; that there are trunks among what was asked is not.
+	t.check(kinds.has_all([&"bench", &"fountain", &"statue", &"round_bed", ParkFurniture.BIN])
+			and ParkThings.TREES.any(func(tree: StringName) -> bool: return kinds.has(tree)),
 			"of every kind (%s)" % [kinds.keys()])
 
 ## Whether `can` is the trash can that stands at the end of `bench`.
 func _are_one(can: ParkFurniture.Standing, bench: ParkFurniture.Standing) -> bool:
 	return can.thing() == ParkFurniture.BIN and bench is ParkFurniture.Bench and bench.walked_round().encloses(can.foot())
+
+func _but_the_trees(park: ParkFurniture) -> Array[ParkFurniture.Standing]:
+	return park.solids().filter(func(thing: ParkFurniture.Standing) -> bool: return not thing is ParkFurniture.Planted)
 
 func _of(park: ParkFurniture, thing: StringName) -> Array[ParkFurniture.Standing]:
 	return park.others().filter(func(one: ParkFurniture.Standing) -> bool: return one.thing() == thing)
@@ -177,7 +183,7 @@ func _test_beds_and_lamps_stand_beside_the_paths(t: TestRunner, size: Vector2i, 
 				wrong.append("%d: a lamp at %s" % [number, lamp.at()])
 			var lantern := Rect2(lamp.drawn().position, Vector2(lamp.drawn().size.x, 24.0))
 			if lantern.intersects(layout.play_ground()) \
-					or park.solids().any(func(thing: ParkFurniture.Standing) -> bool: return thing.drawn().intersects(lantern)):
+					or _but_the_trees(park).any(func(thing: ParkFurniture.Standing) -> bool: return thing.drawn().intersects(lantern)):
 				wrong.append("%d: the lantern at %s lies over something" % [number, lamp.at()])
 			if here.any(func(other: ParkFurniture.Standing) -> bool: return other != lamp and other.at().distance_to(lamp.at()) < 190.0):
 				wrong.append("%d: two lamps close together at %s" % [number, lamp.at()])
@@ -211,7 +217,7 @@ func _test_the_trees_hide_nothing_and_are_no_more_than_before(t: TestRunner, siz
 	for number in parks.size():
 		var layout := _layout(size, number)
 		var trees := parks[number].trees()
-		var solids := parks[number].solids()
+		var solids := _but_the_trees(parks[number])
 		if trees.is_empty() or trees.size() > roundi(10.0 * SIZES[size]):
 			wrong.append("%d has %d" % [number, trees.size()])
 		for tree in trees:
@@ -267,9 +273,9 @@ func _test_a_crown_hides_who_stands_behind_it(t: TestRunner, size: Vector2i, par
 		var nearest := -INF
 		for tree in parks[number].trees():
 			nearest = maxf(nearest, tree.at().y)
-			var behind := tree.at() + Vector2(0.0, tree.drawn().size.y * -0.6 if tree.kind() != &"bush" else -6.0)
+			var behind := tree.at() + Vector2(0.0, tree.drawn().size.y * -0.6 if tree.thing() != &"bush" else -6.0)
 			if parks[number].share_hidden(behind, small) < 1.0:
-				wrong.append("%d shows who is behind the %s at %s" % [number, tree.kind(), tree.at()])
+				wrong.append("%d shows who is behind the %s at %s" % [number, tree.thing(), tree.at()])
 		for tree in parks[number].trees():
 			if parks[number].share_hidden(Vector2(tree.at().x, nearest), small) > 0.0:
 				wrong.append("%d hides who stands before every tree" % number)

@@ -1,0 +1,10 @@
+/target/
+
+# The old game's answers about the city's kits, line by line: large, made again by recordings/rows/kits.gd,
+# and compared where it is there.
+/recordings/rows/kits.txt
+
+# The old game's answers about every event's life, made again by recordings/an-event/ask.sh large.
+/crates/an-event/tests/old_game/large.txt
+/crates/an-event/tests/old_game/drives-large.txt
+/crates/an-event/tests/old_game/chases-large.txt

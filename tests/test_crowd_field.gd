@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 		return
 	var map: CityMap = built.map
 	_test_the_crowd_enters_at_the_ends(t, map)
+	_test_nobody_goes_on_by_a_plan_where_a_street_ends(t, map)
 
 func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 	var field := CrowdField.new(map, Vector2.ZERO)
@@ -52,3 +53,38 @@ func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 	t.check(field.has_stretch() and field.looking_at() == looking
 			and field.centre_point() != looking,
 			"the field stays over the whole stretch while the camera moves")
+
+## **Nobody walks off the end of a stretch by a plan** (`LanePlan`), which knows of no such end: whoever is on one as the
+## field becomes the stretch takes a whole step next, and none is laid from then on.
+func _test_nobody_goes_on_by_a_plan_where_a_street_ends(t: TestRunner, map: CityMap) -> void:
+	var world := WorldContext.new()
+	t.add_child(world)
+	var crowd := Crowd.new()
+	world.add_child(crowd)
+	crowd.equip(ElsewhereView.new(), CrowdTiming.new(), null)
+	crowd.setup(Shipped.rows(), world, map, TrafficSignals.new(map), DayStreets.new())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	crowd.start_day(1, rng, map.world_size() * 0.5)
+	var on_a_plan := func() -> int:
+		return crowd.agents().filter(func(agent: CrowdAgent) -> bool: return agent.is_on_a_plan()).size()
+	for _tick in 30:
+		crowd.step(1.0 / 60.0)
+	var before: int = on_a_plan.call()
+	crowd.use_stretch()
+	var after: int = on_a_plan.call()
+	for _tick in 30:
+		crowd.step(1.0 / 60.0)
+		after += on_a_plan.call() as int
+	t.check(before > 0 and after == 0, "on a stretch nobody goes on by a plan (%d did before it was one, %d after)" % [before, after])
+	world.free()
+
+## A picture that shows none of the city.
+class ElsewhereView extends CrowdView:
+	## Overrides CrowdView.drawn_box.
+	func drawn_box() -> Rect2:
+		return Rect2(-5000.0, -5000.0, 640.0, 360.0)
+
+	## Overrides CrowdView.camera_square.
+	func camera_square() -> Rect2:
+		return drawn_box()

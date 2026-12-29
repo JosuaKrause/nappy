@@ -118,13 +118,6 @@ func casting_no_shadow() -> LookSpec:
 	spec._casts_a_shadow = false
 	return spec
 
-## The same look with a shadow put down under its body: a copy of a row that casts none, drawn where
-## its shadow is wanted.
-func casting_a_shadow() -> LookSpec:
-	var spec := _copy()
-	spec._casts_a_shadow = true
-	return spec
-
 ## The same look drawing something it trails up to `reach` px behind its body.
 func trailing(reach: float) -> LookSpec:
 	var spec := _copy()

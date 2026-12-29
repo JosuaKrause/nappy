@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "name": "The unmarked van's man takes a passer-by",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    3700,
+    3930
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true
+  },
+  "route_bag": {
+   "marbles": [
+    "abduction"
+   ],
+   "first_after": 0.5
+  }
+ },
+ "playback": {
+  "walk": "1w20p",
+  "duration": 9.0,
+  "capture_at": 4,
+  "observations": []
+ }
+}

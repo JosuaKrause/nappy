@@ -25,9 +25,21 @@ const ARMY_FROM_DAY := 13
 ## Seconds each picture of a boom stands while its arm goes up or comes down.
 const BOOM_STEP_SECONDS := 0.05
 
-## Where a boom's picture on a street running across is cut in two, in px below the middle of the road: above it stand the
-## cabinet at the upper curb and the arm that turns on it, below it the fork at the lower curb and the two signs.
-const BOOM_CUT := 3.0
+## Where a boom's picture on a street running across is cut in three, in px below the middle of the road: above the first cut
+## stand the cabinet at the upper curb, the signal beside it and the arm that turns on it, once it is up; between the two hangs the
+## lowered arm over the upper lane; below the second lie the arm's end and the fork it rests in at the lower curb.
+const BOOM_CUTS: Array[float] = [-45.0, 3.0]
+
+## The upper left corner, from the middle of the road, of what stands before the booth in a boom's picture on a street running up:
+## the cabinet, the short arm and the counterweight it carries, with whatever else of the picture lies right of it and below.
+const BOOM_FOOT := Vector2(63.0, -26.0)
+
+## How far below the middle of the road that part stands, in px, where the weight's ground ends toward the viewer; and the arm
+## itself, over the road and before the railings beside either booth. **The booth's guard is drawn with his booth, so this part goes
+## over him wherever the two meet**, though he stands nearer: the weight ends short of him in every picture
+## (`tests/test_barrier_kit.gd`).
+const BOOM_FOOT_STANDS := 14.0
+const BOOM_ARM_STANDS := 1.0
 
 ## Seconds a booth's door stands open for the guard who comes out of it.
 const DOOR_OPEN_SECONDS := 0.7
@@ -69,25 +81,24 @@ class Picture extends RefCounted:
 
 
 static var _pieces: Dictionary[StringName, Picture] = {
-	&"police_sidewalk_up": Picture.new("police_sidewalk_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
-	&"police_sidewalk_beyond_up": Picture.new("police_sidewalk_beyond_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
-	&"police_road_up": Picture.new("police_road_up", Vector2(66.0, 62.0), Vector2(80.0, 19.0)),
-	&"police_road_open_up": Picture.new("police_road_open_up", Vector2(66.0, 33.0), Vector2(80.0, 9.0)),
-	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 33.0), Vector2(48.0, 9.0)),
-	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
-	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
+	&"police_sidewalk_up": Picture.new("police_sidewalk_up", Vector2(42.0, 25.0), Vector2(55.0, 10.0)),
+	&"police_sidewalk_beyond_up": Picture.new("police_sidewalk_beyond_up", Vector2(42.0, 25.0), Vector2(55.0, 10.0)),
+	&"police_road_up": Picture.new("police_road_up", Vector2(66.0, 62.0), Vector2(79.0, 19.0)),
+	&"police_road_open_up": Picture.new("police_road_open_up", Vector2(66.0, 25.0), Vector2(79.0, 10.0)),
+	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 25.0), Vector2(47.0, 10.0)),
+	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(14.0, 59.0), Vector2(20.0, 38.0)),
+	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(14.0, 59.0), Vector2(20.0, 38.0)),
 	&"police_road_across": Picture.new("police_road_across", Vector2(42.0, 85.0), Vector2(75.0, 50.0)),
-	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(13.0, 71.0), Vector2(24.0, 50.0)),
-	&"police_alley_across": Picture.new("police_alley_across", Vector2(13.0, 55.0), Vector2(24.0, 34.0)),
-	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 42.0), Vector2(64.0, 23.0)),
-	&"army_road_up": Picture.new("army_road_up", Vector2(66.0, 67.0), Vector2(88.0, 23.0)),
-	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(66.0, 41.0), Vector2(88.0, 23.0)),
-	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 41.0), Vector2(56.0, 23.0)),
-	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_road_across": Picture.new("army_road_across", Vector2(45.0, 85.0), Vector2(81.0, 50.0)),
-	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(29.0, 72.0), Vector2(34.0, 50.0)),
-	&"army_alley_across": Picture.new("army_alley_across", Vector2(29.0, 69.0), Vector2(34.0, 34.0)),
+	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(14.0, 71.0), Vector2(21.0, 50.0)),
+	&"police_alley_across": Picture.new("police_alley_across", Vector2(14.0, 55.0), Vector2(20.0, 34.0)),
+	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 63.0), Vector2(78.0, 8.0)),
+	&"army_road_up": Picture.new("army_road_up", Vector2(66.0, 63.0), Vector2(102.0, 8.0)),
+	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(66.0, 63.0), Vector2(102.0, 8.0)),
+	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 63.0), Vector2(70.0, 8.0)),
+	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(12.0, 92.0), Vector2(47.0, 38.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(45.0, 104.0), Vector2(81.0, 50.0)),
+	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(12.0, 104.0), Vector2(47.0, 50.0)),
+	&"army_alley_across": Picture.new("army_alley_across", Vector2(12.0, 88.0), Vector2(47.0, 34.0)),
 }
 
 ## The booth on each of the four sidewalks, shut. The upper one and the two of a street running up show their front, and
@@ -109,20 +120,20 @@ static var _booths_open: Dictionary[SidewalkFilling.Place, Picture] = {
 ## The boom from lowered to raised, over the road of a street running up the screen (`true`) and across it.
 static var _booms: Dictionary[bool, Array] = {
 	true: [
-		Picture.new("boom_up_0", Vector2(77.0, 35.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_1", Vector2(77.0, 50.0), Vector2(100.0, 9.0)),
-		Picture.new("boom_up_2", Vector2(77.0, 87.0), Vector2(102.0, 9.0)),
-		Picture.new("boom_up_3", Vector2(77.0, 114.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_4", Vector2(77.0, 126.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_5", Vector2(77.0, 128.0), Vector2(90.0, 9.0)),
+		Picture.new("boom_up_0", Vector2(75.0, 57.0), Vector2(90.0, 17.0)),
+		Picture.new("boom_up_1", Vector2(75.0, 57.0), Vector2(101.0, 17.0)),
+		Picture.new("boom_up_2", Vector2(75.0, 91.0), Vector2(102.0, 17.0)),
+		Picture.new("boom_up_3", Vector2(75.0, 118.0), Vector2(89.0, 17.0)),
+		Picture.new("boom_up_4", Vector2(75.0, 130.0), Vector2(89.0, 17.0)),
+		Picture.new("boom_up_5", Vector2(75.0, 132.0), Vector2(89.0, 17.0)),
 	],
 	false: [
-		Picture.new("boom_across_0", Vector2(34.0, 86.0), Vector2(59.0, 57.0)),
-		Picture.new("boom_across_1", Vector2(34.0, 84.0), Vector2(59.0, 57.0)),
-		Picture.new("boom_across_2", Vector2(34.0, 83.0), Vector2(66.0, 57.0)),
-		Picture.new("boom_across_3", Vector2(34.0, 127.0), Vector2(86.0, 57.0)),
-		Picture.new("boom_across_4", Vector2(34.0, 170.0), Vector2(95.0, 57.0)),
-		Picture.new("boom_across_5", Vector2(34.0, 186.0), Vector2(96.0, 57.0)),
+		Picture.new("boom_across_0", Vector2(20.0, 99.0), Vector2(45.0, 66.0)),
+		Picture.new("boom_across_1", Vector2(20.0, 99.0), Vector2(45.0, 66.0)),
+		Picture.new("boom_across_2", Vector2(20.0, 99.0), Vector2(67.0, 66.0)),
+		Picture.new("boom_across_3", Vector2(20.0, 128.0), Vector2(87.0, 66.0)),
+		Picture.new("boom_across_4", Vector2(20.0, 172.0), Vector2(96.0, 66.0)),
+		Picture.new("boom_across_5", Vector2(20.0, 188.0), Vector2(98.0, 66.0)),
 	],
 }
 
@@ -132,12 +143,8 @@ static func force_on(day: int) -> Force:
 	return Force.ARMY if day >= ARMY_FROM_DAY else Force.POLICE
 
 
-## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one, but
-## `men_beside_it` on a street running across: there the wire on the ground leaves their places free, as it does beside its
-## other pieces wherever a man may stand.
-static func piece(force: Force, of_it: Piece, runs_up: bool, men_beside_it := false) -> Picture:
-	if force == Force.ARMY and men_beside_it and not runs_up and of_it in [Piece.SIDEWALK, Piece.SIDEWALK_BEYOND]:
-		return _pieces[&"army_sidewalk_manned_across"]
+## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one.
+static func piece(force: Force, of_it: Piece, runs_up: bool) -> Picture:
 	var whose := "police" if force == Force.POLICE else "army"
 	var part := "road"
 	match of_it:

@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # plaid-stork — The mail truck drives in the traffic, and stands at a mailbox · filed 2026-12-19
 

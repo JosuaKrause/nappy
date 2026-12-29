@@ -277,6 +277,9 @@ class CommandTests(unittest.TestCase):
             result = self.run_tool(str(ruled))
             self.assertEqual(result.returncode, 2)
             self.assertIn("rulers picture", result.stderr)
+            ruled = Path(scratch) / "a@3x-rulers.webp"
+            sprite().save(ruled)
+            self.assertIn("rulers picture", self.run_tool(str(ruled)).stderr)
 
     def test_an_abbreviated_flag_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:

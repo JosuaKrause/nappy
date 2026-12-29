@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # bouncy-gecko — A headless test run drops the engine's frame sleep, if it pays · filed 2026-11-17
 

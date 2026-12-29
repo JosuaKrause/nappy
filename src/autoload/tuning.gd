@@ -923,9 +923,10 @@ const AHEAD_MIN_SPEED := 40.0
 const RUN_TAUGHT_DAY := 3
 
 ## **How many times a lesson's thought bubble shows in a run**, then never again: "only a few times
-## for each new lesson" (curly-moose #819). A lost attempt gives its shows back. The bubble that
-## points her back to day 1's tutorial route is the one exception and shows every time
-## (gentle-owl #1253). *Proposed, not asked for:* three.
+## for each new lesson" (curly-moose #819). A lost attempt gives its shows back, but for the walk home's
+## one show (`HintWatcher.stays_through_a_lost_day()`). Two bubbles have a number of their own: the one
+## that points her back to day 1's tutorial route shows every time (gentle-owl #1253), and the walk home's
+## once in a run (inbox #2853 in spotted-squirrel). *Proposed, not asked for:* three.
 const HINT_SHOWS_PER_LESSON := 3
 
 ## How long a pursuer keeps coming once it turns lethal, before it gives up on her: **a long cap,

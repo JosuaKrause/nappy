@@ -98,8 +98,8 @@ func _hidden(park: ParkFurniture, at: Vector2) -> float:
 		for x in int(FIGURE.x):
 			var point := at + Vector2(x - FIGURE.x * 0.5, y - FIGURE.y)
 			for tree in park.trees():
-				var on := Vector2i((point - tree.at() + ParkThings.ground(ParkThings.picture(tree.kind()))).floor())
-				var picture := _pictures[tree.kind()]
+				var on := Vector2i((point - tree.at() + ParkThings.ground(ParkThings.picture(tree.thing()))).floor())
+				var picture := _pictures[tree.thing()]
 				if tree.at().y > at.y and Rect2i(Vector2i.ZERO, picture.get_size()).has_point(on) and picture.get_pixelv(on).a > 0.5:
 					covered += 1
 					break

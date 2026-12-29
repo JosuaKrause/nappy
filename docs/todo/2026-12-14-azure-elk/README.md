@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # azure-elk — The timings and the noise scale with the city · filed 2026-12-14
 

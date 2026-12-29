@@ -191,6 +191,11 @@ if [[ -e "$work_dir/measured-command-ran" ]]; then
     echo "FAIL measure-disk-peak.sh ran its command on invalid arguments" >&2
     failures=$((failures + 1))
 fi
+assert_exit "check-web-engine.sh --help" zero ./tools/check-web-engine.sh --help
+assert_exit "check-web-engine.sh -h" zero ./tools/check-web-engine.sh -h
+assert_exit "check-web-engine.sh unknown" nonzero ./tools/check-web-engine.sh --not-a-flag
+assert_exit "check-web-engine.sh missing value" nonzero ./tools/check-web-engine.sh --browser
+assert_exit "check-web-engine.sh without a browser" nonzero ./tools/check-web-engine.sh --output "$work_dir/engine-check"
 assert_exit "browser-check.mjs help" zero node ./tools/web-template/browser-check.mjs --help
 assert_exit "browser-check.mjs unknown" nonzero node ./tools/web-template/browser-check.mjs --not-a-flag
 assert_exit "browser-check.mjs missing value" nonzero node ./tools/web-template/browser-check.mjs --export
@@ -227,7 +232,7 @@ fi
 template_repo="$work_dir/template-repo"
 mkdir -p "$template_repo/tools/web-template"
 cp tools/build-web-template.sh "$template_repo/tools/"
-cp tools/web-template/profile.args tools/web-template/pins.env "$template_repo/tools/web-template/"
+cp -R tools/web-template/profile.args tools/web-template/pins.env tools/web-template/patches "$template_repo/tools/web-template/"
 template_key="$("$template_repo/tools/build-web-template.sh" --key)"
 checks=$(( checks + 1 ))
 if [[ -e "$template_repo/build" ]] || "$template_repo/tools/build-web-template.sh" --verify >/dev/null 2>&1; then
@@ -323,6 +328,15 @@ assert_exit "update-pr.sh --help" zero ./tools/update-pr.sh --help
 assert_exit "update-pr.sh -h"     zero ./tools/update-pr.sh -h
 assert_exit "await-merge.sh --help" zero ./tools/await-merge.sh --help
 assert_exit "await-merge.sh -h"     zero ./tools/await-merge.sh -h
+assert_exit "request-ci.sh --help" zero ./tools/request-ci.sh --help
+assert_exit "request-ci.sh -h"     zero ./tools/request-ci.sh -h
+assert_exit "ci-local.sh --help" zero ./tools/ci-local.sh --help
+assert_exit "ci-local.sh -h"     zero ./tools/ci-local.sh -h
+assert_exit "game.sh --help" zero ./tools/game.sh --help
+assert_exit "game.sh -h"     zero ./tools/game.sh -h
+assert_exit "record.sh --help" zero ./game/recordings/steps/record.sh --help
+assert_exit "record.sh -h"     zero ./game/recordings/steps/record.sh -h
+assert_exit "test_runner_fixtures.sh --help" zero ./tools/test_runner_fixtures.sh --help
 assert_exit "land-prs.sh --help" zero ./tools/land-prs.sh --help
 assert_exit "land-prs.sh -h"     zero ./tools/land-prs.sh -h
 assert_exit "new-name.sh --help" zero ./tools/new-name.sh --help
@@ -386,7 +400,7 @@ assert_exit "sound-lab.sh (bad port)" nonzero ./tools/sound-lab.sh notaport
 assert_exit "release.sh --bogus"      nonzero ./tools/release.sh --bogus
 assert_exit "release.sh rc minor (no candidate tag is cut)" nonzero ./tools/release.sh rc minor
 assert_exit "run.sh --bogus"          nonzero ./tools/run.sh --bogus
-assert_exit "shot.sh --bogus"         nonzero ./tools/shot.sh "$work_dir/shot-out.png" 1 --bogus
+assert_exit "shot.sh --bogus"         nonzero ./tools/shot.sh "$work_dir/shot-out.webp" 1 --bogus
 assert_exit "trailer.sh --bogus"      nonzero ./tools/trailer.sh --bogus
 assert_exit "trailer.sh --shot (missing name)" nonzero ./tools/trailer.sh --shot
 assert_exit "trailer.sh --check-load (missing name)" nonzero ./tools/trailer.sh --check-load
@@ -466,12 +480,30 @@ assert_exit "bake-atlases.sh --bogus" nonzero ./tools/bake-atlases.sh --bogus
 # --check and --force mean opposite things about whether anything may be written, so asking for
 # both is a typo rather than a preference, and it is rejected before either happens.
 assert_exit "bake-atlases.sh --check --force" nonzero ./tools/bake-atlases.sh --check --force
+# --without-godot asks cargo and not the engine, and each refusal comes before either is started.
+# What the flags do for that bake is tools/test_bake_atlases.py's, on a tree of its own.
+assert_exit "bake-atlases.sh --without-godot --check --force" nonzero ./tools/bake-atlases.sh --without-godot --check --force
+assert_exit "bake-atlases.sh --without-godot --bogus" nonzero ./tools/bake-atlases.sh --without-godot --bogus
+assert_exit "bake-atlases.sh --without-godot --help" zero ./tools/bake-atlases.sh --without-godot --help
+assert_exit "bake-atlases.sh --test-without-godot --svg" nonzero ./tools/bake-atlases.sh --test-without-godot --svg
 assert_exit "audit-pck.sh --bogus"    nonzero ./tools/audit-pck.sh --bogus
 assert_exit "svg-preview.sh --bogus"  nonzero ./tools/svg-preview.sh --bogus
 assert_exit "svg-preview.sh (no files)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev"
 assert_exit "svg-preview.sh (missing file)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" "$work_dir/none.svg"
 assert_exit "svg-preview.sh (two SVGs of one name)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" art/icon_stroller.svg art/icon_stroller.svg
 assert_exit "svg-preview.sh (zero scale)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" --scale 0 art/icon_stroller.svg
+
+# shot.sh writes WebP, the format of a picture kept as evidence; a PNG is asked for with --png, and the name
+# has to say the same as the switch, so nothing is written under another name.
+assert_exit "shot.sh out.png (no --png)"  nonzero ./tools/shot.sh "$work_dir/shot-format.png" 1
+assert_exit "shot.sh --png out.webp"      nonzero ./tools/shot.sh --png "$work_dir/shot-format.webp" 1
+assert_exit "shot.sh out.jpg"             nonzero ./tools/shot.sh "$work_dir/shot-format.jpg" 1
+assert_exit "shot.sh --png alone"         nonzero ./tools/shot.sh --png
+assert_exit "scene-recipes.sh --png --bogus" nonzero ./tools/scene-recipes.sh --png --bogus
+assert_exit "svg-preview.sh --png (no files)" nonzero ./tools/svg-preview.sh --png --out "$work_dir/prev"
+assert_exit "clip.sh --crop (missing value)"  nonzero ./tools/clip.sh --crop
+assert_exit "clip.sh --crop (not four numbers)" nonzero ./tools/clip.sh --crop 1,2 burst
+assert_exit "clip.sh --mp4 --crop"            nonzero ./tools/clip.sh --mp4 --crop 0,0,8,8 burst
 assert_exit "audit-pck.sh (two packs)" nonzero ./tools/audit-pck.sh one.pck two.pck
 assert_exit "cost-table.sh --bogus"   nonzero ./tools/cost-table.sh --bogus
 assert_exit "prune-merged.sh --bogus" nonzero ./tools/prune-merged.sh --bogus feature/x
@@ -489,6 +521,41 @@ assert_exit "await-merge.sh (no PR)"       nonzero ./tools/await-merge.sh
 assert_exit "await-merge.sh (bad PR)"      nonzero ./tools/await-merge.sh abc
 assert_exit "await-merge.sh --max-poll (no value)" nonzero ./tools/await-merge.sh --max-poll
 assert_exit "await-merge.sh --max-poll (not a number)" nonzero ./tools/await-merge.sh --max-poll x 1
+assert_exit "request-ci.sh --bogus"  nonzero ./tools/request-ci.sh --bogus 1
+assert_exit "request-ci.sh (no PR)"  nonzero ./tools/request-ci.sh
+assert_exit "request-ci.sh (bad PR)" nonzero ./tools/request-ci.sh abc
+assert_exit "game.sh (no command)"      nonzero ./tools/game.sh
+assert_exit "game.sh --bogus"            nonzero ./tools/game.sh --bogus
+assert_exit "game.sh check --bogus"      nonzero ./tools/game.sh check --bogus
+assert_exit "game.sh check (no such crate)" nonzero ./tools/game.sh check nobody
+assert_exit "game.sh check (stray word)" nonzero ./tools/game.sh check her cars
+assert_exit "game.sh test (no crate)"    nonzero ./tools/game.sh test
+assert_exit "game.sh page (stray word)"  nonzero ./tools/game.sh page her
+# What follows `steps` is the program's own to refuse, which its tests hold (crates/runner-and-comparer, cli/tests.rs).
+assert_exit "record.sh (no word)" nonzero ./game/recordings/steps/record.sh
+assert_exit "record.sh (--bogus)" nonzero ./game/recordings/steps/record.sh --bogus
+assert_exit "record.sh (no walk)" nonzero ./game/recordings/steps/record.sh out.walk
+assert_exit "record.sh (no dev flags)" nonzero ./game/recordings/steps/record.sh out.walk day --steps 3 --
+assert_exit "record.sh (unknown dev flag)" nonzero ./game/recordings/steps/record.sh out.walk day -- --bogus
+assert_exit "record.sh (steps no number)" nonzero ./game/recordings/steps/record.sh out.walk day --steps x -- --seed 1
+assert_exit "record.sh (whole backward)" nonzero ./game/recordings/steps/record.sh out.walk day --whole 5-3 -- --seed 1
+assert_exit "record.sh (of alone)" nonzero ./game/recordings/steps/record.sh out.walk day --of 9 -- --seed 1
+assert_exit "record.sh (no such folder)" nonzero ./game/recordings/steps/record.sh no-such-folder/out.walk day -- --seed 1
+assert_exit "record.sh (small, stray word)" nonzero ./game/recordings/steps/record.sh small a b
+assert_exit "record.sh (alone, no walk)" nonzero ./game/recordings/steps/record.sh alone
+assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
+# What follows `scenes` is its program's to refuse as well (crates/scene-recipes, cli/tests.rs).
+assert_exit "game.sh costs (no file)"    nonzero ./tools/game.sh costs
+assert_exit "game.sh placements (not a number)" nonzero ./tools/game.sh placements many
+assert_exit "game.sh placements (no city)" nonzero ./tools/game.sh placements 0
+assert_exit "game.sh placements (stray word)" nonzero ./tools/game.sh placements 3 4
+assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
+assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
+assert_exit "ci-local.sh --jobs (no value)" nonzero ./tools/ci-local.sh --jobs
+assert_exit "ci-local.sh --jobs 0"   nonzero ./tools/ci-local.sh --jobs 0
+assert_exit "ci-local.sh --only (unknown part)" nonzero ./tools/ci-local.sh --only gates,everything
+assert_exit "ci-local.sh --browser (no such program)" nonzero ./tools/ci-local.sh --browser /no/such/chrome
+assert_exit "test_runner_fixtures.sh (stray word)" nonzero ./tools/test_runner_fixtures.sh all
 assert_exit "land-prs.sh --bogus"    nonzero ./tools/land-prs.sh --bogus 1
 # With no PR number there is nothing to land, and a non-numeric argument is not a PR number --
 # both are rejected before any gh call, same as a real PR number would trigger one.
@@ -587,13 +654,13 @@ else
     echo "skip run.sh -- --overview (no import cache or no current atlases in this checkout; CI's game job runs it)"
 fi
 if atlases_current; then
-    assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh "$work_dir/shot-sep.png" 1 -- --overview
+    assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh --png "$work_dir/shot-sep.png" 1 -- --overview
 else
     echo "skip shot.sh ... -- --overview (no current atlases in this checkout; CI's game job runs it)"
 fi
 # And only there: a `--` after a flag is not a separator, it is a stray word.
 assert_exit "run.sh --overview -- (late separator)"  nonzero ./tools/run.sh --overview -- --debug
-assert_exit "shot.sh ... --overview -- (late separator)" nonzero ./tools/shot.sh "$work_dir/shot-sep2.png" 1 --overview --
+assert_exit "shot.sh ... --overview -- (late separator)" nonzero ./tools/shot.sh "$work_dir/shot-sep2.webp" 1 --overview --
 
 # A run.sh / shot.sh dev flag missing its required value is the other rejected shape -- checked
 # once each here since lib_dev_flags.sh's own arity handling already has a focused smoke test in
@@ -612,7 +679,7 @@ assert_exit "run.sh --lead-grows (over its range)"     nonzero ./tools/run.sh --
 assert_exit "run.sh --lead-grows (under its range)"    nonzero ./tools/run.sh --lead-grows -1
 assert_exit "run.sh --lead-grows (no number)"          nonzero ./tools/run.sh --lead-grows far
 assert_exit "run.sh --lead-grows (over its range down)" nonzero ./tools/run.sh --lead-grows 80 46
-assert_exit "shot.sh --meters (missing values)" nonzero ./tools/shot.sh "$work_dir/shot-out2.png" 1 --meters 3
+assert_exit "shot.sh --meters (missing values)" nonzero ./tools/shot.sh "$work_dir/shot-out2.webp" 1 --meters 3
 
 # -------------------------------------------- --route + --screenshot: refused, not raced ---
 # M195: RouteRig (src/dev/route_rig.gd) quits the process itself the moment she arrives, which can
@@ -720,7 +787,7 @@ else
 fi
 
 rm -f "$GODOT_MARKER"
-out="$(./tools/shot.sh "$work_dir/shot-route.png" 1 --route mark 2>&1)"
+out="$(./tools/shot.sh "$work_dir/shot-route.webp" 1 --route mark 2>&1)"
 status=$?
 checks=$(( checks + 1 ))
 if [[ $status -eq 0 ]]; then
@@ -755,7 +822,7 @@ assert_exit "test.sh --repeat 0"                 nonzero ./tools/test.sh --repea
 assert_exit "test.sh --repeat (twice)"           nonzero ./tools/test.sh --repeat 1 --repeat 2 crowd
 assert_exit "test.sh --record-costs --repeat"    nonzero ./tools/test.sh --record-costs --repeat 2
 
-if [[ -e "$work_dir/shot-out.png" || -e "$work_dir/shot-out2.png" ]]; then
+if [[ -e "$work_dir/shot-out.webp" || -e "$work_dir/shot-out2.webp" ]]; then
     echo "FAIL: a rejected shot.sh run wrote its output file anyway" >&2
     failures=$(( failures + 1 ))
 fi
@@ -801,6 +868,18 @@ fi
 
 checks=$(( checks + 1 ))
 cp scene-recipes/trailer-birds.json "$work_dir/relative.json"
+cp scene-recipes/trailer-birds.json "$work_dir/second.json"
+two_output="$(GODOT="$GODOT_STUB" "$root/tools/scene-recipes.sh" --recipe "$work_dir/relative.json" \
+    --recipe "$work_dir/second.json" --output "$work_dir/two" 2>&1)"
+two_status=$?
+if [[ "$two_status" -ne 0 && "$two_output" == *"2 of 2 scenes failed: relative second"* ]]; then
+    echo "ok   scene-recipes plays the next scene after a failed one and names them all"
+else
+    echo "FAIL scene-recipes after a failed scene ($two_status): $two_output" >&2
+    failures=$(( failures + 1 ))
+fi
+
+checks=$(( checks + 1 ))
 relative_output="$(cd "$work_dir" && GODOT="$GODOT_STUB" "$root/tools/scene-recipes.sh" --recipe relative.json --output captures 2>&1)"
 if [[ "$relative_output" == *"scene assertions failed:"*"relative.json"*"log:"* ]] \
     && grep -qF "$work_dir/relative.json" "$GODOT_ARGS"; then
@@ -844,10 +923,44 @@ fi
 exit 0
 EOF
 chmod +x "$recipe_stub"
+# The default path: the game's PNG goes to a scratch file and the converter makes the named WebP from it. The
+# converter itself is tools/test_evidence_picture.py's; here a stand-in for uv records what it is handed.
+fake_uv="$work_dir/fake-uv"
+mkdir -p "$fake_uv"
+cat > "$fake_uv/uv" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" > "$NAPPY_FAKE_UV_ARGS"
+: > "${@: -1}"
+EOF
+chmod +x "$fake_uv/uv"
+export NAPPY_FAKE_UV_ARGS="$work_dir/fake-uv-args"
+checks=$(( checks + 1 ))
+rm -f "$NAPPY_FAKE_UV_ARGS" "$work_dir/wired.webp"
+if PATH="$fake_uv:$PATH" "$recipe_project/tools/shot.sh" "$work_dir/wired.webp" 1 >"$work_dir/wired.log" 2>&1 \
+        && grep -q '/tools/evidence_picture.py$' "$NAPPY_FAKE_UV_ARGS" \
+        && grep -q '/nappy-shot\..*/shot.png$' "$NAPPY_FAKE_UV_ARGS" \
+        && grep -qx "$work_dir/wired.webp" "$NAPPY_FAKE_UV_ARGS" \
+        && [[ ! -e "$(grep '/shot.png$' "$NAPPY_FAKE_UV_ARGS")" ]]; then
+    echo "ok   shot.sh converts the game's PNG into the named WebP and removes the scratch file"
+else
+    echo "FAIL shot.sh did not hand its PNG to the WebP writer" >&2
+    cat "$work_dir/wired.log" >&2
+    failures=$(( failures + 1 ))
+fi
+checks=$(( checks + 1 ))
+rm -f "$NAPPY_FAKE_UV_ARGS"
+if PATH="$fake_uv:$PATH" "$recipe_project/tools/shot.sh" --png "$work_dir/wired.png" 1 >"$work_dir/wired.log" 2>&1 \
+        && [[ -f "$work_dir/wired.png" && ! -e "$NAPPY_FAKE_UV_ARGS" ]]; then
+    echo "ok   shot.sh --png keeps the game's PNG and converts nothing"
+else
+    echo "FAIL shot.sh --png" >&2
+    cat "$work_dir/wired.log" >&2
+    failures=$(( failures + 1 ))
+fi
 for diagnostic in 'ERROR: denied' 'SCRIPT ERROR: failed' 'Parse Error: invalid'; do
     for action_path in action capture; do
         checks=$((checks + 1))
-        if NAPPY_RECIPE_TEST_ERROR="$diagnostic" NAPPY_RECIPE_TEST_PATH="$action_path" \
+        if PATH="$fake_uv:$PATH" NAPPY_RECIPE_TEST_ERROR="$diagnostic" NAPPY_RECIPE_TEST_PATH="$action_path" \
                 NAPPY_RECIPE_TEST_LOG="$work_dir/recipe-run.log" GODOT="$recipe_stub" \
                 "$recipe_project/tools/scene-recipes.sh" --recipe "$work_dir/relative.json" \
                 --output "$work_dir/recipe-diagnostic" --screenshots > "$work_dir/diagnostic.log" 2>&1; then
@@ -1242,12 +1355,12 @@ assert_interrupted_reading() {
     fi
 }
 assert_interrupted_reading "shot.sh interrupted in the reading before the run leaves no quiet-machine folder" \
-    "$recipe_project/tools/shot.sh" "$work_dir/quiet.png" 1 --frame-record
+    "$recipe_project/tools/shot.sh" "$work_dir/quiet.webp" 1 --frame-record
 assert_interrupted_reading "run.sh interrupted in the reading before the run leaves no quiet-machine folder" \
     "$recipe_project/tools/run.sh" --walk north --frame-record --after 5
 mkdir -p "$work_dir/inherited-quiet"
 : > "$work_dir/inherited-quiet/kept"
-QUIET_MACHINE_DIR="$work_dir/inherited-quiet" "$recipe_project/tools/shot.sh" "$work_dir/quiet.png" 1 >/dev/null 2>&1
+QUIET_MACHINE_DIR="$work_dir/inherited-quiet" "$recipe_project/tools/shot.sh" "$work_dir/quiet.webp" 1 >/dev/null 2>&1
 check_that "an inherited QUIET_MACHINE_DIR is not removed" '[[ -f "$work_dir/inherited-quiet/kept" ]]'
 
 # ------------------------------------------------ audit-pck.sh reads the artefact, not the tree ---
@@ -1624,28 +1737,6 @@ add_entry 2026-09-03-slow-owl "priority: parked" "slow-owl — Parked"
 printf 'upnext: true\n' >> "$queue_repo/docs/todo/2026-09-03-slow-owl/README.md"
 queue_check_fails "queue.sh --check rejects an upnext below the opening block" "outside the opening block"
 add_entry 2026-09-03-slow-owl "priority: parked" "slow-owl — Parked"
-# The same three for `fable-only:`, the line that says every pull request building one of the
-# entry's items carries the GitHub label; then the line whole, which changes no order and tags the
-# entry's line, after `[up next]` where the entry has both.
-add_entry 2026-09-03-slow-owl "$(printf 'priority: parked\nfable-only: yes')" "slow-owl — Parked"
-queue_check_fails "queue.sh --check rejects a fable-only with any value but true" "\`fable-only:\` takes only"
-add_entry 2026-09-03-slow-owl "$(printf 'priority: parked\nfable-only: true\nfable-only: true')" "slow-owl — Parked"
-queue_check_fails "queue.sh --check rejects a repeated fable-only" "\`fable-only: true\` twice"
-add_entry 2026-09-03-slow-owl "priority: parked" "slow-owl — Parked"
-printf 'fable-only: true\n' >> "$queue_repo/docs/todo/2026-09-03-slow-owl/README.md"
-queue_check_fails "queue.sh --check rejects a fable-only below the opening block" "outside the opening block of the file: \`fable-only: true\`"
-add_entry 2026-09-03-slow-owl "$(printf 'priority: parked\nfable-only: true')" "slow-owl — Parked"
-add_entry 2026-09-02-calm-fox "$(printf 'priority: next\nupnext: true\nfable-only: true\nafter: 2026-09-25-lazy-cat')" "calm-fox — Waits · filed 2026-09-02"
-(cd "$queue_repo" && ./tools/queue.sh --check)
-status=$?
-tagged_order="$(cd "$queue_repo" && ./tools/queue.sh 2>/dev/null | awk '{ print $1 " " $2 }' | tr '\n' ' ')"
-line="$(cd "$queue_repo" && ./tools/queue.sh --band parked)"
-both="$(cd "$queue_repo" && ./tools/queue.sh | grep calm-fox)"
-plain="$(cd "$queue_repo" && ./tools/queue.sh | grep -c 'fable-only')"
-check_that "queue.sh --check passes a fable-only beside a band, which tags the entry's line and no other and moves nothing" \
-    '[[ $status -eq 0 && "$tagged_order" == "$order" && "$line" == "parked  2026-09-03-slow-owl  slow-owl — Parked  [fable-only]" && "$both" == *"(after 2026-09-25-lazy-cat)  [up next]  [fable-only]" && "$plain" -eq 2 ]]'
-add_entry 2026-09-02-calm-fox "$(printf 'priority: next\nafter: 2026-09-25-lazy-cat')" "calm-fox — Waits · filed 2026-09-02"
-add_entry 2026-09-03-slow-owl "priority: parked" "slow-owl — Parked"
 # A bug entry prints before now (newest first among bugs); an upnext entry prints first under its
 # heading with its own band shown, and leaves its band's place.
 add_entry 2026-09-10-sad-hen "priority: bug" "sad-hen — Older bug"
@@ -1803,7 +1894,7 @@ check_that "godot_import returns a failing Godot's exit status" '[[ $gi_status -
 check_that "no tool names --import outside godot_import" \
     '! grep -nH -e "--import" "$root"/tools/*.sh "$root"/tools/*.py | grep -v -e "/lib_godot_import\.sh:" -e "/test_[^:]*:" | grep -Ev "^[^:]*:[0-9]+:[[:space:]]*#" | grep -q .'
 gi_call='godot_import "$GODOT" '
-for gi_script in check test cost-table bake-atlases; do
+for gi_script in check test bake-atlases; do
     check_that "$gi_script.sh sources lib_godot_import.sh and calls godot_import" \
         'grep -Fq "tools/lib_godot_import.sh\"" "$root/tools/$gi_script.sh" \
          && grep -Fq -e "$gi_call" "$root/tools/$gi_script.sh"'
@@ -1815,7 +1906,7 @@ done
 # with a cache that lacks one: script errors, a manifest that stops before the last group, exit 0.
 bk_root="$work_dir/bake-cache"
 mkdir -p "$bk_root/tools" "$bk_root/src" "$bk_root/assets/atlases"
-cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh "$bk_root/tools/"
+cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh tools/lib_baker_cargo.sh "$bk_root/tools/"
 printf '{"version": 1, "groups": {"aaa": {}, "zzz": {}}}\n' > "$bk_root/assets/atlases/membership.json"
 echo 'class_name BkOld' > "$bk_root/src/bk_old.gd"
 echo 'class_name BkNew extends RefCounted' > "$bk_root/src/bk_new.gd"
@@ -1908,7 +1999,7 @@ check_that "the shared row rules keep the old row of a suite nothing measured an
 check_that "ci-costs-merge.sh blends a measured row half and half with the frozen one" \
     'grep -qx "$cm_first 2000" "$cm_dir/next.txt"'
 check_that "ci-costs-merge.sh takes a measurement as it stands where the frozen file has no row" \
-    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -qx "[a-z_0-9]*.gd 1000"'
+    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && [[ -n "$(grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -x "[a-z_0-9]*.gd 1000")" ]]'
 head -1 "$cm_dir/all.txt" > "$cm_dir/partial.txt"
 check_that "ci-costs-merge.sh refuses, writing nothing, when a suite was not measured" \
     '! "$root/tools/ci-costs-merge.sh" --frozen "$cm_dir/frozen.txt" --measured "$cm_dir/partial.txt" --out "$cm_dir/none.txt" 2>/dev/null && [[ ! -e "$cm_dir/none.txt" ]]'

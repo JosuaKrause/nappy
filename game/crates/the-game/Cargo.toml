@@ -1,0 +1,66 @@
+[package]
+name = "the-game"
+description = "The root: puts the parts together and owns the order of a step"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# What the page loads is made of the root, since it alone names every part.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Her walks are held to every bit of the old game's, which needs its machine's angles. `base/old-game-angles` switches on
+# beside it, on the command line and in no manifest.
+old-game-angles = []
+
+[dependencies]
+base.workspace = true
+rows.workspace = true
+facts.workspace = true
+ports.workspace = true
+paint.workspace = true
+an-event.workspace = true
+atlas-and-ground.workspace = true
+city-dressing.workspace = true
+city-making.workspace = true
+closures-and-regions.workspace = true
+controls.workspace = true
+crowd.workspace = true
+dawn-draws.workspace = true
+dawn-phases.workspace = true
+day-flow.workspace = true
+escape-building.workspace = true
+event-looks.workspace = true
+figures.workspace = true
+frame-figures.workspace = true
+finding-the-way.workspace = true
+her.workspace = true
+hints.workspace = true
+houses.workspace = true
+painter.workspace = true
+park-people.workspace = true
+picture-tables.workspace = true
+resistance.workspace = true
+routes.workspace = true
+saves-and-counts.workspace = true
+screens.workspace = true
+seals.workspace = true
+shadows.workspace = true
+shell.workspace = true
+slide.workspace = true
+street-judge.workspace = true
+street-things.workspace = true
+text-and-menus.workspace = true
+the-cordon.workspace = true
+the-event-manager.workspace = true
+the-run-log.workspace = true
+water-and-edge.workspace = true
+
+[dev-dependencies]
+# Every text of the game is held in its box with the page's letters (tests/every_text_fits.rs).
+screens.workspace = true
+
+[lints]
+workspace = true

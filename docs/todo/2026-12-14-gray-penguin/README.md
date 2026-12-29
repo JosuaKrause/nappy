@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # gray-penguin — The grass pictures may run in step along a row · filed 2026-12-14
 

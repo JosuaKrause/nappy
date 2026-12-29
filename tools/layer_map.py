@@ -103,6 +103,7 @@ FILES: dict[str, str] = {
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
     "src/vehicle_footprint.gd": "data",
+    "src/vehicle_there.gd": "data",
     "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
@@ -126,6 +127,8 @@ FILES: dict[str, str] = {
     "src/city/kit_fire.gd": "data",
     # which picture each part of a front is and where it stands on the wall: names and sizes alone
     "src/city/city_kit.gd": "data",
+    "src/city/wall_fall.gd": "data",
+    "src/city/fall_places.gd": "model",
     "src/city/window_deal.gd": "model",
     # what moves in a house's room and when: the deal's own objects, with no scene
     "src/city/room_mover.gd": "model",
@@ -213,9 +216,11 @@ FILES: dict[str, str] = {
     # building's plan extend WorldMap -- so they sit with the maps in the model. The map's separation
     # pass is the geometry over its list of moves, which the map holds and which reads only that list.
     "src/world/blocked_layer.gd": "model",
+    "src/world/driven_way.gd": "model",
     "src/world/move_proposal.gd": "model",
     "src/world/mover.gd": "model",
     "src/world/proposed_moves.gd": "model",
+    "src/world/road_share.gd": "model",
     "src/world/separation_pass.gd": "model",
     "src/world/world_map.gd": "model",
     # run: the day's director, the screens' flow and an authored scene's ask are flow.
@@ -266,8 +271,12 @@ STATIC_CACHES: dict[str, str] = {
     "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
     "StreetFilling._every": "what shuts a whole street, a table of constants, each made once and never written",
     "StreetLoop._every": "what shuts a street and moves, a table of constants, made once and never written",
+    "CraneLoad._tank": "what hangs from a crane, made once from constants and never written",
+    "CraneLoad._shade": "what the same shades of the street",
     "SiteCrew._across": "the two who work at a site, made once from constants and never written",
     "SiteCrew._up": "the same two on a street running up the screen",
+    "CarCrash._up": "the car crash on a street running up the screen, made once from constants and never written",
+    "CarCrash._across": "the same on a street running across it",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

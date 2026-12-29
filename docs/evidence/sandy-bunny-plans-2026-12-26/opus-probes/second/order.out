@@ -1,0 +1,19 @@
+ORDER 240 main(resistance,day) (3703.577, 4422.005)
+ORDER 240 she-begins (3703.577, 4422.005)
+ORDER 240 baby (3707.717, 4422.004)
+ORDER 240 camera-place 
+ORDER 240 posters 
+ORDER 240 events (3707.717, 4422.004)
+ORDER 240 crowd (3707.717, 4422.004)
+ORDER 240 blackout 
+ORDER 240 hints 
+ORDER 241 main(resistance,day) (3707.717, 4422.004)
+ORDER 241 she-begins (3707.717, 4422.004)
+ORDER 241 baby (3711.856, 4422.004)
+ORDER 241 camera-place 
+ORDER 241 posters 
+ORDER 241 events (3711.856, 4422.004)
+ORDER 241 crowd (3711.856, 4422.004)
+ORDER 241 blackout 
+ORDER 241 hints 
+712 script errors of the run come from pictures missing in this checkout's baked sheets, all in drawing (sprites.gd:68 from event_instance.gd _draw)

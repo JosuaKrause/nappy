@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # striped-plover — The stroller's wheels turn by the ground they cover · filed 2026-12-21
 

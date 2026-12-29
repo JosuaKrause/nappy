@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # olive-wombat — On the phone the game lags and she jumps · filed 2026-12-24
 

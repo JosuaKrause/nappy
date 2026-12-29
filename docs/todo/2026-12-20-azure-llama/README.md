@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # azure-llama — A protest stands partly inside a building · filed 2026-12-20
 

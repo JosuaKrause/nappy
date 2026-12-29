@@ -85,7 +85,8 @@ func _test_nobody_ever_stands_in_a_body_on_a_real_day(t: TestRunner) -> void:
 					if map.is_obstructed(map.world_to_tile(agent.position)):
 						inside += 1
 					for car: Array in cars:
-						if agent.position.distance_to(car[0]) < float(car[1]):
+						var ground: GroundShape = car[1]
+						if ground.covers(agent.position, car[0]):
 							in_a_car += 1
 							if not map.is_held_at(map.world_to_tile(agent.position)):
 								reached_a_car += 1
@@ -119,7 +120,5 @@ func _car_bodies(map: CityMap, events: EventManager) -> Array:
 		var vertical := sited.runs_vertically()
 		sited.free()
 		for piece in plan.row().body().pieces():
-			var offset := piece.offset_for(vertical)
-			var centre := placed + (Vector2(0.0, offset) if vertical else Vector2(offset, 0.0))
-			bodies.append([centre, piece.ground_shape().reach()])
+			bodies.append([placed + piece.middle_on(not vertical), piece.shape_on(not vertical)])
 	return bodies

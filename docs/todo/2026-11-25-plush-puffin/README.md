@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # plush-puffin — Streaming's lookup costs 165 microseconds a tick more than before the refactor · filed 2026-11-25
 

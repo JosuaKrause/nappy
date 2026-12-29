@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # frosty-sparrow — Wooden trestles at pedestrian streets · filed 2026-12-24
 

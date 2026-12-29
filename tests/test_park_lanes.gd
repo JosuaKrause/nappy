@@ -6,7 +6,7 @@ extends RefCounted
 ## own suite stands them), the body `ParkThing` gives each and the two circles of her own (the stroller's scene), and only the
 ## physics engine says whether these pass each other. A stand-in for any of them would answer nothing.
 ##
-## In each park the narrowest lane beside its statue, its fountain and a bed is walked both ways along it, straight and leaning on
+## In each park the narrowest lane beside its statue, its fountain, a bed and a tree's trunk is walked both ways along it, straight and leaning on
 ## either side once she is in it, from the middle of the lane and from aside of it: eight directions over the lanes that run up and
 ## across. Many walks hold the same keys at once, each on its own copy of the things, far from the others.
 
@@ -21,7 +21,7 @@ const NUMBERS := 16
 const MIDDLES: Array[StringName] = [&"fountain", &"statue", &"round_bed", &""]
 ## What is looked for a lane beside, and what counts as it.
 const BESIDE: Dictionary[StringName, Array] = {
-	&"a statue": [&"statue"], &"a fountain": [&"fountain"], &"a bed": [&"round_bed", &"long_bed"],
+	&"a statue": [&"statue"], &"a fountain": [&"fountain"], &"a bed": [&"round_bed", &"long_bed"], &"a tree": ParkThings.TREES,
 }
 ## How far before the lane she sets off and how far aside of its middle. She leans only once she is in the lane, since a lean
 ## held before it leads her past the outside of a thing and never into the lane.
@@ -116,7 +116,7 @@ func _lanes(t: TestRunner) -> Array[Lane]:
 				narrowest = minf(narrowest, best.width())
 				parks_with[kind] = parks_with.get(kind, 0) + 1
 	t.check(BESIDE.keys().all(func(kind: StringName) -> bool: return parks_with.get(kind, 0) >= 3),
-			"lanes beside a statue, a fountain and a bed, in several parks each (%s)" % parks_with)
+			"lanes beside a statue, a fountain, a bed and a tree, in several parks each (%s)" % parks_with)
 	t.check(narrowest < ParkLayout.HER_WAY + 0.5, "the narrowest of them as narrow as a lane may be (%.2f px)" % narrowest)
 	return found
 

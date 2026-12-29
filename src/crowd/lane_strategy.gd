@@ -197,6 +197,20 @@ func is_in_a_pocket() -> bool:
 func begin_frame(_delta: float) -> bool:
 	return false
 
+## Lays `plan` for as many ticks from the next one on as nothing this kind asks on a tick can get another answer, or leaves it
+## as it is, which is ended (`LaneMover.step()`). `delta` is the length of a tick.
+func lay_a_plan(_plan: LanePlan, _delta: float) -> void:
+	pass
+
+## For how many ticks from the next one on `begin_frame()` would only count one down for somebody on a plan, and his pace is
+## the plan's.
+func is_quiet_for() -> int:
+	return 0
+
+## `ticks` ticks have gone by that `begin_frame()` was not called for (`is_quiet_for()`).
+func let_ticks_pass(_ticks: int) -> void:
+	pass
+
 ## The speed the lane step advances at this frame, from the speed the agent travels at.
 func paced(speed: float) -> float:
 	return speed
@@ -389,6 +403,11 @@ func be_told_of_the_junction(_is_free_but_for_people: bool, _is_red: bool) -> vo
 ## Whoever comes to the curb lets it go.
 func has_its_turn() -> bool:
 	return false
+
+## It counts as having stood its time before the junction ahead already, longer than anybody at the curb has waited: they let
+## it go at once. Nothing to a kind that waits for no turn.
+func has_stood_its_time_already() -> void:
+	pass
 
 ## Whether it waits before the junction for somebody of the crowd.
 func waits_for_people() -> bool:

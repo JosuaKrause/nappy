@@ -38,11 +38,9 @@ class CropMetadata(TypedDict):
 VIEWS = ("front", "back", "side", "front_diagonal", "back_diagonal")
 # Every picture whose two frames are split, with the number of painter-order spans its two sources
 # are expected to differ in: a source edit that changes the structure stops the extraction rather
-# than silently registering another layout. The wide scenes are drawn in slices; the figures stand
-# on their feet, and only the poster crew's back view has a second frame of its own.
+# than silently registering another layout. Only the poster crew's back view has a second frame of its
+# own.
 EXPECTED_SPANS = {
-    "car_accident": 3,
-    "car_accident_vertical": 3,
     **{f"busker_{view}": 3 for view in VIEWS},
     "poster_crew_back": 5,
 }

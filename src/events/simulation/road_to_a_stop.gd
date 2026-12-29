@@ -20,9 +20,12 @@ static func straight(stop: Vector2, travel: Vector2, reach: float) -> RoadToASto
 
 ## The road up from `stop` to the next crossing on `map`, driven `travel` (unit, along an axis) on the way to it, and
 ## there round the corner from the street that crosses, driven `along_it` (unit): down that street's own lane from the
-## map's edge, through the box as every car that turns there (`WayOn.through()`), and across to the stop's line in the
-## tile past the box (`WayOn.SWERVE`). Null where there is no crossing that way, or less than that between it and the stop.
-static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2, along_it: Vector2) -> RoadToAStop:
+## map's edge, through the box as every car that turns there (`WayOn.through()`), and on down the stop's lane, which is
+## the one it comes out in. **Where `vehicle` is not round before the stop it stops where it is**, as a long one that turns over
+## the far lane is only some way past the box, so long as that is no further on than `furthest`. Null where it is, or where there is no
+## crossing that way.
+static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2, along_it: Vector2,
+		vehicle: VehicleFootprint, furthest := stop) -> RoadToAStop:
 	var lattice := map.lattice()
 	var vertical := travel.y != 0.0
 	var street := lattice.streets(vertical)
@@ -37,16 +40,14 @@ static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2
 	var far := Vector2(edge if along_it.x > 0.0 else size.x - edge, line) if vertical \
 			else Vector2(line, edge if along_it.y > 0.0 else size.y - edge)
 	var road := WayOn.through(map, far, Vector2i(along_it), Vector2i(corridor, up) if vertical else Vector2i(up, corridor),
-			Vector2i(travel), VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING))
+			Vector2i(travel), vehicle)
 	if road.is_empty():
 		return null
 	var out := road[road.size() - 1]
-	var left := (stop - out).dot(travel)
-	if left < WayOn.SWERVE:
+	if (furthest - out).dot(travel) < 0.0:
 		return null
-	var on_its_line := out.move_toward(out + travel * left, WayOn.SWERVE)
-	road.append(Vector2(stop.x, on_its_line.y) if vertical else Vector2(on_its_line.x, stop.y))
-	road.append(stop)
+	if (stop - out).dot(travel) > 0.0:
+		road.append(stop)
 	road.reverse()
 	return RoadToAStop.new(road)
 
@@ -67,10 +68,6 @@ func short_of_paving(map: CityMap, half_length: float) -> RoadToAStop:
 			return RoadToAStop.new(kept)
 		up += PAVING_STEP
 	return self
-
-## Where it ends: the place it is a road to.
-func stop() -> Vector2:
-	return _points[0]
 
 func length() -> float:
 	var whole := 0.0

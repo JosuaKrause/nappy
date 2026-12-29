@@ -455,7 +455,7 @@ func _test_a_mouse_click_within_the_stop_radius_of_her_stops_her(t: TestRunner) 
 	# The west-facing pram's live centre remains outside TAP_STOP_RADIUS of the lifted stop centre:
 	# the pram is not her, even with the hand touching the handle.
 	var pram_centre := Vector2(200.0, 200.0) + PushingFigure.stroller_place(
-			EightDirection.nearest(Vector2.LEFT))
+			SixteenDirection.nearest(Vector2.LEFT))
 	_click_once(controls, transform * pram_centre)
 	t.check(Input.is_action_pressed("move_left"),
 			"a click on the pram is not a click on her any more -- it sets a direction instead")

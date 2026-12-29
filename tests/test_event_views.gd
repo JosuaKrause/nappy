@@ -59,7 +59,6 @@ const FAMILY_DICTS := {
 	"pelican_cyclist": EventPictures.PELICAN_BY_VIEW,
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
 	"pigeon_down": EventPictures.PIGEON_DOWN_BY_VIEW,
-	"fire_engine": EventPictures.FIRE_ENGINE_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
@@ -84,7 +83,6 @@ const ANIMAL_SIDE_REUSE := {
 ## The vehicle families' own `"side"` entry, same reuse rule as `ANIMAL_SIDE_REUSE` above —
 ## `facings.csv` marks every one of these "existing canonical source" too.
 const VEHICLE_SIDE_REUSE := {
-	"fire_engine": EventPictures.FIRE_ENGINE,
 	"unmarked_van": EventPictures.UNMARKED_VAN,
 	"army_truck": EventPictures.ARMY_TRUCK,
 }
@@ -92,9 +90,8 @@ const VEHICLE_SIDE_REUSE := {
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `fire_engine`, `unmarked_van` and `army_truck` are west-authored.
+## `unmarked_van` and `army_truck` are west-authored.
 const VEHICLE_SIDE_FACES_WEST := {
-	"fire_engine": true,
 	"unmarked_van": true,
 	"army_truck": true,
 }
@@ -120,6 +117,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_man_out_of_a_vehicle_raises_his_hand_then_charges(t)
 	await _test_the_two_vans_stop_on_the_same_frame_and_are_drawn_alike(t)
 	await _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t)
+	await _test_a_man_out_of_a_vehicle_is_whole_from_his_first_frame_to_his_last(t)
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
 	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
@@ -729,10 +727,11 @@ func _test_the_two_vans_stop_on_the_same_frame_and_are_drawn_alike(t: TestRunner
 
 ## **The same-warning test, as far as the raised hand's second**: the two men an unmarked van lets out
 ## (the one who comes for her and the one who takes a passer-by) are drawn through the same draw
-## calls, frame for frame, from the moment they get out until their notice has run, and neither
+## calls, frame for frame, from the moment they get out until their notice has run, while the passer-by
+## the one is after stands where she does (each looks at the one he is after, so where the two stand
+## apart the way he looks is what tells them apart: inbox #2329 in pebbly-otter), and neither
 ## carries the doubled red caret, hollow or filled, while his hand is up, though she stands inside
-## his reach: the hand is the warning both give alike (inbox #2016 in downy-owl: the two vans cannot
-## be told apart). From his first charging frame the man who comes for her carries it; the other
+## his reach: the hand is the warning both give alike (inbox #2016 in downy-owl). From his first charging frame the man who comes for her carries it; the other
 ## never does.
 func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) -> void:
 	var spec := DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY)
@@ -747,9 +746,13 @@ func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) 
 	for def: EventDef in [comes_for_her, takes_somebody]:
 		var man_where := WhereSheIs.nowhere()
 		var man := EventInstance.new()
-		man.setup(def, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT,
-				EventSurroundings.new().reading(Shipped.rows()).hearing(man_where)
-					.drawing_through(DrawnEvent.recording(man, RecordingEventDrawer.new())))
+		var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(man_where) \
+				.drawing_through(DrawnEvent.recording(man, RecordingEventDrawer.new()))
+		surroundings.passers_by().use(
+				func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return her,
+				func(_at: Vector2, _within: float) -> Vector2: return her,
+				func(_at: Vector2, _within: float) -> PasserBy: return null)
+		man.setup(def, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT, surroundings)
 		men.append(man)
 		wheres.append(man_where)
 	var alike := true
@@ -791,6 +794,78 @@ func _test_the_two_vans_men_are_drawn_alike_while_the_hand_is_up(t: TestRunner) 
 	t.check(men[1].source().caret_strength() != 2, "the man who takes somebody never does")
 	for man in men:
 		man.free()
+
+## **A man who gets out of a vehicle is there whole from one frame to the next, and gone the same way**
+## (inbox #2329 in pebbly-otter: growing out of a car and shrinking into it looks odd): the policeman and the guardsman
+## an unmarked van lets out, who come back with a passer-by. Read off the drawer on every frame drawn
+## from the one he is put down on to the one he is in at the door: his picture at its own size, on his own
+## feet, and the passer-by's beside it at theirs. Once he is in, nothing is left of either: no picture, no
+## caret, no shadow and no rim, though he is still in the tree until his manager's next sweep.
+func _test_a_man_out_of_a_vehicle_is_whole_from_his_first_frame_to_his_last(t: TestRunner) -> void:
+	for day: int in [Tuning.REGION_WALL_FIRST_DAY - 1, Tuning.REGION_WALL_FIRST_DAY]:
+		var row := HoldingMan.row_on(day)
+		var his_sizes := _sizes_of_his_pictures(row)
+		var van := EventInstance.new()
+		van.setup(Shipped.rows().by_id("abduction"), Vector2(-24.0, 0.0), PackedVector2Array(), Vector2.DOWN,
+				EventSurroundings.new().reading(Shipped.rows()).hearing(WhereSheIs.nowhere()))
+		var walker := Vector2(60.0, 0.0)
+		var drawer := RecordingEventDrawer.new(AtlasLibrary.new())
+		var man := EventInstance.new()
+		var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(WhereSheIs.nowhere()) \
+				.drawing_through(DrawnEvent.recording(man, drawer))
+		surroundings.passers_by().use(
+				func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return walker,
+				func(_at: Vector2, _within: float) -> Vector2: return walker,
+				func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+		man.setup(row, Vector2.ZERO, PackedVector2Array(), Vector2.RIGHT, surroundings)
+		van.let_out(man)
+		t.add_child(man)
+		var not_whole: Array[String] = []
+		var frames := 0
+		var with_somebody := 0
+		while not man.is_gone() and frames < 1200:
+			await t.get_tree().process_frame
+			var his := 0
+			var theirs := 0
+			for drawn in drawer.shown_on(man):
+				if drawn["kind"] != &"stand":
+					continue
+				var picture: String = drawn["picture"]
+				if his_sizes.has(picture):
+					his += 1
+					if drawn["size"] != his_sizes[picture]:
+						not_whole.append("frame %d: %s at %s" % [frames, picture, drawn["size"]])
+				else:
+					theirs += 1
+					if drawn["size"] != EventPictures.native_size(picture):
+						not_whole.append("frame %d: %s at %s" % [frames, picture, drawn["size"]])
+			if his != 1 or theirs != (2 if man.is_holding_someone() else 0) or man.scale != Vector2.ONE \
+					or man.modulate != Color.WHITE:
+				not_whole.append("frame %d: %d of him, %d of them" % [frames, his, theirs])
+			frames += 1
+			with_somebody += 1 if man.is_holding_someone() else 0
+			man.source().rim().set_strength(EntityHalo.MAX_ALPHA, Palette.HALO_STRONG)
+			man.step(STEP)
+		t.check(man.is_gone() and with_somebody > 0 and not_whole.is_empty(),
+				"'%s' is drawn whole on every one of his %d frames, the %d with a passer-by included (%s)"
+				% [row.id(), frames, with_somebody, not_whole.slice(0, 3)])
+		var before := drawer.draws.size()
+		await t.get_tree().process_frame
+		var shadow: GroundShadow = drawer.shadow_of(man)
+		t.check(drawer.draws.size() == before and drawer.shown_on(man).is_empty(),
+				"and nothing of him, the passer-by, his caret or his rim once he is in (%s)"
+				% [drawer.draws.slice(before).map(func(drawn: Dictionary) -> String: return drawn["picture"])])
+		t.check(shadow != null and shadow.outlines(Vector2.ZERO).is_empty(), "nor his shadow")
+		man.free()
+		van.free()
+
+## Every picture a man of `row` is drawn from, with its own size.
+static func _sizes_of_his_pictures(row: EventDef) -> Dictionary[String, Vector2]:
+	var sizes: Dictionary[String, Vector2] = {}
+	for figure in EventPictures.modelled(row.picture()):
+		for picture: String in ModelledPictures.all(figure).keys():
+			sizes[picture] = EventPictures.native_size(picture)
+	return sizes
 
 ## Whether `instance`, drawn in a real frame through the recording drawer it was handed before
 ## `setup()`, as its manager's spawner hands the real one, stands a picture of one of `families`
@@ -1216,7 +1291,6 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 ## never turns away from its own fixed siting, but `setup()`'s `face` argument sets `_heading` and the
 ## starting `_view_sector` the same way regardless, so every sector is reachable here.
 const VEHICLE_DEF_ID := {
-	"fire_engine": "fire_truck",
 	"unmarked_van": "abduction",
 	"army_truck": "military_convoy",
 }
@@ -1227,7 +1301,6 @@ const VEHICLE_DEF_ID := {
 ## here. Every family matches `EXPECTED_MIRRORED` exactly except at sectors 0 (E) and 4 (W), which
 ## invert for the five whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
 const VEHICLE_MIRROR_BY_SECTOR := {
-	"fire_engine": [true, false, false, true, false, true, false, false],
 	"unmarked_van": [true, false, false, true, false, true, false, false],
 	"army_truck": [true, false, false, true, false, true, false, false],
 }
@@ -1409,8 +1482,7 @@ func _whole_ink_width(page: Image, picture: String) -> float:
 			/ EventPictures.native_size(picture).x)
 
 ## The burst water main tears the ground open and covers none of it, so no patch of shade goes under its body: the row's
-## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. What stands up out of
-## it has the long shadow of its model (`StreetLoopLook`). `fallen_tree` lies on the ground and keeps the patch.
+## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. `fallen_tree` lies on the ground and keeps the patch.
 func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 	t.check(not Shipped.rows().by_id("burst_water_main").look().casts_a_shadow(),
 			"no patch of shade goes under the burst water main")
@@ -1424,7 +1496,6 @@ func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 ## ones drawn under their body name wheels that exist.
 func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> void:
 	var looks := {
-		EventDef.Look.FIRE_ENGINE: EventPictures.FIRE_ENGINE_BY_VIEW,
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
 		EventDef.Look.ARMY_TRUCK: EventPictures.ARMY_TRUCK_BY_VIEW,
 	}
@@ -1496,14 +1567,14 @@ func _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t: TestRunner
 				canvas.free()
 
 ## **A moving vehicle's body rides about a pixel over its wheels, on a phase of ground covered,
-## and a stopped one sits still.** A fire truck's look, round an event that covers ground
+## and a stopped one sits still.** An army truck's look, round an event that covers ground
 ## each tick (striding, as a real one set up on open ground answers on every tick it drove),
 ## bobs within `WheelBob.HEIGHT` and reaches it, the lift is `WheelBob.lift()` of exactly the
 ## ground covered, and the redraw key moves with it; round the same event the tick it covers no
 ## ground (not striding, as a real one answers a tick it stood), the body is back down on its
 ## wheels.
 func _test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("fire_truck")
+	var def := Shipped.rows().by_id("military_convoy")
 	var instance := FakeEvent.new()
 	instance.travels = true
 	instance.approaching_at = def.approach_speed()

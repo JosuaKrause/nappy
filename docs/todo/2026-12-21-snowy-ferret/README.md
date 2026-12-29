@@ -1,4 +1,5 @@
 priority: parked
+after: 2026-12-25-sandy-bunny
 
 # snowy-ferret — How fast things go up and down the screen is a setting, and it stays at 1 · filed 2026-12-21
 
@@ -21,6 +22,8 @@ priority: parked
 6. [the-pair-the-player-keeps-ships.md](the-pair-the-player-keeps-ships.md)
 
 One thing in the second does not depend on the share: whether she can walk head-on into the truck that backs into a yard and live. The install of the larger truck settles it, since what kills there has to reach round all of the truck that is on the sidewalk (the record brisk-toad-breezy-hare).
+
+In the game in Rust no check finds a length that is not asked of the ground rule, so whoever takes a step there finds them by `distance_to`, `direction_to` and `length` in `game/crates/`.
 
 What would make them worth discussing again: the player wanting another share than 1 after all. Then all of them are owed before it ships, since with her alone slower up the screen the horns, the chases and the warnings no longer fit her.
 

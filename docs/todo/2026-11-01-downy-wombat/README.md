@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # downy-wombat — Does a picked-up but unperformed resistance instruction expire at the end of its day, or wait? · filed 2026-11-01
 

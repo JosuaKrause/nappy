@@ -1,0 +1,6 @@
+The player's phone, 2026-12-26 00:08 to 00:12 local, /rc/ v0.29.3-711-gec73866 (engine patch #2862, #2868, crash, heaps), seed 968680073, day 1.
+BEFORE = v0.29.3-704, runs 2 and 3 of 12-25 21:33 and 21:36.
+with 34 cars: pictures a second 14.7, 14.8 -> 30.3, 32.7, 22.1; speed 86, 86 -> 97, 97, 96 %; crowd a step (median) 18.0, 18.6 -> 12.6, 11.0, 14.4 ms; other work a step 8.5, 8.2 -> 6.7, 6.7, 7.2; a picture 19.7, 19.1 -> 12.9, 12.9, 15.5
+without cars: 43.7, 40.9 -> 52.5, 55.3, 44.7; crowd 6.9, 7.0 -> 5.9, 5.8, 6.9
+CAUTION: the engine's own drawing work, which the patch does not touch, is faster too with cars (render 6.1, 6.0 -> 4.9, 5.1, 5.4 ms; its processor part 2.0, 1.9 -> 1.3, 1.3, 1.5), so part of the gain is the phone running faster (cooler, or less slowed down because it has less to do). Crowd set against render: 3.0 -> 2.6, 2.2, 2.7: about 18 in 100 cheaper of itself.
+The trial (4 runs, all whole, all cold, 60 pictures a second throughout): step of 200/400/800 people: Rust 0.035/0.066/0.131 ms, TypeScript 0.067/0.103/0.196 ms; first thing seen Rust 458, 464, 556, 315 ms, TypeScript 328, 406, 344, 351 ms; people there Rust 658, 679, 737, 416, TypeScript 443, 589, 445, 484 ms.

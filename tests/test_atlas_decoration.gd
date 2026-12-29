@@ -116,6 +116,7 @@ func _test_a_props_shadow_is_drawn_from_the_shadow_page(t: TestRunner) -> void:
 		for polygons: bool in [false, true]:
 			var library := ShadowChildren.library(polygons)
 			library.acquire(&"decoration")
+			library.acquire(FixtureSprite.GROUP)
 			var prop := Prop.new()
 			prop.dress(library, kind)
 			t.add_child(prop)
@@ -128,4 +129,5 @@ func _test_a_props_shadow_is_drawn_from_the_shadow_page(t: TestRunner) -> void:
 				t.check(library.pictures_asked().has(GroundShape.SHADOW_OVAL_PICTURE),
 						"Prop.Kind %d's node draws the baked oval" % kind)
 			prop.free()
+			library.release(FixtureSprite.GROUP)
 			library.release(&"decoration")

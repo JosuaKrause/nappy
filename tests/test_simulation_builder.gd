@@ -474,7 +474,7 @@ func _test_each_setting_reaches_its_part(t: TestRunner) -> void:
 	# The events' pages are the ones handed in when the manager has acquired their group on them
 	# (it does on entering the tree), so a picture of the group is there to be had.
 	t.check(events.world.trace() == trace and events.world.surroundings().timing() == frames
-			and atlas.region(StringName(EventPictures.STEAM_GRATE)) != null,
+			and atlas.region(StringName(EventPictures.MAST)) != null,
 			"and what the events are equipped with reaches them")
 	t.check(events.world.surroundings().drawn_view() == drawn,
 			"and the drawn view it was handed is the one its events are set up with")

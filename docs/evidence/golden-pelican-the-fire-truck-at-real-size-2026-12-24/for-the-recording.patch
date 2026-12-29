@@ -1,0 +1,84 @@
+diff --git a/src/city/city.gd b/src/city/city.gd
+index 820d30614..619484919 100644
+--- a/src/city/city.gd
++++ b/src/city/city.gd
+@@ -1711,6 +1711,7 @@ func _dress_the_stretch() -> void:
+ ## Each is a `Prop` with a `GroundShape` for its shadow and no body, exactly as decorative as a
+ ## bollard.
+ func _place_garbage_sacks() -> void:
++	return
+ 	for entry in GarbageSacks.placed(_map, _day):
+ 		var sack := Prop.new()
+ 		sack.dress(_atlas, Prop.Kind.SACK_PILE if entry.pile else Prop.Kind.SACK)
+diff --git a/src/city/city_decals.gd b/src/city/city_decals.gd
+index 2deb85ceb..4ae24e78d 100644
+--- a/src/city/city_decals.gd
++++ b/src/city/city_decals.gd
+@@ -56,6 +56,7 @@ func stream_in_chunks() -> void:
+ 	streamed = true
+ 
+ func set_placed(placed: Array[Litter.Placed]) -> void:
++	placed = []
+ 	_placed = placed
+ 	_refresh_chunks()
+ 	queue_redraw()
+diff --git a/src/dev/debug_mode_note.gd b/src/dev/debug_mode_note.gd
+index 1bb9ed2a1..0d07b4892 100644
+--- a/src/dev/debug_mode_note.gd
++++ b/src/dev/debug_mode_note.gd
+@@ -55,4 +55,5 @@ func _ready() -> void:
+ 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+ 	label.add_theme_constant_override("outline_size", 5)
+ 	label.add_theme_font_size_override("font_size", 14)
++	label.visible = false
+ 	add_child(label)
+diff --git a/src/dev/debug_readout.gd b/src/dev/debug_readout.gd
+index c2b2273d5..5cd10b8bf 100644
+--- a/src/dev/debug_readout.gd
++++ b/src/dev/debug_readout.gd
+@@ -283,6 +283,7 @@ static func _graph_starts_on(spikes_requested: bool, layers: Array[int]) -> bool
+ ## The one place the label's visibility is set. It does not touch the graph: the graph's switch is
+ ## `6`, not `4`.
+ func _set_readout_visible(shown: bool) -> void:
++	shown = false
+ 	_status.visible = shown
+ 
+ # ----------------------------------------------------------------- the readout ---
+diff --git a/src/events/simulation/event_spawner.gd b/src/events/simulation/event_spawner.gd
+index 515318e5f..2c1bc89da 100644
+--- a/src/events/simulation/event_spawner.gd
++++ b/src/events/simulation/event_spawner.gd
+@@ -449,7 +449,9 @@ func _roads_to(stop: RoadsToAFront.Stop, headings: Array[Vector2], vehicle: Vehi
+ 			if round_the_corner:
+ 				roads.append(round_the_corner)
+ 	var on_the_road: Array[RoadToAStop] = []
++	roads = roads.slice(int(OS.get_environment("NAPPY_ROAD")), int(OS.get_environment("NAPPY_ROAD")) + 1)
+ 	for road in roads:
++		print("ROAD ", road.way_down(road.length())[0], road.stop())
+ 		var kept := road.short_of_paving(world.city_map(), vehicle.half_length(false))
+ 		if kept:
+ 			on_the_road.append(kept)
+diff --git a/src/ui/hud.gd b/src/ui/hud.gd
+index c01ef0e25..4902438bc 100644
+--- a/src/ui/hud.gd
++++ b/src/ui/hud.gd
+@@ -101,6 +101,7 @@ func whole() -> CanvasItem:
+ 	return _root
+ 
+ func _ready() -> void:
++	_root.modulate.a = 0.0
+ 	ScreenOrientation.pin_to_design_box(_root)
+ 	_sleepiness.use_look(Texts.METER_SLEEPINESS, Color("4a5f9e"), Color("8fb4d9"))
+ 
+diff --git a/src/ui/touch_controls.gd b/src/ui/touch_controls.gd
+index e7e70e693..67dc8252e 100644
+--- a/src/ui/touch_controls.gd
++++ b/src/ui/touch_controls.gd
+@@ -335,6 +335,7 @@ func _init() -> void:
+ 	set_meta(FrameTiming.DRAW_KIND_META, FrameTiming.Draw.OTHER)
+ 
+ func _ready() -> void:
++	modulate.a = 0.0
+ 	add_to_group(HelpText.CONTROLS_GROUP)
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+ 	mouse_filter = Control.MOUSE_FILTER_IGNORE

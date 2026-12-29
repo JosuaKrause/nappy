@@ -341,7 +341,7 @@ static func _plan_closures(rows: EventCatalogue, data: Dictionary, map: CityMap,
 				continue
 			emptied.append(pit.tile())
 		if kind == RoadClosure.Kind.CRANE and not RoadClosure.takes_a_crane(map, segment):
-			errors.append("closure.crane: %s is not an east-west street with building lots behind it"
+			errors.append("closure.crane: %s is not an east-west street with room for a crane and building lots behind it"
 					% [key])
 			continue
 		closed[key] = true

@@ -1,5 +1,5 @@
 extends RefCounted
-## `StandingMotion`: when somebody of the crowd who stands breathes, shifts their weight and turns their
+## `StandingMotion`: when somebody who stands, of the crowd or at a barrier, breathes, shifts their weight and turns their
 ## head. The motion alone, told the time; which picture each is, `tests/test_walker_figure.gd` holds, and
 ## that a stop begins it, `tests/test_walker_views.gd`.
 
@@ -26,6 +26,8 @@ func run(t: TestRunner) -> void:
 	_test_the_weight_goes_over_both_legs(t)
 	_test_the_head_turns_to_either_side_and_never_as_she_goes_by(t)
 	_test_the_same_number_is_the_same_motion(t)
+	_test_followed_now_and_then_it_is_the_same_motion(t)
+	_test_a_head_kept_still_looks_ahead(t)
 
 func _somebody(number: int) -> StandingMotion:
 	var motion := StandingMotion.new()
@@ -138,3 +140,33 @@ func _test_the_same_number_is_the_same_motion(t: TestRunner) -> void:
 		for n in mini(one.size(), again.size()):
 			unlike += int(one[n].how != again[n].how or one[n].at != again[n].at)
 	t.check(unlike == 0, "the same number moves the same way (%d unlike)" % unlike)
+
+## Somebody looked at now and then, by a clock of their own, is where every tick would have had them; one who did something
+## else in between stands anew.
+func _test_followed_now_and_then_it_is_the_same_motion(t: TestRunner) -> void:
+	var astray := 0
+	var anew := 0
+	for number in PEOPLE:
+		var told := _somebody(number)
+		var followed := _somebody(number)
+		told.begin()
+		followed.follow(true, 100.0)
+		for look_in in 40:
+			told.run_on(1.5)
+			followed.follow(true, 100.0 + 1.5 * (look_in + 1))
+			followed.follow(true, 100.0 + 1.5 * (look_in + 1))
+			astray += int(_how(told) != _how(followed))
+		followed.follow(false, 161.0)
+		followed.follow(true, 170.0)
+		anew += int(_how(followed) == "%d false %d" % [StandingMotion.Weight.ON_BOTH, StandingMotion.Look.AHEAD])
+	t.check(astray == 0, "asked now and then it is the motion of every tick (%d times it is not)" % astray)
+	t.check(anew == PEOPLE, "and after something else the stand begins anew (%d of %d)" % [anew, PEOPLE])
+
+func _test_a_head_kept_still_looks_ahead(t: TestRunner) -> void:
+	var motion := _somebody(1)
+	motion.keep_the_head_still(true)
+	var aside := 0
+	for tick in int(WATCHED / STEP):
+		motion.run_on(STEP)
+		aside += int(motion.look() != StandingMotion.Look.AHEAD)
+	t.check(aside == 0, "a head that is kept still looks ahead (%d ticks aside)" % aside)

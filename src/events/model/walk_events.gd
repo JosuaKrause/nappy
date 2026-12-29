@@ -16,7 +16,8 @@ extends RefCounted
 ## **Its writes are the walk's own**: `take()` at a walk's start, `add()` for a plan placed while she
 ## walks (a unit's draw, a mast queued near her, a place from her route's bag), and `clear()`. A
 ## plan being moved or spent is the plan's own business, since nothing here is derived from where a
-## plan stands or whether it is spent.
+## plan stands or whether it is spent. The streaming's pick of the plans near her is, and it is told
+## of a move by whoever stands a plan of the walk somewhere else (`EventStreaming.move_the_body()`).
 ##
 ## **Never saved**: a load starts the walk again from the run's saved inputs.
 ##
@@ -129,8 +130,8 @@ func _catch_up() -> void:
 	_sorted_count = all.size()
 
 ## The walk's plans, sited and unsited, spent and unspent, in the order they stream: the store
-## itself rather than a copy, for the streaming's pass over every plan each tick. Read it; the walk
-## is written through `add()` alone.
+## itself rather than a copy, which the streaming picks the plans near her from
+## (`PlansWithinReach`). Read it; the walk is written through `add()` alone.
 func plans() -> Array[EventPlan]:
 	return _plans
 

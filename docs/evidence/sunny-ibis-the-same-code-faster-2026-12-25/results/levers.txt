@@ -1,0 +1,14 @@
+a template: saved here a tick, a picture (of); phone, reckoned: a tick, a picture over four parts (over all six)
+  kept method lookup          2.33  0.89 (of 17.58, 7.26) | phone  3.62  1.95 ( 2.47)
+  engine built for speed      0.94  0.23 (of 17.67, 7.28) | phone  1.26  0.59 ( 0.45)
+  template with extensions   -1.41 -0.79 (of 19.51, 8.79) | phone -2.03 -1.13 (-1.50)
+
+the crowd's tick in turns, ms: template   classes  native  flat
+  with the module (today's settings)        12.38   11.70 11.87
+  with the module and the kept lookup       10.83   10.08 10.36
+
+the car question: saved a tick here; phone, reckoned
+  flat script                 0.51 | phone  0.71
+  lookup and flat script      2.84  0.89 | phone  4.33  1.95   (the two added up, not a run)
+  native code                 0.68 | phone  0.93
+  lookup and native code      3.01  0.89 | phone  4.56  1.95   (the two added up, not a run)

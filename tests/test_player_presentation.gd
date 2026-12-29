@@ -46,8 +46,8 @@ func _test_each_family_stays_in_its_own_poses(t: TestRunner) -> void:
 			rig.stand_aside()
 			rig.step_back_in()
 			rig.reset_at(Vector2.ZERO)
-			for direction in range(8):
-				rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / 4.0))
+			for direction in 8 if carrying else 16:
+				rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / (4.0 if carrying else 8.0)))
 				for gait in GAITS:
 					var pose := rig.pose(gait)
 					t.check(pose.parent_source.contains("father" if male else "mother")
@@ -68,17 +68,19 @@ func _test_each_family_stays_in_its_own_poses(t: TestRunner) -> void:
 func _test_every_family_source_is_a_baked_region(t: TestRunner) -> void:
 	var sources: Array[String] = []
 	for male: bool in [false, true]:
-		for sector in range(8):
+		for sector in SixteenDirection.COUNT:
 			for gait in GAITS:
 				var figure := PushingFigure.new(male)
 				for _frame in PushingFigure.WALK_PICTURES:
 					sources.append(figure.parent_picture(sector, gait, gait > 1.0))
 					var a_picture := Vector2.RIGHT * PushingFigure.MOTHERS_WALK_CYCLE / PushingFigure.WALK_PICTURES
 					figure.cover(a_picture, a_picture, false, UnshortenedGround.new(1.0))
-	for sector in range(8):
-		for wheels in RollingWheels.PICTURES:
-			sources.append(RollingWheels.picture(PushingFigure.stroller_region(sector), sector,
-					wheels * RollingWheels.STEP))
+	for sector in SixteenDirection.COUNT:
+		var pushing := PushingFigure.new(false)
+		for _wheels in RollingWheels.PICTURES:
+			sources.append(pushing.stroller_picture(sector))
+			var a_step := Vector2.RIGHT * RollingWheels.STEP
+			pushing.cover(a_step, a_step, false, UnshortenedGround.new(1.0))
 	for path: String in sources:
 		var name := StringName(path)
 		t.check(AtlasTable.baked().has_region(name), "%s is baked" % path)

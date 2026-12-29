@@ -45,7 +45,7 @@ static func in_the_street(closure: RoadClosure, map: CityMap, doors: Array[float
 	var beside_a_door: RoadDugUp = null
 	for middle in _places(closure, map):
 		var taken := _tiles_under(filling, middle, closure, map)
-		if _is_under_a_fixture(filling, middle, map) or not _is_in_nobodys_way(taken, closure, map):
+		if map.fixtures().stand_on(filling.ground_at(middle), map.grid()) or not _is_in_nobodys_way(taken, closure, map):
 			continue
 		var dug_up := RoadDugUp.new(filling, middle, taken)
 		if not doors.any(func(door: float) -> bool: return absf(door - middle.x) < _CLEAR_OF_A_DOOR):
@@ -84,8 +84,7 @@ static func _places(closure: RoadClosure, map: CityMap) -> Array[Vector2]:
 
 ## The tiles of the street under it: whole rows of them, from wall to wall.
 static func _tiles_under(filling: StreetFilling.Picture, middle: Vector2, closure: RoadClosure, map: CityMap) -> Array[Vector2i]:
-	var ground := filling.ground()
-	ground.position += middle
+	var ground := filling.ground_at(middle)
 	var found: Array[Vector2i] = []
 	for tile in closure.tiles(map):
 		var on := map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
@@ -95,25 +94,17 @@ static func _tiles_under(filling: StreetFilling.Picture, middle: Vector2, closur
 			found.append(tile)
 	return found
 
-## Whether a street tree's pit or a fixture's foot is on the ground it would take at `middle`.
-static func _is_under_a_fixture(filling: StreetFilling.Picture, middle: Vector2, map: CityMap) -> bool:
-	var ground := filling.ground()
-	ground.position += middle
-	var piece := StandingPiece.new(ground.get_center(), GroundShape.rect(ground.size * 0.5), Vector2.RIGHT, map.grid())
-	return map.fixtures().has_a_pit_under(ground) or map.fixtures().has_a_foot_under([piece] as Array[StandingPiece])
-
 ## Whether every opening on the street between its barriers, an alley, an archway or open ground beside it, is clear of `taken`
 ## and to the same side of it.
 static func _is_in_nobodys_way(taken: Array[Vector2i], closure: RoadClosure, map: CityMap) -> bool:
 	var along := Vector2i.DOWN if closure.barrier_runs_across() else Vector2i.RIGHT
-	var aside := Vector2i(along.y, along.x)
 	var rows: Array[int] = []
 	for tile in taken:
 		rows.append(_row(tile, along))
 	var before := false
 	var after := false
 	for tile in closure.tiles(map):
-		if not _opens_on_something(tile, aside, closure, map):
+		if not closure.opens_beside(tile, map):
 			continue
 		var row := _row(tile, along)
 		if row in rows:
@@ -124,9 +115,3 @@ static func _is_in_nobodys_way(taken: Array[Vector2i], closure: RoadClosure, map
 
 static func _row(tile: Vector2i, along: Vector2i) -> int:
 	return tile.x * along.x + tile.y * along.y
-
-static func _opens_on_something(tile: Vector2i, aside: Vector2i, closure: RoadClosure, map: CityMap) -> bool:
-	for out: Vector2i in [tile + aside, tile - aside]:
-		if not closure.covers_tile(out) and map.is_walkable(out):
-			return true
-	return false

@@ -1,0 +1,32 @@
+[cases] right a method of its own, of a base, of a subclass: ["grand", "only grand, grand", "parent", "only grand, parent", "child of parent", "only grand, child of parent", "parent", "only grand, parent", "grand", "only grand, grand", "parent", "only grand, parent", "child of parent", "only grand, child of parent", "parent", "only grand, parent", "grand", "only grand, grand", "parent", "only grand, parent", "child of parent", "only grand, child of parent", "parent", "only grand, parent"]
+[cases] right defaults and the rest of the arguments: [11, 3, 100, 102, 11, 3, 100, 102]
+[cases] right static methods: ["static grand", "static child", "static grand", "static grand", "static child", "static grand", "static child", "static grand", "static grand", "static child"]
+[cases] right callables, lambdas and calls by name: ["child of parent", "6", "a lambda", "the scene", "child of parent", "2", "child of parent", "6", "a lambda", "the scene", "child of parent", "2"]
+[cases] right sorted by a lambda that calls: ["child of parent", "grand", "parent"]
+[cases] right a method only the native class has: [0, 0, 1, 0]
+[cases] right no such method, too few arguments, a wrong one: [<null>, 0, 0, "child of parent", <null>, 0, 0, "child of parent"]
+[cases] right another script set, and none: ["grand", "child of parent", "parent", false, true, "grand", "child of parent", "parent", false, true]
+[cases] right setters, getters and notifications: [10, 10, 10, 10, "grand,grand", 1010, 1010, 1010, 1010, "grand,child,grand,child", 1010, 1010, 1010, 1010, "grand,grand"]
+[cases] right _get and _set: ["made up nowhere", 0, "made up nowhere", 1]
+[cases] right an iterator and _to_string: [0, 1, "counts to 2", 0, 1, 2, "counts to 3"]
+[cases] right a script with a script on it: ["the script on it", "its own static", "the script on it", "its own static"]
+[cases] right a script put on a script: ["the script on it", "its own static", "the script on it", "its own static"]
+[cases] right a script put on a native class: ["the script on it", <null>, "the script on it", <null>]
+[cases] right a script put on an object of the page: ["the script on it", 7, "the script on it", 7]
+[cases] right its last reference dropped in its own call: ["still answers", "still answers", "still answers"]
+[cases] right a method called while it is freed: ["last words", "last words"]
+[cases] right freed in its own call: [7, 7, 7]
+[cases] right free() of a script's object: false
+[cases] right a method written, changed and taken out below and above: ["below 1", "below 1", 1, "above", "above", "other", "below 3", "below 3", 2]
+[cases] right a script compiled again under its instance: ["first", "first", "second", "second"]
+[cases] right a script that no longer compiles answers nothing until it does: [43, <null>, <null>, "mended", "mended"]
+[cases] right its own free() asked as a setter: true
+[cases] right free() frees it all the same: false
+[cases] right 400 scripts made and freed one after the other: 0
+[cases] right 6000 methods of 100 scripts: 0
+[cases] right what a coroutine calls after its await: ["waits,waits", "waits too,waits too", "waits,waits"]
+[cases] right what it gives back: ["went", "went", "went"]
+[cases] right _ready with what is set at it, and _process: ["onready based,ready based,onready based,ready based,onready based,ready based", false, "onready based,onready on top,ready on top,onready based,onready on top,ready on top,onready based,onready on top,ready on top", true, "onready based,ready based,onready based,ready based,onready based,ready based", false]
+[cases] right connected to a signal, and deferred: [6, 18]
+[cases] 30 asked, 0 wrong
+[cases] done

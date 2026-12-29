@@ -169,6 +169,9 @@ static func _make_all() -> Array[VehicleKit]:
 		VehicleKit.new("police_car", EventDef.Look.POLICE_CAR, &"vehicle_police_car",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(50.0, 45.0))._driving()._in_the_game()._with_a_police_cars_lamps() \
 				._with_front_doors(),
+		VehicleKit.new("fire_truck", EventDef.Look.FIRE_ENGINE, &"vehicle_fire_truck",
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(130.0, 109.0))._driving()._in_the_game()._with_a_fire_trucks_lamps() \
+				._with_men_in_front()._with_a_fire_trucks_doors(),
 		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
@@ -314,8 +317,8 @@ func doors(way: String) -> Array[Overlay]:
 	return found
 
 
-## The pictures of the person who moves in it, heading `way`: the ice cream truck's seller, or whoever works at the
-## repair van's site.
+## The pictures of the person who moves in it, heading `way`: the ice cream truck's seller, whoever works at the
+## repair van's site, or the two in the fire truck's front seats.
 func people(way: String) -> Array[Overlay]:
 	var found: Array[Overlay] = []
 	found.assign(_people.get(way, []))
@@ -345,6 +348,17 @@ func _with_a_police_cars_lamps() -> VehicleKit:
 		_lamps[named] = EIGHT_WAYS
 	for named: StringName in [&"grille_left", &"grille_right"]:
 		_lamps[named] = ["south-east", "south", "south-west"]
+	return self
+
+
+## The lamps on its roof and at its back are seen from everywhere, the two over its headlights from in front and from the
+## side.
+func _with_a_fire_trucks_lamps() -> VehicleKit:
+	for named: StringName in [&"lamp_1", &"lamp_2", &"lamp_3", &"lamp_4", &"lamp_5", &"lamp_6", &"lamp_7", &"lamp_8",
+			&"lamp_m_left", &"lamp_m_right", &"lamp_rear_red", &"lamp_rear_blue"]:
+		_lamps[named] = EIGHT_WAYS
+	for named: StringName in [&"lamp_front_left", &"lamp_front_right"]:
+		_lamps[named] = ["east", "south-east", "south", "south-west", "west"]
 	return self
 
 
@@ -380,6 +394,18 @@ func _with_front_doors() -> VehicleKit:
 	return self
 
 
+## The fire truck's front doors, shut or open: the one in the side in view heading east or west, and either side's heading
+## up or down the screen.
+func _with_a_fire_trucks_doors() -> VehicleKit:
+	_add_door("east", "right_front", 1, Vector2(158.0, 42.0))
+	_add_door("west", "left_front", 1, Vector2(8.0, 42.0))
+	_add_door("south", "left_front", 1, Vector2(58.0, 120.0))
+	_add_door("south", "right_front", 1, Vector2(-13.0, 120.0))
+	_add_door("north", "left_front", 1, Vector2(-13.0, 19.0))
+	_add_door("north", "right_front", 1, Vector2(60.0, 19.0))
+	return self
+
+
 func _add_door(way: String, door: String, pictures: int, corner: Vector2) -> void:
 	var made := doors(way)
 	for n in pictures:
@@ -394,6 +420,16 @@ func _with_seller() -> VehicleKit:
 	_add_person("south", "seller_right", Vector2(60.0, 54.0), _SELLING_END_ON)
 	_add_person("north", "seller_left", Vector2(-5.0, 82.0), _SELLING_END_ON)
 	_add_person("north", "seller_right", Vector2(60.0, 82.0), _SELLING_END_ON)
+	return self
+
+
+## The two firefighters in the fire truck's front seats, seen from everywhere but right behind it.
+func _with_men_in_front() -> VehicleKit:
+	var corners: Dictionary[String, Vector2] = {"east": Vector2(161.0, 46.0), "south-east": Vector2(90.0, 66.0),
+			"south": Vector2(8.0, 128.0), "south-west": Vector2(17.0, 79.0), "west": Vector2(17.0, 46.0),
+			"north-west": Vector2(16.0, 37.0), "north-east": Vector2(106.0, 27.0)}
+	for way in corners:
+		_add_person(way, "men", corners[way], ["seated"])
 	return self
 
 

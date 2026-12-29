@@ -1,0 +1,25 @@
+tests/probes/plush_lark_tick_cost.gd, COST_ONLY=junction, ms, natively and headless: main and the branch in turns, two runs each
+
+== main, run 1
+TICK a full junction of the main road, her at the corner: whole mean 3.29, 1 in 100 7.29, dearest 8.69, a yard 1.988; asks mean 2.21, 1 in 100 6.02, dearest 7.55, 16 cars at most
+TICK a full junction of ordinary streets, her at the corner: whole mean 3.89, 1 in 100 7.58, dearest 8.99, a yard 1.990; asks mean 2.78, 1 in 100 6.30, dearest 6.97, 16 cars at most
+TICK a full junction of the main road, her walking over: whole mean 5.02, 1 in 100 11.14, dearest 16.52, a yard 2.002; asks mean 2.62, 1 in 100 7.32, dearest 8.41, 16 cars at most
+TICK a full junction of ordinary streets, her walking over: whole mean 5.67, 1 in 100 11.69, dearest 17.73, a yard 1.995; asks mean 3.28, 1 in 100 9.56, dearest 11.43, 16 cars at most
+
+== main, run 2
+TICK a full junction of the main road, her at the corner: whole mean 3.33, 1 in 100 7.28, dearest 8.52, a yard 1.970; asks mean 2.21, 1 in 100 6.01, dearest 7.96, 16 cars at most
+TICK a full junction of ordinary streets, her at the corner: whole mean 4.01, 1 in 100 7.87, dearest 9.07, a yard 1.991; asks mean 2.87, 1 in 100 6.85, dearest 7.85, 16 cars at most
+TICK a full junction of the main road, her walking over: whole mean 5.21, 1 in 100 11.14, dearest 17.14, a yard 2.022; asks mean 2.73, 1 in 100 7.55, dearest 9.55, 16 cars at most
+TICK a full junction of ordinary streets, her walking over: whole mean 5.64, 1 in 100 11.48, dearest 18.57, a yard 1.978; asks mean 3.28, 1 in 100 9.53, dearest 11.03, 16 cars at most
+
+== branch, run 1
+TICK a full junction of the main road, her at the corner: whole mean 2.83, 1 in 100 5.80, dearest 6.68, a yard 1.993; asks mean 1.72, 1 in 100 4.39, dearest 5.36, 16 cars at most
+TICK a full junction of ordinary streets, her at the corner: whole mean 3.11, 1 in 100 5.47, dearest 6.11, a yard 1.985; asks mean 2.04, 1 in 100 4.25, dearest 5.08, 16 cars at most
+TICK a full junction of the main road, her walking over: whole mean 4.41, 1 in 100 9.46, dearest 14.40, a yard 1.987; asks mean 2.02, 1 in 100 5.37, dearest 7.08, 16 cars at most
+TICK a full junction of ordinary streets, her walking over: whole mean 4.69, 1 in 100 9.90, dearest 16.01, a yard 1.985; asks mean 2.37, 1 in 100 7.19, dearest 7.60, 16 cars at most
+
+== branch, run 2
+TICK a full junction of the main road, her at the corner: whole mean 2.80, 1 in 100 5.64, dearest 6.74, a yard 1.970; asks mean 1.71, 1 in 100 4.34, dearest 5.20, 16 cars at most
+TICK a full junction of ordinary streets, her at the corner: whole mean 3.18, 1 in 100 5.97, dearest 7.04, a yard 1.978; asks mean 2.07, 1 in 100 4.51, dearest 5.51, 16 cars at most
+TICK a full junction of the main road, her walking over: whole mean 4.42, 1 in 100 9.30, dearest 14.09, a yard 2.003; asks mean 2.03, 1 in 100 5.15, dearest 6.23, 16 cars at most
+TICK a full junction of ordinary streets, her walking over: whole mean 4.75, 1 in 100 9.66, dearest 13.58, a yard 1.984; asks mean 2.41, 1 in 100 7.11, dearest 8.21, 16 cars at most

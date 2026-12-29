@@ -19,24 +19,31 @@ var _walks_as: Callable
 ## `(candidate: EventPlan, already: Array[EventPlan]) -> float`: the candidate's room among the
 ## placed plans, `-INF` for none.
 var _room_among: Callable
+## The boxes of the pictures a placement asks about (`drawn_boxes()`).
+var _boxes: DrawnBoxes
 ## Whether a route passes today's bodies (`without_todays_bodies()`).
 var _passes_todays_bodies := false
 
 ## A builder over `map` that asks `walks_as` what stops a moving row and `room_among` the room a
-## candidate has among placed plans.
-func _init(map: CityMap, walks_as: Callable, room_among: Callable) -> void:
+## candidate has among placed plans, and that hands `boxes` to whoever judges what it builds.
+func _init(map: CityMap, walks_as: Callable, room_among: Callable, boxes: DrawnBoxes) -> void:
 	_map = map
 	_walks_as = walks_as
 	_room_among = room_among
+	_boxes = boxes
 
 ## **A builder like this one whose routes are not stopped by today's bodies** (`Mover.BODIES`
 ## cleared from what stops a row, its body's reach kept): a route laid on the map as the dawn left
 ## it. At dawn no body is on the map, so it builds what this one does; while she walks it keeps
 ## what was sited or is live from changing a unit's draw (`DawnDraw`).
 func without_todays_bodies() -> PlanBuilder:
-	var builder := PlanBuilder.new(_map, _walks_as, _room_among)
+	var builder := PlanBuilder.new(_map, _walks_as, _room_among, _boxes)
 	builder._passes_todays_bodies = true
 	return builder
+
+## The boxes of the pictures on the screen, for the day's rules (`InViewRule`).
+func drawn_boxes() -> DrawnBoxes:
+	return _boxes
 
 ## One candidate placement on a given tile, with its route built if it moves. `within`, where it
 ## has area, bounds a route along the street: it stops at the last tile inside it, as at a closure.

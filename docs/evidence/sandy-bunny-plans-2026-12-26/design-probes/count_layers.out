@@ -1,0 +1,57 @@
+layer        scripts  lines   of them engine nodes (scripts, lines)
+data             94   10817      1     279
+model           169   20899      2     104
+world            93   11042     36    5737
+simulation      193   27979     20    8462
+flow             19    1522     12     891
+observers        30    3741     13    2785
+view             30    2652     16    2194
+root             20    6897      9    4236
+all           648 85549 109 24688
+folder by layer (lines):
+  (root)                 data          1456
+  (root)                 model           23
+  (root)                 observers       13
+  (root)                 root          1723
+  (root)                 view            29
+  (root)                 world           48
+  autoload               data           279
+  autoload               model          104
+  autoload               observers      699
+  city                   data          2067
+  city                   model         5979
+  city                   root           712
+  city                   simulation     430
+  city                   world         7490
+  crowd                  model           85
+  crowd                  simulation    6375
+  day                    data           277
+  day                    flow          1081
+  day                    model           29
+  dev                    data           647
+  dev                    observers      763
+  dev                    root          4462
+  events/data            data          5138
+  events/model           model         6987
+  events/simulation      simulation   13097
+  finale                 model          329
+  interior               model          668
+  interior               world          585
+  player                 simulation    1109
+  player/hints           simulation    2237
+  resistance             data           168
+  resistance             simulation    4731
+  routes                 model         4777
+  routes                 world          128
+  run                    flow           441
+  run                    model          879
+  telemetry              observers     2194
+  ui                     data           223
+  ui                     model           18
+  ui                     observers       72
+  ui                     view          2623
+  ui                     world          143
+  visuals                data           562
+  visuals                world          201
+  world                  model         1021
+  world                  world         2447

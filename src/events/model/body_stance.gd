@@ -39,6 +39,9 @@ var _street_spine := Vector2.RIGHT
 ## The pieces it is made of laid round the origin along its street's spine, made the first time
 ## they are asked for and kept: a body that does not drive never turns.
 var _round_the_origin: Array[StandingPiece] = []
+## What `parked_ground()` answers for a body that stands on its ground, worked out the first time it is asked for and
+## kept: a stance never changes, and every event's box is asked on every tick. No area until then.
+var _parked_ground := Rect2()
 ## Where the tiles lie on the map the stance was made on, `null` for a stance made with no map, whose pieces
 ## then name no tiles.
 var _grid: TileGrid
@@ -218,20 +221,11 @@ func filling_picture() -> SidewalkFilling.Picture:
 		return null
 	return SidewalkFilling.of(_row.body().fills_as()).at(sidewalk_place(), _facing)
 
-## The pictures of what shuts its whole street there; null for every other body.
+## What it is drawn from there, for what shuts its whole street; null for every other body.
 func street_loop() -> StreetLoop.Loop:
 	if _row.body().loops_as() == &"":
 		return null
 	return StreetLoop.of(_row.body().loops_as()).on_a_street(runs_up(), _is_paved)
-
-## **The ground it is seen to stand on**: the ground it covers, and for what shuts its whole street the cones on the
-## sidewalks beside it too (`StreetLoop.reaches_past()`).
-func ground_it_is_seen_on() -> ShutGround:
-	if _row.body().loops_as() == &"":
-		return ground_it_covers()
-	var along := Vector2.DOWN if runs_up() else Vector2.RIGHT
-	var past := along * StreetLoop.of(_row.body().loops_as()).reaches_past()
-	return ShutGround.rect(footprint().grow_individual(past.x, past.y, past.x, past.y))
 
 ## Whether the ground of what stands on it lies along a street running up the screen (`BodySpec.shape_on()`).
 func runs_up() -> bool:
@@ -241,11 +235,13 @@ func runs_up() -> bool:
 func parked_ground() -> Rect2:
 	if not _row.body().stands_on_its_ground():
 		return Rect2()
-	var piece := pieces()[0]
-	var half := piece.ground_shape().rect_half_extents()
-	if absf(piece.axis().y) > absf(piece.axis().x):
-		half = Vector2(half.y, half.x)
-	return Rect2(piece.center() - half, half * 2.0)
+	if not _parked_ground.has_area():
+		var piece := pieces()[0]
+		var half := piece.ground_shape().rect_half_extents()
+		if absf(piece.axis().y) > absf(piece.axis().x):
+			half = Vector2(half.y, half.x)
+		_parked_ground = Rect2(piece.center() - half, half * 2.0)
+	return _parked_ground
 
 ## **The ground a parked vehicle covers**, round its own middle in world space, without the strip hidden behind it: its
 ## footprint as seen on its street. No area for any other body.
@@ -429,11 +425,16 @@ func _laid_out(center: Vector2, spine: Vector2) -> Array[StandingPiece]:
 		laid.append(StandingPiece.new(center, _row.ground_shape_along(spine), spine, _grid))
 		return laid
 	for piece in _row.body().pieces():
-		var offset := piece.offset_for(_vertical)
-		laid.append(StandingPiece.new(
-				center + (Vector2(0.0, offset) if _vertical else Vector2(offset, 0.0)),
-				piece.ground_shape(), spine, _grid))
+		laid.append(_standing(piece, center, spine))
+	for somebody in _row.body().people_beside():
+		laid.append(_standing(somebody, center, spine))
 	return laid
+
+## `piece` of a body whose middle is `center`, as it lies on the kind of street the body stands on: a spread lies across
+## its street, so one that lies down the screen (`lies_vertically()`) is on a street running across it.
+func _standing(piece: BodyPiece, center: Vector2, spine: Vector2) -> StandingPiece:
+	return StandingPiece.new(center + piece.middle_on(not _vertical), piece.shape_on(not _vertical),
+			spine if piece.lies_as_its_street() else Vector2.RIGHT, _grid)
 
 ## Where a body of `row` built at `at` stands: for a row that stands on its band's middle
 ## (`EventDef.stands_on_its_band_middle()`) across the sidewalk it is on, or on its lane's line where it is

@@ -15,7 +15,7 @@ after: 2026-12-13-tiny-badger
 
 **Items.**
 1. [the-master-pull-request.md](the-master-pull-request.md).
-2. [the-vehicles-of-the-events.md](the-vehicles-of-the-events.md), the one way every vehicle's door goes in, and what the fire truck's install brings.
+2. [the-vehicles-of-the-events.md](the-vehicles-of-the-events.md), the one way every vehicle's door goes in.
 3. [the-riot-vans-door.md](the-riot-vans-door.md).
 4. [the-police-cars-door.md](the-police-cars-door.md).
 

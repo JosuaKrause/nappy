@@ -25,15 +25,18 @@ extends Node2D
 ## **It accumulates nothing itself.** What has landed on her is traced from the meter's own sum:
 ## `Baby._update_excitement()` hands each source its exact share (`accumulate_landed()`), and
 ## `Baby.decay_in_window()` is the same meter's decay over the same window. This node only selects
-## sources and combines the two into each rim's net, and tells every source her motion and what the
+## sources and combines the two into each rim's net, and tells each candidate her motion and what the
 ## frame's projected horizon is for its caret (`ExcitementSource.set_her_motion()`,
 ## `set_expected_horizon()`): the sum of every candidate's projected series, and the decay the bar
 ## would give back through it (`Baby.decay_taken_over()`), which decide nothing here. **It tells a crowd body where she is and no event**: an event
 ## hears it from its manager's word, the one channel for where she is (`WhereSheIs`).
 ##
-## **Its candidates are every source of the sets it is handed** (`ExcitementSources`, the world's
-## own, `WorldContext.use_excitement_sources()`): the events and the whole crowd in the city, the
-## events alone in the building.
+## **Its candidates come from the sets it is handed** (`ExcitementSources`, the world's own,
+## `WorldContext.use_excitement_sources()`): in the city the events, the cars and the walkers who can
+## matter to her, in the building the events. A set leaves out, before anything is asked of them, the
+## sources that could answer nothing to any of it
+## (`ExcitementSources.every_source_with_anything_for()`), so every sum and every rim is the one all
+## of them would give.
 
 ## Excitement/s a source has to reach at her own position before it earns a place in the halo.
 ##
@@ -47,9 +50,9 @@ const CONTRIBUTION_FLOOR := 1.0
 ## The most sources one frame may light up. **Past the cap the weakest contributors are the
 ## ones left out**, in `_select_sources()` below — not the furthest and not the newest — because
 ## dropping the smallest terms of a sum is the smallest possible error the drawn total can carry.
-## The candidate set is every live event plus the whole crowd, so an ordinary busy sidewalk can put
-## far more than eight candidates inside her reach at once — this cap, together with
-## `CONTRIBUTION_FLOOR`, is what keeps that legible. See
+## The candidates are every live event, every car and every walker who can matter to her, so an
+## ordinary busy sidewalk can put far more than eight candidates inside her reach at once — this
+## cap, together with `CONTRIBUTION_FLOOR`, is what keeps that legible. See
 ## `docs/TODO.md`, "`MAX_SOURCES` (8) is a played question", for the measurement this number is
 ## checked against.
 const MAX_SOURCES := 8
@@ -145,10 +148,8 @@ var _timing := FrameTiming.new()
 var _player: Node2D
 var _baby: Baby
 
-## Reused across frames rather than a fresh `Array` every tick — `.clear()` keeps whatever backing
-## storage the previous frame's appends grew, so a day at a steady candidate count
-## (events plus the whole crowd, ~275) stops paying for a new allocation every frame for an array
-## whose size barely moves frame to frame.
+## This frame's candidates: the events, the cars and the walkers who can matter to her. Emptied and
+## filled again each frame, rather than a fresh `Array` made for each.
 var _candidates: Array = []
 
 ## The points a second every candidate is projected to land at each sample of the horizon, her
@@ -179,8 +180,9 @@ func use_frame_timing(timing: FrameTiming) -> void:
 ## Every frame: tell every candidate where she is standing, pick the sources, tell each one's rim
 ## how bright it reads and what colour it is, and tell everything else zero.
 ##
-## **The candidate set is every source of every set, the whole crowd included** *(2026-09-08, the
-## player: "a busy street is noisy because of cars and a busy sidewalk is noisy because of
+## **The candidate set is every source of every set, the whole crowd included, less the ones that
+## could answer nothing this frame** (`ExcitementSources.every_source_with_anything_for()`)
+## *(2026-09-08, the player: "a busy street is noisy because of cars and a busy sidewalk is noisy because of
 ## people")*: `CONTRIBUTION_FLOOR` and `MAX_SOURCES` keep a busy sidewalk legible.
 ##
 ## **`total_landed` and `decay` are read once, over every candidate, before anybody's net is
@@ -225,11 +227,11 @@ func _pick_and_predict() -> void:
 	var player_sensitivity := _baby.current_sensitivity()
 	_candidates.clear()
 	for set in _sets:
-		set.every_source(_candidates)
+		set.every_source_with_anything_for(_candidates, here, player_velocity)
 	var picked := _select_sources(_candidates, here)
 	# A `Dictionary` keyed by the picked sources themselves, built once off the (at most
 	# `MAX_SOURCES`) picked set, so the loop below tests membership in O(1) rather than a linear
-	# scan of `picked` for every one of up to ~275 candidates.
+	# scan of `picked` for every candidate.
 	var picked_set := {}
 	for source: ExcitementSource in picked:
 		picked_set[source] = true

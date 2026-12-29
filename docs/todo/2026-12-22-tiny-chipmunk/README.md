@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tiny-chipmunk — Two recipes of the robber do not start on the new streets · filed 2026-12-22
 

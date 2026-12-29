@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # spotted-hare — A day holds only the picture sheets it can use · filed 2026-12-20
 

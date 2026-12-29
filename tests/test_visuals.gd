@@ -248,7 +248,7 @@ func _test_baby_cues_keep_a_transparent_border(t: TestRunner) -> void:
 ## From the side the stroller's near wheels end on the row the parent's shoes end on, put down as
 ## `Stroller.pose()` puts the two down (PLAYTEST-65).
 func _test_the_strollers_wheels_end_level_with_the_shoes(t: TestRunner) -> void:
-	for sector: int in [0, 4]:
+	for sector: int in [0, 8]:
 		var stroller := _solid_bottom(StringName(PushingFigure.stroller_region(sector))) \
 				+ PushingFigure.STROLLER_BELOW_THE_GROUND + PushingFigure.stroller_place(sector).y
 		for father: bool in [false, true]:
@@ -260,7 +260,7 @@ func _test_the_strollers_wheels_end_level_with_the_shoes(t: TestRunner) -> void:
 ## Going south the stroller is drawn without its bar, which stood as a black edge over the hood
 ## (minty-hedgehog #442): nothing in the hood's upper half is as dark as the bar is.
 func _test_no_dark_bar_stands_over_the_hood_going_south(t: TestRunner) -> void:
-	var image := _region_image(StringName(PushingFigure.stroller_region(2)))
+	var image := _region_image(StringName(PushingFigure.stroller_region(4)))
 	t.check(image != null, "the stroller going south is a baked region")
 	if image == null:
 		return

@@ -36,10 +36,14 @@ static func act_tint(act: int) -> Color:
 ## basement and maybe emergency (red?) lighting in the stairs".)* Multiplied over the whole part she
 ## is standing in, her included, since she is standing in the same dark. See `InteriorScene._lighting_at()`.
 ##
-## The hallways and the lobby: what comes in through the windows from a dark city, cold and dim.
+## The hallways: what comes in through the windows from a dark city, cold and dim. Their pictures are dark
+## themselves (`BuildingRooms`), so it is lighter than the lobby's, or she is hard to see on a phone.
+const ESCAPE_HALLWAY_GLOOM := Color(0.70, 0.72, 0.86)
+## The lobby, whose drawings are not dark themselves: the same light, laid on harder.
 const ESCAPE_GLOOM := Color(0.46, 0.48, 0.62)
-## The basement has no windows at all, so it is darker again.
-const ESCAPE_BASEMENT_GLOOM := Color(0.33, 0.34, 0.44)
+## The basement's own: its picture is dark already, lit by its battery lamps and the sign over the exit alone, and this is the
+## light the approved pictures of it were laid under, in which she and the way are seen at a glance.
+const ESCAPE_BASEMENT_GLOOM := Color(0.76, 0.77, 0.84)
 ## The stairwells run on the emergency lighting, a battery lamp's red.
 const ESCAPE_EMERGENCY_RED := Color(0.86, 0.34, 0.32)
 ## A hallway while its windows flash: the blast outside lights the corridor as well as the glass,
@@ -214,6 +218,14 @@ const _WALLS: Array[Color] = [
 	Color("b08a5c"), Color("a3746a"), Color("83715f"),
 	Color("9a7a50"), Color("9a6a55"), Color("937c68"),
 ]
+
+## Which of the colors of brick (`building_wall()`) a building variant index has, from 0.
+static func color_of_brick(variant: int) -> int:
+	return posmod(variant, _WALLS.size())
+
+## How many colors of brick there are.
+static func colors_of_brick() -> int:
+	return _WALLS.size()
 
 ## The colour of a house's bricks for a building variant index.
 static func building_wall(variant: int) -> Color:

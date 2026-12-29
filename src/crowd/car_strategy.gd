@@ -389,7 +389,8 @@ func enter_at_an_end(_along_tile: int) -> bool:
 ##
 ## Overrides LaneStrategy.is_in_a_pocket.
 func is_in_a_pocket() -> bool:
-	if _pockets == null:
+	# No tile is worked out for a car that is nowhere near a pocket.
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return false
 	return _pockets.holds(_map.world_to_tile(_mover.position))
 
@@ -403,7 +404,7 @@ func is_in_a_pocket() -> bool:
 ## so a car whose step simply stopped advancing would still be drawn and predicted as travelling.
 ## Reading `velocity()` down to zero here is the same trick a door hold already relies on.
 func _pocket_factor() -> float:
-	if _pockets == null:
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return 1.0
 	return 0.0 if _pockets.holds(_map.world_to_tile(_mover.position)) else 1.0
 
@@ -524,6 +525,11 @@ func be_told_of_the_junction(is_free_but_for_people: bool, is_red: bool) -> void
 func has_its_turn() -> bool:
 	return _is_free_but_for_people and _has_stood >= STANDS_FOR_PEOPLE
 
+## Overrides LaneStrategy.has_stood_its_time_already.
+func has_stood_its_time_already() -> void:
+	_stood_at = _mover.junction_ahead()
+	_has_stood = INF
+
 ## Overrides LaneStrategy.waits_for_people.
 func waits_for_people() -> bool:
 	return _waits_for_people
@@ -570,10 +576,10 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	if near.is_empty() and not sets_off:
 		return WayPastHer.behind_one_that_stands() if queues else WayPastHer.new()
 	var way := its_way()
-	var answer := WayPastHer.of(way, _touch, _brakes, her.ground(), her.going(), near)
+	var answer := WayPastHer.of(way, _brakes, her.ground(), her.going(), near)
 	# One that has no pace at all stands whatever else is asked.
 	if sets_off and answer.pace() > 0.0:
-		answer.ask_to_set_off(way, _touch, her.ground(), her.going(), reach)
+		answer.ask_to_set_off(way, her.ground(), her.going(), reach)
 	return answer
 
 ## **It keeps over for `her` at the curb beside its way** (`LaneBerth.beside()`): in the lane it drives as far as it drives
@@ -681,7 +687,7 @@ var _straight_ahead_by: Dictionary[bool, float] = {}
 ## **The way it will drive from here**: straight on over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT`, or its
 ## run-up, its arc and the lane it lands in as far as it sees her.
 func its_way() -> DrivenWay:
-	var way := DrivenWay.new()
+	var way := DrivenWay.new(_car)
 	var turn := _lane.turn()
 	if _lane.has_just_turned_in():
 		way.turns_onto(_lane.is_vertical())
@@ -1332,7 +1338,13 @@ func _has_room_to_land(turn: CarTurn) -> bool:
 	# body sweeps (`CarTurn.room_behind_landing()`).
 	var clear := _car.least_gap(turn.exits_vertically())
 	return _traffic.room_at(key, turn.landing(), clear) \
-			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear)
+			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear) \
+			and _is_clear_of_a_long_car(turn.lands_at(), turn.landing_heading())
+
+## Whether the lane at `at`, driven along `heading`, has room there beside the event's car that is as long as a queue
+## (`RoadShare`).
+func _is_clear_of_a_long_car(at: Vector2, heading: Vector2) -> bool:
+	return _map.road_share().is_clear_of_it(at, heading, _car.half_extents(heading), Tuning.CAR_STOP_LINE_SPARE)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.
@@ -1606,7 +1618,7 @@ func has_room_here() -> bool:
 	if not _traffic:
 		return true
 	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), _least_gap) \
-			and _can_leave_the_box_it_holds()
+			and _is_clear_of_a_long_car(_mover.global_position, _mover.heading()) and _can_leave_the_box_it_holds()
 
 ## Whether the car next ahead of where this one is put leaves it room past the box it holds
 ## (`LaneMover.box_held()`: it stands in it, or is too close to stop short of it). True where it holds none.

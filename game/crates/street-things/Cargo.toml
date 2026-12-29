@@ -1,0 +1,17 @@
+[package]
+name = "street-things"
+description = "What stands on a street and in a park, drawn: props, lamps, lights, closure markers, trees"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base.workspace = true
+rows.workspace = true
+facts.workspace = true
+ports.workspace = true
+paint.workspace = true
+
+[lints]
+workspace = true

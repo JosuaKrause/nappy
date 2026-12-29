@@ -1,0 +1,126 @@
+part: scripts, lines -> parts it names (number of names)
+D1 settings, enums, specs, texts             21   2967  -> D2 6, D3 3
+D2 event rows                                41   5138  -> D1 20, D3 6, D4 1
+D3 city data                                 23   2067  -> D1 7, D4 3
+D4 art pages                                  9    645  -> 
+F1 run flow                                  19   1522  -> D1 9, D3 2, M0 2, M1 6, M2 4, M4 8, M5 1, S1 9, S2 3, S5 9, S6 4, S7 2, S8 3, W1 6, W2 7
+M0 map interface (world model)                8   1021  -> D1 6, D3 3, M1 1
+M1 city map and generator                    32   5979  -> D1 25, D2 1, D3 35, D4 2, M0 4, M2 18, M3 9, M4 7
+M2 routes and closures                       23   4777  -> D1 18, D2 17, D3 13, M0 2, M1 26, M3 7, M3b 1, M4 2
+M3 day plan                                  49   4977  -> D1 24, D2 38, D3 7, M0 6, M1 17, M2 24, M3b 23, M3c 15, M4 3
+M3b street rules                             18   1211  -> D1 2, D2 4, M1 11, M2 10, M3 54
+M3c dawn phases                              16    799  -> D1 7, D2 10, D3 1, M1 6, M2 2, M3 61, M3b 3, M4 3
+M4 run state                                 18   1138  -> D1 12, D3 1, D4 2, M0 1, M1 4, M2 1
+M5 building and finale plans                  5    997  -> D1 1, D2 1, D3 1, M0 2, M1 2, M2 5, M3 1
+O1 observers                                 30   3741  -> D1 28, D2 2, D3 1, D4 2, F1 8, M0 3, M1 8, M2 9, M3 3, M4 16, S1 6, S2 12, S5 7, S7 3, W1 15, W2 4
+R1 composition root                           4   2435  -> D1 9, D2 8, D3 6, D4 2, F1 17, M0 2, M1 13, M2 9, M4 10, M5 2, O1 13, R2 12, S1 4, S2 4, S4 1, S5 3, S6 20, S7 4, S8 2, V1 18, W1 11, W2 11, W3 2
+R2 developer rigs                            16   4462  -> D1 19, D2 4, D3 5, F1 8, M1 15, M2 8, M3 13, M3b 1, M3c 1, M4 11, M5 3, O1 2, R1 3, S1 4, S2 13, S5 9, S7 6, S8 1, V1 6, W1 10, W2 1
+S1 crowd and traffic                         42   6375  -> D1 28, D2 3, D3 10, D4 14, M0 14, M1 18, M2 3, M4 11, S5 2, W1 3, W2 33
+S2 event core                                37   7043  -> D1 25, D2 42, D3 7, D4 3, M0 12, M1 17, M2 16, M3 78, M3b 1, M3c 2, M4 15, M5 3, S1 4, S3 2, S4 12, S5 8, S7 1, S8 2, W1 8, W2 40
+S3 event behaviours                          22   2234  -> D1 8, D2 27, M0 23, M1 2, M4 3, S1 8, S2 45, S4 2, S5 1, W2 15
+S4 event looks                               32   3820  -> D1 4, D2 43, D3 2, D4 23, M3 4, S2 15, S3 6, W1 7, W2 38, W3 1
+S5 her and the baby                           9   1109  -> D1 7, D4 9, M0 1, M4 1, W2 9
+S6 hints                                     30   2237  -> D1 7, D2 4, D3 2, D4 3, M0 3, M1 14, M2 15, M4 3, S2 11, S4 11, S5 4, S7 1, S8 1, W1 1, W2 5
+S7 resistance                                19   4731  -> D1 12, D2 9, D4 18, M0 4, M1 13, M2 5, M3 16, M3b 2, M3c 2, M4 9, S1 1, S2 13, S5 3, W1 13, W2 23
+S8 city simulation bits                       2    430  -> D1 2, D3 1, M1 6, M2 2, M4 5, S2 2, S5 1, W1 6
+V1 screens and HUD                           30   2652  -> D1 21, D2 3, D4 18, M4 9, S1 2, S2 5, S4 1, S5 6, S6 4, W1 1, W2 6, W3 1
+W1 city ground, buildings, scenery           55   7490  -> D1 27, D2 6, D3 37, D4 41, M1 41, M2 18, M3 3, M4 4, W2 26
+W2 navigator, draw layers, world context     35   2967  -> D1 16, D3 3, D4 14, M0 13, M1 3, M2 1, M3 3, W1 3
+W3 building world                             3    585  -> D4 5, M5 5, W2 6
+total 648 85549
+
+pairs of parts that name each other (a -> b names, b -> a names), and the scripts of the thinner side:
+  D1 -> D2 6, back 20
+         tuning.gd names pursuit_spec.gd
+         day_spec.gd names event_catalogue.gd
+         day_spec.gd names event_def.gd
+         dev_flags.gd names charger_timing.gd
+         run_config.gd names event_catalogue.gd
+         run_config.gd names charger_timing.gd
+  D1 -> D3 3, back 7
+         dev_flags.gd names city_sizes.gd
+         run_config.gd names city_sizes.gd
+         texts.gd names city_exit.gd
+  M0 -> M1 1, back 4
+         world_map.gd names city_fixtures.gd
+  M1 -> M2 18, back 26
+         city_generator.gd names closure_planner.gd
+         city_generator.gd names region_planner.gd
+         city_generator.gd names route_tree.gd
+         city_generator.gd names street_network.gd
+         city_generator.gd names tutorial_route.gd
+         city_map.gd names calm_edge.gd
+         city_map.gd names closure_planner.gd
+         city_map.gd names park_closure.gd
+  M1 -> M3 9, back 17
+         chalk_marks.gd names rect_buckets.gd
+         city_fixtures.gd names rect_buckets.gd
+         city_fixtures.gd names standing_piece.gd
+         garbage_sacks.gd names event_plan.gd
+         garbage_sacks.gd names shut_ground.gd
+         taken_ground.gd names event_plan.gd
+         taken_ground.gd names rect_buckets.gd
+         taken_ground.gd names shut_ground.gd
+  M1 -> M4 7, back 4
+         crowd_lanes.gd names city_map.gd
+         attempt_spend_state.gd names city_state.gd
+         run_state.gd names pelican_state.gd
+         run_state.gd names poster_state.gd
+  M2 -> M3 7, back 24
+         region_plan.gd names event_plan.gd
+         region_planner.gd names event_plan.gd
+         seal_planner.gd names body_stance.gd
+         seal_planner.gd names event_plan.gd
+         seal_planner.gd names plan_builder.gd
+         seal_planner.gd names row_ground.gd
+         seal_planner.gd names shut_ground.gd
+  M2 -> M3b 1, back 10
+         seal_planner.gd names fixture_ground_rule.gd
+  M2 -> M4 2, back 1
+         event_bus.gd names tutorial_route.gd
+  M3 -> M3b 23, back 54
+         dawn_context.gd names route_ground_rule.gd
+         dawn_context.gd names route_line_ground.gd
+         event_scheduler.gd names fixture_ground_rule.gd
+         route_piece_ask.gd names route_line_ground.gd
+         street_invalidation.gd names door_clearance_rule.gd
+         street_invalidation.gd names fixture_ground_rule.gd
+         street_invalidation.gd names in_view_rule.gd
+         street_invalidation.gd names kept_road_rule.gd
+  M3 -> M3c 15, back 61
+         event_scheduler.gd names dawn_ambient.gd
+         event_scheduler.gd names dawn_calm_kept_clean.gd
+         event_scheduler.gd names dawn_draw.gd
+         event_scheduler.gd names dawn_lesson.gd
+         event_scheduler.gd names dawn_masts.gd
+         event_scheduler.gd names dawn_moments.gd
+         event_scheduler.gd names dawn_one_shots.gd
+         event_scheduler.gd names dawn_phase.gd
+  R1 -> R2 12, back 3
+         scene_recipe.gd names recipe_city_context.gd
+         scene_recipe_draft.gd names recipe_city_context.gd
+         scene_recipe_runtime.gd names recipe_city_builder.gd
+  S2 -> S3 2, back 45
+         event_instance.gd names event_behaviours.gd
+         event_instance.gd names event_flock.gd
+  S2 -> S4 12, back 15
+         event_footprints.gd names event_pictures.gd
+         event_instance.gd names event_look.gd
+         event_instance.gd names event_looks.gd
+         event_instance.gd names event_pictures.gd
+         event_instance.gd names roadblock_look.gd
+         event_instance.gd names spread_look.gd
+         event_instance.gd names thought_picture.gd
+         event_manager.gd names event_pictures.gd
+  S2 -> S7 1, back 13
+         day_planner.gd names resistance_director.gd
+  S2 -> S8 2, back 2
+         event_manager.gd names poster_walls.gd
+         event_world.gd names poster_walls.gd
+  S3 -> S4 2, back 6
+         event_behaviours.gd names event_pictures.gd
+         event_behaviours.gd names figure_look.gd
+  W1 -> W2 26, back 3
+         closure_marker.gd names scenery_drawer.gd
+         closure_marker.gd names scenery_sprite.gd
+         world_context.gd names park_figure.gd

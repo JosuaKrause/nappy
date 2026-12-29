@@ -30,13 +30,14 @@ const WAITS_IN_MID_STEP := 6
 var _figure := WalkerFigure.new()
 ## What they do while they stand.
 var _motion := StandingMotion.new()
-## Whether they are drawn walking or standing, as `goes_unseen()` last worked out, which every tick does,
-## on the screen or off it.
+## Whether they are drawn walking or standing, as `_face()` last worked out, or as a step nobody saw says.
 var _walking := false
 ## For how many ticks no step has been taken.
 var _held_for := 0
 ## The heading the sector drawn was last worked out for.
 var _heading := Vector2.INF
+## The ground of the last step taken off the screen that the sector has not been turned by yet, zero for none.
+var _unseen_step := Vector2.ZERO
 
 ## Overrides AgentLook.dress.
 func dress(roll: int) -> void:
@@ -51,6 +52,7 @@ func restart() -> void:
 	_figure.restart()
 	_motion.begin()
 	_held_for = 0
+	_unseen_step = Vector2.ZERO
 
 ## Takes the steps for `covered`, **the ground this tick truly took the walker over** and never the ground it
 ## asked for: a figure or a barrier may hold a step back, and legs that went on for it would run on the spot.
@@ -67,6 +69,20 @@ func advance(covered: Vector2) -> void:
 	_held_for = 0 if absf(ground) > NO_STEP else _held_for + 1
 	if not _walking:
 		_motion.run_on(1.0 / Engine.physics_ticks_per_second)
+
+## **Nobody sees their legs, so no stride is taken**: what is kept is whether they step, and the way of
+## their last step, which is the way they face once they stop (`_face()`). Working the facing out on
+## every tick off the screen is most of what drawing the crowd would cost there. Their stride and what
+## they do while they stand (`StandingMotion`) pause here and go on from where they were last seen.
+##
+## Overrides AgentLook.advance_unseen.
+func advance_unseen(covered: Vector2) -> void:
+	if covered.length_squared() <= NO_STEP * NO_STEP:
+		_held_for += 1
+		return
+	_held_for = 0
+	_walking = true
+	_unseen_step = covered
 
 ## A walker walks in more pictures than there are ticks to show them (`WalkerFigure.FRAMES`).
 ##
@@ -105,11 +121,24 @@ func heading_at(along: Vector2) -> Vector2:
 ##
 ## Overrides AgentLook.picture.
 func picture(moving: Vector2) -> Vector3i:
-	goes_unseen(moving)
+	_face(moving)
 	return Vector3i(view, 1 if flipped() else 0, _frame())
 
+## **Only somebody who stands is worked out off the screen**: one who stands may be turned to the road they
+## are about to cross, which no step says. Whoever steps is faced by their step when they are next asked.
+##
 ## Overrides AgentLook.goes_unseen.
-func goes_unseen(moving: Vector2) -> void:
+func goes_unseen() -> void:
+	if _held_for > 0:
+		_face(_agent.velocity())
+
+## Turns the sector and says whether they walk, at `moving`, their `velocity()`, after the last step
+## nobody saw.
+func _face(moving: Vector2) -> void:
+	if _unseen_step != Vector2.ZERO:
+		view = EightDirection.update(view, _unseen_step * Engine.physics_ticks_per_second, IDLE_SPEED)
+		_unseen_step = Vector2.ZERO
+		_heading = Vector2.INF
 	var heading := heading_at(moving)
 	if heading != _heading:
 		# The same heading asked for again leaves the sector where it is, so it is asked once.

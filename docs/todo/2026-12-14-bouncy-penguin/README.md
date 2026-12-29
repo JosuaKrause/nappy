@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-14-sandy-penguin
+after: 2026-12-25-sandy-bunny
 
 # bouncy-penguin — The controls lower on the screen · filed 2026-12-14
 

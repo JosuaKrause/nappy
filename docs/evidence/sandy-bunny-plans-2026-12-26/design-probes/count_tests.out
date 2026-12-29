@@ -1,0 +1,43 @@
+suites 571 code lines 137066 | other test files (rigs, fakes, fixtures, probes) 508 code lines 61302
+by subfolder: [('tests', 571)]
+kinds: {'pure': 317, 'scene': 254} | check calls written: 16023
+home folder: suites, lines, pure, scene
+  city                    133   27865   66   67
+  events/simulation        64   22592   27   37
+  events/model             62   14936   54    8
+  crowd                    45   10367   22   23
+  (root)                   33    6874   23   10
+  events/data              30    4188   20   10
+  world                    29    5305   18   11
+  (names no class)         29     513   12   17
+  ui                       21    8282    7   14
+  routes                   21    7904   19    2
+  resistance               18    6075    9    9
+  player                   16    3110    6   10
+  day                      15    2947    4   11
+  player/hints             15    5542   12    3
+  visuals                  11    1767    6    5
+  dev                      10    1437    3    7
+  telemetry                 7    2142    3    4
+  run                       5    1327    3    2
+  interior                  5    2475    2    3
+  autoload                  1    1405    0    1
+  finale                    1      13    1    0
+highest layer a suite names: (layer, kind) -> suites
+   ('?', 'pure') 12
+   ('?', 'scene') 17
+   ('data', 'pure') 31
+   ('data', 'scene') 1
+   ('flow', 'pure') 4
+   ('flow', 'scene') 14
+   ('model', 'pure') 106
+   ('observers', 'pure') 6
+   ('observers', 'scene') 11
+   ('root', 'pure') 10
+   ('root', 'scene') 18
+   ('simulation', 'pure') 108
+   ('simulation', 'scene') 111
+   ('view', 'pure') 9
+   ('view', 'scene') 38
+   ('world', 'pure') 31
+   ('world', 'scene') 44

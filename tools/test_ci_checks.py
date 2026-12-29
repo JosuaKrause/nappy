@@ -25,7 +25,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ci_classify
 import ci_code_pr_queue
-import ci_fable_only
 import ci_model_items
 import ci_no_handoff
 import ci_pr_questions
@@ -159,6 +158,55 @@ class ClassifyTests(unittest.TestCase):
 
     def test_an_empty_diff_runs_everything(self) -> None:
         self.assertEqual(self.flags(), (False, False, False))
+        self.assertFalse(ci_classify.classify([]).skips_old_game)
+
+    def test_docs_and_the_new_game_alone_leave_the_old_game_be(self) -> None:
+        for paths in (
+            ("game/crates/her/src/lib.rs",),
+            ("game/Cargo.lock", "tools/game.sh", "tools/lib_game_crates.py", "docs/CITY.md"),
+            ("docs/CITY.md",),
+        ):
+            with self.subTest(paths=paths):
+                self.assertTrue(ci_classify.classify(list(paths)).skips_old_game)
+        self.assertEqual(self.flags("game/crates/her/src/lib.rs"), (False, False, False))
+
+    def test_anything_the_old_game_may_read_beside_the_new_one_runs_everything(self) -> None:
+        for path in ("src/main.gd", "tests/x.md", "tools/test.sh", "game/.gdignore", "docs/COSTS.md", "games/x.rs"):
+            with self.subTest(path=path):
+                self.assertFalse(ci_classify.classify(["game/Cargo.toml", path]).skips_old_game)
+
+    def test_the_new_games_page_is_tried_where_it_is_built_from_or_tried_by_a_change(self) -> None:
+        for path in (
+            "game/crates/her/src/lib.rs",
+            "game/crates/the-game/page/try.mjs",
+            "art/icon_stroller.svg",
+            "assets/atlases/membership.json",
+            ".github/workflows/ci.yml",
+            ".github/actions/new-page/action.yml",
+            "tools/game.sh",
+            "tools/lib_baker_cargo.sh",
+            "tools/bake-without-godot/src/pack.rs",
+            "tools/page-files.py",
+            "tools/ci_classify.py",
+            "uv.lock",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(ci_classify.classify(["docs/CITY.md", path]).skips_new_page)
+
+    def test_documents_and_what_the_page_does_not_read_leave_it_unbuilt(self) -> None:
+        for path in (
+            "docs/CITY.md",
+            "game/README.md",
+            "art/illustrated/notes.md",
+            "src/main.gd",
+            "tests/test_x.gd",
+            ".github/workflows/deploy.yml",
+            "tools/lint.sh",
+            "tools/game.sh.txt",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(ci_classify.classify([path]).skips_new_page)
+        self.assertFalse(ci_classify.classify([]).skips_new_page)
 
     def test_a_folder_named_like_a_prefix_is_not_inside_it(self) -> None:
         self.assertEqual(self.flags("docs/todo-notes/x.txt"), (False, True, False))
@@ -176,17 +224,32 @@ def written(*extra: str) -> dict[str, str]:
     return {"src/a.gd": calls + "\n" + "\n".join(extra)}
 
 
+LEFT_OUT = """pub fn is_left_out_of_the_log(kind: &str, text: &str) -> bool {
+    match kind {
+        "frame" | "turn" => true,
+        "plan" => starts(&["regions: "]),
+        _ => false,
+    }
+}
+"""
+
+
+def written_new(*extra: str) -> dict[str, str]:
+    calls = "\n".join(f'    trace.note("k{i}", text);' for i in "abcdefghijkl")
+    return {ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT, "game/crates/a/src/a.rs": calls + "\n" + "\n".join(extra)}
+
+
 class TelemetryKindsTests(unittest.TestCase):
     def test_equal_sets_pass(self) -> None:
-        self.assertEqual(ci_telemetry_kinds.check(written(), TABLE), [])
+        self.assertEqual(ci_telemetry_kinds.check(written(), None, TABLE), [])
 
     def test_a_kind_written_and_undocumented_fails(self) -> None:
-        failures = ci_telemetry_kinds.check(written('Telemetry.note("chat", "x")'), TABLE)
+        failures = ci_telemetry_kinds.check(written('Telemetry.note("chat", "x")'), None, TABLE)
         self.assertEqual(len(failures), 1)
         self.assertIn("`chat`", failures[0])
 
     def test_a_row_nothing_writes_fails(self) -> None:
-        failures = ci_telemetry_kinds.check(written(), TABLE + "\n| `stale` | nobody | nothing |")
+        failures = ci_telemetry_kinds.check(written(), None, TABLE + "\n| `stale` | nobody | nothing |")
         self.assertEqual(len(failures), 1)
         self.assertIn("`stale`", failures[0])
 
@@ -228,8 +291,83 @@ class TelemetryKindsTests(unittest.TestCase):
         )
 
     def test_a_scan_that_finds_nothing_is_a_failure(self) -> None:
-        failures = ci_telemetry_kinds.check({}, "")
-        self.assertEqual(len(failures), 2)
+        self.assertEqual(len(ci_telemetry_kinds.check({}, None, "")), 2)
+        self.assertEqual(len(ci_telemetry_kinds.check(None, {ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT}, "")), 2)
+        self.assertEqual(len(ci_telemetry_kinds.check(None, None, TABLE)), 13)
+
+    def test_either_game_writing_a_kind_is_enough_and_a_missing_row_names_who_writes(self) -> None:
+        self.assertEqual(ci_telemetry_kinds.check(written(), written_new(), TABLE), [])
+        self.assertEqual(ci_telemetry_kinds.check(None, written_new(), TABLE), [])
+        row = "\n| `page` | the new game | x |"
+        new = written_new('book.note("page", line);')
+        self.assertEqual(ci_telemetry_kinds.check(written(), new, TABLE + row), [])
+        failures = ci_telemetry_kinds.check(written(), new, TABLE)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("game/ writes the kind `page`", failures[0])
+
+    def test_the_shapes_a_call_takes_in_the_new_game(self) -> None:
+        sources = written_new(
+            'const FAULT: &str = "fault";',
+            "lent.around.trace.note(\n            FAULT,\n            told,\n        );",
+            'made.note("plan", format!("{a}, {b}"));',
+            'self.book.note(if calm { "calm" } else { "left" }, &text);',
+            'of_the_trace.note("save", "x".to_owned());',
+            "self.note(note.kind, &note.text);",
+            "self.note(given, made);",
+            'figures.note("a_step_ms", took);',
+            "pub fn note(&mut self, kind: &'static str, text: String) {}",
+            '// trace.note("commented", x);',
+            "camera.note();",
+        )
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertEqual(
+            {kind for kind in kinds if not kind.startswith("k")}, {"fault", "plan", "calm", "left", "save"}
+        )
+
+    def test_a_call_written_by_its_types_path_is_read(self) -> None:
+        sources = written_new(
+            'RunTrace::note(trace, "odd", text);',
+            'Book::note(&mut self.book, if a { "calm" } else if b { "left" } else { "save" }, text);',
+        )
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertEqual({kind for kind in kinds if not kind.startswith("k")}, {"odd", "calm", "left", "save"})
+
+    def test_a_kind_the_new_log_leaves_out_whole_is_not_written_by_it(self) -> None:
+        sources = written_new('trace.note("frame", line);', 'trace.note("plan", line);')
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertNotIn("frame", kinds)
+        self.assertIn("plan", kinds)
+        del sources[ci_telemetry_kinds.LEFT_OUT_IN]
+        self.assertEqual(len(ci_telemetry_kinds.rust_kinds_written(sources)[1]), 1)
+
+    def test_a_call_whose_kind_cannot_be_told_fails(self) -> None:
+        for call in (
+            "book.note(entry, &text);",
+            'journal.note("odd", &text);',
+            'note("odd", &text);',
+            'book.note(if calm { "calm" } else { other }, &text);',
+            'book.note(if calm { "calm" } else if other { kind } else { "left" }, &text);',
+            "RunTrace::note(trace, entry, text);",
+            'Journal::note(journal, "odd", text);',
+        ):
+            with self.subTest(call=call):
+                unread = ci_telemetry_kinds.rust_kinds_written(written_new(call))[1]
+                self.assertEqual(len(unread), 1)
+
+    def test_the_new_games_tests_and_fakes_are_not_read(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            names = ("a.rs", "tests.rs", "testing.rs", "fakes.rs", "old_game.rs", "a/tests/b.rs")
+            for name in names:
+                path = root / "game" / "crates" / "one" / "src" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("x")
+            found = ci_telemetry_kinds.rust_sources(root)
+            self.assertEqual(sorted(found or {}), ["game/crates/one/src/a.rs"])
+            self.assertIsNone(ci_telemetry_kinds.gd_sources(root))
 
 
 class NoHandoffTests(unittest.TestCase):
@@ -724,13 +862,13 @@ class PrQuestionsTests(unittest.TestCase):
         with self.assertRaises(lib_ci.CiError):
             ci_pr_questions.questions("## Something else\n\n1. one\n")
 
-    def test_a_pr_outside_src_tests_and_tools_answers_nothing(self) -> None:
+    def test_a_pr_outside_the_code_answers_nothing(self) -> None:
         failures, passed = self.run_check("", [modified("docs/CITY.md"), modified(".github/workflows/ci.yml")])
         self.assertEqual(failures, [])
-        self.assertIn("nothing under src/, tests/ or tools/", passed)
+        self.assertIn("nothing under src/, tests/, tools/ or game/", passed)
 
-    def test_tools_and_tests_are_in_scope_as_well_as_src(self) -> None:
-        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd"):
+    def test_tools_tests_and_the_new_game_are_in_scope_as_well_as_src(self) -> None:
+        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd", "game/crates/her/src/lib.rs"):
             with self.subTest(path=path):
                 self.assertNotEqual(self.run_check("", [modified(path)])[0], [])
 
@@ -839,161 +977,6 @@ class PrQuestionsTests(unittest.TestCase):
             git(repo, "commit", "-q", "-am", "the check changed")
             added_at = git(repo, "log", "-1", "--format=%cI", "HEAD~1").strip()
             self.assertEqual(ci_pr_questions.arrival("main", cwd=repo), datetime.fromisoformat(added_at))
-
-
-class FableOnlyTests(unittest.TestCase):
-    RECORD = added(f"docs/decisions/{ENTRY}.md")
-
-    def test_the_line_counts_only_in_the_opening_block_and_only_as_true(self) -> None:
-        for readme in (
-            "priority: now\nfable-only: true\n\n# leafy-finch\n",
-            "priority: now\nafter: 2026-09-09-M100\nupnext: true\nfable-only:  true \r\n\r\n# leafy-finch\r\n",
-        ):
-            with self.subTest(readme=readme):
-                self.assertTrue(ci_fable_only.says_fable_only(readme))
-        for readme in (
-            "",
-            "priority: now\n\n# leafy-finch\n",
-            "priority: now\nfable-only: yes\n\n# leafy-finch\n",
-            "priority: now\n\n# leafy-finch\n\nfable-only: true\n",
-            "priority: now\n\nfable-only: true\n",
-            "# leafy-finch\nfable-only: true\n",
-        ):
-            with self.subTest(readme=readme):
-                self.assertFalse(ci_fable_only.says_fable_only(readme))
-
-    def test_an_added_record_names_the_entry_it_builds_and_a_changed_one_does_not(self) -> None:
-        for name in (f"{ENTRY}.md", f"{ENTRY}-2.md", f"{ENTRY}-brisk-heron.md"):
-            with self.subTest(name=name):
-                change = added(f"docs/decisions/{name}")
-                self.assertEqual(ci_fable_only.built_entries([change]), {ENTRY: change.path})
-                self.assertEqual(ci_fable_only.built_entries([modified(f"docs/decisions/{name}")]), {})
-        milestone = added("docs/decisions/2026-09-26-M210.md")
-        self.assertEqual(ci_fable_only.built_entries([milestone]), {"2026-09-26-M210": milestone.path})
-
-    def test_a_pull_request_closing_an_entry_by_adding_its_record_builds_it_too(self) -> None:
-        # The entry's folder goes in the same commit as the record that closes it.
-        changes = [deleted(f"docs/todo/{ENTRY}/README.md"), deleted(f"docs/todo/{ENTRY}/last.md"), self.RECORD]
-        self.assertEqual(ci_fable_only.built_entries(changes), {ENTRY: self.RECORD.path})
-
-    def test_an_inbox_filing_builds_nothing_whatever_it_changes(self) -> None:
-        # The shape of a real filing: the playtest and the entry's new files are added, the entry's
-        # existing records have `inbox #N` rewritten to `inbox #N in <playtest>` (tools/inbox.py cite).
-        changes = [
-            added("docs/playtests/2026-11-09-merry-badger.md"),
-            added(f"docs/todo/{ENTRY}/new.md"),
-            modified(f"docs/todo/{ENTRY}/README.md"),
-            modified(f"docs/decisions/{ENTRY}-brisk-heron.md"),
-            modified(f"docs/decisions/{ENTRY}.md"),
-        ]
-        self.assertEqual(ci_fable_only.built_entries(changes), {})
-        failures, _ = ci_fable_only.check(ci_fable_only.built_entries(changes), {ENTRY}, set())
-        self.assertEqual(failures, [])
-
-    def test_a_filing_a_deleted_record_and_a_record_of_no_entry_build_nothing(self) -> None:
-        changes = [
-            # A filing adds, rewords and drops items, and moves the entry's own lines.
-            added(f"docs/todo/{ENTRY}/new.md"),
-            modified(f"docs/todo/{ENTRY}/capture.md"),
-            deleted(f"docs/todo/{ENTRY}/dropped.md"),
-            modified(f"docs/todo/{ENTRY}/README.md"),
-            deleted(f"docs/decisions/{ENTRY}.md"),
-            added("docs/decisions/how-the-spent-park-was-rebuilt.md"),
-            added(f"docs/review/{ENTRY}.md"),
-            modified("tools/queue.sh"),
-        ]
-        self.assertEqual(ci_fable_only.built_entries(changes), {})
-
-    def test_a_fable_only_entry_built_without_the_label_fails_naming_the_record_and_the_entry(self) -> None:
-        built = ci_fable_only.built_entries([self.RECORD])
-        for labels in (set(), {"bug", "fable"}):
-            with self.subTest(labels=labels):
-                failures, _ = ci_fable_only.check(built, {ENTRY}, labels)
-                self.assertEqual(len(failures), 1)
-                self.assertIn(self.RECORD.path, failures[0])
-                self.assertIn(f"record of {ENTRY}", failures[0])
-
-    def test_the_label_passes_it_and_an_entry_without_the_line_owes_none(self) -> None:
-        built = ci_fable_only.built_entries([self.RECORD])
-        failures, passed = ci_fable_only.check(built, {ENTRY}, {"bug", "fable-only"})
-        self.assertEqual(failures, [])
-        self.assertIn(ENTRY, passed)
-        self.assertEqual(ci_fable_only.check(built, set(), set())[0], [])
-        self.assertEqual(ci_fable_only.check({}, {ENTRY}, set())[0], [])
-
-    def test_file_at_reads_a_commit_and_answers_none_for_a_missing_file_or_a_folder(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            repo = Path(temporary)
-            git(repo, "init", "-q", "-b", "main")
-            readme = f"docs/todo/{ENTRY}/README.md"
-            (repo / readme).parent.mkdir(parents=True)
-            (repo / readme).write_text("priority: now\nfable-only: true\n")
-            git(repo, "add", ".")
-            git(repo, "commit", "-q", "-m", "base")
-            git(repo, "rm", "-q", "-r", f"docs/todo/{ENTRY}")
-            git(repo, "commit", "-q", "-m", "the last item built")
-            self.assertEqual(lib_ci.file_at("HEAD~1", readme, cwd=repo), "priority: now\nfable-only: true\n")
-            self.assertIsNone(lib_ci.file_at("HEAD", readme, cwd=repo))
-            self.assertIsNone(lib_ci.file_at("HEAD~1", f"docs/todo/{ENTRY}", cwd=repo))
-
-    def test_pr_labels_are_the_names_read_through_the_api(self) -> None:
-        pull = {"body": "", "labels": [{"name": "fable-only", "color": "5319e7"}, {"name": "bug"}]}
-        with mock.patch.object(lib_ci, "gh_api", return_value=pull) as api:
-            self.assertEqual(lib_ci.pr_labels("o/r", 9), {"fable-only", "bug"})
-        api.assert_called_once_with("repos/o/r/pulls/9")
-        with mock.patch.object(lib_ci, "gh_api", return_value={"body": ""}), self.assertRaises(lib_ci.CiError):
-            lib_ci.pr_labels("o/r", 9)
-
-    def run_main(self, readmes: dict[str, str], labels: set[str], argv: list[str]) -> tuple[int, str, mock.Mock]:
-        """Runs the check on a pull request filing ENTRY's record; `readmes` is the entry's README.md by ref."""
-
-        def file_at(ref: str, path: str) -> str | None:
-            self.assertEqual(path, f"docs/todo/{ENTRY}/README.md")
-            return readmes.get(ref)
-
-        out = io.StringIO()
-        with (
-            mock.patch.object(lib_ci, "changed_files", return_value=[modified("tools/queue.sh"), self.RECORD]),
-            mock.patch.object(lib_ci, "file_at", side_effect=file_at),
-            mock.patch.object(lib_ci, "default_repo", return_value="o/r"),
-            mock.patch.object(lib_ci, "default_pr", return_value=None),
-            mock.patch.object(lib_ci, "pr_labels", return_value=labels) as pr_labels,
-            contextlib.redirect_stdout(out),
-        ):
-            code = ci_fable_only.main(argv)
-        return code, out.getvalue(), pr_labels
-
-    def test_the_line_on_either_side_holds_the_pull_request_to_the_label(self) -> None:
-        marked = "priority: now\nfable-only: true\n"
-        plain = "priority: now\n"
-        cases = (
-            # The last item built: the folder is gone at the head, and the base still says it.
-            {"origin/main": marked},
-            # The line dropped by the pull request that builds under it.
-            {"origin/main": marked, "HEAD": plain},
-            # The line added by the pull request itself.
-            {"origin/main": plain, "HEAD": marked},
-            {"origin/main": marked, "HEAD": marked},
-        )
-        for readmes in cases:
-            with self.subTest(readmes=readmes):
-                code, text, _ = self.run_main(readmes, set(), ["--pr", "9"])
-                self.assertEqual(code, 1)
-                self.assertIn(f"record of {ENTRY}", text)
-                code, _, pr_labels = self.run_main(readmes, {"fable-only"}, ["--pr", "9"])
-                self.assertEqual(code, 0)
-                pr_labels.assert_called_once_with("o/r", 9)
-
-    def test_an_entry_without_the_line_reads_no_label_and_no_pull_request_carries_none(self) -> None:
-        for readmes in ({}, {"origin/main": "priority: now\n", "HEAD": "priority: now\n"}):
-            with self.subTest(readmes=readmes):
-                code, _, pr_labels = self.run_main(readmes, set(), ["--pr", "9"])
-                self.assertEqual(code, 0)
-                pr_labels.assert_not_called()
-        code, text, pr_labels = self.run_main({"HEAD": "priority: now\nfable-only: true\n"}, {"fable-only"}, [])
-        self.assertEqual(code, 1)
-        self.assertIn("no pull request given", text)
-        pr_labels.assert_not_called()
 
 
 THIN_ARMS = (

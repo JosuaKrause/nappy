@@ -96,9 +96,7 @@ func _shine_of(canvas: Node) -> Node2D:
 	return canvas.get_child(0) as Node2D if canvas.get_child_count() == 1 else null
 
 func _shows(modelled: ModelledVehicle, sector: int, lamp: StringName) -> bool:
-	if modelled != null:
-		return modelled.shows_lamp(sector, lamp)
-	return not EventPictures.fire_engine_lamp(lamp, EventPictures.EIGHT_VIEW_BY_SECTOR[sector]).is_empty()
+	return modelled.shows_lamp(sector, lamp)
 
 func _alike(some: Array[float], others: Array[float]) -> bool:
 	if some.size() != others.size():

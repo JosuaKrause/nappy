@@ -14,14 +14,21 @@ description: How every pull request is reviewed before it may merge — adversar
 - **A review thread is resolved only by whoever opened it.**
 - **Three *not ready* verdicts on one pull request mean the approach is rethought**; a verdict whose findings are all on wrong text describing code or tests does not count.
 - **A queue update is reviewed for faithfulness to the player's words, and merged first.**
+- **A rollup is checked to be the sum of approved heads and nothing else**; its parts are not reviewed again, and a commit of its own is.
 
 **Every pull request goes through an adversarial review before it is ready to merge**
 (how-the-spent-park-was-rebuilt-against-the-players-words-and-the-review-rules-it). No exception for
 size or kind: a one-line fix, a docs PR filing a playtest, a hook, the orchestrator's own queue
 moves, though a queue update's review has a shape of its own (see "A queue update is reviewed for
 faithfulness and merged first"). **Ready to merge** means a review by a reviewer that did not write
-the change has posted the verdict *ready* on the PR, against the PR's current head. Green CI and an
-author's report of "done and verified" are inputs to the review, never a substitute for it.
+the change has posted the verdict *ready* on the PR, against the PR's current head. An
+author's report of "done and verified" is an input to the review, never a substitute for it.
+
+**The tests at GitHub come after the approval** (snowy-elk): nothing runs there until the PR is landed,
+so a reviewer finds no check on it and waits for none. What there is to read is the local run the
+description names, with what it left out (**verify**, "What runs where"). A description that names none,
+or less than that skill asks of the change, is a finding, and a claim that matters is checked by running
+the part it is about (`tools/ci-local.sh --only <part> --pr <n>`, or the suite).
 
 **A push after the review is reviewed too.** Whatever lands on the branch after the verdict (a
 fix for a finding, a merge of `main` that needed resolving) gets a review of the delta since the
@@ -72,6 +79,10 @@ Each "no" is a finding:
   (`tools/decisions.sh --in all <noun>`). A sentence that the work does not meet, one said to be met that the
   picture does not show, and one missing from the item's `## What the player said of it` are each a
   finding on the work.
+- **Does whoever lives move?** A figure the pull request makes new or models again, as it stands in the
+  world, is held to **illustrated-png**, "Whoever lives moves": without a motion the verdict is *not ready*.
+  A figure that stands still today and is only touched is not; the queue holds those (jolly-penguin, every
+  person and animal who stands in one place has some motion).
 - **Does it keep what is already decided?** No record under `docs/decisions/` and no doc rule is
   overturned, narrowed or rewritten in passing. A doc sentence the PR changed says what the player decided, not
   what the PR happened to build.
@@ -256,17 +267,15 @@ pull request and posts nothing, and the reviewer posts the one review, owns its 
 each helper in its report. **Which model reviews is decided by the orchestrating skill's model table**, whose
 rows for a review go by what the pull request carries, apart from the one case this skill fixes
 itself: a queue update's review is Sonnet's (bouncy-heron 8; "A queue update is reviewed for
-faithfulness and merged first"). The review of anything Fable designed is Opus's, labelled
-`fable-only` or not, since Fable never reviews (inbox #1501 in silky-lemur, inbox #1504 in
-silky-lemur). Haiku, named under "Three verdicts of *not ready* mean the approach is rethought", is
-the player's example of a builder and not of a reviewer. A reviewer that waits for CI reads it as **committing** says ("CI's state is read through
-GraphQL").
+faithfulness and merged first"). Haiku, named under "Three verdicts of *not ready* mean the approach is rethought", is
+the player's example of a builder and not of a reviewer.
 
 ## A queue update is reviewed for faithfulness and merged first
 
 **A queue update is a PR whose every changed file is under `docs/todo/`, `docs/review/` or
 `docs/playtests/`**: filing a playtest, filing or rewording an entry or an item, moving a band. CI
-calls it queue-only (`tools/ci_classify.py`) and runs its mechanical checks before the review does.
+calls it queue-only (`tools/ci_classify.py`); its mechanical checks run on the filer's machine before the
+review (`tools/ci-local.sh --only gates --pr <n>`) and at GitHub when it is landed.
 It is merged ahead of other work (woolly-finch 35), work on how the project is worked on included
 (**orchestrating**), since every brief is written from the queue on
 `origin/main` (**orchestrating**) and a filing left open is a brief written from the older text. A
@@ -295,25 +304,47 @@ A "yes" to the first, second, third or fifth, and a "no" to the fourth or sixth,
 finding. **A reviewer flags; it does not resolve**: it says what does not match and where, and the
 filer takes it back to the player or to the words.
 
-**It also verifies what CI checked, since a script sees that a thing exists, not what it says**
-(bouncy-heron 9). The `gates` job's queue update step (`tools/ci_queue_update.py`) fails on an
+**It runs the mechanical check itself, `uv run python tools/ci_queue_update.py --pr <n>`, since CI's
+comes after the approval, and also verifies what that checked, since a script sees that a thing exists, not what it says**
+(bouncy-heron 9). The check fails on an
 existing playtest changed, on a deleted queue file with neither a record on `main` for its entry nor
 a `Dropped: <path> — "<the player's words>"` line in the description quoting a playtest verbatim,
 and on a deleted review item no playtest names; it puts `tools/queue.sh`'s line for every entry
-touched in the job's summary. The reviewer checks that the step ran (CI called the PR queue-only),
-and then what it could not:
+touched in its output. The reviewer then checks what it could not:
 
 - **A record that exists covers the item deleted**: it says the item's work was built, not only
   that the entry has a record.
 - **A drop's quote says what the drop claims**: the player's words let the item go, rather than
   only mentioning it.
 - **A review item's playtest answers it**, rather than only naming it.
-- **Each entry sits in the band the description says**, from the job summary's lines.
+- **Each entry sits in the band the description says**, from those lines.
 
 **It is still a review.** Merging needs one approving review (**committing**), and a bot's approval
 is the only one the orchestrator can get without the player. A push after the approval gets the
 same review of its delta. Going first changes the order, not the permission: merging
 still follows **committing**'s permission rule.
+
+## A rollup is checked, not reviewed again
+
+**A rollup brings pull requests that were each reviewed into `main` together** (**committing**, "Merging"), so
+its review asks one thing: is it the sum of their approved heads and nothing else? The reviewer:
+
+1. Runs `uv run python tools/rollup.py check <rollup>`, from a checkout of `main` and not of the rollup, whose
+   parts may change the check itself. It makes the same merges again and compares the trees, asks GitHub
+   whether each part is still open for `main` and approved at the head that went in, holds the description to
+   the parts' own, and runs CI's checks of a pull request on each part alone.
+2. Reads the files it lists as changed by more than one side, `main` among them, as they are merged: git
+   joins two changes that make each other wrong without a word. Reviews each commit of the rollup's own that
+   it lists, which no part's review covers.
+3. Approves with what the check printed in the review, or asks for changes. The review is posted with
+   `commit_id` set to the head the check printed, once that is seen to be the pull request's head still: a
+   review without one goes to the newest head, which nobody may have compared.
+
+**Three identities, none approving its own work**: the one that opened the rollup (`claude-coder`, or
+`claude-orchestrator` for docs alone) merges and never approves, `claude-reviewer` approves and has written
+nothing in it, and the green `test` is GitHub's. The reviewer of a part may check the rollup. Sonnet does it,
+as any small delta. A run that turns red is no fault of the check:
+`../committing/references/rollups.md` says how it is dealt with.
 
 ## Proposed, not asked for
 
@@ -323,6 +354,8 @@ proposes it:
 
 - **That the reviewer makes a search of their own beside the item, and that a missing sentence is a
   finding on the work** ("Semantic correctness first"): the orchestrator's reading of inbox #2788 in olive-lemur.
+- **That a new or remodelled figure without a motion is refused, and no other** ("Semantic correctness
+  first"): the orchestrator's (**illustrated-png**, "Proposed, not asked for").
 - **That a review names a carried-over defect it finds, so the orchestrator files it** ("Semantic
   correctness first", the defect question): the filer's addition to the rule of silky-lemur #1450.
 - **A refused reviewer spawn or review post is reported to the player and never worked around**
@@ -337,6 +370,9 @@ proposes it:
   reviewed for faithfulness and merged first"): both are to go first (woolly-finch 35;
   inbox #1305 in grassy-trout), and the order between them is the filer's, since a brief for either is written from the
   queue.
+- **That a rollup's review is the comparison and the shared files alone, and Sonnet's** ("A rollup is checked,
+  not reviewed again"): the orchestrator's and the builder's; the player asked for rollups (inbox #2893 in
+  plush-hedgehog) and not how they are approved.
 - **The first five questions of a queue update's review**, the reviewer's reading of faithfulness
   (bouncy-heron 4), the filer's proposal (leafy-finch).
 - **A fix keyed on one row's id or picture is raised as a proposal-backed finding** ("Then the

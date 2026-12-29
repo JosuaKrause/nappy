@@ -50,8 +50,11 @@ var _to := Vector2.ZERO
 var _open := false
 ## How far its mover's body reaches round its centre, in px: the circle that holds the whole body
 ## (`GroundShape.reach()` for a crowd body, the radius an event walks or drives through the navigator
-## at, a cordon officer's figure).
+## at, a cordon officer's figure), or round each of the places its body is made up of (`_places`).
 var _radius := 0.0
+## Where from its centre the circles of that radius lie that make up its body: the one round its centre for all but a
+## vehicle at its real size, which is much longer than it is wide.
+var _places := PackedVector2Array([Vector2.ZERO])
 ## Whether its mover gives way to the others — a crowd walker or car — rather than keeping its own
 ## course and timing, as an event figure, an event car and a cordon officer do (inbox #884 in
 ## plaid-raven).
@@ -113,6 +116,20 @@ func body_radius() -> float:
 ## Gives the mover its body radius.
 func use_body_radius(reach: float) -> void:
 	_radius = reach
+
+## Where from the mover's centre the circles of its body radius lie that make up its body.
+func body_places() -> PackedVector2Array:
+	return _places
+
+## Gives the mover the body of a vehicle that reaches `half.x` from its middle to its bumper and `half.y` to its side, facing
+## `heading`: circles as wide as it is, from its nose to its tail.
+func use_a_long_body(half: Vector2, heading: Vector2) -> void:
+	_radius = half.y
+	var ends := maxf(0.0, half.x - half.y)
+	var parts := ceili(2.0 * ends / half.y)
+	_places.clear()
+	for i in parts + 1:
+		_places.append(heading * (ends * (2.0 * i / parts - 1.0) if parts > 0 else 0.0))
 
 ## Whether the mover gives way to every other body instead of being kept clear of.
 func gives_way() -> bool:

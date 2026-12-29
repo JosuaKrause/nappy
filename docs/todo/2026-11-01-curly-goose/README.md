@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # curly-goose — Day 9: the named district door answers her crossing · filed 2026-11-01
 

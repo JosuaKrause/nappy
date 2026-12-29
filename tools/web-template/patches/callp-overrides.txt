@@ -1,0 +1,11 @@
+# Every callp() declared in Godot 4.7.2's source outside its tests, as <how many> <file>. An object whose class has one answers a
+# call itself, which the patch's shortcut must leave to it (GDScriptInstance::answers_for_owner). The build refuses another list.
+1 core/object/object.h
+1 core/object/script_instance.h
+1 core/object/script_language.h
+1 core/object/script_language_extension.h
+3 modules/gdscript/gdscript.h
+2 modules/mono/csharp_script.h
+2 platform/android/api/java_class_wrapper.h
+1 platform/android/api/jni_singleton.h
+1 platform/web/javascript_bridge_singleton.cpp

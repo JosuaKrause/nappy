@@ -3,7 +3,7 @@
 **What to do.** Walk into a park she has not settled in this act, on days 1 to 11, and watch the
 group of three squirrels on its lawn as she comes. Seed 4242's day 1 has one in the park just west
 of her front door: `tools/run.sh --seed 4242 --day 1 --invincible` and walk west from the doorstep
-into the park; `tools/shot.sh out.png 6 --seed 4242 --day 1 --invincible --spawn event:squirrels
+into the park; `tools/shot.sh out.webp 6 --seed 4242 --day 1 --invincible --spawn event:squirrels
 --walk 4w --press snapshot_burst 0.1` takes the same walk as a burst (the frames under
 `docs/evidence/cozy-raven-squirrels-2026-12-02/` are that burst). Then settle in a park, and on a
 later day of the same act walk back through it: it has none.

@@ -1,0 +1,6 @@
+{
+  "name": "nappy-trial",
+  "private": true,
+  "description": "Build tools of the walking trial; nothing of them is in the pages",
+  "devDependencies": { "esbuild": "0.28.2", "typescript": "5.9.3" }
+}

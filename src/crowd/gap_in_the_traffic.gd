@@ -12,6 +12,9 @@ extends RefCounted
 ## Any other car is reckoned with: where it is, the way it will drive (`CarOverALine`), how fast it is and will be again
 ## (`LaneMover.Lane.cruise_speed()`). It is taken to come at its own speed at once, so a gap is never longer than it looks,
 ## and one that stands at a red light to start the moment it turns green.
+##
+## **Nobody sets out before an event's long car that comes** (`RoadShare.comes_over()`), whoever has the right: it stands for
+## nobody of the crowd, and they yield (inbox #884 in plaid-raven).
 
 ## Within how much of the time he takes to come to its lane a car has to be past, to be counted as past.
 const PASSES_WITHIN := 0.8
@@ -30,8 +33,11 @@ var _signals: TrafficSignals
 var _at: Dictionary[Vector2i, Array] = {}
 var _gathered_ago := GATHERS_EVERY
 
-func _init(cars: Array[CrowdAgent], signals: TrafficSignals) -> void:
+var _share: RoadShare
+
+func _init(cars: Array[CrowdAgent], signals: TrafficSignals, share: RoadShare) -> void:
 	_cars = cars
+	_share = share
 	_signals = signals
 
 ## Another tick: which junction a car is at is read anew every few.
@@ -40,7 +46,7 @@ func refresh() -> void:
 
 ## Whether somebody who walks `way` from where he is, at his own pace, meets no car.
 func is_there(way: WalkOver) -> bool:
-	if way.pace() <= 0.0:
+	if way.pace() <= 0.0 or _share.comes_over(way.where_he_is(), way.goes_along()):
 		return false
 	if _gathered_ago >= GATHERS_EVERY:
 		_gather()

@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # plaid-rabbit — The yelling man walks through the end of a raid van on day 10 · filed 2026-12-23
 

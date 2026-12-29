@@ -10,14 +10,20 @@ const GUARD_SHADOW_RADIUS := 8.0
 ## The guard who stands at it, drawn from his model.
 var _guard := ModelledFigure.guard()
 
-## The guard with his feet at `at`, over his long shadow: standing, and with his hand
-## raised while he warns her of a crossing of his door (`EventInstance.is_its_guard_warning()`). He never
-## turns, since his booth never moves: he faces the viewer.
+## What he does while he stands, made once the event is on its street (`_stands()`).
+var _motion: StandingMotion
+
+## Which way he faces: he never turns, since his booth never moves.
+static func _toward_the_viewer() -> int:
+	return EightDirection.nearest(Vector2.DOWN)
+
+## The guard with his feet at `at`, over his long shadow: standing with a small motion (`StandingMotion`), and with his hand
+## raised while he warns her of a crossing of his door (`EventInstance.is_its_guard_warning()`), from whatever he was at. He
+## faces the viewer.
 func _draw_its_guard(canvas: CanvasItem, at: Vector2) -> void:
 	var pose := ModelledFigure.Pose.ALERT if event.is_its_guard_warning() else ModelledFigure.Pose.STANDING
-	var toward_the_viewer := EightDirection.nearest(Vector2.DOWN)
-	_cast_modelled(canvas, _guard, pose, toward_the_viewer, 0.0, at, GUARD_SHADOW_RADIUS)
-	_draw_modelled(canvas, _guard, pose, toward_the_viewer, 0.0, at)
+	_cast_modelled(canvas, _guard, pose, _toward_the_viewer(), 0.0, at, GUARD_SHADOW_RADIUS)
+	_draw_modelled(canvas, _guard, pose, _toward_the_viewer(), 0.0, at, _motion)
 
 func _picture_now() -> BarrierKit.Picture:
 	var doorway := EventFootprints.hut_doorway(event.world_map(), event.global_position)
@@ -42,11 +48,16 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		return
 	_draw_its_guard(canvas, event.its_guards_feet() - event.global_position)
 
-## Its door open or shut, its lamps lit or out.
+## Its door open or shut, its lamps lit or out, and what its guard has come to while he stands.
 ##
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
-	return (2 if event.is_its_door_open() else 0) + (1 if event.has_power() else 0)
+	var here := (2 if event.is_its_door_open() else 0) + (1 if event.has_power() else 0)
+	if _motion == null:
+		_motion = _motion_of(0)
+	var stands := not event.is_its_guard_warning() and not event.is_its_guard_inside()
+	_motion.follow(stands, event.clock())
+	return here + (4 * _guard.standing_step(_toward_the_viewer(), _motion) if stands else 0)
 
 ## What it shows above its ground, from its feet.
 ##

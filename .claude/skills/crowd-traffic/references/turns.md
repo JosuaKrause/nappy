@@ -25,7 +25,12 @@ would have to agree with the lane geometry to land on a lane, so it is the geome
 **An event car that turns a corner takes an arc of the same kind** (`WayOn`, through `CarTurn.into_an_arm()`),
 driven as a few straight pieces. **The arc is laid for the vehicle it is handed**, since the turn over the far lane waits until
 its tail is off the curb: a crowd car hands its own ground, an event's the size all of them turn at until each has its real
-one (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. It points along the piece it is on, so fewer pieces swing its nose
+one (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. **One longer than a road is
+wide takes no such arc** (`LongTurn`, the fire engine): it goes on further, swings over the far lane and comes round with its back
+inside its front, on circles its back wheels roll and that a search found for the game's streets. They are found and not worked out, so a
+street of another width needs the search again (its script is named in the class). It faces from its back wheels to its middle
+(`TrailingBack`), never along the piece of its way it is on, and after a turn over the far lane it is straight only some way past
+the box, which is why its stop may lie further on than the fire (`RoadToAStop.round_the_next_crossing()`). It points along the piece it is on, so fewer pieces swing its nose
 further out than the arc does, over the far curb.
 
 **An arc may begin and end off its lanes' lines**, by what the car keeps over toward the middle for her at the curb
@@ -52,7 +57,7 @@ The shape of it is easy to get wrong:
   for good, wherever in the block the road is shut.
 - **A half turn in the street asks where she stands before it begins** (`CarStrategy._would_turn_into_her()`), and on every
   tick of its arc: no crosswalk is near, so `WayPastHer` has no ground of hers to ask about there. A body between two
-  straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `gap()` takes
+  straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `VehicleThere.gap()` takes
   misses its corners by up to 7px. `tests/test_car_turns_round_beside_her.gd` holds it.
 - **Refusing outright is not available.** Cars that cannot turn round stop, one nose-to-wall car
   holds the junction it is standing in, and the street behind it queues. Whatever replaces a

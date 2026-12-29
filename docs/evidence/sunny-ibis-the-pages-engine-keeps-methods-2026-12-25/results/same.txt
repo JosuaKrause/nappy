@@ -1,0 +1,5 @@
+stock-a1 kept-a1: ticks 2150 2150; distinct cars 1571, events 2093, her 2081, people 2150, rims 302; differ: cars 0, events 0, her 0, people 0, rims 0; errors 3 3
+stock-b1 kept-b1: ticks 1918 1918; distinct cars 1253, events 1918, her 1865, people 1918, rims 243; differ: cars 0, events 0, her 0, people 0, rims 0; errors 3 3
+stock-a3 kept-a3: ticks 2150 2150; distinct cars 303, events 628, her 2104, people 302, rims 3; differ: cars 0, events 0, her 0, people 0, rims 0; errors 3 3
+stock-a9 kept-a9: ticks 2150 2150; distinct cars 909, events 1451, her 2077, people 909, rims 50; differ: cars 0, events 0, her 0, people 0, rims 0; errors 3 3
+stock-b13 kept-b13: ticks 1918 1918; distinct cars 581, events 578, her 1866, people 581, rims 29; differ: cars 0, events 0, her 0, people 0, rims 0; errors 3 3

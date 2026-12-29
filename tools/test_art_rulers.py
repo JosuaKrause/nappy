@@ -199,6 +199,18 @@ class CommandTests(unittest.TestCase):
             )
             self.assertEqual(self.run_tool("--sc", "1", str(source), str(root / "r.png")).returncode, 2)
 
+    def test_the_ruled_picture_is_written_as_its_name_says(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            source = root / "a.png"
+            Image.new("RGBA", (30, 30), (9, 9, 9, 255)).save(source)
+            self.assertEqual(self.run_tool("--scale", "3", str(source), str(root / "a-rulers.webp")).returncode, 0)
+            with Image.open(root / "a-rulers.webp") as ruled:
+                self.assertEqual(ruled.format, "WEBP")
+            result = self.run_tool("--scale", "3", str(source), str(root / "a-rulers.jpg"))
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse((root / "a-rulers.jpg").exists())
+
     def test_refuses_to_overwrite_its_source(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
             source = Path(scratch) / "a.png"

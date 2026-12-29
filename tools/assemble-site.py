@@ -31,6 +31,13 @@ the root, anything but a success lays the root's release out alone, `rc/` forwar
 and the notice printed says so (the deploy puts it in the job's summary). On any other push the root
 is the one already live, so the assembly refuses, nothing new is published, and the live site,
 its `/rc/` the last build of main that worked, stays as it was.
+
+**Two sets of pages go beside main's that the game's pages neither name nor need**: a trial's under
+`rc/trial/` (`--trial`, `trials/rust-and-typescript/built`), and the new game in Rust under `rc/next/`
+(`--new-game`, `tools/game.sh page`, or the last page of it that passed, which the deploy keeps). Pages that are
+missing or cannot be laid out are left out with a notice: neither ever holds the game back. **The new game's page
+is laid out with no build of main too**, beside the page that forwards to the root, since it is built apart from
+main's and is played at its own address; the trial's pages go only beside a build of main.
 """
 
 from __future__ import annotations
@@ -42,6 +49,8 @@ import sys
 from pathlib import Path
 
 MAIN_DIR = "rc"
+TRIAL_DIR = "trial"
+NEW_GAME_DIR = "next"
 
 # Put first in the root page's <head>: a page asked for ?rc=1 goes to the candidate at once.
 ROOT_FORWARD = (
@@ -126,6 +135,21 @@ def assemble(release: Path, main: Path | None, social_card: Path, out: Path) -> 
         (out / MAIN_DIR / "index.html").write_text(EMPTY_CANDIDATE_PAGE, encoding="utf-8")
 
 
+def lay_out_beside_main(pages: Path, name: str, called: str, out: Path) -> str | None:
+    """Lays these pages under a folder of main's, or says why not; nothing here stops the deploy."""
+    target = out / MAIN_DIR / name
+    if not (pages / "index.html").is_file():
+        return f"{called} left out: {pages} has no index.html."
+    if target.exists():
+        return f"{called} left out: the build of main has a {name}/ of its own."
+    try:
+        shutil.copytree(pages, target)
+    except (OSError, shutil.Error) as error:
+        shutil.rmtree(target, ignore_errors=True)
+        return f"{called} left out: {error}"
+    return None
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="tools/assemble-site.py",
@@ -160,6 +184,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="this push changed the root's release; a failed build of main then publishes the root alone"
         " rather than refusing",
     )
+    parser.add_argument(
+        "--trial",
+        type=Path,
+        metavar="DIR",
+        help=f"a trial's built pages, for {MAIN_DIR}/{TRIAL_DIR}/; left out with a notice when they cannot be laid out",
+    )
+    parser.add_argument(
+        "--new-game",
+        type=Path,
+        metavar="DIR",
+        help=f"the page of the new game in Rust, for {MAIN_DIR}/{NEW_GAME_DIR}/; left out with a notice as well",
+    )
     return parser.parse_args(argv)
 
 
@@ -171,6 +207,15 @@ def main(argv: list[str]) -> int:
     except AssembleError as error:
         print(f"refusing: {error}", file=sys.stderr)
         return 1
+    beside = (
+        (args.trial if main_export else None, TRIAL_DIR, "The trial's pages are"),
+        (args.new_game, NEW_GAME_DIR, "The page of the new game is"),
+    )
+    for pages, name, called in beside:
+        if pages is not None:
+            left_out = lay_out_beside_main(pages, name, called, args.out)
+            if left_out:
+                print(left_out)
     published = f"{main_export} under {MAIN_DIR}/" if main_export else f"no build of main ({MAIN_DIR}/ forwards)"
     print(f"assembled {args.out}: {args.release} at the root, {published}")
     if notice:

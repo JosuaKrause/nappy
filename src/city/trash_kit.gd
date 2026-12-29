@@ -39,6 +39,13 @@ const _STANDING: Dictionary[StringName, Array] = {
 	&"heap_large_up": [Vector2(37.0, 74.0), Vector2(19.0, 43.0), Vector2(29.0, 24.0), Rect2(-16.0, -23.0, 31.0, 52.0), 17.0],
 }
 
+## **What she cannot walk through of a heap she cannot step over**, from its ground point: the sacks and the chair, and not the
+## few things spilled before them, which lie flat. Only the large heap is one, as high as her shoulder.
+const _SOLID: Dictionary[StringName, Array] = {
+	&"heap_large_across": [Rect2(-36.0, -10.0, 62.0, 19.0), Rect2(26.0, -10.0, 19.0, 10.0)],
+	&"heap_large_up": [Rect2(-16.0, -23.0, 31.0, 42.0), Rect2(-16.0, 19.0, 14.0, 6.0)],
+}
+
 ## Whether garbage lies and stands in the city on `day`: from the day it begins to fall apart.
 static func is_out_on(day: int) -> bool:
 	return Tuning.degradation_for(day) > 0.0
@@ -71,6 +78,12 @@ static func shadow_ground_point(thing: StringName) -> Vector2:
 ## The ground the sack or heap `thing` covers, from its ground point.
 static func covers(thing: StringName) -> Rect2:
 	return _STANDING[thing][3]
+
+## What stops her of the sack or heap `thing`, from its ground point: empty for all but the large heap.
+static func solid(thing: StringName) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	found.assign(_SOLID.get(thing, []))
+	return found
 
 ## How far from the wall it leans on its ground point stands, in px.
 static func from_the_wall(thing: StringName) -> float:

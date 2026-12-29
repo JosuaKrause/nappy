@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # plaid-puffin — What is in front is decided by height, pixel by pixel · filed 2026-12-14
 

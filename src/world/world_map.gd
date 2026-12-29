@@ -62,6 +62,8 @@ var _moves := ProposedMoves.new()
 ## their course (`SeparationPass`, handed out by `course_keepers()`): the crowd gives way to
 ## event figures (inbox #884 in plaid-raven).
 var _separation := SeparationPass.new(_moves)
+## What the crowd's cars and an event's car that takes a whole junction know of each other (`road_share()`).
+var _road_share := RoadShare.new()
 ## This map's fixtures (`fixtures()`): none, until the map that has some lays them.
 var _fixtures := CityFixtures.none()
 ## Bumped by every write to a per-day record that is not a body (the city's holds, soft seals and
@@ -80,6 +82,10 @@ func unlist_move(move: MoveProposal) -> void:
 ## about each step.
 func course_keepers() -> SeparationPass:
 	return _separation
+
+## What the crowd's cars and an event's car that takes a whole junction know of each other.
+func road_share() -> RoadShare:
+	return _road_share
 
 ## Every move on the list: what a test reads to confirm what a figure put there, since nothing
 ## outward carries the list.
@@ -228,9 +234,10 @@ func clear_day_obstructions() -> void:
 	_blocked.clear_bodies()
 
 ## Records one body given by the tiles it stands on, under `owner`, an `Object.get_instance_id()` handed
-## back later to `release_obstruction()`: it shuts the lanes those tiles name (`ShutLanes.under()`).
-func obstruct_tiles(owner: int, tiles_covered: Array[Vector2i]) -> void:
-	obstruct_body(owner, tiles_covered, ShutLanes.under(lattice(), tiles_covered))
+## back later to `release_obstruction()`: it shuts the lanes those tiles name (`ShutLanes.under()`). One that `gives_way` is
+## overlooked by whoever chooses the place of a figure to be put down (`Mover.put_down()`).
+func obstruct_tiles(owner: int, tiles_covered: Array[Vector2i], gives_way := false) -> void:
+	_blocked.obstruct(owner, tiles_covered, ShutLanes.under(lattice(), tiles_covered), gives_way)
 
 ## Records one body's footprint and the lanes of the road it shuts under `owner`, as `obstruct_tiles()` does
 ## one that is known by its tiles alone.
@@ -254,7 +261,8 @@ func is_obstructed(tile: Vector2i) -> bool:
 ## point exactly asks both tiles beside it. **The line a pursuer notices her along, lunges along and
 ## catches her along** (`EventInstance.Figure.clear_line_to()`), and the line day 13's waiting guard is
 ## placed to have from the roadblock he guards (`ResistanceDirector._roadblock_guard_spot()`) — one
-## walk, so a spot chosen for its line is one his notice sees from (leafy-puffin, inbox #648).
+## walk, so a spot chosen for its line is one his notice sees from (leafy-puffin, inbox #648), but for a large
+## garbage heap on it, which the choice overlooks (`Mover.put_down()`) and his notice does not.
 ## Stricter than `wall_between()`, which asks how deep into a wall a line runs.
 ##
 ## **The day's solids stop it like a wall, with two ends left out.** A line from inside a solid it
@@ -636,3 +644,8 @@ func lot_at(_tile: Vector2i) -> Rect2i:
 ## Only the building has stairs.
 func slope_dir_at(_world_position: Vector2) -> int:
 	return 0
+
+## How far off straight into a wall a press has to be, in radians, for her to go along it rather than
+## stand still against it (`Stroller.set_map()`): the engine's own 15 degrees, on every street.
+func goes_along_a_wall_from() -> float:
+	return deg_to_rad(15.0)

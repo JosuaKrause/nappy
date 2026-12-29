@@ -53,6 +53,8 @@ var last_covered := 0.0
 var stride := 0.0
 var striding := false
 var idle_start := 0.0
+## How long its place rests once it is over (`rests_afterwards_for()`).
+var rest_after := INF
 ## Where its body stands, `body_position()`; the origin until set.
 var body_at := Vector2.ZERO
 ## The route it walks (`walks()`) and how fast it comes along one (`approach_speed()`).
@@ -120,6 +122,11 @@ var variant := 0
 ## silenced mast (`is_silenced()`) and the pelican (`is_drawn_as_a_pelican()`).
 var guard_warning := false
 var guard_inside := false
+## Where that guard stands (`its_guards_feet()`), whether the booth's door is open for one (`is_its_door_open()`)
+## and whether the city has power (`has_power()`).
+var guards_feet := Vector2.ZERO
+var door_open := false
+var power := false
 var chatting := false
 var stopped_her := false
 var pursuing := false
@@ -183,6 +190,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.stride = instance.gait_phase()
 	fake.striding = instance.gait_is_moving()
 	fake.idle_start = instance.idle_offset()
+	fake.rest_after = instance.rests_afterwards_for()
 	fake.body_at = instance.body_position()
 	fake.route = instance.walks()
 	fake.approaching_at = instance.approach_speed()
@@ -209,6 +217,9 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.variant = instance.picture_variant()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
+	fake.guards_feet = instance.its_guards_feet()
+	fake.door_open = instance.is_its_door_open()
+	fake.power = instance.has_power()
 	fake.chatting = instance.is_chatting()
 	fake.stopped_her = instance.has_stopped_her()
 	fake.pursuing = instance.pursues()
@@ -335,6 +346,10 @@ func gait_is_moving() -> bool:
 ## Overrides EventInstance.idle_offset.
 func idle_offset() -> float:
 	return idle_start
+
+## Overrides EventInstance.rests_afterwards_for.
+func rests_afterwards_for() -> float:
+	return rest_after
 
 ## Overrides EventInstance.body_position.
 func body_position() -> Vector2:
@@ -496,6 +511,18 @@ func is_its_guard_warning() -> bool:
 ## Overrides EventInstance.is_its_guard_inside.
 func is_its_guard_inside() -> bool:
 	return guard_inside
+
+## Overrides EventInstance.its_guards_feet.
+func its_guards_feet() -> Vector2:
+	return guards_feet
+
+## Overrides EventInstance.is_its_door_open.
+func is_its_door_open() -> bool:
+	return door_open
+
+## Overrides EventInstance.has_power.
+func has_power() -> bool:
+	return power
 
 ## Overrides EventInstance.is_chatting.
 func is_chatting() -> bool:

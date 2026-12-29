@@ -1,0 +1,8 @@
+take out src/events/simulation/event_instance.gd (1249 lines) -> rings left [20, 8, 4, 2]
+take out src/events/simulation/event_manager.gd (520 lines) -> rings left [8, 4, 4, 3, 2, 2]
+take out src/events/simulation/views/event_pictures.gd (719 lines) -> rings left [4, 4, 3, 2, 2]
+take out src/events/simulation/behaviours/event_departure.gd (226 lines) -> rings left [4, 3, 2, 2]
+take out src/events/simulation/event_spawner.gd (255 lines) -> rings left [3, 2, 2]
+take out src/resistance/cordon_stringer.gd (101 lines) -> rings left [2, 2]
+take out src/events/simulation/behaviours/event_car_driving.gd (320 lines) -> rings left [2]
+take out src/resistance/happenings.gd (398 lines) -> rings left []

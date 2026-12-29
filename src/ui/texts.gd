@@ -133,6 +133,8 @@ const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the stree
 const THOUGHT_TURN_HERE := "Both sidewalks are blocked. I'll turn here."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
+## The first time she sees the baby asleep (`HeadHomeWatcher`).
+const THOUGHT_HEAD_HOME := "She's asleep. I should head back home."
 ## The thought of a district door she may walk through (`WalkThroughHutWatcher`), a checkpoint hut.
 const THOUGHT_GUARD_HUT := "I can walk through the gatehouse."
 
@@ -476,3 +478,13 @@ const LAST_NIGHT_HEADER := "the power station's front door"
 ## a word for the count cannot creep back into one more place that shows it.
 static func nerve_stars(nerves: int) -> String:
 	return "*".repeat(nerves) if nerves > 0 else "-"
+
+# ------------------------------------------------- the page's start, in seconds ---
+
+## Shown on a page opened with `?starttimes=1` (`StartTimes`): the seconds from the page's opening
+## until the city stood and until she could walk.
+const START_TIMES := "Since the page opened: city %.1f s, walking %.1f s"
+## The same for a start that built no city.
+const START_TIMES_NO_CITY := "Since the page opened: walking %.1f s"
+## The button beside it, which saves the figures as a file.
+const START_TIMES_SAVE := "Save figures"

@@ -107,7 +107,7 @@ class ClipTests(unittest.TestCase):
                 return real_run(command, **kwargs)
 
             with mock.patch.object(clip.subprocess, "run", side_effect=old_ffmpeg):
-                output = clip.convert(folder)
+                output = clip.convert(folder, mp4=True)
             self.assertEqual(output, (folder.parent / "burst-special.mp4").resolve())
             self.assertTrue(output.is_file())
             self.assertEqual(metadata_bytes, (folder / "burst.json").read_bytes())
@@ -160,10 +160,56 @@ class ClipTests(unittest.TestCase):
                 assert isinstance(pixel, tuple)
                 self.assertEqual(max(range(3), key=pixel.__getitem__), max(range(3), key=expected.__getitem__))
 
+    def test_a_webp_clip_keeps_the_recorded_times_and_needs_no_ffmpeg(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            folder = self.burst(Path(temp))
+            with mock.patch.object(clip.shutil, "which", return_value=None):
+                output = clip.convert(folder)
+            self.assertEqual(output, (folder.parent / "burst-special.clip.webp").resolve())
+            lengths = []
+            colours = []
+            with Image.open(output) as animation:
+                self.assertEqual(animation.size, (17, 11))
+                for index in range(getattr(animation, "n_frames", 1)):
+                    animation.seek(index)
+                    animation.load()
+                    lengths.append(animation.info["duration"])
+                    pixel = animation.convert("RGB").getpixel((5, 5))
+                    assert isinstance(pixel, tuple)
+                    colours.append(max(range(3), key=pixel.__getitem__))
+            self.assertEqual(lengths, [110, 200, 290])
+            self.assertEqual(colours, [0, 1, 2])
+
+    def test_a_crop_cuts_every_frame_and_one_that_leaves_the_picture_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            folder = self.burst(Path(temp))
+            output = clip.convert(folder, crop=(2, 1, 8, 6))
+            with Image.open(output) as animation:
+                self.assertEqual(animation.size, (8, 6))
+            output.unlink()
+            with self.assertRaisesRegex(clip.ClipError, "leaves"):
+                clip.convert(folder, crop=(12, 0, 8, 6))
+            self.assertFalse(output.exists())
+
+    def test_an_output_of_the_other_format_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            folder = self.burst(Path(temp))
+            for name, mp4 in (("a.mp4", False), ("a.webp", False), ("a.clip.webp", True)):
+                with self.subTest(name=name), self.assertRaisesRegex(clip.ClipError, "must end"):
+                    clip.convert(folder, Path(temp) / name, mp4=mp4)
+
+    def test_a_converted_burst_is_not_pending_in_either_format(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = self.burst(root)
+            (folder.parent / "burst-special.clip.webp").write_bytes(b"x")
+            self.assertEqual(clip.find_pending(root), [])
+            self.assertEqual(clip.find_pending(root, mp4=True), [folder])
+
     def test_refuses_overwrite_and_bad_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             folder = self.burst(Path(temp))
-            output = folder.parent / "burst-special.mp4"
+            output = folder.parent / "burst-special.clip.webp"
             output.write_bytes(b"keep")
             with self.assertRaises(clip.ClipError):
                 clip.convert(folder)
@@ -202,7 +248,7 @@ class ClipTests(unittest.TestCase):
                 mock.patch.object(clip.shutil, "which", return_value=None),
                 self.assertRaisesRegex(clip.ClipError, "ffmpeg"),
             ):
-                clip.convert(folder)
+                clip.convert(folder, mp4=True)
 
 
 if __name__ == "__main__":

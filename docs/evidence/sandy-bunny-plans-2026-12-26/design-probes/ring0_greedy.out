@@ -1,0 +1,8 @@
+take out src/events/model/event_scheduler.gd (173 lines) -> rings left [40]
+take out src/city/city_map.gd (1060 lines) -> rings left [30, 2]
+take out src/routes/tutorial_route.gd (730 lines) -> rings left [20, 4, 2]
+take out src/routes/closure_planner.gd (302 lines) -> rings left [5, 4, 3, 2]
+take out src/events/model/body_stance.gd (292 lines) -> rings left [4, 3, 2]
+take out src/city/city_fixtures.gd (165 lines) -> rings left [3, 2]
+take out src/routes/corridor.gd (104 lines) -> rings left [2]
+take out src/routes/reachability_flood.gd (35 lines) -> rings left []

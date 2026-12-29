@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-14-golden-pelican
+after: 2026-12-25-sandy-bunny
 
 # crisp-toad — The burning building burns out of its windows and has firefighters · filed 2026-12-14
 

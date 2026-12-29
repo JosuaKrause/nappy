@@ -1,0 +1,16 @@
+\.sort\(\)                      20 uses in   19 scripts
+\.sort_custom\(                 62 uses in   40 scripts
+\.shuffle\(\)                    1 uses in    1 scripts
+\.pick_random\(\)                0 uses in    0 scripts
+\.bsearch                        1 uses in    1 scripts
+\.keys\(\)                      94 uses in   51 scripts
+\.values\(\)                    27 uses in   18 scripts
+for \w+ in \w+:               1029 uses in  261 scripts
+\.erase\(                       97 uses in   49 scripts
+\.has\(                        806 uses in  164 scripts
+Geometry2D\.                    26 uses in   15 scripts
+int\(                          998 uses in  214 scripts
+String\.num\|"%.*" %             0 uses in    0 scripts
+\.duplicate\(                  253 uses in   89 scripts
+await                           29 uses in   13 scripts
+Time\.get_ticks                 57 uses in   20 scripts

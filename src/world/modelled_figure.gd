@@ -260,6 +260,12 @@ var _ground_on_the_shadow := Vector2.ZERO
 var _gaits: Dictionary[Pose, Gait] = {}
 ## The poses he is the same from both sides in.
 var _same_from_both_sides: Array[Pose] = []
+## Whether he has pictures of himself standing with the breath out and the weight on either leg, and with his head turned too
+## (`breathing()`, `looking_about()`).
+var _breathes := false
+var _looks_about := false
+## Whether his eyes are seen, and so are seen to shut (`blinking()`).
+var _blinks := false
 
 func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 		gaits: Dictionary[Pose, Gait], same_from_both_sides: Array[Pose] = []) -> void:
@@ -268,6 +274,23 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 	_ground_on_the_shadow = ground_on_the_shadow
 	_gaits = gaits
 	_same_from_both_sides = same_from_both_sides
+
+## This figure **with a small motion while he stands** (`StandingMotion`): the breath, and the weight on either leg where it
+## shows. It is a picture for each, `stand_on_left_out_south` and so on.
+func breathing() -> ModelledFigure:
+	_breathes = true
+	return self
+
+## `breathing()`, and with his head turned a little to either side now and then. Not a man who faces her while he
+## waits, as the robber does: his turning away would say that he is about something.
+func looking_about() -> ModelledFigure:
+	_looks_about = true
+	return breathing()
+
+## This figure with his eyes shut now and then, where they are seen: from the front and the sides, looking ahead.
+func blinking() -> ModelledFigure:
+	_blinks = true
+	return self
 
 ## **The policeman on foot** (`art/illustrated/policeman/`). His pictures are 44x50 with the ground at
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
@@ -280,7 +303,7 @@ static func policeman() -> ModelledFigure:
 		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
 		Pose.JOGGING: Gait.run(JOG_CYCLE),
-	})
+	}).looking_about().blinking()
 
 ## **The robber** (`art/illustrated/robber/`). His pictures are 46x50 with the ground at (23, 43) and his
 ## shadows 49x32 with it at (35, 6), which the render writes beside them (`pictures.json` in
@@ -293,7 +316,7 @@ static func robber() -> ModelledFigure:
 		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.CREEPING: Gait.walk(),
 		Pose.FLEEING: Gait.run(SPRINT_CYCLE),
-	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.CREEPING])
+	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.CREEPING]).breathing()
 
 ## **The guard** of the checkpoints and the roadblocks (`art/illustrated/guard/`). His pictures are 44x50 with
 ## the ground at (22, 43) and his shadows 51x31 with it at (37, 6), which the render writes beside them
@@ -306,7 +329,7 @@ static func guard() -> ModelledFigure:
 		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
 		Pose.JOGGING: Gait.run(JOG_CYCLE),
-	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING])
+	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING]).looking_about()
 
 ## **The old man who walks up and down shouting** (`art/illustrated/shouter/`). The sizes and foot points of his pictures and his
 ## shadows are what `render.py` in `docs/evidence/curly-walrus-the-old-man-who-rants-2026-12-24/` writes beside them.
@@ -381,13 +404,61 @@ func into_a_cycle(pose: Pose, sector: int, ground: float) -> float:
 ## **A mirrored gait is half a cycle on**: the right leg of the one picture is the left leg of the other, so
 ## he takes the same step whether his picture is mirrored or not, and the shadow under it is the same step's.
 ## A gait that goes on as he turns (`Gait.going_on_as_he_turns()`) is drawn mirrored in the same picture.
-func picture(pose: Pose, sector: int, ground: float) -> String:
+##
+## **Standing, he is in the picture `stands` has come to**, or in the plain one where nobody says how he stands.
+func picture(pose: Pose, sector: int, ground: float, stands: StandingMotion = null) -> String:
+	if pose == Pose.STANDING and stands != null:
+		return _picture(pose, _sector_drawn(pose, sector), 0, _how_he_stands(sector, stands))
 	var frame := _frame(pose, _legs_ground(pose, sector, ground))
 	if not is_mirrored(pose, sector):
 		return _picture(pose, sector, frame)
 	if _gaits.has(pose):
 		frame = _gaits[pose].mirrored(frame)
 	return _picture(pose, EightDirection.mirror_of(sector), frame)
+
+## The way his picture was rendered in that is drawn for `sector`.
+func _sector_drawn(pose: Pose, sector: int) -> int:
+	return EightDirection.mirror_of(sector) if is_mirrored(pose, sector) else sector
+
+## What the name of his standing picture says after its pose: which leg the weight is on, whether the breath is out and
+## what his head does, of what he has pictures of. **Mirrored, his left is the picture's right.** From the side no weight
+## shows, since his hips go away from the viewer.
+func _how_he_stands(sector: int, stands: StandingMotion) -> String:
+	if not _breathes:
+		return ""
+	var turned_round := is_mirrored(Pose.STANDING, sector)
+	var words := ""
+	if stands.weight() != StandingMotion.Weight.ON_BOTH and not _is_from_the_side(sector):
+		words += "_on_left" if (stands.weight() == StandingMotion.Weight.ON_LEFT) != turned_round else "_on_right"
+	if stands.breathes_out():
+		words += "_out"
+	if _looks_about and stands.look() != StandingMotion.Look.AHEAD:
+		words += "_looks_left" if (stands.look() == StandingMotion.Look.LEFT) != turned_round else "_looks_right"
+	elif _is_seen_to_blink(sector, stands):
+		words += "_blinks"
+	return words
+
+func _is_seen_to_blink(sector: int, stands: StandingMotion) -> bool:
+	return _blinks and stands.eyes_shut() and EightDirection.way(sector).y > -0.1
+
+static func _is_from_the_side(sector: int) -> bool:
+	return is_zero_approx(EightDirection.way(sector).y)
+
+## A number that is another one for every other picture of him standing the way of `sector`, for whoever redraws him only
+## when his picture changes. Below `STANDS_STEP`.
+func standing_step(sector: int, stands: StandingMotion) -> int:
+	if not _breathes:
+		return 0
+	var weight := 0 if _is_from_the_side(sector) else int(stands.weight())
+	var head := int(stands.look()) if _looks_about else 0
+	if head == StandingMotion.Look.AHEAD and _is_seen_to_blink(sector, stands):
+		head = _HEAD_WITH_EYES_SHUT
+	return (weight * 2 + int(stands.breathes_out())) * (_HEAD_WITH_EYES_SHUT + 1) + head
+
+## The number of a head that looks ahead with its eyes shut, after `StandingMotion.Look`'s; and how many ways of standing
+## there are.
+const _HEAD_WITH_EYES_SHUT := 3
+const STANDS_STEP := 24
 
 ## Whether `picture()` is drawn mirrored for `sector`: going west, in a pose he is the same from both sides in.
 func is_mirrored(pose: Pose, sector: int) -> bool:
@@ -504,8 +575,8 @@ func _legs_ground(pose: Pose, sector: int, ground: float) -> float:
 	return ground / _gaits[pose].share(sector) if _gaits.has(pose) else ground
 
 ## The path of one picture of him.
-func _picture(pose: Pose, sector: int, frame: int) -> String:
-	return "illustrated/%s/%s" % [_name, _file(pose, sector, frame)]
+func _picture(pose: Pose, sector: int, frame: int, how := "") -> String:
+	return "illustrated/%s/%s" % [_name, _file(pose, sector, frame, how)]
 
 ## The long shadow of him in the same pose as `picture()`, of the step nearest to its own, facing `sector`
 ## itself.
@@ -513,7 +584,7 @@ func _shadow_picture(pose: Pose, sector: int, ground: float) -> StringName:
 	var frame := _gaits[pose].shadows().picture_at(into_a_cycle(pose, sector, ground)) if _gaits.has(pose) else 0
 	return StringName("illustrated/long-shadows/%s_%s" % [_name, _file(pose, sector, frame)])
 
-## The name of one picture of him, and of its shadow, without its folder.
-func _file(pose: Pose, sector: int, frame: int) -> String:
-	var file := "%s_%s" % [WORDS[pose], GroundShadow.WAYS[sector]]
+## The name of one picture of him, and of its shadow, without its folder; `how` is what stands after its pose.
+func _file(pose: Pose, sector: int, frame: int, how := "") -> String:
+	var file := "%s%s_%s" % [WORDS[pose], how, GroundShadow.WAYS[sector]]
 	return "%s_%d" % [file, frame] if _gaits.has(pose) else file

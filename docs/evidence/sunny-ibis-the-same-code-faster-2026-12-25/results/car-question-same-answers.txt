@@ -1,0 +1,2 @@
+same-native-b.json {'flat same': 5712, 'has a pace': 3684, 'has none': 2028, 'may not set off': 360, 'same': 5712}
+same-native-a.json {'flat same': 6973, 'has a pace': 3645, 'has none': 3328, 'may not set off': 487, 'same': 6973}

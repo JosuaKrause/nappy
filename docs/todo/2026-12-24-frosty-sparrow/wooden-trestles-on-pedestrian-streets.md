@@ -4,7 +4,7 @@
 
 **Not said, and open:** which places on a pedestrian street get them, and whether they stop her.
 
-**Proposed, not asked for:** they stand where the police stand a barrier on a pedestrian street that does not shut it, on the ground that barrier takes today, so that nothing she can walk changes. A roadblock that does shut a way stays concrete (their "Concrete for actual blocking.", the entry teal-egret, the barriers and the boom as the photos show them).
+**Proposed, not asked for:** they stand where the police stand a barrier on a pedestrian street that does not shut it, on the ground that barrier takes today, so that nothing she can walk changes. A roadblock that does shut a way stays concrete (their "Concrete for actual blocking.", the record teal-egret, the barriers and the boom as the photos show them).
 
 ## What the player said of it
 

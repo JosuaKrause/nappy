@@ -30,6 +30,13 @@ func road_runs_up() -> bool:
 func road() -> int:
 	return _road
 
+## His place, and the way he goes over it from there.
+func where_he_is() -> Vector2:
+	return _mover.position
+
+func goes_along() -> Vector2:
+	return Vector2(_direction, 0.0) if _runs_up else Vector2(0.0, _direction)
+
 ## The line he walks on, along the road, in px.
 func line() -> float:
 	return _mover.lane().position_across()
@@ -55,6 +62,7 @@ func has_waited() -> float:
 ## A car stands on his line, or goes over it: he stands for so many ticks, unless it is said again.
 func stand_before_a_car(ticks: int) -> void:
 	_is_blocked_for = ticks
+	_mover.end_the_plan()
 
 func a_tick_goes_by() -> void:
 	_is_blocked_for = maxi(0, _is_blocked_for - 1)

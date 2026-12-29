@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # feathery-goose — Day 7: the world answers the package at the van's drop · filed 2026-11-01
 

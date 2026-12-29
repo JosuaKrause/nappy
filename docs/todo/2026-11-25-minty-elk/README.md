@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # minty-elk — The resistance package's meter multiplier was never re-derived with the streets' · filed 2026-11-25
 

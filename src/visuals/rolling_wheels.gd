@@ -49,8 +49,12 @@ static func _stretch(travelled: float) -> int:
 ## The name of the wheels' picture for a vehicle that has covered `travelled` px and is seen in
 ## `sector`: `name` as the wheels start, `name` with `_1` or `_2` behind it once they have rolled on.
 static func picture(name: String, sector: int, travelled: float) -> String:
+	return name if sector in SEEN_FROM_AN_END else rolled(name, travelled)
+
+## The same for a vehicle seen from a way that shows its wheels' inside, however many ways it is drawn in.
+static func rolled(name: String, travelled: float) -> String:
 	var rolled_on := posmod(_stretch(travelled), PICTURES)
-	return name if rolled_on == 0 or sector in SEEN_FROM_AN_END else "%s_%d" % [name, rolled_on]
+	return name if rolled_on == 0 else "%s_%d" % [name, rolled_on]
 
 ## The body's vertical offset, `WheelBob.lift()` where the stretch of road under it began, so it
 ## changes only where the wheels take a step, or as `amplitude` does.

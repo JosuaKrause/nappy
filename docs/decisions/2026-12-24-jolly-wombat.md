@@ -9,6 +9,7 @@ Both men were models already (the record curly-walrus-pebbly-marten). This is wh
 - 2026-12-24: "I like the old take with a hooded bearded gray haired old man ranting about." · "right now they look young but with gray hair and flailing their arms around instead of ranting" (inbox #2809 in grassy-pelican). Built: a new model after the old drawing, tall and thin, hooded, a short gray beard, one long dark coat. He rants with his mouth, his head and one hand; the other stays at his coat, and no arm goes over his head in a swing. `docs/evidence/curly-walrus-the-old-man-who-rants-2026-12-24/old-drawing-before-and-new.png`.
 - 2026-12-24: "I think just remove the leaves and then it looks good" (inbox #2809 in grassy-pelican). Built: no leaves on the ground and none in the air; the man, his machine and its sweep are as they were (`tests/test_leaf_blower_look.gd`).
 - 2026-12-25, on the pictures of both: "old man looks good now. leaf blower we could add the air(?) coming out of the blower from before" (inbox #2825 in bouncy-bunny). The old man stays as he is. Built: the air out of the tube, alone, with no leaves (`docs/evidence/jolly-wombat-the-air-out-of-the-blower-2026-12-25/leaf-blower-four-ways.webp`).
+- 2026-12-26: "New: the leaf blower without leaves, and the old man who rants -- i saw it in game. Looks good" (inbox #2879 in plush-hedgehog). An approval of both, seen in the running game: the air reads right and nothing is left to change.
 
 ## Built
 

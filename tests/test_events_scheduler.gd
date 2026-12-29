@@ -89,6 +89,7 @@ func run(t: TestRunner) -> void:
 	_test_the_gatehouse_day_keeps_a_share_of_the_fills_walls(t)
 	_test_the_dawn_owes_her_the_acts_moments(t)
 	_test_nothing_beside_the_routes_stands_on_the_main_road(t)
+	_test_the_roadblock_across_a_section_keeps_off_a_trees_pit(t)
 	_test_day_13s_roadblocks_stand_beside_the_routes(t)
 	_test_a_roadblock_leaves_no_section_within_its_spacing_offered(t)
 	_test_scars_outlive_the_day_that_made_them(t)
@@ -684,6 +685,36 @@ func _test_nothing_beside_the_routes_stands_on_the_main_road(t: TestRunner) -> v
 	t.check(_has_a_carriageway(map, main)
 			and EventScheduler.across_the_section(def, builder, map, main, _rng(13)) == null,
 			"a section of the main road takes none")
+
+## **The roadblock day 13's task puts across a section keeps off a tree's pit** (`EventScheduler.across_the_section()`
+## judges it by `FixtureGroundRule`), on a drawn side street with a tree at the curb beside the section's middle tile,
+## which the middle tile's barriers would stand round: it stands on another tile of the section, clear of the pit. A
+## section with a tree at both curbs level with every tile has no place for it and takes none.
+func _test_the_roadblock_across_a_section_keeps_off_a_trees_pit(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("roadblock").for_day(13)
+	var bare := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var segment := bare.street_network().by_key(Vector3i(1, 2, 0))
+	var section := StreetLocations.of(bare, segment, PlacementView.View.ROUTE_ADJACENT).sections()[1]
+	var tiles := section.tiles()
+	var middle := bare.world_to_tile(section.centre())
+	var curbs: Array[int] = []
+	for lane in segment.section().curb_lanes():
+		curbs.append(segment.tile_rect().position.y + lane)
+	var one: Array[Vector2i] = [Vector2i(middle.x, curbs[1])]
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, one)
+	var across := EventScheduler.across_the_section(def, GamePlanBuilder.over(map), map, section, _rng(13))
+	t.check(across != null and tiles.has_point(map.world_to_tile(across.placed_at()))
+			and map.world_to_tile(across.placed_at()) != middle,
+			"with a tree beside the section's middle the roadblock stands on another tile of the section")
+	t.check(across != null and not FixtureGroundRule.new(map).stands_over_a_foot(across.row(), across.placed_at(),
+			across.faces()), "and clear of the pit")
+	var all_along: Array[Vector2i] = []
+	for x in range(tiles.position.x, tiles.end.x):
+		for curb in curbs:
+			all_along.append(Vector2i(x, curb))
+	var lined := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, all_along)
+	t.check(EventScheduler.across_the_section(def, GamePlanBuilder.over(lined), lined, section, _rng(13)) == null,
+			"a section with a tree level with every tile takes none")
 
 ## Whether any tile of `section` is carriageway (`ROAD`): a precinct, paved frontage to frontage,
 ## has none.

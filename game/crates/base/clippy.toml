@@ -1,0 +1,18 @@
+# base may use the float functions whose last digit differs between machines, since it is where the game's own
+# stand. The rest is ../../clippy.toml's, word for word (tools/lib_game_crates.py checks it).
+
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "its order differs from run to run: use base's ordered map or a BTreeMap" },
+    { path = "std::hash::RandomState", reason = "it differs from run to run" },
+    { path = "std::collections::HashSet", reason = "its order differs from run to run: use base's ordered set or a BTreeSet" },
+    { path = "std::time::Instant", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::time::SystemTime", reason = "the game counts steps; only the shell reads a clock" },
+]
+
+disallowed-methods = [
+    { path = "std::time::SystemTime::elapsed", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::time::SystemTime::duration_since", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::fs::Metadata::modified", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::fs::Metadata::accessed", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::fs::Metadata::created", reason = "the game counts steps; only the shell reads a clock" },
+]

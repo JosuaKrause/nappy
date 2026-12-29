@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # brisk-beaver — Day 13's chalk mark frames cost 96 and 49 ms · filed 2026-11-25
 

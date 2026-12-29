@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # quiet-bunny — The repair vans and the clean and sprayed delivery truck from the photos · filed 2026-12-14
 

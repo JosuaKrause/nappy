@@ -29,7 +29,11 @@ including its authored day. Escape retry restores that setup too.
 
 `tools/scene-recipes.sh` runs every scene's scripted assertions headlessly and retains logs and
 JSON manifests. Repeated `--recipe FILE` selects a subset; `--output DIR` chooses their folder.
-`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.png`) and at its
+A scene that fails does not stop the run, and the failed ones are named at its end. It is run by hand:
+no suite and no CI job plays a full or bounded scene to its end (the stretch scenes are played by
+`tests/test_scene_recipe_stretch_crowd.gd`), so a change that moves where anything is at a given
+moment owes this run.
+`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.webp`) and at its
 `playback.capture_at` time. This is elapsed
 simulation time after the full world and movement start: events, traffic, animation and the
 camera advance together during this pre-roll. It is adjustable independently for every scene.
@@ -348,7 +352,7 @@ and holds every observation, and that nothing in the crowd appears or vanishes i
 | `task-13-roadblock.json` | 13, into a roadblock's band | 6 tiles west of the mark, on the street, the mark unread | an authored roadblock, standing as one the day placed on the street above hers, off her route, 540–868px from the mark (713px), with the arrow on it; she walks west along her street, up the side street and west into its band |
 | `task-14-last-night.json` | 14, the station's front door | on the sidewalk west of it | the door on the facade, 768–832px out |
 | `station-door-corner.json` | 14, the station's front door | on the far outer corner of its sidewalk, walking a few steps west and back to it | the door, 61.1px away, outside its 50.6px reach |
-| `fire-truck.json` | 3, the fire and the engine it calls in | on the sidewalk 496px east of the fire | the whole burning building, smoke included, out of her view at the first tick; the engine parked at the kerb in front of it |
+| `fire-truck.json` | 3, the fire and the engine it calls in | on the sidewalk 496px east of the fire | the whole burning building, smoke included, out of her view at the first tick; the engine parked before it, in the lane it came down |
 
 Every scene in this table but `fire-truck.json`, which is built on the whole context city with no
 background crowd and only `burning_building` named, is a stretch.
@@ -389,10 +393,12 @@ east of the fire, so that its lot, its rise and its smoke are out of her view, i
 presentation, at the first frame *(the player, inbox #557: "the
 fire truck scene starts too close to the start -- the building is already on screen")*: once she has seen
 the fire, its own `aftermath.calls_in()` calls the `fire_truck` in from off screen exactly as a played
-day does, and the engine parks at the kerb in front of the fire for the rest of the day.
-The scripted walk turns north after seeing the fire, then returns partway south to watch the
-parked engine from farther away. It shows the moving engine during that retreat and manages
-the ordinary noise exposure by walking; standing beside the engine remains dangerous.
+day does, and the engine comes along the street from the west and parks before the fire for the
+rest of the day, in the lane it comes down, here the far one from the fire.
+The scripted walk stands after seeing the fire until the engine drives into view, then retreats
+north up the roadway of the street running up and comes back south to watch it parked from there,
+just above that street's crosswalk. It manages the ordinary noise
+exposure by walking away; standing beside the engine remains dangerous.
 
 ## Construction schema
 
@@ -423,7 +429,7 @@ keeps its existing sequence and retry behavior.
 | `city.layouts` | `[{block:[x,y],seed:integer}]` supplies a block builder's own deterministic layout stream; absorbed or replaced pins fail. |
 | `city.dead_ends` | `[{segment:[x,y,axis],end:"a"}]` pins an eligible segment and its wall end; `b` chooses the other end. The ordinary generator fills remaining quota. |
 | `city.power_station` | `{blocks:[x,y,2,1],door_block:[x,y]}` pins the horizontal landmark and its ordinary eligible door. Industrial ranking, reference-tree exclusion, calm reachability and region separation still apply. |
-| `city.closures` | `[{segment:[x,y,axis],kind:"roadworks"}]` authors the day's closures; other kinds are `fallen_tree`, `crash`, `cordon`, `rubble`, `crane`. An explicit `setup.day` supplies eligibility context. A `crane` is refused (`closure.crane`) on a street that cannot take one (`RoadClosure.takes_a_crane()`: east-west, with building lots behind it), as a `fallen_tree` is on a street with no tree. |
+| `city.closures` | `[{segment:[x,y,axis],kind:"roadworks"}]` authors the day's closures; other kinds are `fallen_tree`, `crash`, `cordon`, `rubble`, `crane`. An explicit `setup.day` supplies eligibility context. A `crane` is refused (`closure.crane`) on a street that cannot take one (`RoadClosure.takes_a_crane()`: east-west, with room for all of it and building lots behind it), as a `fallen_tree` is on a street with no tree. |
 | `city.tree_moves` | `[{from:[tile_x,tile_y],to:[tile_x,tile_y]}]` moves an existing street tree and its pit to the opposite curb of the same street. Sources must exist and destinations must be open, clear of the home door and other tree footprints. |
 
 A segment is keyed by its lower-numbered junction and axis (0 horizontal, 1 vertical).

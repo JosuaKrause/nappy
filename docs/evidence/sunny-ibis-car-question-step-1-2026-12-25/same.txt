@@ -1,0 +1,39 @@
+What was compared between main and the branch, and is the same line for line but for the times a probe prints of itself.
+
+plush_lark_table.gd TABLE_SEED=1: same
+  TABLE ordinary: 384 cases, struck 0, by one that had stood 0, touched 1
+  TABLE an arm missing: 162 cases, struck 0, by one that had stood 0, touched 1
+  TABLE dark: 384 cases, struck 5, by one that had stood 0, touched 15
+  TABLE main green: 384 cases, struck 3, by one that had stood 1, touched 11
+  TABLE main amber: 384 cases, struck 1, by one that had stood 0, touched 4
+  TABLE side green: 384 cases, struck 0, by one that had stood 0, touched 2
+  TABLE side amber: 384 cases, struck 0, by one that had stood 0, touched 2
+plush_lark_table.gd TABLE_SEED=2: same
+  TABLE ordinary: 384 cases, struck 0, by one that had stood 0, touched 2
+  TABLE an arm missing: 162 cases, struck 0, by one that had stood 0, touched 1
+  TABLE dark: 384 cases, struck 4, by one that had stood 0, touched 11
+  TABLE main green: 384 cases, struck 4, by one that had stood 0, touched 16
+  TABLE main amber: 384 cases, struck 2, by one that had stood 0, touched 4
+  TABLE side green: 384 cases, struck 0, by one that had stood 0, touched 0
+  TABLE side amber: 384 cases, struck 1, by one that had stood 0, touched 5
+plush_lark_off_the_main_road.gd OFF_LIGHT=green OFF_SEED=1: same
+plush_lark_off_the_main_road.gd OFF_LIGHT=before OFF_SEED=1: same
+plush_lark_off_the_main_road.gd OFF_LIGHT=after OFF_SEED=1: same
+plush_lark_off_the_main_road.gd OFF_LIGHT=dark OFF_SEED=1: same
+leafy_magpie_who_meets_whom.gd SEEDS=4242 DAYS=1: same
+leafy_magpie_who_meets_whom.gd SEEDS=4242 DAYS=9: same
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day 1: same, 21 digests, the last 2322005184 682596456
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day 13: same, 21 digests, the last 3311072305 185137967
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day 14: same, 21 digests, the last 2064752428 1863729887
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day 3: same, 21 digests, the last 2403473818 3264785360
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day 5: same, 21 digests, the last 4237671347 1507967635
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day 9: same, 21 digests, the last 3477134327 2313587353
+lag_steps.gd STEPS_MODE=whole seed 1362152294 day truck: same, 21 digests, the last 1058865106 2456516163
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day 1: same, 19 digests, the last 91445860 2084893670
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day 13: same, 19 digests, the last 3356881533 3111343640
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day 14: same, 19 digests, the last 3091969848 2065447273
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day 3: same, 19 digests, the last 1190803596 3744616071
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day 5: same, 19 digests, the last 1980963733 986108694
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day 9: same, 19 digests, the last 4030117950 3063146016
+lag_steps.gd STEPS_MODE=whole seed 3210610068 day truck: same, 19 digests, the last 492304154 2285016463
+(day truck is day 3 with STEPS_TRUCK=300)

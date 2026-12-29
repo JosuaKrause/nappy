@@ -27,7 +27,7 @@ extends Control
 ##
 ## **What it reads is the day's events, not a day.** It asks the `EventManager` it is handed for
 ## `instances()`, which the manager answers in the city and in the building alike — so the masked
-## man coming up a stairwell is announced exactly the way a fire engine coming down a street is.
+## man coming down a stairwell is announced exactly the way a fire engine coming down a street is.
 ## See `setup()`.
 ##
 ## **Every badge is a warning put up before its thing exists.** The manager's `pending_warnings()`

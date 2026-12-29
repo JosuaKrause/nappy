@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Render the game to a PNG so the drawing can actually be checked.
-#   RESOLUTION=WxH tools/shot.sh out.png [seconds-to-wait] [dev flags...]
+# Render the game to a picture so the drawing can actually be checked: WebP, the format of a picture
+# kept as evidence, or with --png a PNG where pixels are compared.
+#   RESOLUTION=WxH tools/shot.sh [--png] out.webp [seconds-to-wait] [dev flags...]
 #
 # Anything after the wait is passed straight through to the game, so the flags that exist for
 # looking at things -- --seed, --day, --spawn, --follow, --meters, --walk, --touch -- work here
 # too. They did not until M22, and the failure was silent: the extra arguments were simply
 # dropped, and a screenshot taken to look at one specific event was of the doorstep instead.
 #
-#   tools/shot.sh out.png 8 --seed 4242 --spawn arterial --walk north
+#   tools/shot.sh out.webp 8 --seed 4242 --spawn arterial --walk north
 #
 # Since M27 the game only really happens when the player is moving, so --walk is usually the
 # difference between photographing the game and photographing a woman standing on a pavement.
@@ -15,7 +16,7 @@
 # RESOLUTION defaults to 1280x720, the landscape window every screen is authored against. The
 # rotated presentation (see src/ui/screen_orientation.gd) only engages for a touch device in a
 # portrait window, so looking at it needs both halves of that on purpose:
-#   RESOLUTION=720x1280 tools/shot.sh out.png 4 --touch --walk 3s
+#   RESOLUTION=720x1280 tools/shot.sh out.webp 4 --touch --walk 3s
 set -euo pipefail
 
 # shellcheck source=tools/lib_platform.sh
@@ -32,15 +33,18 @@ source "$PROJECT_DIR/tools/lib_quiet_machine.sh"
 
 usage() {
     cat <<EOF
-usage: RESOLUTION=WxH tools/shot.sh [--help|-h] out.png [seconds-to-wait] [dev flags...]
+usage: RESOLUTION=WxH tools/shot.sh [--help|-h] [--png] out.webp [seconds-to-wait] [dev flags...]
 
-Render the game to a PNG. RESOLUTION defaults to 1280x720. seconds-to-wait defaults to 1.5.
+Render the game to a WebP of quality 90, the format of a picture kept as evidence; with --png to a
+PNG, for where the pixels are compared (the file name ends .webp, or .png with --png).
+RESOLUTION defaults to 1280x720. seconds-to-wait defaults to 1.5.
 Anything after that is forwarded to the game as a dev flag -- gated behind a debug build -- so
 --seed, --day, --spawn, --walk and the rest all work here too. See README.md's "Dev flags"
 section for what each one means; the shapes below are read live out of src/dev/dev_flags.gd's
 own DEV_FLAG_TABLE, so this list cannot go stale on its own.
 
-  tools/shot.sh out.png 8 --seed 4242 --spawn arterial --walk north
+  tools/shot.sh out.webp 8 --seed 4242 --spawn arterial --walk north
+  tools/shot.sh --png before.png 4 --seed 4242
 
 flags:
 $(dev_flag_usage_lines)
@@ -53,14 +57,26 @@ for arg in "$@"; do
     esac
 done
 
+# --png is this script's own, wherever it stands; every other word keeps its place.
+PNG=""
+REST=()
+for arg in "$@"; do
+    if [[ "$arg" == "--png" ]]; then
+        PNG=yes
+    else
+        REST+=("$arg")
+    fi
+done
+set -- ${REST[@]+"${REST[@]}"}
+
 if [[ $# -lt 1 ]]; then
-    echo "usage: shot.sh out.png [seconds] [dev flags...]" >&2
+    echo "usage: shot.sh [--png] out.webp [seconds] [dev flags...]" >&2
     exit 1
 fi
 
 # An unknown flag in the output's place is a rejected argument, not a file named after it.
 if [[ "$1" == -* ]]; then
-    echo "shot.sh: expected the output PNG first, got '$1'" >&2
+    echo "shot.sh: expected the output picture first, got '$1'" >&2
     echo >&2
     usage >&2
     exit 1
@@ -68,6 +84,17 @@ fi
 
 OUT="$1"
 shift
+# The name says the format, so a .png is asked for with --png and nothing is written under another name.
+if [[ -n "$PNG" && "$OUT" != *.png ]] || [[ -z "$PNG" && "$OUT" != *.webp ]]; then
+    if [[ -n "$PNG" ]]; then
+        echo "shot.sh: with --png the file ends .png, got '$OUT'" >&2
+    else
+        echo "shot.sh: writes WebP, so the file ends .webp (add --png to keep a PNG), got '$OUT'" >&2
+    fi
+    echo >&2
+    usage >&2
+    exit 1
+fi
 # The seconds-to-wait positional is optional, so a caller who skips it and goes straight to dev
 # flags (`shot.sh out.png --seed 4242`) must not have "--seed" swallowed into it.
 SECONDS_TO_WAIT="1.5"
@@ -106,6 +133,12 @@ if [[ ! -x "$GODOT" ]]; then
     echo "godot not found at $GODOT" >&2
     echo "install Godot 4.7, or point GODOT at your binary:" >&2
     echo "  GODOT=/path/to/Godot tools/shot.sh" >&2
+    exit 127
+fi
+# The WebP is made from the game's PNG by tools/evidence_picture.py, which runs through uv: asked for before
+# the game is launched, not after.
+if [[ -z "$PNG" ]] && ! command -v uv >/dev/null 2>&1; then
+    echo "uv not found, which writes the WebP (--png needs none) -- see .claude/skills/python-tooling/SKILL.md" >&2
     exit 127
 fi
 
@@ -177,7 +210,15 @@ FOCUS_NOTED="$(rig_focus_note)"
 # the watcher's start leaves the restore unrun, and before the readings below, whose scratch folder
 # it removes too: the reading before the run can wait long enough to be stopped.
 FOCUS_WATCHER_PID=""
-trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup' EXIT
+RAW_DIR=""
+trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup; [[ -z "$RAW_DIR" ]] || rm -rf "$RAW_DIR"' EXIT
+# The game writes a PNG: the picture itself with --png, else a scratch file that becomes the WebP.
+if [[ -n "$PNG" ]]; then
+    RAW="$OUT"
+else
+    RAW_DIR="$(mktemp -d "${TMPDIR:-/tmp}/nappy-shot.XXXXXX")"
+    RAW="$RAW_DIR/shot.png"
+fi
 # A frame-timing flag forwarded here (--frame-record, --frame-trace) reads the machine before and
 # after, warns when it is busy and carries on (tools/lib_quiet_machine.sh).
 if measuring_flag_present "$@"; then
@@ -186,10 +227,10 @@ fi
 # A measuring run's output goes through tee into a log, where the game names the record it wrote.
 if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
 	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
-		-- --screenshot "$OUT" --after "$SECONDS_TO_WAIT" "$@" > >(tee "$QUIET_MACHINE_GAME_LOG") &
+		-- --screenshot "$RAW" --after "$SECONDS_TO_WAIT" "$@" > >(tee "$QUIET_MACHINE_GAME_LOG") &
 else
 	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
-		-- --screenshot "$OUT" --after "$SECONDS_TO_WAIT" "$@" &
+		-- --screenshot "$RAW" --after "$SECONDS_TO_WAIT" "$@" &
 fi
 GODOT_PID=$!
 FOCUS_WATCHER_PID="$(rig_focus_watch_start "$GODOT_PID" "$FOCUS_NOTED")"
@@ -210,10 +251,14 @@ if [[ "$WAIT_OR_KILL_STATUS" -ne 0 ]]; then
     echo "shot.sh: Godot exited $WAIT_OR_KILL_STATUS -- no picture written" >&2
     exit "$WAIT_OR_KILL_STATUS"
 fi
-if [[ ! -f "$OUT" ]]; then
-    echo "shot.sh: Godot exited 0 but $OUT was never written" >&2
+if [[ ! -f "$RAW" ]]; then
+    echo "shot.sh: Godot exited 0 but $RAW was never written" >&2
     exit 1
 fi
-echo "wrote $OUT"
 # No edit hook sees a picture being written, so the tool that writes one names its rules.
-echo "The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md" >&2
+if [[ -n "$PNG" ]]; then
+    echo "wrote $OUT"
+    echo "The rules for a frame kept as evidence: .claude/skills/session-captures/SKILL.md" >&2
+else
+    uv run --quiet --project "$PROJECT_DIR" python "$PROJECT_DIR/tools/evidence_picture.py" "$RAW" "$OUT"
+fi

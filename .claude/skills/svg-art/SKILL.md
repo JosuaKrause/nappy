@@ -21,6 +21,7 @@ description: Create, revise and visually review the repository's SVG game graphi
 - **Look before designing**: the existing SVG, a rendered image of it, and its binding in
   `docs/GRAPHICS.md`.
 - **World position, visible bounds and collision are three things.** Art never repairs physics.
+- **Whoever lives moves, and some things that do not** (**illustrated-png**, "Whoever lives moves").
 - **A side view and an end view are separate drawings**; rotating one does not make the other.
 - **Open and inspect every rendered image.** A command that succeeded only wrote a file.
 - **A new picture needs its line in `assets/atlases/membership.json`**, or nothing can draw it.
@@ -39,9 +40,9 @@ work those checks cannot judge.
 
 `references/drawing-and-rendering.md` is read before drawing or revising an SVG and before
 rendering one for review: silhouette first, the projections of a vehicle, fixed points across
-modular states, one character across every facing, contact shadows, partial motion, the scratch
-script that renders with the game's own SVG parser, and validating the XML apart from rendering:
-an XML comment cannot contain a double hyphen, and a forgiving Godot import is not XML validation.
+modular states, one character across every facing, contact shadows, partial motion, rendering with
+the baker's painter (`tools/svg-preview.sh`) and where the old game's Godot reads a drawing
+otherwise, and validating the XML apart from rendering: an XML comment cannot contain a double hyphen.
 
 ## Establish the picture's contract
 

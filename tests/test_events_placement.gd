@@ -254,6 +254,10 @@ func _test_friction_on_a_sidewalk_can_be_walked_past(t: TestRunner) -> void:
 		# it calls in is the danger, not the fire), so the check above already passes it over.
 		if def.is_a_one_shot():
 			continue
+		# Nor is a row no day offers: the moving van is stood by the seals and by day 1's tutorial (`DawnTutorial`,
+		# whose own suite holds where), and the scheduler never places it.
+		if not _is_offered_on_some_day(def):
+			continue
 		solid_on_a_sidewalk += 1
 		var gap := _gap_past_the_body(def)
 		if gap >= her_clearance:
@@ -328,6 +332,13 @@ func _test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t: TestRunn
 					% def.id())
 			break
 	t.check(found > 0, "some row that closes ground is offered the main road's carriageway (%d)" % found)
+
+## Whether any day of the run offers `def` to the scheduler (`EventDef.available_on()`).
+static func _is_offered_on_some_day(def: EventDef) -> bool:
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if def.available_on(day):
+			return true
+	return false
 
 ## The role the scheduler gives `def` on `day`, read off the placement it makes on the first tile
 ## of the ground it offers that takes one (`EventScheduler.recipe_placement()`, which the scene
@@ -1530,10 +1541,10 @@ func _test_whatever_stands_in_a_used_park_is_in_sight_and_leaves_her_way(t: Test
 					"day %d: no tree hides '%s' at %s" % [day, plan.row_id(), tile])
 			if not plan.row().has_a_body():
 				continue
-			for bench in park.benches():
+			for thing in park.solids():
 				for piece in BodyStance.of_plan(map, plan).pieces():
-					t.check(not piece.ground_shape().reaches_over(bench.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()),
-							"day %d: she passes the bench at %s beside '%s' at %s" % [day, bench.at(), plan.row_id(), tile])
+					t.check(not piece.ground_shape().reaches_over(thing.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()),
+							"day %d: she passes the %s at %s beside '%s' at %s" % [day, thing.thing(), thing.at(), plan.row_id(), tile])
 	t.check(stood.has("busker") and stood.has("leaf_blower") and stood.has("pigeon_flock"),
 			"the days stand their rows in the used parks (%s)" % [stood.keys()])
 

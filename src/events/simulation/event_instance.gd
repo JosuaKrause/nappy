@@ -41,6 +41,19 @@ var _left_what_it_leaves := false
 func arrive_from_its_warning() -> void:
 	_came_under_a_warning = true
 
+## How long nothing of it is here once it is over, before its plan sends the next (`EventPlan.rests_for()`); `INF` where none
+## comes on a clock.
+var _rests_for := INF
+
+## Tells it how long its place rests once it is over (`rests_afterwards_for()`).
+func rest_afterwards_for(seconds: float) -> void:
+	_rests_for = seconds
+
+## Seconds from its end to the next of its plan, `INF` where none comes on a clock: what is left in the air of a blow of steam
+## is gone well before that (`SteamLook`).
+func rests_afterwards_for() -> float:
+	return _rests_for
+
 ## **Makes its route one worked out as it goes** (`WayOn`): at the end of its route it is given
 ## a further leg while she could be watching it (`EventRouteWalk`), and once it is over it
 ## leaves by legs of the same, held to her sight (`EventDeparture`). Told by whoever sends it
@@ -630,11 +643,9 @@ func _build_halo() -> EntityHalo:
 	holder.add_child(halo)
 	halo.position = global_position - holder.global_position
 	# **First child, so first of the behind-parent drawers.** The rim opts into
-	# `show_behind_parent`, and so does the scenery a crash's slice holds
-	# (`SpreadLook`); siblings that do are painted in tree order, so a rim after that scenery, which
-	# `_ready()` builds long before any pick, would paint over the pictures it is meant to outline.
-	# A figure's layers and a café sitter's stand in front of their holder, so the rim is behind them
-	# in any order.
+	# `show_behind_parent`; siblings that do are painted in tree order, so a rim after one that is
+	# built before any pick would paint over the picture it is meant to outline. A figure's layers
+	# stand in front of their holder, so the rim is behind them in any order.
 	holder.move_child(halo, 0)
 	return halo
 
@@ -1001,6 +1012,13 @@ func report_the_charge_cut_short() -> void:
 	if counts_a_charge() and not is_gone():
 		_charge.cut_short()
 
+## **Its charge ran out without catching her** because it is taken out of the world still running
+## (`EventStreaming.let_go_of_the_last()`): counted as outlasted, as one that ran its line to the end is.
+## Telemetry only.
+func report_the_charge_outlasted() -> void:
+	if counts_a_charge():
+		_charge.end(false)
+
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
 ## that charges at once (the checkpoint guard): his warning was the hut guard's
 ## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning.
@@ -1046,12 +1064,19 @@ func let_out(officer: EventInstance) -> void:
 		officer.walk_back_to(self)
 
 ## Starts this man's trail back to `vehicle`, the one that let him out
-## (`EventOfficer.let_out_of()`); nothing for an event that is no man on foot.
+## (`EventOfficer.let_out_of()`), and turns him to the one he is after
+## (`EventPursuit.face_the_one_he_is_after()`), or away from the vehicle where there is nobody, so that his
+## first drawn frame looks where the next ones do; nothing for an event that is no man on foot.
 func walk_back_to(vehicle: EventInstance) -> void:
 	if _composed.on_foot():
 		_composed.on_foot().let_out_of(vehicle)
+		if global_position != vehicle.global_position:
+			_heading = vehicle.global_position.direction_to(global_position)
 	if _composed.grab():
 		_composed.grab().let_out_of(vehicle.row_id())
+	if _composed.pursuit():
+		_composed.pursuit().face_the_one_he_is_after()
+		_look.face(_heading)
 
 ## **One of its men has stopped her: every man it let out walks back to it** (inbox #669 in
 ## coral-lark), so a vehicle that let out more than one man whose catch is a stop costs her once,
@@ -1419,8 +1444,8 @@ static var _NO_BIRDS: Array[EventFlock.Bird] = []
 ## event with an `aftermath.leaves_behind()` stops **where the thing it leaves belongs** — the escape's
 ## explosion left its crater where it went off, and goes no further. Anything with no departure
 ## speed has no way to go anywhere; a café that closes is simply over. And a row with
-## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the near kerb
-## across from the building (`CityMap.kerb_across_from()`) and stays there for the
+## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the road
+## before the burning building (`RoadsToAFront.stops_for()`) and stays there for the
 ## rest of the day, because a standing field beside a fire she was led to is the cost that makes the
 ## pair a street to turn round on rather than one to hurry past.
 ##
@@ -2167,6 +2192,10 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 ## for one no world draws.
 func overhangs() -> Overhangs:
 	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
+## The light laid over everything the world this instance is drawn in draws, white where no world draws it.
+func light_over_it() -> Color:
+	return _drawn_in.light_over_everything() if _is_drawn_in_a_world() else Color.WHITE
 
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:

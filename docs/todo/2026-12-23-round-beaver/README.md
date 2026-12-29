@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # round-beaver — A dog cannot catch her round a fountain, and in the escape runs over it · filed 2026-12-23
 

@@ -20,7 +20,7 @@ var _pit_chunks: Dictionary = {}
 
 const TREE_PIT := &"props/tree_pit"
 
-## The atlas group the street's decoration is drawn from: the tree bed here, and the trees and the bollard
+## The atlas group the street's decoration is drawn from: the tree bed here, and the trees
 ## that `Prop` draws. The litter is on the garbage's own page (`TrashKit.ATLAS_GROUP`), which the city holds on the
 ## days that have any. This group's
 ## lifetime is the city's: `City.build()` acquires it before the first day is drawn and

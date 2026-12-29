@@ -6,6 +6,8 @@
 
 **Modelled** (pull request #2781), and they approve its look (below); **left is putting it into the game.** The craters that shut a street have run into each other, one row in place of four or five separate holes, and none smokes (the builder's picks, open to the player's overturn). That row shuts its street from wall to wall, so it lies only on the streets the escape seals and never on a way out (inbox #747 in woolly-penguin, below).
 
+**Putting it into the game waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2781 stays open and is brought up to date after the switch.
+
 ## What the player said of it
 
 - 2026-09-09: "also add graphics for impact craters of various sizes 1x1 2x2 and 3x3 tiles" (PLAYTEST-50 5). Met with the old drawings, of which the largest stands nowhere; the models need the three sizes, or say which take their place.

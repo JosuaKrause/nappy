@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # round-puffin — An event declares its cost in a few named tiers · filed 2026-11-01
 

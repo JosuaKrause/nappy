@@ -1,0 +1,42 @@
+src/city/city_map.gd: 200 public methods, 199 called from another script, 1 from none
+   methods asked, by the asking folder: city 136, dev 54, routes 54, events/model 38, resistance 30, player/hints 24, crowd 21, events/simulation 21, telemetry 18, finale 17, world 13, (root) 8
+src/world/world_map.gd: 50 public methods, 49 called from another script, 1 from none
+   methods asked, by the asking folder: events/simulation 27, world 22, events/model 21, crowd 21, resistance 20, city 18, dev 16, player/hints 15, routes 13, finale 8, telemetry 5, player 4
+src/events/model/event_plan.gd: 113 public methods, 113 called from another script, 0 from none
+   methods asked, by the asking folder: events/simulation 75, events/model 61, dev 35, resistance 21, routes 20, events/data 15, city 10, telemetry 10, finale 8, player/hints 7, ui 5, crowd 4
+src/events/data/event_def.gd: 172 public methods, 161 called from another script, 11 from none
+   methods asked, by the asking folder: events/simulation 117, events/model 76, events/data 44, dev 36, routes 20, resistance 18, crowd 12, city 9, player/hints 8, ui 8, telemetry 6, world 4
+src/events/simulation/event_instance.gd: 170 public methods, 166 called from another script, 4 from none
+   methods asked, by the asking folder: events/simulation 136, dev 45, resistance 29, events/model 25, events/data 20, player/hints 19, telemetry 18, ui 13, crowd 10, city 8, routes 7, run 3
+src/events/simulation/event_manager.gd: 82 public methods, 73 called from another script, 9 from none
+   methods asked, by the asking folder: resistance 30, (root) 21, events/simulation 19, run 17, dev 16, player/hints 9, city 6, telemetry 6, ui 4, day 3, crowd 2, world 1
+src/player/stroller.gd: 61 public methods, 58 called from another script, 3 from none
+   methods asked, by the asking folder: events/simulation 20, (root) 16, dev 13, day 10, city 7, crowd 7, telemetry 6, player/hints 6, ui 5, player 5, resistance 4, events/data 2
+src/city/street_lattice.gd: 38 public methods, 38 called from another script, 0 from none
+   methods asked, by the asking folder: events/model 24, city 22, routes 17, crowd 14, dev 13, events/simulation 11, events/data 9, world 8, resistance 6, player/hints 6, finale 4, (root) 3
+src/routes/street_network.gd: 11 public methods, 11 called from another script, 0 from none
+   methods asked, by the asking folder: routes 9, city 8, events/model 4, crowd 4, dev 4, events/simulation 3, finale 3, resistance 1, world 1, player/hints 1
+src/visuals/atlas_library.gd: 22 public methods, 19 called from another script, 3 from none
+   methods asked, by the asking folder: (root) 10, events/simulation 8, city 8, routes 4, resistance 4, player 4, crowd 4, player/hints 4, world 4, visuals 3, interior 3, ui 3
+src/crowd/crowd.gd: 37 public methods, 28 called from another script, 9 from none
+   methods asked, by the asking folder: (root) 16, dev 10, run 9, resistance 7, events/simulation 6, telemetry 4, day 4, city 3, crowd 3, routes 2, player 2, ui 2
+src/run/run_state.gd: 22 public methods, 22 called from another script, 0 from none
+   methods asked, by the asking folder: (root) 10, events/simulation 9, resistance 9, run 8, ui 6, city 6, autoload 5, dev 5, telemetry 2, day 1
+src/events/model/event_scheduler.gd: 12 public methods, 12 called from another script, 0 from none
+   methods asked, by the asking folder: events/model 7, resistance 3, dev 3, events/simulation 2, world 1
+src/routes/closure_planner.gd: 8 public methods, 7 called from another script, 1 from none
+   methods asked, by the asking folder: city 7, routes 3, events/model 2, events/simulation 1, resistance 1, run 1
+src/routes/tutorial_route.gd: 43 public methods, 43 called from another script, 0 from none
+   methods asked, by the asking folder: events/model 13, routes 12, events/simulation 11, player/hints 10, city 7, crowd 4, day 3, (root) 2, dev 2, run 1, events/data 1, resistance 1
+src/events/simulation/views/event_pictures.gd: 25 public methods, 25 called from another script, 0 from none
+   methods asked, by the asking folder: events/simulation 24, city 3, ui 3, player/hints 2, crowd 2, events/data 1, autoload 1, events/model 1, telemetry 1, routes 1, resistance 1, visuals 1
+src/world/mover.gd: 10 public methods, 10 called from another script, 0 from none
+   methods asked, by the asking folder: events/simulation 8, world 8, resistance 7, events/model 6, city 4, events/data 4, crowd 4, player/hints 4, routes 3, dev 2, run 2, telemetry 2
+src/ground_shape.gd: 27 public methods, 26 called from another script, 1 from none
+   methods asked, by the asking folder: events/simulation 19, city 14, events/model 12, crowd 12, events/data 10, dev 9, world 8, routes 6, (root) 5, player/hints 4, player 4, resistance 3
+src/run_trace.gd: 5 public methods, 5 called from another script, 0 from none
+   methods asked, by the asking folder: telemetry 5, dev 3, city 3, events/simulation 2, routes 2, resistance 2, events/model 2, run 2, autoload 1, visuals 1, player/hints 1
+src/world/world_context.gd: 12 public methods, 11 called from another script, 1 from none
+   methods asked, by the asking folder: player 4, events/simulation 4, (root) 3, resistance 2, crowd 2, routes 1, dev 1, city 1, interior 1, world 1
+src/events/simulation/event_surroundings.gd: 39 public methods, 37 called from another script, 2 from none
+   methods asked, by the asking folder: events/simulation 27, (root) 18, city 4, dev 3, telemetry 3, run 2, events/model 2, world 2, routes 1, events/data 1, crowd 1

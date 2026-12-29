@@ -1,0 +1,10 @@
+sin 64               31348 of 1000000 differ
+cos 64               31166 of 1000000 differ
+atan2 64             177902 of 1000000 differ
+exp 64               114008 of 1000000 differ
+pow 64               95682 of 1000000 differ
+sin 32               12811 of 1000000 differ
+cos 32               12532 of 1000000 differ
+atan2 32             160714 of 1000000 differ
+sin 64 kept in 32    0 of 1000000 differ
+cos 64 kept in 32    0 of 1000000 differ

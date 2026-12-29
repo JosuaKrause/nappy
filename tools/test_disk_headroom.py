@@ -174,6 +174,7 @@ class PreflightTests(HeadroomFixture):
             "worktree-sparse",
             "import",
             "atlas-bake",
+            "bake-without-godot",
             "web-export",
             "web-template-build",
             "scene-recipe",
@@ -228,7 +229,7 @@ class ToolRefusalTests(HeadroomFixture):
         self.assertFalse(output.exists())
 
     def test_shot(self) -> None:
-        still = self.root / "still.png"
+        still = self.root / "still.webp"
         self.assert_refused(self.run_tool("tools/shot.sh", str(still), "1"), "tools/shot.sh")
         self.assertFalse(still.exists())
 
@@ -333,6 +334,7 @@ class ToolRefusalTests(HeadroomFixture):
             "tools/web-template/profile.args",
         ):
             shutil.copy2(ROOT / relative, repo / relative)
+        shutil.copytree(ROOT / "tools/web-template/patches", repo / "tools/web-template/patches")
         result = self.run_tool("tools/build-web-template.sh", cwd=repo)
         self.assert_refused(result, "tools/build-web-template.sh")
         self.assertFalse((repo / "build").exists())

@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # busy-plover — The alley's width is worked out twice · filed 2026-12-24
 

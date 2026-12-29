@@ -55,6 +55,10 @@ const DUSK_CLEAR_OF_HER := Tuning.EVENT_STREAM_RADIUS
 const JUST_AHEAD := Tuning.EVENT_STREAM_RADIUS
 ## How many locations one ask offers before it waits.
 const LOCATIONS_A_LOOK := 8
+## How many blocks further to walk to than the nearest front a street kept open for the fire's engine may be for the fire to
+## wait for it (`lay_ahead()`). Most of a city, so that nearly every fire has its street; past it her way has mostly parted
+## from the branch, and she would never see the house burn. `tests/probes/spry_sparrow_engine_road.gd` counts both.
+const A_KEPT_STREET_WITHIN := 10.0
 ## How many locations a fire lit at dusk is offered in each of its two passes.
 const DUSK_LOCATIONS := 24
 
@@ -170,11 +174,20 @@ func end_look() -> void:
 ## leaves it out) and gives its old location back only once it has another. Nothing is drawn round
 ## a pick first: a unit that has not drawn draws round the beat, and one that has is part of what
 ## the beat is judged among. Inside a look.
+##
+## **The fire takes a street the day keeps open for its engine** (`FireStreets`), so the engine comes straight along it, and
+## waits where it is refused there. Any other front is offered only where her way ahead has no free one on such a street within
+## `A_KEPT_STREET_WITHIN` blocks past the nearest front *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
 func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
-	return _lay_on_the_first(plan, _first_choices_first(def, _on_her_branch(def)))
+	var offers := _on_her_branch(def)
+	if _ground.has_fire_streets_for(def):
+		var on_a_fire_street := _on_her_branch(def, true)
+		if _is_within(A_KEPT_STREET_WITHIN, on_a_fire_street, offers):
+			return _lay_on_the_first(plan, on_a_fire_street)
+	return _lay_on_the_first(plan, _first_choices_first(def, offers))
 
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
@@ -220,6 +233,12 @@ func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
 			after[location] = tiles
 	in_order.merge(after)
 	return in_order
+
+## Whether the first location of `preferred` is no more than `blocks` further to walk to than the first of `offers`; false
+## where there is none.
+func _is_within(blocks: float, preferred: Dictionary, offers: Dictionary) -> bool:
+	return not preferred.is_empty() and _walk_to(preferred, preferred.keys()[0] as Location) \
+			<= _walk_to(offers, offers.keys()[0] as Location) + blocks * _map.lattice().longest_period_px()
 
 ## How far down her branch she walks to the first tile of `location` in `offers`, in px.
 func _walk_to(offers: Dictionary, location: Location) -> float:
@@ -327,8 +346,9 @@ func waits() -> Dictionary:
 ## from her. A free location is of a unit that has not drawn while it is open
 ## (`Location.is_open()`): a draw records every open location of its unit as it fills in. The one
 ## corner is a street section a dawn phase closed: free, and drawn before its unit fills in, so it
-## is offered in the second tier (no beat's ground is carriageway today).
-func _on_her_branch(def: EventDef) -> Dictionary:
+## is offered in the second tier (no beat's ground is carriageway today). With `fire_streets_only`, only
+## tiles on a street a house may burn on count (`SitedGround.is_on_a_fire_street()`).
+func _on_her_branch(def: EventDef, fire_streets_only := false) -> Dictionary:
 	var undrawn := {}
 	var drawn := {}
 	if not _cells_asked:
@@ -341,7 +361,7 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 	for cell in _cells:
 		if ground_by_cell.has(cell):
 			for tile: Vector2i in (ground_by_cell[cell] as Array[Vector2i]):
-				if not _ground.takes(def, tile):
+				if fire_streets_only and not _ground.is_on_a_fire_street(tile) or not _ground.takes(def, tile):
 					continue
 				if _map.tile_to_world(tile).distance_to(_at) < NOT_YET_REAL:
 					continue

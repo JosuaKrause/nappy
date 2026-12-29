@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # round-walrus — Does a lit window shine at dusk? · filed 2026-12-23
 
@@ -12,3 +13,5 @@ priority: later
 **The band `later`** is the filer's proposal.
 
 **Proposed, not asked for:** that lit windows shine at dusk. The plainer alternative is that dusk stays as it is.
+
+**It waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2748, whose pictures show a street with its lit windows shining and without, stays open, not to be merged as it is, and is brought up to date after the switch if the player wants the shine.

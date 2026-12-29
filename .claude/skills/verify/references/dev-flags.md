@@ -74,7 +74,7 @@ somewhere.
   woolly-finch 16). A still lands on a two-second turn, a stride or a wing beat by luck, and cannot
   establish that motion was smooth; the burst is the same rig with thirty-six frames over three
   seconds and a timing record, so **evidence about anything that moves is a burst, not a
-  screenshot**. `tools/shot.sh out.png 10 --seed 4242 --spawn signal --layers 2,3 --press
+  screenshot**. `tools/shot.sh out.webp 10 --seed 4242 --spawn signal --layers 2,3 --press
   snapshot_burst 5` records from second five to eight and quits at ten; `tools/clip.sh` makes the
   video, and the **session-captures** skill says what is kept and what a frame may be said to prove.
 - **`--invincible` keeps the day running so the capture can wait for its moment** (woolly-finch 17).

@@ -7,4 +7,4 @@ extends RefCounted
 ## The game's builder over `map`.
 static func over(map: CityMap) -> PlanBuilder:
 	return PlanBuilder.new(map, EventInstance.mover_for,
-			StreetInvalidation.room_around)
+			StreetInvalidation.room_around, PlacementPictures.new())

@@ -111,6 +111,72 @@ func house_doors() -> FrontPlaces:
 			found.add(Vector2(building.house_door(), building.position.y))
 	return found
 
+## How far apart the places are that are asked of a wall that is no front, in px.
+const _STEP_ALONG_A_WALL := 16.0
+
+## **Every wall that could fall into a street today** (`WallFall`), over every house that stands, by the street it would lie in.
+func falls() -> FallPlaces:
+	var found := FallPlaces.new()
+	if _map == null:
+		return found
+	var by_row: Dictionary[int, Array] = {}
+	var by_column: Dictionary[int, Array] = {}
+	for building in _buildings:
+		var lot := _map.tile_rect_to_world(building.lot_rect())
+		for line: float in [lot.position.y, lot.end.y]:
+			var on_the_row: Array = by_row.get_or_add(roundi(line), [])
+			on_the_row.append(building)
+		for line: float in [lot.position.x, lot.end.x]:
+			var on_the_column: Array = by_column.get_or_add(roundi(line), [])
+			on_the_column.append(building)
+	for segment in _map.street_network().segments():
+		if not _map.has_street(segment.key()):
+			continue
+		var street := _map.tile_rect_to_world(segment.tile_rect())
+		var inner := WallFall.ground_for_a_heap(street, not segment.horizontal)
+		var near: Array = (by_row if segment.horizontal else by_column).get(roundi(street.position.y if segment.horizontal else street.position.x), [])
+		var far: Array = (by_row if segment.horizontal else by_column).get(roundi(street.end.y if segment.horizontal else street.end.x), [])
+		for building: Building in near:
+			_add_the_falls_of(building, WallFall.Wall.SOUTH if segment.horizontal else WallFall.Wall.EAST, inner, segment.key(), found)
+		for building: Building in far:
+			_add_the_falls_of(building, WallFall.Wall.NORTH if segment.horizontal else WallFall.Wall.WEST, inner, segment.key(), found)
+	return found
+
+## Adds the places at which the `side` of `building` could fall into the street `key`, their heaps' middles within `inner`.
+func _add_the_falls_of(building: Building, side: WallFall.Wall, inner: Rect2, key: Vector3i, found: FallPlaces) -> void:
+	var lot := _map.tile_rect_to_world(building.lot_rect())
+	var middle := inner.get_center()
+	var places: Array[Vector2] = []
+	match side:
+		WallFall.Wall.SOUTH:
+			if is_equal_approx(lot.end.y, inner.position.y):
+				places.append(Vector2(building.where_its_front_may_fall(), middle.y))
+		WallFall.Wall.NORTH:
+			if is_equal_approx(lot.position.y, inner.end.y):
+				var x := maxf(lot.position.x, inner.position.x)
+				while x < minf(lot.end.x, inner.end.x):
+					places.append(Vector2(x, middle.y))
+					x += _STEP_ALONG_A_WALL
+		_:
+			if is_equal_approx(lot.end.x if side == WallFall.Wall.EAST else lot.position.x, inner.position.x if side == WallFall.Wall.EAST else inner.end.x):
+				var y := minf(lot.end.y - WallFall.HALF_A_GAP, inner.end.y)
+				while y > maxf(lot.position.y, inner.position.y):
+					places.append(Vector2(middle.x, y))
+					y -= _STEP_ALONG_A_WALL
+	for place in places:
+		if inner.has_point(place) and (side == WallFall.Wall.SOUTH or building.can_lose(side, place)):
+			found.add(key, WallFall.new(building.lot_rect(), side, place, building.floors(), building.bricks()))
+
+## **Shows the houses whose walls lie in the streets today, broken open**, and every house that lost one before
+## whole again: `fallen` are those walls (`falls()`). Asked at every dawn, with none on a day that has none.
+func show_the_fallen(fallen: Array[WallFall]) -> void:
+	for building in _buildings:
+		building.stand_whole()
+	for fall in fallen:
+		for building in _buildings:
+			if building.lot_rect() == fall.lot_of_the_house():
+				building.lose_a_wall(fall)
+
 ## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put
 ## down for looks stands on (`TakenGround`).
 func doorways() -> Array[Rect2]:
@@ -119,6 +185,34 @@ func doorways() -> Array[Rect2]:
 		for x in building.ways_in():
 			found.append(Rect2(x - _DOORWAY.x * 0.5, building.position.y, _DOORWAY.x, _DOORWAY.y))
 	return found
+
+## **Where she stands to tear a sheet that hangs today**, world rects: a strip up the middle of the sidewalk tile in front of
+## each (`PosterWalls`), since with that free, half the tile and all of the next are hers to stand on. Asked once the dawn has
+## pasted. A place with no sheet on it, or a torn one, is not among them: who pastes one later keeps off a wall that something
+## stands before (`SitedGround.takes()`, `PosterWalls._job_for()`).
+func sheet_ground() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if _run == null:
+		return found
+	for building in _buildings:
+		for place in building.sheet_places():
+			var tile := front_tile(_map, building, place)
+			if is_a_front(_map, tile) and _run.posters().has_intact_sheet(tile):
+				var ground := _map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
+				found.append(ground.grow_individual(1.0 - ground.size.x * 0.5, 0.0, 1.0 - ground.size.x * 0.5, 0.0))
+	return found
+
+## The sidewalk tile `place` on the front of `building` hangs over, which names the sheet's cell (`PosterWalls`); no front where
+## `is_a_front()` says so.
+static func front_tile(map: CityMap, building: Building, place: Building.SheetPlace) -> Vector2i:
+	return map.world_to_tile(Vector2(building.front_x(place.at().x), building.position.y + Building.TILE * 0.5))
+
+## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
+## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
+## can face an alley, a park or a courtyard instead, and nobody pastes or tears from there.
+static func is_a_front(map: CityMap, tile: Vector2i) -> bool:
+	return map.pavement_inward(tile) == Vector2i.UP \
+			and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING
 
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:
@@ -144,15 +238,13 @@ func present_block(block: Vector2i, state: CityState) -> void:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 
-## Boards the neighbor's window for the rest of the run: the third-floor window — floor index
-## 3, ground floor is floor 0 — nearest above her own door (her building draws a window in every bay
+## Boards the neighbor's window for the rest of the run: the top floor's window
+## (`Building.neighbor_window_floor()`) nearest above her own door (her building draws a window in every bay
 ## of an upper floor, so the bay nearest her door), on the one home-block `Building` the
-## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
-## this height, down the hall from her own door. It stands above the top of the screen at the
-## normal camera on her doorstep, facing away down the street — turning to face the building
-## brings it into frame (PLAYTEST-134, statement 4 revisited). Idempotent, so
+## door notch actually stands in front of (`_home_door_building()`). Her own floor, the one the escape
+## begins on, down the hall from her own door. Idempotent, so
 ## `ResistanceHappenings.start_day()` calling it every day from day 11 on costs nothing once it is
-## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`), so the third is always there.
+## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`).
 func board_neighbor_window() -> void:
 	var building := _home_door_building()
 	if not building or building.neighbor_window_bay() >= 0:
@@ -169,7 +261,7 @@ func board_neighbor_window() -> void:
 			best_bay = bay
 	building.board_neighbor_window_at(best_bay)
 	_trace.note("contact",
-			"the neighbor's window is boarded at column %d, row %d (the third floor)"
+			"the neighbor's window is boarded at column %d, row %d (the top floor)"
 			% [best_bay, building.neighbor_window_floor()])
 
 ## The one `Building` the door stands in front of, her own, as the city told it

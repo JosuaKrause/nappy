@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # jolly-penguin — Every person and animal who stands in one place has some motion · filed 2026-12-19
 
@@ -7,6 +8,12 @@ priority: now
 **Read as:**
 - Every person and animal in the game who stands, sits or plays in one place as part of the scenery has at least a small motion of their own, those of today and the figures being modelled: a blink, a breath, a turn of the head, a shifted leg. (The assistant's reading, not the player's words.)
 - Figures of one kind do not move in step: a park with three sitters is not three copies of one clock. (The assistant's reading: "some motion" of each of "all of them" cannot look right in step.)
+
+**Some things that do not live move too.** Of the men at the police's and army's barriers standing still, the player said, direct
+quote: "it's a general rule that living entities should have some form of movement or animation. And also for some non living
+things" (inbox #2880 in plush-hedgehog). Read as (the assistant's reading): whoever lives moves, which is this entry's count, and
+a thing that moves in life moves where it fits. Which things stand still today and would move is not counted yet; that count is
+open in this entry.
 
 **The parks' people move** (`tools/decisions.sh jolly-penguin`), and their small motions are the measure for the rest: shown them as clips, the player said, direct quote: "love the new person concepts" (inbox #2435 in bouncy-llama). Read as: a yes to the people and nothing against the motions. (The assistant's reading, not the player's words.)
 

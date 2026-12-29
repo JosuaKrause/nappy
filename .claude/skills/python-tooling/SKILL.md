@@ -31,7 +31,7 @@ the environment manually or install packages with bare `pip`.
 ## Check it
 
 `tools/pycheck.sh` is the gate for everything under `tools/*.py`, and CI runs it on pushes to
-`main` and on pull requests. In order: `ruff check`, `ruff format --check`, `mypy` (strict), then
+`main` and on a pull request whose tests are asked for. In order: `ruff check`, `ruff format --check`, `mypy` (strict), then
 the `unittest` files listed in `pycheck.sh`; a new one is added there. `tools/pycheck.sh --fix`
 lets ruff rewrite imports and formatting first.
 
@@ -71,6 +71,9 @@ The rule that a hook change checks `tools/codex-hooks.py`, `.codex/hooks.json` a
 works here again, so the adapter may lag; the pull request that brings Codex back brings them up to
 date (`CLAUDE.md`, "Codex integration is frozen").
 
+**`tools/game_run.py` answers `--help` under the host's `python3` too**, which `tools/game.sh` asks where
+uv is missing, so what that path reaches stays 3.9-compatible; everything else of it runs through `uv`.
+
 ## Add a tooling dependency
 
 Add development-only tooling with `uv add --group dev <package>`, then commit both
@@ -78,7 +81,7 @@ Add development-only tooling with `uv add --group dev <package>`, then commit bo
 to import Python at runtime. **A dependency nothing imports is removed**, since the lockfile is the
 list a fresh checkout installs and every unused package there is a download nobody asked for.
 
-**PyYAML is the deliberate exception.** Nothing in the repository imports it; Codex's external
+**PyYAML has a second user outside the repository.** `tools/test_ci_workflow.py` imports it, and Codex's external
 `skill-creator/scripts/quick_validate.py` imports it when validating `.claude/skills/`. Keep it in
 the development group so that validator runs through the locked Python 3.14 environment rather
 than depending on whichever packages the host Python happens to have.

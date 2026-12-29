@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # calm-sparrow — An event's caret strength may depend on whether its look asked earlier in the same tick · filed 2026-11-22
 

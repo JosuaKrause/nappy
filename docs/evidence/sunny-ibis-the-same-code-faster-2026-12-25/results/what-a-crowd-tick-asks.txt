@@ -1,0 +1,33 @@
+ticks [1364, 1126] ; a tick of the crowd: without the cars, with them
+script calls                                    13677    24187
+stack slots laid out                           114173   195179
+arguments                                       11063    19146
+instructions                                   134015   199869
+  OPERATOR_VALIDATED                            23633    36456
+  JUMP_IF_NOT                                   19935    27137
+  ASSIGN                                        13133    21965
+  RETURN                                         9410    17490
+  CALL_RETURN                                    9739    17022
+  JUMP                                           9024    12003
+  JUMP_IF                                        7998     9596
+  ASSIGN_FALSE                                   8143     9549
+  GET_NAMED_VALIDATED                            6032     7923
+  ASSIGN_NULL                                    4478     6702
+  CALL_UTILITY_VALIDATED                         2874     4834
+  CONSTRUCT_VALIDATED//Onlyforbasictypes!        2611     3861
+  CALL                                           2268     3400
+  ASSIGN_TRUE                                    2736     3382
+  CALL_BUILTIN_TYPE_VALIDATED                    1304     3040
+  END                                            1994     2915
+  GET_MEMBER                                     1186     1878
+  GET_NAMED                                      1349     1851
+  GET_INDEXED_VALIDATED                           900     1746
+  ITERATE_ARRAY                                  1175     1341
+  OPERATOR                                        411      751
+  ASSIGN_TYPED_ARRAY                              471      724
+  ITERATE_INT                                     274      619
+  CONSTRUCT_TYPED_ARRAY                           268      445
+  CALL_METHOD_BIND_VALIDATED_RETURN               346      423
+  ITERATE_BEGIN_ARRAY                             299      343
+  GET_KEYED_VALIDATED                             253      327
+  ITERATE_RANGE                                   260      265

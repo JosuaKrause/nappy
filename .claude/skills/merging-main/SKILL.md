@@ -117,6 +117,12 @@ the files, the moment the merge conflicts; it never substitutes for the semantic
 which stays the merger's own on every merge it produces (a merge that needed resolving is then
 also reviewed under **pr-review**).
 
+**A branch built on a landed rollup, on one of its parts or on a pull request that landed alone gets `main`
+with `uv run python tools/rollup.py bring-main <branch>`** (`--dry-run` first): `main` holds each as one
+squashed commit, so a plain merge takes too old a base, conflicts where nothing does, and can bring back what
+the branch undid. It merges in the branch's worktree, commits nothing, leaves real conflicts for the steps
+here, and stops before a merge that would lose a side's change.
+
 ## Check semantic alignment for every merge
 
 **Semantic review is mandatory for every merge: clean, conflicted, or manually resolved.**
@@ -155,8 +161,8 @@ PR description too. Preserve `.import` sidecars and source assets.
 
 Run `./tools/check.sh` in the actual merged checkout, focused tests for the affected interactions,
 `./tools/lint.sh` and `git diff --check`. Add a focused regression test when a resolved semantic
-conflict exposes an uncovered behavior. Follow `verify` for visual gates; the full suite is CI's
-unless one of verify's two local-run cases applies. A clean merge or green CI is evidence,
+conflict exposes an uncovered behavior. Follow `verify` for visual gates; how much of the
+suite runs here is **verify**'s "What runs where". A clean merge or green CI is evidence,
 not a substitute for the semantic review.
 
 Commit the reviewed merge and update the authorized PR. Report the three-way resolutions, any

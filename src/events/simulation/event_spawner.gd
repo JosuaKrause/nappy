@@ -125,10 +125,27 @@ static func footprint_of(stance: BodyStance) -> Array[Vector2i]:
 ## (`PlanBuilder.parked_heading()`).
 func spawn(def: EventDef, at: Vector2,
 		path := PackedVector2Array()) -> EventInstance:
-	var instance := create(def, at, path, true,
-			PlanBuilder.unplanned_heading(world.map(), def, at))
+	var facing := PlanBuilder.unplanned_heading(world.map(), def, at)
+	_tell_where_it_stands(def, at, facing)
+	var instance := create(def, at, path, true, facing)
 	world.take_in(instance)
 	return instance
+
+## Who is told where a thing outside the day's plan comes to stand (`use_row_listener()`).
+var _row_listener := Callable()
+
+## **Tells `listener` everything outside the day's plan that comes to stand somewhere**, `func(plan: EventPlan)`, as
+## `EventStreaming.use_row_listener()` tells it the plan's own rows: the robber who waits beside a chalk mark, the pigeons a
+## task sends, a raid's van. What walks or runs is not told: its way is laid over the map's record of bodies already.
+func use_row_listener(listener: Callable) -> void:
+	_row_listener = listener
+
+func _tell_where_it_stands(def: EventDef, at: Vector2, facing: Vector2) -> void:
+	if not _row_listener.is_valid():
+		return
+	var plan := EventPlan.as_it_stands(def, at, facing)
+	if not plan.standing_ground().is_empty():
+		_row_listener.call(plan)
 
 # ------------------------------------------------------------------------ the pelican ---
 # *(minty-hedgehog, statement 8: "One in ~400 bikers should be a pelican riding a bicycle instead.
@@ -309,6 +326,7 @@ func move_extra(instance: EventInstance, at: Vector2) -> void:
 		return
 	world.map().release_obstruction(instance.get_instance_id())
 	instance.move_to(at)
+	_tell_where_it_stands(instance.row(), at, PlanBuilder.unplanned_heading(world.map(), instance.row(), at))
 	record_the_stance(instance.get_instance_id(), instance.stance())
 
 ## Creates `def` on `path`, for a row whose warning ran before it existed, placed where the warning
@@ -410,8 +428,8 @@ func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void
 ## **Warned first, like everything else that arrives from off screen** (`_warnings.warn_first()`):
 ## the badge goes up the moment the fire is seen, with no engine in the world, pointing up the road
 ## it will come down, and once its second is up the engine is created on that road, on its way to
-## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to its stop, the kerb
-## (`CityMap.kerb_across_from()`) wherever a road leads there, where it parks. A warning withdrawn for want of road out of
+## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to its stop, with its
+## middle before the middle of what burns wherever a road leads there and its body clear of the crosswalks, where it parks. A warning withdrawn for want of road out of
 ## sight is summoned again (`PendingWarning.when_withdrawn()`).
 func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		sighted_by: EventPlan = null) -> bool:
@@ -421,12 +439,11 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		return false
 	var the_other_way := world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5
 	var her := world.player().global_position if world.player() else at
-	var half_length := summoned.ground_shape().reach()
-	for stop in RoadsToAFront.new(world.city_map()).stops_for(at, half_length, summoned.heard_within()):
+	for stop in RoadsToAFront.new(world.city_map()).stops_for(at, summoned.heard_within(), _seen_burning(at)):
 		var headings := stop.ways_out()
 		if the_other_way:
 			headings.reverse()
-		for road in _roads_to(stop.at(), headings, half_length):
+		for road in _roads_to(stop, headings, summoned.turns_on()):
 			var where := _on_its_road(summoned, road)
 			var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 				spawn_warned(summoned, road.way_down(road.level_with(place)))
@@ -437,21 +454,29 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 				return true
 	return false
 
+## The middle of what is seen to burn on the front at `at` (`BuildingFire.middle()`), a fire standing on any one tile of a
+## front it burns the whole width of; `at` itself with no building behind it.
+func _seen_burning(at: Vector2) -> Vector2:
+	var facade := world.fronts().facade_behind(at)
+	var middle := BuildingFire.new(facade).middle() if facade else INF
+	return Vector2(facade.foot().x + middle, at.y) if middle != INF else at
+
 ## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then
 ## up it that way to the next crossing and round the corner there, from either side. Each only as far as it stays a road
-## for a car reaching `half_length` about its point (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
-func _roads_to(stop: Vector2, headings: Array[Vector2], half_length: float) -> Array[RoadToAStop]:
+## for `vehicle` (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
+func _roads_to(stop: RoadsToAFront.Stop, headings: Array[Vector2], vehicle: VehicleFootprint) -> Array[RoadToAStop]:
 	var roads: Array[RoadToAStop] = []
 	for heading in headings:
-		roads.append(RoadToAStop.straight(stop, -heading, _road_left(stop, heading)))
+		roads.append(RoadToAStop.straight(stop.at(heading), -heading, _road_left(stop.at(heading), heading)))
 	for heading in headings:
 		for along_it: Vector2 in [heading.orthogonal(), -heading.orthogonal()]:
-			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop, -heading, along_it)
+			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop.at(heading), -heading, along_it,
+					vehicle, stop.furthest_on(heading))
 			if round_the_corner:
 				roads.append(round_the_corner)
 	var on_the_road: Array[RoadToAStop] = []
 	for road in roads:
-		var kept := road.short_of_paving(world.city_map(), half_length)
+		var kept := road.short_of_paving(world.city_map(), vehicle.half_length(false))
 		if kept:
 			on_the_road.append(kept)
 	return on_the_road

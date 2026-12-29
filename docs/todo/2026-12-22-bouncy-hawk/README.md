@@ -1,5 +1,6 @@
 priority: later
 after: 2026-12-21-leafy-stork
+after: 2026-12-25-sandy-bunny
 
 # bouncy-hawk — A walker whose step aside is stopped is drawn at a slant while walking straight on · filed 2026-12-22
 

@@ -44,9 +44,10 @@ const _FLOORS := {
 ## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
 ## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
-## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
-## the lobby and the hallways over it, the top one hers and the neighbor's
-## (`Building.neighbor_window_floor()`).
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed,
+## and one for each floor of the escape's building from the street up: the lobby and the two hallways over it
+## (`tests/test_home_block.gd` counts them off the escape's own plan), the top one hers, where the escape
+## begins (PLAYTEST-131), and the neighbor's (`Building.neighbor_window_floor()`).
 const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 
@@ -204,13 +205,13 @@ var _holds_garbage := false
 ## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
 ## and taken down with yesterday's props (`_dress_blocks()`).
 var _park_people: Array[ParkFigure] = []
-## The parks dressed today, each with its benches by where they stand (`ParkThing`), which people come to sit on.
+## The parks dressed today, each with its benches and its swings by where who sits there is placed (`ParkThing`).
 ## Rebuilt with the props.
-var _park_benches: Dictionary[Vector2i, Dictionary] = {}
+var _park_seats: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
-## The ground under today's barriers and roads dug up, which the garbage keeps off (`put_out_the_garbage()`).
+## The ground under today's barriers, roads dug up and cranes, which the garbage keeps off (`put_out_the_garbage()`).
 var _ground_shut_off: Array[Rect2] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
@@ -248,6 +249,10 @@ var _street_trees: Array[Prop] = []
 ## fallen tree's own pit up in. Keyed by tile rather than by world position because that is what
 ## the planners hand back, and a float position is not a key.
 var _street_tree_pits := {}
+
+## The main road's traffic lights' heads, keyed by where each stands: a day's region wall may take one down
+## (`_show_the_signal_heads()`).
+var _signal_heads: Dictionary[Vector2, TrafficLight] = {}
 
 ## Her street door, shut.
 const DOOR_TEXTURE := &"illustrated/house-fronts/her_door_shut"
@@ -427,6 +432,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
+	# And the bollards' (`Prop.BOLLARD`), which the street's fixtures hold only where there is one.
+	_atlas.acquire(FixtureSprite.GROUP)
 	_atlas.acquire(ParkThing.PARK_ATLAS)
 	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
 	_atlas.acquire(CityKit.ATLAS_GROUP)
@@ -478,6 +485,7 @@ func _exit_tree() -> void:
 			_atlas.release(RoomMoves.ATLAS_GROUP)
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
+		_atlas.release(FixtureSprite.GROUP)
 		_atlas.release(ParkThing.PARK_ATLAS)
 		if _holds_garbage:
 			_atlas.release(TrashKit.ATLAS_GROUP)
@@ -887,6 +895,7 @@ func _spawn_signal_heads() -> void:
 		light.mount(_atlas, drawer, head.junction(), _signals)
 		light.faces(head.heading())
 		light.position = head.place()
+		_signal_heads[head.place()] = light
 		add_entity(light)
 		scenery.register(light.residence())
 	for standing in _map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
@@ -968,6 +977,7 @@ func _spawn_buildings() -> void:
 		building.reach_over_the_sidewalk(_roof_reach_over(building))
 	_dress_the_public_buildings(buildings)
 	_map.restore_edges(edges)
+	_deal_the_fronts_that_may_fall(buildings)
 	_let_rooms_move(buildings)
 	for i in buildings.size():
 		var building := buildings[i]
@@ -992,6 +1002,31 @@ func _spawn_buildings() -> void:
 		_atlas.acquire(RoomMoves.ATLAS_GROUP)
 		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()))
 		add_child(_room_runner)
+
+## **Picks one house above every street running across whose front can fall one day** and has its door and its fire escapes dealt so that
+## the front can carry it (`Building.deal_for_a_fall()`). Without it such a front is so rare that a wall seldom falls there. It is
+## decided once, here, before any of them has a window, so nothing on a front changes in the run; a house of shops is never picked, so a street with
+## nothing else above it has none. By the street alone, so that every day of a run finds the same house.
+func _deal_the_fronts_that_may_fall(buildings: Array[Building]) -> void:
+	var by_foot: Dictionary[int, Array] = {}
+	for building in buildings:
+		var beside_it: Array = by_foot.get_or_add(roundi(building.position.y), [])
+		beside_it.append(building)
+	for segment in _map.street_network().segments():
+		if not segment.horizontal or not _map.has_street(segment.key()):
+			continue
+		var street := WallFall.ground_for_a_heap(_map.tile_rect_to_world(segment.tile_rect()), false)
+		var offered: Array[Vector2i] = []
+		var above: Array = by_foot.get(roundi(street.position.y), [])
+		for n in above.size():
+			var building: Building = above[n]
+			for bay in building.piers_to_fall_at():
+				var x := building.pier_at(bay)
+				if x > street.position.x and x < street.end.x:
+					offered.append(Vector2i(n, bay))
+		if not offered.is_empty():
+			var pick := offered[posmod(hash("fall:%d:%s" % [_map.city_seed(), segment.key()]), offered.size())]
+			(above[pick.x] as Building).deal_for_a_fall(pick.y)
 
 ## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.
 func _let_rooms_move(buildings: Array[Building]) -> void:
@@ -1378,6 +1413,8 @@ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
 		# Last, and after the repaint: which blocks are calm is what the closure invariant is
 		# stated over, and a requisitioned park is not one of them.
 		_close_streets(spec, rng)
+	else:
+		_show_the_signal_heads(null)
 	# And after the closures, since a `FALLEN_TREE` closure is what empties a pit. The day's start
 	# runs it once more after the day's seals are planned — see `refresh_street_trees()`.
 	refresh_street_trees()
@@ -1422,10 +1459,11 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	var edges := _map.witness_only()
 	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
+	_show_the_signal_heads(plan)
 	var dug_up := _roads_dug_up(closures)
 	_map.close_streets(closures, dug_up)
 	_stand_what_shuts_the_streets(closures, dug_up)
@@ -1448,6 +1486,15 @@ func _tutorial_route_for(spec: DaySpec) -> TutorialRoute:
 		return route
 	return null if route.has_its_park_among(_run.calendar().settled_this_act()) else route
 
+## Shows every traffic light's head but those `plan` takes down for the day (`RegionPlan.lights_taken_down()`); every
+## head on a day with no region plan.
+func _show_the_signal_heads(plan: RegionPlan) -> void:
+	var down: Array[Vector2] = []
+	if plan != null:
+		down = plan.lights_taken_down()
+	for place: Vector2 in _signal_heads:
+		_signal_heads[place].visible = not down.has(place)
+
 ## The closed streets of the day `spec` describes. The whole street comes out of the network; the
 ## barriers stand at its two mouths, where they can be seen from the junction rather than found half
 ## way down.
@@ -1466,12 +1513,18 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	tint_the_route(tree)
 	# Before the closures too: a closure may not land on a region boundary (wall or door), which
 	# `ClosurePlanner.plan_day` needs handed to it rather than recomputing — see its own doc.
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
-	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace)
-	_streets.begin_day(tree, plan, closures, walk)
+	# Before anything shuts a street: where a house may burn today, and the streets its engine comes by, which the closures
+	# here and the seals and the day's rows after them leave open.
+	var fires := FireStreets.plan_day(_rows, _map, spec, tree, plan)
+	if not fires.is_empty():
+		_trace.note("plan", fires.summary_words())
+	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace, fires)
+	_streets.begin_day(tree, plan, closures, walk, fires)
+	_show_the_signal_heads(plan)
 	var dug_up := _roads_dug_up(closures)
 	_map.close_streets(closures, dug_up)
 	_stand_what_shuts_the_streets(closures, dug_up)
@@ -1539,6 +1592,10 @@ func tint_the_route(route: RouteSource) -> void:
 func prepare_scenery_in(view: Rect2) -> void:
 	scenery.update(view, true)
 
+## How many of the harbor's pictures this frame has the renderer draw (`SceneryGround.water_pictures()`), for the frame record.
+func water_pictures() -> int:
+	return scenery_ground.water_pictures()
+
 ## Whether a kerb tile is on today's tinted walk.
 func _is_on_the_tinted_route(tile: Vector2i) -> bool:
 	return _tinted_route != null and _tinted_route.marks_the_kerb_at(tile)
@@ -1596,13 +1653,28 @@ func _spawn_closure(closure: RoadClosure) -> void:
 	var mouths := closure.mouth_centres(_map)
 	for n in mouths.size():
 		_spawn_barrier(closure, mouths[n], n == 0)
-	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
-	# middle, so the tower sorts with its base among everything standing on the ground.
-	var across := closure.barrier_runs_across()
-	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
-	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+	if closure.kind() == RoadClosure.Kind.CRANE:
+		_stand_the_crane(closure.cause_centre(_map))
+	elif ClosureMarker.cause_picture(closure.kind(), closure.barrier_runs_across()) != &"":
+		_stand_the_cause(closure)
+
+## Stands the crane on the middle of its street, `middle`, with what hangs from it (`CraneLoad`): the tank right behind the crane,
+## and what it shades of the street. It needs no body, since no way opens on its street between the barriers
+## (`RoadClosure.takes_a_crane()`).
+func _stand_the_crane(middle: Vector2) -> void:
+	var crane := StreetFilling.crane()
+	var begins_at := fposmod(middle.x + middle.y, CraneLoad.lasts())
+	var foot := crane.pieces()[-1].foot()
+	var tank := CraneLoadSprite.new(CraneLoad.tank(), foot, Color.WHITE, begins_at, _atlas, _scenery_drawer, _drawn_view)
+	tank.position = middle + Vector2(0.0, foot)
+	_add_closure_node(tank, true)
+	if not _atlas.draws_shadows_as_polygons():
+		var shade := CraneLoadSprite.new(CraneLoad.shadow(), 0.0, Palette.SHADOW, begins_at, _atlas, _scenery_drawer, _drawn_view)
+		shade.position = middle
+		_add_closure_node(shade, true)
+		DrawLayer.draw_on(shade, DrawLayer.Layer.SHADOWS)
+	_fill_the_street(crane, middle)
+	_ground_shut_off.append(crane.ground_at(middle))
 
 ## Lays `shown` across a closed street, the middle of the street at `middle`: each of its pieces at its own foot
 ## (`DrawLayer.add_slices()`), the furthest with the shadow of them all.
@@ -1639,17 +1711,17 @@ func _roads_dug_up(closures: Array[RoadClosure]) -> Array[RoadDugUp]:
 func _dig_up(road: RoadDugUp) -> void:
 	_fill_the_street(road.filling(), road.middle())
 	var ground := road.filling().ground()
-	_ground_shut_off.append(Rect2(ground.position + road.middle(), ground.size))
+	_ground_shut_off.append(road.filling().ground_at(road.middle()))
 	var body := Footprint.new().add(GroundShape.rect(ground.size * 0.5), ground.get_center()).body()
 	body.position = road.middle()
 	_add_closure_node(body, false)
 
-## Stands one `piece` of what closed the street on the street's middle.
-func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
+## Lays what closed the street on the street's middle.
+func _stand_the_cause(closure: RoadClosure) -> void:
 	var marker := ClosureMarker.new()
 	marker.use_atlas(_atlas)
 	marker.draw_through(_scenery_drawer)
-	marker.stand_as(piece, closure.kind(), closure.barrier_runs_across())
+	marker.stand_as(ClosureMarker.Piece.CAUSE, closure.kind(), closure.barrier_runs_across())
 	marker.position = closure.cause_centre(_map)
 	_add_closure_node(marker, true)
 
@@ -1739,7 +1811,7 @@ func _dress_blocks(state: CityState) -> void:
 	_garbage.clear()
 	_sacks = null
 	_take_down_the_park_people()
-	_park_benches.clear()
+	_park_seats.clear()
 	if _map.has_stretch():
 		_dress_the_stretch()
 	else:
@@ -1779,12 +1851,24 @@ func _dress_the_stretch() -> void:
 ##
 ## Overrides CityDressing.put_out_the_garbage.
 func put_out_the_garbage(plans: Array[EventPlan]) -> void:
-	for prop: Prop in _garbage.values():
-		_take_away(prop)
+	for placed: GarbageSacks.Placed in _garbage:
+		_take_away(placed)
 	_garbage.clear()
-	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off))
+	var kept_open: Array[Rect2] = []
+	if _day >= GarbageSacks.LARGE_DAY:
+		kept_open = _fronts.sheet_ground()
+	_sacks = GarbageSacks.new(_map, _day,
+			TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off, kept_open))
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
+
+## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
+##
+## Overrides CityDressing.before_a_large_heap.
+func before_a_large_heap() -> Array[Vector2i]:
+	if _map.has_stretch():
+		return []
+	return GarbageSacks.before_a_large_heap(_map, TakenGround.new(_map, [] as Array[EventPlan], _fronts.doorways()))
 
 ## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
 ## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
@@ -1797,7 +1881,7 @@ func make_way_for(plan: EventPlan) -> void:
 	var moved := _sacks.make_way_for(plan)
 	for placed: GarbageSacks.Placed in moved:
 		if _garbage.has(placed):
-			_take_away(_garbage[placed])
+			_take_away(placed)
 			_garbage.erase(placed)
 		if moved[placed] != null:
 			_add_garbage(moved[placed])
@@ -1818,8 +1902,14 @@ func _add_garbage(placed: GarbageSacks.Placed) -> void:
 	sack.dress_as_garbage(_atlas, placed)
 	_garbage[placed] = sack
 	_add_prop(sack)
+	if placed.stops_her():
+		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()), true)
 
-func _take_away(prop: Prop) -> void:
+## Takes `placed` out of the city, and a large heap off the map's record of solid bodies, where `_add_garbage()` put it so
+## that the crowd, whoever chases her, the red arrow and a task's place all go by it.
+func _take_away(placed: GarbageSacks.Placed) -> void:
+	_map.release_obstruction(placed.get_instance_id())
+	var prop := _garbage[placed]
 	_props.erase(prop)
 	prop.queue_free()
 
@@ -1875,25 +1965,25 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 ## only the trees clear of the fence.
 func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 	var furniture := _map.park_furniture(block)
-	var benches: Dictionary[Vector2, ParkThing] = {}
+	var seats: Dictionary[Vector2, ParkThing] = {}
 	for bench in furniture.benches():
 		if not _recipe_contains(bench.at()):
 			continue
 		var stands := ParkThing.bench(_atlas, _scenery_drawer, bench.way())
 		stands.position = bench.at()
-		benches[bench.at()] = stands
+		seats[bench.at()] = stands
 		_add_prop(stands)
-	_park_benches[block] = benches
+	_park_seats[block] = seats
 	for standing in furniture.others():
-		_stand_in_the_park(standing)
+		var thing := _stand_in_the_park(standing)
+		if standing.thing() == ParkThing.SWINGS and _recipe_contains(standing.at()):
+			seats[Playground.seat_at(standing.at())] = thing
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
-		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
-		tree.position = planted.at()
-		_add_prop(tree)
+		_stand_in_the_park(planted)
 
 ## Stands one thing of a park: a lamp hears the street lamps, and a sandbox has its front plank apart.
-func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
+func _stand_in_the_park(standing: ParkFurniture.Standing) -> ParkThing:
 	var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
 	thing.position = standing.at() + thing.sorts_at()
 	if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
@@ -1904,6 +1994,7 @@ func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
 		var plank := ParkThing.front_of_the_sandbox(_atlas, _scenery_drawer)
 		plank.position = standing.at() + plank.sorts_at()
 		_add_prop(plank)
+	return thing
 
 # ----------------------------------------------------------- the park's people ---
 
@@ -1925,19 +2016,27 @@ func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
 	_record_the_monuments()
-	for block in _park_benches:
+	for block in _park_seats:
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
 			continue
-		var benches := _park_benches[block]
+		var seats := _park_seats[block]
+		var who_swings: ParkFigure = null
 		for placed in ParkPeople.placed(_map, block, layout, kept_clear):
-			if not _recipe_contains(placed.at()):
+			var sits := placed.pose() in [ParkPeople.Pose.SITTING, ParkPeople.Pose.CHILD_SWINGING]
+			var pushes := placed.pose() == ParkPeople.Pose.CHILD_PUSHING
+			# A recipe's edge may leave out the seat and not who is placed there, and nobody pushes an empty swing.
+			if not _recipe_contains(placed.at()) or sits and not seats.has(placed.at()) or pushes and who_swings == null:
 				continue
 			var figure := ParkFigure.new()
 			figure.dress(_atlas, placed, _drawn_view, _scenery_drawer)
-			if placed.pose() == ParkPeople.Pose.SITTING:
-				var bench: ParkThing = benches[placed.at()]
-				bench.seat_somebody(true)
+			if sits:
+				var seat: ParkThing = seats[placed.at()]
+				seat.seat_somebody(true)
+			if placed.pose() == ParkPeople.Pose.CHILD_SWINGING:
+				who_swings = figure
+			elif pushes:
+				figure.keep_time_with(who_swings)
 			_park_people.append(figure)
 			add_entity(figure)
 			scenery.register(figure.residence())
@@ -1958,7 +2057,7 @@ func park_people_within(area: Rect2) -> Array[ParkFigure]:
 ## the water. Asked with the people, once the day's plan is made, since the plan begins by clearing that record; asked
 ## again it records them once.
 func _record_the_monuments() -> void:
-	for block in _park_benches:
+	for block in _park_seats:
 		for thing in _map.park_furniture(block).solids():
 			if thing.stops_a_chaser() and _recipe_contains(thing.at()):
 				_map.release_obstruction(thing.get_instance_id())
@@ -1969,9 +2068,9 @@ func _take_down_the_park_people() -> void:
 		if is_instance_valid(figure):
 			figure.queue_free()
 	_park_people.clear()
-	for benches: Dictionary in _park_benches.values():
-		for bench: ParkThing in benches.values():
-			bench.seat_somebody(false)
+	for seats: Dictionary in _park_seats.values():
+		for seat: ParkThing in seats.values():
+			seat.seat_somebody(false)
 
 ## Whether `ground` overlaps any of `spoiled`, the calm areas the day's dawn spoiled.
 static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:

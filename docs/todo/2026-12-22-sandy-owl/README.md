@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-21-merry-owl
+after: 2026-12-25-sandy-bunny
 
 # sandy-owl — From a street corner, a thing sent at her can cut across the road · filed 2026-12-22
 

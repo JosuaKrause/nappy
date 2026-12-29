@@ -1,0 +1,41 @@
+busy ms 17281 idle/program 2836
+ 44.3% GDScriptFunction::call(GDScriptInstance*, Variant const**, int, Callable::CallError&, GDScriptFunction::CallState*)
+ 10.4% Object::callp(StringName const&, Variant const**, int, Callable::CallError&)
+  2.9% getParameter
+  2.5% Variant::operator=(Variant const&)
+  2.1% Variant::reference(Variant const&)
+  2.1% RendererCanvasCull::_cull_canvas_item(RendererCanvasCull::Item*, Transform2D const&, Rect2 const&, Color const&, int, RendererCanvasRender::Item**, Re
+  1.7% Variant::is_zero() const
+  1.4% HashMap<StringName, ClassDB::ClassInfo, HashMapHasherDefault, HashMapComparatorDefault<StringName, void>, DefaultTypedAllocator<HashMapElement<StringN
+  1.4% RefCounted::reference()
+  1.0% Variant::_clear_internal()
+  0.9% RefCounted::unreference()
+  0.9% GDScriptDataType::is_type(Variant const&, bool) const
+  0.7% GDScript::callp(StringName const&, Variant const**, int, Callable::CallError&)
+  0.7% ClassDB::get_property(Object*, StringName const&, Variant&)
+  0.6% RasterizerCanvasGLES3::_record_item_commands(RendererCanvasRender::Item const*, RID, Transform2D const&, RendererCanvasRender::Item*&, GLES3::CanvasSh
+  0.6% Variant::ObjData::ref(Variant::ObjData const&)
+  0.6% VariantInitializer<bool, void>::init(Variant*)
+  0.6% __multi3
+  0.6% VariantInitializer<double, void>::init(Variant*)
+  0.6% emscripten_builtin_malloc
+  0.5% Array::_ref(Array const&) const
+  0.5% Object::get(StringName const&, bool*) const
+  0.5% HashMap<Variant, GDScriptParser::ExpressionNode*, HashMapHasherDefault, StringLikeVariantComparator, DefaultTypedAllocator<HashMapElement<Variant, GDS
+  0.4% wasm-to-js
+  0.4% GDScriptInstance::get(StringName const&, Variant&) const
+  0.4% RenderingServerDefault::_draw(bool, double)
+  0.4% Variant::get_validated_object() const
+  0.4% Variant::evaluate(Variant::Operator const&, Variant const&, Variant const&, Variant&, bool&)
+  0.4% RendererCanvasCull::_collect_ysort_children(RendererCanvasCull::Item*, RendererCanvasCull::Item*, Color const&, RendererCanvasCull::Item**, int&, int&
+  0.3% VariantInitializer<long long, void>::init(Variant*)
+  0.3% MethodBindTRC<Vector2>::call(Object*, Variant const**, int, Callable::CallError&) const
+  0.3% Variant::hash_compare(Variant const&, int, bool) const
+  0.3% Variant::get_named(StringName const&, bool&) const
+  0.3% RasterizerCanvasGLES3::_prepare_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, unsi
+  0.3% _emscripten_get_now
+  0.3% HashMap<StringName, ClassDB::ClassInfo, HashMapHasherDefault, HashMapComparatorDefault<StringName, void>, DefaultTypedAllocator<HashMapElement<StringN
+  0.3% CanvasItem::get_global_transform() const
+  0.3% VariantIndexedSetGet_Array::get(Variant const*, long long, Variant*, bool*)
+  0.3% VariantInitializer<Vector2, void>::init(Variant*)
+  0.3% enableVertexAttribArray

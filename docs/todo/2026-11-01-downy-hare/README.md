@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # downy-hare — On the web build the frame goes straight to the screen, then the page draws fewer pixels · filed 2026-11-01
 

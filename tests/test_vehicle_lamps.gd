@@ -23,7 +23,7 @@ const SMALL_SHARE := 0.25 * 341.0 * 256.0 / (1024.0 * 768.0)
 func run(t: TestRunner) -> void:
 	_test_the_police_cars_bar_goes_from_the_tip_outward(t)
 	_test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t)
-	_test_the_fire_engines_go_white_and_then_red(t)
+	_test_the_fire_engines_run_over_its_roof(t)
 	_test_two_that_take_turns_never_shine_together(t)
 	for look: EventDef.Look in [EventDef.Look.POLICE_CAR, EventDef.Look.FIRE_ENGINE]:
 		var lamps := VehicleLamps.of(look)
@@ -122,29 +122,36 @@ func _test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t: TestRunner) 
 				% [number, wrong, comings])
 	t.check(fewest >= 4, "and at least four of the five shine at every moment (%d)" % fewest)
 
-## The white inner ones, one side and the other, and then the red outer ones the same way.
-func _test_the_fire_engines_go_white_and_then_red(t: TestRunner) -> void:
+## One run over the eight on its roof, from one side to the other and back, each fading for as long as the seven after it
+## take, and never two at full.
+func _test_the_fire_engines_run_over_its_roof(t: TestRunner) -> void:
 	var lamps := VehicleLamps.of(EventDef.Look.FIRE_ENGINE)
-	var row := _named(lamps, func(lamp: StringName) -> bool: return String(lamp).is_valid_int())
-	var expected: Array[StringName] = [&"3", &"2", &"4", &"1"]
-	t.check(_turns(lamps, row, 0.5) == expected, "a round of the roof's row is %s (%s)"
-			% [expected, _turns(lamps, row, 0.5)])
-	# The two before still glow, the older the fainter, and nothing older does.
-	var shining := lamps.shining_at(0.3)
-	t.check(shining[&"4"] == 1.0 and shining[&"2"] < 1.0 and shining[&"3"] < shining[&"2"] and shining[&"3"] > 0.0
-			and not shining.has(&"1"), "the two before still glow, the older the fainter (%s)" % shining)
+	var row := _named(lamps, func(lamp: StringName) -> bool: return String(lamp).trim_prefix("lamp_").is_valid_int())
+	var round := _turns(lamps, row, 0.8)
+	t.check(row.size() == 8 and round.size() == 8, "each of the eight on its roof comes on once a round (%s)" % [round])
+	var fewest := 8
+	var most_at_full := 0
+	for tick in 200:
+		var shining := lamps.shining_at(_moment(tick) + 1.6)
+		var on_the_roof := shining.keys().filter(func(lamp: StringName) -> bool: return lamp in row)
+		fewest = mini(fewest, on_the_roof.size())
+		most_at_full = maxi(most_at_full, on_the_roof.filter(func(lamp: StringName) -> bool: return shining[lamp] == 1.0).size())
+	t.check(fewest >= 6 and most_at_full == 1, "one is at full and the rest fade after it (%d shine at the least, %d at full)"
+			% [fewest, most_at_full])
 
+## Of the two in a grille, in the middle of the roof, over the headlights and at the back one comes on after the other, and never both at full.
 func _test_two_that_take_turns_never_shine_together(t: TestRunner) -> void:
 	var pairs := {VehicleLamps.of(EventDef.Look.POLICE_CAR): [[&"grille_left", &"grille_right"]],
-			VehicleLamps.of(EventDef.Look.FIRE_ENGINE): [[&"m_left", &"m_right"], [&"front_left", &"front_right"],
-					[&"rear_red", &"rear_blue"]]}
+			VehicleLamps.of(EventDef.Look.FIRE_ENGINE): [[&"lamp_m_left", &"lamp_m_right"], [&"lamp_front_left", &"lamp_front_right"],
+					[&"lamp_rear_red", &"lamp_rear_blue"]]}
 	for lamps: VehicleLamps in pairs:
 		for pair: Array in pairs[lamps]:
 			var wrong := 0
 			for tick in 200:
-				var shining := lamps.shining_at(_moment(tick))
-				wrong += 0 if shining.has(pair[0]) != shining.has(pair[1]) else 1
-			t.check(wrong == 0, "of %s one shines at every moment and never both (%d)" % [pair, wrong])
+				var shining := lamps.shining_at(_moment(tick) + 1.0)
+				var at_full := int(shining.get(pair[0], 0.0) == 1.0) + int(shining.get(pair[1], 0.0) == 1.0)
+				wrong += int(at_full > 1 or not (shining.has(pair[0]) or shining.has(pair[1])))
+			t.check(wrong == 0, "of %s one shines at every moment and never both at full (%d)" % [pair, wrong])
 
 ## The most any place of `lamps` comes on in any second of ten.
 func _most_a_second(lamps: VehicleLamps) -> int:

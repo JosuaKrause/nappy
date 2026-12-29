@@ -31,12 +31,13 @@ func run(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var row := Shipped.rows().by_id("police_patrol")
 	_test_a_pacing_car_goes_by_both_ways(t, map)
+	_test_the_fire_truck_goes_by(t, map)
 	for vertical: bool in [true, false]:
 		for direction: float in [1.0, -1.0]:
 			for goes: Goes in [Goes.ALONG, Goes.BEFORE, Goes.PAST, Goes.TURNS_LOW, Goes.TURNS_HIGH]:
 				var way := "a street %s, %.0f, %s" % ["up" if vertical else "across", direction, Goes.keys()[goes]]
 				for back in BACKS:
-					var went := _it_goes_by(t, map, vertical, direction, goes, back, false)
+					var went := _it_goes_by(t, map, row, vertical, direction, goes, back, false)
 					var here := "%s, her %.1f px behind the curb" % [way, back]
 					t.check(went.passed, "%s: it goes past her" % here)
 					t.check(went.nearest > 0.0, "%s: and touches her nowhere (%.1f px)" % [here, went.nearest])
@@ -47,7 +48,25 @@ func run(t: TestRunner) -> void:
 								% [here, went.slowest, went.ends_at])
 					t.check(went.ends_off_its_line < 0.1, "%s: and is on its lane's line again after her (%.1f px off)"
 							% [here, went.ends_off_its_line])
-				var waits := _it_goes_by(t, map, vertical, direction, goes, 0.0, true)
+				var waits := _it_goes_by(t, map, row, vertical, direction, goes, 0.0, true)
+				t.check(not waits.passed and waits.nearest > 0.0, "%s: with her stroller over the road it waits, short of it (%.1f px)"
+						% [way, waits.nearest])
+
+## **The fire truck is wider than a car and nearly fills its lane**, so it goes over the middle too, by what a car in the
+## other lane leaves of it (`LaneBerth.beside()`): past her at the very edge as well, from however far off it sets out.
+func _test_the_fire_truck_goes_by(t: TestRunner, map: CityMap) -> void:
+	var row := Shipped.rows().by_id("fire_truck")
+	for vertical: bool in [true, false]:
+		for direction: float in [1.0, -1.0]:
+			for goes: Goes in [Goes.ALONG, Goes.BEFORE, Goes.PAST]:
+				var way := "the fire truck on a street %s, %.0f, %s" % ["up" if vertical else "across", direction, Goes.keys()[goes]]
+				for back: float in [0.1, 5.0]:
+					var went := _it_goes_by(t, map, row, vertical, direction, goes, back, false)
+					t.check(went.passed and went.nearest > 1.0, "%s, her %.1f px behind the curb: it goes past her and touches her nowhere (%.1f px)"
+							% [way, back, went.nearest])
+					t.check(went.slants <= LaneBerth.SLANTS + 0.001 and went.ends_off_its_line < 0.1,
+							"%s: it steers over and back onto its line (%.2f, %.1f px off)" % [way, went.slants, went.ends_off_its_line])
+				var waits := _it_goes_by(t, map, row, vertical, direction, goes, 0.0, true)
 				t.check(not waits.passed and waits.nearest > 0.0, "%s: with her stroller over the road it waits, short of it (%.1f px)"
 						% [way, waits.nearest])
 
@@ -80,7 +99,7 @@ func _test_a_pacing_car_goes_by_both_ways(t: TestRunner, map: CityMap) -> void:
 				var was := car.global_position
 				var faced := car.facing_now()
 				car.step(STEP)
-				nearest = minf(nearest, touch.gap(car.global_position, car.facing_now(), her))
+				nearest = minf(nearest, touch.there(car.global_position, car.facing_now()).gap(her))
 				turns += int(car.facing_now().dot(faced) < -0.99)
 				sideways = maxf(sideways, absf(car.global_position.y - was.y))
 			var here := "a pacing car, her %.0f px along its beat and %.1f px behind the curb" % [on, back]
@@ -90,7 +109,7 @@ func _test_a_pacing_car_goes_by_both_ways(t: TestRunner, map: CityMap) -> void:
 			car.free()
 
 ## Its way, from well before the junction to well past it, and the direction it leaves in.
-func _route(vertical: bool, direction: float, turning: float) -> PackedVector2Array:
+func _route(row: EventDef, vertical: bool, direction: float, turning: float) -> PackedVector2Array:
 	var lattice := Lattices.game()
 	var street := lattice.streets(vertical)
 	var crossing := lattice.cross_streets(vertical)
@@ -102,14 +121,14 @@ func _route(vertical: bool, direction: float, turning: float) -> PackedVector2Ar
 		path.append(CarTurn.world(vertical, far + direction * 420.0, line))
 		return path
 	var turn := CarTurn.into_an_arm(lattice, vertical, direction, 2, line, 2, CrowdLanes.road_lane(crossing, turning), turning,
-			BOX, Shipped.rows().by_id("police_patrol").turns_on())
+			BOX, row.turns_on())
 	path.append(CarTurn.world(vertical, turn.entry_point_along(), line))
 	for i in range(1, WayOn.TURN_PIECES + 1):
 		path.append(turn.point_at(turn.length() * i / float(WayOn.TURN_PIECES)))
 	path.append(turn.lands_at() + turn.landing_heading().round() * 420.0)
 	return path
 
-func _it_goes_by(t: TestRunner, map: CityMap, vertical: bool, direction: float, goes: Goes, back: float,
+func _it_goes_by(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, direction: float, goes: Goes, back: float,
 		faces_the_road: bool) -> Went:
 	var lattice := Lattices.game()
 	var turning := -1.0 if goes == Goes.TURNS_LOW else 1.0 if goes == Goes.TURNS_HIGH else 0.0
@@ -128,10 +147,9 @@ func _it_goes_by(t: TestRunner, map: CityMap, vertical: bool, direction: float, 
 	var at := CarTurn.world(up, paint, across)
 	var forward := CarTurn.world(up, way, 0.0)
 	var faces := CarTurn.world(up, 0.0, -curb) if faces_the_road else forward
-	var path := _route(vertical, direction, turning)
+	var path := _route(row, vertical, direction, turning)
 	var where := WhereSheIs.nowhere()
 	var car := EventInstance.new()
-	var row := Shipped.rows().by_id("police_patrol")
 	car.setup(row, path[0], path, (path[1] - path[0]).normalized(),
 			EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
 	t.add_child(car)
@@ -148,14 +166,14 @@ func _it_goes_by(t: TestRunner, map: CityMap, vertical: bool, direction: float, 
 		if car.is_gone() or car.is_on_its_way_out():
 			break
 		var here := car.global_position
-		went.nearest = minf(went.nearest, touch.gap(here, car.facing_now(), her))
+		went.nearest = minf(went.nearest, touch.there(here, car.facing_now()).gap(her))
 		var along := (here - was).dot(forward)
 		if along > 0.01:
 			went.slowest = minf(went.slowest, along / STEP)
 			went.ends_at = along / STEP
 		if turning == 0.0 and along > 0.1:
 			went.slants = maxf(went.slants, absf((here - was).dot(forward.orthogonal())) / along)
-		if car.facing_now().dot(forward) > 0.99 and touch.is_past(here, car.facing_now(), her):
+		if car.facing_now().dot(forward) > 0.99 and touch.there(here, car.facing_now()).is_past(her):
 			went.passed = true
 			var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, way))
 			went.ends_off_its_line = absf((here.x if up else here.y) - line)

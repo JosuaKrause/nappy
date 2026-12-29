@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-14-sandy-penguin
+after: 2026-12-25-sandy-bunny
 
 # silky-plover — The tutorial route does not rely on switching sides · filed 2026-12-14
 

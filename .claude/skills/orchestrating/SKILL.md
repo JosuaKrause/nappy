@@ -7,13 +7,14 @@ description: How implementation work is delegated to sub-agents — delegating i
 
 The rules the orchestrating session must not miss, one line each; the sections below hold the detail.
 
-- **Delegating is the default.** Code under `src/` or `tests/` is an agent's unless the design is
+- **Delegating is the default.** Code under `src/`, `tests/` or `game/` is an agent's unless the design is
   still moving or the change is one sentence in one file with no test.
 - **A design question that blocks goes to the player first**, before any agent.
-- **A structural design for an open work item is made by two planners, Fable and Opus**, who plan
-  apart, critique each other and discuss to one plan; every other design is one Fable design, one
-  Opus critique and one revision, no rounds (inbox #2051 in curly-lynx, inbox #2106 in azure-stork;
-  "How a design is made", "Which path" says which is which).
+- **A structural design for an open work item is made by two planners, one Opus and one Sonnet**,
+  who plan apart, critique each other and discuss to one plan; every other design is one Opus design,
+  one critique by a fresh Opus and one revision, no rounds (inbox #2051 in curly-lynx, inbox #2106
+  in azure-stork, inbox #3021 in azure-hedgehog; "How a design is made", "Which path" says which is
+  which).
 - **The work keeps moving until none is left**: every startable item is briefed and spawned, which
   while the player has put one entry first means that entry's items (inbox #1210 in gentle-owl)
   and the work that goes first (inbox #1305 in grassy-trout), and a running agent is looked at at least every 45 minutes.
@@ -26,8 +27,12 @@ The rules the orchestrating session must not miss, one line each; the sections b
   hook, a general project script or anything else of that kind is started, reviewed and merged
   ahead of everything else but a queue update (inbox #1305 in grassy-trout); a wait the player set on an entry
   holds until they move it.
+- **The old game stands still in how it plays until the game in Rust takes its place**, and a wave of
+  builders starts only if it fits into what is left of the week ("The move to Rust").
 - **The queue is read from `origin/main`, after a fetch, before a brief is written.**
 - **The model is the table's.**
+- **A choice about how the work is done that nothing decides is drawn by lot, never picked by taste**
+  (inbox #3021 in azure-hedgehog; "A choice about how the work is done is drawn by lot").
 - **One task per agent, in its own sparse worktree** from `tools/agent-setup.sh`, with its brief
   written to `.claude/briefs/` before it is spawned and its GitHub role named in it.
 - **A brief names the work items of the models it works on, on an `Items:` line, and the item is read
@@ -68,12 +73,13 @@ delegation is unavailable, do the bounded work locally and retain the same verif
 judgement (woolly-finch 15). The rows that cite the player's words hold where another row differs.
 A stronger model than a row names takes a milestone whose geometry or contracts warrant it; for a
 build, the geometry and the contracts are part of what decides which model can do it, so this does
-not override the lowest-model rule below, and never makes Fable a builder or a reviewer.
-**In every piece of work Fable takes part in, under the `fable-only` label or not, Fable writes only
-the design**: it never writes the code, never reviews, and cannot decide to do either itself. The
-design reaches a builder and a reviewer through itself, so it carries the context to build and to
-review it, and the orchestrator briefs the lowest model able to build from the design; Opus reviews
-it (inbox #1436 in tiny-squirrel, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur).
+not override the lowest-model rule below.
+**Fable is used for nothing: no design, critique, build or review** (inbox #3021 in azure-hedgehog).
+**A planner, a designer or a critic writes only its design or its critique**: it never writes the
+code built from that design and never reviews it. The design reaches a builder and a reviewer
+through itself, so it carries the context to build and to review it, and the orchestrator briefs
+the lowest model able to build from the design; a fresh Opus agent reviews what was built (inbox
+#1436 in tiny-squirrel, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur).
 
 **A design, and the evidence a later agent reads or reruns, is written to the main checkout's
 `.claude/briefs/designs/` from the start** (inbox #1474 in silky-lemur): the designer's (each planner's) brief names that path,
@@ -86,23 +92,22 @@ design cites, a patch script.
 
 | Task kind | Model |
 |---|---|
-| A structural design for an open work item (a queue entry or item that needs a design before it can be built), and any planning session of that size, when it is structural ("How a design is made", "Which path") | Two planners, Fable and Opus, in the debate there; each writes the design alone, never code or a review (inbox #2051 in curly-lynx, inbox #2046 in teal-gecko, inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
-| Every other design for an open work item, by "Which path" | One Fable design, one Opus critique of it and one revision by the designer, no discussion rounds, in "The lighter path"; Fable writes the design alone and Opus writes the critique alone, never code or a review (inbox #2106 in azure-stork, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
-| Any other task that needs planning or complex reasoning (a fix of a few files with a test, an investigation) | Fable is considered, and what it writes is the design alone (inbox #1264 in olive-ferret, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); an investigation of an unexplained result is the lowest model that can do it (the build row) |
-| A pull request labelled `fable-only`, a label put only on work the player names; the label also comes from the entry the pull request builds, whose opening block says `fable-only: true` (`docs/TODO.md`) | The label marks the work as the player's choice of Fable's to design; Fable's part is the design alone, as for all Fable work, and the orchestrator picks the model that builds it, the lowest that can do it from that design (inbox #1293 in grassy-trout, inbox #1299 in grassy-trout, inbox #1432 in minty-rabbit, inbox #1501 in silky-lemur, inbox #1504 in silky-lemur); with the debate, Fable is one of the two planners (inbox #2051 in curly-lynx), and on the lighter path it is the one designer (inbox #2106 in azure-stork); with Fable unavailable Opus designs in its place, a `fable-only` design included (inbox #1560 in grassy-bison; "How a design is made") |
-| The code of anything Fable designed | the lowest model that can build it from the design, the orchestrator's choice; never Fable (inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
-| The review of anything Fable designed | Opus (inbox #1504 in silky-lemur) |
+| A structural design for an open work item (a queue entry or item that needs a design before it can be built), and any planning session of that size, when it is structural ("How a design is made", "Which path") | Two planners, one Opus and one Sonnet, each a fresh agent, in the debate there; each writes design only, never code or a review (inbox #3021 in azure-hedgehog, inbox #2051 in curly-lynx, inbox #2046 in teal-gecko) |
+| Every other design for an open work item, by "Which path" | One Opus design, one critique of it by a fresh Opus agent and one revision by the designer, no discussion rounds, in "The lighter path"; both write design only (inbox #2106 in azure-stork, inbox #3021 in azure-hedgehog) |
+| Any other task that needs planning or complex reasoning (a fix of a few files with a test, an investigation) | Opus is considered (inbox #1264 in olive-ferret, inbox #3021 in azure-hedgehog); an investigation of an unexplained result is the lowest model that can do it (the build row) |
+| The code built from a design or a plan | the lowest model that can build it from the design, the orchestrator's choice; never the planner, designer or critic of it (inbox #1501 in silky-lemur, inbox #1504 in silky-lemur) |
+| The review of what was built from a design or a plan | a fresh Opus agent, neither a planner nor the critic of it (inbox #1504 in silky-lemur) |
 | Drawing: making or revising artwork, SVG, PNG or a review sheet | Opus (PLAYTEST-123 8) |
 | Waiting on a merge or a check, polling | no agent: a timer or a script in a background shell, which costs no tokens (inbox #1070 in gentle-walrus, inbox #1072 in gentle-walrus) |
 | Merging | the orchestrating session, with no agent spawned for it; an agent or a monitor may run a merge the session hands it (**committing**, "Merging") |
-| A design: always detailed, the kind a builder works from | a stronger model (inbox #1432 in minty-rabbit); for an open work item, the two planners above, or, on the lighter path, the Fable design and the Opus critique |
+| A design: always detailed, the kind a builder works from | a stronger model (inbox #1432 in minty-rabbit); for an open work item, the two planners above, or, on the lighter path, the Opus design and the Opus critique |
 | A build, and every other task no row names that is neither a design nor a review, an investigation of an unexplained result included | the lowest model that can do it; for a build, the detailed design is what lets a weaker model do it (inbox #1432 in minty-rabbit, inbox #1436 in tiny-squirrel) |
 | Measure: run a named probe batch into a fixed table, no conclusion | Haiku |
 | Measure with interpretation: what is noise, what is real, what a picture shows | Sonnet |
 | Capture named moments for a PR | Haiku, the pictures judged by the measurer or the reviewer |
 | Review fixes | the builder, while warm |
 | Review of a play-changing or design PR, of one that carries a drawing, or of a change to what a rule says | Opus |
-| Review of queue, docs, a skill's wording alone or a small delta | Sonnet |
+| Review of queue, docs, a skill's wording alone or a small delta; the check of a rollup | Sonnet |
 
 **A design is always detailed, and a build takes the lowest model that can do it** (inbox #1432 in
 minty-rabbit): designing, and reviewing in general, is where a stronger model goes. The detailed
@@ -138,7 +143,9 @@ its report included, and the SubagentStop hook
 each kind and model cost and how it went. The data lives outside the repository, in
 `~/.claude/nappy-agent-stats/` (inbox #900 in freckled-moose): a shared log in git would conflict
 between parallel pull requests and need a PR per entry, so the code is checked in and the data is
-not.
+not. **A comparison names versions** (inbox #3021 in azure-hedgehog): two versions of a model never
+stand in one line, so every line keeps the exact model id beside the family, taken from the agent's
+run, `summary` splits by it, and a family's sum is read only where it is asked for (`--by-family`).
 
 **A usage or quota limit is already over by the time the orchestrator hears of it**, in Claude Code
 and in Codex alike. Nothing about delegation changes because of one: no fewer agents, no cheaper
@@ -153,9 +160,9 @@ agents can continue — see "Recovering from an interruption".
 paths** (inbox #2106 in azure-stork): the debate of two planners, or the lighter path of one design
 and one critique. An open work item is a queue entry or item that needs a design before it can be
 built. The rule does not cover a fix of a few files with a test, an investigation, or a build from
-a signed plan; those keep their rows. In both paths each designer writes design only: Fable never
-writes code or a review, as the table says, the Opus planner or critic writes none either, and the
-review of the pull request that builds the design is a fresh Opus agent, none of them.
+a signed plan; those keep their rows. In both paths a planner, a designer and a critic write design
+only, as the model table says, and the review of the pull request that builds the design is a fresh
+Opus agent, none of them.
 
 ### Which path
 
@@ -169,29 +176,31 @@ description is the contract").
 
 ### The debate
 
-**A structural design is made by two planners, one Fable and one Opus, who plan apart, critique
-each other and discuss to one plan both sign** (inbox #2051 in curly-lynx, after the run asked for
-in inbox #2046 in teal-gecko; the record curly-puffin, `tools/decisions.sh curly-puffin`, shows that
-run).
+**A structural design is made by two planners, one Opus and one Sonnet, each a fresh agent, who
+plan apart, critique each other and discuss to one plan both sign** (inbox #3021 in azure-hedgehog,
+inbox #2051 in curly-lynx; the record curly-puffin, `tools/decisions.sh curly-puffin`, shows such a
+run). They are two different models so that the two bring different biases
+(inbox #3021 in azure-hedgehog).
 
-The steps of the debate, in order. **The file names are the run's** (the Fable planner's `design.md`, the Opus
-planner's `plan-opus.md`); a second Opus planner's plan is named for its role:
+The steps of the debate, in order:
 
 1. **Two independent plans.** Each planner is briefed alone with the same task, the player's words,
    the entry and the records, and writes its own plan to the main checkout's
    `.claude/briefs/designs/<name>/` (the design path of the model table, absolute in the brief):
-   `design.md` and `plan-opus.md`, with any probe outputs and scripts beside them. **Neither opens
-   the other's plan until the critique.**
+   `<name>/plan-opus.md` and `<name>/plan-sonnet.md`, with any probe outputs and scripts beside
+   them. **Neither opens the other's plan until the critique.**
 2. **Two critiques.** Each planner reads the other's plan whole, against the code, the records and
-   any probes, and writes what is wrong with it: `critique-of-fable-by-opus.md` and
-   `critique-of-opus-by-fable.md`.
+   any probes, and writes what is wrong with it: `<name>/critique-of-sonnet-by-opus.md` and
+   `<name>/critique-of-opus-by-sonnet.md`.
 3. **Discussion in rounds, relayed by the orchestrating session.** In round 1 both planners answer
    the critique of their own plan, in parallel, each to `discussion/r1-<planner>.md`, and propose the
-   joint plan one line per difference. Then one planner drafts the joint plan from both round-1 files
-   and the other answers it (`discussion/r<N>-<planner>.md`); this repeats until the draft's "Still
-   disagreed" is empty. The orchestrator carries each file to the other side as it is and writes no
-   side of its own. In the run the Fable planner drafted it and
-   the Opus planner answered (the record curly-puffin).
+   joint plan one line per difference. Then one planner drafts the joint plan from both round-1
+   files and the other answers it (`discussion/r<N>-<planner>.md`); this repeats until the draft's
+   "Still disagreed" is empty. **Who drafts is drawn by lot for each debate**
+   (inbox #3021 in azure-hedgehog):
+   `uv run python tools/agent-stats.py draw --choice drafter --options opus,sonnet --for <name>`.
+   The plan's record names the drafter, so that what drafting does to the figures can be told apart.
+   The orchestrator carries each file to the other side as it is and writes no side of its own.
 4. **One plan both sign**, `plan.md`, whose "For the player" section holds only the forks only the
    player can decide, each in the board's form (**board**): all context in the fork, what each
    answer costs, and the planners' joint pick. **Before a fork is posted it goes through the board's
@@ -200,20 +209,34 @@ planner's `plan-opus.md`); a second Opus planner's plan is named for its role:
    building cannot"). A fork that does not block is otherwise built on the pick and open to the
    player's overturn (inbox #1831 in dotted-raven); one that blocks goes to the player first, as the
    rule at the top says.
+5. **The debate is counted, at two moments** (inbox #3021 in azure-hedgehog), the way
+   `references/counting-a-debate.md` says, so that what its two planners bring can be compared with
+   the figures before (the record rosy-otter, `tools/decisions.sh rosy-otter`).
+   - **When the plan is signed**, the orchestrating session has it counted: each side's points by
+     weight and their fate by the signed plan, the exact model of each planner, the rounds and who
+     drafted.
+   - **When it is built**, the count is completed with the faults of the plan that only the build
+     found. They, for each debate, are what one pairing of planners is compared with another by.
+
+   Both times it is written with `tools/agent-stats.py debate`, and the plan's record has the table.
+   **A figure given to the player is written down in the same turn, with how it was made**
+   (inbox #3021 in azure-hedgehog). After five debates of Opus and Sonnet the figures are put to the
+   player beside those before.
 
 ### The lighter path
 
-One Fable design, one Opus critique of it and one revision of the design by its designer, with no
-discussion rounds, then the build (inbox #2106 in azure-stork). In order:
+One Opus design, one critique of it by a fresh Opus agent and one revision of the design by its
+designer, with no discussion rounds, then the build (inbox #2106 in azure-stork, inbox #3021 in
+azure-hedgehog). In order:
 
-1. **One design.** The Fable designer is briefed as a planner of the debate is, and writes
+1. **One design.** The Opus designer is briefed as a planner of the debate is, and writes
    `design.md` to the main checkout's `.claude/briefs/designs/<name>/`, with any probe outputs and
    scripts beside it. It ends in a "For the player" section holding only the forks only the player
    can decide, in the board's form (**board**), each with the designer's pick.
-2. **One critique.** An Opus agent reads the design whole, against the code, the records and any
-   probes, and writes what is wrong with it to `critique-of-fable-by-opus.md` in the same folder. It
-   writes no plan of its own.
-3. **One revision.** The Fable designer revises `design.md` once from the critique, in one pass: a
+2. **One critique.** A fresh Opus agent reads the design whole, against the code, the records and
+   any probes, and writes what is wrong with it to `critique.md` in the same folder. It writes no
+   plan of its own.
+3. **One revision.** The designer revises `design.md` once from the critique, in one pass: a
    section of the revised file answers each point in a line, adopted or set aside with the reason.
    The critic is not asked to reply, so there is no discussion round. A point only the player can
    decide, or that would drop, narrow, park or reinterpret what they asked for, is put to the board
@@ -222,11 +245,16 @@ discussion rounds, then the build (inbox #2106 in azure-stork). In order:
 4. **The forks** (the design's, with those the critique raised) go to the board as the debate's do
    (step 4 of the debate) and are built on the pick unless they block.
 
-**When Fable cannot be used**, an Opus agent takes its place: in the debate a second Opus planner,
-in the lighter path an Opus designer and a second Opus agent as the critic. The player's answer
-(inbox #1560 in grassy-bison) lets Opus do Fable's task while Fable is out, and it covers a
-`fable-only` design too; inbox #1571 in teal-quail lifts Fable's review requirement (the record
-grassy-ibis).
+**When Opus or Sonnet cannot be used**, it is drawn by lot between waiting, a day at most, and going
+on with two of the one that can be used (inbox #3021 in azure-hedgehog):
+`draw --choice planner-missing --options wait,two-of-one --for <name>`; a wait that ends without the
+other goes on with the two. Two planners of one model plan apart and criticize each other, their
+files' names numbered (`<name>/plan-<model>-1.md`), their drafter drawn between the numbers
+(`--options sonnet-1,sonnet-2`), and the debate is counted under its true pairing, never mixed into
+Opus against Sonnet. **The two are a case of their own, `<name>-two-of-<model>`**: their drafter is
+drawn and their debate counted under that name, so that what was drawn for `<name>` stays on record
+and nothing is drawn twice for one case. On the lighter path, when Opus cannot be used, the same lot
+chooses between waiting and a Sonnet designer with a fresh Sonnet critic.
 
 **Where the files go.** The working lives in the main checkout's `.claude/briefs/designs/<name>/`
 while it is made. When the plan is signed, it lives as `plan.md` in the folder of the entry it
@@ -243,9 +271,23 @@ critique points the revision adopted and which it set aside.
 the resume of an agent past its limits and passes the same message when it is sent again; past the
 cache window a fresh planner is briefed from its file on disk and the other side's.
 
+## A choice about how the work is done is drawn by lot
+
+**Where a choice about how the work is done comes up, the player has decided nothing and no way is
+known to be better, the session does not settle it by its taste: each time the case comes up, one of
+the ways is drawn at random and recorded, with what came of it, so that the ways can be compared**
+(inbox #3021 in azure-hedgehog). The draw is a tool's, never a model's feeling:
+`uv run python tools/agent-stats.py draw --choice <what is chosen> --options <a,b> --for <case>`
+draws, records and prints it, and gives the same answer when asked again for the same choice and
+case; `draws` prints how often each way was drawn and for what. The case is named as what comes of it
+is recorded under, a debate by its plan's name, so that the two are found together.
+
+**Its limits, as the session reads them:** only where no way is known to be better, and not how the
+game plays, not what the player has decided, and not where one way is unsafe.
+
 ## Delegating is the default, and implementing by hand is the decision
 
-**Before writing code in `src/` or `tests/`, the question is not "can I do this" but "is this
+**Before writing code in `src/`, `tests/` or `game/`, the question is not "can I do this" but "is this
 specified enough to hand over".** If it is, hand it over.
 
 The three cases where the orchestrating session implements directly, and they are narrow:
@@ -292,6 +334,33 @@ a brief names the layer its work belongs to. The orchestrator reads **designing-
 writing a brief for code work, and **writing-tests** before one that writes or changes tests (the
 invoke table in `CLAUDE.md`).
 
+## The move to Rust
+
+**The whole game is written again in Rust, in `game/`, and nothing new comes into how the old one
+plays until the new one takes its place** (inbox #2897 in calm-ibis): the new game is checked
+against the old one, and a change to the old one starts that check again and is built twice.
+
+- **What is still changed there**, in `src/`, `tests/` and `scenes/`: a pull request that was nearly
+  ready when the player decided; a bad fault, mended in both games and followed by the recordings it
+  moves; and what the move itself needs and that changes nothing in how it plays, such as the line
+  with the seconds of the start and the recorder. No path is locked: what counts is how it plays.
+- **Every other pull request open then stays open** and is brought up to date for the game in Rust
+  after the switch (inbox #2897 in calm-ibis). None is closed for the move, and none is worked on
+  for the old game.
+- **What goes on**: models, renders, pictures that keep their name, sounds to listen to, plans, the
+  inbox and the queue. They reach players with the new game.
+- **A wish or a fault about how the game plays is filed for the game in Rust**, and its entry waits
+  for the switch. A fault found while a part is carried over is carried over too and filed the same
+  way.
+- **A brief for `game/` names the part, the contracts it is handed and the recording it is held
+  to**, and **rust** among the skills. A part's builder changes no contract: the contracts' keeper
+  does.
+
+**Near the weekly limit nothing is left half done.** A wave of parts starts only when what its parts
+cost, by the figures of those already built, fits into what is left of the week. When the limit
+comes near, no new part is started, every builder brings its piece to a pushed commit and a written
+report from which a fresh builder can go on, and an open rollup is finished.
+
 ## The task description is the contract
 
 A vague prompt returns work that cannot be merged.
@@ -308,10 +377,10 @@ goes under the header. **The shared half of a brief is a file, not a paste**:
 order, git and commit cadence, the identity, the scope fence over the queue and the archive, the
 verification gate, headless first, forks, the report). **A brief carries what the contract cannot
 know**: its task, its own read-first items, the layer its work belongs to, for work under `src/`,
-`tests/` or `tools/` the ask for the architecture questions' answers, **the GitHub role the agent
+`tests/`, `tools/` or `game/` the ask for the architecture questions' answers, **the GitHub role the agent
 acts as** (always, since an agent with no role named has nothing to check `status` against; which
 role is **committing**'s), its fence, whether the evidence is a still or a burst, whether the
-capture may be invincible, whether this is a local-full-run case, and a paragraph on the other live
+capture may be invincible, whether the change owes the whole local run, and a paragraph on the other live
 agents and the files they own. **Every brief, a review, measure or design brief included, carries the
 agent contract's rule on Workflows and helper agents** ("Scope" there): no Workflow unless the brief
 names one, with where the player's opt-in is recorded, and helpers only in the structure that
@@ -335,6 +404,9 @@ while the brief has no such line; a brief that works on no model but edits one o
 `Items: none, <reason>`. `references/writing-a-brief.md` has the exact form. The hook sees
 edits alone, so **the orchestrating session reads the item itself, whole, before it shows the model to the
 player or asks about it** (**playtest-feedback**, "Every model has a work item of its own").
+
+**Where a brief's item is gone because the brief's own branch built it and deleted it, the orchestrating session
+also points the `Items:` line at the record that replaced it**, and changes nothing else of the brief (inbox #2895 in plush-hedgehog).
 
 Every later `SendMessage` that changes the agent's scope or task is appended to the brief under
 `## Amendment <ISO date>`, so the file on disk stays what the agent was actually told. **Any agent
@@ -402,7 +474,8 @@ before spawning:
   are the repo's convergence points; two agents adding rows or checks to the same file will not
   auto-merge.
 - **Merging follows committing** ("Merging": the gates, the auto-merge flow and the wait that
-  confirms it). As each agent lands, its PR is reviewed and merged in turn, without waiting for
+  confirms it). As each agent lands, its PR is reviewed and merged in turn, or with the others that are
+  ready then as one rollup (`tools/rollup.py`; inbox #2893 in plush-hedgehog), without waiting for
   `main`'s CI between merges; `main`'s CI run on the last merge commit of the batch is the
   orchestrator's to watch.
 - **An agent branches from `main`, never from an open docs branch.** When a milestone's entry
@@ -418,7 +491,9 @@ before spawning:
   reaches every agent of the session and the harness then refuses each one's commands in its own
   worktree, reads included. It writes on a branch from the main checkout, by absolute paths
   (`references/worktrees-and-disk.md`, "The session stays in the main checkout").
-- **A push that starts no CI run is diagnosed, not waited on**: `references/recovery.md` says how.
+- **A push starts no CI run**, so nobody waits for one: a builder verifies locally and hands back, and
+  GitHub's run is asked for by landing (**committing**, "Merging"). An ask that starts none is
+  diagnosed: `references/recovery.md` says how.
 - **A plan's steps are not parallel agents on one pull request.** Each step is its own pull
   request and its own brief ("The task description is the contract"); steps that neither share a
   file nor build on another step's change start together, and a step that shares a file or builds
@@ -648,34 +723,58 @@ to the player's correction:
   reviews it.
 - **How a design is made, and which path** ("How a design is made", "Which path", "The lighter
   path"): the player's words are "do all four" to the suggestion to use the debate only for
-  structural designs and, for wording, feel and cues, one Fable design plus one Opus critique with
-  no discussion rounds, then build (inbox #2106 in azure-stork); the reasons are the usage
-  analysis's, not the player's. The orchestrator's proposals, open to the player's overturn: that
-  every design that is not structural takes the lighter path, wording, feel and cues being the
-  player's examples; that a contract is an interface between classes or systems; that a design
-  with any structural part, or in doubt, is structural; that the orchestrator decides and the
-  designer's brief names the path on a line of its own after the mechanism's; that the critique
-  is the second planner's reduced to what is wrong with the one design, with no plan of its own;
-  that the Fable designer revises once from it, answering each point in a line, with no reply back
-  to the critic (the orchestrator resolving it instead is what the record misty-dolphin rejected
-  for the debate's joint plan: the session's view in the design); that a point only the player can
-  decide goes to the board before the build; that the revised design is in the entry's folder and
-  every step's brief points at it; that the working lives where the debate's does; that the lighter
-  path's Opus designer and second Opus critic take Fable's place when it cannot be used, as the
-  player's answer lets Opus do Fable's task, a `fable-only` design included (inbox #1560 in
-  grassy-bison).
+  structural designs and, for wording, feel and cues, one design plus one critique with no
+  discussion rounds, then build (inbox #2106 in azure-stork); the reasons are the usage analysis's,
+  not the player's. The orchestrator's proposals, open to the player's overturn: that every design
+  that is not structural takes the lighter path, wording, feel and cues being the player's
+  examples; that a contract is an interface between classes or systems; that a design with any
+  structural part, or in doubt, is structural; that the orchestrator decides and the designer's
+  brief names the path on a line of its own after the mechanism's; that the lighter path stays with
+  one Opus designer and a fresh Opus critic (inbox #3021 in azure-hedgehog, which names the
+  planners of the debate); that the critique is a planner's reduced to what is wrong with the one
+  design, with no plan of its own; that the designer revises once from it, answering each point in
+  a line, with no reply back to the critic (the orchestrator resolving it instead is what the
+  record misty-dolphin rejected for the debate's joint plan: the session's view in the design);
+  that a point only the player can decide goes to the board before the build; that the revised
+  design is in the entry's folder and every step's brief points at it; and that the working lives
+  where the debate's does.
 - **How the two-planner debate is run** ("How a design is made", "The debate"): the player's words
-  are that the debate and several planning agents are used for upcoming planning sessions, open work
-  items included (inbox #2051 in curly-lynx), and, for the first run, a Fable and an Opus planner who
-  plan, critique each other's plan and discuss to the actual plan (inbox #2046 in teal-gecko). The
-  filer's readings: that it covers a design for an open work item and any planning session of that
-  size (narrowed to structural designs by inbox #2106 in azure-stork, the bullet above), and not a fix of a few files with a test, an investigation or a build from a signed plan;
-  that the pair is Fable and Opus, a second Opus planner taking Fable's place when Fable cannot be
-  used (the precedent of inbox #1560 in grassy-bison and inbox #1571 in teal-quail); the rounds, who relays them and that a planner
-  drafts the joint plan; the file names, which are the run's; where the signed plan lives; that the
-  Opus planner writes design only and the review is a fresh agent; that the forks pass the board's
-  check; that with the debate Fable is one of the two planners under `fable-only`; and the
+  are that the debate and several planning agents are used for upcoming planning sessions, open
+  work items included (inbox #2051 in curly-lynx), that the two planners plan apart and critique
+  each other's plan (inbox #2046 in teal-gecko, inbox #3021 in azure-hedgehog), and that they are
+  one Opus and one Sonnet for their different biases (inbox #3021 in azure-hedgehog). The filer's
+  readings: that it covers a design for an open work item and any planning session of that size
+  (narrowed to structural designs by inbox #2106 in azure-stork, the bullet above), and not a fix
+  of a few files with a test, an investigation or a build from a signed plan; the rounds, who
+  relays them and that one planner drafts the joint plan; the file names; where the signed plan lives; that the forks pass the board's check; and the
   evidence folder and record that keep the working.
+- **What the model table carries over to the planners, the designer and the critic**: that each
+  writes only its design or critique and neither builds nor reviews it, that the lowest model
+  builds and Opus reviews, are the player's rules for whoever designs (inbox #1501 in silky-lemur,
+  inbox #1504 in silky-lemur), read as holding for both planners. That Opus is the model considered
+  for another task that needs planning is the filer's reading of inbox #1264 in olive-ferret after
+  inbox #3021 in azure-hedgehog.
+- **What is drawn by lot, and how far the rule reaches** ("A choice about how the work is done is
+  drawn by lot", "The debate", "The lighter path"): the player's words are that such a choice in a
+  rule is drawn at random and recorded (inbox #3021 in azure-hedgehog), said of who drafts the joint
+  plan and of what happens when one of the two models cannot be used. The session's readings: that it
+  holds for every choice about how the work is done, and its limits (only where no way is known to be
+  better; not how the game plays, not what the player has decided, not where one way is unsafe); that
+  the draw is a tool's and its answer kept for the case; the day a wait lasts at most, and that the
+  two of one model go on after it; their numbered file names, the lot between them and the case name
+  of their own that their lot and figures go under; and the same lot on the lighter path.
+- **What a debate counts** (step 5 of "The debate", `references/counting-a-debate.md`): the
+  player's words are that this kind of count is part of the rule, made again when the plan is
+  built, and that its figures are kept (inbox #3021 in azure-hedgehog). The orchestrator's: the way
+  of counting a point and a build fault, that the pairings are compared by build faults for each
+  debate, the lists kept with the working, the table and its columns, the counter's lines, that the
+  figures are put to the player after five
+  debates.
+- **How versions are kept apart** (the grading paragraph above "How a design is made"): the
+  player's words are that Opus 5.5 is treated as separate from Opus 5.6 (inbox #3021 in
+  azure-hedgehog). The orchestrator's: that this holds for every family, count and comparison, that
+  the id is taken from the agent's run and never typed, that what no run or transcript names stays
+  unknown, and that a family's versions are summed only where that is asked for.
 - **Where the rule stands** ("The task description is the contract", "Running agents in parallel",
   the opening list): the player's words are "do all four" to the suggestion of one mechanism and
   one fresh builder per pull request, with a plan's steps split into separate briefs before anyone
@@ -730,10 +829,14 @@ to the player's correction:
   rule against watching an agent's count while it runs (inbox #896 in plaid-raven), a brief still
   carrying no size line and no agent counting its own turns or tokens; that the orchestrator
   judges which case is an exception; and which exceptions there are, none being named in the rule,
-  where the session that reviewed the usage proposed three: an agent whose context is mostly the
-  output of runs (measuring, capturing), one that finished its change cleanly, and one already on
-  Fable.
+  where the session that reviewed the usage proposed these: an agent whose context is mostly the
+  output of runs (measuring, capturing), and one that finished its change cleanly.
 - **That the change of model is a clause of the reassessment and not a rule of its own** ("What
   the orchestrator keeps"): the orchestrator's answer to the player's question whether it is
   relevant at all (inbox #1303 in grassy-trout). A resume cannot change an agent's model, so the words decide only
   that the new model's agent is briefed afresh and is not handed the old one's context.
+- **What "The move to Rust" adds to the player's words** (inbox #2897 in calm-ibis): theirs are the move,
+  that the old game stands still but for bad faults, that models and pictures go on, and that open pull
+  requests may wait until after it. The planners': that what the move itself needs still goes into the old
+  game, what a wave is measured by, what happens near the weekly limit, and that a fault found on the way is
+  carried over.

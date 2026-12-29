@@ -20,6 +20,10 @@ review item golden-pelican-dotted-elk.
 (not in the game yet) -- cool" (inbox #2734 in pebbly-hawk). Of what is modelled already, direct quote: "let's
 the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
 
+**The yes to it in the game**, direct quote: "New: the electricity crew's van, large -- I see, yeah it makes sense" (inbox #2877 in plush-hedgehog),
+of a picture four times the size, asked whether anything on it is unclear or wrong. Read as (the filer's reading): nothing
+on the van or its crew is to change.
+
 **Built.**
 - The row is drawn as one of three vehicles, `repair_van`, `repair_van_cable` and `repair_van_power`
   (`BodySpec.vehicle()`, `LookSpec.in_variants(3)`), picked by the tile it stands on, so the same van is the same crew

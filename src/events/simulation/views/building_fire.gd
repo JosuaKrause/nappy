@@ -132,6 +132,9 @@ class UpALine extends RefCounted:
 var _smoke: Array[Smoke] = []
 var _pieces: Array[Piece] = []
 var _standing_out: Array[HouseFront.Laid] = []
+## How far along the front its burning openings reach, without the flames, which lean out to the east of them.
+var _burns_from := INF
+var _burns_to := -INF
 
 func _init(facade: BuildingFacade) -> void:
 	var hole := _hole_in(facade)
@@ -171,6 +174,12 @@ func box() -> Rect2:
 			found = Rect2(corner, Vector2.ONE) if not found.has_area() else found.expand(corner)
 	return found
 
+## Where the middle of what burns is along the front, from the front's foot: half way between the west end of the first
+## window, door or shop on fire and the east end of the last, and `INF` where none is. The hole in the roof counts for
+## nothing, being beside the middle.
+func middle() -> float:
+	return (_burns_from + _burns_to) * 0.5 if _burns_from <= _burns_to else INF
+
 ## How many pictures into its loops a fire is that has burned for `age` seconds.
 static func step_at(age: float) -> int:
 	return floori(age * PICTURES_A_SECOND)
@@ -197,7 +206,7 @@ func _light_the_windows(facade: BuildingFacade, hole: Vector2) -> void:
 		var in_stone := facade.has_a_window_in_stone(cell)
 		var which := (KitFire.Opening.BARRED_IN_STONE if in_stone else KitFire.Opening.BARRED) if cell.y == 0 \
 				else KitFire.Opening.IN_STONE if in_stone else KitFire.Opening.TALL if facade.has_a_tall_window(cell) else KitFire.Opening.PLAIN
-		_pieces.append(Piece.new(KitFire.window(which, flame), windows[cell], 3 * cell.x + 2 * cell.y))
+		_burn(KitFire.window(which, flame), windows[cell], 3 * cell.x + 2 * cell.y, KitFire.window(which, KitFire.Flame.INSIDE))
 
 ## Which of the four window fires burns in the window `cell`, its bay and its floor: two big flames,
 ## a small one, and a window that only burns inside. What looks like chance and is always the same.
@@ -228,7 +237,14 @@ func _light_the_ground_floor(facade: BuildingFacade) -> void:
 
 ## One way in burning with `loop`, out of step with those lit before it.
 func _light(loop: KitFire.Loop, at: Vector2) -> void:
-	_pieces.append(Piece.new(loop, at, 3 * _pieces.size()))
+	_burn(loop, at, 3 * _pieces.size())
+
+## One opening of the front burning with `loop`, which `inside` shows with no flame out of it, where that is another.
+func _burn(loop: KitFire.Loop, at: Vector2, starts_at: int, inside := loop) -> void:
+	_pieces.append(Piece.new(loop, at, starts_at))
+	var opening := Piece.new(inside, at, 0).rect()
+	_burns_from = minf(_burns_from, opening.position.x)
+	_burns_to = maxf(_burns_to, opening.end.x)
 
 # ---------------------------------------------------------------------- the roof ---
 

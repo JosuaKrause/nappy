@@ -257,7 +257,7 @@ func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_see
 			events._spawner._summon_the_sighted_row(fire, at)
 			var up := events._warnings.pending_warnings()
 			var place: Vector2 = up[0]._place if not up.is_empty() else Vector2.INF
-			var kerb := map.kerb_across_from(at)
+			var kerb := EngineStop.beside(map, at)
 			if place != Vector2.INF and absf(place.x - kerb.x) > 1.0 and absf(place.y - kerb.y) > 1.0:
 				_count("fire engine round a corner")
 				place = kerb
@@ -333,7 +333,7 @@ func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed:
 		events._spawner._summon_the_sighted_row(fire, at)
 		came = []
 		_under_the_badge(events, her, focus, navigator, walks, "fire engine", came, asked, before,
-				map.kerb_across_from(at))
+				EngineStop.beside(map, at))
 
 ## Runs the one warning up, she running under it, and counts what came of it under `who`. The arrival is read off
 ## `came`, or, for the engine, off the instances that are not in `before`, whose way is asked to `kerb`.
@@ -667,7 +667,7 @@ func _men(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: 
 		while tile.x < 0:
 			tile = _a_sidewalk(map, rng)
 		var at := map.tile_to_world(tile)
-		var kerb := map.kerb_across_from(at)
+		var kerb := EngineStop.beside(map, at)
 		var inward := map.pavement_inward(tile)
 		var along := Vector2(absi(inward.y), absi(inward.x))
 		var path := PackedVector2Array([kerb - along * 420.0, kerb + along * 420.0])
@@ -897,7 +897,7 @@ func _a_vehicle(events: EventManager, navigator: Navigator, id: String, day: int
 	var map := events.world.city_map()
 	var row := Shipped.rows().heated(Shipped.rows().by_id(id).for_day(day), Tuning.RESISTANCE_GOAL)
 	if id == "police_patrol":
-		var kerb := map.kerb_across_from(at)
+		var kerb := EngineStop.beside(map, at)
 		var path := PackedVector2Array([kerb - along * 420.0, kerb + along * 420.0])
 		if not navigator.is_open_way(path[0], path[1], EventInstance.mover_for(row)):
 			return null

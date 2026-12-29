@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # spry-finch — A return patrol owed after she is let go can come later than its bag at a map end · filed 2026-12-04
 

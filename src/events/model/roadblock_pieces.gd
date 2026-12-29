@@ -10,13 +10,11 @@ class Laid extends RefCounted:
 	var _piece: BarrierKit.Piece
 	var _along: float
 	var _length: float
-	var _has_men_beside_it: bool
 
-	func _init(piece: BarrierKit.Piece, along: float, length: float, has_men_beside_it := false) -> void:
+	func _init(piece: BarrierKit.Piece, along: float, length: float) -> void:
 		_piece = piece
 		_along = along
 		_length = length
-		_has_men_beside_it = has_men_beside_it
 
 	func piece() -> BarrierKit.Piece:
 		return _piece
@@ -27,10 +25,6 @@ class Laid extends RefCounted:
 	## How much of the line it covers.
 	func length() -> float:
 		return _length
-
-	## Whether its row's men stand beside its own middle: a sidewalk's piece that is a body of its own.
-	func has_men_beside_it() -> bool:
-		return _has_men_beside_it
 
 
 ## The pieces of the body that stands as `stance` says, the upper or left one first.
@@ -67,7 +61,7 @@ static func _of_a_mouth(stance: BodyStance, sidewalk: float) -> Laid:
 	if across < 0:
 		return Laid.new(BarrierKit.Piece.ALLEY, 0.0, stance.row().body().drawn_width())
 	var beyond := across >= lattice.streets(not stance.lies_vertically()).road_start()
-	return Laid.new(BarrierKit.Piece.SIDEWALK_BEYOND if beyond else BarrierKit.Piece.SIDEWALK, 0.0, sidewalk, true)
+	return Laid.new(BarrierKit.Piece.SIDEWALK_BEYOND if beyond else BarrierKit.Piece.SIDEWALK, 0.0, sidewalk)
 
 
 ## Whether the sidewalk an open roadblock shuts is the lower or the right one of its street.

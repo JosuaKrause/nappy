@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # snowy-plover — The scene recipes' untested corners: the director's arrow ground, free play past its end, the boundary probe and a bounded scene's gate · filed 2026-11-24
 

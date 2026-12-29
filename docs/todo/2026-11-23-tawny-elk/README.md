@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tawny-elk — Reads of an inner class's fields are seen by no check · filed 2026-11-23
 

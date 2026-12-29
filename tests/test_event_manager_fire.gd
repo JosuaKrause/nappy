@@ -173,10 +173,10 @@ func _walk(t: TestRunner, rig: Stroller, route: PackedVector2Array, until := Cal
 ## "1s warning should be enough".)* The fire burns against a building beside a carriageway. She walks
 ## up the sidewalk to it and sees it, which puts the engine's warning up with no engine in the world;
 ## then she keeps walking on while it runs. Every frame its badge keeps the same offset from her,
-## moving only with her; once its second is up the engine is created on the carriageway, on the line
-## of the fire's own street through the kerb it stops at, up the road from that kerb rather than past
+## moving only with her; once its second is up the engine is created on the carriageway, in the lane
+## of the fire's own street it stops in, up the road from its stop rather than past
 ## it, level with her or further up rather than between her and the fire, and wholly out of sight — and
-## is given the route down to the kerb. She comes from each end of the street in turn, so whichever end
+## is given the route down to its stop. She comes from each end of the street in turn, so whichever end
 ## the day sends the engine from, one walk has it behind her and the other ahead.
 func _test_the_engine_waits_on_its_road_to_the_fire(t: TestRunner) -> void:
 	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
@@ -259,7 +259,7 @@ func _test_the_engine_parks_where_the_road_to_a_precinct_ends(t: TestRunner) -> 
 		var in_a_box := 0
 		for share: float in [-1.0, 0.0, 1.0]:
 			var offsets := map.corridor_offsets(map.world_to_tile(engine.global_position
-					+ engine.facing_now() * engine.row().ground_shape().reach() * share))
+					+ engine.facing_now() * engine.row().vehicle_ground().half_length(engine.facing_now().y != 0.0) * share))
 			in_a_box += int(offsets.x >= 0 and offsets.y >= 0)
 		t.check(in_a_box == 0, "%s: no part of it in a junction box or on a crosswalk" % named)
 		var off := engine.global_position.distance_to(map.tile_to_world(front))
@@ -288,10 +288,11 @@ func _check_its_way(t: TestRunner, engine: EventInstance, named: String) -> void
 		return
 	var map := _stage.map()
 	var way := engine.walks()
-	var half := engine.row().ground_shape().reach()
 	var paved := 0
 	for i in range(1, way.size()):
 		var leg := way[i] - way[i - 1]
+		# Its nose and its tail lie on the line of a straight leg alone.
+		var half := engine.row().vehicle_ground().half_length(leg.y != 0.0) if leg.x == 0.0 or leg.y == 0.0 else 0.0
 		var along := -half
 		while along <= leg.length() + half:
 			var at := way[i - 1] + leg.normalized() * along
@@ -305,7 +306,6 @@ func _watch_the_engine_to_its_road(t: TestRunner, rig: Stroller, route: PackedVe
 		plan: EventPlan, warning: PendingWarning, walking: String) -> void:
 	t.check(warning.seconds_left() <= Tuning.WARNING_ALONE_MAX,
 			"%s: its badge is up alone for at most a second" % walking)
-	var stop := _stage.map().kerb_across_from(plan.placed_at())
 	var offset := warning.points_at() - rig.global_position
 	var looked := [0]
 	var jumped := [0]
@@ -331,15 +331,17 @@ func _watch_the_engine_to_its_road(t: TestRunner, rig: Stroller, route: PackedVe
 	t.check(engine != null, "%s: and the engine is created once its second is over" % walking)
 	if engine:
 		var at := engine.walks()[0]
+		var comes_from := at - engine.walks()[-1]
+		var stop := EngineStop.beside(_stage.map(), plan.placed_at(), comes_from.x + comes_from.y > 0.0, _seen_burning(plan))
 		var up_the_road := (at - stop).normalized()
 		var across := Vector2(-up_the_road.y, up_the_road.x)
-		var from_the_kerb := at - stop
+		var from_its_stop := at - stop
 		var wrong: Array[String] = []
-		if absf(from_the_kerb.dot(across)) > 0.5:
+		if absf(from_its_stop.dot(across)) > 0.5:
 			wrong.append("off the line of its street")
-		if from_the_kerb.dot(up_the_road) <= 0.0:
-			wrong.append("past the fire's kerb")
-		if from_the_kerb.dot(up_the_road) < ((her_at[0] as Vector2) - stop).dot(up_the_road) - 0.5:
+		if from_its_stop.dot(up_the_road) <= 0.0:
+			wrong.append("past its stop")
+		if from_its_stop.dot(up_the_road) < ((her_at[0] as Vector2) - stop).dot(up_the_road) - 0.5:
 			wrong.append("between her and the fire")
 		if not Tile.is_road(_stage.map().tile_type_at_world(at)):
 			wrong.append("off the carriageway")
@@ -350,7 +352,13 @@ func _watch_the_engine_to_its_road(t: TestRunner, rig: Stroller, route: PackedVe
 				% [walking, at, her_at[0]] + "just out of sight%s"
 				% ("" if wrong.is_empty() else " — " + ", ".join(wrong)))
 		t.close_to(engine.walks()[engine.walks().size() - 1].distance_to(stop), 0.0,
-				"%s: and it drives to the kerb across from the fire" % walking, 1.0)
+				"%s: and it drives to its stop before the fire" % walking, 1.0)
+
+## The middle of what burns on the front `plan`'s fire stands at, or the fire's own place where no building is behind it.
+func _seen_burning(plan: EventPlan) -> Vector2:
+	var facade := _stage.events().event_of(plan).facade_behind()
+	var at := plan.placed_at()
+	return Vector2(facade.foot().x + BuildingFire.new(facade).middle(), at.y) if facade else at
 
 ## The tree the manager planned this day against, chosen the way `EventManager.start_day` chooses
 ## it: the city's own if a `City.start_day` has ever grown one, and a fresh `RouteTree.for_day`
@@ -608,11 +616,10 @@ func _test_the_fire_she_meets_is_seen_coming(t: TestRunner) -> void:
 		# break: the route is built from the live instance's position when it is first seen, and a
 		# plan stops being movable at its first stream-in, so the two can never be a fire that moved
 		# after the engine was sent to where it used to be. The end of the route is a place the engine
-		# may stop at for the frontage it is burning against (`RoadsToAFront.stops_for()`): the near kerb
-		# across from it, or, for a fire on a pedestrian street, the end of a road beside it.
-		var truck := warning.row()
-		var stops := RoadsToAFront.new(_stage.map()).stops_for(plan.placed_at(), truck.ground_shape().reach(),
-				truck.heard_within())
+		# may stop at for the frontage it is burning against (`RoadsToAFront.stops_for()`): the road before
+		# it, or, for a fire on a pedestrian street, the end of a road beside it.
+		var stops := RoadsToAFront.new(_stage.map()).stops_for(plan.placed_at(), warning.row().heard_within(),
+				_seen_burning(plan))
 		# She stands where she first saw the fire while the warning runs on the manager's own ticks.
 		var her_at := rig.global_position
 		while _stage.events().pending_warnings().has(warning) \
@@ -659,12 +666,13 @@ func _test_the_fire_she_meets_is_seen_coming(t: TestRunner) -> void:
 					("and from its badge to the earliest it reaches her is %.2fs, at least the "
 					% (warning.shown_for() + to_reach))
 					+ "%.2fs it is owed" % arrived.row().minimum_telegraph())
-			t.check(arrived.walks().size() == 2, "and it is given a route straight down a street to the fire")
+			t.check(arrived.walks().size() >= 2, "and it is given a route to the fire")
 			t.close_to(arrived.walks()[0].distance_to(warning.points_at()), 0.0,
 					"starting where its badge pointed", 1.0)
-			if arrived.walks().size() == 2:
-				var ends_at: Vector2 = arrived.walks()[1]
-				t.check(stops.any(func(stop: RoadsToAFront.Stop) -> bool: return stop.at().distance_to(ends_at) < 1.0),
+			if arrived.walks().size() >= 2:
+				var ends_at: Vector2 = arrived.walks()[-1]
+				t.check(stops.any(func(stop: RoadsToAFront.Stop) -> bool:
+						return stop.ways_out().any(func(way: Vector2) -> bool: return stop.at(way).distance_to(ends_at) < 1.0)),
 						"ending where a road comes nearest to where the fire is actually burning (%s for %s)"
 						% [ends_at, plan.placed_at()])
 	t.check(engines == 1, "seeing the fire calls in exactly one engine (%d)" % engines)

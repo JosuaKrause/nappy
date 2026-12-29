@@ -23,7 +23,9 @@ of the brief's `Items:` line, and stands at every attempt until each is read who
 the Read tool, or a plain `cat` with no pipe, redirection or option, and again after your context was compacted.
 Where it says that an item is no file, or that it cannot read the line, correct that line in your brief yourself, to the
 files that hold the player's words now, and read those: the one edit of a brief that is yours. One that says the brief has
-no such line is a stop, reported to the orchestrator, whose line it is.
+no such line is a stop, reported to the orchestrator, whose line it is. **Where your brief has you finish
+an item it names**, write its record first, name the record on the `Items:` line in the item's place,
+read it whole, and only then delete the item, so that no edit meets a line that names no file.
 This file carries what a builder needs of **verify** and **committing**, so neither is read for an
 ordinary task, and a tool the brief names explains itself: run `tools/<name> --help`.
 
@@ -35,7 +37,7 @@ wrong way, as a fork; and, as that skill proposes (plush-kestrel), which layer t
 
 **"A pull request that changes code" is three tests, each by the paths it changes:**
 
-- **Under `src/`, `tests/` or `tools/`: it answers the architecture questions**
+- **Under `src/`, `tests/`, `tools/` or `game/`: it answers the architecture questions**
   (`../../pr-review/references/architecture-questions.md`), in the report and in the PR description
   under `## Architecture questions`, one numbered answer per question, or the one line that file
   gives for a change that adds no piece and no dependency. CI fails a description without them
@@ -132,7 +134,7 @@ builder per pull request (inbox #2106 in azure-stork).
 - **A helper's model is the model table's row for its task** (**orchestrating**), with no fixed model
   per kind of task; a review helper takes the review row of the pull request it reviews (the table has
   the rows: Opus for a play-changing, design or drawing pull request, a change to what a rule says
-  and anything Fable designed; Sonnet for a queue update, a skill's wording alone or a small delta).
+  and what was built from a design; Sonnet for a queue update, a skill's wording alone or a small delta).
 - **A helper that runs the game counts as its parent's own run**: each agent holds one Godot run at a
   time ("Machine"), and a parent and its helpers share that one, so the parent waits for a helper's
   run as for its own.
@@ -165,15 +167,26 @@ Run these before committing; each catches a different class of bug:
 ./tools/telemetry.sh          # what the last run actually did, in order
 ```
 
+**A change under `game/`, the game in Rust, has one command of its own**, `tools/game.sh check <crate>`, and needs
+none of these but `tools/lint.sh` for a doc (**verify**, "The game in Rust").
+
 `tools/test.sh` refuses a full run (the sharded default, `--serial` or `--record-costs`) while
-another test run is going on the machine, so a refusal is waited out or left to CI, never worked
+another test run is going on the machine, so a refusal is waited out, never worked
 around.
 
-The full suite is CI's, on the merge result, and `PARTIAL RUN` is expected — unless the brief says
-this is one of **verify**'s local-full-run cases. Otherwise, once the touched suites say the change
-is done, push and open the PR, and CI's run is the full run (inbox #870 in minty-dolphin). If CI
-goes red on your PR, reproduce the failing suites locally (the `REPLAY` line in a failed shard's log
-runs its suites in the order they ran) and fix them.
+**Before you hand back, run what CI will run, as far as verify asks of your change** ("What runs
+where"): `tools/ci-local.sh --only gates,hooks,cost-table,game --pr <n>` once the pull request is open,
+and the suites your change touches and their neighbors by name, where `PARTIAL RUN` is expected; all of
+`tools/ci-local.sh` where the change reaches what every suite loads (the runner and its rigs, an
+autoload, `Tuning`, the city's generation, `project.godot`) or the brief says so; `--only gates,hooks`
+where nothing the game loads changed, with `cost-table` or `game` where the script changed is one they
+run. The description names that run, its outcome and what
+it says it did not run.
+
+**No push starts a run at GitHub, so there is none to wait for**: push, open the pull request, hand back
+(snowy-elk). The orchestrator asks for the tests when it lands the pull request. If they come back red,
+reproduce the failing suites here (the `REPLAY` line in a failed shard's log runs its suites in the
+order they ran) and fix them.
 A test's time (a suite's duration, a timed case's bound) is read from CI's run, so a report does not
 list a local miss of one as a failure (inbox #1307 in grassy-trout). A green suite says nothing about whether a run
 behaves or a picture looks right: **verify** says what each check cannot see, and is read whole
@@ -181,27 +194,21 @@ before a capture, an experiment or a new test.
 
 **A long wait gives one notification.** A run that outlasts a foreground call goes to the
 background as one command, and you wait for its exit notification: the run itself, or, for
-something that is not your own command (a tool that detaches its child, a CI check), one
+something that is not your own command (a tool that detaches its child), one
 `until <condition>; do sleep N; done` loop run in the background. What a wait must never do is
 end a turn on every tick, as a loop of turns, a scheduled wakeup or a monitor that prints each
 tick does: each turn you end while waiting notifies the orchestrating session and puts a line on
 the player's screen, so a wait that wakes every minute floods both with nothing to say. Batch
 what you can into one command, so one wait gives one notification.
 
-**CI's state is read through GraphQL, sparingly** (**committing**, "CI's state is read through
-GraphQL"). The read is `gh pr view <n> --json statusCheckRollup`, at most every ten minutes, in the
-one background wait above, and the wait ends when the `test` row has a conclusion and no row is
-unfinished: right after a push the list is empty or short, and a test of "every row finished" holds
-on it. A list still empty at the second read is reported, not waited on, since a push that starts
-no run never fills it. `gh run watch` is never used.
-
 **Headless first.** Any game run carries a dev flag or `--no-save`, since worktrees share the
 player's save. **No agent opens the Godot editor** (inbox #1203 in gentle-owl, inbox #1242 in gentle-owl), a Godot MCP tool
 that launches it included; the game's own windows follow the rules here, and each one opens on the
 player's own screen. At most one or two `tools/shot.sh` captures at the end for evidence; the brief
 says whether a still or a burst, and whether `--invincible` may be used. The player's CLI cannot
-show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named as
-**session-captures** says, push, and embed them in the PR description as images with commit-pinned
+show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named and in a
+format and size as **session-captures** says (a picture made for the page of pictures alone goes on
+the page's branch, by that skill), push, and embed them in the PR description as images with commit-pinned
 `https://github.com/JosuaKrause/nappy/raw/<sha>/…` URLs. A visible change with no pictures fails
 review.
 
@@ -249,8 +256,8 @@ that did not happen.
 
 - **That a report names the layer the work belongs to** ("Design") is the filer's proposal, made in
   **designing-classes** (plush-kestrel) and open to the player's correction.
-- **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
-  are the filer's proposal (amber-swan), open to the player's correction.
+- **The order for finishing an item the brief names** ("Read first": record, `Items:` line, read, delete) is
+  the orchestrator's way past the hook's refusal of a line that names no file, open to the player's overturn.
 - **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,
   the one Godot run, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
   allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican), open to the player's overturn. That the structure is the

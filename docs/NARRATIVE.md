@@ -265,7 +265,9 @@ touch".)*
   above it he never notices them on their way to it; between them, which side the player
   approaches from decides whether he notices them before they touch it. He stands where he has a
   clear line to the roadblock, since he notices her only along one, and on the far side of it from
-  the way she comes, so she reaches it before she comes near him. The way she comes is decided
+  the way she comes, so she reaches it before she comes near him. A large garbage heap may stand on
+  that line: then he may not notice her at the roadblock, and comes after her once she has done the
+  task. The way she comes is decided
   once, the first moment the roadblock she approaches is on screen, and kept: walking round it
   afterwards does not move him to its other side. Before then the side follows where she stands,
   and only where the far side has no spot at all is the task's own guard put on her side. Nothing

@@ -92,16 +92,6 @@ static func rect(half_extents_in: Vector2) -> GroundShape:
 ## radius holds for the capsule by inclusion.
 const BAND_RADIUS := 24.0
 
-## The same shape `factor` times as large every way: what a body read off a picture of one size stands on where
-## the picture is drawn at another (`BodyPiece.on_a_road_of()`).
-func scaled(factor: float) -> GroundShape:
-	match _kind:
-		Kind.SEGMENT:
-			return GroundShape.segment(_half_length * factor, _radius * factor)
-		Kind.RECT:
-			return GroundShape.rect(_half_extents * factor)
-	return GroundShape.point(_radius * factor)
-
 ## The shape a row whose silhouette's total reach along its own long axis is `reach` reduces to:
 ## a segment of `BAND_RADIUS` rounding once there is enough of it to have a spine at all, and
 ## otherwise simply a point of `reach` — "nothing changes" for a row too narrow to be a band in

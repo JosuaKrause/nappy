@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # minty-trout — Day 13: the roadblock band answers her task · filed 2026-11-01
 

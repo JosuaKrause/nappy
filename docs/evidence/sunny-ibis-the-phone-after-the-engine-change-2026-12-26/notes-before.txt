@@ -1,0 +1,7 @@
+The player's phone, 2026-12-25 21:29 local, /rc/ v0.29.3-704-g7d9a421 (before the engine patch, the crash, #2868). Android, Chrome 159, 1008x1824 drawn.
+Beside the record of 12:28 (da9c843c2, v0.29.3-689; other city):
+no cars: 22.9 -> 27.6 pictures a second, speed 98 -> 99 %, crowd a tick median 9.6 -> 9.6, other work a tick 10.0 -> 9.0, a picture 17.2 -> 15.2
+34 cars: 12.2 -> 12.9 pictures a second, speed 81 -> 82 %, crowd a tick median 16.9 -> 19.5 (one stretch 20.9), other 10.3 -> 8.9, a picture 23.7 -> 21.3
+events 4.9 -> 3.5 a tick, cues 2.7 -> 2.1: #2858, #2859. The walkers on plans (#2851) show nothing on the phone.
+Second record, 21:33 local, the SAME version and seed (968680073): the spread of two runs. No cars 43.7 pictures a second (27.6), crowd 6.9 (9.6); 34 cars 14.7 (12.9), speed 86 % (82), crowd 18.0 (19.5), other 8.5 (8.9), a picture 19.7 (21.3). So two runs of one version differ by about 8 in 100 with cars, much more without: an 'after' needs two runs too.
+Third record, 21:36 local, again v0.29.3-704 and the seed: no cars 40.9, crowd 7.0; 34 cars 14.8 pictures a second, 86 %, crowd 18.6, other 8.2, a picture 19.1. Second and third agree within 3 in 100; the first after loading is slower (no cars 27.6). BEFORE = the mean of the second and third: 14.75 pictures a second, 86 %, crowd median 18.3. AFTER: leave the first run after loading out, take two more.

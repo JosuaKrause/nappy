@@ -107,7 +107,7 @@ const BREATH := Vector2(0.0, -1.0)
 
 ## Everything any of these pictures covers, the shadows included, from where the person is placed: what the
 ## scenery's residency and the drawn view are asked about.
-const REACH := Rect2(-36.0, -40.0, 62.0, 68.0)
+const REACH := Rect2(-36.0, -42.0, 62.0, 74.0)
 
 ## The walk of a child on foot: a step, both feet together, the other step and together again, over the
 ## ground two of its steps cover, in px.
@@ -140,9 +140,16 @@ func who() -> StringName:
 func way() -> StringName:
 	return _way
 
-## A clock for this person, which is all of theirs that moves.
-func clock(roll: int) -> ParkPersonClock:
-	return ParkPersonClock.new(_kind, roll, _play)
+## Whether they are one of `CHILDREN`.
+func is_a_child() -> bool:
+	return _who in CHILDREN
+
+func _is_at_the_swings() -> bool:
+	return _kind in [ParkPeople.Pose.CHILD_SWINGING, ParkPeople.Pose.CHILD_PUSHING]
+
+## A clock for this person, which is all of theirs that moves; `together` as `ParkPeople.Placed.together()` has it.
+func clock(roll: int, together := 0) -> ParkPersonClock:
+	return ParkPersonClock.new(_kind, roll, _play, together)
 
 # ------------------------------------------------------------------ at rest ---
 
@@ -151,11 +158,11 @@ func clock(roll: int) -> ParkPersonClock:
 ## (`AtlasLibrary.region()`), and `drawer` lays it.
 func draw_on(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, clock_now: ParkPersonClock,
 		coat: Color) -> void:
-	if _kind == ParkPeople.Pose.CHILD_ON_FOOT:
-		draw_on_foot(canvas, drawer, picture_of, WAY_BY_SECTOR.find(_way), STANDING_FRAME, coat, clock_now.look())
+	if _is_at_the_swings():
+		_draw_at_the_swings(canvas, drawer, picture_of, clock_now, coat)
 		return
 	if _kind == ParkPeople.Pose.SITTING:
-		draw_what_stays(canvas, drawer, picture_of)
+		draw_what_stays(canvas, drawer, picture_of, clock_now.pose())
 		if _way != SOUTH:
 			_draw_on_the_bench(canvas, drawer, picture_of, clock_now, coat)
 			return
@@ -180,11 +187,29 @@ func _draw_on_the_bench(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: C
 			ParkKit.head_at(_way, pose) + (BREATH if up else Vector2.ZERO) - MIDDLE_OF_A_HEAD)
 	_lay(canvas, drawer, picture_of, ParkKit.before_the_sitter(_way), -ParkKit.BENCH_GROUND)
 
-## Draws what is left where they were once they have got up: the bench, or the pail and the dug sand.
-func draw_what_stays(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable) -> void:
+## Draws who swings, over the seat and its chains, or who pushes.
+func _draw_at_the_swings(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, clock_now: ParkPersonClock,
+		coat: Color) -> void:
+	var pose := clock_now.pose()
+	var up := Vector2.ZERO
+	var ground := ParkSwing.PUSHER_GROUND
+	if _kind == ParkPeople.Pose.CHILD_SWINGING:
+		up = Playground.BEFORE_THE_FRAME
+		ground = ParkSwing.CHILD_GROUND
+		_lay(canvas, drawer, picture_of, ParkSwing.seat(pose), -ParkSwing.SEAT_GROUND - up)
+	_lay(canvas, drawer, picture_of, ParkSwing.coat(pose), -ground - up, coat)
+	_lay(canvas, drawer, picture_of, ParkSwing.trim(pose, _who), -ground - up)
+	_put(canvas, drawer, picture_of, "head_%s_%s_%s" % [_way, _who, clock_now.look()],
+			ParkSwing.head_at(pose) - MIDDLE_OF_A_HEAD - up)
+
+## Draws what is left where they were once they have got up: the bench, the seat of the swing as it hangs in `pose`, or the
+## pail and the dug sand.
+func draw_what_stays(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, pose: StringName) -> void:
 	match _kind:
 		ParkPeople.Pose.SITTING:
 			_lay(canvas, drawer, picture_of, ParkKit.bench(_way), -ParkKit.BENCH_GROUND)
+		ParkPeople.Pose.CHILD_SWINGING:
+			_lay(canvas, drawer, picture_of, ParkSwing.seat(pose), -ParkSwing.SEAT_GROUND - Playground.BEFORE_THE_FRAME)
 		ParkPeople.Pose.CHILD:
 			var ground: Vector2 = GROUND[_kind]
 			_put(canvas, drawer, picture_of, "child_%s_%s_left" % [_way, _play], -ground)
@@ -199,15 +224,19 @@ func cast_on(shadow: GroundShadow, pose: StringName) -> void:
 			_cast(shadow, _held(pose))
 		ParkPeople.Pose.CHILD:
 			_cast(shadow, "child_%s_%s" % [_way, _play])
-		ParkPeople.Pose.CHILD_ON_FOOT:
-			cast_on_foot(shadow, WAY_BY_SECTOR.find(_way), STANDING_FRAME)
+		ParkPeople.Pose.CHILD_SWINGING:
+			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.CHILD_SHADOW_GROUND - Playground.BEFORE_THE_FRAME)
+		ParkPeople.Pose.CHILD_PUSHING:
+			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.PUSHER_SHADOW_GROUND)
 
-## Casts onto `shadow` the shadow of what `draw_what_stays()` draws, which for somebody who stood is none.
-func cast_what_stays(shadow: GroundShadow) -> void:
+## Casts onto `shadow` the shadow of what `draw_what_stays()` draws in `pose`, which for somebody who stood is none.
+func cast_what_stays(shadow: GroundShadow, pose: StringName) -> void:
 	match _kind:
 		ParkPeople.Pose.SITTING:
 			shadow.cast_picture(ParkKit.shadow(_way, &""), -ParkKit.SHADOW_GROUND)
-		ParkPeople.Pose.STANDING, ParkPeople.Pose.CHILD_ON_FOOT:
+		ParkPeople.Pose.CHILD_SWINGING:
+			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.CHILD_SHADOW_GROUND - Playground.BEFORE_THE_FRAME)
+		ParkPeople.Pose.STANDING, ParkPeople.Pose.CHILD_PUSHING:
 			var none: Array[Rect2] = []
 			shadow.cast(none)
 		ParkPeople.Pose.CHILD:
@@ -235,15 +264,15 @@ static func walking_frame(ground: float) -> int:
 ## The frame of a child who has stopped, both feet together.
 const STANDING_FRAME := 1
 
-## Draws this child on foot, facing `sector` at `frame` of its walk, as `draw_on()` draws it at play; `eyes` is what its head does.
+## Draws this child on foot, facing `sector` at `frame` of its walk, as `draw_on()` draws it at play.
 func draw_on_foot(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, sector: int,
-		frame: int, coat: Color, eyes := ParkPersonClock.AHEAD) -> void:
+		frame: int, coat: Color) -> void:
 	var facing := WAY_BY_SECTOR[sector]
 	var pose := WALK[frame]
 	var head: Vector2 = HEAD_ON_FOOT_AT["%s_%s" % [facing, pose]]
 	_put(canvas, drawer, picture_of, "child_%s_%s_coat" % [facing, pose], -GROUND_ON_FOOT, coat)
 	_put(canvas, drawer, picture_of, "child_%s_%s_trim_%s" % [facing, pose, _who], -GROUND_ON_FOOT)
-	_put(canvas, drawer, picture_of, "head_%s_%s_%s" % [facing, _who, eyes],
+	_put(canvas, drawer, picture_of, "head_%s_%s_%s" % [facing, _who, ParkPersonClock.AHEAD],
 			head - MIDDLE_OF_A_HEAD)
 
 ## Casts onto `shadow` the long shadow of the child `draw_on_foot()` draws at the same `sector` and `frame`.

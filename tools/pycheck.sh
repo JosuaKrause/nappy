@@ -62,6 +62,9 @@ run uv run mypy
 run uv run python tools/test_codex_hooks.py
 run uv run python tools/test_resume_guard.py
 run uv run python tools/test_clip.py
+run uv run python tools/test_evidence_picture.py
+run uv run python tools/test_picture_metadata.py
+run uv run python tools/test_page_branch.py
 run uv run python tools/test_reference.py
 run uv run python tools/test_goatcounter.py
 run uv run python tools/test_agent_identity.py
@@ -73,7 +76,9 @@ run uv run python tools/test_mutation_run.py
 run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
 run uv run python tools/test_guess_the_sound.py
+run uv run python tools/test_ci_workflow.py
 run uv run python tools/test_cli_help.py
+run uv run python tools/test_bake_atlases.py
 run uv run python tools/test_machine_quiet.py
 run uv run python tools/test_lib_platform.py
 run uv run python tools/test_lib_machine_setup.py
@@ -86,6 +91,7 @@ run uv run python tools/test_migrate_queue.py
 run uv run python tools/test_convert_queue_edits.py
 run uv run python tools/test_release_notes.py
 run uv run python tools/test_release_tags.py
+run uv run python tools/test_rollup.py
 run uv run python tools/test_assemble_site.py
 run uv run python tools/test_inbox.py
 run uv run python tools/test_reddit.py
@@ -113,6 +119,13 @@ run uv run python tools/test_dead_code.py
 run uv run python tools/test_music_theory.py
 run uv run python tools/test_swap_street_picks.py
 run uv run python tools/test_render_models.py
+run uv run python tools/test_suites_table.py
+run uv run python tools/test_lib_game_crates.py
+run uv run python tools/test_lib_game_members.py
+run uv run python tools/test_game_contracts.py
+run uv run python tools/test_lib_old_game_calls.py
+run uv run python tools/test_page_files.py
+run uv run python tools/test_game_run.py
 
 if [[ $status -ne 0 ]]; then
     echo

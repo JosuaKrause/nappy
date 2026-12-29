@@ -57,6 +57,7 @@ func run(t: TestRunner) -> void:
 	_test_who_stands_moves_and_walks_on_as_they_would(t)
 	_test_held_and_let_go_in_turn_nobody_flickers(t)
 	_test_a_push_against_the_way_they_face_steps_back(t)
+	_test_somebody_nobody_saw_comes_back_facing_their_last_step(t)
 	await _test_a_walker_off_the_screen_is_not_drawn(t)
 	_rig.release_atlas()
 
@@ -453,6 +454,38 @@ func _test_a_push_against_the_way_they_face_steps_back(t: TestRunner) -> void:
 	t.check(_drawn_frame(look, agent) != there, "going on, they step")
 	look.advance(Vector2.LEFT * 6.0)
 	t.check(_drawn_frame(look, agent) == there, "and pushed back, they step back")
+	agent.free()
+
+## **Somebody nobody saw comes back facing the way they last stepped, unless they have been turned since**: off
+## the screen no stride is taken and a walker on their way has no facing worked out, so their last step is
+## what faces them; one who stands is worked out, since they may be turned to the road without a step.
+func _test_somebody_nobody_saw_comes_back_facing_their_last_step(t: TestRunner) -> void:
+	var agent := _walker(t, Vector2.RIGHT)
+	if agent == null:
+		return
+	var goes := agent.velocity()
+	var look := ViewRig.walker_look(agent)
+	look.picture(goes)
+	look.advance_unseen(Vector2.DOWN * 2.0)
+	look.goes_unseen()
+	_stop(agent)
+	var back := look.picture(agent.velocity())
+	t.check(back.x == 2 and back.z == WalkerFigure.STANDING,
+			"gone south and stopped unseen, they come back standing and facing south (%s)" % back)
+	look.advance_unseen(Vector2.DOWN * 2.0)
+	look.advance_unseen(Vector2.ZERO)
+	look.goes_unseen()
+	t.check(look.picture(Vector2.ZERO).x == 2, "and standing on, they keep facing it")
+	# Turned to the way they would go while they stand, as at a curb: no step says so.
+	var turned := _walker(t, Vector2.RIGHT)
+	if turned != null:
+		var facing_on := ViewRig.walker_look(turned)
+		facing_on.advance_unseen(Vector2.DOWN * 2.0)
+		facing_on.advance_unseen(Vector2.ZERO)
+		facing_on.goes_unseen()
+		t.check(facing_on.picture(Vector2.ZERO).x == 0,
+				"one turned east while standing unseen comes back facing east")
+		turned.free()
 	agent.free()
 
 ## A screen that shows the walkers or is far from them, as a case says.

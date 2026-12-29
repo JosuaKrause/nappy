@@ -16,6 +16,9 @@ extends RefCounted
 ##
 ## **`--no-telemetry` answers on every build.** It is a documented player-facing opt-out (see
 ## docs/TELEMETRY.md), not developer furniture, so `no_telemetry()` reads the ungated command line.
+## **So does the page's `?starttimes=1`**, with no `?debug=1` (`start_times_requested()`): it
+## changes nothing of how the game plays, only shows how long the page's start took, and `?debug=1`
+## beside it would draw the readout and change what is measured. It has no command-line form.
 ## `AutoScreenshot.from_config()` parses `--screenshot`, `--after`, `--walk`, `--smooth-walk`,
 ## `--flee`, `--press` and `--tap` itself, from the gated words this hands it.
 ##
@@ -221,7 +224,7 @@ static func _readout_from_query(query: String) -> bool:
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
 ## `meters_override()`, `charger_timing_override()`, `settings_asked()`, `step_rate()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
-## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
+## `frame_record_requested()`, `polygon_shadows_requested()`, `walking_trial_requested()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
 ## leaves only through the browser's download when the player taps its page button. Open on a debug
 ## build whatever the page says, and on a release page once `readout_requested()` holds, so a
@@ -242,7 +245,7 @@ static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 const _LIVE_DEBUG_QUERY_KEYS := [
 	"day", "invincible", "layers", "controls", "escape", "meters", "chargers", "daylength",
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
-	"polygonshadows", "steprate",
+	"polygonshadows", "steprate", "trial",
 ]
 
 ## **The settings a run may be started on in place of the game's own**, by name: the flag's own without its dashes and the
@@ -270,6 +273,11 @@ static func _web_debug_flag_used_in_query(query: String) -> bool:
 		if pair.size() >= 1 and _is_a_live_debug_name(pair[0]):
 			return true
 	return false
+
+## `?starttimes=1`: the page shows the seconds its start took (`StartTimes`). Read on every build,
+## from the page's address alone.
+func start_times_requested() -> bool:
+	return "starttimes=1" in _query.trim_prefix("?").split("&")
 
 ## `--no-telemetry`, the player-facing opt-out: read on every build. See the class doc.
 func no_telemetry() -> bool:
@@ -734,9 +742,9 @@ static func _escape_from_query(query: String) -> bool:
 	return false
 
 ## `--start-escape`'s own optional word — `stairwell:left`, `stairwell:right`, `lobby`, `basement`,
-## `floor:N` or `city` — so a rig or a person can start anywhere in the escape: the six part words
+## `floor:N` or `city` — so a rig or a person can start anywhere in the escape: the part words
 ## choose where in the building she starts, and `city` boots the escape's second section with no
-## building built. "" for a bare flag (her own door on the third floor) or none; mapping the word
+## building built. "" for a bare flag (her own door on the top floor) or none; mapping the word
 ## onto a building part's name is `main._escape_part_for()`'s. Read only right after
 ## `--start-escape`, and never a word that starts with `--`, so the next flag is not swallowed.
 func start_escape_at() -> String:
@@ -977,6 +985,20 @@ func frame_record_requested() -> bool:
 func polygon_shadows_requested() -> bool:
 	return _switch_given(active_args(), "--polygon-shadows", _query, "polygonshadows",
 			live_debug_requested())
+
+## `?trial=walking` in the open bundle, the page's alone: once the title is seen the game makes way for the walking people of
+## `trials/rust-and-typescript/`, timed in the page's own engine (`src/dev/walking_trial.gd`). Any other value is refused
+## with `push_warning`, and the page is the game.
+func walking_trial_requested() -> bool:
+	if not live_debug_requested():
+		return false
+	for parameter in _query.trim_prefix("?").split("&"):
+		var pair := parameter.split("=", true, 1)
+		if pair.size() == 2 and pair[0] == "trial":
+			if pair[1] == "walking":
+				return true
+			push_warning("?trial: '%s' is not walking, ignoring" % pair[1])
+	return false
 
 ## Whether an on/off switch was given, pure in its inputs the way `_ground_mode_for()` is: the
 ## command line's `flag`, or the page's `key=1` while the bundle is open, and only the value `1`

@@ -1,0 +1,27 @@
+--- a/replay.gd
++++ b/replay.gd
+@@ -14,6 +14,7 @@
+ var _builds := 0
+ var _full := 34
+ var _force := -1
++var _fixed := 0
+ var _digests := PackedInt64Array()
+ var _halo: ExcitementHalo
+ var _whole: Dictionary = {}
+@@ -33,6 +34,7 @@
+ 	_out = _asked("out", "")
+ 	_builds = int(_asked("builds", "0"))
+ 	_force = int(_asked("force", "-1"))
++	_fixed = int(_asked("fix", "0"))
+ 	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://pt/way-%s.json" % which))
+ 	_way = file["way"]
+ 	var scene: PackedScene = load("res://scenes/main.tscn")
+@@ -93,6 +95,8 @@
+ 		PT.fine = turn % 3 == 2
+ 		PT.kinds = turn % 3 == 1
+ 		PT.slot = (0 if cars == 0 else 3) + turn % 3 if cars == 0 or cars >= _full else 6
++	if _builds == 0 and _force < 0:
++		PT.variant = _fixed
+ 	if _builds == 0 and _asked("plain", "") != "":
+ 		PT.fine = false
+ 		PT.kinds = false

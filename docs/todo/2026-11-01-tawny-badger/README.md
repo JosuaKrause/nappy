@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tawny-badger — Day 8: the burnt shell answers her touch · filed 2026-11-01
 

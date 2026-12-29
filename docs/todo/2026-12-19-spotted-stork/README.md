@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # spotted-stork — Bins that fill and overflow as the city falls apart · filed 2026-12-19
 

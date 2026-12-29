@@ -4,7 +4,7 @@
 The questions, and which pull requests answer them, are worded once, in
 `.claude/skills/pr-review/references/architecture-questions.md`, and read from there: its section
 `## The questions` is a numbered list, one question per item. When the branch changes anything
-under `src/`, `tests/` or `tools/`, this fails unless the pull request's description has a heading
+under `src/`, `tests/`, `tools/` or `game/`, this fails unless the pull request's description has a heading
 `## Architecture questions` (any level) and under it, before the next heading of the same level or
 above, either
 
@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lib_ci
 from lib_ci import Change
 
-SCOPE = ("src", "tests", "tools")
+SCOPE = ("src", "tests", "tools", "game")
 QUESTIONS_FILE = lib_ci.ROOT / ".claude/skills/pr-review/references/architecture-questions.md"
 QUESTIONS_SECTION = "## The questions"
 SELF = "tools/ci_pr_questions.py"
@@ -178,7 +178,7 @@ def check(
     """The failures, and a line saying what passed it for the reviewer to read."""
     code = [change.path for change in changes if lib_ci.under(change.path, *SCOPE)]
     if not code:
-        return [], "the pull request changes nothing under src/, tests/ or tools/"
+        return [], "the pull request changes nothing under src/, tests/, tools/ or game/"
     if arrived is not None and pull.opened is not None and pull.opened < arrived:
         return [], f"the pull request was opened before {SELF} reached the base branch, so it answers nothing"
     failures, passed = check_answers(pull.description, asked)
@@ -199,7 +199,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="tools/ci_pr_questions.py",
         description=(
-            "Fails when the branch changes a file under src/, tests/ or tools/ since BASE and the pull request's"
+            "Fails when the branch changes a file under src/, tests/, tools/ or game/ since BASE and the pull request's"
             f" description, read now through the API, has no `## {HEADING}` heading answering every question in"
             " .claude/skills/pr-review/references/architecture-questions.md, nor the one-line form"
             f" `{ONE_LINE_FORM}` under it. A pull request opened before this check reached BASE is exempt."

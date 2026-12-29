@@ -31,6 +31,9 @@ A review agent's scratch checkout is made sparse with `tools/agent-setup.sh --de
 the same patterns, detached at `<ref>`, with no branch and no brief, so `agent-status.sh` never
 counts it as an agent. **committing** ("Branches") says how it is removed.
 
+The page of pictures' branch needs no worktree: `tools/page-branch.py` writes to it without a checkout.
+What a new evidence picture is, and which go there, is **session-captures**'.
+
 **Spawn from the main checkout, never from a worktree that has just been removed.** The harness
 resolves `HEAD` in the shell's current directory before it creates an agent's worktree, so a shell
 still standing in a deleted worktree fails every spawn; `cd` back to the repository's own folder

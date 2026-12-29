@@ -1,5 +1,5 @@
 priority: later
-fable-only: true
+after: 2026-12-25-sandy-bunny
 
 # gentle-finch — The caret, the home arrow and the edge badge's pointer become picture files · filed 2026-11-09
 
