@@ -341,6 +341,17 @@ fn a_run_of_the_old_game_goes_on_and_says_so() {
     assert_eq!(around.page.counts, ["nappy-run-resumed-day-5"]);
 }
 
+/// Another window can write this page's save while the old file is still on its way.
+#[test]
+fn a_save_that_came_while_the_old_file_was_asked_for_goes_before_it() {
+    let own = a_run(6, 2, false);
+    let mut around = Around::holding(&own, Walk::Nothing);
+    let old = OldFile::There(file_text(&a_run(5, 3, true), Walk::Nothing, "v0"));
+    let (found, _) = around.begin_with(false, Some(&old));
+    assert_eq!(found, own);
+    assert!(around.notes().is_empty(), "nothing is said of the old one");
+}
+
 #[test]
 fn a_save_of_this_page_that_is_none_is_said_and_counted() {
     let broken = FakeStore(vec![("save".to_owned(), "{\"format_ver".to_owned())]);

@@ -488,6 +488,18 @@ fn a_fault_of_the_store_is_counted_once_under_its_own_name() {
 }
 
 #[test]
+fn a_deletion_the_browser_did_not_keep_is_a_fault_as_a_write_is() {
+    let mut counter = VisitCounter::new(Gate::open());
+    let mut page = FakePage::default();
+    for kept in [true, false] {
+        let settled = Told::SaveDeletionSettled { operation: 1, kept };
+        counter.hear(&settled, Counted::default(), &mut page);
+        assert_eq!(page.counts.len(), usize::from(!kept));
+    }
+    assert_eq!(page.counts, ["nappy-fault-save-not-kept"]);
+}
+
+#[test]
 fn a_page_that_may_not_count_counts_no_fault_of_the_store() {
     let config = RunConfig::parse(&[], "", false, false, None, false);
     let candidate = BuildInfo {

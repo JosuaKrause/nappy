@@ -461,6 +461,7 @@ fn a_file_that_holds_no_run_this_game_reads_is_asked_for_again() {
         (&whole[..300], OldRun::Broken),
         ("", OldRun::Broken),
         ("{}", OldRun::Broken),
+        ("{\"format_version\":7}", OldRun::Broken),
         (earlier.as_str(), OldRun::OfAnotherFormat),
     ] {
         let mut store = FakeStore::default();
@@ -521,4 +522,10 @@ fn a_save_that_is_none_is_broken_and_one_of_another_format_is_not() {
         assert_eq!(save.is_broken(&store), is_broken);
     }
     assert!(!save.is_broken(&FakeStore::default()), "there is none");
+
+    // A day tried out leaves the save alone, whatever is in it.
+    let mut save = GameSave::new(&release());
+    save.configure(&config(&["--seed", "3"], "", true));
+    let store = FakeStore(vec![("save".to_owned(), whole[..300].to_owned())]);
+    assert!(!save.is_broken(&store));
 }

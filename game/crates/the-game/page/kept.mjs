@@ -182,7 +182,7 @@ try {
   await one.picture('5-the-day-again');
   holds('the same run goes on', (await one.save()).state.nerves === again.state.nerves);
   // The run's log lies beside the save, in pieces.
-  const LOGS = SAVE.replace('save', 'nappy-log-');
+  const LOGS = SAVE.replace(/save.*/, 'nappy-log-');
   const keys = await one.ask(`JSON.stringify(Object.keys(localStorage).filter((name) => !name.startsWith(${JSON.stringify(LOGS)})).sort())`);
   // Its own file is not there for the candidate's page, which leaves its mark; the release's is of another format.
   const names = [SAVE, EARLIER, ...(isPublished && SAVE.endsWith('-rc') ? [OLD_RUN] : [])];
