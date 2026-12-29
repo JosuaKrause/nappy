@@ -60,14 +60,9 @@ fn a_closed_gate_counts_nothing() {
     let build = base::BuildInfo {
         version: "v",
         commit: "c",
-        channel: base::BuildInfo::RELEASE,
+        channel: base::BuildInfo::RELEASE_CANDIDATE,
     };
-    let mut counter = VisitCounter::new(Gate::of(
-        base::THE_NEW_GAME_HAS_TAKEN_OVER,
-        &config,
-        &build,
-        true,
-    ));
+    let mut counter = VisitCounter::new(Gate::of(true, &config, &build, true));
     counter.hear(&Told::PosterTorn, Counted::default(), &mut page);
     assert!(page.counts.is_empty());
 }

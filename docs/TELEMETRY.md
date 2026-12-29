@@ -382,12 +382,11 @@ line: `VisitCounter` in `saves-and-counts` sends every name above with the same 
 names to the old game's answers. What differs is where it is switched on and one thing it adds:
 
 - **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
-  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`) once
-  the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`). The release candidate's page, one
-  built with no channel and every page before the switch load nothing, so neither their visit nor anything played on
-  them is counted.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`).
+  The release candidate's page and one built with no channel load nothing, so neither their visit nor anything played
+  on them is counted.
 - **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
-  build, which every page is that is not published, and nothing before the switch.
+  build, which every page is that is not published.
 - **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
   names:
 
@@ -543,8 +542,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
 - **Two kinds of line are its own, `page` and `fault`** (their rows stand under "The entry kinds"): what the page alone
   knows, and what the old game printed as an engine error or warning and played on after.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
-- **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
-  `?telemetry=1` is asked of it only from then on.
+- **The release candidate's page, and one built with no channel, logs without being asked**, since it is there to be
+  tried, and its link "Save the log" hands the log over as a file. The release's page logs nobody.
 
 The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
 

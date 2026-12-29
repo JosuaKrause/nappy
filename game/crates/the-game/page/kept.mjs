@@ -219,9 +219,9 @@ try {
   await refusing.walkOut(() => refusing.ask(`window.refused.some(([name, text]) => name === ${JSON.stringify(SAVE)} && JSON.parse(text).day_under_way)`));
   await refusing.picture('6-a-browser-that-keeps-nothing');
   holds('a browser that keeps nothing stops nobody', (await refusing.save()) === null);
-  // A page a player gets keeps no log once the new game has taken over; the released one counts it then.
+  // The released page keeps no log, and counts it.
   const refused = mayCount ? await refusing.ask('window.counted.filter((what) => what.path === "nappy-fault-save-not-kept").length') : (await log()).split('did not keep the save (').length - 1;
-  if (mayCount || fault.startsWith('nappy-rust-trial/')) holds('and that is said once', refused === 1, `${refused}`);
+  holds('and that is said once', refused === 1, `${refused}`);
 
   holds("the old game's save is as it was", (await one.oldFiles()) === oldBefore);
 

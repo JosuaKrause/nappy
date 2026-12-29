@@ -360,8 +360,8 @@ fn a_browser_that_refuses_to_keep_anything_costs_no_play() {
     assert!(asks_for_the_mode(&page));
 }
 
-/// **The old game's save lies in the same browser and is not ours before the switch.** A whole life of a run touches one name,
-/// its own, asks for no file of the old game's, and sends nobody a count.
+/// **The old game's save lies in the same browser and is no business of a page that is not
+/// published.** A whole life of a run touches one name, its own, asks for no file of the old game's, and sends nobody a count.
 #[test]
 fn a_whole_run_touches_nothing_but_its_own_save_and_counts_nothing() {
     let browser = Browser::default();
@@ -465,7 +465,7 @@ fn a_save_of_a_day_no_run_has_stops_no_page() {
     }
 }
 
-/// The same as it stands once the new game has taken over and may count.
+/// The same as the released page has it, which may count.
 pub(super) fn visit_counted(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     let config = RunConfig::parse(&[], "", false, false, None, false);

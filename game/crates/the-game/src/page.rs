@@ -261,7 +261,7 @@ impl Page {
             has_touch,
             most_px,
             is_a_first_look: !build.is_published(),
-            shows_figures: !build.is_published() || page.config.asks_for_the_readout(),
+            shows_figures: !build.is_the_release() || page.config.asks_for_the_readout(),
             shows_start_times: page.config.asks_for_start_times(),
         };
         (page, asks)
@@ -286,7 +286,7 @@ impl Page {
         self.taken_up = taken_up;
         self.log = RunLog::default();
         self.keeping = None;
-        if keeps_a_log(&self.config, true) {
+        if keeps_a_log(&self.config, &self.build, true) {
             // The shell's time is a file's name; the log's is the old game's.
             let mut stamp = (lent.time_of_day)();
             if let Some(at) = stamp.find('T') {
@@ -898,8 +898,8 @@ fn note(log: &mut RunLog, of_the_page: &mut Vec<String>, of_the_save: &mut RunTr
     log.take(of_the_save);
 }
 
-/// The screens, whose words say how she is steered and whose title says the version on a published page. A page tried
-/// out shows none, so that the title at `/rc/next/` reads as it did before the game had a version.
+/// The screens, whose words say how she is steered and whose title says the version on a published page. A page built
+/// with no channel shows none.
 fn front_of(config: &RunConfig, controls: &Controls, build: &BuildInfo) -> Front {
     let mut front = Front::new(config);
     if build.is_published() {

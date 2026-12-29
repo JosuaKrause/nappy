@@ -71,21 +71,22 @@ node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it an
 game asks by the plain names. The page takes the old game's flags as words of its address
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place; a place off the ground is
-none, and from the switch on a published page takes neither. `starttimes=1` shows the
+none, and a published page takes neither. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
 **What the page is built from is handed to the compiler**: the version in `NAPPY_BUILD`, the short commit in
 `NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the
 build. The version heads a log, and a whole commit handed in as either word is cut to its first seven characters. A
-page of either channel shows the version on its title, shows no line that calls it a first look, and has its links to
-the figures and the log only under `?debug=1`.
+page of either channel shows the version on its title and no line that calls it a first look. The candidate has the
+links "Save the figures" and "Save the log" under the picture, since it is there to be tried; the release has them only
+under `?debug=1`. Either channel is built only while `THE_NEW_GAME_HAS_TAKEN_OVER` (`crates/base/src/build_info.rs`) is set.
 
-The page is a debug build (from the switch on, every page but a published one): the number keys, `M` and
+The page built with no channel is a debug build, which a published one is not. On it the number keys, `M` and
 `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
 `?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view"). `?frame-trace=1` keeps the bare
 time between any two pictures while she walks, and the same link saves it in the record's place. `?force=cyclist,5` sends
 that row to her every five seconds, and `?pelican=1` draws every rider as the pelican.
-**A run is kept at the plain address alone**: any word behind the `?` makes it a day tried out, which neither reads nor writes the
-save.
+**There a run is kept at the plain address alone**: any word behind the `?` makes it a day tried out, which neither reads nor
+writes the save. A published page keeps its run whatever stands there, but for a word that `?debug=1` opens.
 
 `check` runs no browser. CI's job `page` builds both pages, holds the game's page to what
 `game/crates/the-game/page/try.mjs` says (run it as `look.mjs` above, with `--browser`), runs `kept.mjs` on it and
