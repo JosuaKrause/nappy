@@ -11,6 +11,8 @@ pub enum Manner {
     None,
     Walk,
     Back,
+    /// On along it, once she has taken the turn into it.
+    Turn,
 }
 
 /// **One of the four screen steps and a manner**, which is which arrow says it. A value: it is read from a watcher
@@ -23,6 +25,8 @@ pub enum Manner {
 pub struct Way {
     manner: Manner,
     direction: Cell,
+    /// The step she comes to the turn by; zero for a way with no turn.
+    came: Cell,
 }
 
 impl Way {
@@ -30,6 +34,7 @@ impl Way {
     pub const NONE: Self = Self {
         manner: Manner::None,
         direction: Cell::ZERO,
+        came: Cell::ZERO,
     };
 
     /// A way she walks on.
@@ -42,11 +47,24 @@ impl Way {
         Self::of(Manner::Back, direction)
     }
 
+    /// The way on past a turn she comes to by `came`. No turn is one that goes on straight or back.
+    pub fn turn(came: Cell, direction: Cell) -> Self {
+        let is_a_turn = is_a_step(came) && (came.x == 0) != (direction.x == 0);
+        match Self::of(Manner::Turn, direction) {
+            way if is_a_turn && !way.is_none() => Self { came, ..way },
+            _ => Self::NONE,
+        }
+    }
+
     fn of(manner: Manner, direction: Cell) -> Self {
-        if ![Cell::UP, Cell::DOWN, Cell::LEFT, Cell::RIGHT].contains(&direction) {
+        if !is_a_step(direction) {
             return Self::NONE;
         }
-        Self { manner, direction }
+        Self {
+            manner,
+            direction,
+            came: Cell::ZERO,
+        }
     }
 
     /// Whether the thought names no way.
@@ -58,10 +76,19 @@ impl Way {
         self.manner
     }
 
+    /// The step she comes to the turn by; zero for a way with no turn.
+    pub fn came(self) -> Cell {
+        self.came
+    }
+
     /// The screen step the way takes; zero for none.
     pub fn direction(self) -> Cell {
         self.direction
     }
+}
+
+fn is_a_step(step: Cell) -> bool {
+    [Cell::UP, Cell::DOWN, Cell::LEFT, Cell::RIGHT].contains(&step)
 }
 
 #[cfg(test)]

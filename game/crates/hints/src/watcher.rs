@@ -3,11 +3,12 @@
 //! Replaces `src/player/hints/hint_watcher.gd`.
 
 use crate::{
-    Around, HintKind, frame::HintFrame, nearest_crossing::NearestCrossing, pictures::Subject,
-    seen::SeenThings, way::Way,
+    Around, HintKind, frame::HintFrame, nearest_crossing::NearestCrossing, seen::SeenThings,
+    way::Way,
 };
-use base::{Cell, tuning};
+use base::tuning;
 use facts::EventId;
+use rows::EventDef;
 use std::borrow::Cow;
 
 /// What a watcher is handed with each question: the game of this step, what she has seen (which more than one hint
@@ -39,9 +40,8 @@ pub(crate) trait Watcher {
     /// It won and goes up: it may disarm, and the way it stated this step is the one that stands.
     fn shown(&mut self, ask: &mut Ask<'_, '_>);
 
-    /// The very thing this hint is about now; `None` where it has no such thing, and its picture is then the one it
-    /// always has.
-    fn subject(&self) -> Option<Subject> {
+    /// The row of the thing she has seen that this hint is about now; `None` for a hint whose sign is always the same.
+    fn seen_row(&self) -> Option<&EventDef> {
         None
     }
 
@@ -49,11 +49,6 @@ pub(crate) trait Watcher {
     /// world and never from the way she faces.
     fn way(&self, _ask: &Ask<'_, '_>) -> Way {
         Way::NONE
-    }
-
-    /// The step across the street a crosswalk picture shows, a picture's fact and no arrow's.
-    fn across_the_street(&self) -> Cell {
-        Cell::ZERO
     }
 
     /// Whether the hint shows every time its moment comes, rather than a few times.

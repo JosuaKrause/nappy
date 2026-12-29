@@ -214,11 +214,12 @@ func _test_city_edge_also_holds_its_own_page(t: TestRunner) -> void:
 ## The UI's pictures are the table's whole `ui/` family, swept by name rather than by each node's
 ## private constant: a picture a node draws is baked under `ui/` on the `ui` page or it is a bug, and
 ## a new one is covered without a line here. The mode button, whose symbol picks its picture, is also
-## asked for each symbol, since `icon` is what it hands to the engine.
+## asked for each symbol, since `icon` is what it hands to the engine. The street signs of the thought
+## bubbles are under `ui/` too and the game in Rust's alone, on a page of their own that no node here draws.
 func _test_every_ui_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = []
 	for name in BakedRegions.names():
-		if String(name).begins_with("ui/"):
+		if String(name).begins_with("ui/") and AtlasTable.baked().group_of(name) != &"street_signs":
 			names.append(name)
 	_check_regions(t, names, &"ui", "the UI")
 	var atlas := AtlasLibrary.new()

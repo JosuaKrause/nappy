@@ -6,14 +6,13 @@ use crate::{
     HintKind,
     far_sidewalk::{HerPlace, her_place},
     frame::HintFrame,
-    pictures::Subject,
     seen::{SeenThing, is_behind, is_in_sight, is_still_to_cross_for},
     watcher::{Ask, Watcher},
     way::Way,
 };
 use base::Vec2;
 use facts::EventId;
-use rows::seen_case;
+use rows::{EventDef, seen_case};
 use std::{borrow::Cow, rc::Rc};
 
 /// The most shows a thing's own row gets in a run.
@@ -79,11 +78,8 @@ impl Watcher for SeenThingWatcher {
         *self = Self::default();
     }
 
-    /// The thing the thought is about, as its thought picture shows it.
-    fn subject(&self) -> Option<Subject> {
-        self.candidate
-            .as_ref()
-            .map(|thing| Subject::Thought(thing.row.picture()))
+    fn seen_row(&self) -> Option<&EventDef> {
+        self.candidate.as_ref().map(|thing| &*thing.row)
     }
 
     fn about(&self) -> &'static str {

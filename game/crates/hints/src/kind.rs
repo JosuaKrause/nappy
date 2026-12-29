@@ -2,11 +2,12 @@
 //!
 //! Replaces `src/player/hints/hint_kind.gd`.
 
-/// **The thought-bubble hints.** Which in-game picture each one holds is [`crate::pictures`]'s.
+/// **The thought-bubble hints.** Which sign each one shows is [`crate::pictures`]'s.
 ///
 /// `WalkWide` is a thing to avoid that she has just seen. `HeadHome` is the walk home once the baby sleeps.
-/// Two pairs share a picture: the wrong way on day 1 and the way to the park both show the park tree, the thing
-/// she is headed for, and using the crosswalk and crossing the street both show the crosswalk's stripes.
+/// Three pairs share a sign: the wrong way on day 1 and the way to the park both show the park, the thing she is
+/// headed for, using the crosswalk and crossing the street both show the crosswalk, and turning back and turning here
+/// both show a shut street.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HintKind {
     BackToRoute,

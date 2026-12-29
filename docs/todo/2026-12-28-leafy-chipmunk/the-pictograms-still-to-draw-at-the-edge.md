@@ -3,7 +3,7 @@
 **What the player gets:** in the badge at the screen's edge, a pictogram of whatever is coming, and never the game's own
 picture of it.
 
-**The fire truck and the robber have theirs, approved.** Everything else the badge announces before it is in the picture
+**The fire truck and the robber have theirs, approved and in the game**, white in the dark round. Everything else the badge announces before it is in the picture
 needs one:
 
 | What comes | A symbol it may have |
@@ -19,12 +19,12 @@ The right column is **proposed, not asked for**, and so is a hat of his own for 
 the evidence of pull request #3058 and is checked against the rows that announce their coming (`docs/EVENTS.md`, "What
 telegraphs") before the first is drawn.
 
-**How they are drawn:** by the rules of [the-bubbles-drawn-anew.md](the-bubbles-drawn-anew.md), "Where a symbol comes from"
+**How they are drawn:** by the rules of [the-loud-vans-sign.md](the-loud-vans-sign.md), "Where a symbol comes from"
 above all: a reference is used and nothing is guessed. Each is white, for the badge's dark round, leaves room to
 its rim, and is judged small and blurred too. An approved symbol is taken as it is.
 
-**Then they go into the game** in place of the pictures the badge shows until then, after the switch to the game in Rust and after the item
-that puts the approved ones there.
+**Then they go into the game** in place of the pictures the badge shows until then, the game's own, dark on the dark round and hard to read beside the two white ones: one
+line each in `pictogram_of()` (`game/crates/screens/src/badges.rs`).
 
 ## What the player said of it
 
