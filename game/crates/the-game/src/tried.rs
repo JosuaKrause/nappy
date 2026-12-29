@@ -53,6 +53,8 @@ fn cut(sheets: &mut BTreeMap<String, Vec<String>>) {
         }
         sheets.insert(page.clone(), taken);
     }
+    // As the bake does: a page of which nothing is left is gone.
+    sheets.retain(|_, names| !names.is_empty());
 }
 
 /// The page's table over the pictures the bake last measured, each on the sheet the bake lays it on; what the bake puts

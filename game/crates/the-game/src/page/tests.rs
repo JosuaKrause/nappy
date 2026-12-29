@@ -6,7 +6,7 @@ use super::*;
 use crate::tried::{sheets, table, without};
 use base::Vec2;
 use paint::card::{CardTarget, CardTexture, QUAD_BYTES};
-use ports::{FakePage, Key, Pointer};
+use ports::{FakeChance, FakePage, Key, Pointer};
 use shell::{
     Asks, DaySheets, Fault, Figures, Game, Kept, KeptStore, Loading, OldFiles, Surface, Turn,
 };
@@ -19,6 +19,7 @@ mod escape;
 mod kept;
 mod log;
 mod meters;
+mod own_city;
 mod screens;
 mod signs;
 mod sittings;
@@ -143,6 +144,7 @@ struct Desk {
     query: String,
     browser: Browser,
     store: KeptStore<Browser>,
+    chance: FakeChance,
     old_files: OldFiles,
     /// The old game's files the page has asked for, and those of them it has not been handed yet.
     asked_for: Vec<String>,
@@ -160,6 +162,9 @@ struct Desk {
     asked: Cell<f64>,
     card: FakeCard,
 }
+
+/// The city of a run whose address names none, where a test does not say another.
+const CITY: u32 = 4242;
 
 /// What the page knows before there is a game.
 fn start(table: String, query: &str, has_touch: bool) -> Start {
@@ -225,6 +230,7 @@ impl Desk {
             query: start.query.clone(),
             store: KeptStore::new(browser.clone(), is_a_trial),
             browser,
+            chance: FakeChance { comes_to: CITY },
             old_files: OldFiles::default(),
             asked_for: Vec::new(),
             coming: Vec::new(),
@@ -289,6 +295,7 @@ impl Desk {
             fit: &self.fit,
             query: &self.query,
             store: &mut self.store,
+            chance: &mut self.chance,
             settled: &settled,
             fault: &self.fault,
             sheets: &mut self.sheets,
@@ -858,19 +865,6 @@ fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
     );
 }
 
-/// The man who shouts round the first corner is in the first picture, and his sheet is asked for while the city is made
-/// rather than when it stands.
-#[test]
-fn whoever_any_days_streets_have_is_fetched_before_there_is_a_city() {
-    let (mut page, mut desk) = Desk::open("", WIDE, false);
-    desk.show(&mut page, 0, 0.0, &[]);
-    assert!(matches!(page.stage, Some(Stage::Told)));
-    for figure in ["shouter", "sweeper", "dog-walker"] {
-        let sheet = sheet_of(&page, &a_picture_of(figure));
-        assert!(desk.sheets_needed(&page).contains(&sheet), "{figure}");
-    }
-}
-
 #[test]
 fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     let (page, asks) = Page::of(&Start {
@@ -890,10 +884,9 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     assert!(asks.has_touch && asks.shows_figures && !asks.build.is_empty());
     assert!(!asks.shows_start_times);
     assert_eq!(asks.most_px, Some(2.0));
-    assert_eq!(page.seed, 77);
     assert!(page.controls.now().is_a_joystick && !page.controls.now().is_left_handed);
 
-    let (page, asks) = Page::of(&Start {
+    let (_, asks) = Page::of(&Start {
         query: "?starttimes=1".to_owned(),
         has_touch: true,
         texts: vec![table()],
@@ -901,7 +894,6 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     });
     assert_eq!((asks.has_touch, asks.most_px), (true, None));
     assert!(asks.shows_start_times);
-    assert_eq!(page.seed, SEED);
     // Whose run it is, is known in the first picture.
     let query = "seed=77&parent=father";
     let (mut page, mut desk) = Desk::open_at(table(), query, WIDE, false);

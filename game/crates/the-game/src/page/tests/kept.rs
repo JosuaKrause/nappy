@@ -17,7 +17,7 @@ pub(super) fn closed_with(run: &RunState, walk: Walk) -> Browser {
 
 pub(super) fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
     let mut run = RunState::new();
-    run.start_run(SEED);
+    run.start_run(i64::from(CITY));
     run.header_mut().set_day(day);
     run.header_mut().set_nerves(nerves);
     run.restore_mode(is_hard);
@@ -69,7 +69,7 @@ pub(super) fn walks_out(page: &mut Page, desk: &mut Desk) {
 }
 
 /// The day is lost before a car, up to its evening's screen.
-fn loses(page: &mut Page, desk: &mut Desk) {
+pub(super) fn loses(page: &mut Page, desk: &mut Desk) {
     before_a_car(play_in(page), 2.0);
     desk.until(page, 300, |page| page.front.stands() == Stands::Summary);
 }

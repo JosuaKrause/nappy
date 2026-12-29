@@ -26,13 +26,10 @@ use the_run_log::{Keeping, keeps_a_log};
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
 pub const FILES: [&str; 1] = ["pictures.txt"];
-/// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it. The
-/// switch draws one, among its other steps: docs/todo/2026-12-25-sandy-bunny/the-new-game-takes-the-old-ones-place.md.
-const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
 /// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 10] = [
+const FIRST_SHEETS: [&str; 9] = [
     "ground",
     "house_fronts",
     "street_kit",
@@ -42,12 +39,23 @@ const FIRST_SHEETS: [&str; 10] = [
     "moving_rooms",
     "ui",
     "letters",
-    // Who any day's streets have on foot: the old man who shouts, the man with the leaf blower and whoever walks a dog.
-    "men",
 ];
 
-/// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge.
-const LATER_SHEETS: [&str; 5] = ["buildings", "park", "decoration", "garbage", "city_edge"];
+/// The rest of what a city is drawn from and of who any day's streets have on foot (the man who shouts, the man with the
+/// leaf blower and whoever walks a dog), fetched once she walks and before she comes to one of them, to a park or to the
+/// city's edge. Where one is in the first picture already, that picture asks for it.
+const LATER_SHEETS: [&str; 10] = [
+    "buildings",
+    "park",
+    "in_parks",
+    "decoration",
+    "garbage",
+    "city_edge",
+    "ground_at_the_edge",
+    "men_shouters",
+    "men_sweepers",
+    "men_with_dogs",
+];
 /// How many pictures lie between two looks at what the live events will need.
 const PICTURES_BETWEEN_LOOKS: u64 = 15;
 
@@ -98,7 +106,6 @@ enum Anew {
 pub struct Page {
     config: RunConfig,
     made: Rc<Made>,
-    seed: i64,
     /// What is there again after the page was closed.
     kept: KeptRun,
     /// The run, from its beginning until there is a city to play it in, and its log.
@@ -198,16 +205,11 @@ impl Page {
         let word = config.controls_word();
         controls.set_mode(controls::from_word(word), controls::side_from_word(word));
         let most_px = controls::dpr_cap(&config);
-        let seed = match config.seed_override() {
-            0 => SEED,
-            asked => asked,
-        };
         let named = build.text();
         let gate = Gate::of(has_taken_over, &config, &build, true);
         let page = Self {
             front: front_of(&config, &controls, &build),
             debug: DebugView::new(&config, &named, names_the_readout(&start.query)),
-            seed,
             // Who it is comes with the run, in the first picture.
             parent: "mother",
             comers: None,
@@ -249,7 +251,13 @@ impl Page {
 
     /// The run this start plays: the one that was saved, the one `old_save` holds, or a new one.
     fn begin_a_run(&mut self, old_save: Option<&str>, lent: &mut Lent<'_>) {
-        let begins = (self.seed, &self.config);
+        // Each new run has a city of its own, but where the address names one (`?seed=`). A run that is there again has
+        // its own seed in its save, and this one goes unused.
+        let seed = match self.config.seed_override() {
+            0 => i64::from(lent.chance.draw()),
+            named => named,
+        };
+        let begins = (seed, &self.config);
         let has_broken = std::mem::take(&mut self.has_broken);
         let (run, taken_up) = self.kept.begin(
             begins,
@@ -929,7 +937,8 @@ impl shell::Game for Page {
             }
             Some(Stage::Asking(_) | Stage::Told) | None => self.run.as_ref(),
         };
-        let seed = run.map_or(self.seed, |run| run.header().run_seed());
+        let named = self.config.seed_override();
+        let seed = run.map_or(named, |run| run.header().run_seed());
         self.debug.file(seed, time_of_day)
     }
 

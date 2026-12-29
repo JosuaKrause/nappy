@@ -10,7 +10,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePage } from './serve.mjs';
+import { everyRunDraws, servePage } from './serve.mjs';
 
 // The steps of the game, thirty to a second (game/crates/shell, STEPS_A_SECOND), which --game-time counts.
 const STEPS_A_SECOND = 30;
@@ -18,7 +18,8 @@ const STEPS_A_SECOND = 30;
 const USAGE = `usage: node look.mjs --browser CHROME [options]
 
   --page FOLDER        the built page; game/target/page/game where it is left out
-  --query WORDS        what stands behind ? in the address: "daylight=0.1&at=700,1000". With starttimes=1 the line of the
+  --query WORDS        what stands behind ? in the address: "daylight=0.1&at=700,1000"; without a seed= in it the city is
+                       4242, so that two pictures are of one place. With starttimes=1 the line of the
                        start's seconds is held to what it owes: there before she walks, gone after, its file printed
   --size WIDTHxHEIGHT  the window in px of the page; 1280x720 where it is left out
   --ratio NUMBER       px of the picture for each px of the page; 1 where it is left out
@@ -66,6 +67,7 @@ const walk = (asked.walk ?? '').split(',').filter(Boolean).map((one) => {
   return (named === 'Stand' || keys.every((key) => /^(Arrow(Left|Right|Up|Down)|ShiftLeft)$/.test(key))) && Number(ms) > 0 ? { keys: named === 'Stand' ? [] : keys, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
 });
 
+const CITY = 4242;
 const page = asked.page ?? join(dirname(fileURLToPath(import.meta.url)), '../../../target/page/game');
 let sent = 0;
 const server = await servePage(page, { onSent: (bytes) => { sent += bytes; } });
@@ -148,6 +150,7 @@ try {
   }
   const from = Date.now();
   const told = [];
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: everyRunDraws(CITY) });
   await send('Page.navigate', { url: `${server.address}/?${asked.query ?? ''}` });
   for (;;) {
     const now = await ask(says).catch(() => null);

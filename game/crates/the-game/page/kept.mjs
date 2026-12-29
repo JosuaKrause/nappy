@@ -13,7 +13,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePage } from './serve.mjs';
+import { everyRunDraws, servePage } from './serve.mjs';
 
 const USAGE = `usage: node kept.mjs [--help|-h] --browser CHROME [--pictures FOLDER]
 
@@ -34,6 +34,8 @@ const [oldDatabase] = JSON.parse(await readFile(join(root, 'recordings/shell/old
 const server = await servePage(page);
 const here = server.address;
 
+// The city each new run of it draws.
+const CITY = 4242;
 const SAVE = 'nappy-rust-trial/save';
 const EARLIER = 'nappy-rust/save';
 // A page built as the release candidate keeps a save of its own, under this name in place of the other.
@@ -86,7 +88,7 @@ try {
     await send('Network.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
     // A counter that is there, so that a page which counted would be heard.
-    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.counted = []; window.goatcounter = { count: (what) => window.counted.push(what) };${script ?? ''}` });
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.counted = []; window.goatcounter = { count: (what) => window.counted.push(what) };${everyRunDraws(CITY)}${script ?? ''}` });
     const press = async (key) => {
       const named = { key: key === 'Space' ? ' ' : key, code: key };
       await send('Input.dispatchKeyEvent', { type: 'keyDown', ...named });
