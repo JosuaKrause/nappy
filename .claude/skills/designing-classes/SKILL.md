@@ -5,6 +5,9 @@ description: How a class and its collaborators are shaped — the player's princ
 
 # Designing classes
 
+This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
+still ships and gets nothing new.
+
 - **A layer depends only on the layers below it**: the contracts in their order, the parts, the root.
 - **A lower layer tells a higher one what happened by a value on a list or one it returns**, never by calling it.
 - **A component is handed what it depends on**, never fetching it from a static or a global, so a test hands it a fake.
@@ -48,6 +51,7 @@ olive-ferret). A break that has to stand is the exception, and it is held in two
 pull request that adds it: listed in `tools/lib_game_crates.py` with its reason, and declared in this
 section with the same reason. The declaration here is held by the review, through
 **pr-review**'s architecture questions, and no check fails a break that is listed but not declared.
+`src/`'s layers, and the breaks it lists, are in `tools/layer_map.py`, held by `tools/check_layers.py`.
 
 **The map lookup stays with the city maps** (inbox #904 in freckled-moose), in `facts`, and a
 record the map holds goes there as it appears. A fix lands in the shared mechanism rather than a branch
@@ -84,6 +88,9 @@ game's code for this rule, the compiler does here**: a read that a conversion of
 compile, so no search for the field's old name is shown (inbox #1385 in silver-tapir), and every receiver has a type and
 every line is typed (inbox #1268 and #1280 in olive-ferret). In `src/`, **godot** has those rules, a conversion shows
 that search in its pull request, and a property is used only inside its own class (inbox #1173 in gray-dolphin).
+There `tools/check_field_reads.py` fails a new read of another class's field, but a read that only moved passes
+it (inbox #1350 in grassy-trout): its reader file renamed, code moved into a new file with no more uses of the
+field, or an inner class lifted into a file of its own, whose diff review reads for a new reader.
 
 **The shape a design takes in Rust**:
 
@@ -173,6 +180,10 @@ that proposes it, and says so where the player's words name nothing on the point
 - **Which members "Fields are not API" covers**, a reading of inbox #1173 in gray-dolphin.
 - **New code reads no field across objects, and a touched read moves behind a method**
   (inbox #1173 in gray-dolphin).
+- **Which moves count as a read that only moved** (a reader file renamed, a new file with no more
+  uses, an inner class lifted out), the planning agent's proposal (minty-quail-breezy-bison). That
+  such a read passes the field-read check and the list gains its lines is the player's
+  (inbox #1350 in grassy-trout).
 - **A design where a fake has nothing to be handed to is wrong** (inbox #1156 in gray-dolphin).
 - **What no caller would miss goes** (inbox #1156 in gray-dolphin).
 - **"The shape a design takes in Rust"**: the plan of the move to Rust and the builder's reading of it.

@@ -5,6 +5,8 @@ description: Rules for the city — the lattice and what may change about it, ti
 
 # The city
 
+This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
+still ships and gets nothing new.
 A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**
@@ -232,7 +234,7 @@ point somewhere** — a scheduler decision, not a change to what a closure is.
 
 `city-making/src/street_kinds.rs` decides *where* (`CityMap::main_road_corridor()`,
 `CityMap::precinct_stretches()`); `tuning::PRECINCT_BLOCKS`, `CrowdLanes::PRECINCT_BUSYNESS`,
-`PRECINCT_WEIGHT` (`street-judge/src/row_ground.rs`) and `HerGround`'s `QUIETS_*` family
+`PRECINCT_WEIGHT` (`street-judge/src/row_ground.rs`) and `GroundForTheBaby`'s `QUIETS_*` family
 (`ports/src/her.rs`) decide *what it means*.
 
 **Every place that reads it has to agree, and the failure mode of each is silent:**
@@ -240,7 +242,7 @@ point somewhere** — a scheduler decision, not a change to what a closure is.
 - `CityMap::street_kind_at()` — what kind of street a stretch is
 - `city-dressing/src/ground.rs` — what it looks like
 - `CrowdLanes::busyness_for()` + `walkable_offsets()` — who walks and drives there
-- `HerGround::of_the_city()` — what the ground does to the meter
+- `GroundForTheBaby::of_the_city()` — what the ground does to the meter
 - `TrafficSignals::has_lights()` — whether its junctions have lights standing on them, a fact about
   the street. Whether a light decides a junction now is `is_signalled()`, the traffic's question,
   false with the power off (the **crowd-traffic** skill, "The traffic fairness contract")
@@ -248,6 +250,6 @@ point somewhere** — a scheduler decision, not a change to what a closure is.
 **There is one main road and there are two precincts, and that is the design rather than a
 parameter**; which corridor is the main road is read off the map, never computed per axis. **The
 ground is a rate, not a category**: calm, precinct, ordinary street, alley and main road each
-multiply the excitement decay (`HerGround::of_the_city()`), so choosing a route is choosing a
+multiply the excitement decay (`GroundForTheBaby::of_the_city()`), so choosing a route is choosing a
 recovery rate. The traps of both, and how the multipliers are re-derived when the walking decay
 moves, are `references/street-kinds-and-ground.md`.

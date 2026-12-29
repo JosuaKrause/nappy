@@ -81,7 +81,10 @@ re-derive repetition arithmetic for a whole-scene renderer that never repeats a 
 
 A new picture also needs a line in `assets/atlases/membership.json` naming its group — `members`
 if both bakes draw it, `members_png`/`members_svg` if only one does — or nothing can draw it: a name
-the pages do not hold draws nothing and is said in the run log (`paint::Pictures::find()`).
+the pages do not hold draws nothing. For most things the run log says so (`no sheet has the picture ...`);
+**for an event's picture it does not**: `every_picture_the_tables_name_is_on_a_sheet()`
+(`game/crates/picture-tables/tests/pictures_of_the_catalogue.rs`) fails for a name the rows or the tables hold,
+and a name written into a look of `event-looks` has no such check.
 
 Commit each finished image promptly after visual review and validation. Do not wait for the whole
 family. Keep inseparable body/trim layers together so a

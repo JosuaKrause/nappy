@@ -1,8 +1,8 @@
 # Street kinds and what the ground does to the meter
 
 Read this before changing how many main roads or precincts a city has, how the main road is found,
-or any of `HerGround`'s `QUIETS_*` constants (`game/crates/ports/src/her.rs`). The list of every place that reads the
-street hierarchy is in `SKILL.md`, "The street hierarchy".
+or any of `GroundForTheBaby`'s `QUIETS_*` constants (`game/crates/ports/src/her.rs`). The list of every place
+that reads the street hierarchy is in `SKILL.md`, "The street hierarchy".
 
 ## One main road, two precincts
 

@@ -5,6 +5,8 @@ description: Rules for the run log — the one invariant it must never break, wh
 
 # Telemetry
 
+This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
+still ships and gets nothing new.
 A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**
@@ -55,8 +57,9 @@ it cannot draw.
 
 A maker is always handed a trace and only adds to it; a caller with no log drops the lines. The log
 is lent shared borrows of the walk, so it sets nothing: `the-run-log/src/tests.rs` holds that what it
-is lent is the same after a logged walk, to the bit. **No test walks the whole game twice, with the
-log and without.**
+is lent is the same after a logged walk, to the bit. `the-game/src/run_log/tests.rs` walks a stretch of a real
+day with the log open and again without (`a_day_with_the_log_open_is_the_day_without()`), and every step of the
+two has to be the same. **No test does so over a whole day, or for the other days.**
 
 ## Per-frame checks go in the observer
 

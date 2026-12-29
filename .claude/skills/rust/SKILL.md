@@ -42,8 +42,9 @@ of a crate's `lib.rs` says what it holds.
   named, in its code or in its tests, it is written and tested while every other part is empty, and a wrong
   dependency does not pass the check (inbox #2897 in calm-ibis).
 - **What a part needs of another part, it asks of a contract**: a finished value in `facts`, a trait with a
-  fake in `ports`, a function or a number in `base`. Where none meets it, the contract is what changes: a
-  copy in the part is a second place that decides the same thing.
+  fake in `ports`, a function or a number in `base`. Where none meets it, the contract is what changes, never
+  the part: a copy in the part is a second place that decides the same thing. `game/README.md` says who adds a
+  head and who changes one; a brief that does not name the contract is asked about first.
 - **A crate from outside belongs to one crate**: `libm` and `indexmap` to `base`, the browser's to `shell`. A
   part reaches them through that one, and no other crate from outside comes in.
 - **A field is `pub` only on a plain value**, a struct that derives `Clone` and has every field open, since
@@ -76,7 +77,7 @@ everybody.
 - **`Rc<RefCell<T>>` stands in the shell only**, where the browser calls back: elsewhere it moves the
   compiler's check to the moment of play, where a second borrow stops the page. The player allows boxes as the
   way out where ownership is awkward (inbox #2897 in calm-ibis), so one that is needed in the simulation is
-  asked about, and no design is bent for days to avoid it.
+  asked of whoever wrote the brief, and no design is bent for days to avoid it.
 
 ## Numbers, order and texts
 

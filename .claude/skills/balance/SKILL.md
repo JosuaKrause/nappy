@@ -5,6 +5,8 @@ description: Rules for changing any balance or density number — event density,
 
 # Balance
 
+This is about the game in Rust; the old game in `src/` keeps these rules under its own names,
+still ships and gets nothing new.
 A path below that begins with a crate's name is under `game/crates/`.
 
 **The rules not to miss:**
@@ -25,7 +27,8 @@ reader. A number two or more files read, or that a function or constant of `base
 in `tuning` (`base/src/tuning.rs`), which every part may name, a part naming no other part. A number exactly one
 file reads is a `const` in that file (`REQUISITION_CHANCE` in `city-making/src/arcs.rs`,
 `SEAL_THINNING_FRACTION` in `seals/src/plan.rs`), so a test read never makes it shared; a number only tests read
-stays in `tuning`. Use `rg "\bNAME\b" game/crates` to find where one lives.
+goes, or is a `const` of the test (**writing-tests**, "In Rust"). Use `rg "\bNAME\b" game/crates` to find
+where one lives.
 
 **Expect tests to push back.** Several encode *relationships*, not values — traffic noise must stay
 under the walking decay; a fast mover must telegraph across its whole radius. If a test fails,

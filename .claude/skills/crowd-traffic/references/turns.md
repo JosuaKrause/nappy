@@ -23,7 +23,8 @@ between the two curbs, with a wider one before and after it that takes the car f
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
-**An event car that turns a corner takes an arc of the same kind** (`an-event/src/that_drive_or_leave/way_on.rs`, through `CarTurn::into_an_arm()`),
+**An event car that turns a corner takes an arc of the same kind** (`an-event/src/that_drive_or_leave/way_on.rs`,
+through `ports::Turns`, which `Lays::into_an_arm()` in `crowd/src/cars/turn.rs` answers),
 driven as a few straight pieces. **The arc is laid for the vehicle it is handed**, since the turn over the far lane waits until
 its tail is off the curb: a crowd car hands its own ground, an event's the size all of them turn at until each has its real
 one (`vehicle_footprint::EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. **One longer than a road is
@@ -53,7 +54,7 @@ The shape of it is easy to get wrong:
   arcs (`CarTurn`'s `lay_it_between_the_curbs()`): over on a wide circle, round the middle of the road on a tight one, out on a wide
   one. **No turn is let over a curb, so give none an exemption, and none may need the car to have done something first**: a turn
   that needs road to come over in before it leaves a car that stopped at a barrier standing there for good.
-- **How much road the turn takes is asked in four places, and they must agree** (`CarTurn::about_face_reach()`): where a car stops
+- **How much road the turn takes is asked in four places, and they must agree** (`Lays::about_face_reach()`): where a car stops
   before what shuts the road, whether a street it turns into has room to come back out of, whether the lane back has, and where
   a car may be put down (`can_go_on_from_here()`). **No car stands there for good, wherever in the block the road
   is shut**; `crowd/src/cars/tests/driving.rs` holds that one before a shut road turns off or round and comes away.
