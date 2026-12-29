@@ -20,7 +20,9 @@ once `tools/root-release.txt` names a release of it. The Godot game reads none o
   answers for which old script a line of `parts-of-the-old-game.tsv`. **What meets each call**, every function, field
   and signal one part asks of another, is a line of the three lists in `calls/`: a head, or why nobody asks it any
   more. `tools/game_contracts.py` holds all of them to the old scripts and to the contracts' source. **A part that
-  needs one more head adds it to the contract with its line here**; changing or taking away one is the keeper's.
+  needs one more head adds it to the contract with its line here**, names it in the architecture questions and checks
+  the whole workspace (`tools/game.sh check` without a name). A head that is there is changed or taken away only where
+  the brief says so.
 - **The order of a step** is one list, `ports::CITY_STEP`, and what of a step is compared with the old game another,
   `ports::fingerprint`.
 

@@ -82,6 +82,10 @@ const OF_THE_EVENTS: [(&str, &[EventLook]); 23] = [
     ("vehicle_unmarked_van", &[EventLook::UnmarkedVan]),
 ];
 
+/// How far the picture of an event of day 1 reaches from the place the day gave it, in px, its long shadow with it: a restaurant's
+/// tables under their awning reach farthest.
+const AN_EVENT_REACHES: f64 = 140.0;
+
 impl Play {
     /// The day whose walk comes next, and what happens on it: behind a day's screen the one that has dawned there, once it
     /// has.
@@ -112,23 +116,25 @@ impl Play {
             .map(|(sheet, _)| sheet)
     }
 
-    /// What the picture is drawn from that day 1's opening shot begins on: the park, and what the day has there.
+    /// What the picture is drawn from that day 1's opening shot begins on: the park, and what the day has there or so near that
+    /// an edge of it reaches in.
     pub(crate) fn sheets_at_the_park(&mut self) -> Vec<SheetId> {
         let Some(route) = self.day.streets.tutorial() else {
             return Vec::new();
         };
         let line = OpeningShot::line_for(route, self.city.map.lattice());
-        let view = seen_from(*line.first().expect("a way begins somewhere")).drawn;
+        let seen = seen_from(*line.first().expect("a way begins somewhere"));
         let mut list = std::mem::take(&mut self.ahead);
         list.begin(PictureNow {
-            view,
+            view: seen.drawn,
             ..self.list.now()
         });
         self.write_the_city(1.0, &mut list);
         let mut sheets = list.sheets(&self.made.pictures);
         self.ahead = list;
         let plans = self.events.plans().plans().iter();
-        let there = plans.filter(|plan| view.has_point(plan.placed_at()));
+        let near = seen.shown.grow(AN_EVENT_REACHES);
+        let there = plans.filter(|plan| near.has_point(plan.placed_at()));
         let looks: Vec<EventLook> = there.map(|plan| plan.row().look().picture()).collect();
         let of_the_plans = self.sheets_named(|name| is_drawn_for(name, &looks));
         let others: Vec<SheetId> = of_the_plans.filter(|it| !sheets.contains(it)).collect();

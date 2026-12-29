@@ -2599,7 +2599,10 @@ brief, since nothing about walking into the escape she just earned should feel l
 what a build compares — an ordinary release never bumps it, so a newer build still finds an older one's save,
 and only a change to the shape a save carries, or to the city a seed generates (a save names the blocks, tiles
 and arcs of its seed's city), drops one. The build that wrote a save is recorded alongside it for a person to
-read, never compared against; releasing a newer build must not by itself throw an old save away.
+read, never compared against; releasing a newer build must not by itself throw an old save away. **A save with a
+number no game writes, a day after the last or more nerves than a run has, is as little a save as one that was cut
+short** (`RunState::is_one_the_game_writes()`, `game/crates/facts/src/run/run_state.rs`), and a new run begins in
+its place; a checkpoint with one is left out, and the run goes on without it.
 
 **The held restart clears the save.** Both the pause screen and the day summary offer it, and
 starting over is what it has always meant — no new control is drawn for clearing it

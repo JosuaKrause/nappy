@@ -365,9 +365,9 @@ try {
   await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
   await settled('the day does not begin: the picture after the title never comes to rest', 'the-morning');
   // The morning shows the city before her door and waits for a press. Only from her door is a walk told: the press
-  // that ends the morning moves the picture by itself.
-  await press('Space');
-  await hasCome('the morning stays: a key does not bring her to her door', 'while_she_walks');
+  // that ends the morning moves the picture by itself. Escape is a press like any other there, and opens no pause.
+  await press('Escape');
+  await hasCome('the morning stays: Escape does not bring her to her door', 'while_she_walks');
   const atHerDoor = await settled('the day does not come to her door: the picture never comes to rest', 'the-door');
   await theLinks(false, 'at her door');
   passed('a key begins the day');
