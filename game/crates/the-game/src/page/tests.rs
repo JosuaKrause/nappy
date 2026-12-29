@@ -291,13 +291,28 @@ impl Desk {
         (steps, into): (u32, f64),
         input: &[ScreenInput],
     ) {
-        self.now += seconds * 1000.0;
         let turn = Turn {
             steps,
             into,
             seconds,
             lost: 0.0,
         };
+        self.show_a_turn(page, &turn, input);
+    }
+
+    /// One picture, `seconds` after the last on a device that fell behind: the shell gives the world a tenth of one at
+    /// most and says what it left out.
+    fn show_late(&mut self, page: &mut Page, seconds: f64) {
+        let turn = Turn {
+            seconds: 0.1,
+            lost: seconds - 0.1,
+            ..Turn::default()
+        };
+        self.show_a_turn(page, &turn, &[]);
+    }
+
+    fn show_a_turn(&mut self, page: &mut Page, turn: &Turn, input: &[ScreenInput]) {
+        self.now += (turn.seconds + turn.lost) * 1000.0;
         let settled = self.store.take_settled();
         // As the browser does: what was asked for in one picture is there in a later one.
         for name in std::mem::take(&mut self.coming) {
@@ -314,7 +329,7 @@ impl Desk {
             }
         }
         page.picture(&mut Lent {
-            turn: &turn,
+            turn,
             now: &self.now,
             picture: &self.picture,
             input,

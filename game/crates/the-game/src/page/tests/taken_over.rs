@@ -202,16 +202,25 @@ fn a_browser_that_does_not_hand_over_the_old_game_begins_a_new_run() {
     }
 }
 
-/// A page left in the background, or busy with its own start, is no browser that does not answer.
+/// Nobody waits longer than some seconds, however slowly the device draws; and a page that was held up by its own start
+/// is no browser that does not answer.
 #[test]
-fn a_long_picture_gives_the_old_game_time_to_answer() {
-    let mut browser = of_the_old_game(&between_days());
-    browser.old_database = OldDatabase::NeverAnswers;
-    let (mut page, mut desk) = Desk::open_switched(browser, "");
-    for _ in 0..3 {
-        desk.show_after(&mut page, 60.0, (0, 0.0), &[]);
+fn a_slow_device_waits_no_longer_for_a_browser_that_does_not_answer() {
+    for (seconds, still_waits, gives_up) in [(0.8, 5, 8), (60.0, 3, 8)] {
+        let mut browser = of_the_old_game(&between_days());
+        browser.old_database = OldDatabase::NeverAnswers;
+        let (mut page, mut desk) = Desk::open_switched(browser, "");
+        let is_asking = |page: &Page| matches!(page.stage, Some(Stage::Asking(..)));
+        // The first asks.
+        for _ in 0..=still_waits {
+            desk.show_late(&mut page, seconds);
+        }
+        assert!(is_asking(&page), "{seconds}: it gives up too soon");
+        for _ in still_waits..gives_up {
+            desk.show_late(&mut page, seconds);
+        }
+        assert!(!is_asking(&page), "{seconds}: it still waits");
     }
-    assert!(matches!(page.stage, Some(Stage::Asking(..))));
 }
 
 /// A private window may keep nothing at all. She plays, and what the browser refuses is said by the save's sign.

@@ -69,12 +69,12 @@ impl WorkClock for DevicesClock {
     }
 }
 
-/// How long the start waits for the old game's file, in the seconds of the pictures drawn meanwhile. A browser answers in
-/// a fraction of one; there are browsers whose database never does, and then the page begins a new run.
+/// How many seconds the start waits for the old game's file. A browser answers in a fraction of one; one whose disk is
+/// busy, or whose database is stuck, answers much later or never, and then the page begins a new run.
 const WAITS_FOR_THE_OLD_FILE: f64 = 5.0;
-/// The most one picture adds to that wait, so that a page left in the background or held up by its own start does not
-/// give up on an answer the browser had no chance to hand over.
-const A_PICTURE_WAITS_AT_MOST: f64 = 0.25;
+/// The most one picture adds to that wait, so that a page held up by its own start does not give up on an answer the
+/// browser had no chance to hand over.
+const A_PICTURE_WAITS_AT_MOST: f64 = 1.0;
 
 /// How far the start is.
 enum Stage {
@@ -365,9 +365,11 @@ impl Page {
                     None => self.begin_the_first_run(None, lent),
                 }
             }
-            // The browser takes a moment for the file, and answers for every one, also where there is none.
+            // The browser takes a moment for the file, and says so too where there is none.
             Stage::Asking(name, waited) => {
-                let waited = waited + lent.turn.seconds.min(A_PICTURE_WAITS_AT_MOST);
+                // The seconds the world leaves out as well: without them a slow device would make a minute of the wait.
+                let gone = lent.turn.seconds + lent.turn.lost;
+                let waited = waited + gone.min(A_PICTURE_WAITS_AT_MOST);
                 let came = lent.old_files.take().into_iter().find(|(of, _)| of == name);
                 let given_up = || OldFile::DidNotCome("no answer".to_owned());
                 let file = came
