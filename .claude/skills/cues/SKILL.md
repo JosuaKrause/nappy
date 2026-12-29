@@ -318,6 +318,9 @@ shape and colour, holding **street signs, by the rules of the street** (inbox #3
 - **One sign for each kind of thing**, so that it is learned once: every dog has the same (inbox #3062), and one crossing is on every street.
 - **Straight strokes in a sign are a clear source, somebody who shouts or barks; arcs are general noise** (inbox #3062).
 - **A sign is laid at the one size it was judged at and never squeezed**; the cloud is the one that fits, round one sign or round two.
+- **A cloud is whole in the picture and never lies over her or under the clock**: with no room over her it comes down beside her in one soft
+  movement, on a side chosen as it goes up, and its dots still lead to her head. A picture of a new cue over her is taken after a long walk down the screen too, where the
+  camera leaves the least room.
 
 A row says which sign shows it (`ThoughtSpec::shown_by()`), a hint about no thing has its own (`hints/src/pictures.rs`), and `ActionSign` (`ports`) is what to do.
 **What the player has approved is not redrawn, and a sign they have not chosen is not put in** (inbox #3062): the loud vans are shown as the street

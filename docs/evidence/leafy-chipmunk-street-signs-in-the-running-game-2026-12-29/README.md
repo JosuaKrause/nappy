@@ -1,18 +1,26 @@
 # leafy-chipmunk: the street signs in the running game in Rust · 2026-12-29
 
-**What it shows:** the approved street signs in the thought bubbles of the game in Rust, at the size a phone 390 CSS px
-high shows them, one pixel to a CSS px.
+**What it shows:** the approved street signs in the thought bubbles and at the screen's edge of the game in Rust, at the size a phone
+390 CSS px high shows them, one pixel to a CSS px (the clip: two).
 
 - `over-her.webp`: six bubbles over her head. From the left and the top: a shouting man, cross the street; a blocked sidewalk, cross
   the street; the wrong way, go back to the park; a loud market stall, keep away; the baby sleeps, go home; a shut street, turn back.
 - `beside-her.webp`: after a long walk down the screen the camera leads so far that a cloud has no room over her. It has slid down beside her.
+- `more-things.webp`: a dog on a lead, children, a street musician, a leaf blower, pigeons, a car crash, the gatehouse she may walk through, the chalk mark.
+- `loud-vans.webp`: the ice cream van and the police van of the night raid, whose sign is not chosen yet: the small cloud they had before.
+- `edge-badges.webp`: the badge at the screen's edge for a robber and for a fire truck from above and from the right, and three at once: a fire truck, a cyclist, a
+  convoy. The last two have no pictogram yet and keep the game's picture.
+- `fire-truck-comes.clip.webp`: the yellow sign flashing over a steady badge, two whole flashes at the game's own pace.
 
-**Its limits:** stills from a headless Chrome that draws by software, of one city (seed 4242), day 1, 2, 4 and 5; she is put near each
-place by the address and cannot be hurt. They say how a bubble looks and where it stands, not how it feels in play.
+**Its limits:** a headless Chrome that draws by software, one city (seed 4242); she is put near each place by the address and cannot be hurt. In `more-things.webp` (but for the
+chalk mark) and in the badges' pictures the thing was sent to her by a word of the address that a build of its own had, so they show how it
+looks and not that a day sends it there. The bubble of the turn, the shut street's sign beside the arrow of a turn, was not reached: in this city the street of day 1 is shut
+in another way. They say how a sign looks and where it stands, not how it feels in play.
 
 **How:** the page of commit 2c5c38d9e84d3a90ac84c8190648fabbfdc541c0 (`refs/pull/3094/head`), built by `tools/game.sh page` and
-walked by `game/crates/the-game/page/look.mjs --size 844x390 --touch --bare --game-time` with a picture as each thought goes up; four of the first
-sheet are of the commit before, whose clouds over her head stand in the same place and look the same. The black at the picture's two ends is cut off.
+walked by `game/crates/the-game/page/look.mjs --size 844x390 --touch --bare --game-time` with a picture as each thought goes up. Four pictures of
+`over-her.webp` are of the commit before, whose clouds over her head stand in the same place and look the same. For the clip the page's clock ran slower, so that no step of the
+game was missed; each picture is shown as long as the game's steps it stands for, 30 to a second. The black at a picture's two ends is cut off.
 Each address is `seed=4242&no-title=1&controls=joystick&invincible=1` and:
 
 | Picture | Address | Keys |
@@ -24,3 +32,8 @@ Each address is `seed=4242&no-title=1&controls=joystick&invincible=1` and:
 | the baby sleeps | `day=2&at=1515,1870&meters=99,0` | right |
 | shut street | `day=5&at=3079,3966` | left |
 | beside her, both | `day=4&at=6345,4500` | down |
+| the things sent to her | `day=5&at=3504,3765`, the thing 420 to 560 px to her left | left |
+| chalk mark | `day=6&at=3440,3722` | down |
+| ice cream van | `day=2&at=1830,2550` | right |
+| police van | `day=10&at=4538,5178` | left |
+| badges, clip | `day=5` and `day=8`, `at=3304,3765`, the thing 900 px away | stands |
