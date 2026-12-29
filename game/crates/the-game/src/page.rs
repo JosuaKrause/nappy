@@ -899,7 +899,9 @@ impl Page {
                         ..
                     }
                 );
-            if is_escape && self.front.stands() != Stands::Pause {
+            // The opening shot takes Escape as it takes every key, and no pause opens over it.
+            let is_a_pause = is_escape && !play.is_on_the_opening_shot();
+            if is_a_pause && self.front.stands() != Stands::Pause {
                 self.pause(play);
             } else if self.front.stands() == Stands::Nothing {
                 if is_down && play.is_on_the_opening_shot() && !self.has_waited(lent) {

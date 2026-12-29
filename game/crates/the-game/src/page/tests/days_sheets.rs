@@ -304,26 +304,30 @@ fn the_view_leaves_the_park_once_the_whole_day_is_here_and_nothing_else_changes(
 }
 
 /// A press cuts the shot to her door, where the day begins: while pictures are still to come it waits as the shot does.
+/// Escape is one like any other.
 #[test]
 fn a_press_at_the_park_brings_her_to_her_door_once_the_day_is_here() {
-    let (mut page, mut desk) = at_the_title("");
-    let door = her(&page);
-    leave(&mut page, &mut desk);
-    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
-    desk.sheets.ready = (3, 9);
-    desk.press(&mut page, Key::Space);
-    let is_far = |page: &Page| play_of(page).view(1.0).center.distance_to(door) > 300.0;
-    wait_for(&mut page, &mut desk, 30);
-    assert!(is_far(&page));
-    assert_eq!(
-        sentence(&desk).as_deref(),
-        Some("Loading the pictures, 3 of 9")
-    );
-    desk.sheets.ready = (9, 9);
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert!(!is_far(&page));
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert_eq!(sentence(&desk), None);
+    for pressed in [Key::Space, Key::Escape] {
+        let (mut page, mut desk) = at_the_title("");
+        let door = her(&page);
+        leave(&mut page, &mut desk);
+        desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+        desk.sheets.ready = (3, 9);
+        desk.press(&mut page, pressed);
+        let is_far = |page: &Page| play_of(page).view(1.0).center.distance_to(door) > 300.0;
+        wait_for(&mut page, &mut desk, 30);
+        assert!(is_far(&page), "{pressed:?}");
+        assert_eq!(
+            sentence(&desk).as_deref(),
+            Some("Loading the pictures, 3 of 9")
+        );
+        desk.sheets.ready = (9, 9);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert!(!is_far(&page), "{pressed:?}");
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(sentence(&desk), None);
+        assert_eq!(page.front.stands(), Stands::Nothing, "{pressed:?}");
+    }
 }
 
 /// "She can walk" is said once a press waits for nothing more, and not as the title comes.
