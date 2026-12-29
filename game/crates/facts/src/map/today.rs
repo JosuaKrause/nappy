@@ -549,12 +549,6 @@ impl Today {
         self.fenced_park.map(|(block, _)| block)
     }
 
-    /// Whether `tile` is ground of today's fenced park (`_fenced_tiles`), and so shut by the park's fence and not
-    /// by a closed street.
-    pub fn is_in_the_fenced_park(&self, tile: Cell) -> bool {
-        self.fenced_tiles.has(&tile)
-    }
-
     /// The act today's fenced park was chosen in, or 0 when none stands today (`_fenced_park_act`).
     pub fn fenced_park_act(&self) -> i64 {
         self.fenced_park.map_or(0, |(_, act)| act)

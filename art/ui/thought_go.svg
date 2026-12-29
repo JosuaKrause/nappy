@@ -1,0 +1,6 @@
+<!-- A street sign of a thought bubble. Blue: go this way, after the German sign 211. Drawn pointing right, laid in quarter turns.
+     Canvas 72x72, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
+  <circle cx="21" cy="21" r="20" fill="#1d5fb4"/>
+  <path d="M 21.57 11.19 L 29.15 18.78 L 5.00 18.78 L 5.00 23.22 L 29.17 23.22 L 21.59 30.81 L 27.18 30.81 L 37.00 21.01 L 36.03 21.02 L 36.98 21.00 L 27.16 11.19 L 21.57 11.19 Z" fill="#fbf9f2" fill-rule="evenodd"/>
+</svg>

@@ -1,0 +1,14 @@
+<!-- A street sign of a thought bubble, blue: good, this is the place. The crosswalk: she pushes the stroller over five stripes that narrow away from the viewer, those of the German sign 350-10.
+     Canvas 88x88, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
+  <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
+  <circle cx="12.5" cy="8.6" r="3.9" fill="#fbf9f2"/>
+  <path d="M12 16.4 L11.6 22" fill="none" stroke="#fbf9f2" stroke-width="5.44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11.2 22.4 L7.6 30.6" fill="none" stroke="#fbf9f2" stroke-width="4.37" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.4 22.4 L16 30.6" fill="none" stroke="#fbf9f2" stroke-width="4.37" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.4 16 L21.6 18.4" fill="none" stroke="#fbf9f2" stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 19 H43 Q42.4 27.6 34.6 27.6 H30.6 Q23.6 27.6 23 19 Z M34.6 17 V8 Q42.6 8.6 43 17 Z" fill="#fbf9f2"/>
+  <circle cx="28.4" cy="30.4" r="2.7" fill="#fbf9f2"/>
+  <circle cx="38.4" cy="30.4" r="2.7" fill="#fbf9f2"/>
+  <path d="M10.09 37.40 L14.23 37.40 L10.11 46.75 L4.50 46.75 Z M17.01 37.40 L21.15 37.40 L19.46 46.75 L13.85 46.75 Z M23.93 37.40 L28.07 37.40 L28.81 46.75 L23.20 46.75 Z M30.85 37.40 L34.99 37.40 L38.16 46.75 L32.55 46.75 Z M37.77 37.40 L41.91 37.40 L47.51 46.75 L41.90 46.75 Z" fill="#fbf9f2"/>
+</svg>

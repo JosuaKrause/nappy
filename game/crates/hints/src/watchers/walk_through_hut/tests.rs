@@ -78,11 +78,10 @@ impl Walk {
 }
 
 #[test]
-fn a_door_on_her_way_is_asked_about_as_its_picture_and_its_name_once() {
+fn a_door_on_her_way_is_asked_about_by_its_name_once() {
     let mut walk = Walk::new();
     assert!(walk.ask(Vec2::RIGHT));
     let row = walk.ground.row(EventDef::detains_again);
-    assert_eq!(walk.watcher.subject(), Some(Subject::Badge(row.picture())));
     assert!(!walk.watcher.called().is_empty());
     assert_eq!(walk.watcher.called(), row.thought().called_as());
     assert_eq!(walk.thing(), None, "nothing stands yet");

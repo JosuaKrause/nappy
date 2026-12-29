@@ -9,6 +9,7 @@ use houses::RoofSilhouettes;
 use paint::{DrawList, Drawn, Pictures, Shape, SheetId};
 use painter::Table;
 use rows::PictureSizes;
+use screens::DangerEdge;
 use std::rc::Rc;
 use text_and_menus::LetterSheet;
 use the_cordon::{CordonHands, CordonLook};
@@ -64,6 +65,8 @@ impl Made {
         problems.extend(her.missing().iter().map(|name| lacks(name)));
         problems.extend(crowd.missing().iter().map(|name| lacks(name)));
         problems.extend(edge.missing().map(lacks));
+        problems.extend(ThoughtLook::missing(&pictures).map(lacks));
+        problems.extend(DangerEdge::missing(&pictures).map(lacks));
         problems.extend(chalk_marks.missing().map(lacks));
         let hands = rest.get(HANDS).and_then(CordonHands::read);
         problems.extend(hands.is_none().then(|| lacks(HANDS)));
@@ -76,7 +79,7 @@ impl Made {
             letters_sheet,
             outlines,
             her,
-            thought: ThoughtLook::new(&pictures),
+            thought: ThoughtLook,
             pictures,
             crowd,
             edge,

@@ -4,7 +4,8 @@ use super::*;
 use crate::HintKind;
 use crate::testing::Ground;
 use base::{Cell, Vec2};
-use rows::{picture_names, tree_pictures};
+use ports::{ActionSign, ThingSeen};
+use rows::ThingSign;
 use std::{cell::Cell as Switch, rc::Rc};
 
 #[derive(Default)]
@@ -110,9 +111,7 @@ const LOW: &str = "way_to_park";
 
 impl Stand {
     fn new() -> Self {
-        let mut ground = Ground::new();
-        ground.picture(picture_names::MARK, Vec2::new(32.0, 24.0));
-        ground.picture(tree_pictures::region(0), Vec2::new(32.0, 40.0));
+        let ground = Ground::new();
         let (high, low) = (Rc::<Script>::default(), Rc::<Script>::default());
         let watch = HintWatch::of(vec![
             Box::new(Scripted(HintKind::ChalkMark, Rc::clone(&high))),
@@ -154,7 +153,7 @@ impl Stand {
 
     fn up(&self) -> Option<&'static str> {
         let bubble = self.watch.bubble()?;
-        Some(if bubble.layers[0].0 == picture_names::MARK {
+        Some(if bubble.thing == ThingSeen::Sign(ThingSign::ChalkMark) {
             HIGH
         } else {
             LOW
@@ -309,14 +308,8 @@ fn an_untrue_arrow_comes_off_at_once_and_the_bubble_goes() {
     stand.step(0.25);
     assert_eq!(put_up(&stand.said()), [(HIGH, Cell::ZERO)]);
     assert_eq!(
-        stand
-            .watch
-            .bubble()
-            .expect("up")
-            .sign
-            .as_ref()
-            .map(|sign| sign.picture),
-        Some(crate::sign::QUESTION),
+        stand.watch.bubble().expect("up").action,
+        Some(ActionSign::Look),
         "the hint's own sign, no arrow"
     );
     stand.steps(5);
@@ -514,13 +507,9 @@ fn a_walk_starts_with_every_watcher_armed_and_nothing_up_and_leaving_reports_dow
 }
 
 #[test]
-fn a_hint_with_no_picture_on_the_sheets_lets_the_next_one_speak() {
+fn a_hint_about_a_thing_that_has_none_lets_the_next_one_speak() {
     let mut stand = Stand::new();
-    stand
-        .ground
-        .pictures
-        .0
-        .retain(|(name, _)| name != picture_names::MARK);
+    stand.watch.watchers[0] = Box::new(Scripted(HintKind::WalkWide, Rc::clone(&stand.high)));
     stand.high.applies.set(true);
     stand.low.applies.set(true);
     stand.step(0.25);
@@ -693,8 +682,8 @@ fn a_cloud_the_mark_took_down_as_it_faded_says_again_that_it_is_leaving() {
     assert_eq!(leaving(&stand.said()), 1);
 }
 
-/// A watcher that records the step it is asked against, and is counted under an id of its own.
-struct Recording(Rc<Switch<HintFrame>>);
+/// A watcher of one thing that records the step it is asked against, and is counted under an id of its own.
+struct Recording(Rc<Switch<HintFrame>>, Rc<rows::EventDef>);
 
 impl Watcher for Recording {
     fn kind(&self) -> HintKind {
@@ -709,18 +698,16 @@ impl Watcher for Recording {
     fn counted_as(&self) -> std::borrow::Cow<'static, str> {
         "walk_wide/dog".into()
     }
-    fn subject(&self) -> Option<crate::pictures::Subject> {
-        Some(crate::pictures::Subject::ParksFence)
+    fn seen_row(&self) -> Option<&rows::EventDef> {
+        Some(&self.1)
     }
 }
 
 fn recording() -> (Stand, Rc<Switch<HintFrame>>) {
     let seen = Rc::<Switch<HintFrame>>::default();
     let mut stand = Stand::new();
-    for name in [picture_names::FENCE_ACROSS, picture_names::MOUNTED_SIGN] {
-        stand.ground.picture(name, Vec2::new(10.0, 10.0));
-    }
-    stand.watch = HintWatch::of(vec![Box::new(Recording(Rc::clone(&seen)))]);
+    let dog = stand.ground.row(|row| row.id() == "dog_walker");
+    stand.watch = HintWatch::of(vec![Box::new(Recording(Rc::clone(&seen), dog))]);
     (stand, seen)
 }
 
@@ -812,16 +799,14 @@ fn a_bubble_is_said_in_the_run_log_as_it_goes_up_and_no_more() {
 }
 
 #[test]
-fn the_bubble_holds_the_winners_picture_and_sign() {
+fn the_bubble_holds_the_winners_thing_and_what_to_do_about_it() {
     let mut stand = Stand::new();
     stand.high.applies.set(true);
     stand.step(0.25);
     let bubble = stand.watch.bubble().expect("up");
-    assert_eq!(bubble.size, Vec2::new(26.0, 21.0));
-    assert_eq!(bubble.layers.len(), 2);
+    assert_eq!(bubble.thing, ThingSeen::Sign(ThingSign::ChalkMark));
+    assert_eq!(bubble.action, Some(ActionSign::GoOn(Cell::RIGHT)));
     assert_eq!(bubble.strength, 1.0);
-    let sign = bubble.sign.as_ref().expect("the way's arrow");
-    assert_eq!((sign.picture, sign.quarter_turns), (crate::sign::MOVE, 0));
 }
 
 #[test]
@@ -964,46 +949,6 @@ fn a_hint_shown_once_a_run_is_not_shown_again() {
     stand.high.applies.set(true);
     stand.step(0.25);
     assert_eq!((stand.up(), stand.high.shown.get()), (None, 1));
-}
-
-/// A watcher of the crosswalk that states the step across its street.
-struct Crossing(Cell);
-
-impl Watcher for Crossing {
-    fn kind(&self) -> HintKind {
-        HintKind::UseZebra
-    }
-    fn begin_walk(&mut self, _ask: &mut Ask<'_, '_>) {}
-    fn asks(&mut self, _ask: &mut Ask<'_, '_>, _frame: &HintFrame) -> bool {
-        true
-    }
-    fn shown(&mut self, _ask: &mut Ask<'_, '_>) {}
-    fn across_the_street(&self) -> Cell {
-        self.0
-    }
-}
-
-#[test]
-fn the_crosswalks_picture_is_laid_the_way_its_watcher_says_the_street_runs() {
-    for across in [Cell::RIGHT, Cell::DOWN] {
-        let mut stand = Stand::new();
-        for name in [
-            "ui/hint_crosswalk_upright",
-            "ui/hint_crosswalk_stacked",
-            "ui/hint_crosswalk_band_upright",
-            "ui/hint_crosswalk_band_stacked",
-        ] {
-            stand.ground.picture(name, Vec2::new(30.0, 20.0));
-        }
-        for name in &crate::pictures::test_pram_names() {
-            stand.ground.picture(name, Vec2::new(10.0, 10.0));
-        }
-        let expected = picture_of(&stand.ground.around(), HintKind::UseZebra, None, across)
-            .expect("the crosswalk");
-        stand.watch = HintWatch::of(vec![Box::new(Crossing(across))]);
-        stand.step(0.25);
-        assert_eq!(stand.watch.bubble().expect("up").layers, expected.layers);
-    }
 }
 
 #[test]

@@ -1,5 +1,7 @@
 //! Replaces `src/events/data/parts/thought_spec.gd`.
 
+use crate::ThingSign;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
     Undeclared,
@@ -30,6 +32,9 @@ pub enum Kind {
 /// `Texts` holds her name for it and, for a thing that is loud, the sound it makes (`Texts::THING_NAMES`,
 /// `THING_SOUNDS`), which `HintWords` builds a line from. The row holds only the key, so the events layer holds
 /// no words.
+///
+/// **And which street sign shows it** (`shown_by()`). A row that raises a thought and says none is shown as the
+/// street draws the thing: the loud vans, whose sign the player has not chosen yet.
 #[derive(Clone, Debug)]
 pub struct ThoughtSpec {
     /// Starts as `Kind::Undeclared`.
@@ -38,6 +43,8 @@ pub struct ThoughtSpec {
     crossed_for: bool,
     /// The key of what she calls the thing (`Texts::THING_NAMES`), empty until the row says. Starts as `""`.
     called: &'static str,
+    /// The sign that shows it in the bubble. Starts as `None`.
+    sign: Option<ThingSign>,
 }
 
 impl ThoughtSpec {
@@ -47,6 +54,7 @@ impl ThoughtSpec {
             kind: Kind::Undeclared,
             crossed_for: false,
             called: "",
+            sign: None,
         }
     }
 
@@ -90,6 +98,18 @@ impl ThoughtSpec {
         next
     }
 
+    /// The same thought, shown by `sign`.
+    pub fn shown_by(self, sign: ThingSign) -> Self {
+        debug_assert!(
+            self.raises(),
+            "only a thought about a thing has a sign of it"
+        );
+        Self {
+            sign: Some(sign),
+            ..self
+        }
+    }
+
     /// Whether the row said which thought it raises, none included.
     pub fn is_declared(&self) -> bool {
         self.kind != Kind::Undeclared
@@ -103,6 +123,11 @@ impl ThoughtSpec {
     /// The key of what she calls the thing, empty where the row has not said (`called()`).
     pub fn called_as(&self) -> &'static str {
         self.called
+    }
+
+    /// The sign that shows the thing, `None` where the bubble shows it as the street draws it.
+    pub fn sign(&self) -> Option<ThingSign> {
+        self.sign
     }
 
     /// Whether crossing the street may be the answer to it: a thing to avoid declared `crossed_for()`.

@@ -30,8 +30,9 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   with the sound off** (a picture and words, a colour and a shape, a motion and a mark), never one
   alone (inbox #1976 in dotted-heron). Sound is a further channel and the game plays identically
   with it off (see "Proposed, not asked for" for how sound counts).
-- **A thought bubble is a cloud, a picture and at most one sign, and holds no "!", no caret, no
-  ring and no words**: the signs are the bubble's own row of the vocabulary, and its second
+- **A thought bubble is a cloud with a street sign in it and at most one more beside that, and holds no "!", no caret, no
+  ring and no words**: a red rim says keep away, blue says a good place or what to do, brown says a place worth a look
+  (inbox #3056 in mossy-elk; inbox #3062 in amber-hedgehog), and its second
   channel is her thought in words on the HUD while the cloud stands, except while the run lesson
   holds the line of text, when the cloud stands alone (below).
 
@@ -70,8 +71,9 @@ since it is a warning put up before its thing exists.
   before it exists, and for the escape city's explosion, the player's explicit ask
   (minty-lemur #785), as the loose dog is their explicit exception the other way: up for the
   whole of its warning, pointing at where it will come from, then carried on to the thing until
-  any of it is in sight (`VisibleView`) or it is gone (minty-dolphin #852), carrying its own
-  silhouette so it says *what* is coming rather than that something is; **a charger already in
+  any of it is in sight (`VisibleView`) or it is gone (minty-dolphin #852), carrying what is coming, a
+  white pictogram where one is drawn and else its own silhouette, so it says *what* is coming, with a small yellow warning sign that
+  flashes over it and says *that* something is (inbox #3062 in amber-hedgehog); **a charger already in
   the world never carries one, wherever its charge begins**: only an off-screen charger has a
   badge, and an on-screen one warns in her view instead (velvet-marten #699, #705;
   bouncy-owl #1774); nothing in the world is measured for one — **for the things that telegraph**: a thing telegraphs
@@ -261,7 +263,7 @@ yet**: where what hangs there hides a thing whole, the tunnel's full dark, the t
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the
 first just said. `stand_down(source)` is the smallest thing that is not a setter.
 
-## The thought bubble is a cloud, a picture and at most one sign
+## The thought bubble is a cloud, a street sign and at most one beside it
 
 **Every thought bubble teaches one true lesson** (inbox #2066 in velvet-kestrel): every possible bubble is judged for the lesson it teaches and how, and one that teaches nothing or a wrong lesson is not raised or is altered until it teaches one. Before a bubble is added, or its trigger or its picture is widened, its case is written down in `docs/EVENTS.md`, "What each thought teaches": what the player knows or does after it, and how the picture, the sign and the words each say that.
 
@@ -302,26 +304,32 @@ however far the camera leads her, so that it never lies over them, and every lin
 
 *The orchestrator's readings of those words, open to the player's overturn:* (1) a thought names the thing she sees ("a dog") and not a case of it, and it is also the thought of the hints that are not about a thing seen (the way to the park said on the doorstep, the wrong way), which are her words about where she is and not a rule; the note says neither. (2) The rule's width, that no text explains a cue, a rule or a picture, is the filer's; the note says that text should not explain things and should be only her thoughts, and does not list what else is reached. (3) *Not covered, kept on the player's earlier words:* the walking lesson and the title and pause bodies (PLAYTEST-33 4; the run button's wording, inbox #533 in misty-toad), the pause and run lessons (M60-what-a-thumb-can-reach; inbox #533 in misty-toad), the day briefs (PLAYTEST-142 1; inbox #479 in quiet-yak), the chalk marks' words and the task line (PLAYTEST-117 12, PLAYTEST-117 13, PLAYTEST-122 4; inbox #479 in quiet-yak; olive-koala 5). *Not covered on the filer's reading alone, no earlier word of the player's asking for them:* the endings and the arrows' and meters' labels, which name an ending, a bar or a direction. (4) *A lost day's reason collides with the note*: the player asked for the loss message during the scene (inbox #1974 in tall-lemur, statement 7) so that ambiguous scenes are still explained (statement 10), and the new note says text should not explain things. The reading: both hold, the reason stays and is said as her thought about what happened, in her voice, first person ("He caught me on the stairs."); if the player means the reason gone, it goes.
 
-The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row of
+The bubble over her (`ThoughtLook` in the game in Rust, the "Thought bubble over the player" row of
 `docs/EVENTS.md`) is the vocabulary's one *hint*: a paper-white cloud unlike every danger cue in
-shape and colour, holding the picture of the thing as the street draws it (the crosswalk's
-stripes excepted: they are a glyph of their own, since the street's own tiles did not read at the
-bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
-woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
-#1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
-sound lines beside a thing she has seen that is to be kept away from say *this is noise, keep off* (a thing to cross for carries an arrow in their place, below), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
-barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, the slim blue arrow beside the park tree on day 1 for the way to the park (the route's next step, at both its moments; day 2's tree stands alone, so the player is weaned gradually, inbox #2417 in golden-raven), and a how-to (the crosswalk, the hut) has
-nothing beside its picture, bar one: cross the street, whose how-to is a move, lays a slim blue arrow
-**on** the crosswalk, from her sidewalk to the far one, which says *do this move*. **A thing to cross for
-("That dog is barking. I'll cross the street.") carries the slim blue arrow beside it, in place of the sound
-lines**, pointing across its street to the far sidewalk, or the U-turn arrow where that sidewalk lies behind the way she
+shape and colour, holding **street signs, by the rules of the street** (inbox #3056 in mossy-elk; inbox #3062 in amber-hedgehog):
+
+- **A red rim is danger, keep away**, the triangle round whatever is loud; a red round with a bar is a street that is shut,
+  whatever shuts it. Neither needs a second sign.
+- **Blue is good**: a square is a place (the crosswalk, the park, home, the guardhouse she may walk through), a round is what to do.
+- **Brown is a place of interest**: the chalk mark.
+- **An action is a sign of its own, beside the thing's and never on it** (inbox #3053 in mossy-elk), to its left where
+  its arrow points left: the straight arrow for a way walked on (across the street, the route's next step), the U-turn arrow for a way back, the arrow of a turn where
+  the tutorial's route leaves a blocked street, and the question mark for *go and look*. A cloud holds one action at most.
+- **One sign for each kind of thing**, so that it is learned once: every dog has the same (inbox #3062 in amber-hedgehog), and one crossing is on every street.
+- **Straight strokes in a sign are a clear source, somebody who shouts or barks; arcs are general noise** (inbox #3062 in amber-hedgehog).
+- **A sign is laid at the one size it was judged at and never squeezed**; the cloud is the one that fits, round one sign or round two.
+- **A cloud is whole in the picture and never lies over her or under the clock**: with no room over her it comes down beside her in one soft
+  movement and goes back over her as softly, on a side chosen once as it goes up and kept whatever changes in it, and its dots still lead to her head. A picture of a new cue over her is taken after a long walk down the screen too, where the
+  camera leaves the least room.
+
+A row says which sign shows it (`ThoughtSpec::shown_by()`), a hint about no thing has its own (`hints/src/pictures.rs`), and `ActionSign` (`ports`) is what to do.
+**What the player has approved is not redrawn, and a sign they have not chosen is not put in** (inbox #3062 in amber-hedgehog): the loud vans are shown as the street
+draws them, in the small cloud with the small marks such a picture had, until their sign is chosen, and the cyclist's sign waits for a thought that raises it.
+**A thing to cross for** ("That dog is barking. I'll cross the street.") carries the straight arrow,
+pointing across its street to the far sidewalk, or the U-turn arrow where that sidewalk lies behind the way she
 walks (her heading turned 45 degrees or more from the street's line, away from it) as the thought goes up (the arrow of a way back); her heading picks that drawing and never the direction (inbox #2393 in
-jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in jolly-llama). A cloud holds one sign, so the
-noise is told by her words, the picture of the thing that makes it and the rim, and the sound lines come back for the
-cloud's last second if its arrow comes off. Two blue arrows, then, each beside a picture or on one: the U-turn for a way back
-and the slim one for a way walked on, which lies on the crosswalk's stripes for crossing the street and beside the picture
-for a thing to cross for and for the turn (beside the barrier ahead of her, pointing down the street the route takes); using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
-which hint carries which sign.
+jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in jolly-llama). If its arrow comes off, the thing's sign stands alone for the cloud's
+last second. The way to the park carries the straight arrow on day 1 (the route's next step, at both its moments) and none on day 2, so that the player is weaned gradually (inbox #2417 in golden-raven).
 
 **An arrow is true or it is not there**: one of the four screen directions, read from the world (the
 street and the side of the barrier she is on, the first step of the shortest walk back to the route,
@@ -335,7 +343,7 @@ step can land on a tile a stall or another body stands on**, a pick open to the 
 alternative is every standing body shut and the field swept again as bodies are drawn). Her heading
 otherwise says only whether the wrong-way bubble speaks: not on a tick she already walks the arrow's way. A bubble whose whole message is its arrow (the wrong way) does not go up
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
-goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
+goes up with the shut street's sign and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
 blocked, curly-moose #819). The cross arrow's direction is the street's own fact (`FarSidewalk.way_across()`), and it is over where crossing is no longer
 the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the same street abreast of where the thing stands
@@ -364,21 +372,33 @@ ends in a fade**: the last `HintWatch.FADE_SECONDS` (0.4 s) of its time, obsolet
 only on a head-on press against its barrier, since from the side no side of the barrier is the one she
 came by; pressed from a junction box (every road closure's barrier stands against one) it points back
 along the street she last walked that the day has not shut (`WayBack`). With no such street an arm of
-the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes, and no other sign is blue.
+the box, on the fenced park's ground, or from the side, the bubble stands with no arrow. Blue is the only colour an arrow takes.
+
+### A small picture is judged small and blurred
+
+**Every small cue, a bubble's picture, a badge, a mark, an icon, is judged as a glance on a small screen gives it, never by its sharp
+picture alone** (inbox #3053 and #3056 in mossy-elk): scaled down to the pixels of the smallest phone, and blurred, alone on a light and on a
+dark ground. What does not read in both is drawn again, with fewer and heavier parts. `tools/glance_sheet.py` lays the
+three out beside each other; its header says how small and how blurred. In practice, at the size a bubble has: a shape or
+a gap under 3 world px wide is lost, a line of its own under 2 turns gray, lines beside each other run into one gray, and **an action laid on its thing
+is lost with it, so it stands beside the thing with paper round it** (inbox #3053 in mossy-elk).
 
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
 one meaning, *the clock on you has started*, and it stands in the same column as the bubble and
 wins it, so a second one inside a cloud would be a second exclamation that means something else.
 No caret inside it: a caret is a claim about a moment, raised and lowered each frame by its own
 entity's projection, and a copy in a bubble that stands for seconds claims a moment that has passed.
-No ring. And no frame or tint per purpose: one cloud is what makes every bubble a hint and never a
-warning, and a tinted cloud borrows a meaning colour has in this vocabulary (amber for cost, red for
-the day ending).
+No ring. The cloud itself is one and paper-white, since it is what makes every bubble a hint; the color is the signs' alone. No sound
+stroke stands up over a head, which reads as anger (inbox #3062 in amber-hedgehog). A sign in the cloud is never drawn over a thing in the street, and no cue
+over a thing takes a sign's shape.
 
-**The signs are the row's own symbols, each an image file under `art/ui/` laid at its own size
-beside the picture (the move arrow of crossing the street, on it, at the picture's middle), never drawn in code.** **The seat beside a picture is as wide as the sign laid in it, never under 14 px** (the slim arrow lying sideways is 18), the picture fitted into what the paper leaves, so a wide picture beside it shrinks by up to a seventh. The sound lines are the "Sound lines" row's three open
-arcs in its two colours, drawn for a small seat, so a bubble about a noise says what the mast's
-pulse says. A new sign is a new symbol: it joins the bubble's row and is a design decision.
+**The yellow sign belongs to the screen's edge** (inbox #3062 in amber-hedgehog): a triangle with an exclamation mark, small, over the badge with a gap between the two
+(under it where the thing comes from above), flashing half a second on and three tenths off by the seconds of play, while the badge stays steady. It says that something is coming, and the badge
+says what, from where and how bad it is, in amber or dark red. It is in no bubble and over nobody's head, and nothing at the edge says how far off a
+thing is (inbox #3062 in amber-hedgehog). What comes is a pictogram and not the game's own picture; those not drawn yet, all but the fire truck and the robber, keep their picture.
+
+**Each sign is an image file under `art/ui/`, never drawn in code.** A new sign is a new symbol: it joins the bubble's row and is a
+design decision.
 
 ## Two channels at least
 
@@ -528,12 +548,9 @@ picture and layout runs, and the engine's own data before any drawing — is
   the sound off, open to the player's overturn. The plainer alternative: sound may be the second
   channel, as long as the visual alone is sufficient.
 
-- **What a thought bubble never holds, and that it is one cloud with at most one sign**: no "!", no
-  caret, no ring, no frame or tint per purpose. The player asked that bubbles of different purposes
-  be told apart and named the "?" and the arrows (inbox #1830 in jolly-llama); every rule in "The
-  thought bubble is a cloud, a picture and at most one sign" but its opening one is the design's proposal (P1 and P2),
-  built and open to the player's overturn in play. The alternatives are a frame or a tint per
-  purpose, and a "!" beside a warning's picture.
+- **What a thought bubble never holds**: no "!", no caret, no ring. The player asked that bubbles of different purposes
+  be told apart and named the "?" and the arrows (inbox #1830 in jolly-llama); these are the design's proposal, open to
+  the player's overturn in play.
 
 - **The readings under the rule that text in play is her thought** (inbox #2073 in striped-hare): the player's words are that text does not explain things (a glow's meaning the example) and is her thoughts put into words. The orchestrator's readings, open to the player's overturn: the width, that no text explains a cue, a rule or a picture; a thought naming the thing and not a case of it, also for the hints that are not about a thing seen; the kept texts and the two kept on the filer's reading alone; and the lost day's reason, kept and said as her thought. The plainer alternative is the rule's first sentence alone, with every other text untouched and the thought lines as they are.
 
@@ -550,7 +567,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   turn-around and not the crosswalk (inbox #1951 in mossy-hare), so the U-turn on the way back to the route is the
   player's; the crosswalk's bubble staying down while she is off the route before the park is the
   orchestrator's reading of that "not the crosswalk", open to overturn. The design's
-  picks, each open to the player's overturn in play, are: the park tree beside that arrow (the
+  picks, each open to the player's overturn in play, are: the park's sign beside that arrow (the
   alternative is the arrow alone, or a straight arrow for a sideways step off the route); her heading
   deciding whether the bubble speaks, not on a tick she already walks the arrow's way (the alternative
   is a bubble that goes up regardless); the arrow running along the street she is on, whichever lane,
@@ -561,33 +578,36 @@ picture and layout runs, and the engine's own data before any drawing — is
   from the world and not from her heading; and that a bubble comes down when its arrow stops being
   true. The park's cloud on day 1 taking the arrow of the route's next step on every tick it stands, so the
   arrow turns with the route and is off where the route has no step, is the orchestrating session's pick
-  (the alternative is the arrow coming off for good where the step turns, the tree alone after it). The remaining alternatives are the tree alone where no arrow is true and the opposite of her
+  (the alternative is the arrow coming off for good where the step turns, the park alone after it). The remaining alternatives are the park alone where no arrow is true and the opposite of her
   heading for the way back from a barrier.
 
-- **Cross the street carries an arrow laid on the crosswalk**: the player named two options for
-  crossing the street, an arrow on top of the street spelling out the move and a symbol for switching
-  sides (inbox #1830 in jolly-llama); the arrow is the first, built as the orchestrator's pick and open
-  to the player's overturn in play (inbox #1831 in dotted-raven), its direction read from the street
-  on each of the four sidewalks and kept true where she has not left the street (a junction's corner
-  square, the stripes). The alternative is the symbol for switching sides.
-
-- **A thing to cross for carries the slim arrow beside it, or the U-turn arrow where the far sidewalk lies behind her walk**:
-  the player asked that a thought about going a certain defined way use the arrow (inbox #2393 in jolly-otter), and the
-  arrow in place of the sound lines is the option the player was shown, since a cloud holds one sign. That the U-turn arrow
+- **A thing to cross for carries the straight arrow beside it, or the U-turn arrow where the far sidewalk lies behind her walk**:
+  the player asked that a thought about going a certain defined way use the arrow (inbox #2393 in jolly-otter). That the U-turn arrow
   is the sign where the far sidewalk is the one she has just left is the plan's reading of inbox #1830 in jolly-llama, which
-  asks the reversing arrow on the barrier and wrong-way bubbles, and that it shows only where her heading is turned 45 degrees or more from the street's line, away from the far sidewalk, narrowing the plan's "a part against" to the mirror of `FarSidewalk.is_headed_across()`'s rule (the orchestrator's decision), is the plan's pick; that the seat is as wide as the sign laid in it, so the dog
-  shrinks by up to a seventh, is the plan's pick. Open to the player's overturn; the alternatives are the slim arrow there,
-  no arrow there, a second 14 px arrow so the picture never shrinks, and the sound lines with the arrow.
+  asks the reversing arrow on the barrier and wrong-way bubbles, and that it shows only where her heading is turned 45 degrees or more
+  from the street's line, away from the far sidewalk, is the orchestrator's decision. Open to the player's overturn; the alternatives are
+  the straight arrow there and no arrow there.
 
-- **The crosswalk's glyph, and one picture on every street**: the player said the zebra does not
-  make a good glyph and asked whether there is a better way, naming none (inbox #1952 in
-  woolly-plover). The orchestrator's picks, built and open to the player's overturn in play
-  (brisk-squirrel): the pram she pushes standing on a short band of bold stripes for using the
-  crosswalk (the alternatives are the pedestrian-crossing road sign, whose blue would read as a third
-  arrow, and a bolder zebra alone); cross the street's arrow on the bare stripes (the alternative is
-  the arrow laid over the pram); one picture on every street, a signalled crossing on the main road
-  included (the alternative is the main road's own dotted crossing in its bubble); and the stripes
-  laid the way the street runs on the screen (the alternative is one layout on every street).
+- **How a sign is drawn, and what of the bubbles is the builder's** (the entry leafy-chipmunk): street signs are the style and
+  their rules hold, a red rim for danger and what to avoid, blue for what is good, and an arrow is an arrow sign of its own
+  beside the thing's (inbox #3056 in mossy-elk); brown is a place of interest, as the US manual of road signs has it. **A symbol is looked up before it is
+  drawn, and nothing of an official sign is guessed** (inbox #3062 in amber-hedgehog): in the table of German signs, https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017,
+  or of US ones, https://en.wikipedia.org/wiki/Road_signs_in_the_United_States. **A sign that is there is not forced on everything** (the same note, the later word): it is used
+  where it reads well, small and blurred too, and shows the right thing. Then its outline is taken over from a file marked public domain (`take_over.py` beside
+  `draw.py`), with only what the size or a rule of the set needs changed. Where none does, the drawing is the set's own and the README there says so, as it
+  does of the crash, the guardhouse, the loudspeaker, the fire truck and the robber. **What the player has approved is not redrawn to match a sign**, ours or taken over
+  (**playtest-feedback**, "A change shows both versions, and what is approved stays"). That the outline is taken over point for point and only from a file in the
+  public domain is the builder's reading of their words that the signs should be public and the references used. The style and the colors stay the set's own, since the player's references are meant for
+  the symbols (inbox #3062 in amber-hedgehog). **An action is blue, a place is brown, a danger has the red rim, and all signs share the same colors and line
+  widths** (inbox #3062 in amber-hedgehog), which stand at the top of `draw.py` in `docs/evidence/leafy-chipmunk-thought-bubbles-as-street-signs-2026-12-28/`:
+  **inside a sign there are two widths, the finer for details** (a leash, a bark, an arc of sound), since a line that is too thick spoils a good
+  picture (inbox #3062 in amber-hedgehog); that the finer one is 2 world px, the thinnest that keeps its darkness on the smallest phone, is the builder's (`measure.py` there);
+  a good place to go to (the park, home, the crosswalk, an open door) is a blue square. **Straight sound strokes say that somebody or
+  something shouts or barks, a clear source; arcs say general noise** (inbox #3062 in amber-hedgehog). The builder's picks, open to the player's overturn: that whatever shuts a street has one sign; that a thing to keep away from has no
+  second one; that the sign flashes 0.5 s on and 0.3 s off, which the player saw and liked (inbox #3062 in amber-hedgehog), all of them together, from the moment a badge goes up; that it goes under the badge as soon as the screen's
+  top lines would be in its way and not only where the thing comes from straight above; that the mark over her stays beside it; and that home stands alone, since no arrow home is worked out in the game in Rust yet
+  (the entry golden-kestrel). The number of "A small picture is judged small and blurred"
+  (3 world px for a shape or a gap, 2 for a line) and that a plain light and a plain dark ground are looked at are the builder's.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

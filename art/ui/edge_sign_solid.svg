@@ -1,0 +1,11 @@
+<!-- The sign at the screen's edge, solid yellow: something is coming. The mark is the German sign 101's.
+     Canvas 121x110, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="110" viewBox="0 0 66 60" shape-rendering="geometricPrecision">
+  <g transform="translate(3 3)">
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fcd116" stroke="#fcd116" stroke-width="15.27" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#1b1920" stroke="#1b1920" stroke-width="10.47" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fcd116" stroke="#fcd116" stroke-width="3.93" stroke-linejoin="round"/>
+  <path d="M 30.00 14.39 C 28.21 14.39 26.76 15.84 26.76 17.63 L 28.38 36.65 C 28.38 37.54 29.03 38.27 30.00 38.27 C 30.97 38.27 31.62 37.48 31.62 36.65 L 33.24 17.63 C 33.24 15.84 31.79 14.39 30.00 14.39 Z" fill="#1b1920" fill-rule="evenodd"/>
+  <path d="M 33.24 43.13 C 33.24 44.92 31.79 46.36 30.00 46.36 C 28.21 46.36 26.76 44.92 26.76 43.13 C 26.76 41.34 28.21 39.89 30.00 39.89 C 31.79 39.89 33.24 41.34 33.24 43.13 Z" fill="#1b1920" fill-rule="evenodd"/>
+  </g>
+</svg>

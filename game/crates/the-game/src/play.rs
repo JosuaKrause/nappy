@@ -20,7 +20,7 @@ use day_flow::{
     StepOut, TheLoss, finish_day, what_ended_the_day,
 };
 use facts::{CityNow, RunState, WorldMap};
-use figures::ThoughtOverHer;
+use figures::{CloudStand, ThoughtOverHer};
 use hints::HintWatch;
 use paint::{
     DrawList, Drawn, HaloNow, Harbor, Layer, Look, PictureNow, Pictures, Shape, SheetId, Shine,
@@ -32,7 +32,6 @@ use ports::{
     HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
     TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
-use rows::barrier_kit::force_on;
 use rows::{EventCatalogue, RunConfig};
 use screens::BlastLight;
 use slide::BodySlide;
@@ -45,7 +44,7 @@ const REACH: f64 = 96.0;
 const AHEAD: f64 = 256.0;
 const PIECES_AHEAD: usize = 1;
 
-use flow::{HER_ZOOM, dawn_whole};
+use flow::dawn_whole;
 use rows::day_spec::Section;
 use section::{first_section, opening_of, set_out_in};
 
@@ -189,7 +188,7 @@ pub struct Play {
     events: Events,
     /// What the last picture found of all that excites the baby, `None` before the first of the day.
     pub(crate) lands: Option<AllThatLands>,
-    /// The scenery's clock.
+    /// The seconds of play in this city, which nothing adds to while the world stands: the scenery's clock.
     seconds: f64,
     solid: SolidNearHer,
     moved: Moved,
@@ -232,6 +231,8 @@ pub struct Play {
     halo: screens::ExcitementHalo,
     /// What she thinks. One for the whole run, since what it has taught her is counted there.
     hints: HintWatch,
+    /// Where its cloud stands about her, `None` while none is up.
+    cloud: Option<CloudStand>,
     /// The title stands, going to black included: she is not there yet.
     is_at_the_title: bool,
     /// She waits behind the title or her door: nothing of the day sees her yet.
@@ -399,6 +400,7 @@ impl Play {
             loss_behind: None,
             halo: screens::ExcitementHalo::default(),
             hints: HintWatch::new(),
+            cloud: None,
             still: None,
             is_at_the_title: plays.opens == Opens::AtTheTitle,
             stands_aside: !is_on_her_walk,
@@ -758,7 +760,6 @@ impl Play {
             sizes: &self.made.sizes,
             route: self.day.lesson_walked(),
             mark: self.events.mark_on_offer(),
-            force: force_on(self.day.spec.day_number()),
         };
         let mut says = hints::Says {
             ledger: self.run.hints_mut(),
@@ -779,9 +780,27 @@ impl Play {
     /// [`StepPart::Hints`]. **Behind the title and at her door she thinks nothing**, though the order of a step has the part
     /// go on there: nobody walks yet.
     fn think(&mut self, delta: f64) {
-        if !self.stands_aside {
-            self.with_her_thoughts(|hints, around, her, says| hints.step(around, her, delta, says));
+        if self.stands_aside {
+            return;
         }
+        let was_up = self.hints.bubble().is_some();
+        self.with_her_thoughts(|hints, around, her, says| hints.step(around, her, delta, says));
+        self.stand_the_cloud(was_up, delta);
+    }
+
+    /// The cloud goes up over her, stands on or is gone. **What it says may change under it**, which is told as a thought put
+    /// up: so a cloud that goes up is one where none was, and not one that is told.
+    fn stand_the_cloud(&mut self, was_up: bool, delta: f64) {
+        let view = self.shown(1.0);
+        let her = self.day.her.seen();
+        let stood = self.cloud.take().filter(|_| was_up);
+        self.cloud = self.hints.bubble().map(|_| match stood {
+            Some(mut cloud) => {
+                cloud.stands_on(her, view, delta);
+                cloud
+            }
+            None => CloudStand::goes_up(her, view),
+        });
     }
 
     /// Which corners of the screen the controls cover, in the layout's px.
@@ -827,6 +846,11 @@ impl Play {
     /// How the day ended, `None` while it runs.
     pub fn end(&self) -> Option<&DayOver> {
         self.day.end()
+    }
+
+    /// The seconds of play in this city so far.
+    pub(crate) fn seconds(&self) -> f64 {
+        self.seconds
     }
 
     /// Everything told in the last step, in order.
@@ -939,11 +963,9 @@ impl Play {
         if self.is_indoors() {
             return self.draw_the_building(between);
         }
-        let looks = self.view(between);
         self.shut_the_door_behind_her(drawn_at(self.moved.her, between));
         let (city, left) = (&self.city, self.day.left());
-        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
-        let view = Rect::at(looks.center - half, half * 2.0);
+        let view = self.shown(between);
         self.list.begin(PictureNow {
             view,
             seconds: self.seconds,
@@ -1010,8 +1032,13 @@ impl Play {
         if shows_her {
             let her = day.her.seen();
             made.her.draw(her, hers, &made.pictures, list);
-            if let Some(thought) = self.hints.bubble() {
-                let over = ThoughtOverHer { her, thought };
+            if let (Some(thought), Some(stands)) = (self.hints.bubble(), self.cloud) {
+                let over = ThoughtOverHer {
+                    her,
+                    thought,
+                    view: list.now().view,
+                    stands,
+                };
                 made.thought.draw(&over, hers, &made.pictures, list);
             }
         }
@@ -1179,9 +1206,7 @@ impl Play {
     /// The same of those in the picture alone, for a start that waits for these: known as soon as the day stands, before
     /// what lies round her is worked out.
     pub fn sheets_of_the_events_in_view(&mut self) -> Vec<SheetId> {
-        let looks = self.view(1.0);
-        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
-        self.sheets_of_the_events_in(Rect::at(looks.center - half, half * 2.0))
+        self.sheets_of_the_events_in(self.shown(1.0))
     }
 
     fn sheets_of_the_events_in(&mut self, view: Rect) -> Vec<SheetId> {

@@ -265,13 +265,13 @@ joystick.
 **The hold charges its toll and nothing else.** While she is inside a door — inside the trigger of a
 `detains_again()` instance whose hold is running — the only thing the meter sums is that hold's own flat
 `tuning::CHAT_EXCITEMENT` (25) over `CHECKPOINT_DETAIN_SECONDS`. Every other event field and the whole crowd are
-off: a set of sources that holds her alone is the whole of what charges her (`everything_at()`,
-`game/crates/ports/src/her.rs`), and the events' set holds her alone exactly while `door_holding_her_at()` finds
-a door. She is in the gatehouse for those two seconds, not on the pavement, so what happens to stand beside that
+off: a set of sources that holds her alone is the whole of what charges her (`Baby::charge()`,
+`game/crates/her/src/baby.rs`), and the events' set holds her alone exactly while `door_holding_her_at()` finds a
+door. She is in the gatehouse for those two seconds, not on the pavement, so what happens to stand beside that
 particular door is not part of what the crossing costs — *"it works in both directions with the same cost each
-time"*. Nothing gives back either, since `DECAY_IDLE` is zero for a player held still, so the hold is
-exactly the toll. `chatting_mother` is deliberately not in this: her conversation happens on the pavement with
-both of them still drawn, so a lorry reversing beside them is part of what it costs.
+time"*. Nothing gives back either, since `DECAY_IDLE` is zero for a player held still, so the hold is exactly the
+toll. `chatting_mother` is deliberately not in this: her conversation happens on the pavement with both of them
+still drawn, so a lorry reversing beside them is part of what it costs.
 
 **The gatehouse, the boom and the shadow under them stay exactly where they are.** The guard is what goes
 inside, not the building he works in: a checkpoint that blinks out for two seconds reads as the
@@ -532,7 +532,8 @@ reads it); it *startles the person she walked into*, and the crowd's set
 (`game/crates/crowd/src/keeper/sources.rs`) sums that walker like it sums every other one. An event's figure who
 walks is met by the same rule (`bump_overlap()`; [EVENTS.md](EVENTS.md), "Solid things are solid") and heard
 through the events' set. So contacts still compose by plain addition, there is still no ordering to get wrong,
-and `everything_at()` still adds its sets (the events' and, in the city, the crowd's). See the **events** skill.
+and the baby still adds its sets (`Baby::charge()`: the events' and, in the city, the crowd's). See the **events**
+skill.
 
 ### The crowd gives way to event figures
 
@@ -1057,8 +1058,8 @@ looks sees cars come again; once she has stepped off the curb, none is. Coming a
 has turned back onto the dog walker's street, another waits at that line as the first did, and drives when she
 is near. Off that street nothing more is asked for until she is on it again. A car already sent drives on, so
 who turns back may see it on the first van's street. Where no car can be put down, the place is asked for again
-`Crowd.ASK_AGAIN_FOR_A_PLACE` later, never on the next tick. What a car does for her at the crosswalk is every
-car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
+a quarter second later (`BroughtCars::ASK_AGAIN_FOR_A_PLACE`), never on the next tick. What a car does for her at
+the crosswalk is every car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
 
 **No other car drives on the van's street until she is past it.** Half way up it the thought about the man who shouts tells her to
 cross, and its arrow points straight over the road, where no crosswalk is: whoever does as it says there must not walk into
@@ -1487,7 +1488,8 @@ in the world; the resistance's robber and guard arrive already chasing (`Start::
 pursuer is offscreen counts toward the same `PURSUIT_SHAKEN_OFF` timer; he need not become visible before she
 can shake him off. A pursuer that stands still while it telegraphs hands her more ground in two seconds than the
 entire chase can take back; what she is owed by an ordinary pursuer is `PURSUIT_MIN_NOTICE` seconds of visibly
-being closed on. `tuning::unfair_in_pursuit()` is the whole contract and it runs on load.
+being closed on. `EventDef::validate()` asks the whole contract of every pursuer (`refusal_of_pursuit()`,
+`game/crates/rows/src/event_refusal.rs`), in the tests of `game/crates/rows` and not as the game starts.
 
 **And it stops at walls.** A chase is a straight line at whatever is chasing her (all but two, who walk the way
 to her round buildings from the first, where no clear line runs to her: day 13's task guard, set on her from
@@ -1559,9 +1561,10 @@ Two rules answer it, and they are the same rule twice: the contract restated as 
 be put down**: `pursuit::least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what she walks in her
 `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him (`WALK_SPEED² / (2 × FRICTION)`), 138px
 for the robber's 38px lunge. The vehicle that lets him out does not stop while a place he may get out is nearer
-her (`game/crates/an-event/src/that_chase/investigation.rs`), and `tuning::unfair_in_pursuit()` refuses a copy
-that keeps less or whose notice ends before she can be running away. It is priced for her walking at him; her
-running at him is the case it does not price, as `standoff()` does not.
+her (`game/crates/an-event/src/that_chase/investigation.rs`), and the pursuit contract (`refusal_of_pursuit()`,
+`game/crates/rows/src/event_refusal.rs`) refuses a copy that keeps less or whose notice ends before she can be
+running away. It is priced for her walking at him; her running at him is the case it does not price, as `standoff()`
+does not.
 
 `charging_dog` is 175.5px/s and intensity 12 for two reasons worth keeping. 175.5 is *symmetric*, halfway between her
 walk and her run: walking loses 51px a second and running gains 51, which is the version of "opposite outcomes" a
@@ -1650,13 +1653,11 @@ between her walking into them and them reacting, and a fixed wait puts them up b
 `telegraphs_for()` is then the backstop for a flock she came near and never reached, and the geometry
 `EventDef::validate()` checks is untouched either way.
 
-`tuning::unfair_in_pursuit()` has two clauses for the trigger and a third that was found by measuring rather
-than by thinking. It has to notice her from **outside its own stand-off**, or the notice is spent standing
-still; from **inside its own field**, or it decides about her before she could have felt it; and from **inside
-its break-off** — which is the one that bit. At a trigger of 170 against a break-off of 170 the rig strolled
-away from the robber every time, because she was already standing at the distance that means it has lost her.
+The contract has two clauses for the trigger (`refusal_of_pursuit()`, `game/crates/rows/src/event_refusal.rs`). It has
+to notice her from **outside its own stand-off**, or the notice is spent standing still; and from **inside its own
+field**, or it decides about her before she could have felt it.
 
-**All three clauses are stated over derived quantities**, which is what lets the robber's trigger
+**Both clauses are stated over derived quantities**, which is what lets the robber's trigger
 and field move — as the stand-off changes, the trigger has to stay outside it and the field outside
 the trigger, so *on sight* keeps coming before *he has seen you* — without any clause being
 rewritten.
@@ -1788,8 +1789,8 @@ more where there is no place for it when that is up, which only lengthens the wa
 first this way, is created just out of sight with its field already on her when she is on its street, so its
 one-second badge is the whole of its warning.
 
-`EventDef::validate()` asserts this as the catalogue is built, and the tests of `game/crates/rows` check it over
-the whole catalogue, so an unfair event fails loudly rather than quietly ruining a run.
+The tests of `game/crates/rows` ask `EventDef::validate()` of every row on every day at every heat, so an unfair event
+fails `tools/game.sh check` and never reaches a run; the game itself does not ask it as it starts.
 
 **Coming warnings and in-world telegraphs have distinct contracts.** A thing telegraphs its coming only if it goes
 fast, comes toward her, and carries a heavy penalty — it can end the day or hit her hard
@@ -1828,8 +1829,9 @@ act I density; that is the intent, measured over three seeds.
 
 But calm zones are contested — see `docs/CITY.md` (spoiling) and `docs/EVENTS.md`. The spoiling remembers a
 whole **act** rather than a night, and the city has one calm area per day of the longest act plus one in reserve
-(`tuning::calm_areas_needed()`), so finding a new one is the work of an act and the parks go quiet again when it
-turns.
+(`tuning::calm_areas_needed()`, which only tests ask; the city is made with at least `MIN_CALM_BLOCKS`,
+`game/crates/city-making/src/purposes.rs`), so finding a new one is the work of an act and the parks go quiet again
+when it turns.
 
 ## Alleys
 

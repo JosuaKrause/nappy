@@ -1,0 +1,6 @@
+<!-- A street sign of a thought bubble, blue: good, this is the place. Home: a house with its door.
+     Canvas 88x88, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
+  <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
+  <path d="M26 6 L47 25 H41 V45 H31 V32 H21 V45 H11 V25 H5 Z" fill="#fbf9f2"/>
+</svg>

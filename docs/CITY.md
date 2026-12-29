@@ -46,7 +46,9 @@ it, `cross_streets()` for the ones that cross a street. A number that has to hol
 the street that binds, the widest for a lead or a look-ahead and the narrowest for a bound a reach
 stays under. A block's width is asked of the streets running up and its depth of the ones running across
 (`StreetSection::block()`), or both at once (`block_size()`). `CitySizes` is the one reader of these numbers,
-and the root (`game/crates/the-game/src/city.rs`) makes the run's lattice.
+and the root (`game/crates/the-game/src/city.rs`) makes the run's lattice; `tools/game.sh check` fails a lattice or
+sizes made, and a place turned into a tile or back by a tile's size, anywhere but in the few files its table names,
+each with its reason (`RULES`, `tools/lib_game_crates.py`).
 
 **A width, a middle, a curb and a lane's line across a street are the section's answers in px**, since the tiles of a
 sidewalk or a road share its width out: alike on both sides of its middle, each a multiple of 4 px and what that leaves
@@ -352,8 +354,8 @@ other branches can be grown to. A city that fails is refused and `generate()` ro
 ### Carving is rect subtraction
 
 Every hole — alley, plaza, home notch — is applied to the block's list of building rects by
-the same `_subtract(outer, hole)` operation, which returns the up-to-four rects that remain.
-Holes compose without special cases, and the building rects are exact by construction.
+the same `subtract()` operation (`game/crates/city-making/src/pieces.rs`), which returns the up-to-four rects that
+remain. Holes compose without special cases, and the building rects are exact by construction.
 
 **No building is one tile high: every piece is at least its lot's least rows deep, which is the one
 number `tuning::MIN_BUILDING_ROWS` (4: one floor of two rows and two rows of roof) unless the city's sizes say
@@ -724,13 +726,12 @@ rather than three that drift apart — `calm_may_lie_here()` (`game/crates/city-
   the ring is **40 of the lattice's 121 blocks**.
 - **Never in either block column beside the main road.** Worth only **eight** blocks on top of the
   ring, because the spine runs down the middle where the home clearance has already taken a 5×5
-  out — so this one is justified on design rather than on density. the ground's decay is 0.02× on
-  the spine, so a park you can hear the main road from is not calm ground; and if calm never sits
-  beside it, **crossing it always leads somewhere worth crossing for**, which is what makes it a
-  soft block rather than a wall. It is the expendable clause by the player's own words — *"the not
-  next to main road rule is not that important, you can remove it if it loses too much freedom"* —
-  so if the field ever gets too tight, this comes out before `MIN_CALM_BLOCKS` or the
-  non-adjacency rule are touched.
+  out — so this one is justified on design rather than on density. The main road gives back 0.02 of what an ordinary
+  street does, so a park you can hear it from is not calm ground; and if calm never sits beside it, **crossing it
+  always leads somewhere worth crossing for**, which is what makes it a soft block rather than a wall. It is the
+  expendable clause by the player's own words — *"the not next to main road rule is not that important, you can
+  remove it if it loses too much freedom"* — so if the field ever gets too tight, this comes out before
+  `MIN_CALM_BLOCKS` or the non-adjacency rule are touched.
 
 The tutorial's two parks are placed before the field is used (the 16 blocks of "The tutorial's
 ground" are claimed first), and a city's other calm is rolled from what is left, the spread rule's
@@ -751,11 +752,11 @@ calm inside its 5–7 band throughout. Generation retries per city are **0.00**,
 home clearance stated as a distance instead: a courtyard cut beside the front door fails the
 home-distance guarantee and rolls the whole map again, where the clearance refuses the block.
 
-**The spine clause is stated over `CityMap::main_road_corridor()`** and nothing else. `CrowdLanes::arterial_index()` is
-the *default* a map is built from, and **asking it where the spine is is the trap**: it answers for
-both axes, which is how a phantom east-west arterial gets into a busyness curve and a zone that
-would absorb the middle east-west corridor gets refused. There is one main road, it runs north to
-south, and a guard on the other axis is a guard on nothing.
+**The spine clause is stated over `CityMap::main_road_corridor()`** and nothing else. **Asking
+`CrowdLanes::arterial_index()`, which only tests do, where the spine is is the trap**: it answers for both axes,
+which is how a phantom east-west arterial gets into a busyness curve and a zone that would absorb the middle
+east-west corridor gets refused. There is one main road, it runs north to south, and a guard on the other axis is a
+guard on nothing.
 
 ### What a zone does to the lattice
 
@@ -1238,16 +1239,13 @@ is on the station's south side, so it is where the park lies south of it). Where
 the streets beside parks, and only then on the main road ("How the corridor is built").
 That one addition is what keeps the door
 reachable, through rules the day already follows for the rest of the tree: a boundary crossing
-the spur takes is a door rather than wall, no seal stands on it, and no closure lands on it. And
-The closure planner asks for the door beside the calm before accepting each closure that day, so a
-closure that would cut it off is refused, not repaired — the second opinion, as it is for the calm —
-and no body the day places closes a route to it (the route rules, `RouteGround` among them),
-since it is the last night's narrow resistance target and the day's routes run to it (see
-"Guarantees").
-Because the door is outside the home's region, every way there crosses a region door;
-With the day's walls, seals and closures standing the door is reachable, and it is out of reach again
-with the region doors shut. On every other day the tree
-ignores the station, so nothing leads her there before she is sent.
+the spur takes is a door rather than wall, no seal stands on it, and no closure lands on it. And the closure planner
+asks for the door beside the calm before accepting each closure that day, so a closure that would cut it off is
+refused, not repaired — the second opinion, as it is for the calm — and no body the day places closes a route to it
+(the route rules, `RouteGround` among them), since it is the last night's narrow resistance target and the day's
+routes run to it (see "Guarantees"). Because the door is outside the home's region, every way there crosses a region
+door; with the day's walls, seals and closures standing the door is reachable, and it is out of reach again with the
+region doors shut. On every other day the tree ignores the station, so nothing leads her there before she is sent.
 
 A city where no candidate passes has no station, and `validation_problems()` refuses
 it like any other broken guarantee, so `generate()` rolls the next seed. `CityMap::power_station_blocks()` is
@@ -1563,9 +1561,11 @@ for.** The crossing that breaks most routes is covered by two ordinary rows betw
 one corner and a yeller on the other — and a rule that only asked *does this one row take the whole
 box* would accept both of them.
 
-**One case is left open, as the player's condition on it has it** (inbox #1461 in silky-lemur): two rows in units at
-the two ends of one walked sidewalk, neither standing on that street, each reaching far into it
-from opposite sides, are never judged together, since neither unit's draw sees the other's.
+**One case is left open, on the player's condition that it is closed once a measurement shows free lines lost to
+it** (inbox #1461 in silky-lemur): two rows in units at the two ends of one walked sidewalk, neither standing on
+that street, each reaching far into it from opposite sides, are never judged together, since neither unit's draw
+sees the other's. The old game's measurement showed none (the record
+`docs/decisions/2026-11-11-polite-tapir-golden-egret.md`); nothing measures it in the new game yet.
 
 Six kinds of row are outside it, and each for a reason it already had. **A mast**, the six fixed ones and the two day 11 adds, is a fixture of the street it stands on and its field reaches the junction box at the end of any street, so none of the line rules is asked of it. **Scenery** (a flock) is free already. **A pursuer, and anything
 the director sites in front of her**, pay the telegraph contract instead and have no tile the day
@@ -1603,9 +1603,10 @@ across, since the player met the dog walker where one stood); a box a route does
 Every row a unit draws, a dawn phase offers or her walk sites is asked, and so are the park spoilers and the
 scars; the loudspeaker masts stay exempt (inbox #684 in coral-lark), the region doors deny nothing
 (a door costs by design), and the seals and the region wall's bodies are stood before any row is judged, so they are
-part of what a row is judged among. `EventDef::validate()` holds the catalogue to the far column's distance: a
-row that comes down a sidewalk toward her on foot, slower than she walks, has a line reach under the distance
-from a sidewalk's curb edge to the far column (`EventDef::is_heard_at_the_far_column()`).
+part of what a row is judged among. `EventDef::validate()`, which the tests of `game/crates/rows` ask of every row,
+holds the catalogue to the far column's distance: a row that comes down a sidewalk toward her on foot, slower than
+she walks, has a line reach under the distance from a sidewalk's curb edge to the far column
+(`EventDef::is_heard_at_the_far_column()`).
 
 ### Nothing takes the sidewalk a route is walked along
 
@@ -1833,9 +1834,9 @@ steered onto her on purpose: *"the fire needs to spawn on the current path the p
 **Something she must meet exists wherever she goes**, since she can take either way: things are to
 be accounted for as potentially in one of two places at the very least
 (M50-the-city-points-somewhere). So a row she must meet is sited on her way, and
-`EventDef::validate()` refuses a one-shot that is not (`on_her_way`): placed at dawn it would stand in
-one place and be met only if she walked there. Her walk lays it on a location of the next unit on
-her way that has not drawn (`docs/EVENTS.md`, "A set piece happens where she is going").
+`EventDef::validate()`, asked by the tests of `game/crates/rows`, refuses a one-shot that is not (`on_her_way`):
+placed at dawn it would stand in one place and be met only if she walked there. Her walk lays it on a location of
+the next unit on her way that has not drawn (`docs/EVENTS.md`, "A set piece happens where she is going").
 
 It stays a **place** rather than a moment: a tile, a body, a field, and every question the corridor
 asks of a placement asked of it. `SpawnMode::AheadOfPlayer` is for moments, and a burning building is not
@@ -2814,9 +2815,9 @@ is loud, and the reason a park is quiet.
   two cars on crossing arms drive through each other and the network's throughput is unbounded. So
   the car population (`CROWD_CARS_PER_ACT`) is smaller than an uncontrolled network would want — a
   car waiting at a light beside you is louder for longer than one going past, and a population set
-  before the box was rationed puts the arterial's noise floor above its ceiling.
-  **The honest answer to *"the main road is too quiet"* has twice
-  been something other than more cars.**
+  before the box was rationed puts the arterial's noise over what it may be: one walk across it is to cost less than
+  half the meter (`game/crates/crowd/src/keeper/tests/loudness.rs`). **The honest answer to *"the main road is too
+  quiet"* has twice been something other than more cars.**
 - **Density is per act.** The crowd thins as the occupation settles in: act III's streets
   are close to deserted, which makes the city *easier*. See docs/NARRATIVE.md.
 - **Nobody walks through a park.** The crowd lives on the street lattice only, which is the
@@ -2902,8 +2903,9 @@ is loud, and the reason a park is quiet.
   clamped to the map, so beside the tunnel the band a southbound spine car enters through is the
   stretch past the north edge, and `has_room_for_its_picture()` accepts a band that reaches that
   far only for the agent `entry_room()` already grants it. Refusing it for everybody would make the
-  traffic through both holes one-way — cars that only ever leave. Standing at each end, spine cars are
-  out of bounds only by the way they point, and at each plain edge nobody else is ever out of bounds at all.
+  traffic through both holes one-way — cars that only ever leave. At each end of the main road cars both come and
+  leave past the edge, and at a plain edge nobody is ever off the map
+  (`game/crates/crowd/src/keeper/tests/edges.rs`).
 
 - **And nobody walks into a cul-de-sac's wall.** The crowd is the one thing that travels the
   lattice without asking `blocked_segments()`, and it does not need to — a dead end is a street
@@ -2913,8 +2915,7 @@ is loud, and the reason a park is quiet.
   it, so an agent entering the street from the junction beside the wall never sees it. Walking the
   tiles is also *cheaper* than the probe, because an agent covers a tile in about twenty frames.
   Measured with the probe: **eight agents inside a wall at once, and something in one on 87% of
-  frames**; zero now, and a field stood at a dead end shows it at
-  all.
+  frames**; walking the tiles leaves none. It shows only with the crowd's field stood at a dead end.
 
 - **And the same predicate covers a hard seal, a region wall and a soft seal.** `Today::held_streets()`
   (the day's no-catalogue-row ground, and why each segment is held) and `Today::soft_sealed_tiles()` (a soft seal's
@@ -3080,11 +3081,11 @@ street, and on the streets of the day's other branches.
   put down just below her door facing south, the camera centred on her; on both days the game then walks
   her down onto the sidewalk and turns her to face along her street toward the route
   (`TutorialRoute::facing_from()`, the step out of the door in `game/crates/day-flow`) before the first press is hers.
-- **From play's start** on day 1 the way-to-park bubble shows the park tree with the slim arrow of the route's next step, and on both days
-  again when the park comes into view (`docs/EVENTS.md`, the thought bubble): day 2 shows none at its
-  start and the tree alone when the park comes into view, since she walks a way she knows. In the first block she may go another way, and
-  the wrong-way bubble offers the way back: it answers a step off the route, in the road or round a
-  corner, and a walk along the route backwards.
+- **From play's start** on day 1 the way-to-park bubble shows the park's sign with a straight blue arrow beside it
+  for the route's next step, and on both days again when the park comes into view (`docs/EVENTS.md`, the thought
+  bubble): day 2 shows none at its start and the sign alone when the park comes into view, since she walks a way she
+  knows. In the first block she may go another way, and the wrong-way bubble offers the way back: it answers a step
+  off the route, in the road or round a corner, and a walk along the route backwards.
 - **From the second junction on, every side street is shut at its mouth** by what stands on both its
   sidewalks, in sight of the junction box ("Sealing the tree", on a tutorial day), so a step into a mouth meets its
   seal within a tile or two and the turn-back bubble names it. At the route's bend one street is open
