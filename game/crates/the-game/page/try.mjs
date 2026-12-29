@@ -56,15 +56,13 @@ const APART_STEPS = 30;
 const USAGE = `usage: node try.mjs --browser CHROME [options]
 
   --page FOLDER        the built page; game/target/page/game where it is left out
-  --pictures FOLDER    where the pictures and the page's log are kept, when it fails and only then
-  --size-may-exceed    says the download without failing on it (the deploy: a page that is too large still starts)`;
+  --pictures FOLDER    where the pictures and the page's log are kept, when it fails and only then`;
 const refuse = (what) => { console.error(`try.mjs: ${what}\n${USAGE}`); process.exit(2); };
 const words = process.argv.slice(2), asked = {};
 if (words.includes('--help') || words.includes('-h')) { console.log(USAGE); process.exit(0); }
 while (words.length) {
   const name = words.shift();
-  if (name === '--size-may-exceed') asked['size-may-exceed'] = true;
-  else if (['--browser', '--page', '--pictures'].includes(name) && words.length) asked[name.slice(2)] = words.shift();
+  if (['--browser', '--page', '--pictures'].includes(name) && words.length) asked[name.slice(2)] = words.shift();
   else refuse(`not understood: ${name}`);
 }
 if (!asked.browser) refuse('--browser is missing');
@@ -340,7 +338,7 @@ try {
     const bytes = await downloaded(before);
     passed(`${inMb(bytes)} downloaded before ${what} in the city ${city}, of at most ${inMb(most)}`);
     if (!(bytes > 0)) throw new Error(`the download before ${what} could not be measured`);
-    if (bytes > most && !asked['size-may-exceed']) {
+    if (bytes > most) {
       throw new Error(`a player on a phone waits for ${inMb(bytes)} before ${what} in the city ${city}, more than the ${inMb(most)} it may be (${bound} in game/crates/the-game/page/try.mjs)`);
     }
   };

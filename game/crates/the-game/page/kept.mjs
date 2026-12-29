@@ -4,7 +4,7 @@
 // browser which keeps nothing costs no play, that a run the old game saved in the same browser goes on where the page is
 // published and is left alone where it is not, that the old game's save stays as it is either way, and that the page sends
 // nobody anything. **It holds of a page built with no channel, as `release` or as `rc`** (NAPPY_CHANNEL), which it reads off
-// the page. The compiler builds the last two only with `THE_NEW_GAME_HAS_TAKEN_OVER` set (the-game/src/page.rs).
+// the page.
 //
 //   tools/game.sh page
 //   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--page FOLDER] [--pictures FOLDER]
@@ -41,10 +41,10 @@ const here = server.address;
 
 // The city each new run of it draws.
 const CITY = 4242;
-// Where the page keeps its save, which its own script says beside the name of a fault: under the trial's names or the
-// released game's, and the release candidate's apart from the other's.
+// Where the page keeps its save, which its own script says beside the name of a fault, the release
+// candidate's apart from the other's.
 let SAVE = null;
-const FAULTS = ['nappy-rust-trial/fault', 'nappy-rust-trial/fault-rc', 'nappy-game/fault', 'nappy-game/fault-rc'];
+const FAULTS = ['nappy-game/fault', 'nappy-game/fault-rc'];
 const EARLIER = 'nappy-rust/save';
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let held = 0;
@@ -157,7 +157,6 @@ try {
   holds('a fault is kept under a name the page has for its channel', FAULTS.includes(fault), fault);
   SAVE = fault.replace('fault', 'save');
   const isPublished = await one.ask('document.getElementById("first-look").hidden');
-  holds("a published page keeps under the released game's names", !isPublished || fault.startsWith('nappy-game/'), fault);
   const mayCount = isPublished && fault === 'nappy-game/fault';
   // The mark that says which run of the old game's goes on: a published page has one from its first look on.
   const OLD_RUN = `${SAVE}-old-run`;
@@ -165,7 +164,7 @@ try {
   await one.leaveTheOldGame(oldRuns.released.database, { 'save.json': oldRuns.released.save });
   const oldBefore = await one.oldFiles();
 
-  // What a try of the trial left under the name it had then, which nobody reads any more.
+  // What a try of the game before its release left under a name of that time, which nobody reads any more.
   await one.ask(`localStorage.setItem(${JSON.stringify(EARLIER)}, 'an earlier try')`);
 
   await one.visit();

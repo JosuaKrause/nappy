@@ -59,10 +59,7 @@ pub const MOST_TASKS: i64 = 8;
 /// PLAYTEST-133: "since those are godot apps that launch in my view it could be that accidentally pressed a
 /// button maybe? since it takes the focus away from what I'm doing every time" — and, on the same fix, "will it
 /// also prevent godot windows from staying open indefinitely?" `main.gd` reads `RunConfig::runs_as_a_rig()`
-/// once, at boot, to strip its own window's focus, gate out real input and start the wall-clock quit timer
-/// below; `tools/shot.sh` and `tools/run.sh` read the identical `RIG_FLAGS` list (the marker block above) to
-/// decide the same three things on the shell side. The `RIG_FLAGS` list above, spelled out for GDScript, which
-/// has no reader for its own file's doc comments; kept in step with that block by hand.
+/// once, at boot, to gate out real input and start the wall-clock quit timer below.
 const RIG_FLAGS: &[&str] = &[
     "--screenshot",
     "--walk",
@@ -74,8 +71,7 @@ const RIG_FLAGS: &[&str] = &[
 
 /// The margin added to a rig's own known script length, and the hard ceiling neither may push the deadline past
 /// — a full day (`tuning::DAY_LENGTH_SECONDS`, 210s) plus this margin is 225s, so 240s leaves headroom without
-/// extending a short rig's wait needlessly. Read by `tools/lib_dev_flags.sh` out of the `RIG_QUIT_SECONDS`
-/// marker block above.
+/// extending a short rig's wait needlessly.
 pub const RIG_QUIT_MARGIN_SECONDS: f64 = 15.0;
 
 pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
@@ -85,8 +81,8 @@ pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
 /// the page's query (`page_query()`), and keeps the answers; nothing else in the game constructs one or asks
 /// the process for a flag.
 ///
-/// **The command-line half answers only on a debug build.** `debug_build` is false for an exported release
-/// template, which is what `tools/export-web.sh` produces, so every getter here answers "not given" there
+/// **The command-line half answers only on a debug build.** `debug_build` is false for a page built for
+/// a channel, which is what is published, so every getter here answers "not given" there
 /// whatever the command line says: a public build cannot be made to jump to a day or write a screenshot by
 /// flags nobody documented for a player. Two smaller sets answer to a release page too, behind its own
 /// `?debug=1` (`readout_requested()`): the readout itself with `?skip=` and `?seed=`, and the bundle
@@ -101,14 +97,11 @@ pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
 /// `AutoScreenshot::from_config()` parses `--screenshot`, `--after`, `--walk`, `--smooth-walk`, `--flee`,
 /// `--press` and `--tap` itself, from the gated words this hands it.
 ///
-/// **The table below is the one manifest of the whole surface, even the half parsed elsewhere.** `tools/run.sh`
-/// and `tools/shot.sh` forward whatever a caller gives them straight to the game as a dev flag (see the
-/// **cli-tools** skill), so they reject a typo before spending a Godot launch on it, reading this table out of
-/// this file the way `tools/lib_dev_flags.sh` does. Each row is `<flag> <arity>`: arity is the exact count of
+/// **The table below is the one manifest of the whole surface, even the half parsed elsewhere.** Each row is `<flag> <arity>`: arity is the exact count of
 /// words the flag always consumes, `?` marks one more consumed only when it looks like a number, `w?` marks one
 /// more consumed only when it does not itself start with `--` (`--start-escape`'s own target word), and `*`
-/// marks a flag that may repeat (`--press` only, two words each time). A flag the game reads without a row here
-/// is invisible to the shell tools and rejected by them as unknown.
+/// marks a flag that may repeat (`--press` only, two words each time). Which of them a page acts on
+/// is `tools/game_run.py`'s list.
 ///
 /// DEV_FLAG_TABLE --seed          1 --day           1 --day-length    1 --daylight      1 --meters        2
 /// --chargers      2 --block         1 --tile          1 --streets-up    1 --streets-across 1 --house-rows    1
@@ -125,10 +118,9 @@ pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
 ///
 /// **What the value of a setting may be** (`_settings()`): after the flag the form of each value, its numbers'
 /// least and most with the letter or comma that parts them, and then what it is, in words.
-/// `tools/lib_dev_flags.sh` refuses a value of another form before Godot starts and prints the words in
-/// `--help`. The numbers are the ones the game refuses by (`CitySizes::refusal()`, `GroundRule::LEAST`,
+/// The numbers are the ones the game refuses by (`CitySizes::refusal()`, `GroundRule::LEAST`,
 /// `lead_growth()`), and a number the flag takes only if one is there (`?` above) has its form after a slash,
-/// which `tests/test_run_config.gd` holds these lines to.
+/// which the tests beside this file hold them to.
 ///
 /// DEV_FLAG_VALUES --block 10..14x10..14 a block in tiles, wide x deep, each way 10 to 14: 10x13 --tile
 /// 28..48x28..48 a tile inside a block in px, wide x high, each way an even number, 28 to 48: 32x32
@@ -142,26 +134,13 @@ pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
 /// and down it if a second number is given, 0 to 45: 110 45 END_DEV_FLAG_VALUES
 ///
 /// Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones that supply
-/// the input themselves. A run Godot's own movie writer records (`--write-movie`, which `tools/record.sh` and
-/// `tools/trailer.sh` launch with) and a scripted scene recipe are rigs too, whatever their flags — see
-/// `is_rig()`. `tools/lib_dev_flags.sh`'s own `rig_flag_present()` reads this exact block, so the shell's
-/// decision to strip a window's focus, disable vsync, gate input and enforce the wall-clock limit names the
-/// same set of flags the game locks real input out for; `RIG_FLAGS` below is the GDScript spelling of it. A
-/// plain `tools/run.sh` session, with no flag on this list, is a person's and is untouched by any of it.
+/// the input themselves (`RIG_FLAGS`). A scripted scene recipe is a rig too, whatever its flags — see
+/// `is_rig()`. A run with no flag on this list is a person's and is untouched by any of it.
 ///
 /// RIG_FLAGS --screenshot --walk --flee --press --tap --route END_RIG_FLAGS
 ///
-/// The numbers `rig_quit_seconds_from()` below turns into a rig's own deadline, read by the same shell helper
-/// (`tools/lib_dev_flags.sh`) so an external kill (`kill_grace` past the deadline) can never compute a shorter
-/// wait than the deadline the game itself is timing against. See `rig_quit_seconds_from()`'s own doc for what
-/// `margin` and `ceiling` mean. `kill_grace` is how long `tools/shot.sh`'s (and a rig-flagged `tools/run.sh`'s)
-/// external kill waits past the deadline it computes with the same formula, before it decides the in-game timer
-/// did not fire: generous enough that a slow atlas rebuild or a slow machine's boot never races it.
-/// `movie_slowdown` is how many wall-clock seconds a recorded game second may take before `tools/record.sh` and
-/// `tools/trailer.sh` kill Godot from outside. Under the movie writer the game counts its own deadline in game
-/// seconds (`RigLock::_process()`), so a wall-clock limit is only the outside backstop for a process that
-/// stopped running; this factor stretches the game-second deadline into one, generous against the slowest
-/// measured recording (a frame-by-frame PNG at 60fps records a game second in about four).
+/// The numbers `rig_quit_seconds_from()` below turns into a rig's own deadline; its own doc says what
+/// `margin` and `ceiling` mean.
 ///
 /// RIG_QUIT_SECONDS margin 15.0 ceiling 240.0 kill_grace 15.0 movie_slowdown 10.0 END_RIG_QUIT_SECONDS
 #[derive(Clone, Debug)]
@@ -678,9 +657,8 @@ impl DevFlags {
     }
 
     /// PLAYTEST-139: "the trailer will be a set of paths in pre determined seeds with fixed events so we can
-    /// reproduce it easily" · "we shouldn't show something that will never be visible". `tools/record.sh`
-    /// records any rig run through Godot's own movie writer, and `tools/trailer.sh` records every shot in
-    /// `tools/trailer/shots.json` the same way, with the flags below beside the ones that already choose a
+    /// reproduce it easily" · "we shouldn't show something that will never be visible". The trailer's
+    /// shots are the list `tools/trailer/shots.json`, played with the flags below beside the ones that already choose a
     /// seed, a day, a spawn and a walk. Whether Godot's own movie writer is recording this run
     /// (`--write-movie`, an engine flag rather than one of this table's): the game then advances exactly `1 /
     /// --fixed-fps` a frame however long a frame takes to save, so nobody can be playing it. A debug build's

@@ -80,8 +80,8 @@ REFERENCE_FOLDER = REPO / "docs" / "reference"
 # see docs/style-references/README.md. --style routes the same shrink-and-strip pass here instead.
 STYLE_FOLDER = REPO / "docs" / "style-references"
 
-# The game's own design box -- see src/ui/screen_orientation.gd, which authors every screen
-# against 1280x720. A reference that fits the same box can be held up against a screenshot.
+# The game's own design box -- docs/ARCHITECTURE.md: every screen is laid out
+# in 1280x720. A reference that fits the same box can be held up against a screenshot.
 MAX_SIZE = (1280, 720)
 
 # Quality for the JPEG a photo becomes. 88 is where re-encoding a downscaled photograph stops

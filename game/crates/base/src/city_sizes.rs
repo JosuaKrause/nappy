@@ -61,8 +61,8 @@ pub const SETTINGS: &[(&str, &str)] = &[
 /// on (`StreetLattice::sizes()`). Nobody reads a size from anywhere else, so a run played on other sizes is the
 /// same code with another object.
 ///
-/// `of_the_game()` answers the sizes the game is played on, `Tuning`'s, and this file is their one reader
-/// (`tools/check_lattice_readers.py`). `read()` answers them with the run's settings in place of its own.
+/// `of_the_game()` answers the sizes the game is played on, `Tuning`'s, and this file is their one reader:
+/// the constants are `pub(crate)`. `read()` answers them with the run's settings in place of its own.
 ///
 /// **It never changes, and it holds any numbers it is given**: `refusal()` says in one line why a city cannot
 /// be laid out on them, and is asked before one is (`RunConfig::settings_refusal()`).

@@ -19,9 +19,8 @@
 # unfinished job of the PR's latest `ci.yml` run, its start time (now, for a queued one) plus the
 # duration the same-named job took in the recent successful `ci.yml` runs on main, the shortest of
 # the last three so the estimate undershoots; the latest of those over all jobs, minus one minute.
-# The shards take turns, six at once on a pull request, so their share is what is left of them all
-# divided by six, or the longest one where that is more. GitHub opens them only once `plan` has ended, so a run that has
-# none yet is reckoned with all of main's. A job with no match takes the shortest duration among the run's jobs that do match; no estimate at all means polling from
+# GitHub opens most jobs only once `classify` has ended, so until then every job that main's runs have and the run does
+# not list yet is reckoned as beginning now. A job with no match takes the shortest duration among the run's jobs that do match; no estimate at all means polling from
 # now. A batch waits for the latest PR's estimate. **It never gives up on a run that is still going**:
 # while one has an unfinished job it goes on, and GitHub ends every job by its own time limit. The
 # numbers (three runs, one minute, five minutes, 20 seconds, 30 minutes) are the filer's proposal, not
@@ -52,8 +51,6 @@ DEFAULT_MAX_POLL_MINUTES=30
 WORKFLOW_PATH=".github/workflows/ci.yml"
 REPO="JosuaKrause/nappy"
 VIEW_FIELDS="state,headRefName,url,mergeable,mergeStateStatus,autoMergeRequest,reviewDecision,statusCheckRollup"
-# How many shards of a pull request's run go side by side (`max-parallel` in ci.yml).
-PR_SHARDS_AT_ONCE=6
 # How long a head may show no run before it counts as never asked for: GitHub's list lags the ask.
 NO_RUN_SECONDS="${AWAIT_MERGE_NO_RUN_SECONDS:-180}"
 
@@ -67,7 +64,7 @@ usage: tools/await-merge.sh [--help|-h] [--estimate-only] [--verbose] [--max-pol
 
 Waits for pull requests whose auto-merge is on (tools/land-prs.sh) to merge. It computes when their
 CI should end (for each unfinished job of the PR's latest ci.yml run, its start plus that job's
-shortest duration in the last three successful ci.yml runs on main, the shards six at once; the
+shortest duration in the last three successful ci.yml runs on main; the
 latest over all jobs, minus one minute), looks every five minutes until then, reckoning anew each time,
 and then every 20 seconds until every PR is MERGED. It goes on for as long as a run has an unfinished
 job. A batch waits for the latest PR's estimate. Only reads GitHub.
@@ -188,22 +185,17 @@ estimate_finish_epoch() {
     run_id="$(jq -r --arg p "$WORKFLOW_PATH" '[.workflow_runs[] | select(.path == $p)][0].id // empty' <<<"$runs")"
     [[ -n "$run_id" ]] || return 0
     jobs="$(gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" 2>/dev/null)" || return 0
-    jq -r --argjson h "$history" --argjson now "$now" --argjson margin "$MARGIN_SECONDS" \
-        --argjson atonce "$PR_SHARDS_AT_ONCE" '
+    jq -r --argjson h "$history" --argjson now "$now" --argjson margin "$MARGIN_SECONDS" '
         ([.jobs[] | $h[.name] | select(. != null)] | min) as $fallback
         | (if any(.jobs[]; .name == "no tests asked for") then [] else .jobs end) as $jobs
-        | (if ($jobs | length) == 0 or any($jobs[]; (.name | startswith("shards")) or .name == "test") then []
-           else [$h | keys[] | select(startswith("shards (")) | {name: ., status: "queued"}] end) as $unopened
+        | [$jobs[].name] as $opened
+        | (if any($jobs[]; .name == "classify" and .status != "completed") | not then []
+           else [$h | keys[] | select(. as $name | $opened | index($name) | not) | {name: ., status: "queued"}] end) as $unopened
         | [($jobs + $unopened)[] | select(.status != "completed")
             | ((if .status == "in_progress" and .started_at != null
                 then (.started_at | fromdateiso8601) else $now end) as $start
               | ($h[.name] // $fallback) as $dur
-              | if $dur == null then empty
-                else {shard: (.name | startswith("shards (")), end: ($start + $dur)} end)]
-        | ([.[] | select(.shard) | [.end - $now, 0] | max]
-            | if length == 0 then []
-              else [$now + ([max, (add / $atonce | floor)] | max)] end) as $shards
-        | ([.[] | select(.shard | not) | .end] + $shards)
+              | if $dur == null then empty else $start + $dur end)]
         | if length == 0 then empty else (max - $margin) end' <<<"$jobs"
 }
 
@@ -382,7 +374,7 @@ while true; do
     if [[ ${#pending[@]} -eq 0 ]]; then
         finish
     fi
-    # Reckoned anew every five minutes, and before giving up: the shards open late and a machine may be long
+    # Reckoned anew every five minutes, and before giving up: a job opens late and a machine may be long
     # in coming. While a run has an unfinished job there is an estimate, and nothing is given up.
     at="$(date +%s)"
     if [[ "$at" -ge "$next_look" || "$at" -ge "$deadline" ]]; then

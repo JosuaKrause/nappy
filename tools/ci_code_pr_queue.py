@@ -5,7 +5,7 @@ The committing skill's standing rule is that "a work item never merges while its
 unresolved": the item's file is gone from its entry's folder and its record is filed under
 `docs/decisions/`, both on the branch. This makes that rule a check rather than only a reviewer's
 memory (bouncy-heron, statement 10: "okay if the standing rule is both then let's do that"). When
-the branch changes anything under `src/` or `tests/`, it fails unless the branch also
+the branch changes code under `game/` (a Markdown file is none), it fails unless the branch also
 
 - deletes or rewrites a file under `docs/todo/` (an item finished, or rewritten to hold what is
   still open), and
@@ -32,9 +32,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import lib_ci
+from ci_classify import is_code
 from lib_ci import Change
 
-CODE_FOLDERS = ("src", "tests")
 TODO = "docs/todo"
 DECISIONS = "docs/decisions"
 ESCAPE = re.compile(lib_ci.LIST_MARKER + r"No queue item:[ \t]*(?P<reason>\S.*?)[ \t]*$", re.MULTILINE)
@@ -60,9 +60,9 @@ def escape_reason(description: str) -> str | None:
 
 def check(changes: list[Change], description: str) -> tuple[list[str], str]:
     """The failures, and a line saying what passed it for the reviewer to read."""
-    code = [change.path for change in changes if lib_ci.under(change.path, *CODE_FOLDERS)]
+    code = [change.path for change in changes if is_code(change.path)]
     if not code:
-        return [], "the pull request changes nothing under src/ or tests/"
+        return [], "the pull request changes no code under game/"
     resolves_item = any(lib_ci.under(c.path, TODO) and c.status in ("D", "M", "T") for c in changes)
     files_record = any(lib_ci.under(c.path, DECISIONS) and c.status in ("A", "M", "T") for c in changes)
     if resolves_item and files_record:
@@ -76,7 +76,7 @@ def check(changes: list[Change], description: str) -> tuple[list[str], str]:
     if not files_record:
         missing.append(f"adds or changes no file under {DECISIONS}/")
     return [
-        f"{code[0]}: the pull request changes code ({len(code)} file(s) under src/ or tests/) and "
+        f"{code[0]}: the pull request changes code ({len(code)} file(s) under game/) and "
         + " and ".join(missing)
         + f"; resolve the item it builds and file its record, or say `{ESCAPE_FORM}` in the description"
     ], ""
@@ -86,7 +86,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="tools/ci_code_pr_queue.py",
         description=(
-            "Fails when the branch changes a file under src/ or tests/ since BASE without also deleting or"
+            "Fails when the branch changes a file under game/ since BASE without also deleting or"
             " rewriting a file under docs/todo/ and adding or changing a file under docs/decisions/, unless the"
             " pull request's description, read now through the API, carries a line `No queue item: <reason>`,"
             " which it prints for the reviewer."

@@ -169,7 +169,7 @@ impl Page {
         };
         controls.set_mode(mode, side);
         controls.match_the_pause(false);
-        // She stands in the middle of the screen, seen at twice the ground's size, as in `controls/draw.gd`.
+        // She stands in the middle of the screen, seen at twice the ground's size.
         let her = Vec2::ZERO;
         let now = Now {
             is_stopped: false,

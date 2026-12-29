@@ -2,7 +2,6 @@
 # weight: `day`, a day could be lost or won wrongly; `seen`, she would see it wrongly; `log`, only the start of a warning she is not
 #   there for.
 # how: what a player does to come to it. script: the walk of scripts.tsv that comes to it in the old game, `-` where none was found.
-# `count.sh compared` prints these lines, and says which of them are met by now.
 moment	weight	script	how
 lose_to_cyclist	day	lost-to-a-cyclist	a cyclist rides into her on the sidewalk
 lose_to_door_guard	day	lost-under-the-boom	from day 9 on she walks under a raised boom, stays across, and its guard catches her

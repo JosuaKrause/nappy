@@ -22,8 +22,8 @@
 #
 # With no release tag at all it starts from `v0.0.0`.
 #
-# **Confirmation is a second argument, not a prompt.** `tools/telemetry.sh -p` already uses this
-# shape -- print what would happen, and only act when told `yes` (there, `push` here) -- because a
+# **Confirmation is a second argument, not a prompt.** It prints what would happen, and only acts
+# when told `push`, because a
 # script that blocks on a TTY read is a script nobody can drive from a rig or a note in a session.
 # Pushing a tag here is publishing a build, so this still owes what an irreversible command owes:
 # it refuses a dirty tree, refuses anywhere but `main`, and refuses when `main` is not level with

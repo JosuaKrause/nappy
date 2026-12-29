@@ -4,11 +4,11 @@ You took blocks 10 wide and 12 deep from the pictures ("I think E is makes sense
 
 Blocks 10 wide and 12 deep are the game's own now, with no house under four rows deep, which is our pick with it. Other sizes are given when the game starts.
 
-- `tools/run.sh`: the block you took.
-- `tools/run.sh --block 10x10 --house-rows 2`: the block before it, to compare.
-- `tools/run.sh --block 10x13 --house-rows 4`: one row deeper, to compare.
-- `tools/run.sh --block 12x12 --house-rows 4`: wider too.
+- https://nappy.josuakrause.com/rc/: the block you took.
+- https://nappy.josuakrause.com/rc/?debug=1&block=10x10&house-rows=2: the block before it, to compare.
+- https://nappy.josuakrause.com/rc/?debug=1&block=10x13&house-rows=4: one row deeper, to compare.
+- https://nappy.josuakrause.com/rc/?debug=1&block=12x12&house-rows=4: wider too.
 
-`--streets-up 80,128` and `--streets-across 72,96` are the sidewalk and the road of a street, up the screen and across; `--tile 32x40` is a tile's width and height. The noise and the length of a day are those of the game's own sizes, so judge the look and the walking, not how hard a day is.
+`&streets-up=80,128` and `&streets-across=72,96` behind an address are the sidewalk and the road of a street, up the screen and across; `&tile=32x40` is a tile's width and height. The noise and the length of a day are those of the game's own sizes, so judge the look and the walking, not how hard a day is.
 
 **Do blocks 10 wide and 12 deep stay, now that you have walked through them?**
