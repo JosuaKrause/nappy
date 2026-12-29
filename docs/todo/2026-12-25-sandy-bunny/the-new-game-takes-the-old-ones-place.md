@@ -8,7 +8,6 @@
 
 **What is still to do in the code:**
 
-- **`SEED`** (`game/crates/the-game/src/page.rs`) gives every new run the city 4242. A player's new run draws its own.
 - **The names of a trial go**, once nobody would take the switch back: `THE_NEW_GAME_HAS_TAKEN_OVER` (`game/crates/base/src/build_info.rs`), which is set, with `may_be_built()` and `Page::IS_A_TRIAL` (`game/crates/the-game/src/page.rs`), `names_begin_with()` (`game/crates/shell/src/kept.rs`) and what `tools/page-files.py` reads of it.
 - **`--size-may-exceed`** of `game/crates/the-game/page/try.mjs` goes: nothing passes it.
 

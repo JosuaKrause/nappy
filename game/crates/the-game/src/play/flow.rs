@@ -78,7 +78,7 @@ impl Play {
             && self.day.her.now().place.distance_to(door) <= AT_HER_DOOR
     }
 
-    fn opens_on_a_shot(&self) -> bool {
+    pub(crate) fn opens_on_a_shot(&self) -> bool {
         self.day.spec.opens_on_a_shot()
             && self.stands_at_her_door()
             && self.day.streets.tutorial().is_some()
@@ -300,6 +300,17 @@ impl Play {
             return Pause::CityAlone;
         }
         self.day.flow.pause()
+    }
+
+    /// The view of the opening shot rests on the park and starts back to her door in a step of `delta` seconds from now.
+    pub(crate) fn leaves_the_park_in(&self, delta: f64) -> bool {
+        let shot = self.day.flow.shot();
+        shot.is_some_and(|shot| shot.starts_back_in(delta))
+    }
+
+    /// The opening shot runs, whose view a press cuts to her door.
+    pub(crate) fn is_on_the_opening_shot(&self) -> bool {
+        self.day.flow.shot().is_some()
     }
 
     /// The middle of what the picture shows: her camera's, but for the opening shot.
@@ -573,6 +584,7 @@ impl Play {
                 (&self.clock, Opens::OnHerWalk),
             ));
         }
+        self.days_begun += 1;
         self.told.push(Told::DayStarted);
         self.told.append(&mut self.told_at_dawn);
         self.still = None;

@@ -23,7 +23,7 @@ use js_sys::Reflect;
 use listen::{Heard, Raw};
 use paint::SheetId;
 use paint::card::CardSetup;
-use ports::{ScreenFit, ScreenInput};
+use ports::{Chance, ScreenFit, ScreenInput};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use storage::Storage;
@@ -31,6 +31,16 @@ use wasm_bindgen::prelude::*;
 use web_sys::{
     Document, HtmlAnchorElement, HtmlCanvasElement, HtmlElement, WebGl2RenderingContext, Window,
 };
+
+/// The browser's own chance. `try.mjs` and `kept.mjs` of `the-game` put a fixed `Math.random` in its place.
+struct BrowsersChance;
+
+impl Chance for BrowsersChance {
+    fn draw(&mut self) -> u32 {
+        // Below 1 always, so the product fits.
+        (js_sys::Math::random() * 4_294_967_296.0) as u32
+    }
+}
 
 /// What the browser calls for the next picture; it holds itself, as long as the page lives.
 type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
@@ -287,6 +297,7 @@ impl Page {
             fit: &fit,
             query: &self.query,
             store: &mut self.store,
+            chance: &mut BrowsersChance,
             settled: &settled,
             fault: &self.fault,
             sheets: &mut self.sheets,
@@ -389,6 +400,9 @@ impl Page {
                 Err(why) => panic!("the card could not be made again: {why}"),
             }
         }
+        for sheet in heard.pieces.drain(..) {
+            self.sheets.a_piece_came(sheet);
+        }
         // What came while there is no surface waits for it.
         if !self.card.is_lost() {
             let mut handed = Vec::new();
@@ -403,8 +417,8 @@ impl Page {
                 };
                 handed.push((sheet, whole));
             }
-            // While the page says that something is still made or fetched nobody walks, and nothing can jerk.
-            let is_walked = self.loading.is_done();
+            // While the page says that something is still made or fetched, or a screen stands, nobody walks.
+            let is_walked = self.loading.may_not_jerk();
             handed.extend(self.card.hand_over(is_walked.then_some(HANDED_A_PICTURE)));
             for (sheet, whole) in handed {
                 match whole {
