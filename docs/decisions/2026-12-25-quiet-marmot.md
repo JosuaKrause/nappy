@@ -9,8 +9,12 @@ the baby ("baby cry is fine", all inbox #3089 in plush-sparrow). Of her steps th
 under the sole, and of the two mixes of steps and wheels the second ("step B, also the combination should make the
 steps a bit quieter and the wheel a bit louder" · "mix 2", the same note). Nothing is installed in the game.
 
-**What the experiment is**, as the player corrected it (inbox #3089 in plush-sparrow): the real sound's profile is measured and ours is
-rebuilt until the two agree. That comparing is the maker's work; the player listens to the result.
+**What the experiment is.** Of the first page of the test the player said "you kind of completely missed the mark on what
+the experiment is about", and that it had not held "what the PR originally asked (which was comparing real sounds from
+generated ones)"; of the baby, "maybe have a look at the profile of the real one" and "like what you were trying to do
+before" (inbox #3089 in plush-sparrow). **Read as** (the assistant's reading, not the player's words): the comparing is
+the maker's work, so the real sound's profile is measured and ours rebuilt until the two agree, and the player only
+listens to the result.
 
 **How the test stays blind.** The five WAVs (48 kHz mono, 16 bit) lie alone in one folder under the letters K, M, P, R
 and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All five are 8 s long, with
@@ -18,7 +22,8 @@ peaks under -3 dBFS and silent ends. Four are at -28.0 LUFS (ITU-R BS.1770), her
 player chose them at: a heel's knock is so much louder than the quiet around it that steps at -28 would pass the
 ceiling, as every recording of steps does.
 The first four have been guessed, so a level gives
-nothing away any more. The WAVs are not committed; the same seed makes the same bytes on this setup.
+nothing away any more. The WAVs are not committed; the same seed makes the same bytes on this setup. The SHA-256 of each
+of the five approved files stands in the tool's table of sounds, and its suite makes the files again and compares.
 
 ## The facts, and what was made of them
 
@@ -51,7 +56,7 @@ nothing away any more. The WAVs are not committed; the same seed makes the same 
 | | one period is almost the last one again (0.3 to 0.9 percent off in length, as the middle cry of each); what moves is slow: 10 to 23 cents, about 1 dB, a few times a second | the same two; "Newborn baby cry" (blaubeerbenno), "Baby Cry" (Freesound 346663), both CC0 | so, and a tremble at the end of a long breath |
 | | even in the hardest crying the beat holds and the noise lies over it | "Crying newborn baby child 3", 11 to 13 s | so |
 | | a cry fades over about 0.2 s, and the pauses at their quietest are 39 to 64 dB under it | the same four | so, with a breath and the street's tail in the pauses |
-| | fusses of 0.05 to 0.35 s at 400 to 460 Hz | measured, "Babys disappointed crying" (public domain) | three of 0.20 to 0.36 s with a breath in after each |
+| | fusses of 0.05 to 0.35 s at 400 to 460 Hz | measured, "Babys disappointed crying" (natalie, public domain) | three of 0.20 to 0.36 s with a breath in after each |
 | | a throat 7.5 cm long, closed at one end, rings near 1.1, 3.4 and 5.7 kHz | tube formula, computed | those, the lower two moved by the mouth all through a cry |
 
 ## The rounds
@@ -126,7 +131,7 @@ the knocks were right and everything over 1 kHz 10 to 20 dB too weak; (2) finer 
 smaller and shorter stones: the joints sank into the rolling; (4) coarser grain, harder stones: nothing between 700 Hz
 and 3 kHz; (5) the rim's tones up, the lowest one down; (6) a grain that falls off more gently; (7) 8 kHz up, 250 Hz
 down. Held against 15 stretches of seven recordings (those above, and a doll's stroller, "Old squeaky stroller" 1 and
-2, Joseph Sardin, CC0):
+2, DavidGreck, CC0):
 
 | Wheels | Recordings | Before | Now, eight seeds |
 |---|---|---|---|

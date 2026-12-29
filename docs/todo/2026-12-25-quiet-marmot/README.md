@@ -15,7 +15,7 @@ priority: now
 **What else in the queue holds sound** (proposed, open to the player's overturn; nothing is deleted):
 
 - coral-newt (the sound and art tools learn from the chirp study, `next`) stands: its seamless loop and limiter serve the first ambience bed and none of these sounds. Its closed listen of pass 4 belongs to the earlier attempts and is set aside for now.
-- downy-squirrel (a sound bed for each act, a cue for each event, the baby's breathing, `later`) stands and is not taken up: it is blocked on whether the player wants it, which these words do not answer.
+- downy-squirrel (a sound bed for each act, a cue for each event, the baby's breathing, `later`) stands with its question, whether the player wants audio and how; the five computed sounds are woolly-egret's, which says how the two divide the work.
 - spry-osprey (sound lines, `later`) stands: it is a picture of a noise and not a sound.
 
 **Items.**

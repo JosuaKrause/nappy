@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
+import json
 import math
 import random
 import tempfile
@@ -231,6 +233,34 @@ class TakeTests(unittest.TestCase):
         self.assertEqual(len(chosen), round(guess.FILE_SECONDS * RATE))
         self.assertEqual(max(map(abs, chosen[len(heard) :])), 0.0)
         self.assertAlmostEqual(guess.loudness_lufs(other), guess.TARGET_LUFS, delta=0.1)
+
+
+class ApprovedTests(unittest.TestCase):
+    """The five files the player approved, as written at the default seed (inbox #3089 in plush-sparrow)."""
+
+    files: dict[str, str]
+    game_db: dict[str, float]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stdout(io.StringIO()):
+            listen, key = Path(temporary) / "listen", Path(temporary) / "key"
+            guess.main(["--output", str(listen), "--key", str(key)])
+            letters = json.loads((key / "key.json").read_text())["letters"]
+            cls.files = {
+                entry["sound"]: hashlib.sha256((listen / f"{letter}.wav").read_bytes()).hexdigest()
+                for letter, entry in letters.items()
+            }
+            cls.game_db = {entry["sound"]: entry["game_db"] for entry in letters.values()}
+
+    def test_each_file_is_the_one_the_player_approved(self) -> None:
+        for name, recipe in guess.SOUNDS.items():
+            with self.subTest(name):
+                self.assertEqual(self.files[name], recipe.approved)
+
+    def test_the_game_is_told_to_play_the_wheels_under_the_steps_as_in_the_mix_the_player_chose(self) -> None:
+        """Their "mix 2" (inbox #3089 in plush-sparrow): the wheels' file 7.4 dB under the steps' file."""
+        self.assertAlmostEqual(self.game_db["stroller-wheels"] - self.game_db["her-steps"], -7.4)
 
 
 class BlindTests(unittest.TestCase):

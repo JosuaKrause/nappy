@@ -834,18 +834,34 @@ class Recipe(NamedTuple):
     lufs: float = TARGET_LUFS
     # made at the default seed, in place of a draw matched to `lufs`
     take: Take | None = None
-    # what the game adds to the file's level when it plays it
+    # what the game adds to the file's level when it plays it; the key file carries it to whoever installs the sounds
     game_db: float = 0.0
+    # SHA-256 of the file the player approved, which the suite holds the default seed's file to
+    approved: str = ""
 
 
 # Her steps and the stroller's wheels are two sounds, each a file of its own. Played together, the wheels' file is
-# 7.4 dB under the steps' file, the balance the player chose (inbox #3089 in plush-sparrow).
+# 7.4 dB under the steps' file, the balance the player chose, and all five are the files they approved (inbox #3089 in
+# plush-sparrow). A change that moves a sample of one goes back to them.
 SOUNDS: Final[dict[str, Recipe]] = {
-    "ice-cream-truck": Recipe(ice_cream_truck),
-    "car-horn-near-and-far": Recipe(car_horn),
-    "her-steps": Recipe(her_steps, STEPS_LUFS, take=Take(7, 0.45)),
-    "stroller-wheels": Recipe(stroller_wheels, game_db=-7.4),
-    "baby-fussing-to-crying": Recipe(baby_fussing_to_crying),
+    "ice-cream-truck": Recipe(
+        ice_cream_truck, approved="14fc33d01545ad501db35390e2012bffe9168d54f4adf628d3232131fb630d19"
+    ),
+    "car-horn-near-and-far": Recipe(
+        car_horn, approved="ca9c1ee3d274e7278f2960a1c97b9c297b56cb696df80d3e9697940457c1b731"
+    ),
+    "her-steps": Recipe(
+        her_steps,
+        STEPS_LUFS,
+        take=Take(7, 0.45),
+        approved="3ac48d271b36c6e2da4f9e9c5ee90057bd13bba994023e318630d1d2940713db",
+    ),
+    "stroller-wheels": Recipe(
+        stroller_wheels, game_db=-7.4, approved="53ef4d81183a0cb1e0cd82c991a5c20dfbbe2da3a8072c0c87130c3e3bf84a12"
+    ),
+    "baby-fussing-to-crying": Recipe(
+        baby_fussing_to_crying, approved="f35f3dfc6b5bfaa3c51b29b9e77968169cb7af7368ac89de21c1fad1a259cc6a"
+    ),
 }
 
 
@@ -973,7 +989,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         data = sfx._wav_bytes(values)
         (args.output / f"{letter}.wav").write_bytes(data)
         report = _report(values, data, args.key / f"{name}.png")
-        key[letter] = {"sound": name, **report}
+        key[letter] = {"sound": name, "game_db": SOUNDS[name].game_db, **report}
         print(f"{letter}.wav  {report['seconds']} s  {report['loudness_lufs']} LUFS  peak {report['peak_dbfs']} dBFS")
     (args.key / "key.json").write_text(json.dumps({"seed": args.seed, "letters": key}, indent=2) + "\n")
     return 0

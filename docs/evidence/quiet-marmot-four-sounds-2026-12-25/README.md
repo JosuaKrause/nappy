@@ -34,7 +34,7 @@ are of commit `2454c84511741edc57d2262fe537f75dca0f7074` (the same ref): `her-st
   each half second. Compare the rows of partials and the bright ones at 3 to 3.5 kHz. The synthesized one is of an
   earlier round, which differs only in level and in the silence after it.
 
-**The recordings**, all CC0, were measured and are not in the repository. Steps:
+**The recordings**, all CC0 but where noted, were measured and are not in the repository. Steps:
 [Fast Steps on Concrete 1318](https://bigsoundbank.com/fast-steps-on-concrete-s1318.html) and
 [1319](https://bigsoundbank.com/fast-steps-on-concrete-s1319.html) by Joseph Sardin,
 [concrete footsteps](https://freesound.org/people/seth-m/sounds/271039/) by seth-m,
@@ -45,11 +45,14 @@ franciscopcoutinho, [Luggage_rolling3](https://freesound.org/people/schaft/sound
 [luggage casters on sidewalk plus street noise](https://freesound.org/people/overmedium/sounds/663837/) by overmedium,
 [SILLA RUEDAS](https://freesound.org/people/el.kanty/sounds/626435/) by el.kanty, and
 [Old squeaky stroller 1](https://bigsoundbank.com/old-squeaky-stroller-1-s0343.html) and
-[2](https://bigsoundbank.com/old-squeaky-stroller-2-s0344.html) by Joseph Sardin. Cries:
+[2](https://bigsoundbank.com/old-squeaky-stroller-2-s0344.html) by DavidGreck. Cries:
 [Crying newborn baby](https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg) and
 [Crying newborn baby child 3](https://freesound.org/people/the_yura/sounds/211527/) by the_yura,
 [Newborn baby cry](https://freesound.org/people/blaubeerbenno/sounds/690629/) by blaubeerbenno,
 [Baby Cry](https://freesound.org/people/deleted_user_2104797/sounds/346663/) and
-[baby crying](https://freesound.org/people/eguaus/sounds/321712/) by eguaus. Horn: "Car Horn" by
+[baby crying](https://freesound.org/people/eguaus/sounds/321712/) by eguaus. Fusses:
+[Babys disappointed crying](https://commons.wikimedia.org/wiki/File:Babys_disappointed_crying.oga) by natalie (public
+domain). The truck's comb: [Music box notes 1](https://commons.wikimedia.org/wiki/File:Music_box_notes_1.ogg) and
+[8](https://commons.wikimedia.org/wiki/File:Music_box_notes_8.ogg) by Luisalvaz (CC BY-SA 4.0). Horn: "Car Horn" by
 15HPanska_Ruttner_Jan on Wikimedia Commons. Those of Freesound were measured on its 128 kbit/s previews, which say little
 above 16 kHz.
