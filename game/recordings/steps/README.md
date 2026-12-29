@@ -2,7 +2,7 @@
 
 One day, walked once, written down step by step. The old game writes it while it plays, the new one while it plays
 the same walk again, and `runner-and-comparer` says at which step, in which thing and in which number the two first
-differ. It is rung 4 to 6 of the proof (`docs/todo/2026-12-25-sandy-bunny/plan.md`, section 8).
+differ. It is rung 4 to 6 of the proof (`docs/todo/2026-12-29-leafy-quail/plan.md`, section 8).
 
 **A step is written as a fingerprint for each group of things** (the walkers, the cars, the live events, what is
 drawn), so that a day stays small and a difference still names its group. The small groups are written whole in every
@@ -61,6 +61,12 @@ all of its lines, one after the other: turn, line and number, 13 bytes each.
 
 **Widths**: `f32` and `f64`; `i32` and `u32`; `u8`; `word`, a `u32` that is a word's number.
 
+## All that is planned
+
+Beside each recording lies `NAME.plans.txt`, as the walk begins and as it ends, and for each section of the escape: a line
+`== step N`, then a line for each event planned anywhere in the city (row, role, mast, places and times by the bits of the
+numbers), then the city's ground row by row, `#` where nobody can walk. `steps play --plans FILE` writes the new game's.
+
 ## What the resistance sent
 
 Beside each recording lies `NAME.sent`: what the old game's resistance sent among the live events, the neighbor who leaves
@@ -102,10 +108,15 @@ her place given, and everything else held to the bit; or her keys alone, and her
 **right after the camera's place is noted** (`ports::StepPart::CameraPlace`): she has gone her own way by then, and what
 may put her elsewhere in the same step, a door that lets her out, comes later.
 
+**A walk may hold more than one section of the escape.** The screens between them are no steps. A section that was lost and is
+tried again has ended in a step with the phase 2 in the middle of the walk; the building's exit is reached in the picture after
+a step, which the next one shows. Once the city is won the steps go on, the phase 2 in each, until she is led into the tunnel or
+across the bridge.
+
 **The step in which the day ends may have no `given`.** Where the day's clock, her goal or the cordon ends it, the old
 game stops before her own step (`main.gd` steps before her and pauses the tree), so nothing is given in it: `given` is
-whole with 0 things, and every other group is there as in any step, she as she stands. Only the walk's last step may be
-so. `play` hands the game what the step before was given, which a game whose day ends there too never reads; one whose
+whole with 0 things, and every other group is there as in any step, she as she stands. Only a step with the phase 2 and
+the walk's last may be so. `play` hands the game what the step before was given, which a game whose day ends there too never reads; one whose
 day goes on differs in `day`. Where the baby, an event or a car ends the day, she has taken her step and `given` holds
 it.
 
@@ -264,7 +275,8 @@ What it holds:
 
 - **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) and on `Warning`, where the
   engine orders them the same way, the feet, level where the engine takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
-  `CanvasLayer` stands in place of the feet. **On every other layer the order is the tree's**, though the engine lets a
+  `CanvasLayer` stands in place of the feet, and layers of one number follow each one's place among its own parent's
+  children, as the engine has them. **On every other layer the order is the tree's**, though the engine lets a
   shadow follow its owner's feet: which of two shadows lies on the other shows nowhere, since all are one color.
   **The rim round what excites her lies right behind its owner, on the owner's layer** (`EntityHalo`), and not on `Halo`.
 - **It is on the list where it touches the picture**: what the camera's noted place shows, a tile more on each side. Each
@@ -385,6 +397,8 @@ it.
 
 ## The recorder of the old game
 
+It left with the old game; [../README.md](../README.md) says how to have it again.
+
 ```sh
 game/recordings/steps/record.sh day-06.walk day-06 -- --seed 4242 --day 6 --route mark,task,calm,home
 game/recordings/steps/record.sh whole.walk day-06 --whole 400-405 --of 525 -- --seed 4242 --day 6 --route mark,task,calm,home
@@ -404,7 +418,7 @@ none of these.
 another system can be another set, which is no fault of the walk.
 
 **`small/` holds the walks of `small.tsv`, each packed with gzip**: `gunzip -c small/NAME.walk.gz > NAME.walk` before it is
-compared. `record.sh small` makes them again.
+compared. `record.sh small` made them.
 
 **Nothing of `src/` is changed and nothing of it copied.** What no state and no signal tells is heard by the subclasses in
 `heard/`: one is put on the living thing (`Notes.put_on()`), which keeps every value it holds, and each of its functions

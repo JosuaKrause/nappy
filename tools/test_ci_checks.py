@@ -129,53 +129,20 @@ class ClassifyTests(unittest.TestCase):
             (False, True, False),
         )
 
-    def test_the_files_under_docs_the_game_reads_run_everything(self) -> None:
-        # Listed here, not read back from GAME_READS: a loop over the tuple loses its case when the path leaves it.
-        paths = ("docs/TELEMETRY.md", "docs/COSTS.md", "docs/.gdignore")
-        for path in paths:
-            self.assertIn(path, ci_classify.GAME_READS)
-        for path in paths:
-            with self.subTest(path=path):
-                self.assertEqual(self.flags("docs/CITY.md", path), (False, False, False))
-
-    def test_a_gdignore_anywhere_runs_everything(self) -> None:
-        for path in ("docs/.gdignore", "docs/evidence/new-shots/.gdignore", ".gdignore"):
-            with self.subTest(path=path):
-                self.assertEqual(self.flags(path), (False, False, False))
-                self.assertEqual(ci_classify.kind(path), "read by the game")
-
-    def test_a_probe_behind_the_gdignore_is_still_docs(self) -> None:
-        self.assertEqual(self.flags("docs/evidence/grass-runtime-2026-09-12/runtime_probe.gd"), (False, True, False))
-
-    def test_code_is_never_docs_only_even_as_markdown(self) -> None:
-        self.assertEqual(self.flags("docs/CITY.md", "src/notes.md"), (False, False, True))
-        self.assertEqual(self.flags("tests/test_x.gd"), (False, False, True))
+    def test_code_is_what_is_under_the_games_folder_but_for_its_documents(self) -> None:
+        self.assertEqual(self.flags("docs/CITY.md", "game/crates/her/src/lib.rs"), (False, False, True))
+        self.assertEqual(self.flags("game/README.md"), (False, True, False))
+        self.assertEqual(self.flags("games/x.rs"), (False, False, False))
 
     def test_anything_else_runs_everything(self) -> None:
-        for path in (".github/workflows/ci.yml", "tools/lint.sh", "art/x.svg", "project.godot"):
+        for path in (".github/workflows/ci.yml", "tools/lint.sh", "art/x.svg", "pyproject.toml"):
             with self.subTest(path=path):
                 self.assertEqual(self.flags("docs/CITY.md", path), (False, False, False))
 
     def test_an_empty_diff_runs_everything(self) -> None:
         self.assertEqual(self.flags(), (False, False, False))
-        self.assertFalse(ci_classify.classify([]).skips_old_game)
 
-    def test_docs_and_the_new_game_alone_leave_the_old_game_be(self) -> None:
-        for paths in (
-            ("game/crates/her/src/lib.rs",),
-            ("game/Cargo.lock", "tools/game.sh", "tools/lib_game_crates.py", "docs/CITY.md"),
-            ("docs/CITY.md",),
-        ):
-            with self.subTest(paths=paths):
-                self.assertTrue(ci_classify.classify(list(paths)).skips_old_game)
-        self.assertEqual(self.flags("game/crates/her/src/lib.rs"), (False, False, False))
-
-    def test_anything_the_old_game_may_read_beside_the_new_one_runs_everything(self) -> None:
-        for path in ("src/main.gd", "tests/x.md", "tools/test.sh", "game/.gdignore", "docs/COSTS.md", "games/x.rs"):
-            with self.subTest(path=path):
-                self.assertFalse(ci_classify.classify(["game/Cargo.toml", path]).skips_old_game)
-
-    def test_the_new_games_page_is_tried_where_it_is_built_from_or_tried_by_a_change(self) -> None:
+    def test_the_page_is_tried_where_it_is_built_from_or_tried_by_a_change(self) -> None:
         for path in (
             "game/crates/her/src/lib.rs",
             "game/crates/the-game/page/try.mjs",
@@ -183,6 +150,7 @@ class ClassifyTests(unittest.TestCase):
             "assets/atlases/membership.json",
             ".github/workflows/ci.yml",
             ".github/actions/new-page/action.yml",
+            ".github/actions/web-browser-check/action.yml",
             "tools/game.sh",
             "tools/lib_baker_cargo.sh",
             "tools/bake-without-godot/src/pack.rs",
@@ -198,8 +166,6 @@ class ClassifyTests(unittest.TestCase):
             "docs/CITY.md",
             "game/README.md",
             "art/illustrated/notes.md",
-            "src/main.gd",
-            "tests/test_x.gd",
             ".github/workflows/deploy.yml",
             "tools/lint.sh",
             "tools/game.sh.txt",
@@ -210,18 +176,13 @@ class ClassifyTests(unittest.TestCase):
 
     def test_a_folder_named_like_a_prefix_is_not_inside_it(self) -> None:
         self.assertEqual(self.flags("docs/todo-notes/x.txt"), (False, True, False))
-        self.assertEqual(self.flags("srcs/x.gd"), (False, False, False))
+        self.assertEqual(self.flags("gamesome/x.rs"), (False, False, False))
 
 
 TABLE = "\n".join(
     ["| Kind | Written by | Answers |", "| --- | --- | --- |"]
-    + [f"| `k{i}` | `x.gd` | a `prose_word` that is not a kind |" for i in "abcdefghijkl"]
+    + [f"| `k{i}` | `x.rs` | a `prose_word` that is not a kind |" for i in "abcdefghijkl"]
 )
-
-
-def written(*extra: str) -> dict[str, str]:
-    calls = "\n".join(f'\tTelemetry.note("k{i}", "text")' for i in "abcdefghijkl")
-    return {"src/a.gd": calls + "\n" + "\n".join(extra)}
 
 
 LEFT_OUT = """pub fn is_left_out_of_the_log(kind: &str, text: &str) -> bool {
@@ -234,79 +195,30 @@ LEFT_OUT = """pub fn is_left_out_of_the_log(kind: &str, text: &str) -> bool {
 """
 
 
-def written_new(*extra: str) -> dict[str, str]:
+def written(*extra: str) -> dict[str, str]:
     calls = "\n".join(f'    trace.note("k{i}", text);' for i in "abcdefghijkl")
     return {ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT, "game/crates/a/src/a.rs": calls + "\n" + "\n".join(extra)}
 
 
 class TelemetryKindsTests(unittest.TestCase):
     def test_equal_sets_pass(self) -> None:
-        self.assertEqual(ci_telemetry_kinds.check(written(), None, TABLE), [])
+        self.assertEqual(ci_telemetry_kinds.check(written(), TABLE), [])
 
     def test_a_kind_written_and_undocumented_fails(self) -> None:
-        failures = ci_telemetry_kinds.check(written('Telemetry.note("chat", "x")'), None, TABLE)
-        self.assertEqual(len(failures), 1)
-        self.assertIn("`chat`", failures[0])
-
-    def test_a_row_nothing_writes_fails(self) -> None:
-        failures = ci_telemetry_kinds.check(written(), None, TABLE + "\n| `stale` | nobody | nothing |")
-        self.assertEqual(len(failures), 1)
-        self.assertIn("`stale`", failures[0])
-
-    def test_the_shapes_a_call_takes(self) -> None:
-        sources = {
-            "src/b.gd": "\n".join(
-                [
-                    'Telemetry.note("calm" if calm else "left", text)',
-                    'note("bare", text)',
-                    "func note(kind: String, text: String) -> void:",
-                    '# Telemetry.note("commented", x)',
-                    '_log.note(kind, "not_a_kind")',
-                    "Telemetry.note(kind_variable,",
-                ]
-            )
-        }
-        self.assertEqual(ci_telemetry_kinds.kinds_written(sources), {"calm", "left", "bare"})
-
-    def test_the_shapes_a_call_on_the_run_trace_takes(self) -> None:
-        sources = {
-            "src/c.gd": "\n".join(
-                [
-                    'trace.note("arc", text)',
-                    '\t_trace.note("nerve", "spent a nerve")',
-                    '_the_trace().note("plan", "finale: %s" % plan)',
-                    '_log.note("ending" if over else "nerve", text)',
-                    '_note(trace, "roll", "one-shot %s" % id)',
-                    '_note("texture", "atlas page loaded")',
-                    "static func _note(trace: RunTrace, kind: String, text: String) -> void:",
-                    "\t\ttrace.note(kind, text)",
-                    "_log.note(_clock, kind, text)",
-                    '_add_debug_mode_note("not_a_kind", x)',
-                    '# trace.note("commented", x)',
-                ]
-            )
-        }
-        self.assertEqual(
-            ci_telemetry_kinds.kinds_written(sources), {"arc", "nerve", "plan", "ending", "roll", "texture"}
-        )
-
-    def test_a_scan_that_finds_nothing_is_a_failure(self) -> None:
-        self.assertEqual(len(ci_telemetry_kinds.check({}, None, "")), 2)
-        self.assertEqual(len(ci_telemetry_kinds.check(None, {ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT}, "")), 2)
-        self.assertEqual(len(ci_telemetry_kinds.check(None, None, TABLE)), 13)
-
-    def test_either_game_writing_a_kind_is_enough_and_a_missing_row_names_who_writes(self) -> None:
-        self.assertEqual(ci_telemetry_kinds.check(written(), written_new(), TABLE), [])
-        self.assertEqual(ci_telemetry_kinds.check(None, written_new(), TABLE), [])
-        row = "\n| `page` | the new game | x |"
-        new = written_new('book.note("page", line);')
-        self.assertEqual(ci_telemetry_kinds.check(written(), new, TABLE + row), [])
-        failures = ci_telemetry_kinds.check(written(), new, TABLE)
+        failures = ci_telemetry_kinds.check(written('book.note("page", line);'), TABLE)
         self.assertEqual(len(failures), 1)
         self.assertIn("game/ writes the kind `page`", failures[0])
 
-    def test_the_shapes_a_call_takes_in_the_new_game(self) -> None:
-        sources = written_new(
+    def test_a_row_nothing_writes_fails(self) -> None:
+        failures = ci_telemetry_kinds.check(written(), TABLE + "\n| `stale` | nobody | nothing |")
+        self.assertEqual(len(failures), 1)
+        self.assertIn("`stale`", failures[0])
+
+    def test_a_scan_that_finds_nothing_is_a_failure(self) -> None:
+        self.assertEqual(len(ci_telemetry_kinds.check({ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT}, "")), 2)
+
+    def test_the_shapes_a_call_takes(self) -> None:
+        sources = written(
             'const FAULT: &str = "fault";',
             "lent.around.trace.note(\n            FAULT,\n            told,\n        );",
             'made.note("plan", format!("{a}, {b}"));',
@@ -326,7 +238,7 @@ class TelemetryKindsTests(unittest.TestCase):
         )
 
     def test_a_call_written_by_its_types_path_is_read(self) -> None:
-        sources = written_new(
+        sources = written(
             'RunTrace::note(trace, "odd", text);',
             'Book::note(&mut self.book, if a { "calm" } else if b { "left" } else { "save" }, text);',
         )
@@ -334,8 +246,8 @@ class TelemetryKindsTests(unittest.TestCase):
         self.assertEqual(unread, [])
         self.assertEqual({kind for kind in kinds if not kind.startswith("k")}, {"odd", "calm", "left", "save"})
 
-    def test_a_kind_the_new_log_leaves_out_whole_is_not_written_by_it(self) -> None:
-        sources = written_new('trace.note("frame", line);', 'trace.note("plan", line);')
+    def test_a_kind_the_log_leaves_out_whole_is_not_written(self) -> None:
+        sources = written('trace.note("frame", line);', 'trace.note("plan", line);')
         kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
         self.assertEqual(unread, [])
         self.assertNotIn("frame", kinds)
@@ -354,10 +266,10 @@ class TelemetryKindsTests(unittest.TestCase):
             'Journal::note(journal, "odd", text);',
         ):
             with self.subTest(call=call):
-                unread = ci_telemetry_kinds.rust_kinds_written(written_new(call))[1]
+                unread = ci_telemetry_kinds.rust_kinds_written(written(call))[1]
                 self.assertEqual(len(unread), 1)
 
-    def test_the_new_games_tests_and_fakes_are_not_read(self) -> None:
+    def test_the_games_tests_and_fakes_are_not_read(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             names = ("a.rs", "tests.rs", "testing.rs", "fakes.rs", "old_game.rs", "a/tests/b.rs")
@@ -366,8 +278,7 @@ class TelemetryKindsTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("x")
             found = ci_telemetry_kinds.rust_sources(root)
-            self.assertEqual(sorted(found or {}), ["game/crates/one/src/a.rs"])
-            self.assertIsNone(ci_telemetry_kinds.gd_sources(root))
+            self.assertEqual(sorted(found), ["game/crates/one/src/a.rs"])
 
 
 class NoHandoffTests(unittest.TestCase):
@@ -745,7 +656,7 @@ class GhApiListTests(unittest.TestCase):
 
 
 class CodePrQueueTests(unittest.TestCase):
-    CODE = modified("src/city/city.gd")
+    CODE = modified("game/crates/city-making/src/lib.rs")
 
     def test_a_pr_without_code_passes_with_nothing_to_owe(self) -> None:
         self.assertEqual(ci_code_pr_queue.check([modified("docs/CITY.md"), modified("tools/lint.sh")], "")[0], [])
@@ -765,7 +676,11 @@ class CodePrQueueTests(unittest.TestCase):
             ([self.CODE, item], ("adds or changes no file",)),
             # Filing a new item, or deleting a record, is not what the rule asks for.
             (
-                [modified("tests/test_x.gd"), added(f"docs/todo/{ENTRY}/new.md"), deleted("docs/decisions/x.md")],
+                [
+                    modified("game/x.rs"),
+                    added(f"docs/todo/{ENTRY}/new.md"),
+                    deleted("docs/decisions/x.md"),
+                ],
                 ("deletes or rewrites no file", "adds or changes no file"),
             ),
         )
@@ -828,7 +743,7 @@ class FencedDescriptionTests(unittest.TestCase):
         self.assertEqual(ci_transcription.filed_numbers(FENCED), ([], []))
         self.assertEqual(ci_queue_update.parse_dropped(FENCED), ([], []))
         self.assertIsNone(ci_code_pr_queue.escape_reason(FENCED))
-        self.assertEqual(len(ci_code_pr_queue.check([modified("src/x.gd")], FENCED)[0]), 1)
+        self.assertEqual(len(ci_code_pr_queue.check([modified("game/x.rs")], FENCED)[0]), 1)
 
     def test_the_same_line_outside_a_fence_still_counts(self) -> None:
         description = FENCED + "Filed from #15\nNo queue item: a CI repair\n"
@@ -838,7 +753,7 @@ class FencedDescriptionTests(unittest.TestCase):
 
 class PrQuestionsTests(unittest.TestCase):
     ASKED = ci_pr_questions.questions(ci_pr_questions.QUESTIONS_FILE.read_text(encoding="utf-8"))
-    CODE = modified("src/city/city.gd")
+    CODE = modified("game/crates/city-making/src/lib.rs")
 
     def run_check(self, description: str, changes: list[Change] | None = None) -> tuple[list[str], str]:
         pull = ci_pr_questions.PullRequest(description=description, opened=None)
@@ -865,10 +780,10 @@ class PrQuestionsTests(unittest.TestCase):
     def test_a_pr_outside_the_code_answers_nothing(self) -> None:
         failures, passed = self.run_check("", [modified("docs/CITY.md"), modified(".github/workflows/ci.yml")])
         self.assertEqual(failures, [])
-        self.assertIn("nothing under src/, tests/, tools/ or game/", passed)
+        self.assertIn("nothing under tools/ or game/", passed)
 
-    def test_tools_tests_and_the_new_game_are_in_scope_as_well_as_src(self) -> None:
-        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd", "game/crates/her/src/lib.rs"):
+    def test_the_tools_and_the_game_are_in_scope(self) -> None:
+        for path in ("tools/lint.sh", "game/crates/her/src/lib.rs"):
             with self.subTest(path=path):
                 self.assertNotEqual(self.run_check("", [modified(path)])[0], [])
 
@@ -898,7 +813,7 @@ class PrQuestionsTests(unittest.TestCase):
         self.assertEqual(len(failures), 1)
         self.assertIn("## Architecture questions", failures[0])
         self.assertIn("No new piece or dependency:", failures[0])
-        self.assertIn("src/city/city.gd", failures[0])
+        self.assertIn("game/crates/city-making/src/lib.rs", failures[0])
 
     def test_a_missing_answer_fails_naming_its_question(self) -> None:
         failures, _ = self.run_check(self.answered(count=len(self.ASKED) - 1))

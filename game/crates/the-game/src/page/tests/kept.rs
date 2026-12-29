@@ -17,7 +17,7 @@ pub(super) fn closed_with(run: &RunState, walk: Walk) -> Browser {
 
 pub(super) fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
     let mut run = RunState::new();
-    run.start_run(SEED);
+    run.start_run(i64::from(CITY));
     run.header_mut().set_day(day);
     run.header_mut().set_nerves(nerves);
     run.restore_mode(is_hard);
@@ -34,9 +34,9 @@ pub(super) fn visit(browser: &Browser) -> (Page, Desk) {
 /// The same with a day played by flags, which leave the save alone but here.
 fn visit_with(browser: &Browser, query: &str) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), query, WIDE, false);
-    let config = run_config("");
-    let gate = Gate::of(THE_NEW_GAME_HAS_TAKEN_OVER, &config, &BUILD, true);
-    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
+    let config = crate::run_config("");
+    let gate = Gate::of(&config, &BUILD, true);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
     to_the_title(&mut page, &mut desk);
     (page, desk)
 }
@@ -69,7 +69,7 @@ pub(super) fn walks_out(page: &mut Page, desk: &mut Desk) {
 }
 
 /// The day is lost before a car, up to its evening's screen.
-fn loses(page: &mut Page, desk: &mut Desk) {
+pub(super) fn loses(page: &mut Page, desk: &mut Desk) {
     before_a_car(play_in(page), 2.0);
     desk.until(page, 300, |page| page.front.stands() == Stands::Summary);
 }
@@ -360,8 +360,8 @@ fn a_browser_that_refuses_to_keep_anything_costs_no_play() {
     assert!(asks_for_the_mode(&page));
 }
 
-/// **The old game's save lies in the same browser and is not ours before the switch.** A whole life of a run touches one name,
-/// its own, asks for no file of the old game's, and sends nobody a count.
+/// **The old game's save lies in the same browser and is no business of a page that is not
+/// published.** A whole life of a run touches one name, its own, asks for no file of the old game's, and sends nobody a count.
 #[test]
 fn a_whole_run_touches_nothing_but_its_own_save_and_counts_nothing() {
     let browser = Browser::default();
@@ -455,22 +455,34 @@ fn a_text_that_is_no_save_begins_a_new_run() {
     }
 }
 
-/// Or written by hand. A day no run has is taken as it stands, as the old game takes it, and stops no page.
+/// Or changed by hand. A day no run has, or more nerves, begins a new run in turn.
 #[test]
-fn a_save_of_a_day_no_run_has_stops_no_page() {
-    for (day, nerves) in [(99, 3), (0, 3), (-4, 3), (5, 0), (5, 600)] {
+fn a_save_with_a_number_no_run_has_begins_a_new_run() {
+    const NEVER: i64 = 1_000_000_000_000_000_000;
+    for (day, nerves) in [(99, 3), (0, 3), (NEVER, 3), (5, 600), (5, NEVER)] {
         let text = file_text(&a_run(day, nerves, false), Walk::Day, "v1");
         let (mut page, mut desk) = lying_in_the_store(&text);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(stands(&page), (1, ALL), "day {day}, {nerves} nerves");
+        assert!(asks_for_the_mode(&page));
         walks_out(&mut page, &mut desk);
     }
 }
 
-/// The same as it stands once the new game has taken over and may count.
-fn visit_counted(browser: &Browser) -> (Page, Desk) {
+/// None left is one the last nerve can leave, and stops no page.
+#[test]
+fn a_save_with_no_nerve_left_stops_no_page() {
+    let text = file_text(&a_run(5, 0, false), Walk::Day, "v1");
+    let (mut page, mut desk) = lying_in_the_store(&text);
+    walks_out(&mut page, &mut desk);
+}
+
+/// The same as the released page has it, which may count.
+pub(super) fn visit_counted(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     let config = RunConfig::parse(&[], "", false, false, None, false);
-    let gate = Gate::of(true, &config, &BUILD, true);
-    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
+    let gate = Gate::of(&config, &BUILD, true);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
     to_the_title(&mut page, &mut desk);
     (page, desk)
 }

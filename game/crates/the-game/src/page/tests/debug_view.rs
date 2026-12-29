@@ -319,7 +319,7 @@ fn the_readout_says_what_is_there_now() {
     assert!(speed > 60.0 && day.her().now().run_excess > 0.0);
     let fixed = base::words::fixed;
     for said in [
-        format!("build {}", page.build),
+        format!("build {}", page.build.text()),
         "seed  4242   day 5".to_owned(),
         format!("phase walking  {}s left", fixed(day.seconds_left(), 0)),
         format!("tile  {}, {}  (", tile.x, tile.y),
@@ -626,26 +626,57 @@ fn the_time_behind_the_steps_is_the_pictures() {
     assert!(without > 0.0 && with >= without, "{own:?}");
 }
 
-/// Whoever plays in a build that is no debug one has none of it, whatever is pressed.
-#[test]
-fn a_release_answers_no_key_and_shows_no_map() {
-    let (mut page, mut desk) = walked("day=5");
-    let query = "?layers=1,4,map";
-    let release = RunConfig::parse(&[], query, false, false, None, false);
-    page.debug = DebugView::new(&release, "a build", names_the_readout(query));
+/// The page in a walk with the debug view it has where it is published on `channel` and asked with `query`.
+fn walked_as(channel: &'static str, query: &str) -> (Page, Desk) {
+    let (mut page, desk) = walked("day=5");
+    let build = BuildInfo { channel, ..BUILD };
+    let config = run_config_of_the_page(query, &build);
+    page.debug = DebugView::new(&config, &build, names_the_readout(query));
     let begun = std::mem::take(&mut page.stage);
     if let Some(Stage::Walked(play)) = &begun {
         page.debug.a_walk_begins(play);
     }
     page.stage = begun;
-    for pressed in ['1', '2', '3', '4', '5', '6', '7', 'M', 'P', 'B'] {
-        desk.press(&mut page, Key::Sign(pressed));
-        assert!(
-            !has(&page, READOUT) && !has(&page, MAP) && !draws_in_the_city(&page),
-            "{pressed}"
-        );
+    (page, desk)
+}
+
+/// Whoever plays a published page has none of it, whatever is pressed: on the released one asked with `?debug=1` too, but
+/// for the readout.
+#[test]
+fn a_players_page_answers_no_key_and_shows_no_map() {
+    for (channel, query, readout) in [
+        (BuildInfo::RELEASE, "?layers=1,4,map", false),
+        (BuildInfo::RELEASE, "?debug=1&layers=map", true),
+        (BuildInfo::RELEASE_CANDIDATE, "?layers=1,4,map", false),
+    ] {
+        let (mut page, mut desk) = walked_as(channel, query);
+        for pressed in ['1', '2', '3', '4', '5', '6', '7', 'M', 'P', 'B'] {
+            desk.press(&mut page, Key::Sign(pressed));
+            assert!(
+                has(&page, READOUT) == readout && !has(&page, MAP) && !draws_in_the_city(&page),
+                "{channel} {query} {pressed}"
+            );
+        }
+        assert!(desk.page.pictures.is_empty() && page.file_link().is_none());
     }
-    assert!(desk.page.pictures.is_empty() && page.file_link().is_none());
+}
+
+/// The candidate is there to be tried: asked with `?debug=1` it has the keys and the map, and the map comes by the address
+/// too, for a phone.
+#[test]
+fn the_candidate_asked_for_the_debug_view_answers_its_keys() {
+    let (mut page, mut desk) = walked_as(BuildInfo::RELEASE_CANDIDATE, "?debug=1");
+    desk.press(&mut page, Key::Sign('M'));
+    assert!(has(&page, READOUT) && has(&page, MAP));
+    desk.press(&mut page, Key::Sign('M'));
+    assert!(!has(&page, MAP));
+    desk.press(&mut page, Key::Sign('1'));
+    assert!(draws_in_the_city(&page));
+    desk.press(&mut page, Key::Sign('P'));
+    assert_eq!(desk.page.pictures.len(), 1);
+    let (mut page, mut desk) = walked_as(BuildInfo::RELEASE_CANDIDATE, "?debug=1&layers=map");
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(has(&page, MAP));
 }
 
 /// `?frame-trace=1` keeps the time between any two pictures while she walks, and none of a pause; the record's link saves it.

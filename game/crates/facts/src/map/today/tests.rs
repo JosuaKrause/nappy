@@ -134,7 +134,7 @@ fn from_act_three_the_first_shut_area_is_fenced_and_stays_fenced_for_that_act() 
     let (today, _) = dawn(&map, &wishes(&[A], 3, None));
     assert_eq!(today.fenced_park_block(), Some(A));
     assert_eq!(today.fenced_park_act(), 3);
-    assert!(today.is_in_the_fenced_park(inside) && today.is_closed(inside));
+    assert!(today.is_closed(inside));
     assert_eq!(today.calm_blocks_now(), [B, C]);
     let (today, _) = dawn(&map, &wishes(&[], 3, Some((A, 3))));
     assert_eq!(today.shut_calm(), [A]);
@@ -737,7 +737,7 @@ fn a_dawn_lets_go_of_the_used_areas_and_the_fence_of_the_dawn_before() {
     let version = today.record_version();
     dawn_again(&mut today, &map, &wishes(&[], 3, None));
     assert!(today.shut_calm().is_empty() && !today.is_shut(inside));
-    assert!(!today.is_closed(inside) && !today.is_in_the_fenced_park(inside));
+    assert!(!today.is_closed(inside));
     assert_eq!(today.fenced_park_block(), None);
     assert_eq!(today.calm_blocks_now(), [A, B, C]);
     assert!(today.record_version() > version);

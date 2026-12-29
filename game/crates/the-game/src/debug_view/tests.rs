@@ -8,10 +8,12 @@ use base::Vec2;
 use paint::Layer;
 use ports::{FakePage, HerKeys};
 
+/// Built with no channel, as the page tried out is.
+const BUILD: BuildInfo = BuildInfo::handed_in(None, None, None);
 const STEP: f64 = 1.0 / 30.0;
 
 fn view_of(query: &str) -> DebugView {
-    DebugView::new(&crate::run_config(query), "a build", true)
+    DebugView::new(&crate::run_config(query), &BUILD, true)
 }
 
 const NOW: At = At {
@@ -130,7 +132,7 @@ fn what_a_picture_took_is_what_the_readout_counts() {
 #[test]
 fn off_it_writes_and_keeps_nothing() {
     let mut play = play_with(plays(), "day=6");
-    let mut debug = DebugView::new(&crate::run_config(""), "a build", false);
+    let mut debug = DebugView::new(&crate::run_config(""), &BUILD, false);
     debug.a_walk_begins(&play);
     let clock = || panic!("no clock is read for a record nobody keeps");
     for _ in 0..40 {
@@ -305,4 +307,18 @@ fn a_kept_pictures_name_has_no_folder_in_it() {
         file_name("asked/burst-7-001/burst.json"),
         "burst-7-001-burst.json"
     );
+}
+
+/// **The building shows what the city shows, the debug view with it**, as in the old game: its fields are outlined and its
+/// boxes traced there too.
+#[test]
+#[ignore = "a fault: the debug view lays none of its layers over the escape's building (start-escape=1, city 4242)"]
+fn in_the_building_the_debug_view_lays_its_fields_and_boxes() {
+    use crate::play::tests::escape as last_night;
+    let mut play = last_night::escape("start-escape=1");
+    last_night::continue_on(&mut play);
+    walk(&mut play, Vec2::ZERO, 1);
+    for layer in ["fields", "bodies"] {
+        assert!(!lines_of(layer, &mut play).is_empty(), "no {layer}");
+    }
 }

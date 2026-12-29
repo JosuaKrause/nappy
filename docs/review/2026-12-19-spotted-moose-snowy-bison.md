@@ -10,6 +10,6 @@ The light is the one you said okay to, as it was first built. The glow round wha
 
 ![She walks through a lamp's light](../evidence/spotted-moose-lamps-light-the-ground-2026-12-22/walking-through-the-light.gif)
 
-Play any day past the middle of its clock, `tools/run.sh --seed 4242 --day 3`, or bring that moment to fifteen seconds in with `--day-length 30`, and walk past a few crossings.
+Play any day past the middle of its clock, https://nappy.josuakrause.com/rc/?debug=1&seed=4242&day=3, or bring that moment to fifteen seconds in with `&daylength=30` behind it, and walk past a few crossings.
 
 **Playing, does the light still read as a lamp's light, is it the right size and color, does it grow without you seeing it step, and does anything you have to read (a rim, a mark, the chalk, a car) get lost in it?**

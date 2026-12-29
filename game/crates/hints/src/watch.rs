@@ -7,9 +7,9 @@ use crate::{
     Around,
     frame::HintFrame,
     nearest_crossing::NearestCrossing,
-    pictures::{Picture, picture_of},
+    pictures::thing_of,
     seen::SeenThings,
-    sign::sign_of,
+    sign::action_of,
     watcher::{Ask, Watcher},
     watchers::{
         BackToRoute, ChalkMark, CrossStreet, HeadHome, SeenThingWatcher, TurnBack, TurnHere,
@@ -19,7 +19,7 @@ use crate::{
 };
 use base::{Cell, RunTrace, Vec2, floats::clampf};
 use facts::HintLedger;
-use ports::{Alert, HerNow, Thought, ThoughtSeen, Told};
+use ports::{Alert, HerNow, ThingSeen, Thought, ThoughtSeen, Told};
 use std::borrow::Cow;
 
 /// How long a bubble stays up, in seconds.
@@ -45,7 +45,7 @@ pub struct Says<'a> {
 /// The winner of a step: which watcher, and what its bubble holds.
 struct Winner {
     place: usize,
-    picture: Picture,
+    thing: ThingSeen,
     way: Way,
 }
 
@@ -79,9 +79,9 @@ pub struct HintWatch {
     things: SeenThings,
     crossings: NearestCrossing,
     showing: Option<Showing>,
-    /// The bubble as it is drawn, and whether it is up: the exclamation mark takes it down while it goes on
-    /// standing.
-    bubble: ThoughtSeen,
+    /// The bubble as it is drawn, `None` before the first, and whether it is up: the exclamation mark takes it down
+    /// while it goes on standing.
+    bubble: Option<ThoughtSeen>,
     is_up: bool,
     /// What the cloud was last reported to say, `None` while it is down.
     reported: Option<Thought>,
@@ -117,12 +117,7 @@ impl HintWatch {
             things: SeenThings::default(),
             crossings: NearestCrossing::default(),
             showing: None,
-            bubble: ThoughtSeen {
-                layers: Vec::new(),
-                size: Vec2::ZERO,
-                sign: None,
-                strength: 1.0,
-            },
+            bubble: None,
             is_up: false,
             reported: None,
             tick: 0,
@@ -131,7 +126,7 @@ impl HintWatch {
 
     /// The bubble over her as it is to be drawn, `None` while there is none.
     pub fn bubble(&self) -> Option<&ThoughtSeen> {
-        self.is_up.then_some(&self.bubble)
+        self.bubble.as_ref().filter(|_| self.is_up)
     }
 
     /// **Starts a walk**: every watcher armed afresh and the bubble down. The day calls it at each walk's start, a
@@ -225,20 +220,16 @@ impl HintWatch {
             if applies && standing == Some(place) {
                 asked_again = Some(watcher.way(&ask));
             }
-            if applies && winner.is_none() && has_shows_left(watcher.as_ref(), ledger) {
-                let picture = picture_of(
-                    around,
-                    watcher.kind(),
-                    watcher.subject(),
-                    watcher.across_the_street(),
-                );
-                if let Some(picture) = picture {
-                    winner = Some(Winner {
-                        place,
-                        picture,
-                        way: watcher.way(&ask),
-                    });
-                }
+            if applies
+                && winner.is_none()
+                && has_shows_left(watcher.as_ref(), ledger)
+                && let Some(thing) = thing_of(around, watcher.kind(), watcher.seen_row())
+            {
+                winner = Some(Winner {
+                    place,
+                    thing,
+                    way: watcher.way(&ask),
+                });
             }
         }
         (winner, asked_again)
@@ -316,9 +307,11 @@ impl HintWatch {
         };
         watcher.shown(&mut ask);
         let direction = winner.way.direction();
-        self.bubble.layers = winner.picture.layers;
-        self.bubble.size = winner.picture.size;
-        self.bubble.sign = sign_of(watcher.kind(), winner.way);
+        self.bubble = Some(ThoughtSeen {
+            thing: winner.thing,
+            action: action_of(watcher.kind(), winner.way),
+            strength: 1.0,
+        });
         let about = watcher.about();
         let how = if is_counted {
             format!("show {shows}")
@@ -376,7 +369,9 @@ impl HintWatch {
         let way = if arrow_untrue { Way::NONE } else { showing.way };
         if way.direction() != showing.direction {
             showing.direction = way.direction();
-            self.bubble.sign = sign_of(watcher.kind(), way);
+            if let Some(bubble) = &mut self.bubble {
+                bubble.action = action_of(watcher.kind(), way);
+            }
         }
         self.raise_the_bubble(around, says.told);
         self.fade(left, says.told);
@@ -387,7 +382,9 @@ impl HintWatch {
         if left > FADE_SECONDS {
             return;
         }
-        self.bubble.strength = clampf(left / FADE_SECONDS, 0.0, 1.0);
+        if let Some(bubble) = &mut self.bubble {
+            bubble.strength = clampf(left / FADE_SECONDS, 0.0, 1.0);
+        }
         let Some(showing) = &mut self.showing else {
             return;
         };
@@ -441,7 +438,9 @@ impl HintWatch {
             return;
         };
         self.is_up = true;
-        self.bubble.strength = 1.0;
+        if let Some(bubble) = &mut self.bubble {
+            bubble.strength = 1.0;
+        }
         let ask = Ask {
             around,
             things: &mut self.things,

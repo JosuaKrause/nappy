@@ -6,6 +6,18 @@
       "art/illustrated/long-shadows/charging-dog_"
     ],
     "events_fire": ["art/illustrated/burning-building/"],
+    "ground_at_the_edge": [
+      "art/illustrated/city-edge/fence_",
+      "art/illustrated/city-edge/mountain",
+      "art/illustrated/city-edge/sea_wall"
+    ],
+    "in_parks": [
+      "art/illustrated/long-shadows/in_park_",
+      "art/illustrated/long-shadows/park_",
+      "art/illustrated/long-shadows/swings_",
+      "art/illustrated/park-people/",
+      "art/illustrated/park-swings/"
+    ],
     "men_guards": [
       "art/illustrated/guard/",
       "art/illustrated/long-shadows/guard_"
@@ -17,6 +29,20 @@
     "men_robbers": [
       "art/illustrated/robber/",
       "art/illustrated/long-shadows/robber_"
+    ],
+    "men_shouters": [
+      "art/illustrated/shouter/",
+      "art/illustrated/long-shadows/shouter_"
+    ],
+    "men_sweepers": [
+      "art/illustrated/sweeper/",
+      "art/illustrated/long-shadows/sweeper_"
+    ],
+    "men_with_dogs": [
+      "art/illustrated/dog-walker/",
+      "art/illustrated/long-shadows/dog-walker_",
+      "art/illustrated/long-shadows/walked-dog_",
+      "art/illustrated/walked-dog/"
     ]
   }
 }

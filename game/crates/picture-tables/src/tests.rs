@@ -1,5 +1,5 @@
 //! Carried over from `tests/test_atlas_events.gd`: every picture an event's look can draw, and what stands for it in a
-//! badge or a thought, is on the page of the sheets the old suite named for it, since a name no page holds draws
+//! badge, is on the page of the sheets the old suite named for it, since a name no page holds draws
 //! nothing. It stands here since who is drawn from a model is this part's to say.
 
 use super::*;
@@ -206,7 +206,7 @@ fn every_picture_a_look_can_draw_is_on_its_page() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-/// A badge shows a silhouette off a page the thing in the street draws from, and a badge or a thought shows it in its
+/// A badge shows a silhouette off a page the thing in the street draws from, and shows it in its
 /// colors, never by a page of numbers.
 #[test]
 fn every_badge_silhouette_is_on_a_page_of_the_thing() {
@@ -244,8 +244,7 @@ fn every_badge_silhouette_is_on_a_page_of_the_thing() {
             if !on.is_some_and(|page| pages.contains(&page)) {
                 wrong.insert(format!("the badge {body} of {} is on {on:?}", row.id()));
             }
-            let thought = thought_picture_of(&rows::PictureSizes::default(), look, force);
-            for part in badge.iter().map(String::as_str).chain(thought.names()) {
+            for part in &badge {
                 if listed.get(part).is_none_or(|on| on.is_by_number) {
                     wrong.insert(format!("{part} of {} is not there in its colors", row.id()));
                 }

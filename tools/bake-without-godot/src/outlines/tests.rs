@@ -49,19 +49,3 @@ fn made_pictures_are_traced_as_the_engine_traces_them() {
     let differ = traced_otherwise(ENGINE);
     assert!(differ.is_empty(), "traced otherwise: {differ:#?}");
 }
-
-/// As many made pictures as one likes: `game/recordings/bake/ask.sh --many <count> <file>`, then
-/// `NAPPY_GODOT_OUTLINES=<file> cargo test -- --ignored` with the file's whole path.
-#[test]
-#[ignore = "needs a file of the engine's answers"]
-fn every_picture_of_a_long_file_is_traced_as_the_engine_traces_it() {
-    let file = std::env::var("NAPPY_GODOT_OUTLINES").expect("NAPPY_GODOT_OUTLINES names a file");
-    let engine = std::fs::read_to_string(file).unwrap();
-    let differ = traced_otherwise(&engine);
-    assert!(
-        differ.is_empty(),
-        "{} traced otherwise, the first: {:#?}",
-        differ.len(),
-        &differ[..differ.len().min(5)]
-    );
-}

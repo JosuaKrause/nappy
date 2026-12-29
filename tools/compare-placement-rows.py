@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """Compare two trees' placement rows: every cell that moved by more than two standard deviations.
 
-Reads the logs `tools/game.sh placements` prints of the game in Rust, and those of the old game's
-`tests/probes/placement_rows.gd`, which have the same lines (`RD day seeds placed moments`,
+Reads the logs `tools/game.sh placements` prints (`RD day seeds placed moments`,
 `RV day row view count`, `RK day row kind count`, each summed over a sample's cities), one pair per
-sample of cities, and a role table (`ROLE day row role`, role 1 a wall and 2 friction): a log of
-`tools/game.sh placements` holds it, and for the old game `tests/probes/placement_roles.gd` prints it
-once for both trees, since an older tree has no `EventScheduler.role_for()`.
+sample of cities, and a role table (`ROLE day row role`, role 1 a wall and 2 friction), which each of those logs holds.
 
-**Every log of a comparison is of one game**, the role table aside: the two games plan their days from other
-streams and are set up differently, so a log of one laid beside a log of the other names cells that no change moved.
-Nothing in the lines says which game wrote them.
+**Both logs of a pair are of the game in Rust.** The game made with Godot (tag `last-godot`) prints lines of the
+same form and plans its days from other streams, so a log of it laid beside one of these names cells that no change
+moved, and nothing in the lines says which game wrote them.
 
 Rule: a cell is a count summed over the samples' cities; z = (head - main) / sqrt(head + main).
 (b) lists every cell with |z| > 2 pooled over all samples; (c) every cell with |z| > 2 on at least

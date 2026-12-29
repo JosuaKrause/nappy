@@ -1,6 +1,6 @@
 # sandy-bunny — She walks a city the new game makes, and gate 1 is passed · 2026-12-26
 
-Step 1 of the plan of the move to Rust (`docs/todo/2026-12-25-sandy-bunny/plan.md`). At `/rc/next/` the new game makes a city itself and she walks it with the stroller, with no people, cars or events in it. The page shows the seconds of its start and saves its figures as a file (#2970).
+Step 1 of the plan of the move to Rust (`docs/todo/2026-12-29-leafy-quail/plan.md`). At `/rc/next/` the new game makes a city itself and she walks it with the stroller, with no people, cars or events in it. The page shows the seconds of its start and saves its figures as a file (#2970).
 
 **The player's words**, after the page went live and they were asked whether walking feels like in the old game, whether it runs smoothly and whether anything looks different: "looks good" (inbox #2978 in lilac-penguin). **Read as** (the assistant's reading, not the player's words): gate 1 is passed, and the next parts may be written.
 

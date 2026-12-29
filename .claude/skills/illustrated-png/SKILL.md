@@ -29,8 +29,6 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   ovals)
   have no SVG either.
 - **The presentation is chosen by the bake, not by the running game.**
-- **A runtime PNG is committed on its own, with no `.import` sidecar** (the **godot** skill,
-  "Structure").
 - **A new picture needs its line in `assets/atlases/membership.json`**, or no bake draws it.
 - **A transfer PNG whose size disagrees with its SVG fails the bake by name.**
 
@@ -58,8 +56,9 @@ Raw generator outputs belong with generation evidence, not in the runtime asset 
 
 **The pelican cyclist is never converted.** `art/events/pelican_cyclist*.svg` stays SVG by the
 player's word (minty-hedgehog #437): the bake rasterizes it like any SVG, and no illustrated PNG of
-it is generated or placed under `art/illustrated/`. `tests/test_atlas_events.gd` holds it: it fails
-when a picture of the pelican has a file at its transfer path, or when any PNG under
+it is generated or placed under `art/illustrated/`. The bake's tests hold it
+(`the_pelican_has_no_png()`, `tools/bake-without-godot/src/art.rs`): it fails
+when a picture of the pelican has a file at its transfer path, or when any file under
 `art/illustrated/` has "pelican" in its name.
 
 The player may authorize a bounded PNG-first family when photographs or a reviewed generated
@@ -102,16 +101,13 @@ every color of brick.
   reapply the SVG's primitive alpha mask to a redrawn figure or prop. Opaque ground stays fully
   opaque and functional markings retain their joins. Verify outlines, transparent gaps and
   internal placement visually as well as checking canvas registration.
-- **Commit a runtime PNG on its own, with no `.import` sidecar.** `art/` is behind a `.gdignore`,
-  and the **godot** skill, "Structure", owns that rule and says what the bake does instead.
-- **A new or changed picture is not in the game until the pages are rebaked**, and every tool
-  that starts the engine does that for you: `tools/bake-atlases.sh` compares a hash per source
+- **A new or changed picture is not in the game until the pages are rebaked**, and every command
+  that builds the page does that for you (`tools/game.sh page`, `serve`, `shot`, `burst`): `tools/bake-atlases.sh` compares a hash per source
   and bakes when one moved or when a PNG has newly appeared beside an SVG it baked from, which
   is what installing a transfer for an existing picture is. A new picture also needs a line in
   `assets/atlases/membership.json` naming the group it belongs on, in `members` if both bakes draw
   it or `members_png`/`members_svg` if only one does — a bake reads and hashes its own mode's
-  lists alone, so it is baked nowhere and `AtlasTable` answers `has_region()` false for it until
-  that line exists.
+  lists alone, so it is baked nowhere and nothing can draw it until that line exists.
 - **A picture that repeats or is drawn by coordinates on its page goes under the group's `whole` too**
   (the burning building's smoke), or the bake cuts it to the part of its canvas that is not empty
   (`docs/VISUALS.md`, "Baked atlases"). Every other sprite is cut and drawn as its whole canvas.
@@ -205,7 +201,8 @@ the game, gets its row there in the same change.
   game's size most of a fine face is gone, so a yes to the render is no yes to the picture.
 - **Further conversions are shown together on one pull request, where the player decides one by
   one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
-  stands there beside other new ones and never beside an old version; how it is shown there, and
+  stands there beside other new ones and never beside an old version, but for one changed after the player has
+  been shown it, which stands beside the version it changes (inbox #3062 in amber-hedgehog); how it is shown there, and
   whether it waits for the player's answer before it goes into the game, is
   `../orchestrating/references/visual-attempts.md`'s to say.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
@@ -240,9 +237,9 @@ offsets, animation, mirroring, sorting, shadows, camera and gameplay behavior. A
 PNG bakes from its SVG; a mis-sized transfer fails the bake by name. A direct PNG has no SVG
 fallback. Do not hide an unfinished family with unrelated generated art.
 
-Run the import/boot check in the exact checkout the player will use, then focused suites
-(`tools/test.sh` always bakes PNG). Read the first resource error; passing assertions
-do not excuse script or import errors. Read `verify` before tests or captures and use at most one
+Run `tools/game.sh check` and build the page in the exact checkout the player will use (the page's
+bake is always PNG). Read the first bake error; passing tests
+do not excuse it. Read `verify` before tests or captures and use at most one
 or two purposeful gameplay captures. Report source registration, appearance and player acceptance
 separately. SVG-first style transfer remains the default outside the authorized exceptions. Review each family's visual result without treating workflow approval as proof
 that every generated image is correct.
@@ -274,7 +271,8 @@ that every generated image is correct.
 - **That a new picture never stands beside an old version** ("Rendered from a model") is the
   orchestrator's reading, open to the player's correction. Their words are that old versions should not
   keep turning up in mockups (inbox #2706 in spry-marten), and a question why small things, the old
-  sizes, were still being added (inbox #2752 in calm-gecko).
+  sizes, were still being added (inbox #2752 in calm-gecko). The exception for a changed one is their word
+  (inbox #3062 in amber-hedgehog; **playtest-feedback**, "A change shows both versions, and what is approved stays").
 - **That noise is judged at the game's size, still and moving, and fixed in the model** ("Rendered
   from a model") is the filer's reading, open to the player's correction. The player's word
   is that too much detail might make things noisy and that this is fixed after it became too noisy

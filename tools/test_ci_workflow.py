@@ -5,11 +5,14 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 
 - a push to a branch and an opened pull request start nothing; a push to main and the label
   `run-tests` run everything; any other label reports no check named `test`
-- `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
-- the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and
-  not a push to main, and the deploy builds and tries it before it keeps it
+- `test` passes only when every job passed
+- the game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and a
+  push to main alike, and it is built by the action and with the channel the deploy builds main with
+- the deploy builds each page of the site by the action of the tree it builds, keeps only what passed, hands a page its
+  version, commit and channel in one place, lets the old game hold nothing back, and publishes a push that only moves
+  the root whatever main's tests came to
 - the job `rust` runs in two legs that hold each of its checks once between them
-- main takes twelve shards at once and is never canceled by a newer commit, a pull request six
+- a run of main is never canceled by a newer commit
 - tools/ci-local.sh has a step for every script CI runs
 - tools/request-ci.sh asks, or leaves alone, as the head stands; tools/land-prs.sh asks by itself;
   tools/await-merge.sh names a head nobody asked for
@@ -25,7 +28,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml  # type: ignore[import-untyped]
 
@@ -98,7 +101,7 @@ class WhenItRunsTests(unittest.TestCase):
                 self.assertLessEqual(set(push.get("branches", [])), {"main"}, path.name)
 
     def asked_jobs(self, event: dict[str, Any]) -> set[str]:
-        """The jobs an event runs, taking every job as passed and the change as one the Godot game may read."""
+        """The jobs an event runs, taking every job as passed and the change as one the page is built from."""
         running: set[str] = set()
         for name, job in JOBS.items():
             condition = str(job.get("if", "true"))
@@ -138,14 +141,6 @@ class WhenItRunsTests(unittest.TestCase):
         self.assertEqual(evaluate(group, labeled("run-tests")), 42)
         self.assertEqual(evaluate(group, labeled("bug")), "no-tests-8")
 
-    def test_main_takes_every_shard_at_once_and_a_pull_request_six(self) -> None:
-        strategy = JOBS["shards"]["strategy"]
-        self.assertEqual(evaluate(strategy["max-parallel"], PUSH), CI["env"]["SHARD_COUNT"])
-        self.assertEqual(len(strategy["matrix"]["shard"]), CI["env"]["SHARD_COUNT"])
-        self.assertEqual(evaluate(strategy["max-parallel"], labeled("run-tests")), 6)
-        text = (ROOT / "tools" / "await-merge.sh").read_text()
-        self.assertIn("\nPR_SHARDS_AT_ONCE=6\n", text)
-
 
 NEEDED = tuple(name for name in JOBS if name != "test")
 
@@ -154,13 +149,12 @@ class WhatTestSaysTests(unittest.TestCase):
     def closing(
         self,
         asked: str = "true",
-        skips_old_game: str = "false",
         skips_new_page: str = "false",
         event: str = "pull_request",
         **results: str,
     ) -> subprocess.CompletedProcess[str]:
         step = JOBS["test"]["steps"][0]
-        env = {"PATH": os.environ["PATH"], "ASKED": asked, "SKIPS_OLD_GAME": skips_old_game}
+        env = {"PATH": os.environ["PATH"], "ASKED": asked}
         env |= {"SKIPS_NEW_PAGE": skips_new_page, "EVENT": event}
         for key, value in step["env"].items():
             job = re.search(r"needs\.([\w-]+)\.result", str(value))
@@ -171,12 +165,11 @@ class WhatTestSaysTests(unittest.TestCase):
     def verdict(
         self,
         asked: str = "true",
-        skips_old_game: str = "false",
         skips_new_page: str = "false",
         event: str = "pull_request",
         **results: str,
     ) -> int:
-        return self.closing(asked, skips_old_game, skips_new_page, event, **results).returncode
+        return self.closing(asked, skips_new_page, event, **results).returncode
 
     def test_a_run_nobody_asked_for_ends_well_and_says_so(self) -> None:
         skipped = {job.replace("-", "_"): "skipped" for job in NEEDED}
@@ -193,39 +186,23 @@ class WhatTestSaysTests(unittest.TestCase):
 
     def test_red_when_any_job_failed_was_canceled_or_was_skipped(self) -> None:
         for job in NEEDED:
-            if job == "costs":
-                continue
             for result in ("failure", "cancelled", "skipped"):
                 got = self.verdict(**{job.replace("-", "_"): result})
                 self.assertNotEqual(got, 0, (job, result))
 
-    def test_a_change_the_old_game_does_not_read_may_skip_its_tests_and_nothing_else(self) -> None:
-        skipped = {"game": "skipped", "plan": "skipped", "shards": "skipped", "browser": "skipped"}
-        self.assertEqual(self.verdict(skips_old_game="true", costs="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", gates="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", rust="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", shards="failure"), 0)
-
-    def test_the_new_games_page_may_be_skipped_where_classify_says_so_and_only_there(self) -> None:
+    def test_the_page_may_be_skipped_where_classify_says_so_and_only_there(self) -> None:
         self.assertEqual(self.verdict(skips_new_page="true", page="skipped"), 0)
         self.assertNotEqual(self.verdict(skips_new_page="false", page="skipped"), 0)
-        self.assertNotEqual(self.verdict(skips_old_game="true", page="skipped"), 0)
         self.assertNotEqual(self.verdict(skips_new_page="true", rust="skipped", page="skipped"), 0)
         self.assertEqual(JOBS["page"]["if"], "needs.classify.outputs.skips_new_page != 'true'")
         self.assertEqual(JOBS["classify"]["outputs"]["skips_new_page"], "${{ steps.classify.outputs.skips_new_page }}")
 
-    def test_a_page_that_does_not_pass_holds_a_pull_request_and_not_the_push_the_deploy_waits_for(self) -> None:
-        for result in ("failure", "cancelled", "skipped"):
-            self.assertNotEqual(self.verdict(page=result), 0, result)
-            pushed = self.closing(event="push", page=result)
-            self.assertEqual(pushed.returncode, 0, result)
-            self.assertIn("::warning::page is", pushed.stdout)
-        self.assertNotEqual(self.verdict(event="push", page="failure", shards="failure"), 0)
-
-    def test_the_old_games_jobs_are_skipped_by_that_flag_alone(self) -> None:
-        for name in ("game", "plan", "shards", "browser"):
-            self.assertEqual(JOBS[name]["if"], "needs.classify.outputs.skips_old_game != 'true'", name)
-        self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
+    def test_a_page_that_does_not_pass_holds_a_pull_request_and_the_push_the_deploy_waits_for(self) -> None:
+        for event in ("pull_request", "push"):
+            for result in ("failure", "cancelled", "skipped"):
+                closed = self.closing(event=event, page=result)
+                self.assertNotEqual(closed.returncode, 0, (event, result))
+                self.assertIn(f"FAILED: page is {result}", closed.stderr)
 
 
 def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
@@ -243,10 +220,8 @@ def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
     wanted = {
         "./tools/game.sh check": ["check"],
         "./tools/test_game.sh": ["breaks-and-bake"],
-        "./tools/bake-atlases.sh --test-without-godot": ["breaks-and-bake"],
-        "./tools/bake-atlases.sh --without-godot && ./tools/bake-atlases.sh --without-godot --check": [
-            "breaks-and-bake"
-        ],
+        "./tools/bake-atlases.sh --test": ["breaks-and-bake"],
+        "./tools/bake-atlases.sh && ./tools/bake-atlases.sh --check": ["breaks-and-bake"],
     }
     faults = [f"{command}: in {ran.get(command, [])}" for command, legs in wanted.items() if ran.get(command) != legs]
     faults += [f"{command}: a step this list does not know" for command in ran if command not in wanted]
@@ -261,7 +236,7 @@ def rust_faults(jobs: dict[str, dict[str, Any]]) -> list[str]:
 
 
 class RustLegTests(unittest.TestCase):
-    """The new game's checks run in two legs of one job, side by side."""
+    """The game's checks run in two legs of one job, side by side."""
 
     def test_the_two_legs_hold_every_check_once_and_test_waits_for_both(self) -> None:
         self.assertEqual(rust_faults(JOBS), [])
@@ -290,161 +265,346 @@ class RustLegTests(unittest.TestCase):
         self.assertEqual(JOBS["rust"]["steps"][0]["with"]["sparse-checkout"], "${{ matrix.checkout }}")
 
 
-class NewPageTests(unittest.TestCase):
-    """The page of the new game is built and tried by one recipe, in CI and before the deploy keeps it."""
+class DeployTests(unittest.TestCase):
+    """What the deploy builds and lays out: the workflow and the two actions read as data, and the steps that decide
+    something run against stubs. Each job is held by itself, since two jobs that are wrong alike look alike."""
 
-    DEPLOY: dict[str, dict[str, Any]] = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"]
-    ACTION = "./.github/actions/new-page"
+    WORKFLOW: dict[Any, Any] = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())
+    DEPLOY: dict[str, dict[str, Any]] = WORKFLOW["jobs"]
+    # The workflow that keeps the release before built, apart from the deploy.
+    KEEPING: dict[Any, Any] = yaml.safe_load((WORKFLOWS / "keep-release-before.yml").read_text())
+    ACTIONS = ROOT / ".github" / "actions"
+    RECIPE = "./.github/actions/web-browser-check"
+    PAGE = "./.github/actions/new-page"
+    # Each job that builds a page: the plan's name of its tag, the channel it passes, the word its cache's key begins
+    # with and the folder the build waits in.
+    TAGS: ClassVar[dict[str, tuple[str, str | None, str, str]]] = {
+        "build-release": ("release", None, "site-release", "site-release"),
+        "build-before": ("before", None, "site-release", "site-release"),
+        "build-old": ("old", "rc", "site-old", "site-old"),
+    }
+    # What the site is made of: the job, the name it hands its build over under, where `assemble` puts it and by which
+    # word the layout takes it.
+    PLACES: ClassVar[list[tuple[str, str, str, str]]] = [
+        ("build-release", "site-release", "build/release", "--release"),
+        ("build-main", "site-main", "build/main", "--main"),
+        ("build-old", "site-old", "build/old", "--old"),
+    ]
 
-    def steps(self, job: dict[str, Any]) -> list[str]:
-        return [str(step.get("uses", "")) for step in job["steps"]]
+    def action(self, name: str) -> dict[str, Any]:
+        read: dict[str, Any] = yaml.safe_load((self.ACTIONS / name / "action.yml").read_text())
+        return read
 
-    def test_ci_and_the_deploy_run_the_same_recipe(self) -> None:
-        self.assertIn(self.ACTION, self.steps(JOBS["page"]))
-        self.assertIn(self.ACTION, self.steps(self.DEPLOY["build-new-game"]))
-
-    def test_the_deploy_keeps_the_page_only_after_it_was_tried(self) -> None:
-        job = self.DEPLOY["build-new-game"]
-        steps = self.steps(job)
-        tried = steps.index(self.ACTION)
-        kept = [n for n, step in enumerate(job["steps"]) if step.get("with", {}).get("name") == "site-new-game"]
-        self.assertEqual(len(kept), 1)
-        self.assertGreater(kept[0], tried)
-        # A step that runs after a failure would keep a page that did not pass.
-        for step in (job["steps"][tried], job["steps"][kept[0]]):
-            self.assertNotIn("if", step)
-            self.assertNotIn("continue-on-error", step)
-        self.assertNotIn("continue-on-error", job)
-
-    def test_the_game_that_is_played_is_published_whatever_the_new_page_came_to(self) -> None:
-        assemble = self.DEPLOY["assemble"]
-        self.assertNotIn("build-new-game.result", assemble["if"])
-        fetch = [step for step in assemble["steps"] if step.get("with", {}).get("name") == "site-new-game"]
-        self.assertEqual(fetch[0]["if"], "needs.build-new-game.result == 'success'")
-        for step in assemble["steps"]:
-            if step.get("id") in ("new_game", "kept_page") or "new game" in step.get("name", ""):
-                self.assertTrue(step["continue-on-error"], step["name"])
-
-
-class KeptPageTests(unittest.TestCase):
-    """The last page of the new game that passed stays up where a deploy has none of its own."""
-
-    JOBS = NewPageTests.DEPLOY
-    PAGE = "game/target/page/game"
+    def job(self, name: str) -> dict[str, Any]:
+        found: dict[str, Any] = (self.KEEPING["jobs"] if name == "build-before" else self.DEPLOY)[name]
+        return found
 
     def step(self, job: str, uses: str) -> dict[str, Any]:
-        steps: list[dict[str, Any]] = self.JOBS[job]["steps"]
-        found = [step for step in steps if step.get("uses", "").startswith(uses)]
-        self.assertEqual(len(found), 1, uses)
-        return found[0]
+        found = [s for s in self.job(job)["steps"] if s.get("uses", "").startswith(uses)]
+        self.assertEqual(len(found), 1, f"{job}: {uses}")
+        step: dict[str, Any] = found[0]
+        return step
 
-    def test_a_page_is_kept_only_after_it_passed_and_under_its_builds_name(self) -> None:
-        job = self.JOBS["build-new-game"]
-        save = self.step("build-new-game", "actions/cache/save@")
-        self.assertEqual(save["with"], {"path": self.PAGE, "key": "new-game-page-${{ needs.plan.outputs.main }}"})
-        tried = next(n for n, step in enumerate(job["steps"]) if step.get("uses") == NewPageTests.ACTION)
-        self.assertGreater(job["steps"].index(save), tried)
-        self.assertNotIn("if", save, "a step that runs after a failure would keep a page that did not pass")
-        self.assertTrue(save["continue-on-error"], "a cache that cannot be saved costs this deploy nothing")
+    def named(self, job: str, name: str) -> dict[str, Any]:
+        step: dict[str, Any] = next(s for s in self.job(job)["steps"] if s.get("name") == name)
+        return step
 
-    def test_the_kept_page_is_restored_where_it_was_saved_and_only_where_there_is_no_new_one(self) -> None:
-        save = self.step("build-new-game", "actions/cache/save@")
-        restore = self.step("assemble", "actions/cache/restore@")
-        self.assertEqual(restore["if"], "steps.new_game.outcome != 'success'")
-        # GitHub finds a cache only under the path it was saved from.
-        self.assertEqual(restore["with"]["path"], save["with"]["path"])
-        self.assertEqual(restore["with"]["restore-keys"], "new-game-page-")
-        self.assertTrue(save["with"]["key"].startswith(restore["with"]["restore-keys"]))
-        steps = self.JOBS["assemble"]["steps"]
-        fetch = next(step for step in steps if step.get("id") == "new_game")
-        self.assertEqual(fetch["with"], {"name": "site-new-game", "path": self.PAGE})
-        layout = next(step for step in steps if step.get("name") == "Lay out the site")
-        self.assertIn(f"--new-game {self.PAGE} ", layout["run"])
-        self.assertLess(steps.index(restore), steps.index(layout))
+    def test_each_job_of_a_tag_builds_that_tags_commit_and_no_other(self) -> None:
+        for job, (output, channel, key, folder) in self.TAGS.items():
+            with self.subTest(job):
+                tag = f"${{{{ needs.plan.outputs.{output} }}}}"
+                commit = f"${{{{ needs.plan.outputs.{output}_commit }}}}"
+                self.assertEqual(self.step(job, "actions/checkout@")["with"]["ref"], commit)
+                expected = {"release-tag": tag} if channel is None else {"release-tag": tag, "channel": channel}
+                self.assertEqual(self.step(job, self.RECIPE)["with"], expected)
+                where = {"path": f"${{{{ runner.temp }}}}/{folder}", "key": f"{key}-{tag}-{commit}"}
+                self.assertEqual(self.step(job, "actions/cache/restore@")["with"], where)
+                self.assertEqual(self.step(job, "actions/cache/save@")["with"], where)
+                copied = self.named(job, "Set the build aside for the cache")["run"]
+                self.assertEqual(copied, f'cp -R build/web "$RUNNER_TEMP/{folder}"')
 
-    def test_a_tags_deploy_neither_builds_lays_out_nor_keeps_a_page(self) -> None:
-        self.assertEqual(self.JOBS["plan"]["if"], "github.ref_type == 'branch'")
-        self.assertIn("plan", self.JOBS["build-new-game"]["needs"])
-        self.assertIn("build-release", self.JOBS["assemble"]["needs"])
-        self.assertEqual(self.JOBS["build-release"]["needs"], "plan")
+    def test_main_is_built_from_the_pushed_commit_as_the_candidate(self) -> None:
+        self.assertEqual(self.step("build-main", "actions/checkout@")["with"]["ref"], "${{ github.sha }}")
+        self.assertEqual(
+            self.step("build-main", self.RECIPE)["with"],
+            {"release-tag": "${{ needs.plan.outputs.main }}", "channel": "rc"},
+        )
+        self.assertEqual(self.named("build-main", "Keep browser verification evidence")["if"], "always()")
+        kept = self.named("build-main", "Keep main's build for the site")
+        self.assertEqual((kept["with"]["name"], kept["with"]["path"]), ("site-main", "build/web"))
 
-    def say(self, kept: str, came_to: str, has_page: bool) -> tuple[str, bool]:
-        """Runs the step that names the page shown, and answers with its summary and whether a page is left."""
-        called = "Say which page of the new game is shown"
-        step = next(s for s in self.JOBS["assemble"]["steps"] if s.get("name") == called)
-        self.assertEqual(step["if"], "steps.new_game.outcome != 'success'")
+    def test_every_build_is_kept_only_after_the_action_passed_it(self) -> None:
+        for job in [*self.TAGS, "build-main"]:
+            with self.subTest(job):
+                steps = self.job(job)["steps"]
+                made = steps.index(self.step(job, self.RECIPE))
+                self.assertLess(steps.index(self.step(job, "actions/checkout@")), made, "the action is the tree's")
+                self.assertNotIn("continue-on-error", steps[made])
+                self.assertNotIn("continue-on-error", self.job(job))
+                # A tag's tree is checked out and built where its build is not cached, and only there.
+                missed = "steps.cached.outputs.cache-hit != 'true'" if job in self.TAGS else None
+                if job in self.TAGS:
+                    self.assertEqual(self.step(job, "actions/cache/restore@")["id"], "cached")
+                for uses in ("actions/checkout@", self.RECIPE):
+                    self.assertEqual(self.step(job, uses).get("if"), missed, uses)
+                # A step that runs after a failure would keep a page that did not pass.
+                for step in steps[made + 1 :]:
+                    if step.get("name") != "Keep browser verification evidence":
+                        self.assertIn(step.get("if"), (None, "steps.cached.outputs.cache-hit != 'true'"), step)
+
+    def test_each_address_is_laid_out_from_the_build_of_its_own_job(self) -> None:
+        layout = self.named("assemble", "Lay out the site")["run"]
+        downloads = [s for s in self.DEPLOY["assemble"]["steps"] if "download-artifact" in s.get("uses", "")]
+        self.assertEqual(len(downloads), len(self.PLACES))
+        for job, artifact, path, word in self.PLACES:
+            with self.subTest(job):
+                handed = [s for s in self.DEPLOY[job]["steps"] if s.get("with", {}).get("name") == artifact]
+                self.assertEqual(len(handed), 1)
+                fetch = next(s for s in downloads if s["with"]["name"] == artifact)
+                self.assertEqual(fetch["with"]["path"], path)
+                self.assertRegex(layout, rf"{word} {path}(\s|\))")
+        self.assertEqual(self.step("assemble", "actions/upload-pages-artifact@")["with"]["path"], "build/site")
+
+    def laid_out(self, main: str, moved: str) -> list[str]:
+        """Runs the step that lays out the site with a `uv` that writes down what it was called with."""
+        step = self.named("assemble", "Lay out the site")
+        self.assertEqual(
+            step["env"],
+            {"MAIN_BUILD": "${{ needs.build-main.result }}", "ROOT_MOVED": "${{ needs.plan.outputs.root_moved }}"},
+        )
         with tempfile.TemporaryDirectory() as folder:
-            page = Path(folder) / self.PAGE
-            if has_page:
-                page.mkdir(parents=True)
-                (page / "index.html").write_text("a page")
-            summary = Path(folder) / "summary"
-            env = {"PATH": os.environ["PATH"], "KEPT": kept, "CAME_TO": came_to, "GITHUB_STEP_SUMMARY": str(summary)}
-            ran = subprocess.run(["bash", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            stub = Path(folder) / "uv"
+            stub.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > called\n')
+            stub.chmod(0o755)
+            env = {
+                "PATH": f"{folder}:{os.environ['PATH']}",
+                "MAIN_BUILD": main,
+                "ROOT_MOVED": moved,
+                "GITHUB_STEP_SUMMARY": str(Path(folder) / "summary"),
+            }
+            ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, ran.stderr)
-            self.assertIn("::warning::", ran.stdout)
-            return summary.read_text(), (page / "index.html").is_file()
+            return (Path(folder) / "called").read_text().split()
 
-    def test_the_kept_page_is_named_by_its_build(self) -> None:
-        said, is_shown = self.say("new-game-page-v0.30.0-4-gab12cd3", "failure", True)
-        self.assertIn("build v0.30.0-4-gab12cd3", said)
-        self.assertTrue(is_shown)
+    def test_the_layout_is_told_what_mains_build_came_to_and_whether_the_root_moved(self) -> None:
+        called = self.laid_out("failure", "true")
+        self.assertEqual(called[called.index("--main-build") + 1], "failure")
+        self.assertIn("--root-moved", called)
+        self.assertNotIn("--root-moved", self.laid_out("success", "false"))
 
-    def test_with_no_page_kept_or_a_cache_that_has_gone_the_page_is_left_out_and_said(self) -> None:
-        for has_leftovers in (False, True):
-            with self.subTest(has_leftovers=has_leftovers):
-                said, is_shown = self.say("", "cancelled", has_leftovers)
-                self.assertIn("left out", said)
-                self.assertFalse(is_shown, "what a broken download or restore left behind is not published")
+    def test_the_root_is_published_whatever_main_and_the_old_game_came_to(self) -> None:
+        assemble, deploy = self.DEPLOY["assemble"], self.DEPLOY["deploy"]
+        self.assertEqual(assemble["needs"], ["plan", "build-release", "build-main", "build-old"])
+        self.assertEqual(assemble["if"], "${{ !cancelled() && needs.build-release.result == 'success' }}")
+        self.assertEqual(deploy["if"], "${{ !cancelled() && needs.assemble.result == 'success' }}")
+        for job, artifact in (("build-main", "site-main"), ("build-old", "site-old")):
+            fetch = next(s for s in assemble["steps"] if s.get("with", {}).get("name") == artifact)
+            self.assertEqual(fetch["if"], f"needs.{job}.result == 'success'")
+
+    def test_which_job_runs_when(self) -> None:
+        self.assertEqual(self.DEPLOY["plan"]["if"], "github.ref_type == 'branch'")
+        for job in [*self.TAGS, "build-main"]:
+            self.assertEqual(self.job(job)["needs"], "plan", job)
+        self.assertNotIn("if", self.DEPLOY["build-release"])
+        self.assertNotIn("if", self.DEPLOY["build-main"])
+        self.assertEqual(self.job("build-before")["if"], "needs.plan.outputs.before != ''")
+        self.assertEqual(self.DEPLOY["build-old"]["if"], "needs.plan.outputs.old != ''")
+
+    def test_keeping_the_release_before_makes_no_deploy_wait(self) -> None:
+        self.assertNotIn("build-before", self.DEPLOY, "a deploy's run lasts until the last of its jobs has ended")
+        self.assertEqual(self.KEEPING[True], {"push": {"branches": ["main"]}})
+        self.assertEqual(self.KEEPING["concurrency"], {"group": "keep-release-before", "cancel-in-progress": False})
+        self.assertEqual(self.KEEPING["permissions"], {"contents": "read"})
+        self.assertEqual(sorted(self.KEEPING["jobs"]), ["build-before", "plan"])
+
+    def test_the_release_before_is_asked_about_the_pushed_commit_and_handed_to_its_build(self) -> None:
+        plan = self.KEEPING["jobs"]["plan"]
+        self.assertEqual(plan["steps"][0]["with"], {"filter": "blob:none", "fetch-depth": 0, "fetch-tags": True})
+        given = plan["outputs"]
+        self.assertEqual(given, {name: f"${{{{ steps.site.outputs.{name} }}}}" for name in ("before", "before_commit")})
+        text = (WORKFLOWS / "keep-release-before.yml").read_text()
+        self.assertEqual(set(re.findall(r"needs\.plan\.outputs\.(\w+)", text)), set(given))
+        step = next(s for s in plan["steps"] if s.get("id") == "site")
+        with tempfile.TemporaryDirectory() as folder:
+            uv = Path(folder) / "uv"
+            uv.write_text(
+                '#!/usr/bin/env bash\necho "$@" > asked\n'
+                "printf 'release=v0.30.0\\nbefore=v0.29.2\\nbefore_commit=abc\\nold=x\\n'\n"
+            )
+            uv.chmod(0o755)
+            env = {
+                "PATH": f"{folder}:{os.environ['PATH']}",
+                "RUNNER_TEMP": folder,
+                "GITHUB_SHA": "c0mm17",
+                "GITHUB_OUTPUT": str(Path(folder) / "output"),
+            }
+            ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            self.assertIn("tools/release-tags.py site --main c0mm17", (Path(folder) / "asked").read_text())
+            self.assertEqual((Path(folder) / "output").read_text(), "before=v0.29.2\nbefore_commit=abc\n")
+
+    def test_deploys_wait_for_each_other_and_may_read_and_publish_what_they_must(self) -> None:
+        self.assertEqual(
+            self.WORKFLOW["concurrency"],
+            {"group": "${{ github.ref_type == 'tag' && github.ref || 'pages' }}", "cancel-in-progress": False},
+        )
+        self.assertEqual(self.DEPLOY["plan"]["permissions"], {"contents": "read", "deployments": "read"})
+        self.assertEqual(self.DEPLOY["deploy"]["permissions"], {"pages": "write", "id-token": "write"})
+
+    def test_the_plan_is_asked_about_the_pushed_commit_and_the_last_published_one(self) -> None:
+        read = self.named("plan", "Read what the site publishes")
+        self.assertEqual(read["env"], {"SINCE": "${{ steps.published.outputs.since }}"})
+        self.assertIn('release-tags.py site --main "$GITHUB_SHA" --since "$SINCE"', read["run"])
+
+    def test_every_answer_a_job_reads_of_the_plan_is_the_one_of_that_name_and_is_checked(self) -> None:
+        text = (WORKFLOWS / "deploy.yml").read_text()
+        given = self.DEPLOY["plan"]["outputs"]
+        self.assertEqual(given, {name: f"${{{{ steps.site.outputs.{name} }}}}" for name in given})
+        self.assertEqual(set(re.findall(r"needs\.plan\.outputs\.(\w+)", text)), set(given))
+        checked = self.named("plan", "Read what the site publishes")["run"]
+        self.assertEqual(set(re.findall(r"'(\w+)=", checked)), set(given))
+
+    def planned(self, old: str) -> tuple[int, str]:
+        """Runs the plan's last step on an answer with `old` as the old game's tag; its exit and its summary."""
+        read = self.named("plan", "Read what the site publishes")
+        commit = "a" * 40
+        answer = (
+            f"release=v0.30.0\\nrelease_commit={commit}\\nbefore=\\nbefore_commit=\\nold={old}\\n"
+            f"old_commit={commit if old else ''}\\nmain=v0.30.0\\nroot_moved=false\\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            stub = Path(folder) / "uv"
+            stub.write_text(f"#!/usr/bin/env bash\nprintf '{answer}'\n")
+            stub.chmod(0o755)
+            env = {
+                "PATH": f"{folder}:{os.environ['PATH']}",
+                "RUNNER_TEMP": folder,
+                "SINCE": "none",
+                "GITHUB_SHA": commit,
+                "GITHUB_STEP_SUMMARY": str(Path(folder) / "summary"),
+                "GITHUB_OUTPUT": str(Path(folder) / "output"),
+            }
+            ran = subprocess.run(["bash", "-e", "-c", read["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            summary = Path(folder) / "summary"
+            return ran.returncode, summary.read_text() if summary.exists() else ""
+
+    def test_a_missing_old_game_is_said_and_stops_nothing(self) -> None:
+        self.assertEqual(self.planned("last-godot"), (0, ""))
+        code, said = self.planned("")
+        self.assertEqual(code, 0)
+        self.assertIn("/old/ is left out", said)
+
+    def verified(self, conclusion: str, only_the_root: bool, ref_type: str = "branch") -> int:
+        """Runs `verify`'s step with a `gh` that answers for a commit whose test check came to `conclusion`."""
+        step = self.DEPLOY["verify"]["steps"][0]
+        state = "success" if conclusion == "success" else "failure"
+        sha = "a" * 40
+        with tempfile.TemporaryDirectory() as folder:
+            gh = Path(folder) / "gh"
+            gh.write_text(
+                "#!/usr/bin/env bash\n"
+                'case "$2" in\n'
+                # It answers for the pushed commit alone: a step that asks about another gets nothing.
+                f"  */workflows/ci.yml/runs?head_sha={sha}*) echo completed ;;\n"
+                f"  */commits/{sha}/check-runs*) echo {state} ;;\n"
+                f"  */commits/{sha}) echo {str(only_the_root).lower()} ;;\n"
+                "  *) exit 1 ;;\n"
+                "esac\n"
+            )
+            gh.chmod(0o755)
+            env = {
+                "PATH": f"{folder}:{os.environ['PATH']}",
+                "GITHUB_REF_TYPE": ref_type,
+                "GITHUB_REPOSITORY": "o/r",
+                "GITHUB_SHA": sha,
+            }
+            ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            return ran.returncode
+
+    def test_a_red_main_publishes_nothing_but_a_push_that_only_moves_the_root(self) -> None:
+        self.assertEqual(self.verified("success", only_the_root=False), 0)
+        self.assertEqual(self.verified("failure", only_the_root=False), 1)
+        self.assertEqual(self.verified("failure", only_the_root=True), 0)
+        self.assertEqual(self.verified("failure", only_the_root=True, ref_type="tag"), 1, "a release is never red")
+        run = self.DEPLOY["verify"]["steps"][0]["run"]
+        self.assertIn("""--jq '[.files[].filename] == ["tools/root-release.txt"]'""", run)
+
+    def test_the_action_takes_a_name_and_a_channel_and_leaves_the_page_in_build_web(self) -> None:
+        recipe = self.action("web-browser-check")
+        self.assertEqual(list(recipe["inputs"]), ["release-tag", "channel"])
+        self.assertEqual(recipe["inputs"]["channel"]["default"], "release")
+        steps = recipe["runs"]["steps"]
+        self.assertEqual(len(steps), 2)
+        self.assertEqual(steps[0]["uses"], self.PAGE)
+        self.assertEqual(
+            steps[0]["with"],
+            {
+                "build-name": "${{ inputs.release-tag }}",
+                "channel": "${{ inputs.channel }}",
+                "pictures": "${{ runner.temp }}/browser-result",
+            },
+        )
+        self.assertEqual(steps[1]["run"].split("\n")[:3], ["mkdir -p build", "rm -rf build/web",
+                                                           "cp -R game/target/page/game build/web"])  # fmt: skip
+
+    def test_ci_tries_the_page_as_the_deploy_builds_main(self) -> None:
+        tried = [s for s in JOBS["page"]["steps"] if s.get("uses") == self.RECIPE]
+        self.assertEqual(len(tried), 1, "CI builds by the same action")
+        self.assertEqual(tried[0]["with"]["channel"], self.step("build-main", self.RECIPE)["with"]["channel"])
+
+    def test_the_page_is_built_then_played_then_closed_and_opened_again(self) -> None:
+        steps = [s for s in self.action("new-page")["runs"]["steps"] if "run" in s]
+        for step, script in zip(steps, ("game.sh page", "page/try.mjs", "page/kept.mjs"), strict=True):
+            self.assertIn(script, step["run"])
+            self.assertNotIn("if", step)
+            self.assertNotIn("continue-on-error", step)
+        for step in steps[1:]:
+            self.assertEqual(step["env"], {"PICTURES": "${{ inputs.pictures }}"})
+
+    def built_with(self, channel: str) -> dict[str, str]:
+        """Runs the page's build step of the action and answers with what the compile was told."""
+        steps = self.action("new-page")["runs"]["steps"]
+        step = next(s for s in steps if "game.sh page" in s.get("run", ""))
+        self.assertEqual(step["env"], {"NAPPY_BUILD": "${{ inputs.build-name }}", "CHANNEL": "${{ inputs.channel }}"})
+        with tempfile.TemporaryDirectory() as folder:
+            tools = Path(folder) / "tools"
+            tools.mkdir()
+            (tools / "game.sh").write_text("#!/usr/bin/env bash\nenv | grep '^NAPPY_' > told\n")
+            (tools / "game.sh").chmod(0o755)
+            # A `git` that says which commit is asked about: the step asks nothing else of it.
+            stub = Path(folder) / "git"
+            stub.write_text('#!/usr/bin/env bash\n[[ "$*" == "rev-parse --short HEAD" ]] && echo ab12cd3\n')
+            stub.chmod(0o755)
+            env = {"PATH": f"{folder}:{os.environ['PATH']}", "NAPPY_BUILD": "v0.30.0", "CHANNEL": channel}
+            ran = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            return dict(line.split("=", 1) for line in (Path(folder) / "told").read_text().splitlines())
+
+    def test_a_page_is_told_its_version_commit_and_channel(self) -> None:
+        said = {"NAPPY_BUILD": "v0.30.0", "NAPPY_COMMIT": "ab12cd3"}
+        self.assertEqual(self.built_with("rc"), {**said, "NAPPY_CHANNEL": "rc"})
+        self.assertEqual(self.built_with(""), said, "no channel is said for a build that is not published")
 
 
 class LocalRunTests(unittest.TestCase):
-    def test_every_shard_is_run_once_whatever_the_number_of_lanes(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            tree = Path(folder)
-            for name in ("tools/ci-local.sh", ".github/workflows/ci.yml"):
-                (tree / name).parent.mkdir(parents=True, exist_ok=True)
-                (tree / name).write_text((ROOT / name).read_text())
-            (tree / "tools" / "test.sh").write_text('echo "$2" >> shards\n')
-            (tree / "tools" / "check.sh").write_text("")
-            (tree / "uv").write_text("#!/bin/sh\n")
-            for name in ("tools/ci-local.sh", "tools/test.sh", "tools/check.sh", "uv"):
-                (tree / name).chmod(0o755)
-            for name in ("tools/test.sh", "tools/check.sh"):
-                (tree / name).write_text("#!/usr/bin/env bash\n" + (tree / name).read_text())
-            subprocess.run(["git", "init", "--quiet", str(tree)], check=True, capture_output=True)
-            done = subprocess.run(
-                [tree / "tools" / "ci-local.sh", *["--only", "shards", "--shards", "40", "--jobs", "4", "--pr", "1"]],
-                env={**os.environ, "PATH": f"{tree}:{os.environ['PATH']}"},
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-            ran = (tree / "shards").read_text().split()
-            self.assertEqual(sorted(ran), sorted(f"{i}/40" for i in range(1, 41)))
-
     def test_it_has_a_step_for_every_script_ci_runs(self) -> None:
         listed = subprocess.run(
             [ROOT / "tools" / "ci-local.sh", "--list"], capture_output=True, text=True, check=True
         ).stdout
         wanted: dict[str, set[str]] = {}
         for name, job in JOBS.items():
-            # classify is asked by the script itself; plan and costs carry timings between runs.
-            if name in ("classify", "plan", "costs", "test"):
+            # classify is asked by the script itself.
+            if name in ("classify", "test"):
                 continue
             text = "\n".join(str(step.get("run", "")) for step in job["steps"])
             wanted[name] = commands(text)
-        for name, recipe in (("browser", "web-browser-check"), ("page", "new-page")):
+        for recipe in ("web-browser-check", "new-page"):
             action = (ROOT / ".github" / "actions" / recipe / "action.yml").read_text()
             steps = yaml.safe_load(action)["runs"]["steps"]
-            wanted[name] |= commands("\n".join(str(step.get("run", "")) for step in steps))
-        # What a job repeats of another's: tools/ci-local.sh runs each once.
-        repeated = {"game": {"tools/test_cli_help.sh"}, "browser": {"tools/check.sh"}}
+            wanted["page"] |= commands("\n".join(str(step.get("run", "")) for step in steps))
         for name, scripts in wanted.items():
             own = "\n".join(line for line in listed.splitlines() if line.startswith(f"{name}: "))
-            missing = scripts - commands(own) - repeated.get(name, set())
-            missing.discard("tools/lib_suite_costs.sh")
+            missing = scripts - commands(own)
             self.assertEqual(missing, set(), f"{name}: in ci.yml and not in tools/ci-local.sh")
 
 
@@ -645,7 +805,7 @@ class WaitingTests(ToolCase):
         super().setUp()
         self.view(RUNNING)
         took = {"classify": 10, "hooks": 160, "cost-table": 100, "gates": 600, "test": 2}
-        took |= {f"shards ({i})": 1200 for i in range(1, 13)}
+        took["rust (check)"] = 1200
         jobs = [
             {
                 "name": name,
@@ -671,24 +831,19 @@ class WaitingTests(ToolCase):
         self.assertIsNotNone(found)
         return int(found[1]) if found else 0
 
-    def test_right_after_the_ask_it_reckons_with_the_shards_to_come(self) -> None:
+    def test_right_after_the_ask_it_reckons_with_the_jobs_to_come(self) -> None:
         self.jobs(("classify", "queued"), ("hooks", "queued"), ("cost-table", "queued"))
-        # Twelve of 1200 s, six at once, less the minute it looks early.
-        self.assertAlmostEqual(self.seconds(), 2 * 1200 - 60, delta=5)
-
-    def test_the_shards_that_wait_take_turns(self) -> None:
-        self.jobs(*((f"shards ({i})", "queued") for i in range(1, 13)))
-        self.assertAlmostEqual(self.seconds(), 2 * 1200 - 60, delta=5)
-        self.jobs(("shards (12)", "queued"), ("gates", "queued"))
+        # 1200 s for the longest, which the run does not list yet, less the minute it looks early.
         self.assertAlmostEqual(self.seconds(), 1200 - 60, delta=5)
 
-    def test_a_docs_only_run_waits_for_no_shards(self) -> None:
-        self.jobs(("shards", "completed"), ("gates", "queued"))
+    def test_a_job_that_ended_or_was_skipped_is_not_waited_for(self) -> None:
+        ended = ("classify", "hooks", "cost-table", "rust (check)")
+        self.jobs(*((name, "completed") for name in ended), ("gates", "queued"))
         self.assertAlmostEqual(self.seconds(), 600 - 60, delta=5)
 
     def test_it_never_gives_up_on_a_run_with_an_unfinished_job(self) -> None:
         # Long past every estimate, with no time to spare, and merged at the third look.
-        self.jobs(("shards (1)", "in_progress"), started="2026-12-25T00:00:00Z")
+        self.jobs(("rust (check)", "in_progress"), started="2026-12-25T00:00:00Z")
         (self.stub / "merges").touch()
         done = self.wait("--max-poll", "0")
         self.assertIn("merged #42", done.stdout)

@@ -4,8 +4,8 @@ what is on them.
 
     uv run python tools/page-files.py --into game/target/page/game
 
-`tools/game.sh page` runs it. It reads the bake without Godot, which has to have run
-(`tools/bake-atlases.sh --without-godot`), and writes
+`tools/game.sh page` runs it. It reads the bake, which has to have run
+(`tools/bake-atlases.sh`), and writes
 
 - `sheets/<name>.webp`: each sheet without loss in about two thirds of its bytes, the colors under what
   is wholly clear included, since the card mixes them in at an edge;
@@ -15,6 +15,10 @@ what is on them.
   form), then a line `rest` and under it, as one record, what else `picture_sizes.json` has: the boxes
   of the modelled figures and the outlines of what stands on roofs. The sizes themselves are left out,
   since the table has them.
+
+It puts the icon (`icon.png`) beside them, and into `index.html` the visit counter's script where the page
+may count: built as the release (`NAPPY_CHANNEL=release`, the variable the program was built with). Every
+other page, the release candidate's among them, has no counter and sends nothing.
 
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only
 when it runs. Then every file but `index.html` gets a name that carries what is in it, the program's
@@ -47,12 +51,23 @@ HANDS = ROOT / "assets" / "cordon_hands.json"
 LETTERS = "letters"
 CARRIED = ROOT / "game" / "crates" / "text-and-menus" / "src" / "letter_sheet" / "letters.txt"
 LICENSE = ROOT / "game" / "fonts" / "open-sans" / "OFL.txt"
+ICON = ROOT / "icon.png"
 # What of the packing changes a packed file, so that another way of packing finds none of the old ones.
 WAY = "lossless-exact-q100-m6"
 
 # Where index.html (game/crates/shell/page/) has the files that are asked for ahead, and what the root's `FILES` are.
 MARK = "<!-- the game's own files -->"
 ASKED_AHEAD = ("pictures.txt",)
+# Where it has the counter's script, and that script. GoatCounter's count.js counts the visit under the page's host and
+# path and takes the game's events; under ?debug=1 none of it is loaded, and count.js itself counts nothing on this
+# machine.
+COUNTED = "<!-- the visit counter -->"
+COUNTER = (
+    "<script>if (!/[?&]debug=1(&|$)/.test(location.search)) { window.goatcounter = {path: function () "
+    "{ return location.host + location.pathname }}; var counter = document.createElement('script'); "
+    "counter.async = true; counter.dataset.goatcounter = 'https://nappy.goatcounter.com/count'; "
+    "counter.src = 'https://gc.zgo.at/count.js'; document.head.appendChild(counter) }</script>"
+)
 # Where it has the names the files lie under.
 NAMES = '<script type="application/json" id="names">{}</script>'
 
@@ -81,6 +96,14 @@ def ask_ahead(index: Path) -> None:
     if text.count(MARK) != 1:
         raise ValueError(f"{index} has no place for the files that are asked for ahead")
     index.write_text(text.replace(MARK, "\n".join(line.format(name) for name in ASKED_AHEAD)))
+
+
+def count_the_visits(index: Path, channel: str | None) -> None:
+    """Puts the counter's script into the release's page, and takes its mark from every other."""
+    text = index.read_text()
+    if text.count(COUNTED) != 1:
+        raise ValueError(f"{index} has no place for the visit counter")
+    index.write_text(text.replace(COUNTED, COUNTER if channel == "release" else ""))
 
 
 def name_by_content(into: Path) -> dict[str, str]:
@@ -116,7 +139,7 @@ def main() -> int:
     if not into.is_dir():
         parser.error(f"no folder {into}")
     if not (BAKED / "regions.json").is_file():
-        print("page-files.py: the sheets are not baked: tools/bake-atlases.sh --without-godot", file=sys.stderr)
+        print("page-files.py: the sheets are not baked: tools/bake-atlases.sh", file=sys.stderr)
         return 1
     if (BAKED / f"{LETTERS}.txt").read_text() != CARRIED.read_text():
         print(
@@ -124,6 +147,8 @@ def main() -> int:
         )
         return 1
     shutil.copyfile(LICENSE, into / "letters-license.txt")
+    shutil.copyfile(ICON, into / "icon.png")
+    count_the_visits(into / "index.html", os.environ.get("NAPPY_CHANNEL"))
     regions = json.loads((BAKED / "regions.json").read_text())
     baked = (BAKED / "pictures.txt").read_text()
     (into / "pictures.txt").write_text(

@@ -10,7 +10,7 @@ after: 2026-12-25-sandy-bunny
 - At the corners of the map the fence along the city's west and east edge shows only its top, bent piece, so it looks cut off. It is to show whole, posts and all.
 - In the southwest and southeast corners it meets the boardwalk's fence, which is read as the rail on the sea wall, and the two are to join in a way that could be built like that.
 
-**The pictures of all four corners come first, for the player,** and may be made while the move to Rust runs; putting a change into the game waits for it (the `after:` line). Both games draw the city's edge from the same pictures.
+**The pictures of all four corners come first, for the player,** before a change goes into the game.
 
 **The band `later`** is the note's own.
 

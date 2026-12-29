@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # tiny-chipmunk — Two recipes of the robber do not start on the new streets · filed 2026-12-22
+
+**It is about the old game** (two staged scenes of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Nobody asked for this**: it is the assistant's finding, not the player's words, and the band `later` is the filer's proposal. Found by the [review](https://github.com/JosuaKrause/nappy/pull/2596#pullrequestreview-6460233442) of pull request #2596.
 

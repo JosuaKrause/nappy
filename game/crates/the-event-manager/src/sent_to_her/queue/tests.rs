@@ -328,3 +328,110 @@ fn the_first_patrol_of_the_way_home_is_not_held_up_by_the_wait_that_ran() {
         assert!(waited <= RETURN_PATROL_INTERVAL.1 + 0.1, "{waited} s");
     }
 }
+
+/// The bag of a scene, by the names of its rows.
+fn a_bag(marbles: &[&str], before: &[&str], owed: u32, first_after: Option<f64>) -> RouteBag {
+    let rows = catalogue();
+    let named = |ids: &[&str]| -> Vec<Rc<EventDef>> {
+        let ids = ids.iter();
+        ids.map(|id| rows.by_id(id).expect("a row of the catalogue"))
+            .collect()
+    };
+    RouteBag {
+        marbles: named(marbles),
+        before: named(before),
+        owed,
+        first_after,
+    }
+}
+
+/// Day 6 with a thing of its own owed, which a scene's bag has then taken over.
+fn of_a_scene(bag: &RouteBag, rows: &EventCatalogue) -> Queue {
+    let mut queue = begun(6, &owed(&["charging_dog"], rows), rows);
+    queue.start_a_scenes_route(bag, 0, rows);
+    queue
+}
+
+#[test]
+fn a_scenes_route_is_its_bags_alone_and_what_comes_before_the_bag_comes_first() {
+    let rows = catalogue();
+    let bag = a_bag(
+        &["loose_dog", "loose_dog", "cyclist"],
+        &["cat_dash"],
+        4,
+        None,
+    );
+    let mut queue = of_a_scene(&bag, &rows);
+    assert_eq!(queue.owed(), 4, "nothing the day had owed is left");
+    let mut sent = next_ones(&mut queue, 9, &rows);
+    assert_eq!(sent.remove(0), "cat_dash");
+    sent.sort();
+    assert_eq!(
+        sent,
+        ["cyclist", "loose_dog", "loose_dog"],
+        "and no more than is owed"
+    );
+}
+
+#[test]
+fn a_scenes_bag_is_filled_anew_and_what_came_before_it_does_not_come_again() {
+    let rows = catalogue();
+    let bag = a_bag(&["loose_dog"], &["cat_dash"], 3, None);
+    let sent = next_ones(&mut of_a_scene(&bag, &rows), 3, &rows);
+    assert_eq!(sent, ["cat_dash", "loose_dog", "loose_dog"]);
+}
+
+#[test]
+fn the_first_thing_of_a_scene_is_due_when_its_file_says_or_after_a_days_wait() {
+    let rows = catalogue();
+    let due_after = |first_after| {
+        let mut queue = of_a_scene(&a_bag(&["loose_dog"], &[], 1, first_after), &rows);
+        let steps = (1..).take_while(|_| !queue.is_due(0.25)).count();
+        (steps + 1) as f64 * 0.25
+    };
+    assert_eq!(due_after(Some(3.0)), 3.0);
+    assert_eq!(due_after(Some(0.5)), 0.5);
+    let (least, most) = AHEAD_INTERVAL;
+    let waited = due_after(None);
+    assert!((least..=most + 0.25).contains(&waited), "{waited}");
+}
+
+#[test]
+fn a_row_of_a_scenes_own_bag_comes_no_oftener_than_a_day_has_it() {
+    let rows = catalogue();
+    let often = rows.by_id("street_chase").expect("a row").most_in_a_day();
+    let bag = a_bag(
+        &["street_chase"],
+        &[],
+        u32::try_from(often + 3).expect("few"),
+        None,
+    );
+    let mut queue = of_a_scene(&bag, &rows);
+    let sent = next_ones(&mut queue, 20, &rows);
+    assert_eq!(sent.len() as i64, often);
+}
+
+#[test]
+fn what_comes_before_a_scenes_bag_is_not_held_to_the_number_a_day_has_of_it() {
+    let rows = catalogue();
+    let often = rows.by_id("street_chase").expect("a row").most_in_a_day();
+    let asked = u32::try_from(often + 3).expect("few");
+    let before = vec!["street_chase"; asked as usize];
+    let bag = a_bag(&["loose_dog"], &before, asked, None);
+    let sent = next_ones(&mut of_a_scene(&bag, &rows), before.len(), &rows);
+    assert_eq!(sent, before);
+}
+
+#[test]
+fn a_scenes_way_home_is_owed_its_patrols_and_a_task_rigs_its_bag() {
+    let rows = catalogue();
+    let mut queue = begun(9, &owed(&[], &rows), &rows);
+    queue.start_a_scenes_route(&a_bag(&["loose_dog"], &[], 2, Some(3.0)), 0, &rows);
+    queue.owe_the_return(0, &rows);
+    assert!(queue.owed() > 2);
+    let mut rigged = begun(6, &owed(&[], &rows), &rows);
+    rigged.start_a_scenes_route(&a_bag(&["loose_dog"], &[], 2, None), 0, &rows);
+    let bag = rigged.rig(&["cyclist".to_owned()], 1, 0, &rows);
+    assert_eq!(bag, ["cyclist"]);
+    assert_eq!(next_ones(&mut rigged, 1, &rows), ["cyclist"]);
+}

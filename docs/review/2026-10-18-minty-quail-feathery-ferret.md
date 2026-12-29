@@ -1,6 +1,6 @@
 # minty-quail — Does walking the far sidewalk past the hunting guard feel fair · 2026-11-24
 
-**What to do.** Play the desktop build from day 6 with any seed (`tools/run.sh --day 6`): a
+**What to do.** Play from day 6 with any seed (https://nappy.josuakrause.com/rc/?debug=1&day=6): a
 run started on a later day has no task done, and one resistance task falls on each day from 6 to 13,
 so four are done only after day 9's. Do the tasks of days 6, 7, 8 and 9, then play day 10 or any
 later day. From then on a roadblock on the day's route is the hunting kind: its guard leaves his

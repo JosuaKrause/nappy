@@ -215,29 +215,3 @@ fn a_bake_that_fails_as_the_pages_take_their_names_leaves_no_table() {
         .collect();
     assert_eq!(beside, Vec::<String>::new());
 }
-
-/// The whole table against Godot's bake of this very tree, where there is one:
-/// `NAPPY_GODOT_BAKE=<folder> cargo test -- --ignored`. What the old game puts together as it starts is
-/// on no page of Godot's (`composed.rs`): those names are left out, and the page that holds them is
-/// taller and holds more.
-#[test]
-#[ignore = "needs Godot's bake of this tree"]
-fn the_tree_bakes_to_godots_table() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let godots = std::env::var_os("NAPPY_GODOT_BAKE")
-        .map_or_else(|| root.join("assets/atlases/baked"), PathBuf::from);
-    let into = Path::new(env!("CARGO_TARGET_TMPDIR")).join("whole-tree");
-    bake(&root, &into, false).unwrap();
-    let read = |folder: &Path| -> Value {
-        serde_json::from_str(&fs::read_to_string(folder.join("regions.json")).unwrap()).unwrap()
-    };
-    let (mut ours, theirs) = (read(&into), read(&godots));
-    ours["regions"].as_object_mut().unwrap().retain(|name, _| {
-        !(name.starts_with("tiles/grass_")
-            || name.starts_with("tiles/forest_")
-            || name.ends_with("_on_the_route")
-            || name == "illustrated/city-edge/mountain_upper")
-    });
-    ours["pages"]["ground"] = theirs["pages"]["ground"].clone();
-    assert!(ours == theirs, "regions.json differs");
-}

@@ -39,7 +39,7 @@
 #
 # Configuration, all from the environment:
 #   NAPPY_HEADROOM_PEAK_MIB_<JOB>  replaces one job's measured MiB per unit, the job's name
-#                                  upper-cased with '-' as '_' (NAPPY_HEADROOM_PEAK_MIB_SHOT=8)
+#                                  upper-cased with '-' as '_' (NAPPY_HEADROOM_PEAK_MIB_MODEL_RENDER=48)
 #   NAPPY_HEADROOM_RESERVE_MIB     the reserve in MiB (default HEADROOM_DEFAULT_RESERVE_MIB)
 #   NAPPY_HEADROOM_CHECK=off       skips the check, saying so on stderr
 # Each value is a whole number of MiB; anything else is refused, never read as zero.
@@ -59,43 +59,12 @@ headroom_measured_peak_mib() {
         # The same with docs/evidence, docs/reference and docs/style-references left out:
         # 24,416 KiB, about 24 MiB. Estimate +34%.
         worktree-sparse) echo 32 ;;
-        # tools/check.sh on a fresh checkout -- the atlas bake, the import into .godot/ and the
-        # boot: 2,152 KiB. Estimate about 7.6 times that. The repair run.sh, shot.sh and record.sh
-        # start when the cache is stale.
-        import) echo 16 ;;
-        # tools/bake-atlases.sh on a tree with no pages: 1,148 KiB. Estimate about 3.6 times that.
-        atlas-bake) echo 4 ;;
-        # tools/bake-atlases.sh --without-godot with nothing built: the compiled program and its crates
+        # tools/bake-atlases.sh with nothing built: the compiled program and its crates
         # were 111 MiB, the pages 13 MiB. Estimate about twice that.
         bake-without-godot) echo 256 ;;
-        # tools/export-web.sh into an empty build/: 39,624 KiB for the debug export, and 33,076 KiB
-        # for the release one on a fresh checkout, its bake and import included. Estimate +65% over
-        # the larger.
-        web-export) echo 64 ;;
-        # tools/build-web-template.sh on a cache miss: the downloads, the Emscripten SDK, the engine
-        # source and its objects under build/web-template-work/, which the build removes once it
-        # succeeds: 2,832,532 KiB at the largest of samples five seconds apart. Estimate +48%, since a
-        # sample can miss a peak between two and the link's own temporary files are not counted.
-        web-template-build) echo 4096 ;;
         # tools/game.sh's first use on a machine, Rust downloaded and unpacked with clippy, rustfmt and
         # the browser's target, and the crates from outside: 706,116 KiB on Linux. Estimate +45%.
         rust-toolchain) echo 1000 ;;
-        # tools/scene-recipes.sh, per recipe, without screenshots: 112 KiB for ten recipes, about
-        # 11 KiB each. Estimate the smallest whole MiB, about 90 times that.
-        scene-recipe) echo 1 ;;
-        # The same, per recipe, with --screenshots: 436 KiB for one, the still most of it.
-        # Estimate about 4.7 times that.
-        scene-capture) echo 2 ;;
-        # One tools/shot.sh still at the default 1280x720 with its logs: about 430 KiB measured.
-        # The estimate, about 9.5 times that, is the frame's raw RGBA size, 3.5 MiB, rounded up:
-        # its PNG does not meaningfully exceed that whatever is on screen. A larger RESOLUTION
-        # scales it.
-        shot) echo 4 ;;
-        # One second of game time recorded by tools/record.sh, at 60 frames: the first four seconds
-        # of day 1, 242 frames and their WAV, held 38,816 KiB (160 KiB a frame, about 9.5 MiB a
-        # second), and a busy city still is 410 KiB. The estimate is 512 KiB a frame plus the WAV,
-        # about 3.3 times the quiet frames measured and 25% over the busy still.
-        record-second) echo 31 ;;
         *) return 1 ;;
     esac
 }

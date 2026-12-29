@@ -54,17 +54,17 @@ class TestChurnTests(unittest.TestCase):
         return {r.test: r for r in self.report(mass).rows}
 
     def test_a_test_is_counted_against_the_module_it_is_named_for(self) -> None:
-        self.repo.commit("src/a/thing.gd", "tests/test_thing.gd")
-        self.repo.commit("tests/test_thing.gd")
-        self.repo.commit("src/a/thing.gd")
-        row = self.rows()["tests/test_thing.gd"]
+        self.repo.commit("tools/thing.py", "tools/test_thing.py")
+        self.repo.commit("tools/test_thing.py")
+        self.repo.commit("tools/thing.py")
+        row = self.rows()["tools/test_thing.py"]
         self.assertEqual((row.test_commits, row.alone, row.module_commits), (2, 1, 2))
-        self.assertEqual((row.pairing, row.modules), ("name", ("src/a/thing.gd",)))
+        self.assertEqual((row.pairing, row.modules), ("name", ("tools/thing.py",)))
 
     def test_a_plural_name_is_paired_by_its_singular(self) -> None:
-        self.repo.commit("src/event_scheduler.gd", "tests/test_events_scheduler.gd")
-        row = self.rows()["tests/test_events_scheduler.gd"]
-        self.assertEqual((row.pairing, row.modules), ("name", ("src/event_scheduler.gd",)))
+        self.repo.commit("tools/event_scheduler.py", "tools/test_events_scheduler.py")
+        row = self.rows()["tools/test_events_scheduler.py"]
+        self.assertEqual((row.pairing, row.modules), ("name", ("tools/event_scheduler.py",)))
 
     def test_a_rust_test_is_counted_against_the_module_it_stands_beside(self) -> None:
         here = "game/crates/her/src"
@@ -90,59 +90,35 @@ class TestChurnTests(unittest.TestCase):
         self.assertEqual(rows[f"{here}/walk/turn_tests.rs"].modules, (f"{here}/walk/turn.rs",))
         self.assertEqual(rows[f"{here}/walk/step_tests.rs"].modules, (f"{here}/walk.rs",))
 
-    def test_a_suite_is_paired_with_the_modules_its_header_names_and_counts_them_together(self) -> None:
-        self.repo.commit("src/a/door_planner.gd", "src/b/event_manager.gd", "src/c/other.gd")
-        header = (
-            "extends RefCounted\n## The door: `DoorPlanner`, `src/b/event_manager.gd` and `tests/test_x.gd`.\n\nvar x\n"
-        )
-        self.repo.commit("tests/test_checkpoints.gd", text=header)
-        self.repo.commit("src/a/door_planner.gd")
-        self.repo.commit("src/b/event_manager.gd")
-        row = self.rows()["tests/test_checkpoints.gd"]
+    def test_a_test_is_paired_with_the_scripts_its_header_names_and_counts_them_together(self) -> None:
+        self.repo.commit("tools/door-planner.py", "tools/event_manager.sh", "tools/other.py")
+        self.repo.commit("tools/test_checkpoints.py", text="# The door: `door-planner.py`, `tools/event_manager.sh`.\n")
+        self.repo.commit("tools/door-planner.py")
+        self.repo.commit("tools/event_manager.sh")
+        row = self.rows()["tools/test_checkpoints.py"]
         self.assertEqual(row.pairing, "header")
-        self.assertEqual(row.modules, ("src/a/door_planner.gd", "src/b/event_manager.gd"))
+        self.assertEqual(row.modules, ("tools/door-planner.py", "tools/event_manager.sh"))
         self.assertEqual((row.test_commits, row.alone, row.module_commits), (1, 1, 3))
 
-    def test_a_collaborator_only_a_later_paragraph_mentions_is_not_paired(self) -> None:
-        self.repo.commit("src/a/city.gd", "src/b/door_planner.gd")
-        header = "## The door: `DoorPlanner`.\n##\n## It reads `City.buildings()` for the sites.\n\nvar x\n"
-        self.repo.commit("tests/test_door.gd", text=header)
-        row = self.rows()["tests/test_door.gd"]
-        self.assertEqual(row.modules, ("src/b/door_planner.gd",))
-
-    def test_a_suite_with_only_a_later_paragraph_naming_a_module_is_unpaired(self) -> None:
-        self.repo.commit("src/a/city.gd")
-        header = "## The four kinds of placement.\n##\n## It reads `City.buildings()` for the sites.\n\nvar x\n"
-        self.repo.commit("tests/test_kinds.gd", text=header)
-        row = self.rows()["tests/test_kinds.gd"]
-        self.assertEqual((row.pairing, row.modules), ("none", ()))
-
-    def test_a_gd_suite_is_never_paired_with_a_tools_script(self) -> None:
-        self.repo.commit("tools/scene-recipes.sh", "src/a/recipe.gd")
-        header = "## A recipe, run by `tools/scene-recipes.sh` and `Recipe`.\n\nvar x\n"
-        self.repo.commit("tests/test_recipe_task.gd", text=header)
-        row = self.rows()["tests/test_recipe_task.gd"]
-        self.assertEqual(row.modules, ("src/a/recipe.gd",))
-
     def test_a_suite_whose_header_names_no_module_is_unpaired_and_still_counted(self) -> None:
-        self.repo.commit("src/a/thing.gd")
-        self.repo.commit("tests/test_whole.gd", text="## Nothing named here.\n")
-        self.repo.commit("tests/test_whole.gd")
-        row = self.rows()["tests/test_whole.gd"]
+        self.repo.commit("tools/thing.py")
+        self.repo.commit("tools/test_whole.py", text="# Nothing named here.\n")
+        self.repo.commit("tools/test_whole.py")
+        row = self.rows()["tools/test_whole.py"]
         self.assertEqual((row.pairing, row.modules, row.test_commits), ("none", (), 2))
 
     def test_a_test_changing_without_its_module_is_alone(self) -> None:
-        self.repo.commit("src/thing.gd")
+        self.repo.commit("tools/thing.py")
         for _ in range(3):
-            self.repo.commit("tests/test_thing.gd")
-        row = self.rows()["tests/test_thing.gd"]
+            self.repo.commit("tools/test_thing.py")
+        row = self.rows()["tools/test_thing.py"]
         self.assertEqual(row.smells(tool.Cutoffs(test=1, alone=1, module=2)), ["often", "alone"])
         self.assertEqual(row.smells(tool.Cutoffs(test=4, alone=4, module=1)), [])
 
     def test_a_test_and_its_module_changing_together_often_is_both(self) -> None:
         for _ in range(3):
-            self.repo.commit("src/thing.gd", "tests/test_thing.gd")
-        row = self.rows()["tests/test_thing.gd"]
+            self.repo.commit("tools/thing.py", "tools/test_thing.py")
+        row = self.rows()["tools/test_thing.py"]
         self.assertEqual(row.smells(tool.Cutoffs(test=3, alone=1, module=3)), ["often", "both"])
 
     def test_often_is_the_top_share_of_the_counts(self) -> None:
@@ -151,24 +127,24 @@ class TestChurnTests(unittest.TestCase):
         self.assertEqual(tool.percentile_cutoff([], 0.1), 1)
 
     def test_a_mass_commit_is_left_out_of_every_count(self) -> None:
-        self.repo.commit("src/thing.gd", "tests/test_thing.gd", *[f"docs/{i}.md" for i in range(5)])
-        self.assertEqual(self.rows(mass=4)["tests/test_thing.gd"].test_commits, 0)
-        self.assertEqual(self.rows(mass=50)["tests/test_thing.gd"].test_commits, 1)
+        self.repo.commit("tools/thing.py", "tools/test_thing.py", *[f"docs/{i}.md" for i in range(5)])
+        self.assertEqual(self.rows(mass=4)["tools/test_thing.py"].test_commits, 0)
+        self.assertEqual(self.rows(mass=50)["tools/test_thing.py"].test_commits, 1)
         window = self.report(mass=4).window
         self.assertEqual((window.mass, len(window.commits)), (1, 0))
 
     def test_a_pull_request_merged_with_a_merge_commit_counts_once(self) -> None:
-        self.repo.commit("src/thing.gd", "tests/test_thing.gd")
+        self.repo.commit("tools/thing.py", "tools/test_thing.py")
         main = self.repo.git("branch", "--show-current").strip()
         self.repo.git("checkout", "-q", "-b", "side")
         for _ in range(3):
-            self.repo.commit("tests/test_thing.gd")
+            self.repo.commit("tools/test_thing.py")
         self.repo.git("checkout", "-q", main)
         self.repo.commit("docs/other.md")
         self.repo.git(
             "-c", "user.name=t", "-c", "user.email=t@example.com", "merge", "-q", "--no-ff", "-m", "m", "side"
         )
-        row = self.rows()["tests/test_thing.gd"]
+        row = self.rows()["tools/test_thing.py"]
         self.assertEqual((row.test_commits, row.alone), (2, 1))
 
     def test_a_tools_test_finds_its_script_by_either_spelling(self) -> None:
@@ -178,15 +154,15 @@ class TestChurnTests(unittest.TestCase):
         self.assertEqual(rows["tools/test_orphan.py"].pairing, "none")
 
     def test_a_commit_whose_subject_matches_is_left_out_of_every_count(self) -> None:
-        self.repo.commit("src/thing.gd", "tests/test_thing.gd", subject="[tests] conversion of every suite (a)")
-        self.repo.commit("tests/test_thing.gd", subject="[tests] a new case")
+        self.repo.commit("tools/thing.py", "tools/test_thing.py", subject="[tests] conversion of every suite (a)")
+        self.repo.commit("tools/test_thing.py", subject="[tests] a new case")
         report = self.report(exclude=r"conversion of every suite")
-        row = {r.test: r for r in report.rows}["tests/test_thing.gd"]
+        row = {r.test: r for r in report.rows}["tools/test_thing.py"]
         self.assertEqual((row.test_commits, row.module_commits, report.window.excluded), (1, 0, 1))
-        self.assertEqual(self.rows()["tests/test_thing.gd"].test_commits, 2)
+        self.assertEqual(self.rows()["tools/test_thing.py"].test_commits, 2)
 
     def test_a_window_starting_after_a_date_leaves_out_the_commits_before_it(self) -> None:
-        self.repo.commit("tests/test_thing.gd")
+        self.repo.commit("tools/test_thing.py")
         today = datetime.date.today()
         self.assertEqual(self.report(since=today.isoformat()).rows[0].test_commits, 1)
         self.assertEqual(self.report(since=(today + datetime.timedelta(days=2)).isoformat()).rows[0].test_commits, 0)
@@ -199,49 +175,47 @@ class TestChurnTests(unittest.TestCase):
 
     def classified(self, subject: str) -> Any:
         report = self.report()
-        report.rows[:] = [r for r in report.rows if r.test == "tests/test_thing.gd"]
+        report.rows[:] = [r for r in report.rows if r.test == "tools/test_thing.py"]
         found = [c for c in tool.classify(report, self.repo.root) if c.commit.subject == subject]
         self.assertEqual(len(found), 1)
         return found[0]
 
     def test_a_commit_that_touched_a_flagged_test_is_classified(self) -> None:
-        self.repo.commit("src/thing.gd", "tests/test_thing.gd", "tests/test_other.gd")
-        self.repo.commit("tests/test_thing.gd", text="func test_a() -> void:\n\tpass\nvar x == 3\n", subject="new")
+        self.repo.commit("tools/thing.py", "tools/test_thing.py", "tools/test_other.py")
+        self.repo.commit("tools/test_thing.py", text="def test_a() -> None:\n    pass\nx == 3\n", subject="new")
         c = self.classified("new")
-        self.assertEqual((c.flagged, c.test_files, c.test_lines), (("tests/test_thing.gd",), 1, 3))
+        self.assertEqual((c.flagged, c.test_files, c.test_lines), (("tools/test_thing.py",), 1, 3))
         self.assertEqual((c.funcs_added, c.funcs_removed, c.seeds), (1, 0, 0))
 
     def test_a_new_seed_constant_counts_nothing(self) -> None:
-        self.repo.commit("tests/test_thing.gd", text="const SEEDS := 50\nvar golden_walk = 3\n", subject="new seeds")
+        self.repo.commit("tools/test_thing.py", text="SEEDS = 50\ngolden_walk = 3\n", subject="new seeds")
         self.assertEqual(self.classified("new seeds").seeds, 0)
 
     def test_a_seed_edited_in_place_counts_once_per_name(self) -> None:
-        self.repo.commit("tests/test_thing.gd", text="const SEED := 7\nconst OTHER_SEED := 1\n")
-        (self.repo.root / "tests/test_thing.gd").write_text("const SEED := 9\nconst OTHER_SEED := 1\nvar golden = 2\n")
+        self.repo.commit("tools/test_thing.py", text="SEED = 7\nOTHER_SEED = 1\n")
+        (self.repo.root / "tools/test_thing.py").write_text("SEED = 9\nOTHER_SEED = 1\ngolden = 2\n")
         self.repo.git("add", "-A")
         self.repo.git("commit", "-q", "-m", "re-picks the seed")
         self.assertEqual(self.classified("re-picks the seed").seeds, 1)
 
     def test_a_removed_function_is_counted(self) -> None:
-        self.repo.commit("tests/test_thing.gd", text="func test_a() -> void:\n\tpass\n")
-        (self.repo.root / "tests/test_thing.gd").write_text("pass\n")
+        self.repo.commit("tools/test_thing.py", text="def test_a() -> None:\n    pass\n")
+        (self.repo.root / "tools/test_thing.py").write_text("pass\n")
         self.repo.git("add", "-A")
         self.repo.git("commit", "-q", "-m", "drops it")
         self.assertEqual(self.classified("drops it").funcs_removed, 1)
 
-    def test_shell_functions_are_counted_with_python_and_gdscript_ones(self) -> None:
+    def test_shell_functions_are_counted_with_python_and_rust_ones(self) -> None:
         patch = "diff --git a/x b/x\n+case_a() {\n+function case_b {\n+  echo hi\n"
-        patch += "+def test_c(self):\n-func test_d():\n+foo = bar()\n"
+        patch += "+def test_c(self):\n-fn test_d() {\n+foo = bar()\n"
         self.assertEqual(tool.count_patch(patch), (3, 1, 0))
 
     def test_a_signature_line_that_names_a_seed_parameter_is_not_an_assignment(self) -> None:
-        patch = (
-            "diff --git a/x b/x\n-\t\tseed_value := SEED, doors := 1) -> void:\n+\t\tseed_value := SEED, doors := 1,\n"
-        )
+        patch = "diff --git a/x b/x\n-    walk(seed_value=SEED, doors=1)\n+    walk(seed_value=SEED, doors=2)\n"
         self.assertEqual(tool.count_patch(patch), (0, 0, 0))
 
     def test_a_name_edited_in_one_file_and_added_in_another_is_not_in_place(self) -> None:
-        patch = "diff --git a/x b/x\n-const SEED := 1\ndiff --git a/y b/y\n+const SEED := 2\n"
+        patch = "diff --git a/x b/x\n-const SEED: u64 = 1\ndiff --git a/y b/y\n+const SEED: u64 = 2\n"
         self.assertEqual(tool.count_patch(patch), (0, 0, 0))
 
 

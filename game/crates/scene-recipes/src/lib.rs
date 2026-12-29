@@ -3,8 +3,11 @@
 //! built. Replaces `src/dev/scene_recipe.gd` and the reading half of `src/dev/scene_recipe_runtime.gd`.
 
 mod city;
+pub mod cli;
 mod context;
+mod crowd_watch;
 mod draft;
+mod play;
 mod playrules;
 mod saved_city;
 mod schema;
@@ -14,6 +17,7 @@ mod walk;
 mod words;
 
 pub use city::{BuiltWith, SceneCity};
+pub use play::{Observed, Playing, ScriptedWalks, SeenToJump, Verdict, WaitsInTheVoid};
 pub use stand::{
     NamedEvent, SceneDay, SceneSetUp, charging_refusal, hold_refusal, relentless_refusal,
 };

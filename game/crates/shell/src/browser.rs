@@ -12,18 +12,18 @@ use crate::names::Names;
 use crate::sent_home::{CountField, count_fields};
 use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
-use crate::trouble::fault_name;
+use crate::trouble::{Stop, counted_as, fault_name};
 use crate::{
-    DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE,
-    OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
+    Asks, DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading,
+    NO_START_SENTENCE, OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
 };
-use base::Vec2;
+use base::{BuildInfo, Vec2};
 pub use card::Card;
 use js_sys::Reflect;
 use listen::{Heard, Raw};
 use paint::SheetId;
 use paint::card::CardSetup;
-use ports::{ScreenFit, ScreenInput};
+use ports::{Chance, ScreenFit, ScreenInput};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use storage::Storage;
@@ -31,6 +31,16 @@ use wasm_bindgen::prelude::*;
 use web_sys::{
     Document, HtmlAnchorElement, HtmlCanvasElement, HtmlElement, WebGl2RenderingContext, Window,
 };
+
+/// The browser's own chance. `try.mjs` and `kept.mjs` of `the-game` put a fixed `Math.random` in its place.
+struct BrowsersChance;
+
+impl Chance for BrowsersChance {
+    fn draw(&mut self) -> u32 {
+        // Below 1 always, so the product fits.
+        (js_sys::Math::random() * 4_294_967_296.0) as u32
+    }
+}
 
 /// What the browser calls for the next picture; it holds itself, as long as the page lives.
 type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
@@ -70,6 +80,8 @@ struct Page {
     figures: Figures,
     /// The file of the start's seconds, its name and what is in it, while the page shows their line.
     start_file: Option<(String, String)>,
+    /// Whether the two links are to be had, as the game said last. `index.html` begins with them put away.
+    offers_the_links: bool,
     /// Filled anew for each picture.
     input: Vec<ScreenInput>,
 }
@@ -77,17 +89,17 @@ struct Page {
 /// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
 /// from its `main`. Every address is a file's plain name, and `index.html` says where it lies ([`Names`]). `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
 /// noise's address relative to the page; the browser begins with it while the files come. `ahead` are the addresses of
-/// sheets the game is sure to ask for, which the browser begins to fetch before all else. `is_a_trial` chooses the names
-/// everything is kept under ([`KeptStore`], a fault's too).
+/// sheets the game is sure to ask for, which the browser begins to fetch before all else. The name
+/// a fault is kept under ends by the channel `build` is published on.
 pub fn run(
-    is_a_trial: bool,
+    build: &BuildInfo,
     files: &[&'static str],
     ahead: &[String],
     card: impl FnOnce(&str) -> CardSetup,
     make: impl FnOnce(&Start) -> Setup + 'static,
 ) {
     let window = web_sys::window().expect("the game runs in a page");
-    let fault_at = fault_name(is_a_trial);
+    let fault_at = fault_name(build);
     // For the page's own script, which keeps a fault that the program cannot.
     let _ = Reflect::set(&window, &"nappyFaultName".into(), &fault_at.as_str().into());
     FAULT_AT.with(|name| name.replace(fault_at));
@@ -120,7 +132,7 @@ pub fn run(
     let lie = files.iter().map(|file| drawn.names.of(file).to_owned());
     let lie: Vec<String> = lie.collect();
     promise::fetch_texts(&window, files, &lie, move |texts| {
-        begin(&on, is_a_trial, texts, drawn, figures, make)
+        begin(&on, texts, drawn, figures, make)
     });
 }
 
@@ -136,7 +148,6 @@ struct Drawn {
 
 fn begin(
     window: &Window,
-    is_a_trial: bool,
     texts: Vec<String>,
     drawn: Drawn,
     mut figures: Figures,
@@ -175,9 +186,7 @@ fn begin(
         number
     });
     let sheets = Sheets::new(files).holding(noise);
-    if setup.asks.shows_figures {
-        show_the_links(&document, &heard);
-    }
+    show_the_line(&document, &heard, &setup.asks);
     if let Some(words) = setup.game.file_link() {
         show_the_games_link(&document, &heard, words);
     }
@@ -198,7 +207,7 @@ fn begin(
         pace: Pace::default(),
         away: Away::default(),
         picture: 0,
-        store: KeptStore::new(storage, is_a_trial),
+        store: KeptStore::new(storage),
         fault: fault.as_deref().map(Fault::read),
         sheets,
         names,
@@ -208,6 +217,7 @@ fn begin(
         says_itself: None,
         figures,
         start_file: None,
+        offers_the_links: false,
         input: Vec::new(),
         window: window.clone(),
         canvas,
@@ -262,11 +272,12 @@ impl Page {
             // Nothing can be drawn and no step may go on unseen.
             self.pace.rest();
             if self.away.wait(now) {
-                stop_with(&Fault {
+                let gone = Fault {
                     what: "the drawing surface did not come back".to_owned(),
                     place: String::new(),
                     build: self.setup.asks.build.clone(),
-                });
+                };
+                stop_with(&gone, Stop::LostSurface);
             } else {
                 self.say(Some(AWAY_SENTENCE.to_owned()));
             }
@@ -287,6 +298,7 @@ impl Page {
             fit: &fit,
             query: &self.query,
             store: &mut self.store,
+            chance: &mut BrowsersChance,
             settled: &settled,
             fault: &self.fault,
             sheets: &mut self.sheets,
@@ -302,6 +314,7 @@ impl Page {
         HAS_BEGUN.with(|has| has.set(true));
         self.setup.game.picture(&mut lent);
         self.show_the_start_times();
+        self.put_the_links_as_offered();
         self.input.clear();
         self.fault = None;
         self.picture += 1;
@@ -389,6 +402,9 @@ impl Page {
                 Err(why) => panic!("the card could not be made again: {why}"),
             }
         }
+        for sheet in heard.pieces.drain(..) {
+            self.sheets.a_piece_came(sheet);
+        }
         // What came while there is no surface waits for it.
         if !self.card.is_lost() {
             let mut handed = Vec::new();
@@ -403,8 +419,8 @@ impl Page {
                 };
                 handed.push((sheet, whole));
             }
-            // While the page says that something is still made or fetched nobody walks, and nothing can jerk.
-            let is_walked = self.loading.is_done();
+            // While the page says that something is still made or fetched, or a screen stands, nobody walks.
+            let is_walked = self.loading.may_not_jerk();
             handed.extend(self.card.hand_over(is_walked.then_some(HANDED_A_PICTURE)));
             for (sheet, whole) in handed {
                 match whole {
@@ -470,6 +486,19 @@ impl Page {
         }
     }
 
+    /// The page is told only where it changes. Which of the line's links it has at all is [`show_the_line`]'s.
+    fn put_the_links_as_offered(&mut self) {
+        let offers = self.setup.game.offers_the_links();
+        if std::mem::replace(&mut self.offers_the_links, offers) == offers {
+            return;
+        }
+        if let Some(document) = self.window.document() {
+            let line: HtmlElement = by_id(&document, "files");
+            // The line has the attribute or it is not there; neither write can fail.
+            let _ = line.toggle_attribute_with_force("data-put-away", !offers);
+        }
+    }
+
     fn fetch_and_let_go(&mut self, now: f64) {
         self.sheets.tidy(now);
         for order in self.sheets.take_orders() {
@@ -528,7 +557,8 @@ fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValu
 }
 
 /// The page's counter and its function, `Err` while its script has not loaded or where the browser blocks it.
-/// `index.html` loads none: the new game's page counts nothing before it takes the old one's place.
+/// `index.html` loads it only on a page that may count, the release's, and never under `?debug=1`
+/// (`tools/page-files.py` puts the script in), so what finds none sends nothing.
 fn counter_of(window: &Window) -> Result<(JsValue, js_sys::Function), JsValue> {
     let counter = Reflect::get(window, &"goatcounter".into())?;
     let call = Reflect::get(&counter, &"count".into())?.dyn_into()?;
@@ -602,11 +632,16 @@ fn by_id<Kind: JsCast>(document: &Document, id: &str) -> Kind {
     element.expect("the page has it").unchecked_into()
 }
 
-fn show_the_links(document: &Document, heard: &Rc<RefCell<Heard>>) {
+/// The line under the picture, with what `asks` wants to be read on it.
+fn show_the_line(document: &Document, heard: &Rc<RefCell<Heard>>, asks: &Asks) {
     let line: HtmlElement = by_id(document, "files");
     line.set_hidden(false);
+    let words: HtmlElement = by_id(document, "first-look");
+    words.set_hidden(!asks.is_a_first_look);
     for name in ["figures", "log"] {
-        listen::on_click(&by_id(document, name), heard, name);
+        let link: HtmlElement = by_id(document, name);
+        link.set_hidden(!asks.shows_figures);
+        listen::on_click(&link, heard, name);
     }
 }
 
@@ -637,19 +672,21 @@ fn say_a_fault_when_one_comes() {
             .downcast_ref::<&str>()
             .map(|text| (*text).to_owned());
         let what = what.or_else(|| payload.downcast_ref::<String>().cloned());
-        stop_with(&Fault {
+        let fault = Fault {
             what: what.unwrap_or_default(),
             place: broke
                 .location()
                 .map(ToString::to_string)
                 .unwrap_or_default(),
             build: BUILD.with(|name| name.borrow().clone()),
-        });
+        };
+        stop_with(&fault, Stop::Panic(&fault.place));
     }));
 }
 
-/// The game is over for this visit: the first fault is kept for the next start, counted and said.
-fn stop_with(fault: &Fault) {
+/// The game is over for this visit: the first fault is kept for the next start, counted where `stop` is one that is,
+/// and said.
+fn stop_with(fault: &Fault, stop: Stop<'_>) {
     if HAS_BROKEN.with(|has| has.replace(true)) {
         return;
     }
@@ -658,12 +695,14 @@ fn stop_with(fault: &Fault) {
     };
     let fault_at = FAULT_AT.with(|name| name.borrow().clone());
     let _ = Storage::new(&window).set(&fault_at, &fault.text());
-    count(&window, &format!("fault/{}", fault.place));
+    let has_begun = HAS_BEGUN.with(Cell::get);
+    if let Some(name) = counted_as(stop, has_begun) {
+        count(&window, &name);
+    }
     let says = window
         .document()
         .and_then(|page| page.get_element_by_id("says"));
     if let Some(says) = says {
-        let has_begun = HAS_BEGUN.with(Cell::get);
         says.set_text_content(Some(if has_begun {
             FAULT_SENTENCE
         } else {

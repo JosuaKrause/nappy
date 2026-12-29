@@ -153,6 +153,139 @@ fn what_cannot_be_read_is_refused_and_leaves_the_run_alone() {
     }
 }
 
+/// A run that has something of everything a save keeps a number of.
+fn a_run_with_everything() -> RunState {
+    let mut run = a_run_well_on();
+    run.header_mut().count_a_play_tick();
+    run.settled_mut().remember(5, Cell::new(4, 4));
+    run.facts_mut().set_last_day_seconds(210.5);
+    run.posters_mut().paste(Cell::new(9, 9), 1, false, 1);
+    run.posters_mut().count_a_tear();
+    run.pelican_mut().count_a_draw();
+    run.hints_mut().record_show("calm", true);
+    run.complete_resistance_step(3, true, &mut Vec::new());
+    run.photograph();
+    let dawn = run.run_data();
+    run.restore_checkpoint(Some(&dawn));
+    run
+}
+
+/// Every number in `within`, by the keys that lead to it.
+fn numbers_in(within: &Json, at: &str, found: &mut Vec<String>) {
+    match within {
+        Json::Whole(_) | Json::Number(_) => found.push(at.to_owned()),
+        Json::Record(entries) => {
+            for (key, value) in entries.iter() {
+                numbers_in(value, &format!("{at}/{key}"), found);
+            }
+        }
+        Json::List(values) => {
+            for (nth, value) in values.iter().enumerate() {
+                numbers_in(value, &format!("{at}/{nth}"), found);
+            }
+        }
+        Json::Null | Json::Bool(_) | Json::Text(_) => {}
+    }
+}
+
+/// `within` with `number` in the place of the one these keys lead to.
+fn with_the_number(within: &Json, keys: &str, number: &Json) -> Json {
+    let Some(keys) = keys.strip_prefix('/') else {
+        return number.clone();
+    };
+    let (key, rest) = keys
+        .find('/')
+        .map_or((keys, ""), |until| keys.split_at(until));
+    let mut within = within.clone();
+    match &mut within {
+        Json::Record(entries) => {
+            let held = entries.get(&key.to_owned()).expect("the key is there");
+            let changed = with_the_number(held, rest, number);
+            entries.insert(key.to_owned(), changed);
+        }
+        Json::List(values) => {
+            let nth: usize = key.parse().expect("a place in the list");
+            values[nth] = with_the_number(&values[nth], rest, number);
+        }
+        Json::Null | Json::Bool(_) | Json::Whole(_) | Json::Number(_) | Json::Text(_) => {
+            panic!("{key} leads nowhere")
+        }
+    }
+    within
+}
+
+/// What a save may hold any number under, each because whoever asks for it answers every number: the seed, a tile, a place, how
+/// far a block has come and since when, a poster's sheets, a step of the resistance, and an ending (an unknown one is none).
+fn takes_any_number(keys: &str) -> bool {
+    let last = keys.rsplit('/').find(|key| key.parse::<usize>().is_err());
+    let any = [
+        "run_seed", "ending", "x", "y", "v", "k", "t", "u", "ut", "s",
+    ];
+    last.is_some_and(|last| any.contains(&last) || last.ends_with("_steps"))
+}
+
+/// A damaged save, or one changed by hand: a day of 1e18 never comes to a title, and so many nerves have no room on it.
+#[test]
+fn a_save_with_a_number_no_game_writes_is_refused() {
+    let run = a_run_with_everything();
+    let whole = Json::parse(&file_text(&run, Walk::Nothing, "b")).expect("the save is JSON");
+    let untouched = RunState::new();
+    let mut found = Vec::new();
+    numbers_in(&whole, "", &mut found);
+    let mut refused = 0;
+    for keys in &found {
+        for number in [
+            Json::Whole(1_000_000_000_000_000_000),
+            Json::Whole(-1_000_000_000_000_000_000),
+            Json::Number(1e18),
+        ] {
+            let text = with_the_number(&whole, keys, &number).write("", true);
+            let mut back = untouched.clone();
+            let resumed = read(&mut back, &text);
+            if takes_any_number(keys) {
+                assert!(resumed.is_some(), "{keys}");
+            } else if keys.starts_with("/checkpoint/") {
+                assert!(resumed.is_some() && back.checkpoint().is_none(), "{keys}");
+            } else {
+                assert_eq!((resumed, &back), (None, &untouched), "{keys}: {number:?}");
+                refused += 1;
+            }
+        }
+    }
+    assert!(refused >= 3 * 15, "{refused} of {found:?}");
+}
+
+/// The first and the last a run comes to are its own, and the next is not.
+#[test]
+fn the_numbers_of_a_run_are_read_up_to_the_last_it_comes_to() {
+    use base::tuning::{ACT_START_DAYS, RUN_LENGTH_DAYS, STARTING_NERVES};
+    let whole = Json::parse(&file_text(&a_run_with_everything(), Walk::Nothing, "b"))
+        .expect("the save is JSON");
+    let acts = i64::try_from(ACT_START_DAYS.len()).expect("a few acts");
+    for (keys, least, most) in [
+        ("/state/day", 1, RUN_LENGTH_DAYS),
+        ("/state/nerves", 0, STARTING_NERVES),
+        ("/state/resistance_progress", 0, RUN_LENGTH_DAYS),
+        ("/state/_dawn_progress", 0, RUN_LENGTH_DAYS),
+        ("/state/scars/0/since_day", 1, RUN_LENGTH_DAYS),
+        ("/state/settled_in/0/day", 1, RUN_LENGTH_DAYS),
+        ("/posters/pasted_through", 0, RUN_LENGTH_DAYS),
+        ("/posters/dawn/pasted_through", 0, RUN_LENGTH_DAYS),
+        ("/fenced_park_act", 0, acts),
+        ("/escape_section", 0, Section::City as i64),
+        ("/last_day_seconds", -1, 1_000_000),
+        ("/state/play_seconds", 0, 1_000_000),
+    ] {
+        let reads = |number: i64| {
+            let text = with_the_number(&whole, keys, &Json::Whole(number)).write("", true);
+            read(&mut RunState::new(), &text).is_some()
+        };
+        assert!(reads(least) && reads(most), "{keys}");
+        assert!(!reads(least - 1), "{keys}");
+        assert!(keys.ends_with("seconds") || !reads(most + 1), "{keys}");
+    }
+}
+
 #[test]
 fn a_state_short_of_any_one_field_is_refused() {
     let text = file_text(&a_run_well_on(), Walk::Nothing, "b");

@@ -285,7 +285,10 @@ test's time in its log) and to diagnose an ask that started no run. `tools/reque
 **The root serves a named release and `/rc/` serves `main`**: `https://nappy.josuakrause.com/`
 serves the release `tools/root-release.txt` names, never a candidate, and `/rc/`, the release
 candidate, is the build of `main` at every push to it, with no tag (inbox #1811 in speckled-elk), so
-**a fix on `main` is a fix at `/rc/`, not at the root**. **Publishing needs its
+**a fix on `main` is a fix at `/rc/`, not at the root**. `/old/` serves the game in Godot, from the
+tag `tools/old-game.txt` names, built as a candidate. **Going back is one line in
+`tools/root-release.txt`. Over a broken `main` that line merges only where the new page alone is red**:
+otherwise mend or take back the change on `main` first (`references/releasing.md`). **Publishing needs its
 own go-ahead from the player in the current session**, and so does moving the root (the builder's
 proposal, sunny-hawk); the standing merge permission is not release permission. A release is cut
 with `tools/release.sh <major|minor|patch>`, which prints its plan and
@@ -308,8 +311,8 @@ own commits — the WIP ones and the merges of `main` among them — are scratch
 rollup is one commit for all its parts**, and its message holds each one's title and description.
 
 **A pull request's title starts with its category, `[game]` or `[tooling]`**, because the title is the
-squash commit's subject and the release notes sort each bullet into their Game or Tooling and docs
-section by that prefix (`references/releasing.md`). The bracket is followed by a space. A title
+squash commit's subject and the release notes list a change under Game or count it under Tooling
+and docs by that prefix (`references/releasing.md`). The bracket is followed by a space. A title
 without a prefix is still sorted, by the paths it changed, but sorts a comment-only or doc-only
 change that touches `game/` as Game.
 

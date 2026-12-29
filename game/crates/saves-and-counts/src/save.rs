@@ -75,8 +75,9 @@ pub fn file_text(run: &RunState, under_way: Walk, build_text: &str) -> String {
 }
 
 /// Reads `text` back into `run`. `None` where the old game drops the save for a fresh title screen: text that is no
-/// JSON or no record, another format, or a `"state"` missing a field this build writes there. `run` is untouched by all
-/// of these. Nothing in the text can stop the game.
+/// JSON or no record, another format, or a `"state"` missing a field this build writes there; and where a number is none the
+/// game writes, such as a day after the last ([`RunState::is_one_the_game_writes()`]), which the old game took as it was.
+/// `run` is untouched by all of these. Nothing in the text can stop the game.
 ///
 /// A mode, or a flag of a walk under way, that is neither yes-or-no nor a number ends the reading where it stands, as
 /// the old game's error did: what was read before it stays in `run`, and nothing is resumed.
@@ -98,7 +99,7 @@ pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
         return None;
     }
 
-    run.restore_run_data(&data);
+    *run = read_back(run, &data)?;
     run.restore_mode(flag(&data, "hard_mode")?);
     let kept = usable_checkpoint(run, data.get("checkpoint"));
     run.restore_checkpoint(kept);
@@ -110,11 +111,27 @@ pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
     Some(Resumed { day_under_way })
 }
 
+/// Whether `text` is a save with the number of another format in it, one [`read()`] is right to drop: the release before
+/// the new game wrote the format 1, whose cities this game does not build.
+pub fn is_of_another_format(text: &str) -> bool {
+    let data = Json::parse(text).ok();
+    let version = data.and_then(|data| whole_of(data.get("format_version")?));
+    version.is_some_and(|version| version != FORMAT_VERSION)
+}
+
+/// `run` with what `data` holds of it, `None` where that is no run the game writes.
+fn read_back(run: &RunState, data: &Json) -> Option<RunState> {
+    let mut found = run.clone();
+    found.restore_run_data(data);
+    found.is_one_the_game_writes().then_some(found)
+}
+
 /// A checkpoint read out of a save, kept only when it could be given back: a record whose `"state"` carries every field
-/// this build writes. Anything else is checkpoint zero, `None`.
+/// this build writes, and whose numbers are a run's. Anything else is checkpoint zero, `None`.
 fn usable_checkpoint<'a>(run: &RunState, kept: Option<&'a Json>) -> Option<&'a Json> {
     let kept = kept?;
-    run.snapshot_is_complete(kept.get("state")?).then_some(kept)
+    let is_usable = run.snapshot_is_complete(kept.get("state")?) && read_back(run, kept).is_some();
+    is_usable.then_some(kept)
 }
 
 /// The old `bool(data.get(key, false))`: no where the key is missing, `None` where the old conversion fails.

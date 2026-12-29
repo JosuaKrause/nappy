@@ -13,6 +13,7 @@ description: How to handle playtest feedback and design decisions — write it d
 - **What the player says of a model goes into that model's work item**, under `## What the player said of it`, and the item is read whole before work on the model starts, goes on or is shown.
 - **A mechanism the player did not name is filed under "Proposed, not asked for:"**, and each sentence about their ask is a marked quote or a `Read as:`.
 - **Nothing the player asked for is dropped, narrowed, parked or reinterpreted before they are asked, on the board.**
+- **Whatever is changed is shown in both versions, before and new, and what the player has approved is not changed unasked** (inbox #3062 in amber-hedgehog).
 - **For now, a choice the player's words leave open is built on the orchestrator's pick and named open to their overturn, not asked first** (inbox #1831 in dotted-raven): they judge it by playing.
 - **A parked option comes back as a question, never as a plan.**
 - **A bug that does not reproduce here stays open.**
@@ -238,6 +239,16 @@ When a decision **is** overturned with agreement, the note says so in the player
 `asked for X · overturned to Y on <date>, because Z`. A status line that cannot name who agreed is a
 silent overturn that has not been noticed yet.
 
+## A change shows both versions, and what is approved stays
+
+**Whatever is changed after the player has been shown it is put up in both versions**, the one before and the new one, approved
+or not (inbox #3062 in amber-hedgehog): each named, with what is different in a line.
+
+**What the player has approved is normally not changed at all** (inbox #3062 in amber-hedgehog), not to match a new
+reference, a new rule or the rest of its set either. A later word that sets a rule for the whole set is met in what is
+still open; whether it reaches what is approved is asked. Where an approved thing is changed, the approved version holds until the
+player chooses the new one.
+
 ## A choice the words leave open is built, for now, not asked
 
 **For now, a design or a build whose choice the player's words do not settle is built on the orchestrator's pick, and the player judges it by playing** (inbox #1831 in dotted-raven). The brief, the pull request's description and the record name each such pick as open to their overturn and say which words were read for it, so the playtest can reverse it cheaply. It holds while the player asks for it. It does not reach the section above, and does not decide whether work nobody asked for is built: a pick that would drop, narrow, park or reinterpret what they asked for is still asked first, and a choice whose undoing is very costly (the class a blocking board question names, **board**) goes to the board (**board**, "Build first, ask only where building cannot").
@@ -294,6 +305,13 @@ corrects them. The citation is the player's word each one extends:
   models is split, the section's name and form, that it narrows inbox #1387 in mossy-bunny for a
   model with an open item, that the record takes the section over with an answer to each sentence,
   and that a later item starts with it again.
+- **How far "A change shows both versions, and what is approved stays" reaches**: the player's words are that
+  in general a change is shown in both versions, and that what is approved should normally not be changed (inbox #3062
+  in amber-hedgehog), said of drawings. The filer's readings: that both hold for a sound and any other thing; that a change
+  is one to what the player has been shown, so a first model of a thing the game still draws from an old picture is
+  none (old versions are not to keep turning up in mockups, inbox #2706 in spry-marten), while a model made again is one;
+  that "normally" means not without asking; that a rule for the whole set does not reach what is approved
+  without a question; and that the approved version holds until they choose.
 - **Where a set-aside idea is kept** ("A parked option comes back as a question, never as a
   plan"): in a record with a name of its own under `docs/decisions/`, never one named after an
   entry, which the entry it was weighed for names (curly-moose #829, #831).

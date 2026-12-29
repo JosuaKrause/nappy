@@ -7,6 +7,7 @@
 #   tools/game.sh check walkers    # the same for one crate
 #   tools/game.sh test crowd     # its tests alone
 #   tools/game.sh steps --help   # two recorded walks compared, one played again
+#   tools/game.sh scenes         # every staged scene played to its end, and which of them fail
 #
 # **What is unpacked is what was checked.** game/rust-toolchain.sha256 names every archive with its checksum;
 # each is downloaded, held to it and unpacked here, and no installer fetches anything of its own. The
@@ -34,8 +35,8 @@ source "$root/tools/lib_platform.sh"
 
 usage() {
     cat <<'USAGE'
-usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | costs FILE [--check] |
-                     placements [CITIES] | page [TRIAL]
+usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | scenes [NAME ...] |
+                     costs FILE [--check] | placements [CITIES] | page [TRIAL]
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
@@ -46,6 +47,9 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
   steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
                      program of the crate runner-and-comparer, which `steps --help` has say what it takes.
+  scenes [NAME ...]  Every staged scene of scene-recipes/, or those named, played to its end without a screen. Names
+                     those that fail and ends with 1 where one does: the program of the crate scene-recipes
+                     (`scenes --help`).
   costs FILE         What each row of the events costs, as the game in Rust prices it, written to FILE; with
                      --check held to it. The program `cost-table` of the crate rigs, which has say what it takes;
                      tools/cost-table.sh runs it for docs/COSTS.md.
@@ -56,6 +60,7 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
                      (game/crates/the-game/src/main.rs). It fails while there is none.
   serve ...          The page built where it is stale, served to this machine alone: play it (serve --help).
   shot OUT ...       One still of the new game from a headless Chrome (shot --help).
+  burst FOLDER ...   Many of them, at exact steps of the game, for tools/clip.sh (burst --help).
   page TRIAL         One of the shell's try-out pages (game/crates/shell/src/bin/), into
                      game/target/page/TRIAL. Any web server shows the folder:
                      python3 -m http.server --directory game/target/page/one_box
@@ -82,7 +87,7 @@ crate=""
 name=""
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
-    serve|shot)
+    serve|shot|burst)
         # Their words and their help are tools/game_run.py's, which builds with `page` below.
         if ! command -v uv >/dev/null 2>&1; then
             # The help is had without uv, from the machine's own Python: a first start looks there.
@@ -92,9 +97,9 @@ case "${1:-}" in
             cat >&2 <<NEEDS
 tools/game.sh: $1 needs uv on the PATH. What a Mac needs for the new game:
   brew install uv
-  brew install node                    (22 or later for shot)
+  brew install node                    (22 or later for pictures)
   xcode-select --install               Apple's command line tools, for their linker
-  brew install --cask google-chrome    (for shot alone)
+  brew install --cask google-chrome    (for shot and burst alone)
 NEEDS
             exit 127
         fi
@@ -111,6 +116,7 @@ NEEDS
         [[ "$name" != -* ]] || refuse "unknown flag: $name" ;;
     steps)
         [[ $# -ge 2 ]] || refuse "steps needs a command (tools/game.sh steps --help)" ;;
+    scenes) ;; # Its own words are refused by the program, before it plays anything.
     costs)
         [[ $# -ge 2 ]] || refuse "costs needs a file (tools/cost-table.sh is the command for docs/COSTS.md)" ;;
     placements)
@@ -249,6 +255,13 @@ if [[ "$1" == steps ]]; then
     exec "$root/game/target/release/runner-and-comparer" "$@"
 fi
 
+if [[ "$1" == scenes ]]; then
+    shift
+    # The angles of the machine, as for `steps`: what a scene asks for was tried in the old game, which had those.
+    rust build --quiet --locked --release --package scene-recipes --features base/old-game-angles || exit 2
+    exec "$root/game/target/release/scene-recipes" "$@"
+fi
+
 if [[ "$1" == costs ]]; then
     shift
     # Its own words are refused by the program, which holds the one list of them, before it writes a file.
@@ -288,10 +301,10 @@ install_page_tool() {
     mv "$new" "$into"
 }
 
-# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked anew without Godot and packed.
+# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked where they are stale and packed.
 lay_the_files_beside_it() {
     local out="$1"
-    "$root/tools/bake-atlases.sh" --without-godot >&2 || return 1
+    "$root/tools/bake-atlases.sh" >&2 || return 1
     mkdir -p "$out/assets/shaders" || return 1
     cp "$root/assets/shaders/harbor_noise.png" "$out/assets/shaders/" || return 1
     (cd "$root" && uv run --quiet python tools/page-files.py --into "$out")

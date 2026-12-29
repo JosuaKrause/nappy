@@ -1,6 +1,6 @@
 # lilac-raven — The yellow goes round the alleys · 2026-12-23
 
-**What to do.** Follow the yellow on a few days, one before day 9 and one after it: `tools/run.sh --seed 4400 --day 3` is the first day of the maps named below, where routes that take alleys would run through five. Cut through an alley once by your own choice, to see that it still pays as a shortcut. Then play the last night.
+**What to do.** Follow the yellow on a few days, one before day 9 and one after it: https://nappy.josuakrause.com/rc/?debug=1&seed=4400&day=3 is the first day of the maps named below, where routes that take alleys would run through five. Cut through an alley once by your own choice, to see that it still pays as a shortcut. Then play the last night.
 
 **The questions a run answers.**
 

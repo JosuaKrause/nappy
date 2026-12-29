@@ -22,8 +22,8 @@
 #
 # With no release tag at all it starts from `v0.0.0`.
 #
-# **Confirmation is a second argument, not a prompt.** `tools/telemetry.sh -p` already uses this
-# shape -- print what would happen, and only act when told `yes` (there, `push` here) -- because a
+# **Confirmation is a second argument, not a prompt.** It prints what would happen, and only acts
+# when told `push`, because a
 # script that blocks on a TTY read is a script nobody can drive from a rig or a note in a session.
 # Pushing a tag here is publishing a build, so this still owes what an irreversible command owes:
 # it refuses a dirty tree, refuses anywhere but `main`, and refuses when `main` is not level with
@@ -57,7 +57,8 @@ Bumps the latest release tag (vX.Y.Z) by the given part and prints the plan, inc
 tools/release-notes.py would publish for it and the release the site's root serves
 (tools/root-release.txt, which a pull request moves to the new tag once it is out). Add the
 literal word "push" to actually tag and push, once every refusal (dirty tree, wrong branch, main
-not level with origin/main, no gh or uv, a commit already released, checks not green) passes. The push form waits for the `test`
+not level with origin/main, no gh or uv, a commit already released, notes that cannot be made,
+checks not green) passes. The push form waits for the `test`
 check on main's commit -- CI's last job, so it registers only after the others finish -- and tags
 nothing until that check is read as green; a check that cannot be read is retried, not trusted.
 Ctrl-C while it waits is safe.
@@ -181,10 +182,17 @@ echo "root:    $ROOT_RELEASE  (tools/root-release.txt; $NEXT reaches the root on
 # `tools/release-notes.py` needs no tag to exist yet -- `--commit` gives it the commit NEXT would
 # point at, which is exactly TARGET_SHA -- so the dry run can preview the notes deploy.yml's own
 # release job would publish, cheaply and before anything is tagged. Read-only, so it runs
-# unwrapped even under an agent identity; only the tag and the push below are writes.
+# unwrapped even under an agent identity; only the tag and the push below are writes. A run that
+# fails is a refusal: the deploy makes the same notes from the same commit, so a tag pushed past it
+# would be a release with no page at GitHub.
 echo ""
 echo "notes for $NEXT:"
-uv run --quiet python "$PROJECT_DIR/tools/release-notes.py" "$NEXT" --commit "$TARGET_SHA"
+if ! uv run --quiet python "$PROJECT_DIR/tools/release-notes.py" "$NEXT" --commit "$TARGET_SHA"; then
+    echo "" >&2
+    echo "refusing: tools/release-notes.py could not make the notes for $NEXT (its own message is above)." >&2
+    echo "Nothing was tagged: the tag's deploy would fail at the same step and leave the release with no page." >&2
+    exit 1
+fi
 
 # How the `test` check on the commit about to be tagged is doing, as one word in CHECK_STATE:
 # success, failure, pending (running, or not all of them finished), none (no test run has
@@ -194,7 +202,7 @@ uv run --quiet python "$PROJECT_DIR/tools/release-notes.py" "$NEXT" --commit "$T
 # not green. Waiting here is the fix for the cause rather than for the symptom.
 #
 # `none` is normal for the first minutes after a merge: the `test` job is CI's last, after the
-# classify, gates, hooks, cost-table, rust, page, game, shards and browser jobs it needs, so its check-run registers
+# classify, gates, hooks, cost-table, rust, page, game and shards jobs it needs, so its check-run registers
 # only once those finish.
 #
 # Every push to main fires two runs of the same workflow, one for `push` and one for

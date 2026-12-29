@@ -71,6 +71,78 @@ class Names(unittest.TestCase):
         self.assertEqual({name for name in before if before[name] != after[name]}, {"index.html"})
 
 
+class Counted(unittest.TestCase):
+    """Which page has the visit counter, on the shell's real `index.html`."""
+
+    def page(self, channel: str | None) -> str:
+        with tempfile.TemporaryDirectory() as folder:
+            index = Path(folder) / "index.html"
+            index.write_text(INDEX.read_text())
+            page_files.count_the_visits(index, channel)
+            return index.read_text()
+
+    def test_the_release_counts(self) -> None:
+        page = self.page("release")
+        for said in (
+            "https://nappy.goatcounter.com/count",
+            "https://gc.zgo.at/count.js",
+            "return location.host + location.pathname",
+            "if (!/[?&]debug=1(&|$)/.test(location.search))",
+        ):
+            self.assertEqual(page.count(said), 1, said)
+        self.assertLess(page.index("count.js'"), page.index("</head>"))
+
+    def test_no_other_page_has_anything_of_the_counter_to_load(self) -> None:
+        for channel in ("rc", None, "next"):
+            page = self.page(channel)
+            self.assertNotIn("gc.zgo.at", page, f"{channel}")
+            self.assertNotIn("goatcounter.com", page, f"{channel}")
+            self.assertNotIn(page_files.COUNTED, page)
+
+
+class Head(unittest.TestCase):
+    """What the page says of itself to a search, a pasted link and a browser's tab."""
+
+    def test_the_card_and_the_address_are_whole_and_the_icon_lies_beside_the_page(self) -> None:
+        page = INDEX.read_text()
+        said = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)">', page))
+        self.assertEqual(said["og:image"], "https://nappy.josuakrause.com/social-card.png")
+        self.assertEqual(said["twitter:image"], said["og:image"])
+        self.assertEqual(said["og:url"], "https://nappy.josuakrause.com/")
+        self.assertEqual(said["twitter:card"], "summary_large_image")
+        self.assertIn('<link rel="icon" type="image/png" href="icon.png">', page)
+        self.assertIn('<link rel="apple-touch-icon" href="icon.png">', page)
+        self.assertIn(f'<meta name="description" content="{said["og:description"]}">', page)
+        # The root's page is given the forward to /rc/ at the top of its one head (tools/assemble-site.py).
+        self.assertEqual(len(re.findall(r"<head(\s[^>]*)?>", page)), 1)
+
+    def test_what_a_search_and_a_pasted_link_read_is_this_and_nothing_else(self) -> None:
+        name = "Nappy — walk a baby through a city until she sleeps"
+        about = (
+            "A route-planning game about walking a baby through a city: "
+            "choose the streets, keep her calm, and carry her home."
+        )
+        card = "https://nappy.josuakrause.com/social-card.png"
+        said = re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', INDEX.read_text())
+        self.assertEqual(
+            [pair for pair in said if pair[0] != "viewport"],
+            [
+                ("description", about),
+                ("og:title", name),
+                ("og:description", about),
+                ("og:image", card),
+                ("og:image:type", "image/png"),
+                ("og:image:width", "1280"),
+                ("og:image:height", "640"),
+                ("og:url", "https://nappy.josuakrause.com/"),
+                ("og:type", "website"),
+                ("twitter:card", "summary_large_image"),
+                ("twitter:image", card),
+                ("twitter:title", name),
+            ],
+        )
+
+
 class Laid(unittest.TestCase):
     """What the tool puts beside the program, from a made-up bake of one sheet and the sheet of letters."""
 
@@ -106,6 +178,11 @@ class Laid(unittest.TestCase):
             self.assertEqual(answer, 0)
             sheets = sorted(path.name.split(".")[0] for path in (into / "sheets").iterdir())
             self.assertEqual(sheets, ["letters", "ui"])
+            icon = next(into.glob("icon.*.png"))
+            page = (into / "index.html").read_text()
+            icons = re.findall(r'<link rel="(icon|apple-touch-icon)"[^>]* href="([^"]+)">', page)
+            self.assertEqual(icons, [("icon", icon.name), ("apple-touch-icon", icon.name)])
+            self.assertNotIn(page_files.COUNTED, (into / "index.html").read_text())
             beside = next(into.glob("letters-license.*.txt"))
             self.assertEqual(beside.read_text(), (fonts / "OFL.txt").read_text())
 

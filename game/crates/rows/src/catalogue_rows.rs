@@ -26,7 +26,7 @@ use crate::look_spec::WarningPicture;
 use crate::placement_ground::Kind as Ground;
 use crate::{
     Aftermath, BodySpec, ChargerTiming, EventDef, EventDraft, FieldSpec, LethalSpec, LookSpec,
-    NoticeSpec, PursuitSpec, ThoughtSpec, WarningSpec,
+    NoticeSpec, PursuitSpec, ThingSign, ThoughtSpec, WarningSpec,
 };
 
 /// What every row is written with: the streets its widths are measured on, and how long a charger warns.
@@ -196,7 +196,10 @@ pub(crate) fn homeless_yeller(writing: Writing) -> Rc<EventDef> {
     row.departs_at = 60.0;
     row.drawn(2.0, 18);
     row.weighed_on(Ground::Open, 0.0042);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("yeller");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("yeller")
+        .shown_by(ThingSign::Shouting);
     row.build()
 }
 
@@ -213,7 +216,10 @@ pub(crate) fn dog_walker(writing: Writing) -> Rc<EventDef> {
     row.route = RouteSpec::at(32.0, crate::route_spec::Kind::AlongStreet).up_to_tiles(30);
     row.sent_ahead(&SentAhead::at_once());
     row.drawn(4.5, 26);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("dog");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("dog")
+        .shown_by(ThingSign::Dog);
     row.build()
 }
 
@@ -226,7 +232,10 @@ pub(crate) fn cafe_tables(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(1.6);
     row.drawn(4.0, 24);
     row.weighed_on(Ground::Junction, 0.0);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("cafe");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("cafe")
+        .shown_by(ThingSign::Restaurant);
     row.build()
 }
 
@@ -258,7 +267,10 @@ pub(crate) fn busker(writing: Writing) -> Rc<EventDef> {
     row.field = FieldSpec::of(19.3, 45.0, 190.0).pulsing_every(7.0);
     row.warning = WarningSpec::lasting(1.7);
     row.drawn(2.0, 10);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("musician");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("musician")
+        .shown_by(ThingSign::Music);
     row.build()
 }
 
@@ -363,7 +375,9 @@ pub(crate) fn loose_dog(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).unannounced();
     row.route = RouteSpec::at(tuning::WALK_SPEED + 40.0, crate::route_spec::Kind::None);
     row.drawn(3.0, 24);
-    row.thought = ThoughtSpec::to_avoid().called("loose_dog");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("loose_dog")
+        .shown_by(ThingSign::Dog);
     row.build()
 }
 
@@ -384,7 +398,9 @@ pub(crate) fn schoolchildren(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).unannounced();
     row.route = RouteSpec::at(tuning::WALK_SPEED + 28.0, crate::route_spec::Kind::None);
     row.drawn(1.5, 6);
-    row.thought = ThoughtSpec::to_avoid().called("kids");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("kids")
+        .shown_by(ThingSign::Kids);
     row.build()
 }
 
@@ -403,7 +419,9 @@ pub(crate) fn street_chase(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).unannounced();
     row.route = RouteSpec::at(tuning::WALK_SPEED + 58.0, crate::route_spec::Kind::None);
     row.drawn(0.5, 1);
-    row.thought = ThoughtSpec::to_avoid().called("chase");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("chase")
+        .shown_by(ThingSign::Shouting);
     row.build()
 }
 
@@ -417,7 +435,10 @@ pub(crate) fn market_stall(writing: Writing) -> Rc<EventDef> {
     row.drawn(1.6, 13);
     row.weighed_on(Ground::Junction, 0.0);
     row.weighed_on(Ground::Open, 0.00098);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("market_stall");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("market_stall")
+        .shown_by(ThingSign::Shouting);
     row.build()
 }
 
@@ -435,7 +456,10 @@ pub(crate) fn leaf_blower(writing: Writing) -> Rc<EventDef> {
     row.drawn(3.0, 24);
     row.weighed_on(Ground::Open, 0.0006);
     row.weighed_on(Ground::Junction, 0.3);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("leaf_blower");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("leaf_blower")
+        .shown_by(ThingSign::LeafBlower);
     row.build()
 }
 
@@ -456,7 +480,9 @@ pub(crate) fn pigeon_flock(writing: Writing) -> Rc<EventDef> {
     row.drawn(1.5, 5);
     row.role = Role::Scenery;
     row.weighed_on(Ground::Open, 0.0038);
-    row.thought = ThoughtSpec::to_avoid().called("pigeons");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("pigeons")
+        .shown_by(ThingSign::Birds);
     row.build()
 }
 
@@ -627,7 +653,9 @@ pub(crate) fn loudspeaker(writing: Writing) -> Rc<EventDef> {
     row.field = FieldSpec::of(20.0, 45.0, 210.0).pulsing_every(22.0);
     row.warning = WarningSpec::lasting(3.0);
     row.drawn(1.0, tuning::MAST_COUNT);
-    row.thought = ThoughtSpec::to_avoid().called("loudspeaker");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("loudspeaker")
+        .shown_by(ThingSign::LoudMachine);
     row.build()
 }
 
@@ -851,7 +879,9 @@ pub(crate) fn protest(writing: Writing) -> Rc<EventDef> {
     row.drawn(2.5, 12);
     row.weighed_on(Ground::Junction, 2.8);
     row.weighed_on(Ground::Open, 0.074);
-    row.thought = ThoughtSpec::to_avoid().called("protest");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("protest")
+        .shown_by(ThingSign::Shouting);
     row.build()
 }
 
@@ -915,7 +945,9 @@ pub(crate) fn car_accident(writing: Writing) -> Rc<EventDef> {
         row.field = gaps.holding_to(CAR_ACCIDENT_LETHAL_INNER_RADIUS);
         row.warning = WarningSpec::lasting(1.2);
     }
-    row.thought = ThoughtSpec::to_avoid().called("crash");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("crash")
+        .shown_by(ThingSign::Crash);
     row.build()
 }
 
@@ -1147,7 +1179,9 @@ pub(crate) fn basement_steam(writing: Writing) -> Rc<EventDef> {
     row.field = FieldSpec::of(25.0, 24.0, 90.0).pulsing_every(4.0);
     row.warning = WarningSpec::lasting(1.2);
     row.duration = FINALE_STEAM_BLOWS_FOR;
-    row.thought = ThoughtSpec::to_avoid().called("steam");
+    row.thought = ThoughtSpec::to_avoid()
+        .called("steam")
+        .shown_by(ThingSign::LoudMachine);
     row.build()
 }
 

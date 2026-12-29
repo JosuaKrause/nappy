@@ -102,7 +102,6 @@ WORKSPACE_KEYS: dict[str, set[str] | None] = {
 }
 # The files that set a tool, by their place under game/; a crate's own Cargo.toml beside them.
 SETTINGS = {
-    ".gdignore",
     ".gitignore",
     "Cargo.toml",
     "clippy.toml",
@@ -548,6 +547,7 @@ RULES = (
         {
             "the-game/src/city.rs": "the root",
             "rigs/src/cost_table.rs": "the table of what each row costs, a run of its own on the game's sizes",
+            "scene-recipes/src/cli.rs": "the play of a scene's file, a run of its own, read before there is a city",
         },
     ),
     Rule(

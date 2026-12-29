@@ -13209,6 +13209,42 @@
         "art/illustrated/stroller/west_2.png"
       ]
     },
+    "street_signs": {
+      "lifetime": "the game in Rust's alone, held on every day: the street signs of the thought bubbles, the two clouds they stand in, and what the badge at the screen's edge carries. A page of its own and not `ui`'s, since the title waits for that one and shows none of these; it comes with the day's pictures",
+      "padding": "transparent",
+      "consumers": [
+        "game/crates/figures/src/thought_look.rs",
+        "game/crates/screens/src/badges.rs"
+      ],
+      "members": [
+        "art/ui/edge_fire_truck.svg",
+        "art/ui/edge_robber.svg",
+        "art/ui/edge_sign_solid.svg",
+        "art/ui/thought_bend.svg",
+        "art/ui/thought_birds.svg",
+        "art/ui/thought_chalk_mark.svg",
+        "art/ui/thought_cloud_one.svg",
+        "art/ui/thought_cloud_pair.svg",
+        "art/ui/thought_dot.svg",
+        "art/ui/thought_dot_small.svg",
+        "art/ui/thought_crash.svg",
+        "art/ui/thought_crossing.svg",
+        "art/ui/thought_dog.svg",
+        "art/ui/thought_door.svg",
+        "art/ui/thought_go.svg",
+        "art/ui/thought_home.svg",
+        "art/ui/thought_kids.svg",
+        "art/ui/thought_leaf_blower.svg",
+        "art/ui/thought_look.svg",
+        "art/ui/thought_loud.svg",
+        "art/ui/thought_music.svg",
+        "art/ui/thought_park.svg",
+        "art/ui/thought_restaurant.svg",
+        "art/ui/thought_shouting.svg",
+        "art/ui/thought_shut.svg",
+        "art/ui/thought_turn.svg"
+      ]
+    },
     "ui": {
       "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: the screen furniture, and the marks that ride over her head and over the pram, which are on screen before any city exists and on every day after. One group rather than two because a page is not a pass: the marks are still drawn by their own pass and still tinted on their own",
       "padding": "transparent",

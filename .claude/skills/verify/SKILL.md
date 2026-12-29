@@ -50,18 +50,23 @@ contract is checked over the whole workspace, with no name. `tools/game.sh --hel
 
 **A builder verifies on their own machine; GitHub's run of a branch is asked for once the pull request
 is ready to be merged, to see whether something was missed; `main` runs everything at every commit**
-(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`), and ends with what it
-did not run. **Name that run and what it left out in the pull request's description**: it is what a
+(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `page`,
+`cost-table`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
 reviewer reads in place of CI.
 
+**Which of it a builder runs before handing over** goes by what the change reaches:
+
 - **A change to the game:** `tools/game.sh check`, which CI's job `rust` runs too, with `tools/test_game.sh`,
-  which plants one break of each kind and has the check name it; `tools/ci-local.sh --only gates,hooks,rust`
+  which plants one break of each kind and has the check name it; `tools/ci-local.sh --only gates,hooks,cost-table,rust`
   where the pull request carries more than `game/`. A red one at GitHub is reproduced here with the same
   command, never by pushing to ask a question.
+- **A change that moves where anything is at a given moment** (her pace, the camera, the crowd, a
+  vehicle's size or arrival, what stands on a sidewalk or in a park, a scene recipe or what plays it):
+  `tools/game.sh scenes` too. No CI job plays a staged scene to its end, so this run is what holds their checks.
 - **A change to what the page does in a browser** (the shell, the root's page, `index.html`, what the page
   fetches): `tools/ci-local.sh --only page` too, which needs a Chrome (`--browser PATH`).
 - **Only the parts that read it, where nothing the game is made of changed** (a tool, a skill, a doc):
-  `--only gates,hooks`.
+  `--only gates,hooks`, and `cost-table` where the script changed is one it runs.
 
 ## What the check holds and cannot see
 
@@ -74,31 +79,35 @@ reviewer reads in place of CI.
 - **Name in the report what was not checked**: a moment no recording has, a branch no test reaches.
 - **Two pictures are compared only when the browser drew both by software**, since a graphics card's
   pixels differ from the next one's.
-- **No command plays a staged scene of `scene-recipes/` to its end**, so nothing holds what one asks to be
-  seen.
 
 ## The page
 
-**CI's job `page` builds the page the way the deploy does and plays it in the runner's Chrome**
-(`.github/actions/new-page`, which the deploy runs too). It runs on every push to `main` and on a pull request
-whose tests were asked for that changes `game/`, `art/`, `assets/` or what the job is made of
-(`tools/ci_classify.py`, `skips_new_page`; a Markdown file counts for nothing). `tools/ci-local.sh --only
-page` runs the same here, and each failure is a sentence that says what a player would see, with pictures
-kept only then. A failure of it fails `test`.
+**CI's job `page` builds the page as the candidate, by the action the deploy builds `main` with, and plays it in the
+runner's Chrome** (`.github/actions/web-browser-check`). It runs on every push to `main` and on a pull request whose
+tests were asked for that changes `game/`, `art/`, `assets/` or what the job is made of (`tools/ci_classify.py`,
+`skips_new_page`; a Markdown file counts for nothing). `tools/ci-local.sh --only page` runs the same here, and each
+failure is a sentence that says what a player would see, with pictures kept only then.
 
 **It holds** (`game/crates/the-game/page/try.mjs`): the page starts; what is downloaded before she can walk stays under
 the bound, `MOST_BYTES_UNTIL_SHE_WALKS` in that script, which the pull request that makes the page larger raises and
 says why; no file the page asks for is missing; the title stands; a day is begun by a key and, on a touchscreen, by a
 tap; the street scrolls under her as the arrow keys are held and after a tap on it; Escape and the pause button stop
-the world and both ways of going on start it again; the browser reports no error and the page's log holds no fault.
+the world and both ways of going on start it again; under `?debug=1` the day's map comes by the address and by `M`, and
+on the released page not at all; the browser reports no error and the page's log holds no fault.
 `game/crates/the-game/page/kept.mjs` then closes the page and opens it again: the run is there and a day left in the
-middle costs its nerve, a private window and a browser that keeps nothing cost no play, the old game's save stays as it
-is and nothing is sent. Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
+middle costs its nerve, a private window and a browser that keeps nothing cost no play, a run the old game saved goes on
+where the page is built as `release` or `rc` and does not come back once it is thrown away, a page built with no channel
+never looks for one, the old game's save stays as it is and nothing is sent. Both hold of a page built for any channel
+(`NAPPY_CHANNEL`). Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
 
 **It does not hold:** anything of a day past its first seconds (no loss, no evening, no second day), sound, how it
 looks (it tells that the picture moved, stood or dimmed, never what is in it), speed or memory on a phone, another
 browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those seconds. Its
 bound is on bytes and says nothing of how long a phone takes with them.
+
+**A failure of `page` fails `test`, on a pull request and on a push to `main` alike**, so nothing is published from a
+`main` whose page does not pass. A push that only moves the root is published over a failed `test` (**committing**,
+`references/releasing.md`).
 
 ## What `test` means on each kind of pull request
 

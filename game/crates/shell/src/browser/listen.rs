@@ -2,13 +2,13 @@
 
 use crate::keys::{is_taken_from_the_browser, key_of};
 use paint::SheetId;
-use ports::{Pointer, ScreenInput};
+use ports::{Key, Pointer, ScreenInput};
 use std::cell::RefCell;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use web_sys::{
-    AddEventListenerOptions, Document, Event, EventTarget, HtmlCanvasElement, HtmlElement,
-    ImageBitmap, KeyboardEvent, MouseEvent, TouchEvent, VisibilityState, Window,
+    AddEventListenerOptions, Document, Event, EventTarget, HtmlAnchorElement, HtmlCanvasElement,
+    HtmlElement, ImageBitmap, KeyboardEvent, MouseEvent, TouchEvent, VisibilityState, Window,
 };
 
 /// What came in, with places in px of the page.
@@ -30,7 +30,9 @@ pub(super) struct Heard {
     pub surface_was_lost: bool,
     pub surface_is_back: bool,
     pub sheets: Vec<(SheetId, Result<ImageBitmap, String>)>,
-    pub old_files: Vec<(String, Option<Vec<u8>>)>,
+    /// A sheet for each piece of a file that came.
+    pub pieces: Vec<SheetId>,
+    pub old_files: Vec<(String, super::old_database::Came)>,
     pub links: Vec<&'static str>,
 }
 
@@ -144,6 +146,14 @@ fn keys(window: &Window, heard: &Shared) {
             let Some(key) = key_of(&event.code()) else {
                 return;
             };
+            // Enter on a link that has the keyboard's focus is the link's, which the browser makes a press of it.
+            let is_on_a_link = || {
+                let on = event.target();
+                on.is_some_and(|on| on.has_type::<HtmlAnchorElement>())
+            };
+            if is_down && key == Key::Enter && is_on_a_link() {
+                return;
+            }
             if is_taken_from_the_browser(key) {
                 event.prevent_default();
             }

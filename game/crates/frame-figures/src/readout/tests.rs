@@ -1,5 +1,6 @@
 use super::*;
 use crate::Costs;
+use base::BuildInfo;
 use ports::{EventNow, EventSeen, FakeEvents};
 use std::rc::Rc;
 
@@ -8,7 +9,10 @@ fn config(query: &str) -> RunConfig {
 }
 
 fn switches(debug: bool) -> Switches {
-    Switches::new(&RunConfig::parse(&[], "", debug, false, None, true))
+    Switches::new(
+        &RunConfig::parse(&[], "", debug, false, None, true),
+        &BuildInfo::handed_in(None, None, None),
+    )
 }
 
 fn now(events: &FakeEvents) -> ReadoutNow<'_> {

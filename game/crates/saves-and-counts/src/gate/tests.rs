@@ -1,7 +1,6 @@
 //! The rules of the gate and of the names that wait for the counter.
 
 use super::*;
-use base::THE_NEW_GAME_HAS_TAKEN_OVER;
 use ports::FakePage;
 
 fn build(channel: &'static str) -> BuildInfo {
@@ -13,10 +12,9 @@ fn build(channel: &'static str) -> BuildInfo {
 }
 
 #[test]
-fn a_page_counts_only_when_every_one_of_the_five_allows_it() {
-    for bits in 0..32 {
-        let [taken_over, on_web, debug_build, asks, candidate] =
-            [1, 2, 4, 8, 16].map(|bit| bits & bit != 0);
+fn a_page_counts_only_when_every_one_of_the_four_allows_it() {
+    for bits in 0..16 {
+        let [on_web, debug_build, asks, candidate] = [1, 2, 4, 8].map(|bit| bits & bit != 0);
         let channel = if candidate {
             BuildInfo::RELEASE_CANDIDATE
         } else {
@@ -24,20 +22,13 @@ fn a_page_counts_only_when_every_one_of_the_five_allows_it() {
         };
         let query = if asks { "?debug=1" } else { "" };
         let config = RunConfig::parse(&[], query, debug_build, false, None, false);
-        let counts = Gate::of(taken_over, &config, &build(channel), on_web).may_send();
+        let counts = Gate::of(&config, &build(channel), on_web).may_send();
         assert_eq!(
             counts,
-            taken_over && on_web && !debug_build && !asks && !candidate,
-            "{bits:05b}"
+            on_web && !debug_build && !asks && !candidate,
+            "{bits:04b}"
         );
     }
-}
-
-#[test]
-fn the_new_game_counts_nothing_before_it_takes_the_old_ones_place() {
-    let config = RunConfig::parse(&[], "", false, false, None, false);
-    let build = build(BuildInfo::RELEASE);
-    assert!(!Gate::of(THE_NEW_GAME_HAS_TAKEN_OVER, &config, &build, true).may_send());
 }
 
 #[test]

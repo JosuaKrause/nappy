@@ -78,6 +78,7 @@ fn pressed(word: &str) -> ScreenInput {
         "Up" => Key::Up,
         "Down" => Key::Down,
         "H" => Key::Sign('H'),
+        "R" => Key::Sign('R'),
         other => panic!("no such key: {other}"),
     };
     key(named, word.starts_with('+'))
@@ -204,7 +205,7 @@ const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
 type Differs = (&'static str, usize, usize);
 
 /// Where the page keeps the run in the browser.
-pub(super) const SAVE: &str = "nappy-rust-trial/save";
+pub(super) const SAVE: &str = "nappy-game/save";
 /// How many pictures the two games may be apart in what they keep: the same step stands in the picture before or after it.
 const KEPT_APART: usize = 2;
 
@@ -232,7 +233,7 @@ fn kept_by_the_old(name: &str) -> Vec<KeptThen> {
 }
 
 /// A page opened in this browser, up to its first picture that is played. One that `keeps` a save does so and counts as the
-/// page will once the new game has taken over, whatever flags the day is played with.
+/// released page does, whatever flags the day is played with.
 fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), query, WIDE, false);
     if keeps {
@@ -241,8 +242,9 @@ fn open(browser: &Browser, query: &str, keeps: bool) -> (Page, Desk) {
             channel: BuildInfo::RELEASE,
             ..BUILD
         };
-        let gate = Gate::of(true, &config, &build, true);
-        page.kept = KeptRun::new(&build, String::new(), &config, gate, false);
+        let gate = Gate::of(&config, &build, true);
+        // The old game has no other save to look for, so the page under it is one that looks for none.
+        page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
     }
     while !matches!(page.stage, Some(Stage::Walked(_))) {
         desk.show(&mut page, 0, 0.0, &[]);
@@ -517,5 +519,35 @@ fn a_run_back_at_its_checkpoint_goes_on_as_the_old_games_does() {
 #[test]
 fn a_hard_run_closed_twice_ends_as_the_old_games_does() {
     let found = differing("hard", &[(AT_REST, 81, 1)]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The first day stopped by the pause and begun again from there: the title, and a new run walked into.
+#[test]
+fn a_run_begun_again_in_the_pause_is_the_old_games_from_the_title_on() {
+    let found = differing("begun-again", &[(AT_REST, 97, 2)]);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// The last night won with nothing done for the resistance: the ending that is neither good nor bad, and the title after it.
+#[test]
+fn the_last_night_without_a_task_ends_the_run_as_in_the_old_game() {
+    // As in the won first day, the word `meters` is carried out as she sets out.
+    let asked_for = ("baby", 0, 155);
+    // One mouse in an alley far from her comes as the title goes, and here in the picture after it: it is a step younger
+    // until the night is over. So the events are held only before and after that night.
+    let a_mouse = ("events", 12, 339);
+    // Behind the evening's screen the still picture lies half a px beside the old one.
+    let half_a_px = ("view", 163, 188);
+    // At the title after the run the old game is back at the taps and this one still at the stick, until the answer sets it.
+    let not_answered = ("steers", 351, 60);
+    let but_for = [
+        asked_for,
+        a_mouse,
+        half_a_px,
+        not_answered,
+        (AT_REST, 53, 2),
+    ];
+    let found = differing("the-last-night", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }

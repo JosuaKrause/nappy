@@ -1,0 +1,19 @@
+# Walks that were tried in the old game alone and come to moments no compared walk does. **None is recorded, and the new game was
+# never laid beside one**: they say how to come to these moments, and prove nothing.
+# how: as in ../whole-days/days.tsv, the words of ../steps/record.sh first. steps: how many it had. meets: what it is the only one to meet.
+walk	city	steps	how	meets
+lost-to-a-cyclist	4242	248	--seed 4242 --day 4 --force cyclist 6 --route calm,home	lose_to_cyclist
+lost-to-the-pelican	4242	248	--seed 4242 --day 4 --force cyclist 6 --pelican --route calm,home	row_pelican_warning row_pelican_active lose_to_pelican
+lost-to-the-vans-guard	4242	688	--seed 4242 --day 7 --tasks 1 --route mark,task,calm,home	lose_to_van_guard_giving_chase
+lost-to-the-guard-sent-after-her	4242	388	--seed 4242 --day 13 --tasks 7 --route mark,task,calm,home	lose_to_task_guard_sent
+lost-under-the-boom	4242	336	--then 0.75@45@1.2n0.7s1.2n12p --seed 4242 --day 9 --tasks 3 --route tile:86x112,boom:88x107	row_door_guard_active lose_to_door_guard door_hut_walked_through door_hut_warns door_hut_warning_called_off
+lost-to-a-guardsman	4242	538	--then 0.6n2@45@0.3p2@315@15p --seed 4242 --day 9 --tasks 3 --route tile:60x108	lose_to_guardsman_giving_chase her_slides_building her_tears_poster her_tear_brings_pursuit
+lost-to-the-masked-man	4242	337	--then 12p --from 300 --seed 4242 --start-escape --route tunnel	lose_to_masked_man
+lost-to-her-own-running	4242	198	--then 2E2W2E2W2E2W2E2W2E2W2E2W --seed 4242 --day 2 --meters 0 85 --route tile:92x109	lose_crying_self
+the-laid-way-of-day-2	4242	1630	--seed 4242 --day 2 --route tile:105x110,tile:70x57,tile:71x39,tile:71x57,tile:55x57,tile:46x48 --invincible	hint_way_to_park lesson_place_junction lesson_place_dead_end lesson_place_route_park
+the-fire-of-day-3	11	3119	--seed 11 --day 3 --route calm,tile:33x76,wait:20,home --invincible	row_fire_truck_warning row_fire_truck_active row_fire_truck_parked does_sighted_calls_in
+lost-to-a-robber	4242	267	--then 6s8p --seed 4242 --day 8 --tasks 2 --route tile:77x113	lose_to_alley_robbery
+straight-on-past-the-turn	4242	747	--then 6w3p --seed 4242 --day 1 --route wait:9,tile:80x111 --invincible	closure_crane hint_turn_back
+a-passer-by-is-taken	4242	1554	--seed 4242 --day 11 --tasks 5 --force abduction 8 --route calm,home	does_grab_running does_grab_holding
+lost-to-the-shooting	2	529	--then 2n5p --seed 2 --day 13 --tasks 7 --route tile:119x79	row_firefight_warning row_firefight_active lose_to_firefight
+lost-to-the-traffic	11	141	--then 12p --seed 11 --day 7 --meters 0 99.9 --route tile:102x110	lose_crying_traffic

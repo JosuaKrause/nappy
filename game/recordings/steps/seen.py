@@ -19,6 +19,9 @@ over:
                 and their color are compared
   turn          a whole turn more: a sign turned by three quarters one way is the one turned by a quarter the other way
   redraw        a place less than 0.3 px off: the old game draws a figure anew only where its picture changes
+  signs         what a thought over her head shows, and what a badge at the edge shows of a robber or a fire truck: the
+                new game has the street signs the player approved there and says no distance (#3094). That a thought is
+                up is compared, and that such a badge is, and where
 
   --step N      also prints what differs in that step. Without it the first of each kind is named.
 
@@ -34,22 +37,32 @@ from collections import Counter
 from pathlib import Path
 
 WIDTHS = {"f32": "f", "f64": "d", "i32": "i", "u32": "I", "u8": "B", "word": "I"}
+type Thing = tuple[str | float | int, ...]
+type Step = dict[str, list[Thing]]
+
 OF_THE_PARK = (
     "illustrated/park-people/",
     "illustrated/park-swings/",
+    "illustrated/park-benches/sitter_",
+    "illustrated/long-shadows/swings_",
     "illustrated/long-shadows/park_",
     "illustrated/long-shadows/bench_",
 )
-SHADOWS, STANDING, SCREEN = 6, 7, 12
+SHADOWS, STANDING, OVER_HER, SCREEN = 6, 7, 9, 12
 # The tint of the houses' shade as `drawn` says it: black at 0.22 of full strength.
 SHADE = 0x38000000
 REDRAWN = 0.3
 HALF_A_PX = 0.5
-ACROSS, TURNED, TINT = 6, 10, 13
+A_HUNDREDTH = 0.0101
+ACROSS, HEIGHT, TURNED, TINT = 6, 9, 10, 13
+OLD_THOUGHT, NEW_THOUGHT = "ui/thought_bubble", "ui/thought_"
+A_THOUGHT: Thing = ("a thought", 0.0, 0.0, 0.0, 0.0, OVER_HER, 0.0, 0.0, 0.0, 0.0, 0.0, 0, -1, 0)
+# The badges with a pictogram of their own in the new game, by the old game's pictures and by the new one's.
+SIGNED_BADGE = re.compile(r"illustrated/robber/|illustrated/event-vehicles/fire_truck_|ui/edge_(robber|fire_truck)$")
+SIGN_BESIDE_A_BADGE = "ui/edge_sign_solid"
+# The distance under a badge is written this high, and that under the arrow home lower.
+BADGES_WORDS = 14.0
 VIEW = (640.0, 360.0)
-
-type Thing = tuple[str | float | int, ...]
-type Step = dict[str, list[Thing]]
 
 
 def read(path: Path) -> dict[int, Step]:
@@ -109,6 +122,47 @@ def without_its_corner(thing: Thing) -> Thing:
     return (*thing[:ACROSS], 0.0, *thing[ACROSS + 1 :])
 
 
+def middle_of(thing: Thing) -> tuple[float, float]:
+    x, y, width, height = (float(value) for value in thing[ACROSS:TURNED])
+    return x + width / 2, y + height / 2
+
+
+def without_the_signs(shown: list[Thing]) -> list[Thing]:
+    """What is shown, with one thing in place of all a thought shows and one in place of a badge that has a sign."""
+    kept: list[Thing] = []
+    bubble: Thing | None = None
+    for thing in shown:
+        name, layer = str(thing[0]), thing[5]
+        stands_for: Thing | None = None
+        if layer == OVER_HER and name.startswith(NEW_THOUGHT):
+            stands_for = A_THOUGHT
+            bubble = thing if name == OLD_THOUGHT else None
+        elif layer == OVER_HER and bubble is not None and is_within(bubble, middle_of(thing)):
+            # The old bubble's own pictures follow it.
+            continue
+        elif layer == SCREEN and SIGNED_BADGE.match(name):
+            across, down = (round(value, 2) for value in middle_of(thing))
+            stands_for = ("a badge with a sign", *thing[1:ACROSS], across, down, 0.0, 0.0, 0.0, 0, -1, 0)
+        elif layer == SCREEN and (name == SIGN_BESIDE_A_BADGE or is_a_badges_distance(thing)):
+            continue
+        else:
+            bubble = None
+        if stands_for is None:
+            kept.append(thing)
+        elif stands_for not in kept:
+            kept.append(stands_for)
+    return kept
+
+
+def is_within(box: Thing, at: tuple[float, float]) -> bool:
+    x, y, width, height = (float(value) for value in box[ACROSS:TURNED])
+    return x <= at[0] <= x + width and y <= at[1] <= y + height
+
+
+def is_a_badges_distance(thing: Thing) -> bool:
+    return thing[HEIGHT] == BADGES_WORDS and re.fullmatch(r" *\d+ m", str(thing[0])) is not None
+
+
 def seen(step: Step) -> list[Thing]:
     """What of `drawn` is in the picture and is compared, places rounded to a hundredth."""
     camera = step["camera"][0]
@@ -124,11 +178,14 @@ def seen(step: Step) -> list[Thing]:
         said = without_its_corner((*thing[:TURNED], turned, *thing[TURNED + 1 :]))
         # A zero is a zero, whatever its sign.
         shown.append(tuple(round(value, 2) + 0.0 if isinstance(value, float) else value for value in said))
-    return shown
+    return without_the_signs(shown)
 
 
 def is_redrawn(one: Thing, two: Thing) -> bool:
-    if one[:6] != two[:6] or one[8:] != two[8:]:
+    if one[:6] != two[:6] or one[TURNED:] != two[TURNED:]:
+        return False
+    # A size is rounded like a place: one that lies between two hundredths can go up in the one and down in the other.
+    if any(abs(float(one[at]) - float(two[at])) > A_HUNDREDTH for at in (8, 9)):
         return False
     is_a_line = one[5] == SCREEN and " " in str(one[0])
     beside = HALF_A_PX if is_a_line else REDRAWN
@@ -170,14 +227,15 @@ def main() -> int:
     if not both:
         print("seen.py: no step has `drawn` whole in both", file=sys.stderr)
         return 2
-    other, first = 0, dict[tuple[str, str], str]()
+    other, named = 0, dict[tuple[str, str], tuple[list[int], Thing]]()
     in_another_order: list[int] = []
     for step in both:
         shown = seen(old[step]), seen(new[step])
         missing, extra = differs(*shown)
         for who, things in (("the old game alone", missing), ("the new game alone", extra)):
             for thing in things:
-                first.setdefault((who, str(thing[0])), f"step {step}: {thing[5:]}")
+                steps, _ = named.setdefault((who, str(thing[0])), ([], thing[5:]))
+                steps.append(step)
                 if step == asked.step:
                     print(f"{who}: {thing}")
         if missing or extra:
@@ -186,8 +244,8 @@ def main() -> int:
             in_another_order.append(step)
     print(f"{len(both)} steps, {len(both) - other} the same as they are seen")
     print(f"in another order, flat shadows aside: {len(in_another_order)} {in_another_order[:20]}")
-    for (who, name), where in first.items():
-        print(f"  {who}: {name}, first in {where}")
+    for (who, name), (steps, where) in named.items():
+        print(f"  {who}: {name}, in {len(set(steps))} steps, first in step {steps[0]}: {where}")
     return 1 if other else 0
 
 

@@ -569,7 +569,10 @@ fn a_walk_put_where_another_went_is_that_walk_in_all_but_how_far_she_got_under_a
 fn stood_level_with_a_place_she_goes_and_looks_as_before() {
     let mut her = made(false);
     let before = free(&mut her, keys(EAST), 10);
+    let drawn_from = her.seen().place_before;
+    assert_ne!(drawn_from, before.place);
     her.stand_level_with(HOME.y() + 3.5);
+    assert_eq!(her.seen().place_before, drawn_from);
     let now = her.now();
     assert_eq!(now.place, Vec2::new(before.place.x(), HOME.y() + 3.5));
     assert_eq!((now.velocity, now.facing), (before.velocity, before.facing));

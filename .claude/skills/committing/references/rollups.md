@@ -27,6 +27,12 @@ again. The order on the command line is the order they go in, so the one that ma
 approval and dismisses it on a push guards `main` alone, and a part that goes into `main` can land by itself,
 go into any rollup and be left out of one, with nothing taken back.
 
+**A part that holds another part's approved head goes in alone where it deletes a file that the other one adds**:
+the tool refuses the two together. A comment on it names the other, which is closed by hand once it is in `main`.
+
+**A rollup's description takes no line added by hand**: it is what its parts give, and `check` fails any other. What has to
+be said beside it goes into a comment.
+
 **A branch built on a landed rollup, on one of its parts or on a pull request that landed alone goes in like
 any other**: the tool takes the common base from what the branch really holds (`--help`, "read as if").
 `bring-main <branch>` merges `main` into such a branch the same way (**merging-main**).
@@ -88,7 +94,7 @@ is mended on `main` at once.
 **One commit for the whole rollup**, since the repository allows squash merges alone (`rulesets.md`). Its
 message is the rollup's description: a table with each part's number, title, approved head and review, then
 each part's own title and description. So a search of `git log` for a number or a word finds it, and the
-release notes give each part its own line. GitHub takes 65536 characters; where the descriptions are longer
+release notes give each part of the game its own line. GitHub takes 65536 characters; where the descriptions are longer
 together, the longest are cut and say so, and the whole text stays on the part's pull request.
 
 **A fault found in `main` later** is traced past that one commit through the rollup's branch, which GitHub

@@ -56,7 +56,7 @@ For a new capture, use a bounded command such as:
 tools/game.sh shot /private/tmp/nappy-shot.webp 4 --seed 4242 --walk 2s3e
 ```
 
-It plays the game in a headless Chrome, so it opens no window; it writes a still and takes no burst.
+It plays the game in a headless Chrome, so it opens no window; `tools/game.sh burst` takes a burst the same way.
 
 New evidence goes in `docs/evidence/<words>-<slug>-<date>/`, a folder named for the queue entry or
 the playtest it belongs to (polite-sparrow). `<words>` are the two words of the queue entry
@@ -149,9 +149,9 @@ bouncy-bunny).
 
 ## Animation sequences
 
-Motion is a burst, and no command of the game writes one yet (**verify**, "Dev flags"). `tools/clip.sh`
-converts a burst folder to a clip. Judge speed from `burst.json`'s frame times, never from a target rate;
-capture and encode overhead is not an animation defect.
+Motion is a burst, `tools/game.sh burst`, whose pictures are of exact steps. What it writes and how
+`tools/clip.sh` converts it to a clip is in `docs/TELEMETRY.md`, "Animation bursts". Judge speed from
+`burst.json`'s frame times, never from a target rate; capture and encode overhead is not an animation defect.
 
 **A short clip is committed only when a pull request needs it to show motion; a recording of a whole
 run never is** (PLAYTEST-139 11; woolly-finch 30). A burst's clip belongs in an evidence folder when
