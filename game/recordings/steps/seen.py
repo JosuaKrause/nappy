@@ -19,9 +19,10 @@ over:
                 and their color are compared
   turn          a whole turn more: a sign turned by three quarters one way is the one turned by a quarter the other way
   redraw        a place less than 0.3 px off: the old game draws a figure anew only where its picture changes
-  signs         what a thought over her head shows, and what a badge at the edge shows of a robber, a fire truck or the
-                dog that charges at her: the new game has street signs and pictograms there and says no distance (#3094,
-                #3096). That a thought is up is compared, and that such a badge is, and where
+  signs         what a thought over her head shows, and how a badge at the edge shows what is coming: the new game has
+                street signs and pictograms there, a flashing sign over a badge, and says no distance (#3094, #3096).
+                That a thought is up is compared; of a badge, that it is up, where it is, and what it says is coming, by
+                one table of the old game's pictures and the new sheet's pictograms
 
   --step N      also prints what differs in that step. Without it the first of each kind is named.
 
@@ -57,11 +58,22 @@ A_HUNDREDTH = 0.0101
 ACROSS, HEIGHT, TURNED, TINT = 6, 9, 10, 13
 OLD_THOUGHT, NEW_THOUGHT = "ui/thought_bubble", "ui/thought_"
 A_THOUGHT: Thing = ("a thought", 0.0, 0.0, 0.0, 0.0, OVER_HER, 0.0, 0.0, 0.0, 0.0, 0.0, 0, -1, 0)
-# The badges with a pictogram of their own in the new game, by the old game's pictures and by the new one's.
-SIGNED_BADGE = re.compile(
-    r"illustrated/robber/|illustrated/event-vehicles/fire_truck_|illustrated/charging-dog/badge$"
-    r"|ui/edge_(robber|fire_truck|dog)$"
-)
+# What a badge at the edge says is coming: how the old game's picture of it begins, and the name of the new sheet's
+# pictogram, which is `ui/edge_` and then the name. The old game stands still, so its side of the table is closed. The
+# new side is what the rows can declare (`rows::Pictogram`), and test_seen.py fails where that and this differ.
+IN_A_BADGE = {
+    "illustrated/robber/": "robber",
+    "illustrated/event-vehicles/fire_truck_": "fire_truck",
+    "illustrated/charging-dog/badge": "dog",
+    "events/cyclist": "bicycle",
+    "illustrated/policeman/": "policeman",
+    # The guard at the van, the guardsman and the masked man on the stairs have one pictogram between them.
+    "illustrated/guard/": "soldier",
+    "events/army_truck": "army_truck",
+    "events/unmarked_van": "van",
+    "events/explosion": "explosion",
+}
+PICTOGRAM = "ui/edge_"
 SIGN_BESIDE_A_BADGE = "ui/edge_sign_solid"
 # The distance under a badge is written this high, and that under the arrow home lower.
 BADGES_WORDS = 14.0
@@ -130,8 +142,16 @@ def middle_of(thing: Thing) -> tuple[float, float]:
     return x + width / 2, y + height / 2
 
 
+def in_a_badge(name: str) -> str | None:
+    """What a picture of this name says is coming where a badge holds it, None for one that no badge holds."""
+    if name.startswith(PICTOGRAM):
+        coming = name.removeprefix(PICTOGRAM)
+        return coming if coming in IN_A_BADGE.values() else None
+    return next((coming for old, coming in IN_A_BADGE.items() if name.startswith(old)), None)
+
+
 def without_the_signs(shown: list[Thing]) -> list[Thing]:
-    """What is shown, with one thing in place of all a thought shows and one in place of a badge that has a sign."""
+    """What is shown, with one thing in place of all a thought shows and one in place of what a badge holds."""
     kept: list[Thing] = []
     bubble: Thing | None = None
     for thing in shown:
@@ -143,9 +163,9 @@ def without_the_signs(shown: list[Thing]) -> list[Thing]:
         elif layer == OVER_HER and bubble is not None and is_within(bubble, middle_of(thing)):
             # The old bubble's own pictures follow it.
             continue
-        elif layer == SCREEN and SIGNED_BADGE.match(name):
+        elif layer == SCREEN and (coming := in_a_badge(name)) is not None:
             across, down = (round(value, 2) for value in middle_of(thing))
-            stands_for = ("a badge with a sign", *thing[1:ACROSS], across, down, 0.0, 0.0, 0.0, 0, -1, 0)
+            stands_for = (f"a badge of {coming}", 0.0, 0.0, 0.0, 0.0, SCREEN, across, down, 0.0, 0.0, 0.0, 0, -1, 0)
         elif layer == SCREEN and (name == SIGN_BESIDE_A_BADGE or is_a_badges_distance(thing)):
             continue
         else:
