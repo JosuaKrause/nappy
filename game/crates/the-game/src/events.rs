@@ -64,6 +64,8 @@ pub struct Events {
     fronts_do: Vec<FrontOrder>,
     cars_leave: Vec<Cell>,
     heaps_moved: bool,
+    /// Whether she is sent what her walk is owed. Not in a staged scene, unless its file owes her route something.
+    sends_on_her_way: bool,
     planned_by: PlannedBy,
     /// Her walk's plans are at hand and who sends more of them knows the day.
     has_begun: bool,
@@ -270,6 +272,7 @@ impl Events {
             fronts_do: Vec::new(),
             cars_leave: Vec::new(),
             heaps_moved: false,
+            sends_on_her_way: true,
             planned_by,
             has_begun: false,
             forced: None,
@@ -456,12 +459,12 @@ impl Events {
     }
 
     /// Where the red arrow ends.
-    pub(crate) fn arrow_points_at(&self) -> Option<Vec2> {
+    pub fn arrow_points_at(&self) -> Option<Vec2> {
         self.tasks.arrow_points_at(self.living())
     }
 
     /// The day's step of the resistance.
-    pub(crate) fn tasks(&self) -> &ResistanceTasks {
+    pub fn tasks(&self) -> &ResistanceTasks {
         &self.tasks
     }
 
@@ -570,6 +573,9 @@ impl Events {
 
     /// The baby sleeps and she turns home: the way back is owed its patrols.
     pub(crate) fn owe_the_return(&mut self, among: &mut AmongTheOthers<'_>) {
+        if !self.sends_on_her_way {
+            return;
+        }
         self.lent(
             among,
             |WhoSends {
@@ -820,7 +826,7 @@ impl Events {
         let mut around = AroundTheEvents {
             her: &mut her,
             she_is_here: is_she_here,
-            sends_on_her_way: &true,
+            sends_on_her_way: &self.sends_on_her_way,
             lets_her_out: &mut day.her,
             on_the_street: &on_the_street,
             baby: day.baby.now(),
@@ -884,5 +890,6 @@ impl WorkClock for StandsStill {
     }
 }
 
+mod staged;
 #[cfg(test)]
 mod tests;

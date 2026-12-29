@@ -13,6 +13,7 @@ mod cordon;
 pub(crate) mod escape;
 mod mornings;
 mod roadblocks;
+mod staged;
 mod tasks;
 mod the_building;
 mod the_same_day_twice;

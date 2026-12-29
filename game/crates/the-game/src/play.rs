@@ -305,7 +305,7 @@ impl Play {
         let mut told = vec![Told::DayStarted];
         let mut indoors = None;
         let section = first_section(&config, &run);
-        let (mut day, events) = if section == Section::None {
+        let (day, events) = if section == Section::None {
             dawn_whole(
                 (&mut city, &mut people),
                 (&config, &made),
@@ -327,6 +327,20 @@ impl Play {
             }
             set_out
         };
+        let of_the_run = (run, trace, told);
+        let there = (city, people, indoors);
+        Self::of_a_day(plays, (config, made), of_the_run, there, (day, events))
+    }
+
+    /// The game with a walk begun in it, whoever planned that: a dawn, a section of the escape, or the file of a staged scene.
+    fn of_a_day(
+        plays: Plays,
+        (config, made): (RunConfig, Rc<Made>),
+        (run, trace, told): (RunState, RunTrace, Vec<Told>),
+        (city, people, indoors): (City, People, Option<Indoors>),
+        (mut day, events): (Day, Events),
+    ) -> Self {
+        let section = day.spec.section_kind();
         let dawned_at = day.her.now().place;
         let mut flow = RunFlow::new(false);
         flow.set_opening(opening_of(&config, section, plays.opens));
@@ -896,7 +910,7 @@ impl Play {
     }
 
     /// What the crowd takes for seen: the picture of the camera as it was noted last.
-    fn crowd_view(&self) -> CrowdView {
+    pub fn crowd_view(&self) -> CrowdView {
         seen_from(self.looks_at())
     }
 
@@ -1273,5 +1287,9 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
 
 mod flow;
 mod section;
+mod staged;
+pub use staged::{
+    Actor, CrowdOfAScene, OnAScene, SceneBegins, SceneDawn, Staged, StagedEvent, Stages,
+};
 #[cfg(test)]
 pub(crate) mod tests;
