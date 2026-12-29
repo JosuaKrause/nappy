@@ -17,7 +17,7 @@ pub(super) fn closed_with(run: &RunState, walk: Walk) -> Browser {
 
 pub(super) fn a_run(day: i64, nerves: i64, is_hard: bool) -> RunState {
     let mut run = RunState::new();
-    run.start_run(SEED);
+    run.start_run(i64::from(CITY));
     run.header_mut().set_day(day);
     run.header_mut().set_nerves(nerves);
     run.restore_mode(is_hard);
@@ -36,7 +36,7 @@ fn visit_with(browser: &Browser, query: &str) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), query, WIDE, false);
     let config = crate::run_config("");
     let gate = Gate::of(THE_NEW_GAME_HAS_TAKEN_OVER, &config, &BUILD, true);
-    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
     to_the_title(&mut page, &mut desk);
     (page, desk)
 }
@@ -69,7 +69,7 @@ pub(super) fn walks_out(page: &mut Page, desk: &mut Desk) {
 }
 
 /// The day is lost before a car, up to its evening's screen.
-fn loses(page: &mut Page, desk: &mut Desk) {
+pub(super) fn loses(page: &mut Page, desk: &mut Desk) {
     before_a_car(play_in(page), 2.0);
     desk.until(page, 300, |page| page.front.stands() == Stands::Summary);
 }
@@ -470,7 +470,7 @@ pub(super) fn visit_counted(browser: &Browser) -> (Page, Desk) {
     let (mut page, mut desk) = Desk::open_in(browser.clone(), table(), "", WIDE, false);
     let config = RunConfig::parse(&[], "", false, false, None, false);
     let gate = Gate::of(true, &config, &BUILD, true);
-    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate, false);
+    page.kept = KeptRun::new(&BUILD, String::new(), &config, gate);
     to_the_title(&mut page, &mut desk);
     (page, desk)
 }

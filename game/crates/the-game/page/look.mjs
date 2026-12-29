@@ -10,7 +10,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePage } from './serve.mjs';
+import { everyRunDraws, servePage } from './serve.mjs';
 
 // The steps of the game, thirty to a second (game/crates/shell, STEPS_A_SECOND), which --game-time counts.
 const STEPS_A_SECOND = 30;
@@ -18,7 +18,8 @@ const STEPS_A_SECOND = 30;
 const USAGE = `usage: node look.mjs --browser CHROME [options]
 
   --page FOLDER        the built page; game/target/page/game where it is left out
-  --query WORDS        what stands behind ? in the address: "daylight=0.1&at=700,1000". With starttimes=1 the line of the
+  --query WORDS        what stands behind ? in the address: "daylight=0.1&at=700,1000"; without a seed= in it the city is
+                       4242, so that two pictures are of one place. With starttimes=1 the line of the
                        start's seconds is held to what it owes: there before she walks, gone after, its file printed
   --size WIDTHxHEIGHT  the window in px of the page; 1280x720 where it is left out
   --ratio NUMBER       px of the picture for each px of the page; 1 where it is left out
@@ -66,6 +67,7 @@ const walk = (asked.walk ?? '').split(',').filter(Boolean).map((one) => {
   return (named === 'Stand' || keys.every((key) => /^(Arrow(Left|Right|Up|Down)|ShiftLeft)$/.test(key))) && Number(ms) > 0 ? { keys: named === 'Stand' ? [] : keys, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
 });
 
+const CITY = 4242;
 const page = asked.page ?? join(dirname(fileURLToPath(import.meta.url)), '../../../target/page/game');
 let sent = 0;
 const server = await servePage(page, { onSent: (bytes) => { sent += bytes; } });
@@ -148,11 +150,12 @@ try {
   }
   const from = Date.now();
   const told = [];
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: everyRunDraws(CITY) });
   await send('Page.navigate', { url: `${server.address}/?${asked.query ?? ''}` });
   for (;;) {
     const now = await ask(says).catch(() => null);
     if (now !== null && now !== told.at(-1)?.now) told.push({ now, at: Date.now() - from });
-    if (now === '') break;
+    if (now === '') { told.at(-1).now = 'the first picture is whole'; break; }
     if (now && (/broke|did not load/.test(now) || Date.now() - from > 180000)) {
       const kept = await ask('JSON.stringify(Object.entries(localStorage))').catch(String);
       // A page that broke hands over no file any more.
@@ -169,9 +172,15 @@ try {
   const startLine = () => ask('document.getElementById("nappy-start-times").checkVisibility() && document.getElementById("start-times").textContent');
   // With --game-time the walk's times count from here, from when she can walk.
   if (!asked['game-time']) await wait(400);
-  // As try.mjs counts it, which holds the page to a bound: what was asked for before the picture from which she can walk. The
-  // sheets for later are asked for in that same picture, and nobody waits for them.
-  const reached = Number(JSON.parse(await saved('figures')).reached.she_can_walk_ms);
+  // As try.mjs counts it, which holds the page to a bound: what was asked for before the picture from which she can walk
+  // with no more loading. The title stands before that, while the day's pictures come.
+  let reached;
+  const outOfTime = Date.now() + 60000;
+  while (!(reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms)) {
+    if (Date.now() > outOfTime) throw new Error('the pictures of the day do not come: she cannot walk after 60 s at the title');
+    await wait(50);
+  }
+  told.push({ now: '', at: reached });
   const downloaded = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
     .filter((one) => one.startTime <= ${reached}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
   if (asked.first) await keepThePicture(asked.first);

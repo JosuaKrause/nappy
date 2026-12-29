@@ -104,6 +104,11 @@ impl Front {
         });
     }
 
+    /// Whether the title's box asks for hard mode now.
+    pub fn asks_for_hard_mode(&self) -> bool {
+        self.title.is_checked()
+    }
+
     pub fn close_the_title(&mut self) {
         self.title.close();
     }

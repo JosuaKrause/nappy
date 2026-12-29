@@ -135,6 +135,12 @@ class BakeWithoutGodotTests(unittest.TestCase):
         self.assertEqual(len(self.calls("bakes")), 2)
         self.assertEqual(self.calls("godot-calls"), [])
 
+    def test_a_group_whose_pictures_all_lie_on_other_pages_is_not_missing(self) -> None:
+        groups = {name: {"members": [f"art/ui/{name}.svg"]} for name in ("a", "ui")}
+        (self.root / "assets/atlases/membership.json").write_text(json.dumps({"version": 1, "groups": groups}))
+        self.assertEqual(self.bake("--without-godot").returncode, 0)
+        self.assertEqual(self.bake("--without-godot", "--check").returncode, 0)
+
     def test_a_moved_input_a_new_transfer_another_mode_and_a_lost_page_are_stale(self) -> None:
         self.assertEqual(self.bake("--without-godot").returncode, 0)
         page = self.root / "build/bake-without-godot/ui.png"

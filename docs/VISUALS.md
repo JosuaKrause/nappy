@@ -114,9 +114,11 @@ and the layers they are composed from are members of a default bake alone. Any o
 group record, or a picture listed twice in the mode being baked, fails the bake by name.
 
 **The new game's bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`,
-read by that bake alone): the policeman, the guard, the robber and the charging dog, each with
-his long shadow, and the smoke of the burning building lie on pages of their own, so that a day
-fetches nothing of a page it cannot show. A cut names the beginnings of paths, so a new picture in
+read by that bake alone): the policeman, the guard, the robber, the man who shouts, the man with the
+leaf blower, whoever walks a dog (with the dog) and the charging dog, each with his long shadow, what is in the parks with
+its shadows, the ground at the city's edge and the smoke of the burning building lie on pages of their own, so that a day
+fetches nothing of a page it cannot show, and a run's first picture waits for nobody who is not in it. A page of
+which the cuts leave nothing (`men`) is none of the new game's. A cut names the beginnings of paths, so a new picture in
 such a folder goes to its page by itself. The pictures keep their names and pixels.
 
 **The pages are baked on demand and never committed.** Every tool that starts the engine calls
