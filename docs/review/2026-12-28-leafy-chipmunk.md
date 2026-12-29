@@ -12,7 +12,8 @@ truck comes, and day 6 until a robber does, once you have done what the chalk ma
   over the stroller's hood until it is back.
 - **At the edge**, do the flashing yellow sign and the badge under it say *watch out, a fire truck, from there* in time? And do you miss anything now that the
   meters are gone?
-- **The two loud vans**, the ice cream van and the night raid's, keep the small old cloud until you have said what their sign is to be. Can they stay so for now?
+- **The two loud vans**, the ice cream van and the night raid's, keep the small old cloud until you have said what their sign is to be: nothing
+  to answer here.
 
 **Picked, not asked for, each open to your overturn:** the sliding cloud, its side and its pace; no second sign for a thing to keep away from, since its red rim says it; the
 house alone when the baby sleeps, until the way home is worked out (golden-kestrel, her thought of home shows a house and an arrow); all yellow signs flashing together; the yellow sign under the badge where the thing comes from above or the
