@@ -314,6 +314,13 @@ impl Camera {
         self.up_reach = up_reach(her);
         self.offset = lead(her) + Vec2::new(0.0, -self.up_reach);
     }
+
+    /// The picture is over `place` with the lead it has, at once and at rest: none of it is on its way there.
+    pub fn arrive_over(&mut self, place: Vec2) {
+        self.rest_on(place);
+        self.noted = self.middle();
+        self.drawn = [self.noted, self.noted];
+    }
 }
 
 /// Where the lead comes to rest for somebody facing `facing`, `up` px more straight up the screen.

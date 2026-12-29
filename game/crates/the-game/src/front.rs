@@ -68,6 +68,11 @@ impl Front {
         }
     }
 
+    /// The build's version, which stands in a corner of the title.
+    pub fn shows_the_version(&mut self, version: &'static str) {
+        self.title.shows_the_version(version);
+    }
+
     /// How she is steered, for the words of the lessons.
     pub fn steers_by(&mut self, is_joystick: bool) {
         self.is_joystick = is_joystick;
@@ -237,6 +242,20 @@ impl Front {
         }
     }
 
+    /// What the clock says in the picture `between` two steps. **Only the escape's, which is read to the hundredth, runs on
+    /// between them**: a day's says the second the last step came to, and one that stands still runs nowhere.
+    fn seconds_shown(&self, play: &Play, now: &HudNow<'_>, between: f64) -> f64 {
+        let runs_on = play.day().flow().spec().counts_in_hundredths()
+            && !play.config().is_invincible()
+            && !now.is_stopped;
+        if runs_on {
+            let clock = play.day().flow().clock();
+            clock.seconds_shown(between / STEPS_A_SECOND)
+        } else {
+            now.time_left
+        }
+    }
+
     /// Everything that lies over the world, in the picture `between` two steps. The meters come in with the controls, `share`
     /// of them there.
     pub fn draw(
@@ -251,13 +270,7 @@ impl Front {
         let of_the_step = self.hud_now(play);
         let now = HudNow {
             camera: camera_of(play, between),
-            // The escape's clock is read to the hundredth, and it runs on between two steps.
-            time_left: if of_the_step.is_stopped {
-                of_the_step.time_left
-            } else {
-                let clock = play.day().flow().clock();
-                clock.seconds_shown(between / STEPS_A_SECOND)
-            },
+            time_left: self.seconds_shown(play, &of_the_step, between),
             ..of_the_step
         };
         if self.shows_the_badges(play) {
@@ -342,11 +355,19 @@ impl Shown {
         }
     }
 
+    /// The continue of the screen over the last walk was pressed, and the next one has begun.
+    pub fn goes_on(&mut self) {
+        self.front.put_the_summary_down();
+    }
+
     /// The step `play` has just taken, `delta` seconds long, with a picture of its own.
     pub fn follow(&mut self, delta: f64, play: &mut Play) {
         self.front.hear(play);
         self.front.show_the_evening(play);
         self.front.step(delta, play, &mut NoFrameTiming);
+        // Led out of the city she has no pause button, as on the page.
+        self.controls
+            .match_the_pause(play.pause() == ports::Pause::SheAlone);
         let made = play.made();
         let laid = Laid {
             between: 1.0,

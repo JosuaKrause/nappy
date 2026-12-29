@@ -3,7 +3,7 @@
 use super::*;
 use crate::tasks::lending::Bench;
 use crate::testing::{Siting, Stage, across_start, lattice, town, up_start};
-use ports::SeenGround;
+use ports::{SeenGround, StartRule};
 
 /// A roadblock on the third street across, `east` tiles from the start of its fourth block, awake or not as it stands.
 fn a_roadblock(stage: &mut Stage, east: i32) -> EventId {
@@ -243,6 +243,26 @@ fn he_stands_only_on_open_ground_out_of_her_view_and_notice_with_a_line_to_the_b
         near.iter()
             .all(|place| place.distance_to(stage.her.place) > notice)
     );
+}
+
+/// A heap of garbage makes way for him once he stands, so it takes none of his places: with it in the way he is put
+/// somewhere else on some days, and comes for her from there.
+#[test]
+fn a_heap_of_garbage_refuses_him_no_place() {
+    let mut stage = Stage::on(town());
+    let roadblock = a_roadblock(&mut stage, 8);
+    stage.her.place = at(&stage, roadblock) - Vec2::new(700.0, 0.0);
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting);
+    every_place(&mut stage, roadblock);
+    let asked = stage.siting.expect("the same").asked.into_inner();
+    let mut of_the_ground = asked
+        .iter()
+        .filter(|(rules, ..)| *rules == StartRule::CONTACT_GROUND)
+        .peekable();
+    assert!(of_the_ground.peek().is_some());
+    assert!(of_the_ground.all(|(_, asked, _)| asked.mover == Some(Mover::put_down())));
 }
 
 #[test]
