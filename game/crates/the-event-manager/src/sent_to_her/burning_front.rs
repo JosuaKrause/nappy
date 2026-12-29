@@ -8,7 +8,7 @@
 use super::on_her_way::BEYOND_HOME;
 use base::{Cell, OrderedMap, Rect, TileType, Vec2, compass, run_trace, tuning};
 use facts::{CityNow, EventPlan, Location, PlanId, WorldMap as _};
-use ports::{AroundHer, DaysPlans, InView as _, LocationId, SeenGround, Told, middle_of_the_fire};
+use ports::{AroundHer, DaysPlans, InView, LocationId, SeenGround, Told, middle_of_the_fire};
 use rows::EventDef;
 use rows::event_rules::{EVENT_SPACING_ANY, ON_HER_WAY_AFTER};
 use std::rc::Rc;
@@ -27,6 +27,9 @@ const ABOUT_TO_BE_SEEN: f64 = 192.0;
 /// How much of the burning wall has to be in her picture for her to have met the fire, 0 to 1: one whose upper edge alone
 /// she saw before she turned off may still burn elsewhere. A house is lit only where as much of it will be as she goes by.
 const A_GOOD_PART: f64 = 1.0 / 3.0;
+/// How much of the ground floor over the fire's place is as good as that where the place is in her picture as well, in px
+/// each way: she stands in its street, and the edge of the picture cuts off the floors over it.
+const OF_THE_GROUND_FLOOR: f64 = 32.0;
 /// How far over a front's wall its smoke reaches, and how far what burns reaches to each side of it.
 const OVER_THE_WALL: f64 = 200.0;
 const BESIDE_THE_FRONT: f64 = 64.0;
@@ -138,16 +141,17 @@ impl BurningFront {
         }
     }
 
-    /// One of which a good part has come into her picture has come to pass, and calls its engine: it burns there for the
-    /// rest of the run.
+    /// One she has met has come to pass, and calls its engine: it burns there for the rest of the run.
     fn see_what_burns(&mut self, around: &mut AroundHer<'_>) {
         self.owed.retain(|fire| {
-            let of_the_wall = |(burns, _): (Burns, LocationId)| around.view.share_seen(burns.wall);
-            let is_seen = fire.burns.map_or(0.0, of_the_wall) >= A_GOOD_PART;
-            if is_seen {
+            let place = around.on.plans.plan(fire.id).placed_at();
+            let is_met = fire
+                .burns
+                .is_some_and(|(burns, _)| has_met(place, burns.wall, around.view));
+            if is_met {
                 comes_to_pass(fire.id, around);
             }
-            !is_seen
+            !is_met
         });
     }
 
@@ -194,6 +198,15 @@ pub(super) fn comes_to_pass(id: PlanId, around: &mut AroundHer<'_>) {
         .told
         .push(Told::ScarLeft(row.scar_id(), plan.placed_at()));
     around.on.told.push(Told::OneShotSpent(row.id()));
+}
+
+/// Whether she has met the fire at `place` with what is in her picture: a good part of the wall, from wherever she sees it,
+/// or the place itself with the ground floor over it, however little that is of a high wall.
+fn has_met(place: Vec2, wall: Rect, view: &dyn InView) -> bool {
+    let size = Vec2::new(OF_THE_GROUND_FLOOR, OF_THE_GROUND_FLOOR);
+    let corner = Vec2::new(place.x() - size.x() * 0.5, wall.end().y() - size.y());
+    let place_and_floor = Rect::at(corner, size).expand(place);
+    view.share_seen(wall) >= A_GOOD_PART || view.sees_all(place_and_floor)
 }
 
 /// Whether the fire's place and a good part of the wall over it are in her picture as she goes by, if she goes on from `at`

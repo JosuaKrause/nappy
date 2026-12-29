@@ -2407,9 +2407,10 @@ route you chose that day)"* (PLAYTEST-117). What holds that beside the late choi
 
 - **It may be moved until she has seen it, and never after.** Where she turns off before she sees it, it is put out and lit at
   the next front she comes to. *"only once the event has actually taken place does it become fixed"* (PLAYTEST-120): that is
-  the step in which a good part of the wall is in her picture, and only then are its scar, its block's step along its arc and
-  the one-shot spent written (`PlanToday::wait_to_be_seen()`) and its engine called, so that no fire is used up without
-  one. Where she sees less of it than that and turns off, it stays while any of it is in her picture and burns at the next
+  the step in which she has met it (`has_met()`), with a good part of the wall in her picture or, however little of a high
+  wall that is, with the fire's place on the street and the ground floor over it (`OF_THE_GROUND_FLOOR`, 32px each way). Only
+  then are its scar, its block's step along its arc and the one-shot spent written (`PlanToday::wait_to_be_seen()`) and its
+  engine called, so that no fire is used up without one. Where she sees less of it than that and turns off, it stays while any of it is in her picture and burns at the next
   front after. Nothing in the rule asks which leg of the day she is on.
 - **It is a guarantee as far as there is a wall to see.** Houses show their fronts to the south alone, so a walk that ends
   before she passes under one, or that keeps to the outer lane of the far sidewalk all the way (further from the wall than

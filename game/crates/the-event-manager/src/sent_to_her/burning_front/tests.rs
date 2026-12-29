@@ -332,6 +332,43 @@ fn one_whose_edge_alone_she_saw_is_not_met_until_she_sees_more_of_it() {
     }
 }
 
+/// She stands in the street of a house so high that the third of its wall never comes into her picture: she has met it with
+/// its place and the ground floor over it, and not with the place alone, a strip of the floor at the picture's side, or the floor alone.
+#[test]
+fn one_whose_ground_floor_burns_before_her_is_met_though_most_of_the_wall_is_over_her_picture() {
+    let half = tuning::VIEW_HALF_EXTENT;
+    let floor = OF_THE_GROUND_FLOOR;
+    let to_the_side = half.x() - floor * 0.5;
+    for (px, aside, under_a_thumb, is_met) in [
+        (floor + 4.0, 0.0, false, true),
+        (floor - 4.0, 0.0, false, false),
+        (floor + 4.0, to_the_side - 4.0, false, true),
+        (floor + 4.0, to_the_side + 4.0, false, false),
+        (floor + 4.0, 0.0, true, false),
+    ] {
+        let (mut street, mut burning, id) = walking(&[NEXT]);
+        let next = front(&street, HER + NEXT);
+        let high = Vec2::new(WALL.x(), WALL.y() * 2.0);
+        let before_it = 16.0;
+        let wall = Rect::at(next - Vec2::new(16.0, high.y() + before_it), high);
+        street.fronts.fronts[0].0.wall = wall;
+        // It is lit for a lane nearer the wall, from which she would see a good part of it.
+        street.stand_her_at(next - Vec2::new(NEXT, 60.0));
+        walk(&mut street, &mut burning, 20.0);
+        assert_eq!(lit(&street, id), Some(next), "{:?}", burning.waits());
+        assert!(street.told.is_empty());
+        street.stand_her_at(next + Vec2::new(aside, half.y() - before_it - px));
+        let thumb = Rect::at(next - Vec2::new(8.0, 8.0), Vec2::new(16.0, 16.0));
+        street.view.covered = under_a_thumb.then_some([thumb, thumb]);
+        assert!(street.view.share_seen(wall) < A_GOOD_PART);
+        walk(&mut street, &mut burning, STEP);
+        let case =
+            format!("{px} px of the floor, {aside} px aside, under a thumb: {under_a_thumb}");
+        assert_eq!(street.plans.today(id).has_come_to_pass(), is_met, "{case}");
+        assert_eq!(street.told.len(), if is_met { 2 } else { 0 }, "{case}");
+    }
+}
+
 /// She goes on from beside it, and a front is before her that could have it: it is not put out while the last of its smoke
 /// is in her picture.
 #[test]

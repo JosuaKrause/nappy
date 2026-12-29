@@ -126,10 +126,11 @@ The events:
   present, falling back to `self` when there is none (`LossCause::of()`). A
   `LOST_CRYING`/`LOST_HARD_FAIL` day ended with no cause still sends the bare `lost-crying` /
   `lost-hard-fail` rather than nothing.
-- `nappy-day-3-seen-fire` — the first frame in which a good part of the burning building is in sight, whether or not the
+- `nappy-day-3-seen-fire` — the first frame in which she has met the burning building, whether or not the
   warning for the fire engine it summons can be put up yet
   (`game/crates/the-event-manager/src/manager/summons.rs`): a third of its wall inside what she can
-  see (`InView::share_seen()`), so not while it is only under a covered corner in the joystick scheme.
+  see (`InView::share_seen()`), or its place on the street with 32px of the ground
+  floor over it, so not while it is only under a covered corner in the joystick scheme.
 - `nappy-day-3-fire-unmet` — a won day 3 on which she never saw the fire: it burns where it was lit for her, or is lit off
   her path at dusk (`light_what_she_never_met()`).
 - `nappy-day-14-blackout` — the city goes dark, whether or not a mast was silenced
