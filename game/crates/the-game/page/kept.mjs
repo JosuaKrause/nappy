@@ -92,8 +92,13 @@ try {
     await send('Page.enable');
     await send('Network.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-    // A counter that is there, so that a page which counted would be heard.
-    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.counted = []; window.goatcounter = { count: (what) => window.counted.push(what) };${script ?? ''}` });
+    // A counter that is there, so that a page which counts is heard. The released page puts an object of its own under the
+    // name for the counter's script to fill, which is not let through here.
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.counted = []; {
+      const count = (what) => window.counted.push(what);
+      let counter = { count };
+      Object.defineProperty(window, 'goatcounter', { get: () => counter, set: (own) => { counter = { ...own, count }; } });
+    } ${script ?? ''}` });
     const press = async (code, key = code === 'Space' ? ' ' : code) => {
       const named = { key, code };
       await send('Input.dispatchKeyEvent', { type: 'keyDown', ...named });
@@ -202,18 +207,20 @@ try {
   holds('and leaves this one as it was', JSON.stringify(await one.save()) === before);
 
   const { browserContextId: strict } = await call('Target.createBrowserContext');
-  const refusing = await openWindow(strict, 'Storage.prototype.setItem = () => { throw new DOMException("the quota has been exceeded", "QuotaExceededError"); };');
+  const refusing = await openWindow(strict, 'window.refused = []; Storage.prototype.setItem = (...of) => { window.refused.push(of); throw new DOMException("the quota has been exceeded", "QuotaExceededError"); };');
   await refusing.visit();
   const log = () => refusing.ask(`new Promise((done) => {
     const click = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(decodeURIComponent(this.href)); };
     document.getElementById('log').dispatchEvent(new MouseEvent('click', { cancelable: true }));
   })`);
-  // Nothing in the store says that she is out, but the log does.
-  await refusing.walkOut(async () => (await log()).includes('  save     wrote the save'));
+  // Nothing in the store says that she is out, but what the page tried to put there does.
+  await refusing.walkOut(() => refusing.ask(`window.refused.some(([name, text]) => name === ${JSON.stringify(SAVE)} && JSON.parse(text).day_under_way)`));
   await refusing.picture('6-a-browser-that-keeps-nothing');
-  const refused = (await log()).split('did not keep the save (').length - 1;
-  holds('a browser that keeps nothing is said once, and she plays on', refused === 1 && (await refusing.save()) === null, `${refused}`);
+  holds('a browser that keeps nothing stops nobody', (await refusing.save()) === null);
+  // A page a player gets keeps no log once the new game has taken over; the released one counts it then.
+  const refused = mayCount ? await refusing.ask('window.counted.filter((what) => what.path === "nappy-fault-save-not-kept").length') : (await log()).split('did not keep the save (').length - 1;
+  if (mayCount || fault.startsWith('nappy-rust-trial/')) holds('and that is said once', refused === 1, `${refused}`);
 
   holds("the old game's save is as it was", (await one.oldFiles()) === oldBefore);
 

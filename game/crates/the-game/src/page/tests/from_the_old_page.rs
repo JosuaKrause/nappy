@@ -8,8 +8,8 @@ use base::Json;
 
 /// The run called `name`: the text of its save.
 fn of_the_old_page(name: &str) -> String {
-    let runs = include_str!("../../../../../recordings/shell/old-runs.json");
-    let runs = Json::parse(runs).expect("the recording is JSON");
+    let runs = crate::tried::read("../recordings/shell/old-runs.json");
+    let runs = Json::parse(&runs).expect("the recording is JSON");
     let save = runs.get(name).and_then(|run| run.get("save"));
     let save = save.and_then(Json::as_str);
     save.expect("a run of that name").to_owned()
