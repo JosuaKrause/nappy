@@ -50,7 +50,9 @@ delivers what goes on it in this form.
   against an old version**, in what it shows and in what stands around it (inbox #2706 in spry-marten, inbox
   #2752 in calm-gecko). Where the running game still draws an old one, a place without it is taken, or the new
   one is laid or composed in and the picture's line says so, or the picture waits. The difference it is about
-  can be seen at the size it is shown.
+  can be seen at the size it is shown. **The one exception is a thing changed after the player has been shown it**, approved or
+  not: its earlier version stands beside the new one, and what stands around the two stays new (inbox #3062 in amber-hedgehog;
+  **playtest-feedback**, "A change shows both versions, and what is approved stays").
 - **Each thing in a picture has a reason to be where it is, and the picture is looked at with the game's own
   camera** (inbox #2752 in calm-gecko, inbox #2763 in spry-hedgehog): before it goes to the player, each piece
   is asked how it came there, and feet stand on floors, never on walls.
