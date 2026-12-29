@@ -211,7 +211,8 @@ impl VisitCounter {
                 WalkPlace::Park => self.milestone(2, counted, "park-reached"),
                 WalkPlace::None => Vec::new(),
             },
-            Told::SaveSettled { kept: false, .. } | Told::SaveDeletionSettled { kept: false, .. } => {
+            Told::SaveSettled { kept: false, .. }
+            | Told::SaveDeletionSettled { kept: false, .. } => {
                 self.fault(StoreFault::SaveWasNotKept)
             }
             // Every other line is nobody's to count. Each is named, so that a new one is decided here.

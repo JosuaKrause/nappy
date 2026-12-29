@@ -163,8 +163,7 @@ impl KeptRun {
                 (line.to_owned(), None)
             }
             OldRun::Broken => {
-                self.counter
-                    .hear_a_fault(StoreFault::OldSaveIsBroken, page);
+                self.counter.hear_a_fault(StoreFault::OldSaveIsBroken, page);
                 ("the old game's save cannot be read".to_owned(), None)
             }
         };
