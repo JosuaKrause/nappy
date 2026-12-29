@@ -21,8 +21,7 @@ pub const FINALE_LENGTH_SECONDS: f64 = 180.0;
 /// below `main` reads a flag, the command line or the address bar.
 ///
 /// **Immutable.** Every field is private and written once, by `parse()`, and nothing else writes one: no other
-/// class may (`tools/check_field_reads.py` fails a write of another class's field under `src/`, an underscore
-/// name included), and this one never does after `parse()`. What it hands out cannot reach it either: its
+/// module can, and this one never does after `parse()`. What it hands out cannot reach it either: its
 /// arrays are read-only and its words a copy. A test hands a component a config of its own by parsing the words
 /// it wants (`RunConfig::parse(PackedStringArray(["--invincible"]), "", true)`), never by changing one.
 ///

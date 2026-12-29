@@ -53,7 +53,7 @@
 #     say whose reading counts: the reader's own, in this context
 #   - where the hook cannot write its markers it refuses nothing and gives the index as context
 #   - the main session and each sub-agent (same session_id, different agent_id) are refused on
-#     their own first .gd edit, and a sub-agent's edit under src/ or tests/ never names orchestrating
+#     their own first .svg edit, and a sub-agent's edit under game/ never names orchestrating
 #   - session-rules.sh names orchestrating as context at the start of a session and refuses nothing;
 #     a spawn (the Agent or Task tool) is named it as context where the session was not, and is
 #     never refused
@@ -63,12 +63,12 @@
 #     documented to send (a sub-agent gets SubagentStart), clears that agent's markers alone
 #   - for the Codex adapter (a session named codex-...), both hooks still print the skills' text as
 #     context and refuse nothing
-#   - each path of the mapping brings its skills, in the table's order: the files that draw the cues,
-#     the files that hold the balance numbers, the reference and sound tools, the atlas membership
-#     file, docs/evidence/**, a workflow, the settings file, a decision record, a scene, a shader
-#     and the project file among them; a hook script has no row and gets nothing; src/visuals/**
-#     gets no illustrated-png; a row's path starts at the checkout's root, an agent's worktree is a
-#     checkout like the main one, and a path outside the repository gets nothing
+#   - each path of the mapping brings its skills, in the table's order: the crates of game/, the
+#     reference and sound tools, the atlas membership file, docs/evidence/**, a workflow, the
+#     settings file, a decision record and an SVG among them; a hook script has no row and gets
+#     nothing; a crate no row names brings the rows of all Rust alone; a row's path starts at the
+#     checkout's root, an agent's worktree is a checkout like the main one, and a path outside the
+#     repository gets nothing
 #   - a path is matched with its "." and ".." parts and doubled slashes taken out, so a detour
 #     through another folder is named what the file it reaches is, and one that climbs out of the
 #     repository gets nothing
@@ -256,7 +256,7 @@
 #     set naming a review, gh alias import, a GraphQL review whose event is read from a file or an
 #     expansion, and a percent-encoded review path count as approvals
 #
-# Needs nothing but bash and the hooks under test -- no uv, no Godot -- so it can run anywhere
+# Needs nothing but bash and the hooks under test -- no uv, no build -- so it can run anywhere
 # tools/test_cli_help.sh does, right beside it in CI.
 #
 # Bash 3.2-safe (no associative arrays, no globstar) -- the same reason the rest of tools/ stays
@@ -656,26 +656,26 @@ assert_first_edit() {
 }
 
 # ------------------------------------------------------------- refused once, then let through ---
-# A synthetic top-level .gd file: not under src/, tests/ or tools/, so the only row that can
-# match is the `*.gd` one, godot's. Isolates the sequence from every other row.
-gd_file="zz_test_rules_hooks_probe.gd"
+# A synthetic top-level .svg file: not under game/, art/ or tools/, so the only row that can
+# match is the `*.svg` one, svg-art's. Isolates the sequence from every other row.
+probe_file="zz_test_rules_hooks_probe.svg"
 
 # The hook's clock stands at $clock for the refusal and is moved by the second from there.
 clock=1000000000
 window_text="was sent in the same message as the one refused then, or it was made again within 2 seconds of the refusal. If you have not read the skills that refusal names, read each one whole first; if you have read the skills named, make it again."
 whose_reading="unless you have read it whole in this context"
 
-rules_call_at "$clock" main-session "" Edit "$gd_file"
-assert_rules "main session, first .gd edit -> refused, naming godot" deny "godot,"
+rules_call_at "$clock" main-session "" Edit "$probe_file"
+assert_rules "main session, first .svg edit -> refused, naming svg-art" deny "svg-art,"
 assert_rules_say "the refusal says the edit passes when made again" "Then make this edit again: it passes once the session transcript shows a tool call that reads each skill named here."
 assert_rules_say "the refusal says an edit made within the window does not" \
     "(One made within 2 seconds of this refusal is refused as a call of the same message.)"
 assert_rules_say "the refusal says whose reading counts" "$whose_reading"
-assert_rules_say "the refusal names the skill's file" "(.claude/skills/godot/SKILL.md, "
+assert_rules_say "the refusal names the skill's file" "(.claude/skills/svg-art/SKILL.md, "
 assert_rules_say "the refusal says where the skills are" "under $root)"
-assert_rules_say "the refusal names the file it refused" "$gd_file is governed by"
-godot_description="$(sed -n 's/^description: *//p' "$root/.claude/skills/godot/SKILL.md" | head -n 1)"
-assert_rules_say "the refusal carries the opening of the skill's own description" "KB): ${godot_description:0:20}"
+assert_rules_say "the refusal names the file it refused" "$probe_file is governed by"
+probe_description="$(sed -n 's/^description: *//p' "$root/.claude/skills/svg-art/SKILL.md" | head -n 1)"
+assert_rules_say "the refusal carries the opening of the skill's own description" "KB): ${probe_description:0:20}"
 checks=$((checks + 1))
 if [ "$(byte_size "$rules_text")" -lt 1000 ]; then
     echo "ok   the refusal carries the index, not the skill's text"
@@ -683,54 +683,54 @@ else
     fail "the refusal carries more than the index: $(byte_size "$rules_text") bytes"
 fi
 
-rules_call_at "$clock" main-session "" Edit "$gd_file"
+rules_call_at "$clock" main-session "" Edit "$probe_file"
 assert_rules "an edit in the same second as the refusal (the same message's next call) -> refused too, in one line" deny ""
 assert_rules_say "the refusal inside the window is true of a call of the same message and of an edit made again too soon" \
     "$window_text"
-assert_rules_say "the refusal inside the window names the file" "the skills that govern $gd_file was given less than 2 seconds ago"
-rules_call_at "$((clock + 1))" main-session "" Write "zz_test_rules_hooks_other.gd"
+assert_rules_say "the refusal inside the window names the file" "the skills that govern $probe_file was given less than 2 seconds ago"
+rules_call_at "$((clock + 1))" main-session "" Write "zz_test_rules_hooks_other.svg"
 assert_rules "one second after the refusal, an edit elsewhere in the area -> refused the same way" deny ""
 assert_rules_say "and told the same" "$window_text"
 assert_eq "a refusal inside the window does not move the marker's time, so the window is not extended" \
-    "$clock" "$(cat "$state_root/main-session/godot")"
-rules_call_at "$((clock + 2))" main-session "" Edit "$gd_file"
+    "$clock" "$(cat "$state_root/main-session/svg-art")"
+rules_call_at "$((clock + 2))" main-session "" Edit "$probe_file"
 assert_rules "two seconds after the refusal, the same edit made again -> let through" none ""
-rules_call_at "$((clock + 2))" main-session "" Write "$gd_file"
+rules_call_at "$((clock + 2))" main-session "" Write "$probe_file"
 assert_rules "every later edit of the area -> let through" none ""
 
 # A payload with no transcript_path gives the hook nothing to look in, so once the window is over
 # any edit of the area passes, the refused one never having been made again.
-rules_call_at "$clock" unread-session "" Edit "$gd_file"
-assert_rules "another session's first .gd edit -> refused" deny "godot,"
-rules_call_at "$((clock + 2))" unread-session "" Edit "zz_test_rules_hooks_other.gd"
+rules_call_at "$clock" unread-session "" Edit "$probe_file"
+assert_rules "another session's first .svg edit -> refused" deny "svg-art,"
+rules_call_at "$((clock + 2))" unread-session "" Edit "zz_test_rules_hooks_other.svg"
 assert_rules "an edit elsewhere in the area after the window -> let through, read or not" none ""
 
 # A marker stamped in the future, which is what a refusal's marker is once the clock has stepped
 # back: it counts as old, so the edit passes, and it is emptied, so it refuses nothing when the
 # clock reaches its time again.
-rules_call_at "$clock" clock-back-session "" Edit "$gd_file"
-assert_rules "a session refused before its clock steps back" deny "godot,"
-rules_call_at "$((clock - 3600))" clock-back-session "" Edit "$gd_file"
+rules_call_at "$clock" clock-back-session "" Edit "$probe_file"
+assert_rules "a session refused before its clock steps back" deny "svg-art,"
+rules_call_at "$((clock - 3600))" clock-back-session "" Edit "$probe_file"
 assert_rules "the clock an hour behind the marker -> the edit is let through" none ""
 checks=$((checks + 1))
-if [ -f "$state_root/clock-back-session/godot" ] && [ ! -s "$state_root/clock-back-session/godot" ]; then
+if [ -f "$state_root/clock-back-session/svg-art" ] && [ ! -s "$state_root/clock-back-session/svg-art" ]; then
     echo "ok   the marker from the future is emptied, not removed"
 else
-    fail "the marker from the future still holds [$(cat "$state_root/clock-back-session/godot" 2>&1)]"
+    fail "the marker from the future still holds [$(cat "$state_root/clock-back-session/svg-art" 2>&1)]"
 fi
-rules_call_at "$clock" clock-back-session "" Edit "$gd_file"
+rules_call_at "$clock" clock-back-session "" Edit "$probe_file"
 assert_rules "when the clock reaches the marker's old time -> still let through" none ""
-rules_call_at "$clock" one-second-session "" Edit "$gd_file"
-rules_call_at "$((clock - 1))" one-second-session "" Edit "$gd_file"
+rules_call_at "$clock" one-second-session "" Edit "$probe_file"
+rules_call_at "$((clock - 1))" one-second-session "" Edit "$probe_file"
 assert_rules "a marker one second ahead of the clock is from the future too" none ""
 
 # A second area in the same session is refused in its turn, and its refusal names only what the
-# session has not been named: godot is not repeated.
-rules_call main-session "" Edit "src/city/zz_probe.gd"
+# session has not been named: svg-art is not repeated.
+rules_call main-session "" Edit "game/crates/city-making/zz_probe.svg"
 assert_rules "a second area in the same session -> refused, naming only the new skills" \
-    deny "city,designing-classes,orchestrating,"
+    deny "city,orchestrating,"
 rules_age main-session ""
-rules_call main-session "" Edit "src/city/zz_probe.gd"
+rules_call main-session "" Edit "game/crates/city-making/zz_probe.svg"
 assert_rules "the second area's edit made again -> let through" none ""
 
 # Where the hook cannot write its markers it cannot remember a refusal, so it refuses nothing:
@@ -738,14 +738,14 @@ assert_rules "the second area's edit made again -> let through" none ""
 printf 'a file where the state directory would be\n' > "$work_dir/not-a-directory"
 unwritable_call() {
     rules_read "project-rules.sh, no writable state directory" \
-        "$(printf '{"session_id":"unwritable","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$root/$gd_file" \
+        "$(printf '{"session_id":"unwritable","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$root/$probe_file" \
             | TMPDIR="$work_dir/not-a-directory" project_rules 2>/dev/null)"
 }
 unwritable_call
-assert_rules "no writable state directory, first .gd edit -> context naming godot, not a refusal" context "godot,"
+assert_rules "no writable state directory, first .svg edit -> context naming svg-art, not a refusal" context "svg-art,"
 assert_rules_say "that context says whose reading counts" "$whose_reading"
 unwritable_call
-assert_rules "no writable state directory, the next edit -> context again, still not a refusal" context "godot,"
+assert_rules "no writable state directory, the next edit -> context again, still not a refusal" context "svg-art,"
 
 # ------------------------------------------------- the retry passes after the reads are seen ---
 # The retry of a refused edit is judged by the transcript the payload points at: each skill the
@@ -758,20 +758,20 @@ tx_call() {
     jq -nc --arg n "$2" --argjson i "$3" \
         '{type: "assistant", message: {content: [{type: "text", text: "going on"}, {type: "tool_use", name: $n, input: $i}]}}' >> "$1"
 }
-godot_skill="$root/.claude/skills/godot/SKILL.md"
+probe_skill="$root/.claude/skills/svg-art/SKILL.md"
 # The refusal's own index sits in the transcript as a tool result and names the path too: it is no read.
 tx_refusal() {
-    jq -nc --arg t "- godot (.claude/skills/godot/SKILL.md, 17 KB): Godot traps" \
+    jq -nc --arg t "- godot (.claude/skills/svg-art/SKILL.md, 17 KB): SVG rules" \
         '{type: "user", message: {content: [{type: "tool_result", content: $t}]}}' >> "$1"
 }
 tx_read="$tx_dir/read.jsonl"
-tx_call "$tx_read" Read "$(jq -nc --arg p "$godot_skill" '{file_path: $p}')"
+tx_call "$tx_read" Read "$(jq -nc --arg p "$probe_skill" '{file_path: $p}')"
 tx_skill="$tx_dir/skill.jsonl"
-tx_call "$tx_skill" Skill '{"skill":"godot"}'
+tx_call "$tx_skill" Skill '{"skill":"svg-art"}'
 tx_shell="$tx_dir/shell.jsonl"
-tx_call "$tx_shell" Bash "$(jq -nc --arg c "cat $godot_skill" '{command: $c}')"
+tx_call "$tx_shell" Bash "$(jq -nc --arg c "cat $probe_skill" '{command: $c}')"
 tx_repl="$tx_dir/repl.jsonl"
-tx_call "$tx_repl" REPL "$(jq -nc --arg c "await file('$godot_skill').text()" '{code: $c}')"
+tx_call "$tx_repl" REPL "$(jq -nc --arg c "await file('$probe_skill').text()" '{code: $c}')"
 tx_none="$tx_dir/none.jsonl"
 tx_refusal "$tx_none"
 tx_call "$tx_none" Read '{"file_path":"/somewhere/else/SKILL.md"}'
@@ -780,86 +780,90 @@ tx_call "$tx_none" Skill '{"skill":"city"}'
 # A retry with the read shown by a Read, by the Skill tool, by a shell command and by a script
 # passes; the refusal of the first edit is the same with or without a transcript.
 for read_kind in read skill shell repl; do
-    rules_call "tx-$read_kind" "" Edit "$gd_file" "$tx_dir/$read_kind.jsonl"
-    assert_rules "a $read_kind in the transcript, first .gd edit -> still refused (the read before it counts at the retry)" deny "godot,"
+    rules_call "tx-$read_kind" "" Edit "$probe_file" "$tx_dir/$read_kind.jsonl"
+    assert_rules "a $read_kind in the transcript, first .svg edit -> still refused (the read before it counts at the retry)" deny "svg-art,"
     assert_rules_say "the refusal says what the retry is judged by" "it passes once the session transcript shows a tool call that reads each skill named here"
     rules_age "tx-$read_kind" ""
-    rules_call "tx-$read_kind" "" Edit "$gd_file" "$tx_dir/$read_kind.jsonl"
+    rules_call "tx-$read_kind" "" Edit "$probe_file" "$tx_dir/$read_kind.jsonl"
     assert_rules "the retry with the skill read by a $read_kind -> let through" none ""
     assert_eq "a skill shown read is marked, so a later edit of the area is not judged again" \
-        ok "$(cat "$state_root/tx-$read_kind/godot")"
+        ok "$(cat "$state_root/tx-$read_kind/svg-art")"
 done
 
 # What does not count as a read: a Read with a limit or an offset (a partial read), and the input
 # of a tool that writes a text or sends one, though it names the skill's file.
 tx_limit="$tx_dir/limit.jsonl"
-tx_call "$tx_limit" Read "$(jq -nc --arg p "$godot_skill" '{file_path: $p, limit: 50}')"
+tx_call "$tx_limit" Read "$(jq -nc --arg p "$probe_skill" '{file_path: $p, limit: 50}')"
 tx_offset="$tx_dir/offset.jsonl"
-tx_call "$tx_offset" Read "$(jq -nc --arg p "$godot_skill" '{file_path: $p, offset: 10}')"
+tx_call "$tx_offset" Read "$(jq -nc --arg p "$probe_skill" '{file_path: $p, offset: 10}')"
 tx_writes="$tx_dir/writes.jsonl"
-tx_call "$tx_writes" Write "$(jq -nc --arg p "$godot_skill" '{file_path: "/tmp/brief.md", content: ("read " + $p + " first")}')"
-tx_call "$tx_writes" Edit "$(jq -nc --arg p "$godot_skill" '{file_path: "/tmp/doc.md", old_string: "a", new_string: $p}')"
-tx_call "$tx_writes" Agent "$(jq -nc --arg p "$godot_skill" '{description: "x", prompt: ("Read " + $p)}')"
-tx_call "$tx_writes" SendMessage "$(jq -nc --arg p "$godot_skill" '{to: "x", message: ("read " + $p)}')"
-tx_call "$tx_writes" NotebookEdit "$(jq -nc --arg p "$godot_skill" '{notebook_path: "/tmp/n.ipynb", new_source: $p}')"
+tx_call "$tx_writes" Write "$(jq -nc --arg p "$probe_skill" '{file_path: "/tmp/brief.md", content: ("read " + $p + " first")}')"
+tx_call "$tx_writes" Edit "$(jq -nc --arg p "$probe_skill" '{file_path: "/tmp/doc.md", old_string: "a", new_string: $p}')"
+tx_call "$tx_writes" Agent "$(jq -nc --arg p "$probe_skill" '{description: "x", prompt: ("Read " + $p)}')"
+tx_call "$tx_writes" SendMessage "$(jq -nc --arg p "$probe_skill" '{to: "x", message: ("read " + $p)}')"
+tx_call "$tx_writes" NotebookEdit "$(jq -nc --arg p "$probe_skill" '{notebook_path: "/tmp/n.ipynb", new_source: $p}')"
 for not_read in limit offset writes; do
-    rules_call "tx-$not_read" "" Edit "$gd_file" "$tx_dir/$not_read.jsonl"
+    rules_call "tx-$not_read" "" Edit "$probe_file" "$tx_dir/$not_read.jsonl"
     rules_age "tx-$not_read" ""
-    rules_call "tx-$not_read" "" Edit "$gd_file" "$tx_dir/$not_read.jsonl"
-    assert_rules "the retry whose transcript holds only a $not_read naming the skill's file -> refused again" deny "godot,"
+    rules_call "tx-$not_read" "" Edit "$probe_file" "$tx_dir/$not_read.jsonl"
+    assert_rules "the retry whose transcript holds only a $not_read naming the skill's file -> refused again" deny "svg-art,"
 done
 
 # No read in the transcript: refused again, naming the skill, saying what the hook looks for; the
 # third attempt passes with a line of context; the fourth is nothing.
-rules_call tx-none "" Edit "$gd_file" "$tx_none"
-assert_rules "no read, first .gd edit -> refused" deny "godot,"
+rules_call tx-none "" Edit "$probe_file" "$tx_none"
+assert_rules "no read, first .svg edit -> refused" deny "svg-art,"
 rules_age tx-none ""
-rules_call tx-none "" Edit "$gd_file" "$tx_none"
-assert_rules "no read, the retry -> refused again, naming godot" deny "godot,"
+rules_call tx-none "" Edit "$probe_file" "$tx_none"
+assert_rules "no read, the retry -> refused again, naming svg-art" deny "svg-art,"
 assert_rules_say "the second refusal says what the hook looks for" "shows no tool call that reads them: the hook looks for a Read of a skill's whole file (no offset or limit), the Skill tool naming it, or another tool call, a shell command or a script, that names its file"
 assert_rules_say "the second refusal names the transcript it looked in" "the transcript at $tx_none"
 assert_rules_say "the second refusal says the third attempt passes" "is let through at the third attempt"
-rules_call_at "$(($(cat "$state_root/tx-none/godot") + 1))" tx-none "" Edit "$gd_file" "$tx_none"
+rules_call_at "$(($(cat "$state_root/tx-none/svg-art") + 1))" tx-none "" Edit "$probe_file" "$tx_none"
 assert_rules "the edit within the window after the second refusal -> refused in one line" deny ""
 rules_age tx-none ""
-rules_call tx-none "" Edit "$gd_file" "$tx_none"
+rules_call tx-none "" Edit "$probe_file" "$tx_none"
 assert_rules "no read, the third attempt -> let through with context" context ""
 assert_rules_say "the context says no read was seen" "shows no tool call reading"
 assert_rules_say "the context says the third attempt passes" "The edit passes at the third attempt"
-rules_call tx-none "" Edit "$gd_file" "$tx_none"
+rules_call tx-none "" Edit "$probe_file" "$tx_none"
 assert_rules "the attempt after that -> nothing" none ""
 
-# A second area is judged on its own skills: a sub-agent (city, godot, designing-classes) whose
-# transcript shows godot and the Skill call for city is refused for designing-classes alone.
+# A second area is judged on its own skills: a sub-agent (rust, city, designing-classes) whose
+# transcript shows rust and the Skill call for city is refused for designing-classes alone.
+rust_skill="$root/.claude/skills/rust/SKILL.md"
+rust_file="game/crates/city-making/src/zz_probe.rs"
 tx_part="$tx_dir/part.jsonl"
-tx_call "$tx_part" Read "$(jq -nc --arg p "$godot_skill" '{file_path: $p}')"
+tx_call "$tx_part" Read "$(jq -nc --arg p "$rust_skill" '{file_path: $p}')"
 tx_call "$tx_part" Skill '{"skill":"city"}'
 cp "$tx_part" "$tx_dir/tx-part2/subagents/agent-sub-agent-p.jsonl"
-rules_call tx-part2 sub-agent-p Edit "src/city/zz_probe.gd" "$tx_dir/tx-part2.jsonl"
-assert_rules "a sub-agent's first edit under src/city/ -> refused" deny "city,godot,designing-classes,"
+rules_call tx-part2 sub-agent-p Edit "$rust_file" "$tx_dir/tx-part2.jsonl"
+assert_rules "a sub-agent's first edit of a city crate -> refused" deny "rust,city,designing-classes,"
 rules_age tx-part2 sub-agent-p
-rules_call tx-part2 sub-agent-p Edit "src/city/zz_probe.gd" "$tx_dir/tx-part2.jsonl"
+rules_call tx-part2 sub-agent-p Edit "$rust_file" "$tx_dir/tx-part2.jsonl"
 assert_rules "only designing-classes missing from the sub-agent's transcript -> refused naming it alone" deny "designing-classes,"
 
 # A skill let through at its third attempt in the call that refuses another for the first time is
 # named in that refusal, so the session is told it went through unread.
+# The first area is a manifest of game/, which brings rust alone to a sub-agent.
+manifest_file="game/zz_probe.toml"
 mkdir -p "$tx_dir/tx-mix/subagents"
 cp "$tx_none" "$tx_dir/tx-mix/subagents/agent-sub-agent-m.jsonl"
-rules_call tx-mix sub-agent-m Edit "$gd_file" "$tx_dir/tx-mix.jsonl"
+rules_call tx-mix sub-agent-m Edit "$manifest_file" "$tx_dir/tx-mix.jsonl"
 rules_age tx-mix sub-agent-m
-rules_call tx-mix sub-agent-m Edit "$gd_file" "$tx_dir/tx-mix.jsonl"
+rules_call tx-mix sub-agent-m Edit "$manifest_file" "$tx_dir/tx-mix.jsonl"
 rules_age tx-mix sub-agent-m
-rules_call tx-mix sub-agent-m Edit "src/city/zz_probe.gd" "$tx_dir/tx-mix.jsonl"
+rules_call tx-mix sub-agent-m Edit "$rust_file" "$tx_dir/tx-mix.jsonl"
 assert_rules "a second area's first edit, the first area's skill refused once already -> refused for the new skills" deny "city,designing-classes,"
 rules_age tx-mix sub-agent-m
-rules_call tx-mix sub-agent-m Edit "src/city/zz_probe.gd" "$tx_dir/tx-mix.jsonl"
-assert_rules "the retry: godot at its third attempt, designing-classes for the first time (city is read) -> refused naming designing-classes" deny "designing-classes,"
-assert_rules_say "that refusal says godot went through unread at the third attempt" "Let through unread, at the third attempt after one refusal each: godot."
+rules_call tx-mix sub-agent-m Edit "$rust_file" "$tx_dir/tx-mix.jsonl"
+assert_rules "the retry: rust at its third attempt, designing-classes for the first time (city is read) -> refused naming designing-classes" deny "designing-classes,"
+assert_rules_say "that refusal says rust went through unread at the third attempt" "Let through unread, at the third attempt after one refusal each: rust."
 
 # A transcript that is not there cannot be checked: the edit passes, with context saying so.
-rules_call tx-gone "" Edit "$gd_file" "$tx_dir/not-there.jsonl"
+rules_call tx-gone "" Edit "$probe_file" "$tx_dir/not-there.jsonl"
 rules_age tx-gone ""
-rules_call tx-gone "" Edit "$gd_file" "$tx_dir/not-there.jsonl"
+rules_call tx-gone "" Edit "$probe_file" "$tx_dir/not-there.jsonl"
 assert_rules "the retry with a transcript that is not there -> let through with context" context ""
 assert_rules_say "that context says the transcript could not be read" "could not read the transcript at"
 
@@ -867,28 +871,28 @@ assert_rules_say "that context says the transcript could not be read" "could not
 # it, at <session>/subagents/agent-<agent_id>.jsonl, and the parent's reads do not count for it.
 cp "$tx_read" "$tx_dir/sub-session/subagents/agent-sub-agent-q.jsonl"
 cp "$tx_none" "$tx_dir/sub-session.jsonl"
-rules_call sub-session sub-agent-q Edit "$gd_file" "$tx_dir/sub-session.jsonl"
-assert_rules "a sub-agent's first .gd edit -> refused" deny "godot,"
+rules_call sub-session sub-agent-q Edit "$probe_file" "$tx_dir/sub-session.jsonl"
+assert_rules "a sub-agent's first .svg edit -> refused" deny "svg-art,"
 rules_age sub-session sub-agent-q
-rules_call sub-session sub-agent-q Edit "$gd_file" "$tx_dir/sub-session.jsonl"
+rules_call sub-session sub-agent-q Edit "$probe_file" "$tx_dir/sub-session.jsonl"
 assert_rules "the retry, the read in the sub-agent's own transcript only -> let through" none ""
 cp "$tx_read" "$tx_dir/sub-session.jsonl"
 cp "$tx_none" "$tx_dir/sub-session/subagents/agent-sub-agent-r.jsonl"
-rules_call sub-session sub-agent-r Edit "$gd_file" "$tx_dir/sub-session.jsonl"
+rules_call sub-session sub-agent-r Edit "$probe_file" "$tx_dir/sub-session.jsonl"
 rules_age sub-session sub-agent-r
-rules_call sub-session sub-agent-r Edit "$gd_file" "$tx_dir/sub-session.jsonl"
-assert_rules "the retry, the read in the parent's transcript only -> refused again" deny "godot,"
+rules_call sub-session sub-agent-r Edit "$probe_file" "$tx_dir/sub-session.jsonl"
+assert_rules "the retry, the read in the parent's transcript only -> refused again" deny "svg-art,"
 cp "$tx_read" "$tx_dir/sub-session/subagents/agent-sub-agent-s.jsonl"
-rules_call sub-session sub-agent-s Edit "$gd_file" "$tx_dir/sub-session/subagents/agent-sub-agent-s.jsonl"
+rules_call sub-session sub-agent-s Edit "$probe_file" "$tx_dir/sub-session/subagents/agent-sub-agent-s.jsonl"
 rules_age sub-session sub-agent-s
-rules_call sub-session sub-agent-s Edit "$gd_file" "$tx_dir/sub-session/subagents/agent-sub-agent-s.jsonl"
+rules_call sub-session sub-agent-s Edit "$probe_file" "$tx_dir/sub-session/subagents/agent-sub-agent-s.jsonl"
 assert_rules "a payload whose transcript_path is the sub-agent's own file is read as it is -> let through" none ""
 
 # A transcript ending in a line cut short hides nothing.
 printf '{"type":"assistant","message":{"content":[{"type":"tool_use","na' >> "$tx_read"
-rules_call tx-torn "" Edit "$gd_file" "$tx_read"
+rules_call tx-torn "" Edit "$probe_file" "$tx_read"
 rules_age tx-torn ""
-rules_call tx-torn "" Edit "$gd_file" "$tx_read"
+rules_call tx-torn "" Edit "$probe_file" "$tx_read"
 assert_rules "a transcript ending in a cut line is still read -> let through" none ""
 
 # The search stays quick on a big transcript: 60 MB of messages that hold neither string, one read.
@@ -896,11 +900,11 @@ tx_big="$tx_dir/big.jsonl"
 yes '{"type":"assistant","message":{"content":[{"type":"text","text":"padding padding padding padding padding padding padding padding"}]}}' \
     | head -c 60000000 > "$tx_big"
 echo >> "$tx_big"
-tx_call "$tx_big" Read "$(jq -nc --arg p "$godot_skill" '{file_path: $p}')"
-rules_call tx-big "" Edit "$gd_file" "$tx_big"
+tx_call "$tx_big" Read "$(jq -nc --arg p "$probe_skill" '{file_path: $p}')"
+rules_call tx-big "" Edit "$probe_file" "$tx_big"
 rules_age tx-big ""
 tx_start=$(now)
-rules_call tx-big "" Edit "$gd_file" "$tx_big"
+rules_call tx-big "" Edit "$probe_file" "$tx_big"
 tx_took=$(awk -v a="$tx_start" -v b="$(now)" 'BEGIN { printf "%.2f", b - a }')
 assert_rules "the retry over a 60 MB transcript -> let through" none ""
 echo "info the retry's check of a 60 MB transcript took $tx_took s"
@@ -972,9 +976,9 @@ assert_rules "said once, the next edit -> nothing" none ""
 rules_call items-lost "" Edit "$items_plain" "$tx_dir/not-there.jsonl"
 assert_rules "a transcript that is not there -> let through, with context" context ""
 assert_rules_say "saying where the hook looked" "cannot read this session's transcript at $tx_dir/not-there.jsonl"
-rules_call items-beside "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_call items-beside "" Edit "$items_tree/zz_probe.svg" "$tx_none"
 assert_rules "the first edit of a governed file -> refused, naming the skill and the items" \
-    deny "godot,$crash_item,$truck_item,"
+    deny "svg-art,$crash_item,$truck_item,"
 
 # Appends to transcript $1 one call of a tool and what it returned, the shapes the harness writes.
 #   $2 the tool  $3 its input as JSON  $4 the message's own fields as JSON: when ("at"), and the
@@ -1055,13 +1059,13 @@ done
 
 # The skills keep their own rule beside it: refused once, let through unread at the third attempt.
 item_read item-skill "$crash_file" "" ""
-rules_call item-skill "" Edit "$items_tree/zz_probe.gd" "$tx_dir/item-skill.jsonl"
-assert_rules "the item read, the skill not -> refused, naming the skill alone" deny "godot,"
-rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_call item-skill "" Edit "$items_tree/zz_probe.svg" "$tx_dir/item-skill.jsonl"
+assert_rules "the item read, the skill not -> refused, naming the skill alone" deny "svg-art,"
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.svg" "$tx_none"
 rules_age item-skill-third ""
-rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.svg" "$tx_none"
 rules_age item-skill-third ""
-rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.svg" "$tx_none"
 assert_rules "the third attempt with neither read -> the skill is let go, the item still refuses" deny "$crash_item,"
 assert_rules_say "and the skill's own line stands beside it" "The edit passes at the third attempt, so that a skill"
 
@@ -1266,25 +1270,26 @@ assert_rules "Items: none, a file under art/ -> the skills alone" deny "svg-art,
 rules_root="$root"
 
 # ---------------------------------------------------------------- per-agent marker keying -----
-rules_call main-session sub-agent-a Edit "$gd_file"
-assert_rules "sub-agent, same session, first .gd edit -> refused (its own markers)" deny "godot,"
+rules_call main-session sub-agent-a Edit "$probe_file"
+assert_rules "sub-agent, same session, first .svg edit -> refused (its own markers)" deny "svg-art,"
 rules_age main-session sub-agent-a
-rules_call main-session sub-agent-a Edit "$gd_file"
+rules_call main-session sub-agent-a Edit "$probe_file"
 assert_rules "sub-agent, the edit made again -> let through" none ""
 
 # A second, distinct sub-agent in the same session must also get its own first touch -- proof
 # the keying is per-agent, not just "main vs. one other".
-rules_call main-session sub-agent-b Edit "$gd_file"
-assert_rules "second sub-agent, same session, first .gd edit -> refused (its own markers)" deny "godot,"
+rules_call main-session sub-agent-b Edit "$probe_file"
+assert_rules "second sub-agent, same session, first .svg edit -> refused (its own markers)" deny "svg-art,"
 
-# The orchestrating skill is the orchestrating session's: a sub-agent's edit under src/ or tests/
+# The orchestrating skill is the orchestrating session's: a sub-agent's edit under game/
 # never names it, and the main session's does where session-rules.sh has not already.
-assert_first_edit "a sub-agent's edit under src/ names no orchestrating" \
-    "events,godot,designing-classes," "src/events/zz_probe.gd" sub-agent-d
-assert_first_edit "a sub-agent's edit under tests/ names no orchestrating" \
-    "verify,writing-tests,godot," "tests/test_zz_probe.gd" sub-agent-d
-assert_first_edit "the main session's edit under src/, with no session start before it, names orchestrating" \
-    "events,godot,designing-classes,orchestrating," "src/events/zz_probe.gd"
+event_file="game/crates/an-event/src/zz_probe.rs"
+assert_first_edit "a sub-agent's edit under game/ names no orchestrating" \
+    "rust,events,designing-classes," "$event_file" sub-agent-d
+assert_first_edit "a sub-agent's edit of a crate's tests names no orchestrating" \
+    "rust,events,writing-tests,designing-classes," "game/crates/an-event/tests/zz_probe.rs" sub-agent-d
+assert_first_edit "the main session's edit under game/, with no session start before it, names orchestrating" \
+    "rust,events,designing-classes,orchestrating," "$event_file"
 
 # -------------------------------------------------------------------- the start of a session ---
 session_call started-session "" startup
@@ -1296,9 +1301,9 @@ if [ "$(byte_size "$rules_text")" -lt 1000 ]; then
 else
     fail "the session start carries more than the index: $(byte_size "$rules_text") bytes"
 fi
-rules_call started-session "" Edit "src/events/zz_probe.gd"
-assert_rules "after a session start, an edit under src/ does not name orchestrating again" \
-    deny "events,godot,designing-classes,"
+rules_call started-session "" Edit "$event_file"
+assert_rules "after a session start, an edit under game/ does not name orchestrating again" \
+    deny "rust,events,designing-classes,"
 checks=$((checks + 1))
 if [ ! -s "$state_root/started-session/orchestrating" ] && [ -s "$state_root/started-session/events" ]; then
     echo "ok   a refusal stamps its markers with a time, and a session start leaves its own empty"
@@ -1320,30 +1325,31 @@ assert_rules "a sub-agent's own spawn -> context naming orchestrating" context "
 
 # ------------------------------------------------------------- compaction brings rules back ----
 compact_session="compact-session"
+signals_file="game/crates/street-things/src/zz_probe.rs"
 # The main session is named orchestrating at its start and refused at an area; a sub-agent of it
 # is refused at an area of its own. Then the main session compacts.
 session_call "$compact_session" "" startup
-rules_call "$compact_session" "" Edit "$gd_file"
-rules_call "$compact_session" sub-agent-c Edit "src/city/traffic_signals.gd"
-assert_rules "sub-agent under $compact_session is refused, naming city + crowd-traffic + godot + designing-classes" \
-    deny "city,crowd-traffic,godot,designing-classes,"
+rules_call "$compact_session" "" Edit "$probe_file"
+rules_call "$compact_session" sub-agent-c Edit "$signals_file"
+assert_rules "sub-agent under $compact_session is refused, naming rust + city + crowd-traffic + balance + designing-classes" \
+    deny "rust,city,crowd-traffic,balance,designing-classes,"
 rules_age "$compact_session" ""
 rules_age "$compact_session" sub-agent-c
 
 session_call "$compact_session" "" compact
 assert_rules "main session is named orchestrating again after source:compact" context "orchestrating,"
-rules_call "$compact_session" "" Edit "$gd_file"
-assert_rules "after the compact, the area's first edit is refused again" deny "godot,"
+rules_call "$compact_session" "" Edit "$probe_file"
+assert_rules "after the compact, the area's first edit is refused again" deny "svg-art,"
 
 sub_state_dir="$state_root/$compact_session-sub-agent-c"
 checks=$((checks + 1))
 sub_markers="$(ls "$sub_state_dir" 2>/dev/null | sort | tr '\n' ',')"
-if [ "$sub_markers" = "city,crowd-traffic,designing-classes,godot," ]; then
+if [ "$sub_markers" = "balance,city,crowd-traffic,designing-classes,rust," ]; then
     echo "ok   sub-agent's own markers survive the main session's compact untouched"
 else
     fail "sub-agent's own markers changed across the main session's compact: got [$sub_markers]"
 fi
-rules_call "$compact_session" sub-agent-c Edit "src/city/traffic_signals.gd"
+rules_call "$compact_session" sub-agent-c Edit "$signals_file"
 assert_rules "the sub-agent's area stays let through across the main session's compact" none ""
 
 # A SessionStart that carries an agent_id is not an event the harness is documented to send: a
@@ -1353,11 +1359,11 @@ assert_rules "the sub-agent's area stays let through across the main session's c
 # this holds is the hook's own guard: were such an event sent, it would clear that one agent's
 # markers and nobody else's. It says nothing of what a sub-agent is named at a start.
 session_call "$compact_session" sub-agent-c compact
-rules_call "$compact_session" sub-agent-c Edit "src/city/traffic_signals.gd"
+rules_call "$compact_session" sub-agent-c Edit "$signals_file"
 assert_rules "(not an event the harness is documented to send) a SessionStart carrying an agent_id clears that agent's markers" \
-    deny "city,crowd-traffic,godot,designing-classes,"
+    deny "rust,city,crowd-traffic,balance,designing-classes,"
 checks=$((checks + 1))
-if [ -s "$state_root/$compact_session/godot" ]; then
+if [ -s "$state_root/$compact_session/svg-art" ]; then
     echo "ok   (the same event) the main session's markers are untouched by it"
 else
     fail "a SessionStart carrying an agent_id cleared the main session's markers"
@@ -1374,24 +1380,14 @@ rules_unbounded=1
 session_call codex-0123abcd "" startup
 assert_rules "the Codex adapter's session start -> context" context ""
 assert_rules_say "the Codex adapter's session start carries the skill's text" "===== project rule: orchestrating ====="
-rules_call codex-0123abcd "" Edit "$gd_file"
-assert_rules "the Codex adapter's first .gd edit -> context, not a refusal" context ""
-assert_rules_say "the Codex adapter's edit carries the skill's text" "===== project rule: godot ====="
-rules_call codex-0123abcd "" Edit "$gd_file"
-assert_rules "the Codex adapter's second .gd edit -> nothing" none ""
+rules_call codex-0123abcd "" Edit "$probe_file"
+assert_rules "the Codex adapter's first .svg edit -> context, not a refusal" context ""
+assert_rules_say "the Codex adapter's edit carries the skill's text" "===== project rule: svg-art ====="
+rules_call codex-0123abcd "" Edit "$probe_file"
+assert_rules "the Codex adapter's second .svg edit -> nothing" none ""
 rules_unbounded=""
 
 # --------------------------------------------------------------------------- which path, which skills ---
-assert_first_edit "src/routes/street_network.gd -> city" \
-    "city,godot,designing-classes,orchestrating," "src/routes/street_network.gd"
-assert_first_edit "src/city/traffic_signals.gd -> city + crowd-traffic" \
-    "city,crowd-traffic,godot,designing-classes,orchestrating," "src/city/traffic_signals.gd"
-assert_first_edit "src/city/traffic_light.gd -> city + crowd-traffic" \
-    "city,crowd-traffic,godot,designing-classes,orchestrating," "src/city/traffic_light.gd"
-assert_first_edit "src/ground_shape.gd -> crowd-traffic (not city -- it is not under src/city/)" \
-    "crowd-traffic,godot,designing-classes,orchestrating," "src/ground_shape.gd"
-assert_first_edit "src/autoload/telemetry.gd -> telemetry" \
-    "telemetry,godot,designing-classes,orchestrating," "src/autoload/telemetry.gd"
 assert_first_edit "tools/synthesize-sfx.py -> Python + sound-effects + cli" \
     "python-tooling,sound-effects,cli-tools," "tools/synthesize-sfx.py"
 # The sound lab's runner and its pass list are edited as the generator is: the skill that says how a
@@ -1415,62 +1411,34 @@ assert_first_edit "a capture folder's note under the archive -> verify + session
     "verify,session-captures," "docs/evidence/archive/session-captures/zz-probe/README.md"
 assert_first_edit "the rejected graphics archive keeps its own rule beside them" \
     "rejected-graphics,verify,session-captures," "docs/evidence/archive/rejected-graphics/README.md"
-
-# src/visuals/ holds loader code, not pictures: it gets the GDScript rules and never the
-# PNG-drawing ones, which govern art/illustrated/ and the membership file alone.
-assert_first_edit "src/visuals/atlas_library.gd -> godot + designing-classes + orchestrating, not illustrated-png" \
-    "godot,designing-classes,orchestrating," "src/visuals/atlas_library.gd"
 assert_first_edit "a text file under art/illustrated/ -> illustrated-png" \
     "illustrated-png," "art/illustrated/svg-transfer/README.md"
 assert_first_edit "assets/atlases/membership.json -> svg-art + illustrated-png" \
     "svg-art,illustrated-png," "assets/atlases/membership.json"
 
-# The files that draw the cues, and the files that hold the numbers balance's description names.
-assert_first_edit "src/events/simulation/views/event_look.gd -> events + cues" \
-    "events,cues,godot,designing-classes,orchestrating," "src/events/simulation/views/event_look.gd"
-assert_first_edit "src/crowd/crowd_agent.gd -> crowd-traffic + cues" \
-    "crowd-traffic,cues,godot,designing-classes,orchestrating," "src/crowd/crowd_agent.gd"
-assert_first_edit "src/player/stroller.gd -> cues" \
-    "cues,godot,designing-classes,orchestrating," "src/player/stroller.gd"
-assert_first_edit "src/events/simulation/warning_board.gd -> events + cues" \
-    "events,cues,godot,designing-classes,orchestrating," "src/events/simulation/warning_board.gd"
-assert_first_edit "src/sprites.gd -> cues" \
-    "cues,godot,designing-classes,orchestrating," "src/sprites.gd"
-assert_first_edit "src/autoload/tuning.gd -> balance" \
-    "balance,godot,designing-classes,orchestrating," "src/autoload/tuning.gd"
-assert_first_edit "src/events/data/event_catalogue.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/data/event_catalogue.gd"
-assert_first_edit "src/events/model/event_scheduler.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/model/event_scheduler.gd"
-assert_first_edit "src/crowd/crowd_lanes.gd -> crowd-traffic + balance" \
-    "crowd-traffic,balance,godot,designing-classes,orchestrating," "src/crowd/crowd_lanes.gd"
-assert_first_edit "src/player/baby.gd -> balance" \
-    "balance,godot,designing-classes,orchestrating," "src/player/baby.gd"
-assert_first_edit "src/city/city.gd -> city + balance" \
-    "city,balance,godot,designing-classes,orchestrating," "src/city/city.gd"
-# The crates of the game in Rust: a contract, a part, a module's tests and a manifest.
-assert_first_edit "a contract of the game in Rust -> rust + what its old files bring" \
+# The crates: a contract, parts, a module's tests, a crate's own tests and a manifest.
+assert_first_edit "a contract -> rust + what it holds" \
     "rust,city,balance,designing-classes,orchestrating," "game/crates/base/src/tuning.rs"
-assert_first_edit "a part of the game in Rust -> rust + what its old files bring" \
+assert_first_edit "the rows -> events, city, cli-tools and balance" \
+    "rust,events,city,balance,cli-tools,designing-classes,orchestrating," "game/crates/rows/src/zz_probe.rs"
+assert_first_edit "a part of the events -> rust + events" \
     "rust,events,designing-classes,orchestrating," "game/crates/an-event/src/lib.rs"
+assert_first_edit "the crowd -> crowd-traffic + cues" \
+    "rust,crowd-traffic,cues,designing-classes,orchestrating," "game/crates/crowd/src/zz_probe.rs"
+assert_first_edit "the screens -> cues" \
+    "rust,cues,designing-classes,orchestrating," "game/crates/screens/src/zz_probe.rs"
+assert_first_edit "her -> cues + balance" \
+    "rust,cues,balance,designing-classes,orchestrating," "game/crates/her/src/baby.rs"
+assert_first_edit "the saves and counts -> telemetry" \
+    "rust,telemetry,designing-classes,orchestrating," "game/crates/saves-and-counts/src/zz_probe.rs"
 assert_first_edit "a Rust module's tests -> writing-tests too" \
     "rust,telemetry,writing-tests,designing-classes,orchestrating," "game/crates/the-run-log/src/observer/tests.rs"
 assert_first_edit "a crate's own tests folder -> writing-tests too" \
     "rust,writing-tests,designing-classes,orchestrating," "game/crates/the-game/tests/whole_days.rs"
 assert_first_edit "the Rust workspace's manifest -> rust, not designing-classes" \
     "rust,orchestrating," "game/Cargo.toml"
-assert_first_edit "src/field.gd -> balance" \
-    "balance,godot,designing-classes,orchestrating," "src/field.gd"
-assert_first_edit "src/events/model/dawn_phases/ruled_roadblock_ground.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/model/dawn_phases/ruled_roadblock_ground.gd"
-assert_first_edit "src/events/data/placement_density.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/data/placement_density.gd"
-assert_first_edit "src/events/model/ruled_location_ground.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/model/ruled_location_ground.gd"
-assert_first_edit "src/events/model/dawn_phases/dawn_masts.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/model/dawn_phases/dawn_masts.gd"
-assert_first_edit "src/events/model/dawn_phases/dawn_spoilers.gd -> events + balance" \
-    "events,balance,godot,designing-classes,orchestrating," "src/events/model/dawn_phases/dawn_spoilers.gd"
+assert_first_edit "a crate no area's row names -> the rows of all Rust alone" \
+    "rust,designing-classes,orchestrating," "game/crates/resistance/src/zz_probe.rs"
 
 # The queue, the review items and the playtests all bring playtest-feedback: an entry's context
 # file and an item file, a review item, a new playtest named by date and two words, and an old
@@ -1499,54 +1467,36 @@ assert_first_edit "a workflow -> verify" \
     "verify," ".github/workflows/ci.yml"
 assert_first_edit "a top-level doc outside every row -> nothing" \
     "" "docs/CITY.md"
-
-# A suite brings how a test is written beside how a change is verified, and a class under src/
-# brings how a class is shaped; a file under src/ that is not GDScript does not, and neither does a
-# .gd file outside src/ (the probe file above already shows godot alone there). A scene, a shader
-# and the project file bring godot, whose rules name all three.
-assert_first_edit "tests/<suite>.gd -> verify + writing-tests (+ godot + orchestrating)" \
-    "verify,writing-tests,godot,orchestrating," "tests/test_meter.gd"
-assert_first_edit "src/<scene>.tscn -> godot + orchestrating, not designing-classes" \
-    "godot,orchestrating," "src/main.tscn"
-assert_first_edit "a shader -> godot" \
-    "godot," "assets/shaders/zz_probe.gdshader"
-assert_first_edit "project.godot -> godot" \
-    "godot," "project.godot"
 assert_first_edit "an SVG -> svg-art" \
     "svg-art," "art/zz_probe.svg"
-
-# Control: an unrelated src/city/*.gd file gets city but not crowd-traffic, proving the
-# crowd-traffic row is scoped to the three named files and not all of src/city/.
-assert_first_edit "src/city/some_other_file.gd -> city only, not crowd-traffic" \
-    "city,godot,designing-classes,orchestrating," "src/city/some_other_file.gd"
 
 # A row's path starts at the checkout's root: a folder of the same name deeper in the tree is not
 # the governed one, an agent's worktree under .claude/worktrees/ is a checkout like the main one,
 # and a path outside the repository is nobody's.
-assert_first_edit "docs/notes/src/events/x.gd -> godot alone (src/events/ is the one at the root)" \
-    "godot," "docs/notes/src/events/x.gd"
-assert_first_edit "a worktree's src/events/x.gd -> as in the main checkout" \
-    "events,godot,designing-classes,orchestrating," ".claude/worktrees/zz-probe/src/events/x.gd"
+assert_first_edit "docs/notes/game/crates/an-event/x.rs -> nothing (game/ is the one at the root)" \
+    "" "docs/notes/game/crates/an-event/x.rs"
+assert_first_edit "a worktree's file under game/ -> as in the main checkout" \
+    "rust,events,designing-classes,orchestrating," ".claude/worktrees/zz-probe/game/crates/an-event/src/x.rs"
 assert_first_edit "a worktree's own settings file -> committing, not the worktrees folder's path" \
     "committing," ".claude/worktrees/zz-probe/.claude/settings.json"
 
 # A path is matched as the file it reaches: its "." and ".." parts and doubled slashes are taken
 # out first, as text, so a detour through another folder loses no row and gains none.
-assert_first_edit "docs/../src/events/a.gd -> as src/events/a.gd" \
-    "events,godot,designing-classes,orchestrating," "docs/../src/events/a.gd"
-assert_rules_say "the refusal names the file without the detour" "the edit. src/events/a.gd is governed by"
-assert_first_edit "src/./events//a.gd -> as src/events/a.gd" \
-    "events,godot,designing-classes,orchestrating," "src/./events//a.gd"
-assert_first_edit "src/events/../city/a.gd -> city, not events" \
-    "city,godot,designing-classes,orchestrating," "src/events/../city/a.gd"
+assert_first_edit "docs/../game/crates/an-event/a.rs -> as game/crates/an-event/a.rs" \
+    "rust,events,designing-classes,orchestrating," "docs/../game/crates/an-event/a.rs"
+assert_rules_say "the refusal names the file without the detour" "the edit. game/crates/an-event/a.rs is governed by"
+assert_first_edit "game/./crates//an-event/a.rs -> as game/crates/an-event/a.rs" \
+    "rust,events,designing-classes,orchestrating," "game/./crates//an-event/a.rs"
+assert_first_edit "game/crates/an-event/../city-making/a.rs -> city, not events" \
+    "rust,city,designing-classes,orchestrating," "game/crates/an-event/../city-making/a.rs"
 assert_first_edit "a path that climbs out of a worktree into the main checkout -> the main checkout's file" \
-    "events,godot,designing-classes,orchestrating," ".claude/worktrees/zz-probe/../../../src/events/a.gd"
+    "rust,events,designing-classes,orchestrating," ".claude/worktrees/zz-probe/../../../game/crates/an-event/a.rs"
 assert_first_edit "a path with a space in a folder's name keeps it" \
-    "events,godot,designing-classes,orchestrating," "src/events/zz probe/../a b.gd"
+    "rust,events,designing-classes,orchestrating," "game/crates/an-event/zz probe/../a b.rs"
 assert_first_edit "a path that climbs out of the repository -> nothing" \
-    "" "../zz-elsewhere/src/events/x.gd"
+    "" "../zz-elsewhere/game/crates/an-event/x.rs"
 rules_read "project-rules.sh, a path outside the repository" \
-    "$(printf '{"session_id":"outside-session","tool_name":"Edit","tool_input":{"file_path":"/tmp/elsewhere/src/events/x.gd"}}' \
+    "$(printf '{"session_id":"outside-session","tool_name":"Edit","tool_input":{"file_path":"/tmp/elsewhere/game/crates/an-event/x.rs"}}' \
         | project_rules)"
 assert_rules "a same-named folder outside the repository -> nothing" none ""
 

@@ -39,7 +39,6 @@ import sys
 from pathlib import Path
 
 import check_doc_paths
-import check_test_paths
 
 ROOT = Path(__file__).resolve().parent.parent
 SPAN = check_doc_paths.SPAN
@@ -111,7 +110,7 @@ def check_readme(root: Path, rel: str, anywhere: set[str]) -> list[str]:
         if FENCE.match(line):
             fenced = not fenced
             continue
-        if fenced or check_test_paths.ALLOW.search(line):
+        if fenced or check_doc_paths.ALLOW.search(line):
             continue
         for owner, name in names_in(line):
             if owner and owner != entry:
@@ -144,7 +143,7 @@ def check_narration(root: Path, rel: str) -> list[str]:
         if FENCE.match(line):
             fenced = not fenced
             continue
-        if fenced or check_test_paths.ALLOW.search(line):
+        if fenced or check_doc_paths.ALLOW.search(line):
             continue
         if narrates(line):
             failures.append(f"{rel}:{number}: narrates work done (the queue holds open work only)")

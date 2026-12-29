@@ -70,12 +70,12 @@ with a line that says so; the lines a check reads (`Filed from #N`, `Dropped:`, 
 One commit for each part would need the repository's setting "Allow rebase merging".
 
 **A red run.** The rollup's own history is main and one merge for each part, so the part that causes a
-failure is found on one's own machine, with the failed suites alone, in a checkout of the rollup's head:
+failure is found on one's own machine, with the failed crate's tests alone, in a checkout of the rollup's head:
 
     git bisect start --first-parent <the rollup's head> <the commit of main it starts at>
-    git bisect run sh -c 'test ! -e tests/<suite>.gd || ./tools/test.sh <suite>.gd'
+    git bisect run ./tools/game.sh test <crate>
 
-(a suite that one of the parts adds is no failure before that part). It is taken out by making the rollup
+(a test that one of the parts adds is no failure before that part). It is taken out by making the rollup
 anew without it, `make --instead-of R` and the other numbers. A failure that was the machine's is asked
 for again with tools/request-ci.sh --again R.
 

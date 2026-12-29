@@ -3,8 +3,8 @@
 **What to do.** Play the escape's building twice from the same seed, once with no gap and once with
 the city's gap, and compare how its windows flash:
 
-- No gap, the building as it plays today: `tools/run.sh --seed 4242 --start-escape`
-- With a gap of 0.4 s, the city's limit: `tools/run.sh --seed 4242 --start-escape --building-flash-gap 0.4`
+- No gap, the building as it plays today: https://nappy.josuakrause.com/rc/?debug=1&seed=4242&escape=1
+- With a gap of 0.4 s, the city's limit: https://nappy.josuakrause.com/rc/?debug=1&seed=4242&escape=1&buildingflashgap=0.4
 - On the web (a local export served by `tools/serve-web.sh`, or the published page once a release
   carries the flag), the same two as `?debug=1&escape=1&seed=4242` and
   `?debug=1&escape=1&seed=4242&buildingflashgap=0.4`.
@@ -22,5 +22,5 @@ differs.
 a tenth of a second and five seconds, or take the city's limit of no flash within 0.4 s of the last
 one, so that the two escape sections flash alike?
 
-**Proposed, not asked for:** the flag's name, `--building-flash-gap`, and its web twin
+**Proposed, not asked for:** the flag's name, `--building-flash-gap`, and its word in the page's address
 `?buildingflashgap=`. The game plays no gap until the player answers.

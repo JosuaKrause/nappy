@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Convert a completed gameplay burst to an animated WebP (<folder>.clip.webp) beside its source folder.
 #
-#   tools/clip.sh                         # convert every pending burst recursively
-#   tools/clip.sh <burst-directory>       # explicit burst, including cancelled partial bursts
+#   tools/clip.sh <burst-directory>       # what tools/game.sh burst wrote, a cancelled one included
 #   tools/clip.sh <burst-directory> <output.clip.webp>
 #   tools/clip.sh --crop 320,180,640,360 <burst-directory>   # only what is to be seen
 #   tools/clip.sh --mp4 <burst-directory>                    # an MP4 to watch, not to keep
@@ -13,16 +12,15 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-usage: tools/clip.sh [--help|-h] [--mp4] [--crop X,Y,W,H] [<burst-directory> [<output>]]
+usage: tools/clip.sh [--help|-h] [--mp4] [--crop X,Y,W,H] <burst-directory> [<output>]
 
 Converts a completed gameplay burst to an animated WebP, <folder>.clip.webp beside its source
 folder, the format of a clip kept as evidence (at most 1 MB; a bigger one is written with a
-warning). With no burst directory, converts every pending burst recursively.
+warning). tools/game.sh burst writes the folder.
 
   --crop X,Y,W,H   keep this part of every frame, in source pixels (not with --mp4)
   --mp4            write an MP4 instead, to watch; it needs ffmpeg
 
-  tools/clip.sh
   tools/clip.sh <burst-directory>
   tools/clip.sh --crop 320,180,640,360 <burst-directory> door.clip.webp
 EOF
@@ -61,6 +59,7 @@ for arg in "$@"; do
 done
 [[ -z "$want_crop" ]] || reject "--crop is missing its X,Y,W,H"
 [[ -z "$mp4" || -z "$crop" ]] || reject "--crop is for the WebP clip, not --mp4"
+[[ "$positional" -ge 1 ]] || reject "name a burst's folder"
 [[ "$positional" -le 2 ]] || reject "unexpected extra argument(s): $*"
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

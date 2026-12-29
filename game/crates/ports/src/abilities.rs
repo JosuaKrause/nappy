@@ -6,7 +6,7 @@
 //! **Most of this file is the business of `an-event` alone, and its author changes it without asking the keeper**: the
 //! abilities are modules of that crate, so [`Ability`], [`EventCore`], [`EventState`], [`Begin`], [`Aside`],
 //! [`AbilityAsk`], [`AbilityKind`] and the two fakes are how its modules speak with each other, and may move into it when
-//! it is begun. No other part is lent any of them, and `tools/game_contracts.py` takes none as an answer to another part.
+//! it is begun. No other part is lent any of them.
 //! **[`AroundAnEvent`] alone is shared**: the event manager puts it together and lends it, so a change of it is the
 //! keeper's.
 //!

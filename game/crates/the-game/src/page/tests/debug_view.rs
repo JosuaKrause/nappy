@@ -630,7 +630,7 @@ fn the_time_behind_the_steps_is_the_pictures() {
 fn walked_as(channel: &'static str, query: &str) -> (Page, Desk) {
     let (mut page, desk) = walked("day=5");
     let build = BuildInfo { channel, ..BUILD };
-    let config = run_config_of_the_page(query, &build, true);
+    let config = run_config_of_the_page(query, &build);
     page.debug = DebugView::new(&config, &build, names_the_readout(query));
     let begun = std::mem::take(&mut page.stage);
     if let Some(Stage::Walked(play)) = &begun {

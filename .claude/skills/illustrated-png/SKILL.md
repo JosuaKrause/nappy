@@ -102,7 +102,7 @@ every color of brick.
   opaque and functional markings retain their joins. Verify outlines, transparent gaps and
   internal placement visually as well as checking canvas registration.
 - **A new or changed picture is not in the game until the pages are rebaked**, and every command
-  that builds the page does that for you (`tools/game.sh page`, `serve`, `shot`, `burst`): `tools/bake-atlases.sh --without-godot` compares a hash per source
+  that builds the page does that for you (`tools/game.sh page`, `serve`, `shot`, `burst`): `tools/bake-atlases.sh` compares a hash per source
   and bakes when one moved or when a PNG has newly appeared beside an SVG it baked from, which
   is what installing a transfer for an existing picture is. A new picture also needs a line in
   `assets/atlases/membership.json` naming the group it belongs on, in `members` if both bakes draw

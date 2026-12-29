@@ -15,10 +15,10 @@ Search the records (`tools/decisions.sh <noun>`) before designing anything. No t
 Each entry is one git branch, squash-merged to `main` through its pull request. An item somebody
 is mid-way through says so in its own text.
 
-**An entry that names a file under `src/` was written for the old game and is built in the one in Rust**: what it asks for
+**An entry that names a file under src/ was written for the old game and is built in the one in Rust**: what it asks for
 stands, and `game/parts-of-the-old-game.tsv` says which crate answers for which old script (`game/suites.tsv` for a suite of
-`tests/`). **An entry, or one item of it, that is only about the old game's suites, probes, tools or engine is not built**: it
-closes as that code goes (leafy-quail), unless the new game has the same.
+tests/). **An entry, or one item of it, that is only about the old game's suites, probes, tools or engine is not built**: it
+is closed by leafy-quail (its item the-entries-about-the-old-games-tools), unless the new game has the same.
 
 ---
 

@@ -470,7 +470,7 @@ STONE_PARTS = tuple(  # the stone of the public buildings' fronts, each whole an
 )
 
 # The events' vehicles at real size: each model's own scripts, and one script of the record that lays what they wrote
-# out under the game's names. `VehicleKit` (`src/events/data/vehicle_kit.gd`) is the game's table of them.
+# out under the game's names. `VehicleKit` (`game/crates/rows/src/vehicle_kit.rs`) is the game's table of them.
 REAL_SIZE = "golden-pelican-the-vehicles-pictures-at-real-size-2026-12-23"
 UNMARKED_VAN = "brisk-toad-unmarked-van-real-size-2026-12-21"
 ARMY_TRUCK = "brisk-toad-army-truck-real-size-2026-12-21"
@@ -1062,7 +1062,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-boarded-doors", [f"{name}_boarded" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-carved", CARVED, "house-fronts"),
             Take("fronts-carved/places_carved.json", "house-fronts"),
-            # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
+            # Where each part stands, from its model: what the tests of `rows::city_kit` hold the game's table to.
             Take("fronts-places/places.json", "house-fronts"),
             *_named("fronts-stone", STONE_PARTS, "house-fronts"),
             Take("fronts-stone/places_stone.json", "house-fronts"),
@@ -1177,7 +1177,7 @@ FAMILIES: tuple[Family, ...] = (
                 ("numpy==2.3.5",),
             ),
         ),
-        # Where each loop lies on what burns: what `tests/test_kit_fire.gd` holds the game's table to.
+        # Where each loop lies on what burns: what the tests of `rows::kit_fire` hold the game's table to.
         (
             *(Take(f"{made}/*.png", "front-fire") for made in ("front-fire", "front-fire-stone")),
             Take("front-fire/places.json", "front-fire"),

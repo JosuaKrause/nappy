@@ -35,7 +35,7 @@ fn of_the_old_game(text: &str) -> Browser {
 
 /// The released page at its own address, up to its title.
 fn visit(browser: &Browser) -> (Page, Desk) {
-    let (mut page, mut desk) = Desk::open_switched(browser.clone(), "");
+    let (mut page, mut desk) = Desk::open_released(browser.clone(), "");
     to_the_title(&mut page, &mut desk);
     desk.show(&mut page, 1, 0.0, &[]);
     (page, desk)
@@ -123,41 +123,20 @@ fn a_browser_with_no_old_save_to_read_begins_a_new_run() {
     }
 }
 
-/// The compiler asks this of every build, so that no published page takes an old run over while the trial's names hold.
-#[test]
-fn a_published_page_is_built_only_once_the_switch_is_turned() {
-    let release = Some(BuildInfo::RELEASE);
-    let candidate = Some(BuildInfo::RELEASE_CANDIDATE);
-    for (channel, before, after) in [
-        (release, false, true),
-        (candidate, false, true),
-        (None, true, true),
-    ] {
-        assert_eq!(may_be_built(channel, false), before, "{channel:?}");
-        assert_eq!(may_be_built(channel, true), after, "{channel:?}");
-    }
-}
-
-/// Each address looks at the old game of its own channel, before the switch as after it, and keeps its run apart.
+/// Each address looks at the old game of its own channel, and keeps its run apart.
 #[test]
 fn the_candidates_page_goes_on_with_the_candidates_run() {
-    for (has_taken_over, kept_as) in [
-        (false, "nappy-rust-trial/save-rc"),
-        (true, "nappy-game/save-rc"),
-    ] {
-        let browser = of_the_old_game(HARD_LAST_NERVE);
-        let mut files = browser.old_game.borrow_mut();
-        files.insert("save-rc.json".to_owned(), between_days());
-        drop(files);
-        let channel = BuildInfo::RELEASE_CANDIDATE;
-        let (mut page, mut desk) =
-            Desk::open_published(browser.clone(), "", channel, has_taken_over);
-        to_the_title(&mut page, &mut desk);
-        assert_eq!(desk.asked_for, ["save-rc.json"]);
-        assert_eq!(stands(&page), (5, ALL));
-        walks_out(&mut page, &mut desk);
-        assert!(browser.kept.borrow().contains_key(kept_as));
-    }
+    let browser = of_the_old_game(HARD_LAST_NERVE);
+    let mut files = browser.old_game.borrow_mut();
+    files.insert("save-rc.json".to_owned(), between_days());
+    drop(files);
+    let channel = BuildInfo::RELEASE_CANDIDATE;
+    let (mut page, mut desk) = Desk::open_published(browser.clone(), "", channel);
+    to_the_title(&mut page, &mut desk);
+    assert_eq!(desk.asked_for, ["save-rc.json"]);
+    assert_eq!(stands(&page), (5, ALL));
+    walks_out(&mut page, &mut desk);
+    assert!(browser.kept.borrow().contains_key("nappy-game/save-rc"));
 }
 
 /// Played on in the old game, which stays on the site: the run is taken up where it stands there, until she has walked
@@ -200,7 +179,7 @@ fn a_browser_that_does_not_hand_over_the_old_game_begins_a_new_run() {
     for old_database in [OldDatabase::Refuses, OldDatabase::NeverAnswers] {
         let mut browser = of_the_old_game(&between_days());
         browser.old_database = old_database;
-        let (mut page, mut desk) = Desk::open_switched(browser.clone(), "");
+        let (mut page, mut desk) = Desk::open_released(browser.clone(), "");
         let mut pictures = 0;
         while matches!(page.stage, Some(Stage::Told | Stage::Asking(..))) {
             assert!(pictures < 60, "it waits for ever");
@@ -224,7 +203,7 @@ fn a_slow_device_waits_no_longer_for_a_browser_that_does_not_answer() {
     for (seconds, still_waits, gives_up) in [(0.8, 5, 8), (60.0, 3, 8)] {
         let mut browser = of_the_old_game(&between_days());
         browser.old_database = OldDatabase::NeverAnswers;
-        let (mut page, mut desk) = Desk::open_switched(browser, "");
+        let (mut page, mut desk) = Desk::open_released(browser, "");
         let is_asking = |page: &Page| matches!(page.stage, Some(Stage::Asking(..)));
         // The first asks.
         for _ in 0..=still_waits {
@@ -265,7 +244,7 @@ fn a_run_of_this_page_goes_before_the_old_one() {
 #[test]
 fn a_fault_told_while_the_old_save_is_fetched_costs_no_nerve() {
     let browser = of_the_old_game(DAY_UNDER_WAY);
-    let (mut page, mut desk) = Desk::open_switched(browser, "");
+    let (mut page, mut desk) = Desk::open_released(browser, "");
     desk.fault = Some(Fault {
         what: "it broke".to_owned(),
         place: String::new(),

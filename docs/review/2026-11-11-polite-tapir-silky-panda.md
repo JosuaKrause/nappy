@@ -1,7 +1,7 @@
 # polite-tapir — A sent car turns a corner and drives on · 2026-11-16
 
-Play a day from day 4 on the desktop build with the police patrol forced
-(`tools/run.sh --seed 4242 --day 8 --force police_patrol 6`), and walk along a street. When the
+Play a day from day 4 on, on the build of a checkout, with the police patrol forced
+(`tools/game.sh serve --open --seed 4242 --day 8 --force police_patrol 6`), and walk along a street. When the
 patrol car the director sends toward you has passed you, turn and walk after it. Do the same on day
 13 with the army truck of the convoy (`--day 13 --force military_convoy 6`): its screen-edge badge
 goes up, the truck comes toward you down the road and passes, and you walk after it. The truck

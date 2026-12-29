@@ -21,7 +21,7 @@
 # file; a branch still on the old single files is converted with tools/convert-queue-edits.py. On a clean result it runs `git diff --cached --check "$main_tip"` (the
 # staged result against main's tip as merged, so it judges only what the branch itself brings and a
 # whitespace error main already has never fails a branch), `./tools/lint.sh` and
-# `./tools/check.sh` (every one of the three has to pass), commits a message naming the three
+# `./tools/game.sh check` (every one of the three has to pass), commits a message naming the three
 # revisions and the resolution, and pushes to the branch's own remote — attempted first over
 # `origin`'s own configured transport (HTTPS too, under `run`'s own token, once `insteadOf`
 # rewrites the SSH form; the invoking user's own login, SSH typically, without `run`), falling back
@@ -64,7 +64,7 @@ scratch one under $TMPDIR), merges with --no-ff --no-commit, and aborts naming t
 conflict. On a clean result it runs `git diff --cached --check <main tip>` (the staged result
 against main's tip as merged, so only the branch's own changes are judged, never whitespace main
 already has), `./tools/lint.sh` and
-`./tools/check.sh`, commits a message naming the branch tip, main tip, merge base and the
+`./tools/game.sh check`, commits a message naming the branch tip, main tip, merge base and the
 resolution, and pushes it: first over origin's own configured transport (HTTPS with the bot's
 token under tools/agent-identity.py run, whatever origin uses -- SSH, say -- with your own login
 without it), then, if that is refused, once more over HTTPS through gh's credential helper, as the
@@ -85,7 +85,7 @@ would operate in is dirty; the branch's local tip is behind its own remote; the 
 old single-file docs/DECISIONS.md, TODO.md or REVIEW.md that main has as files (convert it with
 tools/convert-queue-edits.py; --dry-run refuses it too); the merge conflicts;
 or git diff --check against main's tip, ./tools/lint.sh or
-./tools/check.sh fails (the merge is aborted first).
+./tools/game.sh check fails (the merge is aborted first).
 
 UPDATE_PR_CLAUDE=1 appends "Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
 to the commit message; unset by default, since a human running this should not sign as Claude.
@@ -317,7 +317,7 @@ run_check() {
 # brings (plus any resolution), so whitespace main already carries is not blamed on the branch.
 run_check "git diff --cached --check $main_tip" git diff --cached --check "$main_tip"
 run_check "./tools/lint.sh" ./tools/lint.sh
-run_check "./tools/check.sh" ./tools/check.sh
+run_check "./tools/game.sh check" ./tools/game.sh check
 
 # ---- commit, naming the three revisions -----------------------------------
 commit_msg="Merge $remote/main (${main_tip:0:8}) into $branch (was ${branch_tip:0:8}, base ${merge_base:0:8}).
