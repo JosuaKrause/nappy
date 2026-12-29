@@ -971,6 +971,26 @@ else
     cat "$work_dir/exact.log" "$work_dir/exact-args" >&2
     failures=$(( failures + 1 ))
 fi
+# A time of --exact stands half a frame past the one asked for, or the sum of the frames decides which step hears it.
+checks=$(( checks + 1 ))
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png --exact "$work_dir/exact.png" 1 --walk 2s3e --press pause 1 \
+    --press key:r 1.5 >"$work_dir/exact.log" 2>&1
+exact_times="$(tr '\n' ' ' < "$work_dir/exact-args")"
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png --exact "$work_dir/exact.png" 1 --walk 2s3e --smooth-walk \
+    >>"$work_dir/exact.log" 2>&1
+exact_smooth="$(tr '\n' ' ' < "$work_dir/exact-args")"
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png "$work_dir/exact.png" 1 --walk 2s3e --press pause 1 \
+    >>"$work_dir/exact.log" 2>&1
+if [[ "$exact_times" == *" --after 1.008333 --walk 2.008333s3e --press pause 1.008333 --press key:r 1.508333 " ]] \
+        && [[ "$exact_smooth" == *" --after 1.008333 --walk 2s3e --smooth-walk " ]] \
+        && tr '\n' ' ' < "$work_dir/exact-args" | grep -q -e ' --after 1 --walk 2s3e --press pause 1 $'; then
+    echo "ok   shot.sh --exact hands each time on half a frame later, and only then"
+else
+    echo "FAIL shot.sh --exact and its times" >&2
+    printf '%s\n' "$exact_times" "$exact_smooth" >&2
+    cat "$work_dir/exact.log" "$work_dir/exact-args" >&2
+    failures=$(( failures + 1 ))
+fi
 for diagnostic in 'ERROR: denied' 'SCRIPT ERROR: failed' 'Parse Error: invalid'; do
     for action_path in action capture; do
         checks=$((checks + 1))

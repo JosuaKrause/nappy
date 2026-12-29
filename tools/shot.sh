@@ -40,7 +40,7 @@ PNG, for where the pixels are compared (the file name ends .webp, or .png with -
 RESOLUTION defaults to 1280x720. seconds-to-wait defaults to 1.5.
 --exact has every frame count a sixtieth of a second of the game, however long it takes to draw, so the
 picture is of the same step on any machine: \`tools/game.sh shot\` at the same seconds and flags is the new
-game's picture of the same moment. The run still ends 15 s after seconds-to-wait on the wall clock.
+game's picture of the same moment, and --walk and --press are heard in the same step there. The run still ends 15 s after seconds-to-wait on the wall clock.
 Anything after that is forwarded to the game as a dev flag -- gated behind a debug build -- so
 --seed, --day, --spawn, --walk and the rest all work here too. See README.md's "Dev flags"
 section for what each one means; the shapes below are read live out of src/dev/dev_flags.gd's
@@ -205,6 +205,28 @@ fi
 # wall-clock timer (`RunConfig.rig_quit_seconds()`, `RigLock._process()`) is the inner half, and this
 # is what fires if that one somehow does not.
 KILL_AFTER="$(rig_kill_after_seconds --after "$SECONDS_TO_WAIT" "$@")"
+
+# The game's rig adds the frames' sixtieths up and acts on the first frame at or past a time. For a time that is a whole
+# number of frames the sum falls to one side or the other of it: 1 s is frame 60, a step early, and 2 s frame 121. So
+# with --exact every time is handed on half a frame later, and it is always the frame after it, whose step is the one in
+# which the new game hears the same words. A smoothed walk goes by the game's own steps and needs none of it.
+half_a_frame_later() {
+    awk -v at="$1" 'BEGIN { printf "%.6f", at + 1 / 120 }'
+}
+if [[ ${#EXACT[@]} -gt 0 ]]; then
+    SECONDS_TO_WAIT="$(half_a_frame_later "$SECONDS_TO_WAIT")"
+    words=("$@")
+    for ((at = 0; at < ${#words[@]}; at++)); do
+        case "${words[at]}" in
+            --press) words[at + 2]="$(half_a_frame_later "${words[at + 2]}")" ;;
+            # Each leg begins where the one before it ends, so the first one's half frame moves them all.
+            --walk) if [[ " $* " != *" --smooth-walk "* && "${words[at + 1]}" =~ ^([0-9.]+)(.+)$ ]]; then
+                    words[at + 1]="$(half_a_frame_later "${BASH_REMATCH[1]}")${BASH_REMATCH[2]}"
+                fi ;;
+        esac
+    done
+    set -- ${words[@]+"${words[@]}"}
+fi
 rm -f "$OUT"
 # M198: macOS still makes Godot the active app once its own startup calls
 # activateIgnoringOtherApps: -- nothing launch-side can gate that call (see lib_dev_flags.sh's own
