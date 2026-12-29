@@ -927,6 +927,25 @@ pub trait Store {
     fn delete(&mut self, key: &str);
 }
 
+/// Where a new run's seed comes from, the one thing of a game that no seed says. Implemented by the shell, by the
+/// browser's own chance; the same number each time in a test, so that nothing that is compared depends on it.
+pub trait Chance {
+    /// A number of 32 bits, each as likely as another, as the old game drew its seeds.
+    fn draw(&mut self) -> u32;
+}
+
+/// A chance that always comes to the same.
+#[derive(Clone, Debug, Default)]
+pub struct FakeChance {
+    pub comes_to: u32,
+}
+
+impl Chance for FakeChance {
+    fn draw(&mut self) -> u32 {
+        self.comes_to
+    }
+}
+
 /// The page's own counts and pictures. Implemented by the shell; nothing it does or fails to do reaches the game.
 pub trait Page {
     /// Sends a count by its name.

@@ -67,6 +67,32 @@ fn every_row_keeps_its_contracts() {
     }
 }
 
+/// An event is put in the world as she comes within the streaming's radius of it, so a field wider than that radius
+/// would be dropped on her from inside its own edge.
+#[test]
+fn the_streaming_puts_a_row_in_the_world_before_she_is_inside_its_field() {
+    let rows = catalogue();
+    let timing = rows.charger_timing();
+    let mut widest = 0.0;
+    for row in every(&rows).iter().chain(rows.all()) {
+        for level in 0..=EventCatalogue::heat_levels() {
+            for day in 1..=tuning::RUN_LENGTH_DAYS {
+                let as_it_stands = row.for_day(day).at_heat(level, &timing);
+                let heard = as_it_stands.heard_within();
+                assert!(
+                    heard < tuning::EVENT_STREAM_RADIUS,
+                    "{} on day {day} at heat {level} is heard {heard} px off",
+                    row.id()
+                );
+                if heard > widest {
+                    widest = heard;
+                }
+            }
+        }
+    }
+    assert!(widest > 0.0, "there were fields to ask");
+}
+
 #[test]
 fn a_scripted_row_comes_no_earlier_than_its_act() {
     let rows = catalogue();

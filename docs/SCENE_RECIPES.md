@@ -76,8 +76,8 @@ meets on her route, by the director's own rules from a bag the recipe rigs
 (`the-event-manager`'s queue): `marbles` fills the ordinary bag, `pre_bag` is drawn from
 first, `owed` is how many events her route is owed (both bags' marbles by default) and
 `first_after` the seconds of walking before the first is due (the ordinary 11–26s roll by
-default). Every marble names a row the director sites that day (`AHEAD_OF_PLAYER` or
-`TOWARD_PLAYER`, or a row it sends ahead of her, `EventDef::is_sent_ahead()`: the dog walker, the
+default). Every marble names a row the director sites that day (`SpawnMode::AheadOfPlayer` or
+`SpawnMode::TowardPlayer`, or a row it sends ahead of her, `EventDef::is_sent_ahead()`: the dog walker, the
 police patrol and the military convoy, each sent as the director sends it); the pacing after the first, where each is sited, the region doors' clear ground,
 a row's `max_per_day` over the ordinary bag's rows and a rig a task asks for later are all the
 game's own. A route bag also switches on the rest of what the director does while she walks, as in
@@ -323,7 +323,7 @@ or where somebody waits on ground it leaves out.
 | `task-09-crossing.json` | 9, the crossing | 6 tiles west of the mark, on the street, the mark unread | the named district door's gatehouse, 540–900px from the mark (899px), a door on the main road; done by crossing the door |
 | `task-10-neighbor.json` | 10, warning the neighbor | 6 tiles east of the mark on the street above it, the mark unread | the neighbor, 400px or more from where she reads the mark (about 450px from it), walking home |
 | `task-11-mast.json` | 11, silencing a mast | 6 tiles west of the mark, on the street, the mark unread | a mast put up for the task, 540–836px from the mark |
-| `task-11-two-masts.json` | 11, silencing a mast, with two masts answering | 6 tiles west of the mark, on the street, the mark unread | two authored masts, `south` (270px east of the mark, on the street her walk later goes up) and `north` (on the sidewalk her walk ends on, near the day's own generated mast and inside the 900px round her start where events are live, `Tuning.EVENT_STREAM_RADIUS`): the red arrow starts on `south` and moves to `north` once her walk up the street beyond passes the point where `north` is the nearer on foot |
+| `task-11-two-masts.json` | 11, silencing a mast, with two masts answering | 6 tiles west of the mark, on the street, the mark unread | two authored masts, `south` (270px east of the mark, on the street her walk later goes up) and `north` (on the sidewalk her walk ends on, near the day's own generated mast and inside the 900px round her start where events are live, `tuning::EVENT_STREAM_RADIUS`): the red arrow starts on `south` and moves to `north` once her walk up the street beyond passes the point where `north` is the nearer on foot |
 | `task-12-swing.json` | 12, the swing | 6 tiles east of the mark on the street below it, the mark unread | the swing's base, 540–868px from the mark |
 | `task-13-roadblock.json` | 13, into a roadblock's band | 6 tiles west of the mark, on the street, the mark unread | an authored roadblock, standing as one the day placed on the street above hers, off her route, 540–868px from the mark (713px), with the arrow on it; she walks west along her street, up the side street and west into its band |
 | `task-14-last-night.json` | 14, the station's front door | on the sidewalk west of it | the door on the facade, 768–832px out |

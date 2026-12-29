@@ -41,12 +41,15 @@ The server sees the browser's user agent and derives a country from the address,
 does. GoatCounter sets no cookie and stores nothing on the device, which is why the page shows no
 consent banner, and a visitor is never followed across days or sites. **A page carrying
 `?debug=1` loads none of it**, so neither its visit nor anything played on it is counted
-(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does the release candidate**, the
-build of `main` served at `/rc/` beside the release at the root
-(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` exports it with
-`CHANNEL=rc`, which takes the `count.js` script off its page, so not even its visit is counted, and
-bakes the channel into the build, so the game's own gate refuses its events as well (below) and the
-candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
+(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does a build made with the channel
+`rc`**: the build of `main` served at `/rc/` beside the release at the root, and the old game in Godot
+served at `/old/` (`.claude/skills/committing/references/releasing.md`). The deploy hands the channel
+to the action that builds each. In the game in Godot `tools/export-web.sh` takes `CHANNEL=rc`, which
+takes the `count.js` script off its page, so not even its visit is counted, and bakes the channel into
+the build, so the game's own gate refuses its events as well (below) and that build served anywhere
+counts nothing. The page of the game in Rust is told the channel as `NAPPY_CHANNEL`, and its gate
+(`game/crates/saves-and-counts/src/gate.rs`) sends nothing on a release candidate.
+`count.js` itself ignores `localhost`,
 private network addresses, `file:`, a page inside a frame, a prerendered page and a browser that
 has opted out through GoatCounter's own `#toggle-goatcounter` (`skipgc` in its local storage), and
 flags a browser driven by WebDriver as a bot, which GoatCounter does not count, so
@@ -355,7 +358,7 @@ through `GoatCounterPlatform.is_on_the_web()`), it is not a debug build
 channel is not the release candidate's (`GoatCounterPlatform.build_channel()`, in the game
 `BuildInfo.exported_channel()`, the channel the export baked, read by
 `BuildInfo.is_the_release_candidate()`: exactly
-`rc`, which the deploy's export of `main` for `/rc/` bakes), the page was not asked for `?debug=1`
+`rc`, which the deploy bakes into the old game it serves at `/old/`), the page was not asked for `?debug=1`
 (`RunConfig.asks_for_the_readout()`, from the run's configuration `main` hands the counter at
 boot — nothing is sent before then), and `window.goatcounter.count` actually exists as a callable —
 `count.js` can fail to load or be blocked by the visitor's own browser, and `?debug=1` already
@@ -373,6 +376,42 @@ platform of the page it stands for, and reads the script each event sends, or th
 never reached it. A missing or failing
 `window.goatcounter` never raises or prints an engine error: the existence check comes first, and
 the call itself sits inside the page's own `try`/`catch`.
+
+**The new game's page (`game/`) counts on the same site, with the same names and paths**, so the numbers go on in one
+line: `VisitCounter` in `saves-and-counts` sends every name above with the same fields, and its own suite holds the
+names to the old game's answers. What differs is where it is switched on and one thing it adds:
+
+- **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`).
+  The release candidate's page and one built with no channel load nothing, so neither their visit nor anything played
+  on them is counted.
+- **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
+  build, which every page is that is not published.
+- **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
+  names:
+
+| Count | When |
+|---|---|
+| `nappy-fault-<crate>-<file>-<line>` | A panic, named by where it stopped in the source and by nothing of the machine that built the page |
+| `nappy-fault-trap` | The game stops with no panic |
+| `nappy-fault-surface` | The browser takes the drawing surface away and does not give it back, which no place in the source is to blame for by name |
+
+- **So is what goes wrong with what the browser keeps**, each once for as long as the page is open. The game goes on, with
+  a new run where no run could be read:
+
+| Count | When |
+|---|---|
+| `nappy-fault-save-not-kept` | The browser did not keep a write or a deletion of the save, which the save's symbol shows too |
+| `nappy-fault-save-broken` | The page's own save is there and is no save |
+| `nappy-fault-old-save-did-not-come` | The page looked for a run of the old game's and the browser did not say whether there is one: it has no database for the page, one of another shape, or gave no answer within five seconds |
+| `nappy-fault-old-save-broken` | The old game's file is there and is no save |
+
+  No old game in the browser is no fault, nor is a save of another format, which the old game drops without a word too.
+
+**No fault is counted for a page that did not load, and its visit is**: `count.js` counts the visit on load, whatever
+the program does after, so a visit is no sign that the game loaded. A panic and a lost surface are counted once the
+game's first picture was asked for, and a trap once the program's start has returned, so a browser without WebGL, a
+program that never ran and a surface lost before that picture count no fault.
 
 ## Where the logs are
 
@@ -503,8 +542,8 @@ decision. A sentence elsewhere in this document about one of these is about the 
 - **Two kinds of line are its own, `page` and `fault`** (their rows stand under "The entry kinds"): what the page alone
   knows, and what the old game printed as an engine error or warning and played on after.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
-- **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
-  `?telemetry=1` is asked of it only from then on.
+- **The release candidate's page, and one built with no channel, logs without being asked**, since it is there to be
+  tried, and its link "Save the log" hands the log over as a file. The release's page logs nobody.
 
 The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
 
@@ -1172,8 +1211,9 @@ plans the saved day, and the file does not say so.
 A start that builds no city (an escape resumed in its building) shows the second figure alone. The
 figures are the first start's of a page: a reload of the game's scene reads no clock.
 
-The new game's page has no title yet, so its line stands from the first picture she could walk from until her
-first step, and one who walks at once does not see it.
+The new game's title stands before all pictures of the day are there, and they come behind it. Its second
+figure is the first picture from which nothing is waited for any more, all that can show up on the day being
+there; its line comes with that picture, and one who presses before it does not see it.
 
 The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
 the download (the bytes the page, the engine and the game's file came as, the seconds until the last
@@ -1341,6 +1381,10 @@ for an MP4 to watch), without deleting their PNGs.
 The scan skips active captures and existing videos; ended partial sequences with frames are
 eligible too. Pass a burst folder to select one sequence. If there is nothing to convert, the
 command reports that and succeeds.
+
+**A burst of the new game is `tools/game.sh burst FOLDER [seconds]`**, with `--rate` and `--from`. It writes the same files, and
+`burst.json` names beside each picture's `elapsed_seconds` the `step` of the game it shows. The page is stepped and not
+timed (`game/README.md`), so the times are exact and no picture is late.
 
 ## The debug view
 

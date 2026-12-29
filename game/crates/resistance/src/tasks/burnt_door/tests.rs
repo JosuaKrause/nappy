@@ -32,6 +32,7 @@ fn place(stage: &mut Stage) -> Option<OnOffer> {
             chance: &mut Random::new(7),
             ways: &mut Ways::default(),
             pursuers: &mut Pursuers::default(),
+            scene: &mut crate::tasks::pinned::OfAScene::default(),
             day: 8,
         };
         BurntDoor.place(step.expect("day 8 has a task"), Vec2::ZERO, &mut lent)

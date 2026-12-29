@@ -32,9 +32,9 @@ reached the code is a diff nobody can review.
 
 ## Acts
 
-A run is 14 days, split into four acts. The act determines the colour cast, the ambient
-audio bed, and which events are eligible (a scripted row carries its act, and a test
-asserts no scripted row from a later act fires on an earlier day).
+A run is 14 days, split into four acts. The act determines the colour cast and which events
+are eligible (a scripted row carries its act, and a test asserts no scripted row from a later
+act fires on an earlier day). The game has no sound yet, so no act has one of its own.
 
 The colour cast is the quietest part of the telling: the same corner, four times, getting
 colder. Warm afternoon → drained → cold and overcast → smoke.
@@ -74,8 +74,8 @@ is announced and the day gets shorter.
 The building that burned on day 3 is still there, burnt, never repaired. Same building,
 every day, for the rest of the run.
 
-**Day 6, the day of the curfew:** the first `resistance_contact` appears in an alley. No prompt,
-no quest marker beyond a chalk mark on the ground that the player may or may not notice, and it is
+**Day 6, the day of the curfew:** the first chalk mark appears in an alley. No prompt and no quest
+marker beyond the mark on the ground itself, which the player may or may not notice, and it is
 guarded from this first appearance on — see "Risk" below.
 
 ### Act III — "Vans" (days 8–11)

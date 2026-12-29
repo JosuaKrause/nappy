@@ -58,7 +58,7 @@ pub struct City {
 }
 
 /// What the maker asks of a half-made city, by the parts that know it.
-struct Checks;
+pub struct Checks;
 
 impl CityChecks for Checks {
     fn runs_routes(&self, city: CityNow<'_>) -> RouteTree {
@@ -71,6 +71,18 @@ impl CityChecks for Checks {
     fn assign_regions(&self, city: &mut CityDraft, draws: &mut Random) {
         closures_and_regions::assign_regions(city, draws);
     }
+}
+
+/// What the roofs throw on the ground and on each other.
+pub(crate) fn shades_of(houses: &Houses, map: &CityMap, made: &Made) -> HousesShade {
+    let has_ground = |tile: Cell| !map.is_void(tile);
+    HousesShade::of(
+        &houses.lots_in_the_light(),
+        &houses.roofs(),
+        &made.outlines,
+        map.grid(),
+        has_ground,
+    )
 }
 
 impl City {
@@ -119,14 +131,7 @@ impl City {
         let whole = Rc::new(map.whole_city());
         let houses = Houses::put_up(&map, &whole, Rc::clone(&made.sizes), &mut windows)
             .map_err(|why| format!("the houses of the scene: {}", why.join("; ")))?;
-        let has_ground = |tile: Cell| !map.is_void(tile);
-        let shades = HousesShade::of(
-            &houses.lots_in_the_light(),
-            &houses.roofs(),
-            &made.outlines,
-            map.grid(),
-            has_ground,
-        );
+        let shades = shades_of(&houses, &map, made);
         let signals = TrafficSignals::new(&map);
         // The old game asks about its city as the generator painted it for the first day. The tiles here are laid so
         // already, but a new `Today` names no calm area until it has read the blocks' plans, and a mast kept out of none

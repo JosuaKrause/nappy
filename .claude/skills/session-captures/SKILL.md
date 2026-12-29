@@ -57,7 +57,7 @@ tools/shot.sh /private/tmp/nappy-shot.webp 4 --seed 4242 --spawn arterial --walk
 ```
 
 A still of the new game in Rust is `tools/game.sh shot /private/tmp/nappy-shot.webp 4 --seed 4242 --walk 2s3e`,
-from a headless Chrome, so it opens no window; it writes the same format and takes no burst.
+from a headless Chrome, so it opens no window and writes the same format. `tools/game.sh burst` takes a burst of it.
 
 New evidence goes in `docs/evidence/<words>-<slug>-<date>/`, a folder named for the queue entry or
 the playtest it belongs to (polite-sparrow). `<words>` are the two words of the queue entry
@@ -150,7 +150,8 @@ bouncy-bunny).
 
 ## Animation sequences
 
-Motion is a burst. What it writes and how `tools/clip.sh` converts it to a clip is in
+Motion is a burst: `--press snapshot_burst` of the old game, `tools/game.sh burst` of the new one, whose pictures are of
+exact steps. What it writes and how `tools/clip.sh` converts it to a clip is in
 `docs/TELEMETRY.md`, "Animation bursts". Judge speed from `burst.json`'s frame times, never the
 12fps target; capture and encode overhead is not an animation defect.
 

@@ -42,7 +42,10 @@ https://github.com/user-attachments/assets/778c4d35-5c7c-4d10-92aa-fccd4c434c10
 
 ## Running
 
-To play, there is nothing to install: [open it in a browser](https://nappy.josuakrause.com/).
+To play, there is nothing to install: [open it in a browser](https://nappy.josuakrause.com/). That address
+plays the release `tools/root-release.txt` names, [/rc/](https://nappy.josuakrause.com/rc/) beside it the build of
+`main`, and [/old/](https://nappy.josuakrause.com/old/) the game as it was built with Godot. While the release
+named is a Godot one, that is what plays at the address itself, and the game in Rust plays at `/rc/`.
 
 To build it and run it on your own machine (Linux x86_64 or a Mac) you need git,
 [uv](https://docs.astral.sh/uv/) and [Node](https://nodejs.org/):
@@ -93,18 +96,20 @@ See `docs/MECHANICS.md`, "Saving and resuming".
 
 ## Dev flags
 
-The flags go after `tools/game.sh serve` or `tools/game.sh shot`, which turn them into the words of
+The flags go after `tools/game.sh serve`, `shot` or `burst`, which turn them into the words of
 the page's address; the words themselves are taken too (`"day=6&seed=4711"`). A flag that is
 unknown, lacks its value or has a value of another form is refused before anything is built. The
-list of flags is one table in `game/crates/rows/src/dev_flags.rs`, which both commands read, and
-`--help` on either prints what they take. A release build answers to no flag from its address but
+list of flags is one table in `game/crates/rows/src/dev_flags.rs`, which the three commands read, and
+`--help` on any of them prints what it takes. A release build answers to no flag from its address but
 those marked below, behind `?debug=1`.
 
 `tools/game.sh shot OUT.webp [seconds]` keeps one still from a headless Chrome, `seconds` of the
-game after she can walk, at 1280x720 or at `RESOLUTION=WxH`; it needs Chrome and Node 22 or later.
-It alone takes `--walk north|south|east|west|<script>`, which moves her for the still: `2s3e` is two
-seconds south then three east, `1.5p` stands, a capital letter such as `2S` runs, and `3@45@` is
-three seconds at a bearing, in eighths of a turn.
+game after she can walk, and `tools/game.sh burst FOLDER [seconds]` a row of pictures, which
+`tools/clip.sh` makes a clip of; both at 1280x720 or at `RESOLUTION=WxH`, both needing Chrome and Node
+22 or later, and both stepping the game rather than timing it, so the same words give the same pictures.
+They alone take `--press KEY SECONDS` and `--walk north|south|east|west|<script>`, which moves her:
+`2s3e` is two seconds south then three east, `1.5p` stands, a capital letter such as `2S` runs, and
+`3@45@` is three seconds at a bearing, in eighths of a turn.
 
 | Flag | Effect |
 | --- | --- |
@@ -134,16 +139,16 @@ three seconds at a bearing, in eighths of a turn.
 | `--invincible` | Nothing ends the day — crying and a hard fail leave it running, the clock never moves and the excitement meter never rises; a won day still ends normally. Marked on the HUD and in the run log so no capture from it reads as a real run (also reachable on a release web build's own `?debug=1&invincible=1`) |
 | `--no-focus-pause` | Turn off the pause the game otherwise opens when the window loses focus (also reachable on a debug build as `?nofocuspause=1`) |
 | `--no-save` | Neither read nor write the player's save. Any flag or word of the address already does this, so this is the one to reach for when no other is wanted (also reachable on a debug build as `?nosave=1`) |
-| `--spikes` | Turn on the run log's `spike` line — the one frame in a second that ran past twice the mean of the frames before it, its length and that mean in milliseconds, and what changed since the previous frame. Off by default, since it can be noisy on a slow machine; honoured only while a run is being traced. Also starts the `6` debug layer on at boot — the rolling bar graph of the last 240 frames' own lengths (`docs/TELEMETRY.md`, "The debug view") — independent of `4`, the readout's own key |
+| `--spikes` | Start with the `6` debug layer on, the rolling bar graph of the last 240 frames' own lengths (`docs/TELEMETRY.md`, "The debug view"), independent of `4`, the readout's own key. The run log holds no `spike` line of this game |
 | `--start-escape [stairwell:left\|stairwell:right\|lobby\|basement\|floor:1\|city]` | Start straight in the escape sequence instead of the title and a day: the building, optionally at one of its other five parts, or `city` for the second section on its own. A release web build takes `?debug=1&escape=1` (always the default start, her own floor) |
 | `--blackout` | Treat the city as sabotaged for the blackout alone: every lit window, traffic light, street lamp and loudspeaker mast goes off in one frame once she is `BLACKOUT_DISTANCE`, 512px, from the power station (at once, from a start that far away), on whatever day `--day` names. No task, ending or save sees a sabotage (also reachable on a release web build's own `?debug=1&blackout=1`) |
 | `--building-flash-gap S` | The least gap in seconds between two flashes of the escape building's windows, `0` (the default) for none, the building's own timing; `0.4` is the gap the city's flashes keep, so the two can be played side by side with `--start-escape`. Anything that is not a number of zero or more is ignored with a warning (also reachable on a release web build's own `?debug=1&buildingflashgap=S`) |
 | `--escape-bag A\|B\|C\|D\|E\|F\|G` | Which marble bag the escape's city is drawn from (`ESCAPE_BAGS` in `game/crates/rows/src/day_spec.rs`), to play the measured bags against each other: `E`, the default, holds 11 trucks, 8 explosions, 3 vans, 2 roadblocks and 1 empty marble, drawn about two and a half times over the escape, the trucks and vans owed to the event director and not a street's marble; `F` is the 36, 26, 3, 2 and 1 whose plan draws less than one bag; `G` is `E` with 2 vans and 1 roadblock (11, 8, 2, 1 and 1), which holds as many empty marbles as roadblocks; `D` is the 14, 12, 3, 2 and 1 empty marble the default was; `A` is the bag the escape shipped with (10, 8, 3, 2 and 9 empty); `B` the player's order with the freed marbles spread over the other rows (13, 11, 4, 3, 1); `C` the bag of `A` drawn twice a street. Anything else is ignored with a warning (also reachable on a release web build's own `?debug=1&escapebag=X`) |
-| `--title` | Open on the title screen even where it is skipped, as for a still from `shot` |
-| `--no-title` | Skip the title screen (`shot` does unless `--title` asks for it) |
+| `--title` | Open on the title screen even where it is skipped, as for a still from `shot` or `burst` |
+| `--no-title` | Skip the title screen (`shot` and `burst` do unless `--title` asks for it) |
 | `--no-telemetry` | Do not write a run log |
-| `--frame-trace` | Keep the time of every picture and the counters beside it; **Save the frames**, at the top of the page, saves them as JSON. Independent of the log and debug layers; see `docs/TELEMETRY.md`, "Raw frame traces" |
-| `--frame-record` | Keep every picture's time by system for the last few minutes of play, slow ones marked, and put the last slow one's three largest costs on the readout; **Save the frames**, at the top of the page, saves the record (also reachable on a release web build's own `?debug=1&framerecord=1`). See `docs/TELEMETRY.md`, "Per-system frame records" |
+| `--frame-trace` | Keep the time of every picture and the counters beside it; **Save the frames**, a link in the page's bottom left corner, saves them as JSON. Independent of the log and debug layers; see `docs/TELEMETRY.md`, "Raw frame traces" |
+| `--frame-record` | Keep every picture's time by system for the last few minutes of play, slow ones marked, and put the last slow one's three largest costs on the readout; **Save the frames**, a link in the page's bottom left corner, saves the record (also reachable on a release web build's own `?debug=1&framerecord=1`). See `docs/TELEMETRY.md`, "Per-system frame records" |
 | `--step-rate S U` | How many times as quickly the parent steps as their own legs ask, walking with the stroller: `S` going sideways and `U` going up and down the screen, each from 0.25 to 4 (also reachable on a release web build's own `?debug=1&steprate=S,U`). `1 1` is the game as it ships: about 1.9 steps of each foot a second at a full walk, at which a foot going sideways stays where it is put down, and going up and down slides. `1 1.5` steps half as quickly again up and down. Only the drawing: nobody goes faster or slower, and running and carrying the baby are left as they are |
 | `--player-view` | Draw the frame a player would see — the release build's own HUD — with the developer readout off unless `--debug` also asks for it; the debug layers, route lines and frame graph already default off. |
 | `--parent mother\|father` | Force which parent's presentation the run shows, instead of the roll the run would otherwise make from its seed — an unrecognised word is refused with a warning and treated as not given, so a shot of the wrong parent never passes as silently the right one |
@@ -151,12 +156,12 @@ three seconds at a bearing, in eighths of a turn.
 | `--nerves N` | Begin the fresh run with `N` nerves (1 to 5) instead of five, so the first loss reaches what the last nerve does: a normal run back at its checkpoint, a hard run at its bad ending. Anything else is refused with a warning and treated as not given |
 | `--tasks N` | Begin the fresh run with `N` tasks of the resistance counted (0 to 8), so a late day can be looked at with any count. Five or more also offers the last night's sabotage, since that reads the same number. A lost day keeps the count, but a run whose last nerve sends it back before it has reached a checkpoint starts again with none. Anything else is refused with a warning and treated as not given |
 
-The game does not act on these flags of the table yet, and both commands refuse them: `--spawn`,
+The game does not act on these flags of the table yet, and the commands refuse them: `--spawn`,
 `--follow`, `--route`, `--overview`, `--zoom`, `--zoom-out`, `--ending`, `--reloaded`,
 `--ground-mode`, `--polygon-shadows`, `--web`, `--screenshot`, `--after`, `--smooth-walk`, `--flee`,
-`--press`, `--tap`, `--quit-when-still`, `--caption`, `--title-card`, `--recipe`, `--recipe-mode`,
-`--recipe-validate`, `--recipe-manifest` and `--recipe-draft`; `serve` refuses `--walk` too. There
-is no recording of a walk as a video. Staged scenes are played by `tools/game.sh scenes`, see
+`--tap`, `--quit-when-still`, `--caption`, `--title-card`, `--recipe`, `--recipe-mode`,
+`--recipe-validate`, `--recipe-manifest` and `--recipe-draft`; `serve` refuses `--walk` and `--press`
+too. There is no recording of a walk as a video. Staged scenes are played by `tools/game.sh scenes`, see
 [Scene recipes](docs/SCENE_RECIPES.md).
 
 A web page opened with `?starttimes=1` shows the seconds from the page's opening until its city
@@ -166,8 +171,9 @@ stood and until she could walk, with a button that saves them; it needs no `?deb
 ## Run logs
 
 A run log is a plain-text trace of what happened, in order — what was shut, where the player went,
-what came near, how the day ended. A debug build keeps one when its address says `?telemetry=1`, and
-**Save the log**, at the top of the page, saves it as a text file.
+what came near, how the day ended. A page that is there to be tried keeps one, the one
+`tools/game.sh serve` serves and the candidate at `/rc/` alike, and **Save the log**, a link in its bottom
+left corner, saves it as a text file. The release's page keeps none.
 [docs/TELEMETRY.md](docs/TELEMETRY.md) says what the entries mean.
 
 For animation feedback, press **B** in debug play. The burst is downloaded as numbered pictures and a
@@ -192,7 +198,7 @@ tools/game.sh test crowd          # that crate's tests alone
 
 ## License
 
-The **code** — `game/`, `tools/`, the project configuration — is [MIT](LICENSE). The
+The **code** — `game/`, `src/`, `tests/`, `tools/`, the project configuration — is [MIT](LICENSE). The
 **game** — the art under `art/`, the documents under `docs/`, the title, the narrative and its
 characters — is [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC
 BY-NC-ND 4.0)](LICENSE-ASSETS): read it, share it unmodified with credit, do not sell it, do not

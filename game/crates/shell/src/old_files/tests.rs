@@ -6,21 +6,34 @@ fn a_file_is_asked_for_once_and_told_once() {
     files.ask("save.json");
     assert_eq!(files.take_asked(), ["save.json"]);
     assert!(files.take_asked().is_empty());
-    files.came("save.json".to_owned(), Some(b"{}".to_vec()));
+    files.came("save.json".to_owned(), Ok(Some(b"{}".to_vec())));
     assert_eq!(
         files.take(),
-        [("save.json".to_owned(), Some("{}".to_owned()))]
+        [("save.json".to_owned(), OldFile::There("{}".to_owned()))]
     );
     assert!(files.take().is_empty());
 }
 
+/// A browser that does not say whether there is a file is another thing than one that has none.
 #[test]
-fn a_file_that_is_away_empty_or_no_text_is_none() {
+fn what_became_of_a_file_is_told_apart() {
     let mut files = OldFiles::default();
-    for bytes in [None, Some(Vec::new()), Some(vec![0x7b, 0xff, 0xfe])] {
+    let no_text = "what it holds is no text";
+    for (bytes, came_to) in [
+        (Ok(None), OldFile::NotThere),
+        (Ok(Some(Vec::new())), OldFile::There(String::new())),
+        (
+            Ok(Some(vec![0x7b, 0xff, 0xfe])),
+            OldFile::DidNotCome(no_text.to_owned()),
+        ),
+        (
+            Err("refused".to_owned()),
+            OldFile::DidNotCome("refused".to_owned()),
+        ),
+    ] {
         files.came("save.json".to_owned(), bytes);
+        assert_eq!(files.take(), [("save.json".to_owned(), came_to)]);
     }
-    assert!(files.take().iter().all(|(_, text)| text.is_none()));
 }
 
 /// The key as the old game's own web page writes it (`game/recordings/shell/old-database.json`), written out as text

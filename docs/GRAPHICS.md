@@ -252,7 +252,8 @@ piece. The models are in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2
 
 `rows` (`event_pictures.rs`) names every asset in this table by its
 region of the baked `events` page, but for the policeman, the robber and the guard, whom
-`ports::ModelledFigure` names and who are on a page of their own, `men`, and the dogs, which are on `dogs`; the look of the row
+`ports::ModelledFigure` names and who are in the group `men`, which the bake cuts into a page for each
+(`tools/bake-without-godot/cuts.json`), and the dogs, which are in `dogs`, the charging one cut off the same way; the look of the row
 (`rows`' `Look`) draws it (`game/crates/event-looks/`), and `icon_for()` supplies the same row-specific
 silhouette to the screen-edge danger badge.
 Every unqualified filename in this table is relative to `art/events/`.
@@ -286,7 +287,7 @@ never bob. The delivery and ice-cream vans never move either and keep their tyre
 | Cat | `cat_{crouched,running}_{front,back,side,front_diagonal,back_diagonal}.svg` (the `side` pair is the existing `cat_{crouched,running}.svg`): crouched while telegraphing, running afterward, the view picked from the way the cat faces, as a walker's is. The running posture also has a `cat_running_{view}_b.svg` stride frame — legs only, no coat or head to lift on a quadruped's low silhouette — alternated by `is_stepping()` on the distance actually covered; the crouch holds one picture, since it is the telegraph, held still. Every view is the same gray tabby drawn in the dogs' idiom — outlined and shaded, dark stripes across the back, a pale chest and muzzle, yellow eyes, pink inner ears. Crouched, it is low and coiled with the head down and the tail laid along the ground; running, it is stretched long with the ears back and the tail streaming. `cat_crouched.svg` (30×20) faces east with its paws on the canvas bottom and `cat_running.svg` (46×20) faces east with its lowest paw a pixel off the ground, mid-dash; the cardinal views are 30×24 and the diagonals 38×24. The running side frame throws the legs front and back and its `_b` frame gathers them under the same body. |
 | Mouse | `mouse_{front,back,side,front_diagonal,back_diagonal}.svg` (`side` is the existing `mouse.svg`), its view read from the dash's own crossing heading through `eight_view()` — the same helper every other moving family in this table uses, no `side_faces_west` override since `mouse.svg` is east-authored (`docs/evidence/svg-vehicles-2026-09-10/facings.csv`) — see `docs/EVENTS.md`'s `alley_mouse` row. `mouse_b.svg` and its own `mouse_{front,back}[_diagonal]_b.svg` siblings are the dash's own second frame — the tail curls differently rather than crossing legs it has no room to draw at this scale — alternated by `is_stepping()`. The old unsuffixed `mouse.svg`/`mouse_b.svg` stay live as the `side` view and, for `mouse.svg`, as `icon_for()`'s own badge silhouette. |
 | Neighbor | `neighbor_{view}.svg` and `neighbor_{view}_b.svg` (`{view}` as above): the `neighbor` row, the neighbor down the hall in work clothes — the body of a passer-by as he was drawn (18×42, anchor (9, 42)) in steel-blue coveralls from collar to ankle, a yellow reflective band across the chest, and a dark work cap over the passer-by's hair with its brim to the front, so the figure reads as the same person from every side and as nobody else in the street. `_b` is the passer-by's own feet-passing frame, alternated by `is_stepping()` as it walks; `icon_for()` names `neighbor_front.svg`. The same cap is on the wanted notice's `neighbor_slot`. |
-| Busker; poster crew | `busker_{view}.svg`, `poster_crew_{view}.svg` (`{view}` is `front`, `back`, `side`, `front_diagonal` or `back_diagonal`): each a stationary figure whose view comes from its own site facing — the way it faces, read as one of eight. The unsuffixed `busker.svg`/`poster_crew.svg` are only `icon_for()`'s own screen-edge badge silhouette. The busker has `busker_{view}_b.svg`, the strumming hand raised, alternated on a half-second timer (`is_idle_stepping()`, `BUSKER_STRUM_PERIOD`) rather than on distance, since he never moves. `poster_crew` has one second frame, `poster_crew_back_b.svg`: the back view with the paste brush raised to the wall, alternated on the idle timer (`POSTER_CREW_PASTE_PERIOD`) — a crew on her way always faces the wall it pastes, so the back view is the one that is drawn. **Only the arm moves**: the strum changes the busker's arm alone in every view, and the paste the crew's brush arm and the sheet with the arm that holds it, so `tools/split-scenes.py` cuts each of those pictures into cropped `_static_*` and `_motion_*` spans, and `FigureLook` lays them as parts (`rows`, `event_scenery_parts.rs`), mirrored about the feet for a west-facing view, over the shadow the event draws. A crew view whose two frames are one picture has no layers. The complete pictures remain the halo and badge sources. |
+| Busker; poster crew | `busker_{view}.svg`, `poster_crew_{view}.svg` (`{view}` is `front`, `back`, `side`, `front_diagonal` or `back_diagonal`): each a stationary figure whose view comes from its own site facing — the way it faces, read as one of eight. The unsuffixed `busker.svg`/`poster_crew.svg` are only `icon_for()`'s own screen-edge badge silhouette. The busker has `busker_{view}_b.svg`, the strumming hand raised, alternated on a half-second timer (`is_idle_stepping()`, `BUSKER_STRUM_PERIOD`) rather than on distance, since he never moves. `poster_crew` has one second frame, `poster_crew_back_b.svg`: the back view with the paste brush raised to the wall, alternated on the idle timer (`POSTER_CREW_PASTE_PERIOD`) — a crew on her way always faces the wall it pastes, so the back view is the one that is drawn. **Only the arm moves**: the strum changes the busker's arm alone in every view, and the paste the crew's brush arm and the sheet with the arm that holds it, so `tools/split-scenes.py` cuts each of those pictures into cropped `_static_*` and `_motion_*` spans, and `FigureLook` lays them as the parts `rows` lists (`event_scenery_parts.rs`; the tool itself still writes the old game's table, `src/events/data/event_scenery_parts.gd`, and not this one), mirrored about the feet for a west-facing view, over the shadow the event draws. A crew view whose two frames are one picture has no layers. The complete pictures remain the halo and badge sources. |
 | Poster crew on a square | `poster_crew_square_{view}.svg` (`{view}` is `front`, `back`, `side`, `front_diagonal` or `back_diagonal`), bound through `Look::PosterCrewSquare` and drawn by `eight_view()` exactly as the sidewalk crew above is. Its own family rather than a second binding of that one: the square crew pastes onto a free-standing advertising column, which a square has instead of a wall, and the column is what a player can see the difference in. Canvas 44×44, bottom-centre anchor (22, 44) where the sidewalk crew's is 30×44 — the worker is that family's own figure on the same anchor, and the extra width is the column beside him, which carries its own baked contact shadow because the runtime draws one only under the row's 11px point body. The column is a cylinder, so it is the same picture in all five views and only the worker turns. `poster_crew_square.svg`, unsuffixed, is `icon_for()`'s badge silhouette for the row. The row is sited with no pavement side, so its facing stays due east and the `side` view is the one it always draws; the other four exist so the family is whole. |
 | What fills a sidewalk | `art/illustrated/sidewalk-fillings/`: the restaurant's tables, the dumpster, the scaffolding, the dug-up sidewalk and the market stall, rendered from models at 25 px to a metre, one picture for each sidewalk it may stand on (upper, lower, and left and right or one for both; for the stall one for each way its front looks) and its long shadow beside it (`_shadow`). The dug-up sidewalk's two workers are pictures of their own (`crew/`, page `dug_up_crew`), one a step of their round, with a shadow each (`rows`, `site_crew.rs`). The restaurant and the stall are drawn without anybody and their guests, waiter and seller are laid on them, one picture a step of 100 ms (`people/`, page `sidewalk_people`, `rows`' `sidewalk_people.rs`), under the one shadow of the whole place; the two sidewalks of a street share the people, but for the waiter of the left one. `restaurant_whole` and `stall_whole`, with everybody in them, stand for the two in a badge or a thought. `SidewalkFilling` says where the middle of its ground lies on each; `SidewalkFillingLook` draws it. The models: `docs/evidence/sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23/` and `docs/evidence/sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23/`; the people's steps: `docs/evidence/curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24/`. |
 | Delivery van | the pictures of its model under `art/illustrated/event-vehicles/`, one of `delivery_van`, `boxy_truck` and `mail_truck` picked by the place it is parked at: it stands on its real footprint along its street, heading the way the lane beside it goes (`event-looks`, `vehicle.rs`). |
@@ -369,8 +370,8 @@ The three parts are cut so that laid over each other at rest they are one whole 
 **A step of a third reads as rolling forward at every speed the cars drive at**, since the next spoke is
 nearer ahead than behind. That holds while the game draws at least 30 frames a second, one for each
 tick. Below that a fast car can take two steps in one frame, which look like one step back, so its
-wheels flicker or seem to roll backward for a moment. The step is not the true road's: a car is drawn
-again at most thirty times a second, and wheels turned by the true road would flicker, or run backward on a fast car.
+wheels flicker or seem to roll backward for a moment. The step is not the true road's: a car's wheels change
+their picture at most thirty times a second, and wheels turned by the true road would flicker, or run backward on a fast car.
 `base::rolling_wheels` is not the crowd's alone: a vehicle of another kind rendered with these wheels takes
 its picture and its bob from there, as the police car does.
 
@@ -431,8 +432,8 @@ family with no SVG, rendered by the same camera in the same line and colors.
   but heading east or west. The canvases, and where each small picture is laid, are in `police_car_places.json` beside them.
 - **Its wheels and their arches are the crowd's cars'** ("The modelled car" above): five muted spokes
   that roll, in three pictures but from the front and from behind, with the arch closed down to the
-  tire. `event-looks`' `vehicle.rs` asks `base::rolling_wheels` for the picture and the bob
-  key, so driving on it is drawn again once in 8 px of road, and one that stands shows the picture it
+  tire. `event-looks`' `vehicle.rs` asks `base::rolling_wheels` for the picture and the bob,
+  so its wheels' picture changes once in 8 px of road, and one that stands shows the picture it
   stopped on.
 - **How big the game takes it to be is not read off the picture**: its ground is `base::VehicleFootprint`'s, and its side with no
   roof over it decides when it counts as in her view (`rows`' `vehicle_kit.rs`).
@@ -450,7 +451,7 @@ its roof, `m_left` and `m_right` in the middle of it, `front_left` and `front_ri
 `rear_red` and `rear_blue`, each the lamps of both sides, at its back. They are left off what its rim is traced from,
 since the light round a lamp is no part of its silhouette.
 
-**A lamp that shines keeps its color at dusk and on the darker days.** The shining lamps are on a canvas item of their own over the body
+**A lamp that shines keeps its color at dusk and on the darker days.** The shining lamps are pictures of their own over the body and
 shine as a lit street lamp's glass does (`paint::Shine`), which the day's light does not dim.
 A dark lens is part of the body's picture and dims with it.
 
@@ -473,7 +474,7 @@ commands that render its pictures with these wheels, and the captures of it in t
 coming out of: it stands open in the first picture they are seen outside in, so that nobody comes through a shut door, and
 begins to shut with the next. A door of two pictures, shut and open, is shut in that next picture. Which picture is the first
 depends on the clock that draws them, so the rule is counted in pictures and not in seconds or ticks. Her street door keeps it
-by the process frame (`day-flow`'s door). She is drawn over that door, standing south of it, so the leaf is behind her and nothing
+by the drawn picture (`day-flow`'s door). She is drawn over that door, standing south of it, so the leaf is behind her and nothing
 shuts across her.
 
 ### The doors of the vehicles
@@ -556,7 +557,7 @@ playground's swings look like the two in its sandbox, and a third child there li
 
 - **A person is three pictures, one over the other**: the coat in grays, the same for everybody and tinted
   from `palette::COATS`; one person's hands, legs and shoes; and one person's head, which a blink or a turn of
-  it alone changes and a breath lifts by a pixel. All three are drawn on the figure's one canvas item.
+  it alone changes and a breath lifts by a pixel. All three are laid at the figure's one place.
 - **Everybody has a small motion** (inbox #2418 in speckled-marmot), by a clock of their own
   (`park-people`' `clock.rs`, which holds every wait): a blink, a turn of the head, a breath, the weight on the other
   leg, another way of sitting; a child digs or smooths a heap. Each wait is drawn anew from a seed of the
@@ -632,8 +633,8 @@ golden-pelican's plan that brings them to real size takes their rows.
 pictures, its page, the point its shadow is laid by, and where its doors and the person who moves in it lie
 on it. No size is written in it: the box a vehicle is in her view by is worked out from the one table of the
 vehicles' sizes, `base::VehicleFootprint`.
-`VehicleKit` names a modelled vehicle's body, wheels and shadow, the police car's included
-; the police car's numbers are its row of `VehicleKit`, and how large it is taken to be is `base::VehicleFootprint`'s.
+`VehicleKit` names a modelled vehicle's body, wheels and shadow, the police car's included;
+the police car's numbers are its row of `VehicleKit`, and how large it is taken to be is `base::VehicleFootprint`'s.
 `art/illustrated/event-vehicles/<name>_<way>.png` is the whole vehicle, or the body of one that drives
 (the unmarked van and the army truck, in all eight ways, with `_wheels`, `_wheels_1` and `_wheels_2` as
 the police car has), `<name>_<way>_door_…` and `_seller_…`, `_worker_…` the small pictures laid on it,
@@ -645,16 +646,14 @@ lays a model's renders out under these names is
 beside her and beside today's picture. The cable crew's and the power crew's vans are made and laid out by
 [their own scripts](evidence/quiet-bunny-cable-and-power-crews-2026-12-23/README.md).
 
-Each family has a page. `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`, `vehicle_repair_van`,
-`vehicle_backing_truck` and `vehicle_burnt_out_cars` are held on every day (`VEHICLE_PAGES`),
-`vehicle_riot_van` on the day of the raid alone (`resistance`'s `pages_of()`), and
-`vehicle_unmarked_van` and `vehicle_army_truck` are read by nothing until their rows are drawn from them. The long shadow is on the
-vehicle's page.
+Each family has a page, which a day fetches where an event that draws from it can come (`the-game`,
+`play/days_sheets.rs`). `vehicle_unmarked_van` and `vehicle_army_truck` hold pictures nothing draws
+until their rows are drawn from them. The long shadow is on the vehicle's page.
 
 ### What the police and the army put across a street
 
 Rendered from models at 25 px to a metre, beside her: 56 pictures in `art/illustrated/barrier-kit/`, each with a long shadow (a
-booth's two share one, and what has its lamps out has that of its lit picture), on a page of their own held for the whole run (`barrier_kit`'s `PAGE`). `rows`' `barrier_kit.rs` names each picture and
+booth's two share one, and what has its lamps out has that of its lit picture), on a page of their own (`barrier_kit`'s `PAGE`), fetched for the days a roadblock or a checkpoint can come. `rows`' `barrier_kit.rs` names each picture and
 the point of its canvas that lies on the middle of its ground.
 
 - **Whose it is follows from the walk she is on** (`force_on()`): the police's until day 12, the army's from day 13 and in the escape, however that was begun. The police's are low barriers of pale concrete, end
@@ -686,8 +685,8 @@ the point of its canvas that lies on the middle of its ground.
   before the booth beside them and are drawn over it, and the booth's sandbags leave the weight the ground it sinks to.
 - **With the city's power off** (`the-event-manager`'s `Blackout`) the booth's lamp and window and the signal beside
   the boom are dark.
-- **What counts as having met one** is a size of its own (`BARRIER_STANDS_AS`, `BOOTH_STANDS_AS`,
-  `BOOM_STANDS_AS`), so a stove pipe or a sign above it does not say when she has seen it.
+- **What counts as having met one** is a size of its own for the barrier's man, the booth and the
+  boom (`STANDS_AS`, `rows`' `event_pictures.rs`), so a stove pipe or a sign above it does not say when she has seen it.
 
 The script is `render_kit.py` in [the record of the army's barriers and the boom](evidence/curly-walrus-the-army-barriers-and-the-boom-2026-12-24/README.md),
 which takes the booths and the frame from `docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/`, whose README has the bodies
@@ -729,7 +728,7 @@ with, wherever the game shows him: `art/illustrated/policeman/`, a direct PNG fa
   right (`right_`) and at his left (`left_`), none mirrored: `{side}_{way}_{0..31}.png` him, `{side}_{way}_{state}_{0..31}.png`
   the arm, and `stand` for a number where he stands. Where each arm's picture is laid and where its hand is, the render
   writes into `assets/cordon_hands.json` (`ports::HandPlaces`). His shadow is his plain walk's. The pictures have a page of
-  their own, `cordon_men`, held on that day alone (`resistance`'s `pages_of()`). `carrying.py` and `cut.py` in
+  their own, `cordon_men`, fetched for that day alone (`the-game`'s `comers.rs`). `carrying.py` and `cut.py` in
   [their record](evidence/silver-elk-police-drop-the-poles-2026-12-22/README.md) make them, by
   `tools/render-models.sh policeman-carrying`.
 
@@ -777,7 +776,7 @@ stand and no collar.
 - **The dog walker and his dog** (`art/illustrated/dog-walker/`, `walked-dog/`; `DogWalkerLook`): the dog goes ahead of him
   and a little to his right, and comes round a corner over the ground he covers. It barks when its noise is loudest
   (`event-looks`, `dogs.rs`). Neither is ever drawn standing: the event never stops.
-- **The leash is a line in code** (`Leash`), from his hand to the collar, or from the loose dog's collar to the ground and
+- **The leash is a line in code** (`event-looks`' `leash.rs`), from his hand to the collar, or from the loose dog's collar to the ground and
   along the ground the dog ran. The places of hand and collar are the render's own.
 - **The loose dog** (`loose-dog/`; `LooseDogLook`) runs in 24 pictures to a bound.
 - **A dog that runs covers more ground in a bound than its legs do** and flies the rest: it goes 2.9 bounds a second, the
@@ -877,8 +876,8 @@ anew. `art/illustrated/{mother,father}-carrying/`, a direct PNG family with no S
 - **She looks down at the baby as she stands**, walks with the nod she has pushing, and runs leaning over it, her eyes ahead.
 - **The run has 32 frames**, as the walk has, for eight pushing: each is put down on its own ground, so the whole parent goes on by
   2.3px at a time, and with fewer that shows as a jerk beside the camera.
-- **Each parent's carrying pictures are a page of their own** (`mother_carrying`, `father_carrying`), held in the escape in
-  the place of the pushing page.
+- **Each parent's carrying pictures are a page of their own** (`mother_carrying`, `father_carrying`), fetched for the escape
+  alone.
 
 The model, the script and the captures are in the
 [record of the parents carrying the baby](evidence/golden-magpie-parents-carrying-the-baby-2026-12-24/README.md).
@@ -919,7 +918,7 @@ ground along the light, half its height to the west and half to the south, and d
 so it falls the way a building's does and starts at the feet or the wheels.
 
 - **A picture for each of the eight ways somebody faces, and none is mirrored**: a mirrored one would
-  fall toward the light. a rendered shadow (`paint::Shadow::Rendered`) has no mirror to ask for.
+  fall toward the light. A rendered shadow (`paint::Shadow::Rendered`) has no mirror to ask for.
 - **The parents and the stroller are modelled and have none yet**: they cast ovals (the queue entry golden-magpie
   keeps it).
 - **A picture for every frame of a walker's two walks**, and one a way for standing, so the shadow steps with the
@@ -950,7 +949,7 @@ so it falls the way a building's does and starts at the feet or the wheels.
   `walk_<way>`, `hydrant_<way>`, `mailbox_<way>`, `relay_box_<way>`, `news_boxes_<way>`, `bicycle_<way>`, `post`, `bike_stand_{across,up}`, `bin` and `bin_over_{a,b,c}`; the trash on the ground has none. They are made by `shadows.py` of
   the [fixtures' record](evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/README.md), which runs the walkers' two scripts on the fixtures' models, one canvas to a kind with the middle of the foot at its `anchor` in `shadows.json`
   (`street_lamp` 76×67 at (69, 4), `signal` 61×57 at (56, 4), which `HEAD_SHADOW_FOOT` (`street-things`) holds and lays on the head's foot, as a street lamp's does by its row of the fixture kinds, `walk_light` 48×44 at (43, 4), which `WALK_SHADOW_FOOT` holds, `hydrant` 18×14 at (14, 2), `mailbox` and `relay_box` 31×26 at (23, 5), `news_boxes` 50×37 at (33, 11), `bicycle` 47×34 at (28, 12), `post` 16×14 at (13, 2), `bike_stand` 33×24 at (20, 8), `bin` 31×27 at (24, 5)).
-  The shadow of a lit lamp is the unlit lamp's, 13 pixels of 532 apart. Under `--polygon-shadows` a traffic light, a light for people on foot and a street lamp each fill one oval under the foot.
+  The shadow of a lit lamp is the unlit lamp's, 13 pixels of 532 apart.
 - **Two shadows over each other, and a shadow inside a building's, are darker than one.**
 
 Everybody who is not drawn from a model keeps the oval. `shadows.py` renders the walkers' pictures, and
@@ -1106,12 +1105,12 @@ and the part of a curb that takes the yellow of her route.
 Parks and forests share a soft green base and three clumps under `art/illustrated/svg-transfer/tiles/layers/`, paired with
 SVGs under `art/tiles/layers/`: the bake composes eight sparse tiles of them (`assets/ground_layers.json`) and selects one by
 city seed and tile. The [component recipe](evidence/layered-ground-2026-09-12/GENERATION.md) preserves their source. A
-`tools/bake-atlases.sh --svg` bake carries `tiles/grass` and `tiles/forest` whole instead and composes only the tint of the
-route's curbs; the modelled family is in both bakes.
+`tools/bake-atlases.sh --without-godot --svg` bake carries `tiles/grass` and `tiles/forest` whole instead and composes only the
+tint of the route's curbs and the mountain above its foot; the modelled family is in both bakes.
 
 `art/illustrated/svg-transfer/props/` contains `tree_a.png` (40×46), `tree_b.png` (40×52),
 `bollard.png` (12×12) and `tree_pit.png` (32×32). `street-things` lays the trees and overhead bollard
-cap; `street-things` draws the opaque tree bed on the ground. Standing canvases use bottom-center
+cap and draws the opaque tree bed on the ground. Standing canvases use bottom-center
 anchors; the tree bed uses its center. Their
 [generation record](evidence/comic-city-props-2026-09-12/GENERATION.md) preserves source
 pairings, transparent sprite extraction, fixed ground-tile extraction and review sheets.

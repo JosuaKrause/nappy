@@ -346,7 +346,7 @@ impl Game for Toy<'_> {
         self.ends_at != Some(self.step)
     }
 
-    fn tell(&self, book: &mut StepBook) {
+    fn tell(&mut self, book: &mut StepBook) {
         for word in WORDS {
             book.word(word);
         }

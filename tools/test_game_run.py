@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""`tools/game.sh serve` and `shot` (`tools/game_run.py`): what they take and refuse, when they build, and a
+"""`tools/game.sh serve`, `shot` and `burst` (`tools/game_run.py`): what they take and refuse, when they build, and a
 page really served, all in copies of what they read and with no browser.
 
-A stand-in `tools/game.sh` builds the page and a stand-in `node` takes the picture, so that nothing here
-compiles or opens anything. The server alone is the real one, and its test is skipped where there is no node.
+A stand-in `tools/game.sh` builds the page and a stand-in `node` takes the pictures, so that nothing here
+compiles or opens anything. The server and the stepping of a page (`stepped.mjs`) alone are the real ones, and their
+tests are skipped where there is no node.
 """
 
 from __future__ import annotations
 
 import gzip
+import json
 import os
 import shutil
 import subprocess
@@ -22,6 +24,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
+import clip
 import game_run
 
 TOOLS = Path(__file__).resolve().parent
@@ -135,6 +138,38 @@ class Words(unittest.TestCase):
         )
         self.assertEqual(game_run.read_command(["shot", "a.webp"]).seconds, 1.5)
 
+    def test_what_burst_takes_of_its_own(self) -> None:
+        asked = game_run.read_command(
+            ["burst", "turn", "2", "--from", "1.5", "--rate", "30", "--walk", "3s", "--day", "6"]
+        )
+        self.assertEqual((asked.out, asked.seconds, asked.begins, asked.rate), (Path("turn"), 2.0, 1.5, 30))
+        self.assertEqual((asked.lasts, asked.walk, game_run.query_of(asked)), (3.5, "3s", "day=6&no-title=1"))
+        plain = game_run.read_command(["burst", "turn"])
+        self.assertLessEqual(plain.seconds * plain.rate, clip.MAX_FRAMES, "what clip.sh takes")
+        self.assertEqual(game_run.CLIP_FRAMES, clip.MAX_FRAMES)
+
+    def test_keys_are_pressed_at_their_seconds(self) -> None:
+        asked = game_run.read_command(
+            [
+                "shot",
+                "a.webp",
+                "4",
+                "--press",
+                "pause",
+                "2",
+                "--press",
+                "key:r",
+                "3.5",
+                "--press",
+                "key:4",
+                "0",
+                "--day",
+                "6",
+            ]
+        )
+        self.assertEqual(asked.presses, [("Escape", 2000), ("KeyR", 3500), ("Digit4", 0)])
+        self.assertEqual(asked.words, ["day=6"])
+
     def test_what_is_not_understood_or_not_done_yet_is_refused(self) -> None:
         for words in (
             [],
@@ -173,6 +208,26 @@ class Words(unittest.TestCase):
             ["shot", "a.webp", "--walk", "0s"],
             ["shot", "a.webp", "--follow", "cyclist"],
             ["shot", "a.webp", "--press", "pause", "3"],
+            ["shot", "a.webp", "4", "--press", "pause"],
+            ["shot", "a.webp", "4", "--press", "pause", "soon"],
+            ["shot", "a.webp", "4", "--press", "move_up", "1"],
+            ["shot", "a.webp", "4", "--press", "snapshot_burst", "1"],
+            ["shot", "a.webp", "--rate", "12"],
+            ["serve", "--press", "pause", "1"],
+            ["serve", "--from", "1"],
+            ["burst"],
+            ["burst", "--seed", "1"],
+            ["burst", "turn", "--png"],
+            ["burst", "turn", "--rate"],
+            ["burst", "turn", "--rate", "7"],
+            ["burst", "turn", "--rate", "1.5"],
+            ["burst", "turn", "--rate", "2.5"],
+            ["burst", "turn", "--rate", "7.5"],
+            ["burst", "turn", "--rate", "0"],
+            ["burst", "turn", "--from", "late"],
+            ["burst", "turn", "0"],
+            ["burst", "turn", "0.05"],
+            ["burst", "turn", "1", "--from", "2", "--press", "pause", "3"],
             ["shot", "a.webp", "--after", "3"],
             ["shot", "a.webp", "--screenshot", "b.png"],
         ):
@@ -216,6 +271,8 @@ class Commands(unittest.TestCase):
         for words, code, says in (
             (["serve", "--help"], 0, "usage: tools/game.sh serve"),
             (["shot", "-h"], 0, "tools/game.sh shot"),
+            (["burst", "--help"], 0, "tools/game.sh burst"),
+            (["burst", str(self.work / "turn"), "--bogus"], 2, "unknown flag: --bogus"),
             (["serve", "--bogus"], 2, "unknown flag: --bogus"),
             (["shot", str(self.work / "a.webp"), "--spawn", "arterial"], 2, "does not do this yet"),
         ):
@@ -230,7 +287,7 @@ class Commands(unittest.TestCase):
                 self.assertEqual(done.returncode, code, done.stderr)
                 self.assertIn(says, done.stdout + done.stderr)
         self.assertFalse(tools.exists(), "no Rust is installed for a help or a refusal")
-        self.assertFalse((self.work / "a.webp").exists())
+        self.assertFalse((self.work / "a.webp").exists() or (self.work / "turn").exists())
 
     def test_the_page_is_built_when_what_it_is_made_of_has_changed(self) -> None:
         source = self.tree / "game" / "crates" / "one.rs"
@@ -255,6 +312,24 @@ class Commands(unittest.TestCase):
         os.utime(self.tree / "game" / "target" / "page" / "game" / "index.html", ns=(1, 1))
         get()
         self.assertEqual(builds(self.tree), 3)
+
+    def test_the_page_is_built_anew_for_another_version_commit_or_channel(self) -> None:
+        words = ("NAPPY_BUILD", "NAPPY_COMMIT", "NAPPY_CHANNEL")
+
+        def get() -> None:
+            with game_run.built_page(True, self.tree):
+                pass
+
+        with mock.patch.dict(os.environ):
+            for word in words:
+                os.environ.pop(word, None)
+            get()
+            for built, word in enumerate(words, start=2):
+                with self.subTest(word=word):
+                    os.environ[word] = "rc"
+                    get()
+                    get()
+                    self.assertEqual(builds(self.tree), built)
 
     def test_no_build_takes_the_page_as_it_is_or_says_there_is_none(self) -> None:
         with self.assertRaises(game_run.Failed), game_run.built_page(False, self.tree):
@@ -402,6 +477,136 @@ class Commands(unittest.TestCase):
         self.assertEqual(after("--walk"), "ArrowDown:2000,ArrowRight:2000")
         self.assertEqual(after("--size"), "720x1280")
         self.assertTrue({"--touch", "--game-time", "--bare"} <= set(words))
+
+    def test_a_burst_is_moved_into_its_folder_whole_and_never_over_another(self) -> None:
+        said = self.work / "said"
+        program(
+            self.work / "bin" / "node",
+            f"""
+            #!{sys.executable}
+            import sys
+            from pathlib import Path
+            if sys.argv[1] == "--version":
+                print("v22.0.0")
+                raise SystemExit
+            Path({str(said)!r}).write_text("\\n".join(sys.argv[1:]))
+            folder = Path(sys.argv[sys.argv.index("--burst") + 1])
+            folder.mkdir()
+            (folder / "frame-0001.png").write_text("a picture")
+            if "day=9" in sys.argv[sys.argv.index("--query") + 1]:
+                raise SystemExit("the game broke")
+            """,
+        )
+        program(self.work / "bin" / "chrome", "#!/bin/sh\n")
+        environment = {
+            **os.environ,
+            "PATH": f"{self.work / 'bin'}{os.pathsep}{os.environ['PATH']}",
+            "NAPPY_CHROME": str(self.work / "bin" / "chrome"),
+        }
+
+        def burst(typed: str) -> subprocess.CompletedProcess[str]:
+            command = [sys.executable, str(self.tree / "tools" / "game_run.py"), "burst", *typed.split()]
+            return subprocess.run(command, cwd=self.work, env=environment, capture_output=True, text=True, check=False)
+
+        broken = burst("turn 1 --day 9")
+        self.assertEqual(broken.returncode, 1)
+        self.assertIn("the game broke", broken.stderr)
+        self.assertFalse((self.work / "turn").exists())
+        done = burst("turn 1 --from 2 --rate 20 --walk 2s3e --press pause 2.5")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual([one.name for one in (self.work / "turn").iterdir()], ["frame-0001.png"])
+        words = said.read_text().split("\n")
+        for flag, value in (
+            ("--rate", "20"),
+            ("--from", "2000"),
+            ("--walk", "ArrowDown:2000,ArrowRight:1000"),
+            ("--press", "Escape:2500"),
+        ):
+            self.assertEqual(words[words.index(flag) + 1], value)
+        again = burst("turn 1")
+        self.assertEqual(again.returncode, 1)
+        self.assertIn("a new folder", again.stderr)
+
+
+@unittest.skipUnless(shutil.which("node"), "no node to run the page's script with")
+class Stepped(unittest.TestCase):
+    """`stepped.mjs`: what is done at which picture, and a page that draws only what it is asked for."""
+
+    def says(self, script: str) -> object:
+        module = (ROOT / game_run.PAGE_SCRIPTS / "stepped.mjs").as_uri()
+        text = f"import * as stepped from {json.dumps(module)};\n{textwrap.dedent(script)}"
+        done = subprocess.run(
+            ["node", "--input-type=module", "-e", text], capture_output=True, text=True, check=False, timeout=60
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def test_a_step_is_two_pictures_as_game_run_counts_them(self) -> None:
+        said = self.says("console.log(JSON.stringify([stepped.PICTURES_A_SECOND, stepped.PICTURES_A_STEP]))")
+        self.assertEqual(said, [game_run.PICTURES_A_SECOND, 2])
+
+    def test_a_picture_is_kept_before_the_keys_change_and_the_last_keys_stay(self) -> None:
+        said = self.says("""
+            const walk = [{ keys: ['ArrowDown'], ms: 1000 }, { keys: ['ArrowRight'], ms: 500 }];
+            const kept = [{ at: 60, file: 'one' }, { at: 90, file: 'two' }];
+            console.log(JSON.stringify(stepped.timeline({ walk, presses: [{ key: 'Escape', ms: 1000 }], kept })));
+        """)
+        assert isinstance(said, dict)
+        self.assertEqual(said["last"], 90)
+        done = [(one["at"], one.get("keep") or one.get("up") or one.get("down")) for one in said["things"]]
+        self.assertEqual(
+            done,
+            [
+                (0, ["ArrowDown"]),
+                (60, "one"),
+                (60, ["ArrowDown"]),
+                (60, ["ArrowRight"]),
+                (60, ["Escape"]),
+                (65, ["Escape"]),
+                (90, "two"),
+            ],
+        )
+
+    def test_a_burst_leaves_out_its_last_moment_and_is_what_clip_reads(self) -> None:
+        said = self.says("""
+            const burst = { rate: 12, from: 500, until: 1000, context: 'a walk' };
+            const kept = stepped.burstOf(burst);
+            console.log(JSON.stringify([kept.map(({ at }) => at), stepped.manifestOf(kept, burst)]));
+        """)
+        assert isinstance(said, list)
+        self.assertEqual(said[0], [30, 35, 40, 45, 50, 55])
+        self.assertEqual([one["step"] for one in said[1]["frames"]], [15, 17, 20, 22, 25, 27])
+        with tempfile.TemporaryDirectory() as folder:
+            for one in said[1]["frames"]:
+                (Path(folder) / one["file"]).write_text("a picture")
+            (Path(folder) / "burst.json").write_text(json.dumps(said[1]))
+            frames, duration, rate = clip.read_metadata(Path(folder), allow_partial=False)
+        self.assertEqual((duration, rate), (0.5, 12.0))
+        self.assertEqual([round(elapsed * 12) for _, elapsed in frames], [0, 1, 2, 3, 4, 5])
+
+    def test_the_page_draws_what_it_is_asked_for_and_waits_for_a_sheet_at_the_same_moment(self) -> None:
+        said = self.says("""
+            // A page whose game asks for a sheet in its third picture, which the browser takes a while to bring.
+            globalThis.window = globalThis;
+            window.requestAnimationFrame = (call) => setTimeout(() => call(performance.now()), 1);
+            window.fetch = async () => {};
+            globalThis.ImageBitmap = class { close() {} };
+            (0, eval)(stepped.IN_THE_PAGE);
+            const drawn = [];
+            const picture = (now) => {
+              drawn.push(Math.round(now * 100) / 100);
+              if (drawn.length === 3) { fetch('sheets/men-0a.webp'); setTimeout(() => new ImageBitmap().close(), 30); }
+              requestAnimationFrame(picture);
+            };
+            requestAnimationFrame(picture);
+            await new Promise((done) => setTimeout(done, 30));
+            const byItself = drawn.length;
+            await window.nappyStepped.goOn(4);
+            const all = [...new Set(drawn)], again = drawn.filter((now) => now === drawn[2]).length;
+            console.log(JSON.stringify([byItself, all, again > 1, drawn.length - again]));
+            process.exit(0);
+        """)
+        self.assertEqual(said, [0, [16.67, 33.33, 50, 66.67], True, 3])
 
 
 if __name__ == "__main__":

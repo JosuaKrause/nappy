@@ -70,12 +70,12 @@ are the game's, not the picture's.
 
 ## Baked atlases
 
-`tools/bake-atlases.sh` writes one PNG page per group of `assets/atlases/membership.json` into
+`tools/bake-atlases.sh --without-godot` writes one PNG page per group of `assets/atlases/membership.json` into
 the gitignored `build/bake-without-godot/`, beside `build/bake-without-godot/regions.json` — where
 each picture sits on its page, how big it is and which part of it the page holds —, the compact form
 of that table the game reads (`build/bake-without-godot/pictures.txt`), and
 `build/bake-without-godot/bake_manifest.json`, which records the SHA-256 of every input the bake
-read. The bake is a program of its own (`tools/bake-without-godot/`), run on our machines only: a
+read. Without the flag the script runs the old game's bake. The new one is a program of its own (`tools/bake-without-godot/`), run on our machines only: a
 PNG is taken as it is, an authored SVG is painted at its own size, and the colors of a picture's
 clear edges are filled in. Sprite groups get a transparent one-pixel border around each region
 and opaque tile families an extruded one, so a filtered sample at a region's edge reads the
@@ -95,7 +95,7 @@ download, since empty canvas costs next to nothing in a compressed page.
 
 **The presentation mode is the bake's, and there is no other.** The default bake takes the
 illustrated PNG wherever one exists beside the SVG and agrees with it on size, the authored SVG's
-raster everywhere else, and direct PNG members in both modes. `tools/bake-atlases.sh --svg`
+raster everywhere else, and direct PNG members in both modes. `tools/bake-atlases.sh --without-godot --svg`
 selects authored rasters for paired assets while retaining direct PNGs, which have no vector fallback.
 That is a custom local build: `tools/game.sh page` packs the default bake. A run cannot ask
 for the other mode, because the pixels on the page are the ones the build chose.
@@ -108,14 +108,16 @@ other's, so changing a picture only the other mode draws leaves this tree up to 
 in a default bake, and two whole pictures in an `--svg` bake. Any other key in a group record, or a
 picture listed twice in the mode being baked, fails the bake by name.
 
-**The bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`):
-the policeman, the guard, the robber and the charging dog, each with his long shadow, and the smoke
-of the burning building lie on pages of their own, so that a day fetches nothing of a page it cannot
-show. A cut names the beginnings of paths, so a new picture in such a folder goes to its page by
-itself. The pictures keep their names and pixels.
+**The new game's bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`,
+read by that bake alone): the policeman, the guard, the robber, the man who shouts, the man with the
+leaf blower, whoever walks a dog (with the dog) and the charging dog, each with his long shadow, what is in the parks with
+its shadows, the ground at the city's edge and the smoke of the burning building lie on pages of their own, so that a day
+fetches nothing of a page it cannot show, and a run's first picture waits for nobody who is not in it. A page of
+which the cuts leave nothing (`men`) is none of the new game's. A cut names the beginnings of paths, so a new picture in
+such a folder goes to its page by itself. The pictures keep their names and pixels.
 
 **The pages are baked on demand and never committed.** `tools/game.sh page`, and so
-`tools/game.sh serve` and `tools/game.sh shot`, calls the wrapper first, so nothing has to be
+`tools/game.sh serve`, `shot` and `burst`, calls the wrapper first, so nothing has to be
 remembered. It compares the recorded hashes against the tree, and bakes only when a source has
 moved, an illustrated PNG has appeared beside an SVG the last default bake drew from its own raster,
 or the mode on disk is not the mode asked for.
@@ -166,23 +168,26 @@ Which walls a house may lose goes by the pictures there are (the crate `houses`)
 ## When a page loads
 
 **A picture is not fetched in the frame that needs it** (*"we cannot start loading something in the
-frame we need it"*, M171, the groups and the moments a page may load). The page holds the sheets a day draws and names them
-ahead of time (`game/crates/the-game/src/page.rs`, `game/crates/shell/src/sheets.rs`):
+frame we need it"*, M171, the groups and the moments a page may load). The page asks for all a day can show
+before the day is walked (`game/crates/the-game/src/play/days_sheets.rs`, `game/crates/shell/src/sheets.rs`):
 
-- **Before she can walk** the page fetches, and waits for, what the first picture draws, the sheets she
-  is drawn from and, in the escape, the sheets of the building, since a door is a cut.
-- **From her first step on** it holds the sheets every street has on it (`FIRST_SHEETS` and
-  `LATER_SHEETS`, the run's own parent with them) and those of what is live as she sets out.
-- **Whom the day can bring** is named at every picture from then on
-  (`game/crates/the-game/src/comers.rs`), so a man let out of a vehicle has his pictures, and the live
-  events are looked over again every few pictures.
-- **Every picture names the sheets it draws from.** A sheet that is neither held as above nor named for
-  half a minute is let go of.
+- **Before there is a city** it asks for the sheets that are on nearly every picture of a street
+  (`FIRST_SHEETS`), the run's own parent with them.
+- **Before the first picture** it waits for what that picture draws. Behind a screen such as the title
+  nothing more is waited for, so that the screen is there soon; a page that opens on the walk itself waits
+  for the whole day.
+- **As a day dawns** it asks for everything that can show up on it: what stands in the street, the crane
+  that shuts one among it, the looks of the events the plan has placed and of those that may still come,
+  whom the day can bring (`game/crates/the-game/src/comers.rs`), what every day draws, the run's parent
+  and, in the escape, the parent carrying the baby and the pages of the building. Behind the title of a day
+  that opens on a shot of the park, the park's own go first.
+- **A press into the walk waits for them** (`game/crates/the-game/src/page/wait.rs`), and goes on without
+  them only where nothing has arrived for 20 s. The opening shot waits for the park's alone.
+- **Every picture names the sheets it draws from**, and the live events are looked over again every few
+  pictures. A sheet the day does not need and no picture has named for half a minute is let go of.
 
-**What is not here when it is drawn is left undrawn until it comes.** What stands in the street and is
-neither on the lists above nor a live event, such as the crane that shuts a street, is asked for only
-once it is in the picture. A sheet that does not come is asked for again and stops nothing; the run
-log says which one did not load.
+**What is not here when it is drawn is left undrawn until it comes.** A sheet that does not come is asked
+for again and stops nothing; the run log says which one did not load.
 
 **The other parent's page is never fetched**, the choice being fixed for a run. The page of the run's
 parent carrying the baby and the pages of the building are the escape's alone, and `cordon_men`, the
@@ -201,7 +206,7 @@ selected by city seed and tile coordinates, so a daily repaint keeps them where 
 its transfer in a default bake. **Grass and
 forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
 carried out, for a missing base or grass feature, fails the bake and names what was missing.
-A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
+A `tools/bake-atlases.sh --without-godot --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
 in both.
 
 Each runtime replacement matches the SVG's native dimensions and functional anchors.

@@ -12,6 +12,7 @@ mod pasted;
 mod shown;
 mod solids;
 mod stepped;
+mod streamed;
 mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
