@@ -34,8 +34,18 @@ The player's last word on each decides; the section after this one has it.
 
 **The rules all of them keep to:** a red rim says danger or avoid, blue says good or what to do, brown is a place of
 interest. Straight lines are a shout or a bark, a clear source; arcs are general noise. Colors and line widths are the same throughout, with a
-thinner line for details. An official sign lends its symbol, not its style, and only where that reads better. Each is
-judged at low resolution and blurred as well as sharp.
+thinner line for details. Each is judged at low resolution and blurred as well as sharp.
+
+**Where a symbol comes from**, which holds for the van and for every pictogram still to be drawn:
+
+- **A reference is used and nothing is guessed.** The symbol is looked up first, in the two tables the player named: the
+  [German signs](https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017)
+  and the [US ones](https://en.wikipedia.org/wiki/Road_signs_in_the_United_States). Further ones may be looked for online.
+- **Read as:** a symbol that comes from a sign is that sign's own outline, taken over from its file and not drawn by eye, and only
+  from a file marked as public domain, since the player's word is that the signs should be public.
+- **An official sign lends its symbol, not its style, and only where it reads well.** The US sign's fire truck was turned
+  down as a very old one that is hardly recognized. Where no sign suits, the drawing is ours, as the fire truck and the robber are, and
+  says so.
 
 **Read as** (the filer's readings, open to the player's correction):
 
@@ -50,6 +60,8 @@ The last word on each; words these replace are in the playtest amber-hedgehog.
 - 2026-12-28: "the bubbles need to be more abstract." · "using eg the yeller is fine but put the action _next_ to it." (inbox #3053 in mossy-elk). Met in the drawings: an arrow is a sign of its own beside the thing's.
 - 2026-12-28: "use street signs as reference and style." · "follow street sign rules. red rim -> danger / avoid blue -> good." · "but look at the graphic on low resolution/blurred to confirm it's still readable" · "follow all thought bubbles from this template" · "use arrow street signs for arrows, too" (inbox #3056 in mossy-elk). Met in the drawings.
 - 2026-12-28: "Keep the old style and colors that you already have. The references I have are meant for the symbols" · "The main thing is that the colors and line weights etc are consistent throughout." · "we don't need to force existing road signs into everything." (inbox #3062 in amber-hedgehog). Met: official signs lend symbols alone, and only some.
+- 2026-12-28, the references: "All signs should be public since they're from the DOT maybe find some references online yourself" · "Also, actually use the references. Do not guess" (inbox #3062 in amber-hedgehog). Met for the approved signs; **holds for the van and every pictogram still to draw**.
+- 2026-12-28, the two tables: "I think https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017 can be used for references" · "https://en.wikipedia.org/wiki/Road_signs_in_the_United_States RS-017 for the leash dog shape." (inbox #3062 in amber-hedgehog). Met: the loose dog is RS-017's dog without its leash.
 - 2026-12-28: "You can use thinner lines for certain things in the signs." (inbox #3062 in amber-hedgehog). Met: a second, thinner width for details.
 - 2026-12-28, the crosswalk: "Crosswalk B I like that she thinks of herself with the stroller" · "the old one but with the new zebra crossing." (inbox #3062 in amber-hedgehog). Met.
 - 2026-12-28, the park: "The way to the park -- I don't know what the new one is supposed to be. take the old one." (inbox #3062 in amber-hedgehog). Met.
@@ -60,7 +72,7 @@ The last word on each; words these replace are in the playtest amber-hedgehog.
 - 2026-12-28, loud people: "Loud people A is best but remove the torso and move everything a bit down" · "B, the face as a line, as the sign has it -- this one" (inbox #3062 in amber-hedgehog). Met.
 - 2026-12-28, the musician: "The street musician -- the new one looks better." (inbox #3062 in amber-hedgehog). Met.
 - 2026-12-28, the shouting man: "Shouting man A it gets the essence across" · "The straight lines are to indicate shouting/a clear source. The arcs are general noise" · "it's the sound lines. three plus thinner" · "shouting man/ barking dog okay." (inbox #3062 in amber-hedgehog). Met.
-- 2026-12-29, the loud machine: "For the loud noise use a loudspeaker with arc lines not perpendicular straight lines" · "A loud machine -- needs three arcs" · "loud machine is perfect now" (inbox #3062 in amber-hedgehog). Met.
+- 2026-12-29, the loud machine: "For the loud noise use a loudspeaker with arc lines not perpendicular straight lines" · "A loud machine -- needs three arcs" · "can we get the middle between both loud machine versions?" · "loud machine is perfect now" (inbox #3062 in amber-hedgehog). Met: it stands halfway between its first place and one further to the right.
 - 2026-12-29, the crash: "crash B but with more subtle crumpling" · "let's use the front wheel ones and also add a bit more in the middle that they actually touch a bit" · "new crash looks good" (inbox #3062 in amber-hedgehog). Met.
 - 2026-12-29, the dogs: "or maybe we should simplify and just choose one of the three for all dogs" · "actually, no, let's do the loose dog one" (inbox #3062 in amber-hedgehog). Met: the loose dog in place of the sitting one, for every dog.
 - 2026-12-29, the pigeons: "let's do the original Bird B" · "with three double arcs" (inbox #3062 in amber-hedgehog). Met.

@@ -23,10 +23,9 @@ which words does not change here.
 
 **Open:**
 
-- **What else comes from beyond the edge has no pictogram drawn.** The fire truck and the robber have theirs. The
-  cyclist and the dog that charges her could take the biker's and the dog's symbols. The guard, the policeman, the guardsman and the masked man who run
-  after her, the army's trucks, the unmarked van and the explosion on the last day have none. **Proposed:** each keeps today's picture in the round until its
-  pictogram has the player's yes, and gets the yellow sign at once.
+- **What else comes from beyond the edge has no pictogram yet**; the item
+  [the-pictograms-still-to-draw-at-the-edge.md](the-pictograms-still-to-draw-at-the-edge.md) draws them. **Proposed, not asked for:** until its
+  pictogram has the player's yes each keeps today's picture in the round, and it gets the yellow sign at once.
 - **The loud van's bubble** (the ice cream van, the night raid) keeps today's picture until its sign has the player's yes.
 
 **It covers:** `docs/EVENTS.md`, "What each thought teaches", and the **cues** skill made to say what the bubbles
@@ -43,7 +42,7 @@ The last word on each; words these replace are in the playtest amber-hedgehog.
 
 - 2026-12-29: "can we get the signs we approved in the game?" · "with that let's get all those symbols into the game" (inbox #3062 in amber-hedgehog). Open: being built.
 - 2026-12-28, the edge: "You can use 101 stvo for the warning exclamation mark for incoming objects" · "Not in a thought bubble but at the screen edge" (inbox #3062 in amber-hedgehog). Drawn, not in the game; the red-rimmed sign gave way to the yellow one below.
-- 2026-12-28, the edge: "Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062 in amber-hedgehog). Open: drawn for the fire truck and the robber alone.
+- 2026-12-28, the edge: "Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062 in amber-hedgehog). Open: here for the fire truck and the robber; the item of the pictograms still to draw has the rest.
 - 2026-12-28, the edge: "remove the meters" (inbox #3062 in amber-hedgehog). Open: today's badge writes them.
 - 2026-12-28, the edge: "offscreen -- how about B with a small A2 on top?" · "put a gap between warning and object" · "off screen with the gap looks good" (inbox #3062 in amber-hedgehog). Drawn and approved, not in the game: B is today's badge, A2 the solid yellow sign.
 - 2026-12-29, the edge: "can the yellow warning side be flashing?" · "and the object stays opaque" · "blinking warning looks good" (inbox #3062 in amber-hedgehog). Approved as a clip, not in the game.
