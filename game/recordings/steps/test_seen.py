@@ -33,6 +33,55 @@ def differences(old: tuple[object, ...], new: tuple[object, ...]) -> int:
     return len(missing) + len(extra)
 
 
+def picture(name: str, layer: int, box: tuple[float, float, float, float]) -> tuple[object, ...]:
+    return (name, 0.0, 0.0, 0.0, 0.0, layer, *box, 0.0, 0, -1, 0xFFFFFFFF)
+
+
+def all_differences(old: list[tuple[object, ...]], new: list[tuple[object, ...]]) -> list[str]:
+    steps = [{"camera": [(0.0, 0.0)], "drawn": things} for things in (old, new)]
+    missing, extra = seen.differs(*(seen.seen(step) for step in steps))
+    return [str(thing[0]) for thing in missing + extra]
+
+
+OLD_THOUGHT = [
+    picture("ui/thought_bubble", seen.OVER_HER, (10.0, 10.0, 66.0, 46.0)),
+    picture("props/tree_a", seen.OVER_HER, (20.0, 20.0, 17.0, 20.0)),
+]
+NEW_THOUGHT = [
+    picture("ui/thought_dot", seen.OVER_HER, (40.0, 60.0, 12.0, 12.0)),
+    picture("ui/thought_park", seen.OVER_HER, (12.0, 5.0, 44.0, 44.0)),
+]
+
+
+class TheSigns(unittest.TestCase):
+    def test_of_a_thought_are_one_thing_that_is_up_or_not(self) -> None:
+        self.assertEqual(all_differences(OLD_THOUGHT, NEW_THOUGHT), [])
+        self.assertEqual(all_differences(OLD_THOUGHT, []), ["a thought"])
+        self.assertEqual(all_differences([], NEW_THOUGHT), ["a thought"])
+
+    def test_take_in_nothing_that_lies_beside_a_thought(self) -> None:
+        asleep = picture("props/baby_zzz", seen.OVER_HER, (100.0, 100.0, 32.0, 28.0))
+        self.assertEqual(all_differences([*OLD_THOUGHT, asleep], NEW_THOUGHT), ["props/baby_zzz"])
+
+    def test_of_a_badge_are_one_thing_at_its_place(self) -> None:
+        old = [
+            picture("illustrated/robber/lunge_east", seen.SCREEN, (24.0, 99.0, 32.0, 34.0)),
+            picture("16 m", seen.SCREEN, (0.0, 157.0, 0.0, 14.0)),
+        ]
+        new = [
+            picture("ui/edge_robber", seen.SCREEN, (21.0, 97.0, 38.0, 38.0)),
+            picture("ui/edge_sign_solid", seen.SCREEN, (20.0, 146.0, 38.0, 35.0)),
+        ]
+        self.assertEqual(all_differences(old, new), [])
+        self.assertEqual(all_differences(old, []), ["a badge with a sign"])
+        elsewhere = [picture("ui/edge_robber", seen.SCREEN, (21.0, 197.0, 38.0, 38.0))]
+        self.assertEqual(len(all_differences(old, elsewhere)), 2)
+
+    def test_leave_the_distance_under_the_arrow_home(self) -> None:
+        arrow = picture("16 m", seen.SCREEN, (0.0, 157.0, 0.0, 12.0))
+        self.assertEqual(all_differences([arrow], []), ["16 m"])
+
+
 class ANumber(unittest.TestCase):
     def test_begins_wherever_its_box_does(self) -> None:
         for words in ("11", " 240 m", "home"):
