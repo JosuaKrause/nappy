@@ -77,6 +77,13 @@ class TheSigns(unittest.TestCase):
         elsewhere = [picture("ui/edge_robber", seen.SCREEN, (21.0, 197.0, 38.0, 38.0))]
         self.assertEqual(len(all_differences(old, elsewhere)), 2)
 
+    def test_of_the_dogs_badge_are_one_thing_too_and_the_dog_itself_is_none(self) -> None:
+        old = [picture("illustrated/charging-dog/badge", seen.SCREEN, (24.0, 99.0, 32.0, 34.0))]
+        new = [picture("ui/edge_dog", seen.SCREEN, (21.0, 97.0, 38.0, 38.0))]
+        self.assertEqual(all_differences(old, new), [])
+        dog = picture("illustrated/charging-dog/sprint_north_1", seen.STANDING, (24.0, 99.0, 32.0, 34.0))
+        self.assertEqual(all_differences([*old, dog], new), ["illustrated/charging-dog/sprint_north_1"])
+
     def test_leave_the_distance_under_the_arrow_home(self) -> None:
         arrow = picture("16 m", seen.SCREEN, (0.0, 157.0, 0.0, 12.0))
         self.assertEqual(all_differences([arrow], []), ["16 m"])
