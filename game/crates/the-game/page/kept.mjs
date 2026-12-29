@@ -7,9 +7,9 @@
 // the page.
 //
 //   tools/game.sh page
-//   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--pictures FOLDER]
+//   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--page FOLDER] [--pictures FOLDER]
 //
-// It serves game/target/page/game itself (serve.mjs), on a port the system gives, and needs nothing but Node 22 or later.
+// It serves game/target/page/game or the page it is given itself (serve.mjs), on a port the system gives, and needs nothing but Node 22 or later.
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -17,21 +17,22 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { servePage } from './serve.mjs';
 
-const USAGE = `usage: node kept.mjs [--help|-h] --browser CHROME [--pictures FOLDER]
+const USAGE = `usage: node kept.mjs [--help|-h] --browser CHROME [--page FOLDER] [--pictures FOLDER]
 
   --browser CHROME     the browser to play it in, with a new profile of its own
+  --page FOLDER        the built page; game/target/page/game where it is left out
   --pictures FOLDER    keeps a picture of each moment there, which has to be a folder already`;
 const words = process.argv.slice(2), asked = {};
 if (words.includes('--help') || words.includes('-h')) { console.log(USAGE); process.exit(0); }
 while (words.length) {
   const name = words.shift(), value = words.shift();
-  if (!['--browser', '--pictures'].includes(name) || !value) { console.error(`kept.mjs: not understood: ${name}\n${USAGE}`); process.exit(2); }
+  if (!['--browser', '--page', '--pictures'].includes(name) || !value) { console.error(`kept.mjs: not understood: ${name}\n${USAGE}`); process.exit(2); }
   asked[name.slice(2)] = value;
 }
 if (!asked.browser) { console.error(`kept.mjs: --browser is missing\n${USAGE}`); process.exit(2); }
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-const page = join(root, 'target/page/game');
+const page = asked.page ?? join(root, 'target/page/game');
 // The old game's database as its own web page left it, at two moments of a run and once by the release before the new game
 // (recordings/shell/old-runs.json; recordings/README.md says how they were made).
 const oldRuns = JSON.parse(await readFile(join(root, 'recordings/shell/old-runs.json'), 'utf8'));
