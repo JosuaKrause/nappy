@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Five sounds to guess, each worked out from what vibrates: a truck, a horn, her steps, a stroller's wheels, the baby.
 
-Nothing here is a recording or is shaped by ear. Each sound is a source (tines, a membrane, a shoe, a tire,
+Nothing here is a recording, and where the player chose between versions by ear the choice is written where it
+is made. Each sound is a source (tines, a membrane, a shoe, a tire,
 vocal folds) driving the bodies it is fastened to and heard over the ground between it and a listener, and holds
 one thing alone: what is heard together is two sounds played together. The numbers are published ones, the game's own,
 or measured on openly licensed recordings; the decision record of this test (quiet-marmot) lists each with its source.
@@ -395,8 +396,9 @@ def _standing(metres: float) -> Callable[[float], float]:
 # `WALK_SPEED` is 5.28 steps a second), faster than anybody walks.
 STEPS_PER_SECOND: Final = 1.75
 STEP_METRES: Final = 0.62
-# the grit under a sole against the heel's knock, as four recordings of steps on concrete have it
-GRIT_LEVEL: Final = 0.0042
+# The grit under a sole against the heel's knock: 0.4 of the 0.0042 that four recordings of steps on concrete have. The
+# player heard both and chose less (inbox #3089 in plush-sparrow).
+GRIT_LEVEL: Final = 0.4 * 0.0042
 
 
 class Shoe(NamedTuple):
@@ -818,20 +820,31 @@ def baby_fussing_to_crying(rng: random.Random) -> Signal:
 
 
 # ---------------------------------------------------------------------------------------- levels, letters, files
+class Take(NamedTuple):
+    """A file the player chose, kept as they heard it: the number its source was seeded with, and its highest sample."""
+
+    source: int
+    peak: float
+
+
 class Recipe(NamedTuple):
-    """A sound, how loud its file is, and the name its random source is drawn under when that is not its own."""
+    """A sound, how loud its file is, and how loud the game plays that file."""
 
     sound: Callable[[random.Random], Signal]
     lufs: float = TARGET_LUFS
-    drawn_as: str | None = None
+    # made at the default seed, in place of a draw matched to `lufs`
+    take: Take | None = None
+    # what the game adds to the file's level when it plays it
+    game_db: float = 0.0
 
 
-# her steps keep the draw that has been listened to, which was made under this name
+# Her steps and the stroller's wheels are two sounds, each a file of its own. Played together, the wheels' file is
+# 7.4 dB under the steps' file, the balance the player chose (inbox #3089 in plush-sparrow).
 SOUNDS: Final[dict[str, Recipe]] = {
     "ice-cream-truck": Recipe(ice_cream_truck),
     "car-horn-near-and-far": Recipe(car_horn),
-    "her-steps": Recipe(her_steps, STEPS_LUFS, "steps-with-the-stroller"),
-    "stroller-wheels": Recipe(stroller_wheels),
+    "her-steps": Recipe(her_steps, STEPS_LUFS, take=Take(7, 0.45)),
+    "stroller-wheels": Recipe(stroller_wheels, game_db=-7.4),
     "baby-fussing-to-crying": Recipe(baby_fussing_to_crying),
 }
 
@@ -878,6 +891,12 @@ def finish(values: Signal, lufs: float = TARGET_LUFS) -> Signal:
     return ended
 
 
+def finish_take(values: Signal, peak: float) -> Signal:
+    """A take as it was heard: nothing filtered, its highest sample at `peak`, then silence to the shared length."""
+    scale = peak / _peak(values)
+    return [value * scale for value in values] + _silence(FILE_SECONDS - len(values) / RATE)
+
+
 def letters_for(seed: int) -> dict[str, str]:
     """Which sound stands behind each letter, shuffled by the seed."""
     names = sorted(SOUNDS)
@@ -887,7 +906,9 @@ def letters_for(seed: int) -> dict[str, str]:
 
 def make(name: str, seed: int) -> Signal:
     recipe = SOUNDS[name]
-    return finish(recipe.sound(sfx._rng(seed, recipe.drawn_as or name)), recipe.lufs)
+    if recipe.take and seed == DEFAULT_SEED:
+        return finish_take(recipe.sound(random.Random(recipe.take.source)), recipe.take.peak)
+    return finish(recipe.sound(sfx._rng(seed, name)), recipe.lufs)
 
 
 def _report(values: Signal, data: bytes, picture: Path) -> dict[str, object]:

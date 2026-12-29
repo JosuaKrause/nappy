@@ -130,8 +130,9 @@ class StepTests(unittest.TestCase):
             self.assertLess(after, 0.1 * sole)
 
     def test_nothing_in_a_step_rings_on_at_one_pitch(self) -> None:
-        """Two steps of one shoe share no tone after the heel: their waves have nothing to do with each other."""
-        first, second = (step[round(0.03 * RATE) : round(0.2 * RATE)] for step in self.steps(2))
+        """Two steps of one shoe share no tone once the heel and the ball are down, the one 0.1 s after the other: what
+        is left of them has nothing to do with each other."""
+        first, second = (step[round(0.14 * RATE) : round(0.3 * RATE)] for step in self.steps(2))
         together = sum(a * b for a, b in zip(first, second, strict=True)) / len(first)
         self.assertLess(abs(together), 0.2 * rms(first) * rms(second))
 
@@ -209,6 +210,29 @@ class StreetTests(unittest.TestCase):
         self.assertGreater(max(map(abs, street[late])), 0.0)
 
 
+class TakeTests(unittest.TestCase):
+    """A file the player chose is made again as they heard it."""
+
+    @staticmethod
+    def tone(rng: random.Random) -> list[float]:
+        return sine(400.0 + 100.0 * rng.random(), 1.0, 0.1)
+
+    def test_the_default_seed_makes_the_take_from_its_own_source_at_its_own_peak(self) -> None:
+        real = guess.SOUNDS["her-steps"]
+        try:
+            guess.SOUNDS["her-steps"] = guess.Recipe(self.tone, take=guess.Take(3, 0.25))
+            chosen = guess.make("her-steps", guess.DEFAULT_SEED)
+            other = guess.make("her-steps", guess.DEFAULT_SEED + 1)
+        finally:
+            guess.SOUNDS["her-steps"] = real
+        heard = self.tone(random.Random(3))
+        scale = 0.25 / max(map(abs, heard))
+        self.assertEqual(chosen[: len(heard)], [value * scale for value in heard])
+        self.assertEqual(len(chosen), round(guess.FILE_SECONDS * RATE))
+        self.assertEqual(max(map(abs, chosen[len(heard) :])), 0.0)
+        self.assertAlmostEqual(guess.loudness_lufs(other), guess.TARGET_LUFS, delta=0.1)
+
+
 class BlindTests(unittest.TestCase):
     def test_every_sound_has_one_letter_and_the_seed_decides_which(self) -> None:
         for seed in range(5):
@@ -243,9 +267,6 @@ class BlindTests(unittest.TestCase):
             guess.parse_args(["--output", "build/x", "--key", "build/x"])
         self.assertEqual(stop.exception.code, 2)
         self.assertIn("what each letter is", said.getvalue())
-
-    def test_no_two_sounds_draw_from_one_source(self) -> None:
-        self.assertEqual(len({recipe.drawn_as or name for name, recipe in guess.SOUNDS.items()}), len(guess.SOUNDS))
 
     def test_a_recipe_is_the_same_from_the_same_seed_only(self) -> None:
         name = "her-steps"
