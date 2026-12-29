@@ -5,7 +5,7 @@
 //! `tests/test_atlas_events.gd`, `tests/test_protest.gd` and `tests/test_placement_pictures.gd` that hold of a table.
 
 use base::{CitySizes, Json, OrderedMap, StreetLattice, Vec2};
-use picture_tables::{modelled, scenery_layers, thought_picture_of};
+use picture_tables::{modelled, scenery_layers};
 use rows::event_def::Look;
 use rows::event_pictures as pictures;
 use rows::{EventCatalogue, EventDef, PictureSizes, barrier_kit};
@@ -101,8 +101,8 @@ fn every_picture_the_tables_name_is_on_a_sheet() {
             row.id()
         );
         for force in [barrier_kit::Force::Police, barrier_kit::Force::Army] {
-            for name in thought_picture_of(&sizes, look, force).names() {
-                on_a_sheet(name, row.id());
+            for name in rows::event_pictures::silhouette_of(look, force) {
+                on_a_sheet(&name, row.id());
             }
         }
     }

@@ -7,8 +7,8 @@
 //! sidecars are its own and are not written. The `bake_manifest.json` here has the form of Godot's
 //! (`manifest.rs`).
 //!
-//! **Past Godot's pictures the ground's page holds those the old game puts together as it starts**
-//! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it. Beside
+//! **Past Godot's pictures the pages hold those the old game puts together as it starts**
+//! (`composed.rs`), in rows under the rest of the ground's, so that every other picture lies where Godot lays it. Beside
 //! the table it writes `roof_outlines.json`, the record the old game traces from the pixels of what
 //! stands on a roof (`outlines.rs`), and `pictures.txt`, the compact table the new game reads (`table.rs`).
 
@@ -368,11 +368,13 @@ fn bake_group(
         let index = names.iter().position(|region| region == wanted)?;
         pictures.get(index)
     };
-    let composed = if name == composed::GROUP {
+    let mut composed = if name == composed::GROUP {
         composed::make(root, by_name, svg_mode)?
     } else {
         Composed::default()
     };
+    let mountain = composed::mountain_above_its_foot(by_name)?;
+    composed.aliases.extend(mountain);
     if name == outlines::GROUP {
         traced.extend(outlines::record(by_name)?);
     }

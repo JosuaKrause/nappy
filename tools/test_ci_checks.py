@@ -183,6 +183,7 @@ class ClassifyTests(unittest.TestCase):
             "assets/atlases/membership.json",
             ".github/workflows/ci.yml",
             ".github/actions/new-page/action.yml",
+            ".github/actions/web-browser-check/action.yml",
             "tools/game.sh",
             "tools/lib_baker_cargo.sh",
             "tools/bake-without-godot/src/pack.rs",

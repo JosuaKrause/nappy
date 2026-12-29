@@ -33,11 +33,14 @@ source "$PROJECT_DIR/tools/lib_quiet_machine.sh"
 
 usage() {
     cat <<EOF
-usage: RESOLUTION=WxH tools/shot.sh [--help|-h] [--png] out.webp [seconds-to-wait] [dev flags...]
+usage: RESOLUTION=WxH tools/shot.sh [--help|-h] [--png] [--exact] out.webp [seconds-to-wait] [dev flags...]
 
 Render the game to a WebP of quality 90, the format of a picture kept as evidence; with --png to a
 PNG, for where the pixels are compared (the file name ends .webp, or .png with --png).
 RESOLUTION defaults to 1280x720. seconds-to-wait defaults to 1.5.
+--exact has every frame count a sixtieth of a second of the game, however long it takes to draw, so the
+picture is of the same step on any machine: \`tools/game.sh shot\` at the same seconds and flags is the new
+game's picture of the same moment, and --walk and --press are heard in the same step there. The run still ends 15 s after seconds-to-wait on the wall clock.
 Anything after that is forwarded to the game as a dev flag -- gated behind a debug build -- so
 --seed, --day, --spawn, --walk and the rest all work here too. See README.md's "Dev flags"
 section for what each one means; the shapes below are read live out of src/dev/dev_flags.gd's
@@ -57,12 +60,17 @@ for arg in "$@"; do
     esac
 done
 
-# --png is this script's own, wherever it stands; every other word keeps its place.
+# --png and --exact are this script's own, wherever they stand; every other word keeps its place.
 PNG=""
+# Godot's own flag, and not its movie writer: a movie is drawn without the frames between two ticks, and with a
+# camera that eases once a tick where a window's eases twice, so it trails her by 12 px more than a player sees.
+EXACT=()
 REST=()
 for arg in "$@"; do
     if [[ "$arg" == "--png" ]]; then
         PNG=yes
+    elif [[ "$arg" == "--exact" ]]; then
+        EXACT=(--fixed-fps 60)
     else
         REST+=("$arg")
     fi
@@ -70,7 +78,7 @@ done
 set -- ${REST[@]+"${REST[@]}"}
 
 if [[ $# -lt 1 ]]; then
-    echo "usage: shot.sh [--png] out.webp [seconds] [dev flags...]" >&2
+    echo "usage: shot.sh [--png] [--exact] out.webp [seconds] [dev flags...]" >&2
     exit 1
 fi
 
@@ -197,6 +205,28 @@ fi
 # wall-clock timer (`RunConfig.rig_quit_seconds()`, `RigLock._process()`) is the inner half, and this
 # is what fires if that one somehow does not.
 KILL_AFTER="$(rig_kill_after_seconds --after "$SECONDS_TO_WAIT" "$@")"
+
+# The game's rig adds the frames' sixtieths up and acts on the first frame at or past a time. For a time that is a whole
+# number of frames the sum falls to one side or the other of it: 1 s is frame 60, a step early, and 2 s frame 121. So
+# with --exact every time is handed on half a frame later, and it is always the frame after it, whose step is the one in
+# which the new game hears the same words. A smoothed walk goes by the game's own steps and needs none of it.
+half_a_frame_later() {
+    awk -v at="$1" 'BEGIN { printf "%.6f", at + 1 / 120 }'
+}
+if [[ ${#EXACT[@]} -gt 0 ]]; then
+    SECONDS_TO_WAIT="$(half_a_frame_later "$SECONDS_TO_WAIT")"
+    words=("$@")
+    for ((at = 0; at < ${#words[@]}; at++)); do
+        case "${words[at]}" in
+            --press) words[at + 2]="$(half_a_frame_later "${words[at + 2]}")" ;;
+            # Each leg begins where the one before it ends, so the first one's half frame moves them all.
+            --walk) if [[ " $* " != *" --smooth-walk "* && "${words[at + 1]}" =~ ^([0-9.]+)(.+)$ ]]; then
+                    words[at + 1]="$(half_a_frame_later "${BASH_REMATCH[1]}")${BASH_REMATCH[2]}"
+                fi ;;
+        esac
+    done
+    set -- ${words[@]+"${words[@]}"}
+fi
 rm -f "$OUT"
 # M198: macOS still makes Godot the active app once its own startup calls
 # activateIgnoringOtherApps: -- nothing launch-side can gate that call (see lib_dev_flags.sh's own
@@ -226,10 +256,10 @@ if measuring_flag_present "$@"; then
 fi
 # A measuring run's output goes through tee into a log, where the game names the record it wrote.
 if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
-	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
+	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync ${EXACT[@]+"${EXACT[@]}"} \
 		-- --screenshot "$RAW" --after "$SECONDS_TO_WAIT" "$@" > >(tee "$QUIET_MACHINE_GAME_LOG") &
 else
-	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \
+	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync ${EXACT[@]+"${EXACT[@]}"} \
 		-- --screenshot "$RAW" --after "$SECONDS_TO_WAIT" "$@" &
 fi
 GODOT_PID=$!

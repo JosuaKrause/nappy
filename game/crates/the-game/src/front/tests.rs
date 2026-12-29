@@ -60,3 +60,30 @@ fn the_line_of_the_task_stands_from_the_first_step_of_a_day() {
     let said = words(&list);
     assert!(said.iter().any(|line| line.starts_with(begins)), "{said:?}");
 }
+
+/// A day's clock says the second the last step came to, whatever picture between two steps it stands in: it is the escape's
+/// alone that runs on from there. The second passes in one of these steps.
+#[test]
+fn a_days_clock_says_the_second_of_its_last_step() {
+    let mut play = play_with(plays(), "day=2");
+    let mut front = Front::new(play.config());
+    for _ in 0..31 {
+        walk(&mut play, Vec2::ZERO, 1);
+        let list = screens_of(&mut front, &mut play);
+        let left = RunState::format_clock_seconds(play.day().seconds_left());
+        let said = words(&list);
+        assert!(said.contains(&left.as_str()), "{left}: {said:?}");
+    }
+}
+
+/// The clock of an invincible walk stands still, so it shows the whole of the day.
+#[test]
+fn a_clock_that_stands_still_shows_the_whole_day() {
+    let mut play = play_with(plays(), "day=2&invincible=1");
+    let mut front = Front::new(play.config());
+    walk(&mut play, Vec2::ZERO, 2);
+    let whole = RunState::format_clock_seconds(play.day().flow().clock().seconds_total());
+    let list = screens_of(&mut front, &mut play);
+    let said = words(&list);
+    assert!(said.contains(&whole.as_str()), "{whole}: {said:?}");
+}

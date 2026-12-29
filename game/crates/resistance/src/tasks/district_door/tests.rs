@@ -122,6 +122,7 @@ fn a_door_is_the_task_whatever_holds_the_street_at_it() {
             chance: &mut Random::new(7),
             ways: &mut Ways::default(),
             pursuers: &mut Pursuers::default(),
+            scene: &mut crate::tasks::pinned::OfAScene::default(),
             day: 9,
         };
         DistrictDoor::default().place(&step, Vec2::ZERO, &mut lent)

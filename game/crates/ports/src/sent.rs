@@ -172,6 +172,22 @@ pub enum SendAsk {
     /// This row, every so many seconds: the flag `--force`. **Asked before [`SendsToHer::begin_day`]**; after it the day's
     /// own things still come, at this row's pace.
     Force(Rc<EventDef>, f64),
+    /// Her route holds what this bag holds and nothing the day would have sent her: a staged scene's, asked once her walk
+    /// has begun.
+    ARouteFrom(RouteBag),
+}
+
+/// What a staged scene owes her route, in place of what the day would send her.
+#[derive(Clone, Debug)]
+pub struct RouteBag {
+    /// The bag its things are drawn from, one marble each, and filled with again once it is empty.
+    pub marbles: Vec<Rc<EventDef>>,
+    /// What is drawn from before that bag.
+    pub before: Vec<Rc<EventDef>>,
+    /// How many things her route is owed.
+    pub owed: u32,
+    /// After how many seconds of walking the first is due, `None` for a wait as long as any other.
+    pub first_after: Option<f64>,
 }
 
 /// What came of it.

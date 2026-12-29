@@ -14,6 +14,8 @@ until the player separately asks for integration.
 - Build sounds from original oscillators, seeded noise, envelopes and filters. Do not use recordings,
   downloaded sounds, sample libraries or pretrained audio output unless the player changes that
   constraint.
+- **One sound holds one thing**: her steps are one sound and the stroller's wheels another, since the escape needs the
+  steps alone (inbox #3089 in plush-sparrow). What follows from it is under "Proposed, not asked for", below.
 - Keep the editable generator under `tools/` (`tools/synthesize-sfx.py`) and run it through the
   locked `uv` environment. Give every random source a deterministic seed.
 - No generated audio and no frozen copy of the generator lives in the tree: git history already
@@ -82,3 +84,9 @@ bit-identical audio without measuring it; standard-library floating-point math c
 Installing an approved sound is a later game change. Audio may reinforce a warning, but the visual
 cue must remain sufficient by itself: a player with sound off must be able to make the same route
 decision.
+
+## Proposed, not asked for
+
+- **That each sound of one thing draws from a random source of its own, and that how loud one lies under another is set by
+  whoever plays them and never baked into a file**, are the builder's, open to the player's overturn: what they said is
+  that there is one step sound and one wheel sound, and that the escape needs the steps (inbox #3089 in plush-sparrow).

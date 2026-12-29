@@ -1,6 +1,6 @@
 //! The pictures the old game puts together as it starts, made here once instead, so that the new game
-//! composes none: the grass with its clumps, each curb in the route's yellow, and the mountain above its
-//! foot. Each stands on the ground's page under a name of its own.
+//! composes none: the grass with its clumps and each curb in the route's yellow, on the ground's page, and
+//! the mountain above its foot, on the page the mountain is on. Each has a name of its own.
 //!
 //! Replaces the composing of `src/visuals/ground_layers.gd`, to the pixel: `tests/composed.rs` holds the
 //! grass and the curbs to what that script makes (`game/recordings/bake/ask.sh`).
@@ -118,18 +118,30 @@ pub fn make<'a>(
             .push((vec![name], tinted(plain, ground_kit::tinted_part(curb))));
     }
 
-    let mountain = need(MOUNTAIN, "the mountain above its foot")?;
+    Ok(made)
+}
+
+/// The mountain above its foot, for the page the mountain is on, whichever that is; none for every other. `find` answers
+/// with a member of the page.
+///
+/// # Errors
+/// Where the mountain is too low to have a foot.
+pub fn mountain_above_its_foot<'a>(
+    find: impl Fn(&str) -> Option<&'a Picture>,
+) -> Result<Option<Alias>, String> {
+    let Some(mountain) = find(MOUNTAIN) else {
+        return Ok(None);
+    };
     if mountain.height < MOUNTAIN_UPPER_HIGH {
         return Err(format!(
             "{MOUNTAIN} is less than {MOUNTAIN_UPPER_HIGH} high"
         ));
     }
-    made.aliases.push(Alias {
+    Ok(Some(Alias {
         name: MOUNTAIN_UPPER.to_owned(),
         of: MOUNTAIN.to_owned(),
         high: Some(MOUNTAIN_UPPER_HIGH),
-    });
-    Ok(made)
+    }))
 }
 
 /// The region names of the grass's base and of its clumps, in the recipe's order, which the draws go by.

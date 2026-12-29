@@ -19,7 +19,6 @@ const TOWARD_STRIPES_TILES: i32 = 4;
 #[derive(Debug)]
 pub(crate) struct UseZebra {
     armed: bool,
-    across: Cell,
     stood_in_the_park: bool,
 }
 
@@ -27,7 +26,6 @@ impl Default for UseZebra {
     fn default() -> Self {
         Self {
             armed: true,
-            across: Cell::ZERO,
             stood_in_the_park: false,
         }
     }
@@ -66,10 +64,6 @@ impl Watcher for UseZebra {
         self.armed = true;
     }
 
-    fn across_the_street(&self) -> Cell {
-        self.across
-    }
-
     fn asks(&mut self, ask: &mut Ask<'_, '_>, frame: &HintFrame) -> bool {
         let city = ask.around.city;
         let tile = city.world_to_tile(frame.position);
@@ -79,15 +73,7 @@ impl Watcher for UseZebra {
         }
         if city.tile_at(tile) != TileType::Road {
             self.armed = true;
-            self.across = Cell::ZERO;
             return false;
-        }
-        let offsets = city.corridor_offsets(tile);
-        self.across = Cell::ZERO;
-        if offsets.x >= 0 && offsets.y < 0 {
-            self.across = Cell::RIGHT;
-        } else if offsets.y >= 0 && offsets.x < 0 {
-            self.across = Cell::DOWN;
         }
         if !self.armed
             || self.is_going_the_wrong_way(route, tile)

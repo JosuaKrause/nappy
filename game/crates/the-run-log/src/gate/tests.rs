@@ -1,4 +1,5 @@
 use super::{asks_for_telemetry, keeps_a_log, may_keep, was_asked_for};
+use base::BuildInfo;
 use rows::RunConfig;
 
 fn started(args: &[&str], query: &str, is_debug: bool) -> RunConfig {
@@ -14,15 +15,20 @@ fn only_a_debug_build_is_asked_by_its_address() {
 }
 
 #[test]
-fn the_page_as_it_stands_is_logged_unasked_and_a_run_that_refuses_is_not() {
-    assert!(keeps_a_log(&started(&[], "", false), true));
-    assert!(keeps_a_log(&started(&[], "", true), false));
-    assert!(!keeps_a_log(&started(&["--no-telemetry"], "", true), false));
+fn a_page_there_to_be_tried_is_logged_unasked_and_the_releases_is_not() {
+    let is_logged = |channel, args: &[&str], query, is_debug| {
+        let build = BuildInfo::handed_in(None, None, channel);
+        keeps_a_log(&started(args, query, is_debug), &build, true)
+    };
+    assert!(!is_logged(Some("release"), &[], "", false));
+    assert!(!is_logged(Some("release"), &[], "?telemetry=1", false));
+    assert!(is_logged(Some("rc"), &[], "", false));
+    assert!(is_logged(None, &[], "", true));
+    assert!(!is_logged(None, &["--no-telemetry"], "", true));
 }
 
 #[test]
-fn a_release_page_that_has_taken_over_logs_nobody() {
-    // On the web, after the switch: only a run that was asked for.
+fn the_releases_page_logs_only_a_run_that_was_asked_for() {
     assert!(!may_keep(true, true, true, false));
     assert!(may_keep(true, true, true, true));
 }

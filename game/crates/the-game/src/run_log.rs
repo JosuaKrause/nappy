@@ -78,11 +78,11 @@ impl Watched<'_> {
 }
 
 impl RunLog {
-    /// Opens the log of a run, where this page keeps one. `stamp` is the date and time, `build` the page's own name for
-    /// what it is made of, and `played` whether a person is at the controls.
-    pub fn open(&mut self, played: bool, stamp: &str, build: &str, config: &RunConfig) {
+    /// Opens the log of a run, where this page keeps one. `stamp` is the date and time, `version` what the page is
+    /// built from, without its commit, and `played` whether a person is at the controls.
+    pub fn open(&mut self, played: bool, stamp: &str, version: &str, config: &RunConfig) {
         self.book
-            .open(played, stamp, build, &config.settings_in_words());
+            .open(played, stamp, version, &config.settings_in_words());
     }
 
     pub fn is_open(&self) -> bool {
@@ -115,9 +115,11 @@ impl RunLog {
     }
 
     /// A walk is planned and nobody has stepped yet: what its dawn left on `trace` stands under its header.
+    /// `restarted`: a section of the escape that was lost and is tried again.
     pub(crate) fn a_walk_begins(
         &mut self,
         of: Watched<'_>,
+        restarted: bool,
         config: &RunConfig,
         trace: &mut RunTrace,
     ) {
@@ -146,7 +148,7 @@ impl RunLog {
         self.take(trace);
         let closes = of.day.spec.closes_the_streets();
         let walk = of.walk(&[]);
-        session::day_planned(&mut self.book, &mut self.observer, &walk, closes, false);
+        session::day_planned(&mut self.book, &mut self.observer, &walk, closes, restarted);
         self.edge = DangerEdge::default();
         self.has_looked = false;
     }

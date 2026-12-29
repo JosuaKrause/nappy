@@ -24,3 +24,34 @@ fn a_wall_begins_where_the_ground_ends() {
     };
     assert_eq!(east.at.x() - half.x(), 1000.0);
 }
+
+/// A stretch drawn as rows of `#`, its houses as `h`, and what is neither as `.`.
+fn strips(rows: &[&str]) -> Vec<CellRect> {
+    let of = |sign: u8, tile: Cell| {
+        let row = usize::try_from(tile.y).ok().and_then(|y| rows.get(y));
+        let x = usize::try_from(tile.x).ok();
+        row.zip(x).and_then(|(row, x)| row.as_bytes().get(x)) == Some(&sign)
+    };
+    let size = Cell::new(rows[0].len() as i32, rows.len() as i32);
+    let houses = CellRect::at(Cell::ZERO, size).cells();
+    let built = houses.filter(|tile| of(b'h', *tile)).collect();
+    round_a_stretch(size, &|tile| of(b'#', tile), &built)
+}
+
+#[test]
+fn the_ground_a_scene_leaves_out_is_a_wall_round_what_it_shows_at_the_corners_too() {
+    let strips = strips(&["......", "..##..", "......"]);
+    let row = |x, y, wide| CellRect::new(x, y, wide, 1);
+    assert_eq!(
+        strips,
+        [row(1, 0, 4), row(1, 1, 1), row(4, 1, 1), row(1, 2, 4)]
+    );
+}
+
+#[test]
+fn a_scenes_own_house_is_no_edge_and_the_end_of_the_city_is_one() {
+    let strips = strips(&["##h", "##h"]);
+    let row = |x, y, wide| CellRect::new(x, y, wide, 1);
+    let ends = [row(-1, -1, 4), row(-1, 0, 1), row(-1, 1, 1), row(-1, 2, 4)];
+    assert_eq!(strips, ends);
+}

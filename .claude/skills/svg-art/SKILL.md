@@ -20,10 +20,13 @@ description: Create, revise and visually review the repository's SVG game graphi
   again (**illustrated-png**).
 - **Look before designing**: the existing SVG, a rendered image of it, and its binding in
   `docs/GRAPHICS.md`.
+- **A drawing that is changed is shown beside its earlier version, and an approved one is not redrawn unasked**
+  (inbox #3062 in amber-hedgehog; **playtest-feedback**, "A change shows both versions, and what is approved stays").
 - **World position, visible bounds and collision are three things.** Art never repairs physics.
 - **Whoever lives moves, and some things that do not** (**illustrated-png**, "Whoever lives moves").
 - **A side view and an end view are separate drawings**; rotating one does not make the other.
 - **Open and inspect every rendered image.** A command that succeeded only wrote a file.
+- **A small picture is judged small and blurred** (**cues**, "A small picture is judged small and blurred"; `tools/glance_sheet.py`).
 - **A new picture needs its line in `assets/atlases/membership.json`**, or nothing can draw it.
 - **A new file under `docs/evidence/` is committed with `git add --sparse <path>`** in an agent's
   worktree, which leaves that folder out.

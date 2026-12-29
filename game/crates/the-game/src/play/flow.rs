@@ -78,7 +78,7 @@ impl Play {
             && self.day.her.now().place.distance_to(door) <= AT_HER_DOOR
     }
 
-    fn opens_on_a_shot(&self) -> bool {
+    pub(crate) fn opens_on_a_shot(&self) -> bool {
         self.day.spec.opens_on_a_shot()
             && self.stands_at_her_door()
             && self.day.streets.tutorial().is_some()
@@ -263,10 +263,14 @@ impl Play {
 
     /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
     /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would. The first day walked has
-    /// them and no other after it.
+    /// them and no other after it, and no section of the escape, which begins with a baby that sleeps.
     pub(super) fn set_the_meters_asked_for(&mut self) {
         let asked = self.config.meters_override();
-        if asked.x() < 0.0 || std::mem::replace(&mut self.has_set_the_meters, true) {
+        let is_in_the_escape = self.day.spec.section_kind() != Section::None;
+        if asked.x() < 0.0
+            || std::mem::replace(&mut self.has_set_the_meters, true)
+            || is_in_the_escape
+        {
             return;
         }
         self.day.baby.set_meters(asked.x(), asked.y());
@@ -288,7 +292,7 @@ impl Play {
     }
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
-    pub(super) fn pause(&self) -> Pause {
+    pub(crate) fn pause(&self) -> Pause {
         if self.stands_still_behind_a_screen() {
             return Pause::Still;
         }
@@ -296,6 +300,17 @@ impl Play {
             return Pause::CityAlone;
         }
         self.day.flow.pause()
+    }
+
+    /// The view of the opening shot rests on the park and starts back to her door in a step of `delta` seconds from now.
+    pub(crate) fn leaves_the_park_in(&self, delta: f64) -> bool {
+        let shot = self.day.flow.shot();
+        shot.is_some_and(|shot| shot.starts_back_in(delta))
+    }
+
+    /// The opening shot runs, whose view a press cuts to her door.
+    pub(crate) fn is_on_the_opening_shot(&self) -> bool {
+        self.day.flow.shot().is_some()
     }
 
     /// The middle of what the picture shows: her camera's, but for the opening shot.
@@ -320,6 +335,13 @@ impl Play {
             },
             zoom: HER_ZOOM,
         })
+    }
+
+    /// The ground the picture shows `between` two steps.
+    pub(super) fn shown(&self, between: f64) -> Rect {
+        let looks = self.view(between);
+        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
+        Rect::at(looks.center - half, half * 2.0)
     }
 
     /// Where the day has just ended: what did it, what the calendar makes of it, and what the evening will say. Nothing of a day
@@ -569,6 +591,7 @@ impl Play {
                 (&self.clock, Opens::OnHerWalk),
             ));
         }
+        self.days_begun += 1;
         self.told.push(Told::DayStarted);
         self.told.append(&mut self.told_at_dawn);
         self.still = None;
@@ -577,7 +600,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
-        self.log_the_walk_that_begins();
+        self.log_the_walk_that_begins(false);
         self.begin_to_think();
         self.begin_the_morning(false);
     }
@@ -736,7 +759,8 @@ pub(super) fn go_on_dawning(
                 trace,
             };
             if events.draw_a_few_round_her_start(&mut among) {
-                keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+                let of_the_city = (city.now(), &*city.rows);
+                keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
                 return Dawning::DrawsAhead(both);
             }
             events.stand_round_her(&mut among);
@@ -767,6 +791,7 @@ pub(super) fn go_on_dawning(
         }
         Dawning::Done(both) => Dawning::Done(both),
     };
-    keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+    let of_the_city = (city.now(), &*city.rows);
+    keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
     further
 }

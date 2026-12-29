@@ -201,7 +201,8 @@ the game, gets its row there in the same change.
   game's size most of a fine face is gone, so a yes to the render is no yes to the picture.
 - **Further conversions are shown together on one pull request, where the player decides one by
   one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
-  stands there beside other new ones and never beside an old version; how it is shown there, and
+  stands there beside other new ones and never beside an old version, but for one changed after the player has
+  been shown it, which stands beside the version it changes (inbox #3062 in amber-hedgehog); how it is shown there, and
   whether it waits for the player's answer before it goes into the game, is
   `../orchestrating/references/visual-attempts.md`'s to say.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
@@ -270,7 +271,8 @@ that every generated image is correct.
 - **That a new picture never stands beside an old version** ("Rendered from a model") is the
   orchestrator's reading, open to the player's correction. Their words are that old versions should not
   keep turning up in mockups (inbox #2706 in spry-marten), and a question why small things, the old
-  sizes, were still being added (inbox #2752 in calm-gecko).
+  sizes, were still being added (inbox #2752 in calm-gecko). The exception for a changed one is their word
+  (inbox #3062 in amber-hedgehog; **playtest-feedback**, "A change shows both versions, and what is approved stays").
 - **That noise is judged at the game's size, still and moving, and fixed in the model** ("Rendered
   from a model") is the filer's reading, open to the player's correction. The player's word
   is that too much detail might make things noisy and that this is fixed after it became too noisy
