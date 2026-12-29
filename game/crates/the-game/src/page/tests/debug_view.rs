@@ -319,7 +319,7 @@ fn the_readout_says_what_is_there_now() {
     assert!(speed > 60.0 && day.her().now().run_excess > 0.0);
     let fixed = base::words::fixed;
     for said in [
-        format!("build {}", page.build),
+        format!("build {}", page.build.text()),
         "seed  4242   day 5".to_owned(),
         format!("phase walking  {}s left", fixed(day.seconds_left(), 0)),
         format!("tile  {}, {}  (", tile.x, tile.y),

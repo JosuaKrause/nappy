@@ -1414,6 +1414,8 @@ const NOT_ASKED: &[&str] = &[
     "angles::TAU",
     "build_info::RELEASE",
     "build_info::RELEASE_CANDIDATE",
+    "build_info::UNKNOWN",
+    "build_info::UNNAMED_CHANNEL",
     "build_info::THE_NEW_GAME_HAS_TAKEN_OVER",
     "color::WHITE",
     "color::BLACK",

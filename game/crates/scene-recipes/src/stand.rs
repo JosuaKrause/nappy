@@ -52,7 +52,7 @@ pub struct SceneDay<'a> {
 pub struct NamedEvent {
     pub name: String,
     pub at: usize,
-    /// It waits for her where it stands, however far she is.
+    /// It is there for the whole scene: it is never streamed out, and once it leaves it is walked on.
     pub is_held: bool,
     /// It comes for her from the first step, with no warning.
     pub charges: bool,
@@ -86,9 +86,19 @@ struct Asked<'a> {
     day: SceneDay<'a>,
 }
 
-impl Asked<'_> {
+/// Where the places a file names lie, and which of them its scene shows.
+#[derive(Clone, Copy)]
+pub(crate) struct Placed<'a> {
+    city: &'a SceneCity,
+}
+
+impl Placed<'_> {
+    pub fn of(city: &SceneCity) -> Placed<'_> {
+        Placed { city }
+    }
+
     /// Where `value` says, by its name or in px.
-    fn position(&self, value: Option<&Json>, errors: &mut Vec<String>) -> Option<Vec2> {
+    pub fn position(&self, value: Option<&Json>, errors: &mut Vec<String>) -> Option<Vec2> {
         let value = value.unwrap_or(&Json::Null);
         let Some(name) = value.as_str() else {
             return Some(place(value));
@@ -110,9 +120,20 @@ impl Asked<'_> {
         None
     }
 
-    fn holds(&self, at: Vec2) -> bool {
+    /// Whether the scene shows this place.
+    pub fn holds(&self, at: Vec2) -> bool {
         let map = self.city.map();
         shows_tile(map, map.grid().tile_at(at))
+    }
+}
+
+impl Asked<'_> {
+    fn position(&self, value: Option<&Json>, errors: &mut Vec<String>) -> Option<Vec2> {
+        Placed::of(self.city).position(value, errors)
+    }
+
+    fn holds(&self, at: Vec2) -> bool {
+        Placed::of(self.city).holds(at)
     }
 
     /// Whether the scene shows the street from end to end.

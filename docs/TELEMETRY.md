@@ -374,6 +374,31 @@ never reached it. A missing or failing
 `window.goatcounter` never raises or prints an engine error: the existence check comes first, and
 the call itself sits inside the page's own `try`/`catch`.
 
+**The new game's page (`game/`) counts on the same site, with the same names and paths**, so the numbers go on in one
+line: `VisitCounter` in `saves-and-counts` sends every name above with the same fields, and its own suite holds the
+names to the old game's answers. What differs is where it is switched on and one thing it adds:
+
+- **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`) once
+  the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`). The release candidate's page, one
+  built with no channel and every page before the switch load nothing, so neither their visit nor anything played on
+  them is counted.
+- **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
+  build, which every page is that is not published, and nothing before the switch.
+- **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
+  names:
+
+| Count | When |
+|---|---|
+| `nappy-fault-<crate>-<file>-<line>` | A panic, named by where it stopped in the source and by nothing of the machine that built the page |
+| `nappy-fault-trap` | The game stops with no panic |
+| `nappy-fault-surface` | The browser takes the drawing surface away and does not give it back, which no place in the source is to blame for by name |
+
+**No fault is counted for a page that did not load, and its visit is**: `count.js` counts the visit on load, whatever
+the program does after, so a visit is no sign that the game loaded. A panic and a lost surface are counted once the
+game's first picture was asked for, and a trap once the program's start has returned, so a browser without WebGL, a
+program that never ran and a surface lost before that picture count no fault.
+
 ## Where the logs are
 
 ```sh
