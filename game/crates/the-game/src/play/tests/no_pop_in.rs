@@ -113,7 +113,8 @@ fn look(play: &Play, before: &Seen) -> Seen {
 
 /// What appeared or went in the picture from `was` to `now`. `picture` and `before` are the camera's now and a step
 /// ago, and a thing counts only where both hold it, so that one the camera just reaches is not held against it. Unless
-/// `strict`, the two breaks both games have are let by (`both_games_break_it`).
+/// `strict`, the two breaks both games have are let by
+/// (`not_even_a_queued_car_or_a_given_up_dog_appears_or_goes_in_the_picture`).
 fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect, strict: bool) -> Vec<String> {
     let inside = |rect: Rect| picture.intersects(rect) && before.intersects(rect);
     let mut found = Vec::new();

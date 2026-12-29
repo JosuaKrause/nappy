@@ -6,7 +6,7 @@ use base::tuning;
 use ports::{FakePage, FakeStore};
 use saves_and_counts::file_text;
 
-/// The page as it stands once the new game has taken over, with a browser that keeps what it is given.
+/// The released page, with a browser that keeps what it is given.
 struct Around {
     kept: KeptRun,
     config: RunConfig,
@@ -32,7 +32,7 @@ impl Around {
         };
         let gate = Gate::of(true, &config, &build, true);
         Self {
-            kept: KeptRun::new(&build, "v1".to_owned(), &config, gate, false),
+            kept: KeptRun::new(&build, "v1".to_owned(), &config, gate),
             config,
             store,
             page: FakePage::default(),
@@ -46,12 +46,21 @@ impl Around {
     }
 
     fn begin(&mut self, has_broken: bool) -> (RunState, Option<TakenUp>) {
+        self.begin_with(has_broken, None)
+    }
+
+    /// The same where the old game's file was asked for, and what became of it.
+    fn begin_with(
+        &mut self,
+        has_broken: bool,
+        old_save: Option<&OldFile>,
+    ) -> (RunState, Option<TakenUp>) {
         let begins = (4242, &self.config);
         let outside = (
             &mut self.store as &mut dyn Store,
             &mut self.page as &mut dyn Page,
         );
-        self.kept.begin(begins, has_broken, None, outside)
+        self.kept.begin(begins, has_broken, old_save, outside)
     }
 
     fn carry_out(&mut self, dues: Vec<Due>) {
@@ -68,7 +77,9 @@ impl Around {
     }
 
     fn saved(&self) -> Option<&str> {
-        self.store.0.first().map(|(_, text)| text.as_str())
+        let mut kept = self.store.0.iter();
+        kept.find(|(name, _)| name == "save")
+            .map(|(_, text)| text.as_str())
     }
 }
 
@@ -275,4 +286,81 @@ fn everything_the_run_says_reaches_whoever_counts_it() {
     for (news, told) in said {
         assert_eq!(told_of(news), told);
     }
+}
+
+/// Why there is no run to go on with is said in the log, and counted where it is a fault. A new run begins each time.
+#[test]
+fn an_old_file_that_gives_no_run_begins_a_new_one_and_says_why() {
+    let run = a_run(5, 3, false);
+    let whole = file_text(&run, Walk::Nothing, "v0");
+    let there = |text: &str| OldFile::There(text.to_owned());
+    for (file, line, fault) in [
+        (
+            OldFile::NotThere,
+            "save no run of the old game's goes on here",
+            None,
+        ),
+        (
+            OldFile::DidNotCome("refused".to_owned()),
+            "save the old game's save did not come (refused)",
+            Some("nappy-fault-old-save-did-not-come"),
+        ),
+        (
+            there(&whole[..200]),
+            "save the old game's save cannot be read",
+            Some("nappy-fault-old-save-broken"),
+        ),
+        (
+            there(&whole.replace("\"format_version\":7", "\"format_version\":1")),
+            "save the old game's save is of another format, and stays there",
+            None,
+        ),
+    ] {
+        let mut around = Around::with(FakeStore::default());
+        let (run, taken_up) = around.begin_with(false, Some(&file));
+        assert_eq!((run.header().run_seed(), run.day()), (4242, 1), "{file:?}");
+        assert_eq!(taken_up, None);
+        assert_eq!(around.notes(), [line]);
+        let faults: Vec<&str> = around.page.counts.iter().map(String::as_str).collect();
+        let fresh = Some("nappy-run-fresh");
+        let expected: Vec<&str> = fault.into_iter().chain(fresh).collect();
+        assert_eq!(faults, expected, "{file:?}");
+    }
+}
+
+#[test]
+fn a_run_of_the_old_game_goes_on_and_says_so() {
+    let mut around = Around::with(FakeStore::default());
+    let run = a_run(5, 3, true);
+    let file = OldFile::There(file_text(&run, Walk::Nothing, "v0"));
+    let (found, taken_up) = around.begin_with(false, Some(&file));
+    assert_eq!(found, run);
+    assert!(taken_up.is_some_and(|run| !run.cost_a_nerve));
+    let line = "save the old game's run goes on here, on day 5";
+    assert_eq!(around.notes(), [line]);
+    assert_eq!(around.page.counts, ["nappy-run-resumed-day-5"]);
+}
+
+/// Another window can write this page's save while the old file is still on its way.
+#[test]
+fn a_save_that_came_while_the_old_file_was_asked_for_goes_before_it() {
+    let own = a_run(6, 2, false);
+    let mut around = Around::holding(&own, Walk::Nothing);
+    let old = OldFile::There(file_text(&a_run(5, 3, true), Walk::Nothing, "v0"));
+    let (found, _) = around.begin_with(false, Some(&old));
+    assert_eq!(found, own);
+    assert!(around.notes().is_empty(), "nothing is said of the old one");
+}
+
+#[test]
+fn a_save_of_this_page_that_is_none_is_said_and_counted() {
+    let broken = FakeStore(vec![("save".to_owned(), "{\"format_ver".to_owned())]);
+    let mut around = Around::with(broken);
+    let (run, taken_up) = around.begin(false);
+    assert_eq!((run.day(), taken_up), (1, None));
+    assert_eq!(around.notes(), ["save the save cannot be read"]);
+    assert_eq!(
+        around.page.counts,
+        ["nappy-fault-save-broken", "nappy-run-fresh"]
+    );
 }

@@ -118,6 +118,23 @@ fn of_a_halo_one_round_is_said() {
 #[test]
 fn the_still_ground_is_left_out() {
     let on = Shape::Filled(Rect::new(0.0, 0.0, 1.0, 1.0));
-    assert!(!is_said(&Drawn::new(Layer::Ground, 0.0, on.clone())));
-    assert!(is_said(&Drawn::new(Layer::Shadows, 0.0, on)));
+    assert!(!is_said(
+        &Drawn::new(Layer::Ground, 0.0, on.clone()),
+        &pictures()
+    ));
+    assert!(is_said(&Drawn::new(Layer::Shadows, 0.0, on), &pictures()));
+}
+
+/// It comes and goes with the accident, while the ground under it stays.
+#[test]
+fn what_an_accident_leaves_on_the_road_is_said() {
+    let names = ["ground/road", "illustrated/car-crash/across_road"];
+    let size = Vec2::new(20.0, 30.0);
+    let pictures = FakePictures(names.map(|name| (name.to_owned(), size)).into());
+    let on_the_ground = |number: u32| {
+        let shape = Shape::picture(PictureId(number), Rect::at(Vec2::ZERO, size));
+        Drawn::new(Layer::Ground, 0.0, shape)
+    };
+    assert!(!is_said(&on_the_ground(0), &pictures));
+    assert!(is_said(&on_the_ground(1), &pictures));
 }

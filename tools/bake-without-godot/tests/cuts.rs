@@ -110,10 +110,18 @@ fn a_cut_the_list_cannot_give_is_refused_and_named() {
         &one(r#""x":["art/men/police/","art/ground/a"]"#),
         "two kinds of padding",
     );
-    refused(
-        &one(r#""x":["art/shade/"]"#),
-        "nothing is left on the page shades",
+}
+
+/// The men of one page can each have a page of their own.
+#[test]
+fn a_page_of_which_nothing_is_left_is_gone() {
+    let root = tree("emptied", r#"{"version":1,"pages":{"x":["art/shade/"]}}"#);
+    let cut = apply(&root, groups()).unwrap();
+    assert_eq!(
+        members(&cut, "x"),
+        ["art/shade/old.png", "art/shade/police.png"]
     );
+    assert!(!cut.contains_key("shades"));
 }
 
 #[test]

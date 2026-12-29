@@ -2,7 +2,7 @@
 
 use crate::{Clock, DaySheets, Fault, Figures, Loading, OldFiles, Settled, SheetFile, Turn};
 use paint::card::CardWork;
-use ports::{Page, ScreenFit, ScreenInput, Store};
+use ports::{Chance, Page, ScreenFit, ScreenInput, Store};
 
 /// What the page knows before there is a game.
 #[derive(Clone, Debug)]
@@ -34,7 +34,10 @@ pub struct Asks {
     pub has_touch: bool,
     /// No more px of the picture for each px of the page than this.
     pub most_px: Option<f64>,
-    /// The page has a line on which its figures and the log are saved as files.
+    /// The line under the picture calls the page a first look at the new game.
+    pub is_a_first_look: bool,
+    /// The line shows the links that save the page's figures and its log as files. They are wired either way, so
+    /// that the page's own check reaches both.
     pub shows_figures: bool,
     /// The page reads its clock at the moments of its start and shows them ([`ports::Page::start_comes_to`]).
     pub shows_start_times: bool,
@@ -89,6 +92,7 @@ pub struct Lent<'a> {
     /// What stands behind `?` in the page's address.
     pub query: &'a str,
     pub store: &'a mut dyn Store,
+    pub chance: &'a mut dyn Chance,
     /// What became of the writes since the last picture.
     pub settled: &'a [Settled],
     /// The fault that stopped the page before this start, in its first picture alone.

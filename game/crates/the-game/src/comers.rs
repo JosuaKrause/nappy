@@ -1,9 +1,8 @@
 //! **Whom a day can bring**, so that the page has their pictures before they are drawn. Most of who comes is in the world
 //! long before she sees them, and their sheets are fetched as they are named; a man let out of a vehicle stands in the
 //! middle of the picture at once, and one a task sends after her arrives within a second or two. **A picture that is not
-//! there when it is drawn is a hole**, so from her first step on the sheets of everybody drawn from a model whom the day
-//! can bring are named at every picture: they come while nobody needs them yet and are held as long as the day lasts.
-//! Whom it cannot bring is never fetched.
+//! there when it is drawn is a hole**, so the sheets of everybody drawn from a model whom the day can bring are among those
+//! the day waits for (`play/days_sheets.rs`). Whom it cannot bring is never fetched.
 
 use paint::{Region, SheetId};
 use picture_tables::{modelled, roadblock_man};
@@ -23,7 +22,7 @@ use std::rc::Rc;
 ///
 /// **Each source is asked for itself**, although on most days two of them bring the same figure: what one of them
 /// brings may change without the other.
-fn met(rows: &EventCatalogue, spec: &DaySpec) -> Vec<Rc<EventDef>> {
+pub(crate) fn met(rows: &EventCatalogue, spec: &DaySpec) -> Vec<Rc<EventDef>> {
     let day = spec.day_number();
     let heats = 0..=EventCatalogue::heat_levels();
     let mut met: Vec<_> = heats

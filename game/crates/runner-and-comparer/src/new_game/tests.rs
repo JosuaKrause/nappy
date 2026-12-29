@@ -19,14 +19,7 @@ fn a_flag_nobody_reads_is_refused_by_its_name() {
     assert_eq!((config.nerves_override(), config.tasks_override()), (2, 4));
     assert_eq!(config.meters_override(), Vec2::new(60.0, 10.0));
     assert!(query.starts_with("seed=7&day=9&hard&"));
-    for unread in [
-        "force",
-        "spawn",
-        "pelican",
-        "chargers",
-        "skip",
-        "start-escape",
-    ] {
+    for unread in ["force", "spawn", "pelican", "chargers", "skip"] {
         let why = settings_of(&format!("--seed 7 --{unread} word --day 2")).err();
         let why = why.unwrap_or_else(|| panic!("--{unread} is let pass"));
         assert!(why.contains(&format!("--{unread}")), "{why}");
@@ -34,6 +27,16 @@ fn a_flag_nobody_reads_is_refused_by_its_name() {
     let two = settings_of("--spikes --seed 7 --force cat 2").err();
     let two = two.expect("neither is read");
     assert!(two.contains("--spikes, --force"), "{two}");
+}
+
+/// The last night is asked for with the part she begins in, or without.
+#[test]
+fn a_walk_of_the_escape_begins_where_its_head_says() {
+    for (said, part) in [("--start-escape", ""), ("--start-escape city", "city")] {
+        let (config, _) = settings_of(&format!("--seed 7 {said} --route tunnel")).expect("read");
+        assert!(config.starts_in_the_escape());
+        assert_eq!(config.start_escape_at(), part);
+    }
 }
 
 /// A value that says nothing is ignored where a person plays, and the walk was then another.
