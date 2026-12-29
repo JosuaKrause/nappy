@@ -88,7 +88,8 @@ each with the pictogram of what comes, turned the way it comes:
   black is lost on the dark round.
 - **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" with "a gap between warning and object". **This is the one the player chose**: "off screen with the gap looks good" (inbox #3062).
   The yellow sign flashes and the badge does not: "can the yellow warning side be flashing?", "and the object stays opaque". `edge-d-flashing.clip.webp`, by
-  `flashing.py`: 0.5 s on and 0.3 s off, ours, under the three flashes a second above which flashing may harm somebody. "blinking warning looks good". Where the
+  `flashing.py`: 0.5 s on and 0.3 s off, ours, under the three flashes a second above which flashing may harm somebody. "blinking warning looks good". The robber stands smaller in the round
+  than the truck's length: "right now it fills up the whole circle". Where the
   thing comes from above, the pointer is there and the sign stands under the badge.
 
 In A1, A2 and C everything is laid at three quarters of its drawn size (`SIZE` in `edge.py`), so the sign is 45 by 41 px of the world with its edge, where the badge is a round of 25,

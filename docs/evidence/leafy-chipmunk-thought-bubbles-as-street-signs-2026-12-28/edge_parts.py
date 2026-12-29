@@ -85,5 +85,5 @@ write(
     robber.format("for the dark round of today's badge"),
     (38, 38),
     (19, 19),
-    hat_and_mask.format("1.1 1", 0.7, f"{HAT} {MASK} {EYES}", WHITE),
+    hat_and_mask.format("3 2.9", 0.54, f"{HAT} {MASK} {EYES}", WHITE),
 )
