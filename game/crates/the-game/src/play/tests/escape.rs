@@ -2,7 +2,7 @@
 //! two sections makes of the run. The parts' own answers are their suites'.
 
 use super::*;
-use crate::front::{Front, Laid, lay_the_picture};
+use crate::front::{Front, Laid, Over, lay_the_picture};
 use base::screen::DESIGN_SIZE;
 use base::{BabyState, CityExit, DayResult, Ending, NoFrameTiming, OrderedSet};
 use controls::Controls;
@@ -139,6 +139,7 @@ fn the_black_lies_under_what_is_on_the_glass(play: &mut Play) {
         between: 1.0,
         share: 1.0,
         fit: ScreenFit::of(DESIGN_SIZE, false),
+        over: Over::TheScreens,
     };
     let mut over = DrawList::default();
     let screens = (&mut front, &controls, None);

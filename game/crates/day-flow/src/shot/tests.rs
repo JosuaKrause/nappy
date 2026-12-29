@@ -174,3 +174,26 @@ fn it_starts_back_in_one_step_and_no_other() {
     cut.cut_to_her_door();
     assert!(!cut.starts_back_in(0.125));
 }
+
+/// However long somebody waits at the park, the way back is the same after it, and so is the ground held free of cars.
+#[test]
+fn a_view_that_stays_goes_on_as_if_it_had_not() {
+    let (mut shot, mut other) = (shot(), shot());
+    while !shot.starts_back_in(0.125) {
+        shot.step(0.125);
+        other.step(0.125);
+    }
+    let held = shot.held_ground(1.0, 1.0);
+    for _ in 0..40 {
+        shot.stay_for_a_step();
+        assert!(!shot.step(0.125));
+        assert_eq!(shot.drawn_from(0.5), at(0.0, 0.0));
+        assert!(shot.starts_back_in(0.125), "it can wait on");
+        assert_eq!(shot.held_ground(1.0, 1.0), held);
+    }
+    for _ in 0..200 {
+        assert_eq!(shot.step(0.125), other.step(0.125));
+        assert_eq!(shot.drawn_from(0.5), other.drawn_from(0.5));
+        assert_eq!(shot.held_ground(1.0, 1.0), other.held_ground(1.0, 1.0));
+    }
+}

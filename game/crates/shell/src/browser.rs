@@ -57,6 +57,8 @@ struct Page {
     canvas: HtmlCanvasElement,
     says: HtmlElement,
     said: Option<String>,
+    /// Whether that is what is still on its way, which `index.html` shows a developer alone.
+    says_what_comes: bool,
     query: String,
     setup: Setup,
     card: Card,
@@ -80,6 +82,8 @@ struct Page {
     figures: Figures,
     /// The file of the start's seconds, its name and what is in it, while the page shows their line.
     start_file: Option<(String, String)>,
+    /// Whether the line under the picture is there: from the first picture on in which nothing is still on its way.
+    has_its_line: bool,
     /// Whether the two links are to be had, as the game said last. `index.html` begins with them put away.
     offers_the_links: bool,
     /// Filled anew for each picture.
@@ -186,7 +190,7 @@ fn begin(
         number
     });
     let sheets = Sheets::new(files).holding(noise);
-    show_the_line(&document, &heard, &setup.asks);
+    fill_the_line(&document, &heard, &setup.asks);
     if let Some(words) = setup.game.file_link() {
         show_the_games_link(&document, &heard, words);
     }
@@ -201,6 +205,7 @@ fn begin(
         noise,
         says: by_id(&document, "says"),
         said: None,
+        says_what_comes: true,
         query: start.query,
         setup,
         heard,
@@ -217,6 +222,7 @@ fn begin(
         says_itself: None,
         figures,
         start_file: None,
+        has_its_line: false,
         offers_the_links: false,
         input: Vec::new(),
         window: window.clone(),
@@ -279,6 +285,7 @@ impl Page {
                 };
                 stop_with(&gone, Stop::LostSurface);
             } else {
+                self.mark_what_comes(false);
                 self.say(Some(AWAY_SENTENCE.to_owned()));
             }
             return;
@@ -320,10 +327,13 @@ impl Page {
         self.picture += 1;
         self.send_home();
         self.fetch_and_let_go(now);
+        let comes = self.loading.sentence();
+        self.mark_what_comes(comes.is_some());
         let is_missing = self.sheets.missing() > 0;
         let missing = || is_missing.then(|| MISSING_SENTENCE.to_owned());
         let itself = || self.says_itself.clone();
-        self.say(self.loading.sentence().or_else(itself).or_else(missing));
+        self.say(comes.or_else(itself).or_else(missing));
+        self.show_the_line();
         self.figures.reach("first_picture", from);
         let work = self.now() - from;
         self.figures.picture(now, &turn, work, self.sheets.now());
@@ -486,7 +496,7 @@ impl Page {
         }
     }
 
-    /// The page is told only where it changes. Which of the line's links it has at all is [`show_the_line`]'s.
+    /// The page is told only where it changes. Which of the line's links it has at all is [`fill_the_line`]'s.
     fn put_the_links_as_offered(&mut self) {
         let offers = self.setup.game.offers_the_links();
         if std::mem::replace(&mut self.offers_the_links, offers) == offers {
@@ -536,6 +546,26 @@ impl Page {
         if let Some(document) = self.window.document() {
             let address = format!("data:text/plain;charset=utf-8,{address}");
             let _ = download(&document, name, &address);
+        }
+    }
+
+    /// Whether what the page says next is what is still on its way.
+    fn mark_what_comes(&mut self, comes: bool) {
+        if std::mem::replace(&mut self.says_what_comes, comes) != comes {
+            // The sentence has the attribute or it is not there; neither write can fail.
+            let _ = self.says.toggle_attribute_with_force("data-loading", comes);
+        }
+    }
+
+    /// The line under the picture is no sooner there than the game's own screens.
+    fn show_the_line(&mut self) {
+        if self.has_its_line || !self.loading.is_done() {
+            return;
+        }
+        self.has_its_line = true;
+        if let Some(document) = self.window.document() {
+            let line: HtmlElement = by_id(&document, "files");
+            line.set_hidden(false);
         }
     }
 
@@ -632,10 +662,8 @@ fn by_id<Kind: JsCast>(document: &Document, id: &str) -> Kind {
     element.expect("the page has it").unchecked_into()
 }
 
-/// The line under the picture, with what `asks` wants to be read on it.
-fn show_the_line(document: &Document, heard: &Rc<RefCell<Heard>>, asks: &Asks) {
-    let line: HtmlElement = by_id(document, "files");
-    line.set_hidden(false);
+/// What `asks` wants to be read on the line under the picture, which is there later ([`Page::show_the_line`]).
+fn fill_the_line(document: &Document, heard: &Rc<RefCell<Heard>>, asks: &Asks) {
     let words: HtmlElement = by_id(document, "first-look");
     words.set_hidden(!asks.is_a_first_look);
     for name in ["figures", "log"] {
@@ -646,8 +674,6 @@ fn show_the_line(document: &Document, heard: &Rc<RefCell<Heard>>, asks: &Asks) {
 }
 
 fn show_the_games_link(document: &Document, heard: &Rc<RefCell<Heard>>, words: &str) {
-    let line: HtmlElement = by_id(document, "files");
-    line.set_hidden(false);
     let link: HtmlElement = by_id(document, "game-file");
     link.set_text_content(Some(words));
     link.set_hidden(false);

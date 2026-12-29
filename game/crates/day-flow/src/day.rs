@@ -103,6 +103,9 @@ pub enum Moment {
 pub enum SceneNews {
     /// Keep the crowd's cars off this ground.
     HoldCarsOn(HeldGround),
+    /// The view stays where it is, for nobody knows how long: cars may come in everywhere until the next
+    /// [`SceneNews::HoldCarsOn`].
+    LetCarsIn,
     /// A press cut the shot to her door: what stood for its way goes, the cars in the picture and the walkers are
     /// set anew, before it is drawn.
     ShotCutToHerDoor,
@@ -447,6 +450,15 @@ impl Day {
         }
     }
 
+    /// The opening shot stays where it is for the step that comes ([`OpeningShot::stay_for_a_step`]). Nothing without one.
+    pub fn stay_on_the_shot_for_a_step(&mut self) {
+        if let Moment::Morning(morning) = &mut self.moment
+            && let Some(shot) = &mut morning.shot
+        {
+            shot.stay_for_a_step();
+        }
+    }
+
     /// The shot's way for the crowd, which seats its cars along it as the shot begins; `None` without a shot.
     pub fn way_of_the_shot(&self, her: &HerNow) -> Option<ShotWay> {
         let Moment::Morning(morning) = &self.moment else {
@@ -490,7 +502,12 @@ impl Day {
         let Some(shot) = &mut morning.shot else {
             return;
         };
+        // Where cars were let in, those round her door go before anybody sees it.
+        let held = shot
+            .has_stayed()
+            .then(|| held_for_the_shot(morning.walk.as_ref(), shot, self.door.as_ref(), her));
         if shot.cut_to_her_door() {
+            news.extend(held.flatten());
             if let Some(fade) = &mut morning.fade {
                 fade.0.skip();
             }
@@ -560,12 +577,16 @@ impl Day {
         if let Moment::Morning(morning) = &mut self.moment
             && let Some(shot) = &mut morning.shot
         {
-            news.extend(held_for_the_shot(
-                morning.walk.as_ref(),
-                shot,
-                self.door.as_ref(),
-                her,
-            ));
+            if shot.stays() {
+                news.push(SceneNews::LetCarsIn);
+            } else {
+                news.extend(held_for_the_shot(
+                    morning.walk.as_ref(),
+                    shot,
+                    self.door.as_ref(),
+                    her,
+                ));
+            }
             if shot.step(delta) {
                 opens_with = morning.walk.take();
             }
