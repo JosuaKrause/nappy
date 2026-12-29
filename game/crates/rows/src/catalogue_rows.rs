@@ -237,7 +237,7 @@ pub(crate) fn cafe_tables(writing: Writing) -> Rc<EventDef> {
     row.thought = ThoughtSpec::to_avoid()
         .crossed_for()
         .called("cafe")
-        .shown_by(ThingSign::LoudPeople);
+        .shown_by(ThingSign::Restaurant);
     row.build()
 }
 
@@ -461,7 +461,7 @@ pub(crate) fn leaf_blower(writing: Writing) -> Rc<EventDef> {
     row.thought = ThoughtSpec::to_avoid()
         .crossed_for()
         .called("leaf_blower")
-        .shown_by(ThingSign::LoudMachine);
+        .shown_by(ThingSign::LeafBlower);
     row.build()
 }
 
@@ -887,7 +887,7 @@ pub(crate) fn protest(writing: Writing) -> Rc<EventDef> {
     row.weighed_on(Ground::Open, 0.074);
     row.thought = ThoughtSpec::to_avoid()
         .called("protest")
-        .shown_by(ThingSign::LoudPeople);
+        .shown_by(ThingSign::Shouting);
     row.build()
 }
 

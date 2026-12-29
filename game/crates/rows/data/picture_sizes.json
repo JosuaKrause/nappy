@@ -17359,11 +17359,12 @@
 "ui/thought_go": [72, 72, 0, 0, 72, 72],
 "ui/thought_home": [88, 88, 0, 0, 88, 88],
 "ui/thought_kids": [110, 99, 0, 2, 110, 97],
+"ui/thought_leaf_blower": [110, 99, 0, 2, 110, 97],
 "ui/thought_look": [72, 72, 0, 0, 72, 72],
 "ui/thought_loud": [110, 99, 0, 2, 110, 97],
 "ui/thought_music": [110, 99, 0, 2, 110, 97],
 "ui/thought_park": [88, 88, 0, 0, 88, 88],
-"ui/thought_people": [110, 99, 0, 2, 110, 97],
+"ui/thought_restaurant": [110, 99, 0, 2, 110, 97],
 "ui/thought_shouting": [110, 99, 0, 2, 110, 97],
 "ui/thought_shut": [88, 88, 1, 1, 86, 86],
 "ui/thought_turn": [72, 72, 0, 0, 72, 72]
