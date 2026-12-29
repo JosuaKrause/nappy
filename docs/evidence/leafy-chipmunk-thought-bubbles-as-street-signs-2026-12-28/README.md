@@ -33,7 +33,7 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 
 | Sign | Taken from | What was changed, and why |
 |---|---|---|
-| The dog that barks, and the loose dog | [MUTCD RS-017](https://commons.wikimedia.org/wiki/File:MUTCD_RS-017.svg) | The leash stands steeper, since the triangle is narrow at the top, and is a line `FINE` wide. Three thin strokes stand before the mouth: it barks. The loose dog has no leash. The one on its leash is `thought_dog_leash.svg`. "all three dogs can go in depending on which one it is" (inbox #3062): these two and the sitting one, ours. And then: "or maybe we should simplify and just choose one of the three for all dogs". Ours for that, open to the player: the sitting one, which reads best when small. |
+| The dog that barks, and the loose dog | [MUTCD RS-017](https://commons.wikimedia.org/wiki/File:MUTCD_RS-017.svg) | The leash stands steeper, since the triangle is narrow at the top, and is a line `FINE` wide. Three thin strokes stand before the mouth: it barks. The loose dog has no leash. The one on its leash is `thought_dog_leash.svg`. "all three dogs can go in depending on which one it is" (inbox #3062): these two and the sitting one, ours. And then: "or maybe we should simplify and just choose one of the three for all dogs". "if we choose only one dog for all then it's the sitting one": so it is the sitting one. |
 | The kids | [Zeichen 136-20 - Kinder, Aufstellung links, StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_136-20_-_Kinder,_Aufstellung_links,_StVO_1992.svg) | Every line 0.5 px wider, since the small child's limbs gray when small. |
 | The biker | [Zeichen 138-10 - Radverkehr, StVO 2013](https://commons.wikimedia.org/wiki/File:Zeichen_138-10_-_Radverkehr,_StVO_2013.svg) | Every line 0.8 px wider, which makes the frame `FINE`: as thin as in the file it is lost when small. |
 | The loud van | [MUTCD W11-10](https://commons.wikimedia.org/wiki/File:MUTCD_W11-10.svg) | Two arcs over the roof. |
@@ -85,7 +85,9 @@ each with the pictogram of what comes, turned the way it comes:
 - **B**, `edge-b-*.webp`: the badge as `game/crates/screens/src/badges.rs` draws it today, by its own numbers: the dark round, its
   colored ring and pointer. The pictogram takes the place of the thing's picture, as large as that is, and is white, since
   black is lost on the dark round.
-- **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" with "a gap between warning and object". **This is the one the player chose**: "off screen with the gap looks good" (inbox #3062). Where the
+- **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" with "a gap between warning and object". **This is the one the player chose**: "off screen with the gap looks good" (inbox #3062).
+  The yellow sign flashes and the badge does not: "can the yellow warning side be flashing?", "and the object stays opaque". `edge-d-flashing.clip.webp`, by
+  `flashing.py`: 0.5 s on and 0.3 s off, ours, under the three flashes a second above which flashing may harm somebody. Where the
   thing comes from above, the pointer is there and the sign stands under the badge.
 
 In A1, A2 and C everything is laid at three quarters of its drawn size (`SIZE` in `edge.py`), so the sign is 45 by 41 px of the world with its edge, where the badge is a round of 25,
