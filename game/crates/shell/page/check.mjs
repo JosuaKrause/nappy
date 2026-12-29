@@ -242,6 +242,8 @@ const cases = [
     const record = store.files.find((file) => file.fields.contents);
     holds('the recorded save is the candidate\'s, in bytes with a sign', record.key.endsWith('/save-rc.json') && record.fields.contents === 'Int8Array', record);
     const written = [...Object.entries(saves).map(([name, text]) => [name, [...Buffer.from(text)]]), ['broken.json', [0xff, 0xfe, 0x7b]]];
+    // A browser keeps a view with its whole buffer, and the old engine's may begin before the file and end behind it.
+    const inside = '{"day": 9}', around = [...Buffer.from(`##${inside}##`)];
     await ask(`new Promise((done, failed) => {
       const form = ${JSON.stringify(oldDatabase)}, store = form.stores[0];
       const open = indexedDB.open(form.name, form.version); open.onerror = failed;
@@ -251,6 +253,9 @@ const cases = [
         for (const file of store.files.filter((file) => !file.fields.contents)) into.put({ timestamp: new Date(), mode: file.fields.mode }, file.key);
         for (const [name, bytes] of ${JSON.stringify(written)})
           into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(bytes).buffer) }, ${JSON.stringify(folder)} + "/" + name);
+        into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(${JSON.stringify(around)}).buffer, 2, ${inside.length}) }, ${JSON.stringify(folder)} + "/inside.json");
+        // Bytes are all the old game puts there: a record with a text in their place is none of its files.
+        into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: ${JSON.stringify(inside)} }, ${JSON.stringify(folder)} + "/text.json");
         all.oncomplete = () => { open.result.close(); done(); };
       };
     })`);
@@ -260,7 +265,7 @@ const cases = [
         done(JSON.stringify([version, keys.result, values.result.map((value) => [value.timestamp, value.mode, value.contents && [value.contents.constructor.name, ...value.contents]])])); };
     }; })`);
     const before = await everything();
-    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `There(${JSON.stringify(text)})`]), ['broken.json', 'DidNotCome("what it holds is no text")'], ['away.json', 'NotThere']]) {
+    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `There(${JSON.stringify(text)})`]), ['inside.json', `There(${JSON.stringify(inside)})`], ['text.json', 'DidNotCome("it is kept as no file is")'], ['broken.json', 'DidNotCome("what it holds is no text")'], ['away.json', 'NotThere']]) {
       await open(`old=${name}`);
       const log = await logged(`old ${name}`);
       holds(`the old game's ${name} is read as it is`, log.includes(`old ${name}: ${text}`), log);

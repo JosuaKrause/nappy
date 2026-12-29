@@ -3,8 +3,8 @@
 // show of a kept run: that it is there after a reload, that a private window has none and leaves this one's alone, that a
 // browser which keeps nothing costs no play, that a run the old game saved in the same browser goes on where the page is
 // published and is left alone where it is not, that the old game's save stays as it is either way, and that the page sends
-// nobody anything. **It holds of a page built for any channel** (NAPPY_CHANNEL: `release`, `rc` or none), which it reads off
-// the page.
+// nobody anything. **It holds of a page built with no channel, as `release` or as `rc`** (NAPPY_CHANNEL), which it reads off
+// the page. The compiler builds the last two only with `THE_NEW_GAME_HAS_TAKEN_OVER` set (the-game/src/page.rs).
 //
 //   tools/game.sh page
 //   node game/crates/the-game/page/kept.mjs --browser /path/to/chrome [--page FOLDER] [--pictures FOLDER]
@@ -155,6 +155,7 @@ try {
   holds('a fault is kept under a name the page has for its channel', FAULTS.includes(fault), fault);
   SAVE = fault.replace('fault', 'save');
   const isPublished = await one.ask('document.getElementById("first-look").hidden');
+  holds("a published page keeps under the released game's names", !isPublished || fault.startsWith('nappy-game/'), fault);
   const mayCount = isPublished && fault === 'nappy-game/fault';
   // The mark that says which run of the old game's goes on: a published page has one from its first look on.
   const OLD_RUN = `${SAVE}-old-run`;

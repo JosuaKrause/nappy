@@ -158,6 +158,19 @@ const BUILD: BuildInfo = BuildInfo::handed_in(
     option_env!("NAPPY_CHANNEL"),
 );
 
+/// Whether the program may be built for this channel. **A published page waits for the switch**
+/// ([`THE_NEW_GAME_HAS_TAKEN_OVER`]): it goes on with a run of the old game's, and before the switch it would keep that run
+/// under the trial's names, which the switched page never reads. What was played there would be gone, and the old run would
+/// be back where the old game left it.
+const fn may_be_built(channel: Option<&str>, has_taken_over: bool) -> bool {
+    has_taken_over || channel.is_none()
+}
+
+const _: () = assert!(
+    may_be_built(option_env!("NAPPY_CHANNEL"), THE_NEW_GAME_HAS_TAKEN_OVER),
+    "NAPPY_CHANNEL names a published page, and the new game has not taken the old one's place: set THE_NEW_GAME_HAS_TAKEN_OVER in game/crates/base/src/build_info.rs, or build with no channel"
+);
+
 /// Where a sheet is, relative to the page.
 fn address_of(sheet: &str) -> String {
     format!("sheets/{sheet}.webp")

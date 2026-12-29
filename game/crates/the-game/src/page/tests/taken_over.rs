@@ -123,6 +123,21 @@ fn a_browser_with_no_old_save_to_read_begins_a_new_run() {
     }
 }
 
+/// The compiler asks this of every build, so that no published page takes an old run over while the trial's names hold.
+#[test]
+fn a_published_page_is_built_only_once_the_switch_is_turned() {
+    let release = Some(BuildInfo::RELEASE);
+    let candidate = Some(BuildInfo::RELEASE_CANDIDATE);
+    for (channel, before, after) in [
+        (release, false, true),
+        (candidate, false, true),
+        (None, true, true),
+    ] {
+        assert_eq!(may_be_built(channel, false), before, "{channel:?}");
+        assert_eq!(may_be_built(channel, true), after, "{channel:?}");
+    }
+}
+
 /// Each address looks at the old game of its own channel, before the switch as after it, and keeps its run apart.
 #[test]
 fn the_candidates_page_goes_on_with_the_candidates_run() {
