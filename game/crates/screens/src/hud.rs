@@ -47,6 +47,8 @@ const METERS_HIGH: (f64, f64) = (18.0, 40.0);
 const METER_WIDTH: f64 = 280.0;
 const METER_HEIGHT: f64 = 33.0;
 const METER_GAP: f64 = 6.0;
+/// Where the clock, the pause button and the meters under a thumb's header end: above it the top of the picture is theirs.
+pub(crate) const TOP_ENDS: f64 = METERS_HIGH.1 + 2.0 * METER_HEIGHT + METER_GAP;
 
 static THRESHOLDS: [f64; 2] = [
     tuning::EXCITEMENT_CALM_THRESHOLD,

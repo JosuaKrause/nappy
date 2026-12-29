@@ -20,7 +20,6 @@ fn on_the_road_near_a_crosswalk_it_speaks_once_until_she_is_off_it() {
         "on the sidewalk"
     );
     assert!(asks(&mut ground, &mut watcher, at, Vec2::DOWN));
-    assert_eq!(watcher.across_the_street(), Cell::DOWN);
     ground.ask(|ask| watcher.shown(ask));
     assert!(!asks(&mut ground, &mut watcher, at, Vec2::DOWN));
     asks(&mut ground, &mut watcher, far, Vec2::DOWN);
@@ -114,16 +113,6 @@ fn not_while_she_crosses_as_a_thought_sent_her() {
     ground.things.give_leave(thing, from);
     let at = road(&ground, 4);
     assert!(!asks(&mut ground, &mut UseZebra::default(), at, Vec2::DOWN));
-}
-
-#[test]
-fn on_a_street_down_the_screen_the_way_across_is_to_the_side() {
-    let mut ground = Ground::new();
-    let down = ground.lattice.street_rect(JUNCTION, false);
-    let at = ground.at(down.position + Cell::new(down.size.x / 2, 8));
-    let mut watcher = UseZebra::default();
-    asks(&mut ground, &mut watcher, at, Vec2::RIGHT);
-    assert_eq!(watcher.across_the_street(), Cell::RIGHT);
 }
 
 #[test]

@@ -13,3 +13,20 @@ fn a_way_holds_one_of_four_screen_steps_or_nothing() {
         assert_eq!(Way::back(not_a_step), Way::NONE);
     }
 }
+
+#[test]
+fn a_turn_goes_a_quarter_round_from_the_way_she_comes() {
+    let turn = Way::turn(Cell::LEFT, Cell::UP);
+    assert_eq!(
+        (turn.manner(), turn.came(), turn.direction()),
+        (Manner::Turn, Cell::LEFT, Cell::UP)
+    );
+    for no_turn in [
+        Way::turn(Cell::LEFT, Cell::LEFT),
+        Way::turn(Cell::LEFT, Cell::RIGHT),
+        Way::turn(Cell::ZERO, Cell::UP),
+        Way::turn(Cell::LEFT, Cell::ZERO),
+    ] {
+        assert_eq!(no_turn, Way::NONE);
+    }
+}

@@ -16,14 +16,12 @@ mod look_family;
 mod placement;
 mod pursuer;
 mod sheets;
-mod thought;
 
 pub use figures::{figure_boxes, modelled, roadblock_man};
 pub use look_family::{LookFamily, look_family};
 pub use placement::PlacementPictures;
 pub use pursuer::pursuer_pose;
 pub use sheets::{SceneryLayer, can_paint_faded, scenery_layers};
-pub use thought::thought_picture_of;
 
 #[cfg(test)]
 mod tests;

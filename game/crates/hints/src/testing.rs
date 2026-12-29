@@ -12,7 +12,7 @@ use facts::ways::tutorial_route::{Bend, LaidLessonWalk, TutorialRoute, WalkUnit}
 use facts::{CityDraft, CityMap, CityNow, EventId, Today, WorldMap};
 use paint::FakePictures;
 use ports::{EventNow, EventSeen, LiveEvents, SeenGround};
-use rows::{EventCatalogue, EventDef, PictureSizes, barrier_kit, picture_sizes::PictureSize};
+use rows::{EventCatalogue, EventDef, PictureSizes, picture_sizes::PictureSize};
 use std::{collections::BTreeSet, rc::Rc};
 
 /// The events a test stands, each with the noise it is given: a level within a distance of its place.
@@ -314,7 +314,6 @@ impl Ground {
             sizes: &self.sizes,
             route: self.route.as_ref(),
             mark: self.mark,
-            force: barrier_kit::Force::Police,
         }
     }
 
