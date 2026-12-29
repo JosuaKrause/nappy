@@ -9,19 +9,33 @@ here: it is the named part of a line, never the line that says it.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import re
+import sys
 import unittest
 from pathlib import Path
+from types import ModuleType
+from unittest import mock
 
 TOOL = Path(__file__).resolve().with_name("seen.py")
 # Where the new game declares the pictograms a row can name for its badge.
 PICTOGRAMS = TOOL.parents[2] / "crates" / "rows" / "src" / "pictogram.rs"
 
-spec = importlib.util.spec_from_file_location("seen", TOOL)
-assert spec and spec.loader
-seen = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(seen)
+
+def module(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    loaded = importlib.util.module_from_spec(spec)
+    sys.modules[name] = loaded
+    spec.loader.exec_module(loaded)
+    return loaded
+
+
+seen = module("seen", TOOL)
+# The whole days, whose differs.tsv says by patterns over the names what may differ.
+days = module("days", TOOL.parents[1] / "whole-days" / "days.py")
 
 
 def line(name: str, layer: int, across: float, down: float = 40.0, tint: int = 0xFFFFFFFF) -> tuple[object, ...]:
@@ -46,6 +60,25 @@ def all_differences(old: list[tuple[object, ...]], new: list[tuple[object, ...]]
     return [str(thing[0]) for thing in missing + extra]
 
 
+def unexplained(day: str, old: list[tuple[object, ...]], new: list[tuple[object, ...]], steps: int) -> list[str]:
+    """What differs of two made-up walks, the same in each of their steps, that no line of differs.tsv has for the
+    walk `day`: seen.py's own report, read and matched as days.py does."""
+    walks = [{step: {"camera": [(0.0, 0.0)], "drawn": drawn} for step in range(1, steps + 1)} for drawn in (old, new)]
+    report = io.StringIO()
+    with (
+        mock.patch.object(seen, "read", side_effect=walks),
+        mock.patch.object(sys, "argv", ["seen.py", "old", "new"]),
+        contextlib.redirect_stdout(report),
+    ):
+        seen.main()
+    lines = days.known()
+    return [
+        name
+        for name, group in days.drawn_of(report.getvalue()).items()
+        if group.differ and not any(line.is_of(day, name, group) for line in lines)
+    ]
+
+
 OLD_THOUGHT = [
     picture("ui/thought_bubble", seen.OVER_HER, (10.0, 10.0, 66.0, 46.0)),
     picture("props/tree_a", seen.OVER_HER, (20.0, 20.0, 17.0, 20.0)),
@@ -59,8 +92,11 @@ NEW_THOUGHT = [
 class TheSigns(unittest.TestCase):
     def test_of_a_thought_are_one_thing_that_is_up_or_not(self) -> None:
         self.assertEqual(all_differences(OLD_THOUGHT, NEW_THOUGHT), [])
-        self.assertEqual(all_differences(OLD_THOUGHT, []), ["a thought"])
-        self.assertEqual(all_differences([], NEW_THOUGHT), ["a thought"])
+        self.assertEqual(all_differences(OLD_THOUGHT, []), ["thought"])
+        self.assertEqual(all_differences([], NEW_THOUGHT), ["thought"])
+
+    def test_of_a_thought_have_a_name_that_no_line_for_words_takes(self) -> None:
+        self.assertNotIn(" ", seen.A_THOUGHT[0])
 
     def test_take_in_nothing_that_lies_beside_a_thought(self) -> None:
         asleep = picture("props/baby_zzz", seen.OVER_HER, (100.0, 100.0, 32.0, 28.0))
@@ -97,8 +133,8 @@ class ABadge(unittest.TestCase):
             old = [badge(name) for name in names]
             new = [badge(f"ui/edge_{coming}"), picture("ui/edge_sign_solid", seen.SCREEN, (20.0, 49.0, 38.0, 35.0))]
             self.assertEqual(all_differences(old, new), [], coming)
-            self.assertEqual(all_differences(old, []), [f"a badge of {coming}"], coming)
-            self.assertEqual(all_differences([], new), [f"a badge of {coming}"], coming)
+            self.assertEqual(all_differences(old, []), [f"badge:{coming}"], coming)
+            self.assertEqual(all_differences([], new), [f"badge:{coming}"], coming)
 
     def test_says_no_distance(self) -> None:
         old = [badge("illustrated/robber/lunge_east"), picture("16 m", seen.SCREEN, (0.0, 157.0, 0.0, 14.0))]
@@ -107,14 +143,23 @@ class ABadge(unittest.TestCase):
     def test_stands_where_it_stands_and_says_which_thing_comes(self) -> None:
         old = [badge("events/unmarked_van")]
         self.assertEqual(len(all_differences(old, [badge("ui/edge_van", down=197.0)])), 2)
-        self.assertEqual(all_differences(old, [badge("ui/edge_soldier")]), ["a badge of van", "a badge of soldier"])
+        self.assertEqual(all_differences(old, [badge("ui/edge_soldier")]), ["badge:van", "badge:soldier"])
         # A pictogram that the table does not know is shown by its name, never passed over.
-        self.assertEqual(all_differences(old, [badge("ui/edge_tank")]), ["a badge of van", "ui/edge_tank"])
+        self.assertEqual(all_differences(old, [badge("ui/edge_tank")]), ["badge:van", "ui/edge_tank"])
 
     def test_is_on_the_screen_and_the_thing_itself_is_none(self) -> None:
         for coming, names in OLD_BADGES.items():
             dog = [picture(names[0], seen.STANDING, (24.0, 99.0, 32.0, 34.0))]
-            self.assertEqual(all_differences(dog, [badge(f"ui/edge_{coming}")]), [names[0], f"a badge of {coming}"])
+            self.assertEqual(all_differences(dog, [badge(f"ui/edge_{coming}")]), [names[0], f"badge:{coming}"])
+
+    def test_that_stands_elsewhere_is_a_difference_the_whole_days_do_not_pass(self) -> None:
+        for day in ("4242-day-07", "escape-by-the-tunnel"):
+            for coming, names in OLD_BADGES.items():
+                old, there = [badge(names[0])], [badge(f"ui/edge_{coming}")]
+                self.assertEqual(unexplained(day, old, there, 100), [], coming)
+                for by in (5.0, 100.0):
+                    elsewhere = [badge(f"ui/edge_{coming}", down=97.0 + by)]
+                    self.assertEqual(unexplained(day, old, elsewhere, 100), [f"drawn, both: badge:{coming}"], by)
 
     def test_has_a_line_for_every_pictogram_the_rows_can_name(self) -> None:
         declared = re.findall(r'"ui/edge_(\w+)"', PICTOGRAMS.read_text())

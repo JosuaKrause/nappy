@@ -57,7 +57,9 @@ HALF_A_PX = 0.5
 A_HUNDREDTH = 0.0101
 ACROSS, HEIGHT, TURNED, TINT = 6, 9, 10, 13
 OLD_THOUGHT, NEW_THOUGHT = "ui/thought_bubble", "ui/thought_"
-A_THOUGHT: Thing = ("a thought", 0.0, 0.0, 0.0, 0.0, OVER_HER, 0.0, 0.0, 0.0, 0.0, 0.0, 0, -1, 0)
+# The name of what stands in for a thought or a badge has no space: the whole days pass every name with one as a line
+# of words over the street that begins a px beside (`drawn, both: * *` in `../whole-days/differs.tsv`).
+A_THOUGHT: Thing = ("thought", 0.0, 0.0, 0.0, 0.0, OVER_HER, 0.0, 0.0, 0.0, 0.0, 0.0, 0, -1, 0)
 # What a badge at the edge says is coming: how the old game's picture of it begins, and the name of the new sheet's
 # pictogram, which is `ui/edge_` and then the name. The old game stands still, so its side of the table is closed. The
 # new side is what the rows can declare (`rows::Pictogram`), and test_seen.py fails where that and this differ.
@@ -165,7 +167,7 @@ def without_the_signs(shown: list[Thing]) -> list[Thing]:
             continue
         elif layer == SCREEN and (coming := in_a_badge(name)) is not None:
             across, down = (round(value, 2) for value in middle_of(thing))
-            stands_for = (f"a badge of {coming}", 0.0, 0.0, 0.0, 0.0, SCREEN, across, down, 0.0, 0.0, 0.0, 0, -1, 0)
+            stands_for = (f"badge:{coming}", 0.0, 0.0, 0.0, 0.0, SCREEN, across, down, 0.0, 0.0, 0.0, 0, -1, 0)
         elif layer == SCREEN and (name == SIGN_BESIDE_A_BADGE or is_a_badges_distance(thing)):
             continue
         else:
