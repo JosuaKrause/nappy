@@ -63,6 +63,7 @@ PAGE_INPUTS = (NEW_GAME_FOLDER, "art", "assets")
 PAGE_PARTS = (
     ".github/workflows/ci.yml",
     ".github/actions/new-page",
+    ".github/actions/web-browser-check",
     "tools/game.sh",
     "tools/lib_platform.sh",
     "tools/lib_disk_headroom.sh",

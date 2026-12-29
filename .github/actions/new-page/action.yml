@@ -1,4 +1,4 @@
-# The page of the game in Rust, built and tried: the one recipe `ci.yml`'s `page` job runs and the deploy runs through
+# The page of the game in Rust, built and tried: the one recipe `ci.yml`'s `page` job and the deploy run, both through
 # .github/actions/web-browser-check, so the page CI passes is built and played the way the one the deploy publishes is.
 # The caller checks out the tree first and, where this fails, keeps the folder `pictures` names (the pictures and the
 # page's log). The page is left in game/target/page/game.

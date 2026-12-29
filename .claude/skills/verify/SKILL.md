@@ -72,7 +72,7 @@ alone, and compare check counts only between runs of the same suites.
 **A builder verifies on their own machine; GitHub's run of a branch is asked for once the pull request
 is ready to be merged, to see whether something was missed; `main` runs everything at every commit**
 (snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `page`,
-`cost-table`, `game`, `shards`, `browser`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
+`cost-table`, `game`, `shards`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
 reviewer reads in place of CI.
 
 **Which of it a builder runs before handing over** goes by how long it takes: everything takes well over
@@ -138,15 +138,16 @@ the check name it. So a red one is reproduced here with the same command.
   silently on the page, and a fetch, a key, the store and WebGL are only on the page. Equal to the bit
   says nothing about how it feels, nor about the speed on a phone, which is measured in a release
   build on the phone.
-- **The page is built and played by CI's job `page`** (`.github/actions/new-page`, which the deploy runs through
-  `.github/actions/web-browser-check`), since `check` runs no browser: "The new game's page" below says what it holds.
+- **The page is built and played by CI's job `page`** (`.github/actions/web-browser-check`, which the
+  deploy runs too), since `check` runs no browser: "The new game's page" below says what it holds.
 - **Two pictures are compared only when the browser drew both by software**, since a graphics card's
   pixels differ from the next one's.
 - **A change to a contract is checked over the whole workspace**, `tools/game.sh check` with no name.
 
 ## The new game's page
 
-**CI's job `page` builds the page by the recipe the deploy runs and plays it in the runner's Chrome.** It runs on every
+**CI's job `page` builds the page as the candidate, by the action the deploy builds `main` with, and plays it in the
+runner's Chrome.** It runs on every
 push to `main` and on a pull request whose tests were asked for that changes `game/`, `art/`, `assets/` or what the job
 is made of (`tools/ci_classify.py`, `skips_new_page`; a Markdown file counts for nothing). `tools/ci-local.sh --only
 page` runs the same here, and each failure is a sentence that says what a player would see, with pictures kept only then.
@@ -164,10 +165,9 @@ is and nothing is sent. Then the shell's own check (`game/crates/shell/page/chec
 phone, another browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those
 seconds. Its bound is on bytes and says nothing of how long a phone takes with them.
 
-**On a push to `main` a failure of `page` does not fail `test`** (the job `test` in `ci.yml`), though the deploy
-builds `/rc/` by the same recipe: the run is red, `test` warns, and the deploy's own build of `main` fails on what
-`page` fails on, so nothing new is published unless that push moved the root. A push that only moves the root is
-published over a failed `test` (**committing**, `references/releasing.md`). On a pull request `page` fails `test`.
+**A failure of `page` fails `test`, on a pull request and on a push to `main` alike**, so nothing is published from a
+`main` whose page does not pass. A push that only moves the root is published over a failed `test` (**committing**,
+`references/releasing.md`).
 
 ## What `test` means on each kind of pull request
 
@@ -194,9 +194,8 @@ from ("The new game's page"):
   docs-only, plus the queue update's mechanical checks.
 
 **The two kinds of check are told apart by what a check is about, not by how long it takes.** A
-test of the Godot game — the boot check, the two runner fixtures `tools/test.sh` must fail on, the full
-suite in shards, and the browser check, which exports the release build and plays it in Chrome —
-is skipped where only documents and the game in Rust change. The job `rust` runs on every
+test of the Godot game — the boot check, the two runner fixtures `tools/test.sh` must fail on and the full
+suite in shards — is skipped where only documents and the game in Rust change. The job `rust` runs on every
 one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
 cost table's check (`tools/cost-table.sh --check`, which builds with the pinned Rust), and the pull

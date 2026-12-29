@@ -2,7 +2,7 @@
 # root and at `/rc/`. **The deploy runs this action as the commit it builds has it** (the root's release from its own
 # tag, the old game from the tag tools/old-game.txt names, `main` from the pushed commit), so its name, its two inputs
 # and where it leaves things are what every tag and every later deploy agree on: a tag of the game in Godot has an
-# action of this name too, which builds that game. The caller checks out the tree first, takes the page from
+# action of this name too, which builds that game. ci.yml's job `page` runs it as the deploy does for `main`. The caller checks out the tree first, takes the page from
 # `build/web` (an `index.html` whose files are named relative to it) and keeps `${{ runner.temp }}/browser-result`,
 # where a page that does not pass leaves its pictures and its log.
 name: web-browser-check

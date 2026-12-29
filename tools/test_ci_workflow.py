@@ -6,8 +6,8 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 - a push to a branch and an opened pull request start nothing; a push to main and the label
   `run-tests` run everything; any other label reports no check named `test`
 - `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
-- the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and
-  not a push to main
+- the new game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and a
+  push to main alike, and it is built by the action and with the channel the deploy builds main with
 - the deploy builds each page of the site by the action of the tree it builds, keeps only what passed, hands a page its
   version, commit and channel in one place, lets the old game hold nothing back, and publishes a push that only moves
   the root whatever main's tests came to
@@ -203,7 +203,7 @@ class WhatTestSaysTests(unittest.TestCase):
                 self.assertNotEqual(got, 0, (job, result))
 
     def test_a_change_the_old_game_does_not_read_may_skip_its_tests_and_nothing_else(self) -> None:
-        skipped = {"game": "skipped", "plan": "skipped", "shards": "skipped", "browser": "skipped"}
+        skipped = {"game": "skipped", "plan": "skipped", "shards": "skipped"}
         self.assertEqual(self.verdict(skips_old_game="true", costs="skipped", **skipped), 0)
         self.assertNotEqual(self.verdict(skips_old_game="true", gates="skipped", **skipped), 0)
         self.assertNotEqual(self.verdict(skips_old_game="true", rust="skipped", **skipped), 0)
@@ -217,16 +217,15 @@ class WhatTestSaysTests(unittest.TestCase):
         self.assertEqual(JOBS["page"]["if"], "needs.classify.outputs.skips_new_page != 'true'")
         self.assertEqual(JOBS["classify"]["outputs"]["skips_new_page"], "${{ steps.classify.outputs.skips_new_page }}")
 
-    def test_a_page_that_does_not_pass_holds_a_pull_request_and_not_the_push_the_deploy_waits_for(self) -> None:
-        for result in ("failure", "cancelled", "skipped"):
-            self.assertNotEqual(self.verdict(page=result), 0, result)
-            pushed = self.closing(event="push", page=result)
-            self.assertEqual(pushed.returncode, 0, result)
-            self.assertIn("::warning::page is", pushed.stdout)
-        self.assertNotEqual(self.verdict(event="push", page="failure", shards="failure"), 0)
+    def test_a_page_that_does_not_pass_holds_a_pull_request_and_the_push_the_deploy_waits_for(self) -> None:
+        for event in ("pull_request", "push"):
+            for result in ("failure", "cancelled", "skipped"):
+                closed = self.closing(event=event, page=result)
+                self.assertNotEqual(closed.returncode, 0, (event, result))
+                self.assertIn(f"FAILED: page is {result}", closed.stderr)
 
     def test_the_old_games_jobs_are_skipped_by_that_flag_alone(self) -> None:
-        for name in ("game", "plan", "shards", "browser"):
+        for name in ("game", "plan", "shards"):
             self.assertEqual(JOBS[name]["if"], "needs.classify.outputs.skips_old_game != 'true'", name)
         self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
 
@@ -574,7 +573,11 @@ class DeployTests(unittest.TestCase):
         )
         self.assertEqual(steps[1]["run"].split("\n")[:3], ["mkdir -p build", "rm -rf build/web",
                                                            "cp -R game/target/page/game build/web"])  # fmt: skip
-        self.assertIn(self.PAGE, [s.get("uses") for s in JOBS["page"]["steps"]], "CI builds by the same recipe")
+
+    def test_ci_tries_the_page_as_the_deploy_builds_main(self) -> None:
+        tried = [s for s in JOBS["page"]["steps"] if s.get("uses") == self.RECIPE]
+        self.assertEqual(len(tried), 1, "CI builds by the same action")
+        self.assertEqual(tried[0]["with"]["channel"], self.step("build-main", self.RECIPE)["with"]["channel"])
 
     def test_the_page_is_built_then_played_then_closed_and_opened_again(self) -> None:
         steps = [s for s in self.action("new-page")["runs"]["steps"] if "run" in s]
@@ -647,12 +650,12 @@ class LocalRunTests(unittest.TestCase):
                 continue
             text = "\n".join(str(step.get("run", "")) for step in job["steps"])
             wanted[name] = commands(text)
-        for name, recipe in (("browser", "web-browser-check"), ("page", "new-page")):
+        for recipe in ("web-browser-check", "new-page"):
             action = (ROOT / ".github" / "actions" / recipe / "action.yml").read_text()
             steps = yaml.safe_load(action)["runs"]["steps"]
-            wanted[name] |= commands("\n".join(str(step.get("run", "")) for step in steps))
+            wanted["page"] |= commands("\n".join(str(step.get("run", "")) for step in steps))
         # What a job repeats of another's: tools/ci-local.sh runs each once.
-        repeated = {"game": {"tools/test_cli_help.sh"}, "browser": {"tools/check.sh"}}
+        repeated = {"game": {"tools/test_cli_help.sh"}}
         for name, scripts in wanted.items():
             own = "\n".join(line for line in listed.splitlines() if line.startswith(f"{name}: "))
             missing = scripts - commands(own) - repeated.get(name, set())
