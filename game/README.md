@@ -94,7 +94,8 @@ over any other screen. Where the game has stopped on a fault they are put away, 
 over, and the page's sentence says that the log can be saved on the title.
 
 The page built with no channel is a debug build, which a published one is not. On it the number keys, `M` and
-`?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
+`?layers=1,4,map` show the debug view, `P` and `B` keep pictures (these keys and words the page built as `rc` has too, asked
+with `?debug=1`: `/rc/?debug=1&layers=map` is the day's map on a phone),
 `?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view"). `?frame-trace=1` keeps the bare
 time between any two pictures while she walks, and the same link saves it in the record's place. `?force=cyclist,5` sends
 that row to her every five seconds, and `?pelican=1` draws every rider as the pelican.

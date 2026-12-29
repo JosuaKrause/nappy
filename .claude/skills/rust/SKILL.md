@@ -8,8 +8,7 @@ description: Rules for the game in Rust — how a part is laid out, ownership wi
 **The game is in `game/`.** How a type and its collaborators are shaped, the layers included, is
 **designing-classes**'. **The ones not to miss:**
 
-- **Until the new game has taken the old one's place everywhere, it plays the same as the old one** ("It plays the same
-  until the switch is over", below).
+- **How it plays changes where an entry asks for it, and nowhere else** ("What it plays, and what may change of it", below).
 - **Nobody keeps a reference between steps**: a number stands for the thing. What is told goes on a list where
   nothing later in the step reads what it changes.
 - **A place's number is `v.x()`, never the field**, in what is reckoned: a place is held in 32 bits and
@@ -23,15 +22,15 @@ description: Rules for the game in Rust — how a part is laid out, ownership wi
 - **`tools/game.sh check <part>` is green before a part is handed in**, on your own machine; GitHub runs the
   same command when the pull request lands.
 
-## It plays the same until the switch is over
+## What it plays, and what may change of it
 
-**Everything stays the same for the rewrite, which is what makes it checkable, and features resume once the switch is over
-everywhere** (amber-kestrel under "Keep everything the same"; inbox #2897 in calm-ibis). It is not over while the front
-address serves the old game. So a difference in play from the old game (`src/`, the tag `last-godot`) is a fault, but where
-the player has asked for it in the new game since, as they have for the street signs in her thoughts, and then the pull
-request names their words. **A fault of the old game is carried over as it is**, written into the report and filed for
-after the switch, never mended on the way; one that keeps somebody from playing is mended in both games
-(**orchestrating**, "The move to Rust").
+**The game is refined here, by the queue** (inbox #3106 in breezy-llama; **orchestrating**, "The game in Rust and the old one"). It was written to play the
+same as the old game, which is proven (inbox #3109 in breezy-llama), and features resume (amber-kestrel under "Keep everything the same"). So:
+
+- **What an entry asks for changes how it plays**, and the pull request names what it moves on purpose: the recordings that leave or
+  change ("Tests of a part, and recordings").
+- **A difference in play that no entry asked for is a fault of the change**, whether a recording finds it or not.
+- **A fault that the old game had too is a fault like any other**: it is filed and mended here.
 
 ## How a part is laid out
 
@@ -202,7 +201,8 @@ the part's tests; without a name it checks the whole workspace.
 
 ## Proposed, not asked for
 
-The player decided that everything stays the same until the switch is over, that parts are written side by side with tests that need no other part, and that boxes are
+The player decided that everything stayed the same for the rewrite and features resume after it (amber-kestrel under "Keep everything the same"), that both games are proven
+equivalent (inbox #3109 in breezy-llama) and that `/rc/` is where the game is refined (inbox #3106 in breezy-llama); that parts are written side by side with tests that need no other part, and that boxes are
 an accepted way out (inbox #2897 in calm-ibis). All else here is the two planners' plan or the builder's
 reading of it, and open to the player's correction; the file for a module's tests and the rule on `#[allow]`
 are the builder's own.

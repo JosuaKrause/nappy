@@ -10,8 +10,12 @@ pub enum ThingSign {
     // Red rims: somebody or something loud.
     Shouting,
     Dog,
-    LoudPeople,
+    /// The knife and fork: a restaurant's tables.
+    Restaurant,
     Kids,
+    /// The head with ear defenders on: the man with the leaf blower, and nothing else.
+    LeafBlower,
+    /// The loudspeaker: the mast and the steam pipe.
     LoudMachine,
     Music,
     Birds,
@@ -29,11 +33,12 @@ pub enum ThingSign {
 }
 
 impl ThingSign {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Shouting,
         Self::Dog,
-        Self::LoudPeople,
+        Self::Restaurant,
         Self::Kids,
+        Self::LeafBlower,
         Self::LoudMachine,
         Self::Music,
         Self::Birds,
@@ -51,8 +56,9 @@ impl ThingSign {
         match self {
             Self::Shouting => "ui/thought_shouting",
             Self::Dog => "ui/thought_dog",
-            Self::LoudPeople => "ui/thought_people",
+            Self::Restaurant => "ui/thought_restaurant",
             Self::Kids => "ui/thought_kids",
+            Self::LeafBlower => "ui/thought_leaf_blower",
             Self::LoudMachine => "ui/thought_loud",
             Self::Music => "ui/thought_music",
             Self::Birds => "ui/thought_birds",

@@ -2,7 +2,7 @@
 
 One day, walked once, written down step by step. The old game writes it while it plays, the new one while it plays
 the same walk again, and `runner-and-comparer` says at which step, in which thing and in which number the two first
-differ. It is rung 4 to 6 of the proof (`docs/todo/2026-12-25-sandy-bunny/plan.md`, section 8).
+differ. It is rung 4 to 6 of the proof (`docs/todo/2026-12-29-leafy-quail/plan.md`, section 8).
 
 **A step is written as a fingerprint for each group of things** (the walkers, the cars, the live events, what is
 drawn), so that a day stays small and a difference still names its group. The small groups are written whole in every

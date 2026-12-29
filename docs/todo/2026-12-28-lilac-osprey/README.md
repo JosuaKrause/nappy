@@ -3,7 +3,7 @@ after: 2026-12-25-sandy-bunny
 
 # lilac-osprey — Faults of the old game carried into the new one · filed 2026-12-28
 
-**Found by builders and reviewers while the game was written again in Rust, not asked for by the player.** Each is a fault of the old game that the new one does the same way on purpose, so that the two can be compared to the bit. **The player's words** on why it waits: "Keep everything the same for the rewrite which makes it verifiable. After we switched over completely we can resume features etc" (amber-kestrel, "Keep everything the same").
+**Found by builders and reviewers while the game was written again in Rust, not asked for by the player.** Each is a fault of the old game that the new one was made to have too, so that the two could be compared to the bit. Each is mended in the new one alone. **The player's words** on it: "Keep everything the same for the rewrite which makes it verifiable. After we switched over completely we can resume features etc" (amber-kestrel, "Keep everything the same").
 
 **The band `next`** is the filer's proposal.
 

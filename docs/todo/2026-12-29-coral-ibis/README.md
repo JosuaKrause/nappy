@@ -18,8 +18,7 @@ The German sign 138-10 is the red triangle with a bicycle. The sign was drawn fo
 **Open, and the whole of this entry: no thought in the game shows it.** The player chose the sign among the bubbles' signs; whether they know that
 the cyclist raises no bubble, and want one, they have not said.
 
-**The band `later`** is the filer's proposal. It waits for the game in Rust (sandy-bunny): a new thought changes how the game
-plays (inbox #2897 in calm-ibis).
+**The band `later`** is the filer's proposal.
 
 **Items.**
 1. [a-thought-for-the-cyclist-or-none.md](a-thought-for-the-cyclist-or-none.md)

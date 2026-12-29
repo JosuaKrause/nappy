@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # striped-dolphin — The zoom flag does not widen her camera · filed 2026-12-14
+
+**It is about the old game** (a flag of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **What it is:** a defect of a developer's flag, found while pictures were taken for the pull request #2351 (the resistance's tags on the walls). No player's words ask for it, and nothing in play is touched.
 

@@ -1,7 +1,7 @@
 # The whole days of both games
 
 **Each of the fourteen days walked from her door to the park and home in the old game, played again in the new one with her
-place given, and laid beside each other step by step**: rung 6 of the proof (`docs/todo/2026-12-25-sandy-bunny/plan.md`,
+place given, and laid beside each other step by step**: rung 6 of the proof (`docs/todo/2026-12-29-leafy-quail/plan.md`,
 section 8). `days.tsv` names the days and how each is walked.
 
 ```sh
@@ -13,9 +13,6 @@ repository, 5 to 35 MB packed each: `large.sha256` has their sums, and `compare`
 **Whoever has none of them needs the old game to walk them again**, with the recorder that left with it
 ([../README.md](../README.md)); `sums` says whether they are the ones that were compared. The sums are those of the builders'
 Linux, whose sines the old game used: on another system every sum may differ with nothing wrong.
-**The sums of `escape-by-the-bridge`, `escape-by-the-tunnel` and `escape-lost-in-the-building` are of walks with the black of a
-door over all that is on the screen.** The recorder that followed put it over the meters alone, so a walk of those three made with it has it elsewhere in the order of
-what is drawn and does not have these sums.
 **Every check plays `small/`**, which `days.py small` cuts out of them: `small.tsv` says after how many steps and what each is
 there for, and `runner-and-comparer/tests/small_walks/whole_days.rs` holds them.
 
@@ -35,7 +32,9 @@ walkers and the cars are empty in both games.
 say; the light over the world, which is no quantity of what is drawn; sound, which the new game does not have.
 **That she, the camera and what is given are the same proves nothing**, since she is put where the recording has her.
 
-**`run-…` is one run of one city, day after day to the last evening**, each walk begun on the run the one before leaves.
+**`run-…` is one run of one city, day after day to the last evening**, each walk begun on the run the one before leaves, with
+every task done. **It ends with `escape-…-on-the-run`**: day 14 leaves a run that stands in the escape, and both ways out are
+walked on it to the last screen.
 
 **The fourteen days of the two cities are walked with `--invincible`**, so that she comes home: the clock stands, nothing charges
 the meter and nothing ends the day. **The walks named `lost-…` are not**: each ends in another loss, and the morning after one

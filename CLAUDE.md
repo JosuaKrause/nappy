@@ -64,15 +64,14 @@ matters least for what nobody sees (inbox #2389 in jolly-otter).
 
 ---
 
-## The game moves to Rust, and the old one stands still
+## The game is the one in Rust, refined at `/rc/`, and the old one stands still
 
-**The whole game is written again in Rust, in `game/`, beside the Godot game that ships from `src/`**
-(inbox #2897 in calm-ibis). Until the new one takes its place, **nothing new comes into how the old one
-plays**. What is still changed there is a pull request that was nearly ready when the player decided, a
-bad fault, and what the move itself needs and that changes nothing in play; models, pictures, sounds to
-listen to and plans go on. Every other change to how the game plays is filed for the game in Rust, and
-the other open pull requests wait for it. **orchestrating**, "The move to Rust", has the rest; **rust** has
-the rules of the new code.
+**The game is the one in Rust, in `game/`, whole, and `/rc/` plays it.** It is refined there by the queue, and it is
+released when the player says that it is ready (inbox #3106 in breezy-llama): no release is prepared,
+and nobody asks them for one. **The old game, made with Godot, gets nothing new any more, and its code
+leaves the repository** (inbox #3109 in breezy-llama), by the queue's leafy-quail. It plays on at `/old/`, and at the front address,
+as its release v0.29.2, until the new one is released. **orchestrating**, "The game in Rust and the old one", has
+the rest; **rust** has the rules of the code.
 
 ---
 

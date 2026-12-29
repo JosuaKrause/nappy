@@ -457,7 +457,7 @@ and the run log name the ones that are not the game's (`settings_in_words()`).
 outline, the readout, the day's routes, the frame graph and each live event's way) and the day's map on `M`, drawn
 on their own layer from what the parts answer at that moment. It only reads, so a day is the same with everything
 on and without, and off it costs nothing. A build that is no debug one and was asked for no readout has no layer
-at all, and only a debug build answers a key. `?layers=` says which start on. What a picture cost is kept the same
+at all, and a key is answered by a debug build, and by the page at `/rc/` asked with `?debug=1`, alone. `?layers=` says which start on. What a picture cost is kept the same
 way, by a ledger that is charged around each part's call. See docs/TELEMETRY.md, "The debug view".
 
 ## Testing

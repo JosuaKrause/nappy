@@ -947,7 +947,7 @@ pram, a caret over the wrong things.
 
 ### And one a person asks for
 
-In a debug build, `P` (or `F9`) hands the browser the picture as a download,
+`P` (or `F9`) hands the browser the picture as a download, where the debug view's keys are answered ("The debug view" below),
 `<N><attempt suffix>-asked.png` — `001-attempt1-asked.png` — with
 a `shot` entry beside it in the log. `N` is a counter rather than the day clock: under `--invincible`
 the clock never moves at all, so a clock-named picture would name itself identically to every other one
@@ -973,7 +973,7 @@ telemetry asks the world no questions, so it can never be the thing that changed
 
 ### Animation bursts
 
-In a debug build, `B` starts one bounded
+`B`, answered where `P` is, starts one bounded
 three-second capture (`game/crates/frame-figures/src/burst.rs`). It hands the browser
 `burst-<time>-001-frame-0001.png` and on, at most 36 of them,
 and `burst-<time>-001-burst.json` once it is over. A browser saves no
@@ -1012,7 +1012,11 @@ each live event's own route runs — and ask each live event for it every pictur
 they are on.
 
 Seven layers, each a number key, and the day's map on `M` ("The city grid" below), read from the raw
-key and answered in a debug build alone. A key with Control, Alt or Command is the browser's and turns
+key. **The keys are answered by a debug build, and by the page at `/rc/` asked with `?debug=1`**: `1` to `7`, `M`, and
+`P`, `F9` and `B` for pictures. Nothing else of a debug build comes with it there: the page keeps its run but for a word
+that `?debug=1` opens (`layers` is one), it counts nobody (the candidate never does), and `at`, `tile`, `force`,
+`pelican` and `frame-trace` stay a debug build's own. The released page answers none, whatever it is asked, and `/rc/`
+asked with nothing is a player's page. A key with Control, Alt or Command is the browser's and turns
 nothing; Shift alone is how she runs, so a key pressed meanwhile counts.
 
 - **`1` fields** — every emitter's actual falloff boundary, inner and outer level, for events,
@@ -1040,14 +1044,14 @@ nothing; Shift alone is how she runs, so a key pressed meanwhile counts.
   colour, because it is not a body but is exactly what ends the day on contact. Walkers and cars
   have no body of their own, and none is invented for them.
 - **`4` the readout** — the seed, the meter breakdown and what the picture cost, drawn top right
-  and toggleable like the other three in a debug build: off, the text is not
-  made at all. **A page opens on what a player sees**, though it is a debug build: the readout comes by
+  and toggled by its key as the others are: off, the text is not
+  made at all. **A page opens on what a player sees**, a debug build's too: the readout comes by
   its key, by `?debug=1`
   or by `4` among the layers (`?layers=1,4,map`). **A release page carries it too when
   its address holds `?debug=1`.** The geometry layers (`1`-`3`, `5`, `7`) are gated the same way, so a
   release page's own `?debug=1&layers=1,3,5` has somewhere
   to draw (docs/DECISIONS.md, M193, "the live page's ?debug=1 reaches the debug flags") — only the
-  key presses that toggle one by hand stay debug-build only. Whenever `?debug=1`
+  key presses that toggle one by hand are not the released page's. Whenever `?debug=1`
   holds, a fixed "DEBUG MODE ON" note is drawn for
   the whole session and answers to nothing that would take it off again — not the `4` key, not a
   press, not the title screen — so a page reached with the flag on is
@@ -1067,7 +1071,7 @@ nothing; Shift alone is how she runs, so a key pressed meanwhile counts.
   `?escapebag=`, `?buildingflashgap=`, `?framerecord=1`, `?steprate=`, `?dpr=` and the settings a run is started on
   (`?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=`, `?roof-reach=`, `?up-the-screen=`) — so the
   snapshot key and everything that drives input, takes a picture or writes a file are the only
-  things still unreachable from a visitor's address bar, except the frame record's own file, which
+  things a visitor of the released page still cannot reach, except the frame record's own file, which
   reaches the visitor only through the browser's download when they tap the page's link for it
   (docs/DECISIONS.md, M193, "the live page's ?debug=1 reaches the debug flags"). The save is refused
   the moment the address actually used one of those parameters.
@@ -1126,8 +1130,7 @@ nothing; Shift alone is how she runs, so a key pressed meanwhile counts.
   event that stands, or is gone, draws nothing. It answers where each event's own route runs, as
   layer `5` answers where *her* day's routes run, so a change to how a row's route is cut shows
   as a different picture. Gated as the others are,
-  off by default, `--layers 7` (or `?layers=7`) starts it on, and the `7` key toggles it in a
-  debug build.
+  off by default, `--layers 7` (or `?layers=7`) starts it on, and the `7` key toggles it.
 
 With no `--layers` flag and no
 `--spikes`, a page opens with every layer off. `--layers 1,3,5,6,7` (or the page's own
@@ -1148,9 +1151,9 @@ square per tile over the screen, coloured by tile type, with the home, the calm 
 today's closed streets, the day's routes, every event the day placed, what was built over, the way she
 has walked and run since the dawn, and where she is with the way she faces, a line of words for each
 colour beside it. It is as large as the screen holds, upright too, and the game goes on under it. `M`
-again takes it away, and so does a tap on the map; in a menu the key does nothing. A debug build alone
-has it, never a release page asked with `?debug=1`. `--layers map` (or `?layers=map` on the page, for a
-phone) starts it on, beside any of the numbers. What does not move is drawn once and kept until the
+again takes it away, and so does a tap on the map; in a menu the key does nothing. A debug build
+has it, and so does the page at `/rc/` asked with `?debug=1`; the released page has none, whatever it is asked.
+`--layers map` (or `?layers=map` on the page, for a phone: `/rc/?debug=1&layers=map`) starts it on, beside any of the numbers. What does not move is drawn once and kept until the
 day's records, the calm areas or a placed thing's place or role change. **A run writes no map to a
 file.**
 
@@ -1250,7 +1253,7 @@ warm colour where she was walking and a hot red where she was running.
 **Sampled by distance, not by frame** — one point roughly every tile — so a fast machine and a slow one
 keep the same trail and a day is a few
 hundred points rather than growing with how long a frame took. It is kept since the dawn whether or not
-the map shows, in a debug build, and each try at a day begins it anew: a rewound day was not walked.
+the map shows, on a page that has one, and each try at a day begins it anew: a rewound day was not walked.
 Nothing is written to the log for it: the trail is drawn, never logged, the same as the corridor.
 
 **It has to be read *against* the corridor the day planned for her**, which is the entire value of
