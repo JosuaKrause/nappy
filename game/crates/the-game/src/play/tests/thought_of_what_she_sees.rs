@@ -1,8 +1,10 @@
 //! **A thought about a thing goes up only while the thing is in her picture** (inbox #2578 in plush-magpie), asked over
-//! the fourteen days of one run: she is put a little way off each of a day's things that raise one and walked up to it,
-//! and what the thought names is looked for in the picture of that step. Which thing is named, and by what, is `hints`';
-//! that the root lends it the real picture only the root can ask.
+//! the days of one run: she is put a little way off each of a day's things that raise one and walked up to it, and what
+//! the thought names is looked for in the picture of that step. Which thing is named, and by what, is `hints`'; that the
+//! root lends it the real picture only the root can ask. Without `OLD_SWEEPS=all` the first and the fifth day are asked,
+//! which between them raise a thought about each kind of thing the fourteen do.
 
+use super::real_day::is_the_large_set_asked_for;
 use super::whole_days::dawns_again;
 use super::*;
 use base::tuning;
@@ -46,7 +48,12 @@ fn is_in_the_picture(play: &Play, id: facts::EventId) -> bool {
 fn over_the_days_of_a_run_a_thought_names_nothing_but_what_stands_in_the_picture() {
     let mut play = play("day=1&invincible");
     let (mut named, mut kinds) = (0, std::collections::BTreeSet::new());
-    for day in 1..=tuning::RUN_LENGTH_DAYS {
+    let days: Vec<i64> = if is_the_large_set_asked_for() {
+        (1..=tuning::RUN_LENGTH_DAYS).collect()
+    } else {
+        vec![1, 5]
+    };
+    for day in days {
         dawns_again(&mut play, |run| run.header_mut().set_day(day));
         for at in things(&play).into_iter().take(EACH_DAY) {
             let Some((from, way)) = before(&play, at) else {

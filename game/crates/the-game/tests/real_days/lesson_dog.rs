@@ -31,7 +31,8 @@ fn the_lessons_dog_has_its_badge_up_before_it_is_there_and_is_seen_as_the_badge_
             }
             let manager = play.events().manager();
             let mut badges = manager.warnings().badges().into_iter();
-            if badge.is_none() && badges.any(|one| one.row.id().starts_with(DOG)) {
+            let is_up = badges.any(|one| one.row.id().starts_with(DOG));
+            if badge.is_none() && is_up {
                 badge = Some(now);
             }
             let living = manager.living();
@@ -47,6 +48,10 @@ fn the_lessons_dog_has_its_badge_up_before_it_is_there_and_is_seen_as_the_badge_
                     break;
                 }
             }
+            assert!(
+                there.is_some() || badge.is_none() || is_up,
+                "seed {seed}: the badge went out before there was a dog"
+            );
         }
         let badge = badge.unwrap_or_else(|| panic!("seed {seed}: the dog's badge never went up"));
         let there = there.unwrap_or_else(|| panic!("seed {seed}: the dog never came"));

@@ -118,7 +118,8 @@ fn a_cars_caret_promises_what_then_lands_on_her() {
 
 /// **Both games break it over a horn**: the caret reads the horn as loud as it is now for all the seconds it looks
 /// ahead, where a horn is over within one, so a car that hoots and costs her nothing more than it does can stand under
-/// an amber caret that promises several times what lands.
+/// an amber caret that promises several times what lands. The old game's caret prices the horn the same way
+/// (`ExcitementSource._sample_expected_landed()`), read off its code.
 #[test]
 #[ignore = "a fault both games have: the caret counts a horn as if it went on"]
 fn an_amber_caret_over_a_horn_promises_about_what_lands() {
