@@ -23,6 +23,9 @@ pub(crate) struct Stage<'a> {
     pub(crate) between: f64,
     pub(crate) pictures: &'a dyn Pictures,
     pub(crate) list: &'a mut DrawList,
+    /// Whether the event's own figure and caret lie over the street's other figures now, so that nobody hides him: a man
+    /// standing with his hand up, of a row that says so ([`rows::PursuitSpec::is_drawn_over_the_street`]).
+    is_over_the_street: bool,
 }
 
 impl<'a> Stage<'a> {
@@ -52,13 +55,29 @@ impl<'a> Stage<'a> {
         let reach = REACH + seen.row.look().trails_behind();
         let around = Rect::new(at.x() - reach, at.y() - reach, reach * 2.0, reach * 2.0);
         let shown = list.shows(around) || box_of_it.is_some_and(|area| list.shows(area));
+        let is_over_the_street = seen.is_standing_for_its_notice
+            && seen
+                .row
+                .pursuit()
+                .is_some_and(|chase| chase.is_drawn_over_the_street());
         shown.then_some(Self {
             seen,
             at,
             between,
             pictures,
             list,
+            is_over_the_street,
         })
+    }
+
+    /// What `draw` writes is of the event itself, its figure and its caret, which the warning raises. What stands beside
+    /// it at a place of its own, a barrier's slices or a guard still posted, is not written through this.
+    fn of_itself(&mut self, draw: impl FnOnce(&mut Self)) {
+        let from = self.list.drawn().len();
+        draw(self);
+        if self.is_over_the_street {
+            self.list.raise_to_the_warning_layer(from);
+        }
     }
 
     pub(crate) fn look(&self) -> Look {
@@ -108,7 +127,7 @@ impl<'a> Stage<'a> {
     }
 
     pub(crate) fn runs_vertically(&self) -> bool {
-        self.seen.axis.y().abs() > self.seen.axis.x().abs()
+        self.seen.lies_up()
     }
 
     /// A picture with the middle of its lower edge at `foot` from the event, as large as `size` or as it is, the whole of
@@ -121,7 +140,7 @@ impl<'a> Stage<'a> {
         is_mirrored: bool,
         tint: Color,
     ) {
-        self.stand_from(self.at, name, foot, size, is_mirrored, tint);
+        self.of_itself(|it| it.stand_from(it.at, name, foot, size, is_mirrored, tint));
     }
 
     /// The same from a thing of the event that stands at `from` in the world, which it sorts at: a guard beside a
@@ -187,8 +206,10 @@ impl<'a> Stage<'a> {
 
     /// Anything of the event that stands among the things of the street.
     pub(crate) fn add(&mut self, what: Shape, tint: Color) {
-        self.list
-            .add(Drawn::new(Layer::Entities, self.at.y(), what).tinted(tint));
+        self.of_itself(|it| {
+            let drawn = Drawn::new(Layer::Entities, it.at.y(), what);
+            it.list.add(drawn.tinted(tint));
+        });
     }
 
     /// The oval under a figure `radius` px wide that stands at `foot` from the event; it hops with the bob.
@@ -319,7 +340,7 @@ impl<'a> Stage<'a> {
         from: Vec2,
         stands: Option<StandsNow>,
     ) {
-        self.modelled_at(self.at, figure, pose, way, ground, from, stands);
+        self.of_itself(|it| it.modelled_at(it.at, figure, pose, way, ground, from, stands));
     }
 
     /// The same for a figure of the event that stands at `node` in the world, which it sorts at.
@@ -430,15 +451,18 @@ impl<'a> Stage<'a> {
         } else {
             palette::MARK_COSTLY
         };
-        carets(
-            from + Vec2::new(foot.x(), foot.y() - height),
-            width,
-            color,
-            self.seen.is_telegraphing,
-            caret.is_lethal,
-            feet,
-            self.list,
-        );
+        let tip = from + Vec2::new(foot.x(), foot.y() - height);
+        self.of_itself(|it| {
+            carets(
+                tip,
+                width,
+                color,
+                it.seen.is_telegraphing,
+                caret.is_lethal,
+                feet,
+                it.list,
+            );
+        });
     }
 }
 

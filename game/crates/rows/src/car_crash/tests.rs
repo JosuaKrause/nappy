@@ -19,9 +19,12 @@ fn the_red_cars_driver_is_face_to_face_with_the_blue_ones() {
 fn the_cars_shut_the_road_and_no_sidewalk() {
     for runs_up in [false, true] {
         let (rects, road) = if runs_up {
-            (CARS_UP, tuning::ROAD_PX_UP)
+            (CARS_UP, CitySizes::of_the_game().streets(true).road_px())
         } else {
-            (CARS_ACROSS, tuning::ROAD_PX_ACROSS)
+            (
+                CARS_ACROSS,
+                CitySizes::of_the_game().streets(false).road_px(),
+            )
         };
         let curb = road as f64 * 0.5;
         let across = |rect: &Rect| {

@@ -65,7 +65,7 @@ place by `tuning::TILE_SIZE` or multiplies a tile's number by it: it asks the ma
 
 **The sizes that give the city its proportions are given when the game starts, so that they can be tried by
 playing** (inbox #2514 in olive-hawk): words in the page's address behind `?debug=1`
-(`?debug=1&block=10x13&streets-up=80,128`), and the same words as flags on a debug build's command line. They combine
+(`?debug=1&block=10x13&streets-up=80,128`), and the same words as flags of `tools/game.sh serve` and `shot`, which put them in the page's address. They combine
 freely, and one left out is the game's own.
 
 | Flag | What it sets | The game's | What it takes |
@@ -1174,7 +1174,8 @@ four streets removed by one roll of the dice, where this removes one. The four-s
 separate type, recorded in `docs/TODO.md` and not built; what makes it separate is not its size but
 what it does to the graph, and that is the question it would have to answer for itself.
 
-`--spawn landmark` stands the player on the pavement off the long side of one, which is where the
+A developer's page puts the player on the pavement off the long side of one with `?at=x,y` (it does not
+act on the flag `--spawn landmark` yet), which is where the
 seam would show if the two blocks read as two buildings. A picture of the *grid* does not answer
 that: the whole claim of a landmark is about how it reads from the street.
 
@@ -3121,7 +3122,7 @@ an invisible wall.
   sounds reasonable and draws a diagonal**: the place where two distances are equal is a 45° line,
   which is not what a coastline or a mountain does. Deliberately no headland, no bay and no new
   terrain: the bulkhead's rail and lanterns run on across a southern corner with the rest of the
-  band, and `--spawn corner:nw|ne|sw|se` is how it is looked at.
+  band, and a developer's page that puts her down in a southern corner (`?at=x,y`) is how it is looked at.
 - **The camera may see past the boundary.** The city camera has no limits and keeps her centered,
   so the land past the edge is painted for whatever view asks (ground residency follows the view);
   stopping the camera at the last walkable tile would make the edge look like a wall.

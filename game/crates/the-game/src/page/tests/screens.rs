@@ -217,3 +217,25 @@ fn a_picture_no_sheet_has_is_named_once() {
     let once: BTreeSet<&&String> = named.iter().collect();
     assert!(!named.is_empty() && once.len() == named.len(), "{named:?}");
 }
+
+/// The view from the park ends where her own camera draws, so that handing it over moves nothing. Carries over the last
+/// frame of `tests/test_opening_shot.gd`; the city holds her camera within no limits.
+#[test]
+fn the_view_from_the_park_ends_on_the_picture_her_camera_draws() {
+    let (mut page, mut desk) = at_the_title("");
+    leave_the_title(&mut page, &mut desk);
+    let mut last = None;
+    let mut pictures = 0;
+    while let Some(center) = (play_of(&page).day().flow().shot())
+        .is_some()
+        .then(|| play_of(&page).view(1.0).center)
+    {
+        assert!(pictures < 900, "the view never comes home");
+        last = Some(center);
+        desk.show(&mut page, 1, 0.0, &[]);
+        pictures += 1;
+    }
+    let last = last.expect("there is a view from the park");
+    let hers = play_of(&page).view(1.0).center;
+    assert!(last.distance_to(hers) < 1.0, "{last:?} then {hers:?}");
+}

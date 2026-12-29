@@ -128,8 +128,8 @@ static func historical_def(id: String) -> EventDef:
 
 ## The pass, averaged over `PHASE_SAMPLES` points in the row's own pulse — see the class doc.
 ## Static and public so the relationship tests in `tests/test_event_phase.gd` and
-## `tests/test_events_scenery.gd`, and `tools/cost_table.gd`, run the identical simulation this
-## probe prints, rather than a second copy of it that could silently disagree.
+## `tests/test_events_scenery.gd` run the identical simulation this probe prints, rather than a
+## second copy of it that could silently disagree.
 static func pass_net_averaged(def: EventDef, offset: float, decay: float, sensitivity: float) -> float:
 	if sited_toward_her(def):
 		# No free pulse phase: the row is created when it is owed, so where it is in its own beat

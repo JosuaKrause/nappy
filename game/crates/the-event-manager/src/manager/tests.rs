@@ -12,6 +12,7 @@ mod pasted;
 mod shown;
 mod solids;
 mod stepped;
+mod streamed;
 mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
@@ -244,7 +245,7 @@ impl Street {
             baby: &BabyNow::awake(),
             rows: &self.rows,
             sizes: &self.sizes,
-            routes: &self.routes,
+            routes: Some(&self.routes),
             first_days_route: None,
             fires: &FireStreets::default(),
             run: &mut self.run,
@@ -414,6 +415,24 @@ fn a_word_is_heard_in_the_step_it_is_said_by_whoever_steps_after() {
     street.step(0.1);
     let phase = street.manager.living().now(second).expect("it lives").phase;
     assert_eq!(phase, EventPhase::Leaving);
+}
+
+/// Who speaks to one before the events look in a step has her where she has walked to; it goes by where they saw her.
+#[test]
+fn a_word_comes_with_her_as_the_events_were_last_told_of_her() {
+    let mut street = Street::new(|_| {});
+    let id = street.spawn("dog_walker", Vec2::new(300.0, 48.0));
+    let seen_at = Vec2::new(100.0, 48.0);
+    street.her_at(seen_at);
+    street.step(0.1);
+    let walked_on = HerNow::standing(Vec2::new(108.0, 48.0), EAST);
+    let word = EventWord::LeaveForACompletedTask;
+    street.with(|manager, around| {
+        let living = manager.living_mut();
+        living.tell(&mut around.on(), Some(&walked_on), id, word);
+    });
+    let now = street.manager.living().now(id).expect("it lives");
+    assert_eq!(now.ways, [seen_at]);
 }
 
 #[test]

@@ -7,6 +7,12 @@ extends Node
 ## - `SITTING_OUT`: the file. `SITTING_PICTURES`: how many pictures.
 ## - `SITTING_INPUT`: what is pressed, `PICTURE:WORD` with a space between. A word is `Tap@X@Y` or `Down@X@Y`, `Move@X@Y` and `Up@X@Y`
 ##   in px of the window, a key's name for a press and its release a picture later, or `+Key` and `-Key` for one of the two.
+##   `Close` closes the page and opens it again: a new game, with nothing but the save of the last one.
+## - `SITTING_KEEPS`: a folder of this run's own, in which the game keeps its save, read and written as a player's is; none
+##   is kept without it. What is written into it, deleted from it and counted goes to `kept` there, `PICTURE<tab>save<tab>TEXT`,
+##   `PICTURE<tab>gone` and `PICTURE<tab>count<tab>NAME`.
+## - `SITTING_RUN`: what the save holds before the page is opened, words with a comma between: `day=5`, every day before it won,
+##   `nerves=2`, `hard`, and `under-way` for a game closed while that day was walked. `none` for no save.
 ## - `SITTING_WHOLE`: the crowd and the events are written quantity by quantity instead of as a print of them, to look into
 ##   a picture in which the two games differ.
 ##
@@ -28,6 +34,12 @@ var _state: State
 var _file: FileAccess
 var _picture := 0
 var _last := 0
+var _home: Node
+var _save: KeptSave
+var _kept: FileAccess
+var _is_the_first_picture := false
+var _waits_for_the_title := false
+var _is_loaded_anew := false
 var _input: Dictionary[int, PackedStringArray] = {}
 
 
@@ -36,6 +48,45 @@ class SilentLog extends "res://tests/recording_log.gd":
 	## Overrides Telemetry.note.
 	func note(_kind: String, _text: String) -> void:
 		pass
+
+
+## The player's own save, at a place of this run's own and with no window asked for. Its text names no build, or the
+## recording would come out otherwise at every commit.
+class KeptSave extends GameSave:
+	var says: Callable
+
+	## Overrides GameSave._uses_save.
+	func _uses_save() -> bool:
+		return true
+
+	## Overrides GameSave.write.
+	func write(run: RunState, day_under_way: bool, settled := Callable(), section_under_way := false) -> Result:
+		var result := super.write(run, day_under_way, settled, section_under_way)
+		if result != Result.REFUSED:
+			var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path()))
+			data["build"] = ""
+			says.call("save\t" + JSON.stringify(data))
+		return result
+
+	## Overrides GameSave.clear.
+	func clear(settled := Callable()) -> Result:
+		var result := super.clear(settled)
+		if result != Result.REFUSED:
+			says.call("gone")
+		return result
+
+
+## The page's counter, with what it sends written down in place of the page's own script.
+class HeardOutbox extends GoatCounterOutbox:
+	var says: Callable
+
+	func _init(callback: Callable) -> void:
+		super(func(_script: String) -> void: pass)
+		says = callback
+
+	## Overrides GoatCounterOutbox.send.
+	func send(name: String, _present: bool) -> void:
+		says.call("count\t" + name)
 
 
 ## Calls back once everything of a picture has run.
@@ -70,12 +121,82 @@ func _ready() -> void:
 	get_window().size = Vector2i(1280, 720)
 	add_child(AtTheEnd.new(_end_the_picture))
 	get_tree().node_added.connect(_node_came)
+	var folder := OS.get_environment("SITTING_KEEPS")
+	if not folder.is_empty():
+		_kept = FileAccess.open(folder.path_join("kept"), FileAccess.WRITE)
+		_begin_the_save(folder.path_join("save.json"), OS.get_environment("SITTING_RUN"))
+	_open_the_page()
+
+
+## The page is opened: nothing is there but what the last one saved.
+func _open_the_page() -> void:
+	if _main:
+		_main.free()
+		_home.free()
+		_state = null
+	get_tree().paused = false
+	_home = Node.new()
+	_home.name = "Home"
+	add_child(_home)
+	if _kept:
+		var sitting := Sitting.new()
+		sitting.name = Sitting.NODE_NAME
+		_home.add_child(sitting)
+		var counter := VisitCounter.new()
+		counter.name = VisitCounter.NODE_NAME
+		sitting.add_child(counter)
+		counter.listen(EventBus)
+		counter.send_through(HeardOutbox.new(_keep), GoatCounterPlatform.new(true, false,
+				func() -> bool: return true, "release"))
+	_waits_for_the_title = true
+	_boot()
+
+
+func _boot() -> void:
 	var silent := SilentLog.new()
 	silent.begin_run(0)
 	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
 	_main.use_run_log(silent)
+	_main.use_sitting_home(_home)
+	_main.use_reload(func() -> void: _is_loaded_anew = true)
+	if _save:
+		_main.use_save(_save)
 	_state = State.new(_main)
+	_is_the_first_picture = true
 	add_child(_main)
+
+
+## The game loads its scene anew, as it does for a restart and for a run back at its checkpoint: once the picture in which
+## it asked for that is over, when the engine changes a scene.
+func _reload() -> void:
+	_main.free()
+	_boot()
+
+
+func _keep(what: String) -> void:
+	_kept.store_line("%d\t%s" % [_picture, what])
+
+
+## The save the page finds, written by the game's own writers of a run that was played as far as `words` say.
+func _begin_the_save(path: String, words: String) -> void:
+	_save = KeptSave.new(path)
+	_save.says = _keep
+	if words == "none":
+		return
+	var asked := {}
+	for word in words.split(","):
+		asked[word.get_slice("=", 0)] = word.get_slice("=", 1).to_int()
+	var run := RunState.new()
+	run.start_run(4242)
+	run.calendar().choose_mode(asked.has("hard"))
+	for day in range(1, asked["day"] as int):
+		run.calendar().begin_day()
+		run.calendar().finish_day(GameEnums.DayResult.WON)
+	if asked.has("nerves"):
+		run.header().set_nerves(asked["nerves"] as int)
+	if asked.has("under-way"):
+		run.calendar().begin_day()
+	_save.write(run, asked.has("under-way"))
 
 
 func _press_at(picture: int, word: String) -> void:
@@ -89,7 +210,8 @@ func _node_came(node: Node) -> void:
 		(node as EventManager).use_clock(func() -> int: return 0, Engine.get_process_frames)
 	elif node is SceneryResidency:
 		(node as SceneryResidency).budget_usec = NO_BUDGET_USEC
-	_state.node_came(node)
+	if _state:
+		_state.node_came(node)
 
 
 func _controls() -> TouchControls:
@@ -121,17 +243,26 @@ func _press(word: String) -> void:
 
 ## The end of a picture: what stands is written, and what is pressed is heard at the beginning of the next.
 func _end_the_picture() -> void:
+	if _is_loaded_anew:
+		_is_loaded_anew = false
+		_reload.call_deferred()
+		return
 	if _state.day() == null or _state.crowd() == null or not (_main.get("_title") as TitleScreen).is_node_ready():
 		return
-	if _picture == 0:
-		if not (_main.get("_title") as TitleScreen).is_open():
+	if _is_the_first_picture:
+		if _waits_for_the_title and not (_main.get("_title") as TitleScreen).is_open():
 			return
+		_is_the_first_picture = false
+		_waits_for_the_title = false
 		# Two presses are one doubled by the pictures between them and not by how fast this machine is.
 		_controls().use_clock(func() -> float: return _picture / 30.0)
 	var words := _input.get(_picture, PackedStringArray()) as PackedStringArray
 	_file.store_line("\t".join(PackedStringArray(_say() + [" ".join(words) if not words.is_empty() else "-"])))
 	for word in words:
-		_press(word)
+		if word == "Close":
+			_open_the_page.call_deferred()
+		else:
+			_press(word)
 	_picture += 1
 	if _picture > _last:
 		_file.close()

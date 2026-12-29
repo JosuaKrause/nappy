@@ -1093,8 +1093,8 @@ door: the title's press on a later day, a resumed day's brief continued, a check
 continue into the next day. **All fourteen days start at her door** (`Start::Doorstep`; day 14's station is its
 goal, not its start), so none is left out; the escape's two sections start inside the building and at its
 service exit (`Start::Flat`, `Start::ServiceExit`) and have no door of hers to open. So do the rigs: a
-`--no-title` boot, an authored scene and the developer's `--spawn` away from her door start the day at once, as
-before. During the beat on a day with no shot the day waits as it waits behind day 1's shot (the day's clock,
+`--no-title` boot and an authored scene start the day at once, and a developer's page that puts her down away
+from her door (`?at=x,y`) leaves the walk out. During the beat on a day with no shot the day waits as it waits behind day 1's shot (the day's clock,
 the meters and the resistance are paused, the city runs on: cars, walkers and pigeons move, the walkers going
 round the sidewalk below her door), she is out of the world until it begins, and the HUD waits; Esc is taken and
 does nothing, and a window losing focus opens its pause when the day begins. There is no skip on such a day: the
@@ -1245,8 +1245,8 @@ puts in the city for it; the door's sequence is every day's, and the shot ends i
   the route goes (`TutorialRoute::facing_from()`) before the first press is hers (`StepOut`,
   `game/crates/day-flow/src/step_out.rs`): the same walk that brings her out of her door, before the day begins
   and with its clock still. A start with no door sequence (a rig's) has her stand before the door and leads her
-  down in the running day, the camera following. The developer's `--spawn` starts her elsewhere and the walk,
-  and day 1's shot, are left out. Every other day play begins before her door, she facing south, and the view's
+  down in the running day, the camera following. A developer's page that puts her down with `?at=x,y` starts her elsewhere and
+  leaves the walk out. Every other day play begins before her door, she facing south, and the view's
   look-ahead stays at nothing while she stands, so the view holds still, centred on her; it eases in on her
   first step (turning on the spot is not one), as it does on days 1 and 2.
 - **The day does not run during the shot.** She is handed to the day once she stands where play begins, so the
@@ -2507,10 +2507,19 @@ falls outside the gate by being one; `--no-save` is what a flagless one asks for
 `/rc/` beside the release at the root) shares the release's `localStorage`, which is one for the whole site, so
 `key_of()` (`game/crates/saves-and-counts/src/keeper.rs`) gives it a key of its own, `save-rc` beside the
 release's `save`: trying a new feature never overwrites the day a player reached on the release, and a save a
-newer build wrote never reaches the release's resume. A person who tries the candidate starts it from day 1, and
-the next build of `main` resumes the last one's day. Which build is the candidate is read from the channel it
+newer build wrote never reaches the release's resume. A person who tries the candidate has its own run there,
+never the release's, and the next build of `main` resumes the last one's day. Which build is the candidate is read from the channel it
 was built with (`BuildInfo::is_the_release_candidate()`, `rc` for the deploy's build of `main`), never from a
 version or from `git describe`, so a developer's checkout keeps the release's save.
+
+**A run saved in the old game goes on in the new one.** The old game keeps its save as a file in the browser's
+IndexedDB, one for the release and one for the candidate (`name_of_the_old_file()`). A published page, the
+release or the candidate (`BuildInfo::is_published()`), that has no save of its own asks for the file of its
+channel and takes the run up from it (`GameSave::try_the_old_run()`), at the cost a save of its own would carry
+for a day that was under way. Nothing writes or deletes the old file, and the old game, at the site's `/old/`,
+goes on writing it, so a mark beside the save (`save-old-run`, `save-rc-old-run`) holds the seed of the run that
+was found: a run begun in the old game after that is not taken up, and none is once a run has ended or been
+thrown away here. A file of another format stays where it is and a new run begins.
 
 **Written `day_under_way: false` the instant a resumed run's own retry exists but has not yet been handed to the
 player, when opening the save charged a nerve** — `take_up()` (`game/crates/saves-and-counts/src/resume.rs`)
@@ -2555,9 +2564,11 @@ lost-day penalty already satisfies at dawn instead.
 
 **Opening a game whose save says a day was under way loses that day**, through the same code path an ordinary
 lost day takes: one nerve, the resistance given back, the same day again, the last nerve doing exactly what it
-does there — a hard run ends, a normal one goes back to its checkpoint. **The title comes up on every boot of a
-day that has a save to come back to**, with the street outside her own front door running behind it exactly as
-it does for a fresh run. Pressing start with a save on disk brings up the day brief instead of starting the day
+does there — a hard run ends, a normal one goes back to its checkpoint. **The one exception is a page a fault of
+ours stopped**: its next start gives the day back, with what the attempt spent, and costs no nerve
+(`take_up_after_a_fault()`, `game/crates/saves-and-counts/src/resume.rs`); the old game has no such stop. **The
+title comes up on every boot of a day that has a save to come back to**, with the street outside her own front
+door running behind it exactly as it does for a fresh run. Pressing start with a save on disk brings up the day brief instead of starting the day
 outright — the summary screen (`game/crates/screens/src/summary.rs`) draws between days, carrying the day, the
 nerves and the morning's own line for the calendar day, plus the line that a day was lost to leaving it when the
 load itself charged the nerve above. Continuing from the day brief is the moment the day actually starts, and

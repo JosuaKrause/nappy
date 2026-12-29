@@ -17,10 +17,15 @@
 mod closures;
 mod counts;
 mod fires;
+mod pinned;
 mod walls;
 
-use base::{FrontPlaces, Random, RunTrace};
-use facts::{CityMap, CityNow, FireStreets, RegionPlan, RoadClosure, RouteTree, Today};
+pub use pinned::{NotClosed, PinnedClosures};
+
+use base::{FrontPlaces, Random, RunTrace, StreetId};
+use facts::{
+    CityMap, CityNow, ClosureKind, FireStreets, RegionPlan, RoadClosure, RouteTree, Segment, Today,
+};
 use rows::{DaySpec, EventCatalogue};
 
 /// The day whose streets are planned, lent for one call.
@@ -73,4 +78,27 @@ pub fn plan_closures(
     trace: &mut RunTrace,
 ) -> Vec<RoadClosure> {
     closures::plan(day, map, today, region, fires, draws, trace)
+}
+
+/// The streets an authored scene closes, each with its cause and in the scene's order, on the ground `city` has painted
+/// for the day: held to the day's own rules, one by one, and refused with the reason where one breaks. Draws nothing of the
+/// day's. The old game's `RecipeCityBuilder._plan_closures()`.
+pub fn pin_closures(
+    day: DayToPlan<'_>,
+    city: CityNow<'_>,
+    region: &RegionPlan,
+    pins: &[(Option<StreetId>, ClosureKind)],
+) -> PinnedClosures {
+    pinned::pin(day, city, region, pins)
+}
+
+/// Stands a door on `segment` in `plan`: its two huts and its gate. For an authored scene, which picks its own of those
+/// [`plan_walls_and_doors`] offers. The old game's `RegionPlanner.stand_door()`.
+pub fn stand_a_door(
+    rows: &EventCatalogue,
+    city: CityNow<'_>,
+    segment: &Segment,
+    plan: &mut RegionPlan,
+) {
+    walls::stand_door(rows, city, segment, plan);
 }

@@ -3,6 +3,7 @@
 use super::*;
 use crate::ResistanceHappenings;
 use crate::tasks::lending::Bench;
+use crate::tasks::pinned::OfAScene;
 use crate::tasks::pursuers::Pursuers;
 use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Siting, Stage, town};
@@ -112,20 +113,26 @@ struct LaidWalk {
 
 impl ports::KeptWalk for LaidWalk {
     fn forget(&mut self) {}
-    fn lay(&mut self, _: facts::CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
+    fn lay(&mut self, _: CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
         self.order.borrow_mut().push(self.name);
         let shut = shut.iter().copied().filter(|tile| *tile != door).collect();
         let (map, today) = (&self.city.map, &self.city.today);
         self.field = CityNow { map, today }.walk_field(door, &shut);
         &self.field
     }
-    fn outside(&mut self, _: facts::CityNow<'_>, _: base::CellRect, _: &[Cell]) -> &[i32] {
+    fn outside(&mut self, _: CityNow<'_>, _: base::CellRect, _: &[Cell]) -> &[i32] {
         panic!("not asked")
     }
 }
 
 /// Day 10's task placed on the town, with the walk it was given and which of the two walks were laid for it.
 fn a_neighbor_placed() -> (Stage, OnOffer, Vec<u8>) {
+    let (stage, offer, order, _) = a_neighbor_from(None);
+    (stage, offer.expect("a neighbor"), order)
+}
+
+/// The same with the start a scene pins, and what is refused of it.
+fn a_neighbor_from(pinned: Option<Vec2>) -> (Stage, Option<OnOffer>, Vec<u8>, Vec<String>) {
     let mut stage = Stage::on(town());
     stage.run.start_run(7);
     stage.sizes = crate::testing::baked_sizes();
@@ -152,6 +159,7 @@ fn a_neighbor_placed() -> (Stage, OnOffer, Vec<u8>) {
         .find(|step| step.day == 10 && !step.is_pickup)
         .expect("day 10 has a task");
     let [on_the_sidewalks, anywhere] = &mut walks;
+    let mut scene = OfAScene::with(pinned);
     let offer = stage.lend(|around, beside| {
         let mut lent = Lent {
             around,
@@ -170,12 +178,47 @@ fn a_neighbor_placed() -> (Stage, OnOffer, Vec<u8>) {
             chance: &mut Random::new(7),
             ways: &mut Ways::default(),
             pursuers: &mut Pursuers::default(),
+            scene: &mut scene,
             day: 10,
         };
         NeighborWalksHome::default().place(&step, Vec2::ZERO, &mut lent)
     });
     let order = order.borrow().clone();
-    (stage, offer.expect("a neighbor"), order)
+    (stage, offer, order, scene.refusals().to_vec())
+}
+
+#[test]
+fn a_pinned_neighbor_sets_out_from_there_or_not_at_all() {
+    let (stage, drawn, _) = a_neighbor_placed();
+    let start = stage.events.spawned[0].1.route[0];
+    let (_, offer, _, refused) = a_neighbor_from(Some(start));
+    assert_eq!(offer.expect("a day draws from there").at, drawn.at);
+    assert_eq!(refused, [""; 0]);
+
+    // Off the tile's middle, and beside her own door, from where the walk is far too short.
+    let door = stage.city.map.doorstep_world_position();
+    // The road beside it, about as long a walk away.
+    let now = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let ways = [Cell::UP, Cell::DOWN, Cell::LEFT, Cell::RIGHT];
+    let begins = now.world_to_tile(start);
+    let mut round = (1..=4).flat_map(|far| ways.map(|way| begins + way * far));
+    let roads = now.tiles_of_type(base::TileType::Road);
+    let road = round.find(|tile| roads.contains(tile));
+    let road = now.tile_to_world(road.expect("a street beside the start"));
+    for pin in [start + Vec2::RIGHT, door, road] {
+        let (stage, offer, _, refused) = a_neighbor_from(Some(pin));
+        assert!(offer.is_none(), "never the nearest in its place");
+        assert!(stage.events.spawned.is_empty());
+        let [why] = &refused[..] else {
+            panic!("one reason: {refused:?}");
+        };
+        let begins = format!("setup.task.neighbor {} is not a start", words::vec2(pin));
+        assert!(why.starts_with(&begins), "{why}");
+        assert!(why.ends_with("±8 tiles and about 55 s of walk from home, 400px or more from her"));
+    }
 }
 
 /// The walk is the deadline: 55 seconds at the neighbor's pace, eight tiles more or less.

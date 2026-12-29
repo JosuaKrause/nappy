@@ -129,8 +129,9 @@ struct Core {
     asks_to_turn_round: bool,
     asks_to_be_set_down_anew: bool,
     is_held_back: bool,
-    /// Where the last step left it, for one that was moved back since: its picture glides on from there and does not jump.
-    was_moved_back_from: Option<Vec2>,
+    /// Where the last step left it, for one that was moved since, a car back in its queue or a walker out of her way: its
+    /// picture glides on from there and does not jump.
+    was_moved_from: Option<Vec2>,
     /// The last picture did not have it.
     is_unseen: bool,
     is_touched: bool,
@@ -181,6 +182,10 @@ impl Core {
 
     fn end_the_plan(&mut self) {
         self.plan.end();
+    }
+    /// Something outside its step is about to move it, for the first time since its last one or again.
+    fn is_moved_from_here(&mut self) {
+        self.was_moved_from.get_or_insert(self.lane.place);
     }
     /// It stands here, outside its step, and so does its move.
     fn put(&mut self, at: Vec2, moves: &mut Moves) {
@@ -408,7 +413,7 @@ impl LaneBody for Core {
         self.rolled = Some(covered);
     }
     fn is_drawn_from_here(&mut self) {
-        self.was_moved_back_from = None;
+        self.was_moved_from = None;
         self.seen.place_before = self.lane.place;
         self.seen.covered_last_step = 0.0;
     }
@@ -538,7 +543,7 @@ impl Body {
             asks_to_turn_round: false,
             asks_to_be_set_down_anew: false,
             is_held_back: false,
-            was_moved_back_from: None,
+            was_moved_from: None,
             is_unseen: false,
             is_touched: false,
             excitement: Excitement::new(matches!(id, CrowdId::Car(_))),
@@ -1476,6 +1481,9 @@ impl CrowdBody for Body {
     fn landed(&self) -> Landed {
         self.core.excitement.landed()
     }
+    fn burst(&self) -> Option<Burst> {
+        self.core.excitement.burst()
+    }
     fn past_her(&self) -> PastHerAnswer {
         self.kind.past_her()
     }
@@ -1521,7 +1529,7 @@ impl CrowdBody for Body {
 
     fn step(&mut self, streets: &mut Streets<'_>, delta: f64) {
         self.catch_up();
-        let was_at = self.core.was_moved_back_from.take();
+        let was_at = self.core.was_moved_from.take();
         self.core.seen.place_before = was_at.unwrap_or(self.core.lane.place);
         self.core.turn_back_hold = maxf(0.0, self.core.turn_back_hold - delta);
         let is_over = self.kind.begin_step(&mut self.core, streets, delta);
@@ -1599,7 +1607,7 @@ impl CrowdBody for Body {
         let target = self.core.lane.along() - by * self.core.lane.direction;
         let along = self.furthest_back_towards(streets.city, target);
         self.stop_the_plan();
-        self.core.was_moved_back_from = Some(self.core.lane.place);
+        self.core.is_moved_from_here();
         self.core.set_along(along, streets.moves);
         self.made_anew(streets);
     }
@@ -1674,6 +1682,7 @@ impl CrowdBody for Body {
         let to = streets
             .ways
             .step(&streets.city, from, by, Mover::of(PUSHED));
+        self.core.is_moved_from_here();
         self.core.put(to, streets.moves);
         self.made_anew(streets);
     }

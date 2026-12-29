@@ -480,8 +480,9 @@ assert_exit "bake-atlases.sh --bogus" nonzero ./tools/bake-atlases.sh --bogus
 # --check and --force mean opposite things about whether anything may be written, so asking for
 # both is a typo rather than a preference, and it is rejected before either happens.
 assert_exit "bake-atlases.sh --check --force" nonzero ./tools/bake-atlases.sh --check --force
-# --without-godot asks cargo and not the engine, and both refusals come before either is started.
-assert_exit "bake-atlases.sh --without-godot --check" nonzero ./tools/bake-atlases.sh --without-godot --check
+# --without-godot asks cargo and not the engine, and each refusal comes before either is started.
+# What the flags do for that bake is tools/test_bake_atlases.py's, on a tree of its own.
+assert_exit "bake-atlases.sh --without-godot --check --force" nonzero ./tools/bake-atlases.sh --without-godot --check --force
 assert_exit "bake-atlases.sh --without-godot --bogus" nonzero ./tools/bake-atlases.sh --without-godot --bogus
 assert_exit "bake-atlases.sh --without-godot --help" zero ./tools/bake-atlases.sh --without-godot --help
 assert_exit "bake-atlases.sh --test-without-godot --svg" nonzero ./tools/bake-atlases.sh --test-without-godot --svg
@@ -543,6 +544,11 @@ assert_exit "record.sh (no such folder)" nonzero ./game/recordings/steps/record.
 assert_exit "record.sh (small, stray word)" nonzero ./game/recordings/steps/record.sh small a b
 assert_exit "record.sh (alone, no walk)" nonzero ./game/recordings/steps/record.sh alone
 assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
+# What follows `scenes` is its program's to refuse as well (crates/scene-recipes, cli/tests.rs).
+assert_exit "game.sh costs (no file)"    nonzero ./tools/game.sh costs
+assert_exit "game.sh placements (not a number)" nonzero ./tools/game.sh placements many
+assert_exit "game.sh placements (no city)" nonzero ./tools/game.sh placements 0
+assert_exit "game.sh placements (stray word)" nonzero ./tools/game.sh placements 3 4
 assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
 assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
 assert_exit "ci-local.sh --jobs (no value)" nonzero ./tools/ci-local.sh --jobs
@@ -949,6 +955,41 @@ if PATH="$fake_uv:$PATH" "$recipe_project/tools/shot.sh" --png "$work_dir/wired.
 else
     echo "FAIL shot.sh --png" >&2
     cat "$work_dir/wired.log" >&2
+    failures=$(( failures + 1 ))
+fi
+# --exact is Godot's flag and no word of the game's, so it stands before the --, and only where it was asked for.
+exact_stub="$work_dir/exact-stub.sh"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" > "%s"\ntouch "%s"\n' "$work_dir/exact-args" "$work_dir/exact.png" > "$exact_stub"
+chmod +x "$exact_stub"
+checks=$(( checks + 1 ))
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png "$work_dir/exact.png" 1 --seed 7 >"$work_dir/exact.log" 2>&1
+exact_without="$(grep -c -x -e --fixed-fps "$work_dir/exact-args")"
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png --exact "$work_dir/exact.png" 1 --seed 7 >>"$work_dir/exact.log" 2>&1
+if [[ "$exact_without" == 0 ]] && tr '\n' ' ' < "$work_dir/exact-args" | grep -q -e ' --fixed-fps 60 -- .*--seed 7 $'; then
+    echo "ok   shot.sh --exact has Godot count its frames, and only then"
+else
+    echo "FAIL shot.sh --exact" >&2
+    cat "$work_dir/exact.log" "$work_dir/exact-args" >&2
+    failures=$(( failures + 1 ))
+fi
+# A time of --exact stands half a frame past the one asked for, or the sum of the frames decides which step hears it.
+checks=$(( checks + 1 ))
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png --exact "$work_dir/exact.png" 1 --walk 2s3e --press pause 1 \
+    --press key:r 1.5 >"$work_dir/exact.log" 2>&1
+exact_times="$(tr '\n' ' ' < "$work_dir/exact-args")"
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png --exact "$work_dir/exact.png" 1 --walk 2s3e --smooth-walk \
+    >>"$work_dir/exact.log" 2>&1
+exact_smooth="$(tr '\n' ' ' < "$work_dir/exact-args")"
+GODOT="$exact_stub" "$recipe_project/tools/shot.sh" --png "$work_dir/exact.png" 1 --walk 2s3e --press pause 1 \
+    >>"$work_dir/exact.log" 2>&1
+if [[ "$exact_times" == *" --after 1.008333 --walk 2.008333s3e --press pause 1.008333 --press key:r 1.508333 " ]] \
+        && [[ "$exact_smooth" == *" --after 1.008333 --walk 2s3e --smooth-walk " ]] \
+        && tr '\n' ' ' < "$work_dir/exact-args" | grep -q -e ' --after 1 --walk 2s3e --press pause 1 $'; then
+    echo "ok   shot.sh --exact hands each time on half a frame later, and only then"
+else
+    echo "FAIL shot.sh --exact and its times" >&2
+    printf '%s\n' "$exact_times" "$exact_smooth" >&2
+    cat "$work_dir/exact.log" "$work_dir/exact-args" >&2
     failures=$(( failures + 1 ))
 fi
 for diagnostic in 'ERROR: denied' 'SCRIPT ERROR: failed' 'Parse Error: invalid'; do
@@ -1888,7 +1929,7 @@ check_that "godot_import returns a failing Godot's exit status" '[[ $gi_status -
 check_that "no tool names --import outside godot_import" \
     '! grep -nH -e "--import" "$root"/tools/*.sh "$root"/tools/*.py | grep -v -e "/lib_godot_import\.sh:" -e "/test_[^:]*:" | grep -Ev "^[^:]*:[0-9]+:[[:space:]]*#" | grep -q .'
 gi_call='godot_import "$GODOT" '
-for gi_script in check test cost-table bake-atlases; do
+for gi_script in check test bake-atlases; do
     check_that "$gi_script.sh sources lib_godot_import.sh and calls godot_import" \
         'grep -Fq "tools/lib_godot_import.sh\"" "$root/tools/$gi_script.sh" \
          && grep -Fq -e "$gi_call" "$root/tools/$gi_script.sh"'
@@ -1900,7 +1941,7 @@ done
 # with a cache that lacks one: script errors, a manifest that stops before the last group, exit 0.
 bk_root="$work_dir/bake-cache"
 mkdir -p "$bk_root/tools" "$bk_root/src" "$bk_root/assets/atlases"
-cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh "$bk_root/tools/"
+cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh tools/lib_baker_cargo.sh "$bk_root/tools/"
 printf '{"version": 1, "groups": {"aaa": {}, "zzz": {}}}\n' > "$bk_root/assets/atlases/membership.json"
 echo 'class_name BkOld' > "$bk_root/src/bk_old.gd"
 echo 'class_name BkNew extends RefCounted' > "$bk_root/src/bk_new.gd"
@@ -1993,7 +2034,7 @@ check_that "the shared row rules keep the old row of a suite nothing measured an
 check_that "ci-costs-merge.sh blends a measured row half and half with the frozen one" \
     'grep -qx "$cm_first 2000" "$cm_dir/next.txt"'
 check_that "ci-costs-merge.sh takes a measurement as it stands where the frozen file has no row" \
-    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -qx "[a-z_0-9]*.gd 1000"'
+    '[[ "$(grep -cE "^test_.*\.gd [0-9]+$" "$cm_dir/next.txt")" -eq "$(grep -c "^--" "$cm_dir/all.txt")" ]] && [[ -n "$(grep -v "^#" "$cm_dir/next.txt" | grep -vx "$cm_first 2000" | grep -x "[a-z_0-9]*.gd 1000")" ]]'
 head -1 "$cm_dir/all.txt" > "$cm_dir/partial.txt"
 check_that "ci-costs-merge.sh refuses, writing nothing, when a suite was not measured" \
     '! "$root/tools/ci-costs-merge.sh" --frozen "$cm_dir/frozen.txt" --measured "$cm_dir/partial.txt" --out "$cm_dir/none.txt" 2>/dev/null && [[ ! -e "$cm_dir/none.txt" ]]'

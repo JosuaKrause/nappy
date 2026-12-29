@@ -30,7 +30,9 @@ pub(super) struct Heard {
     pub surface_was_lost: bool,
     pub surface_is_back: bool,
     pub sheets: Vec<(SheetId, Result<ImageBitmap, String>)>,
-    pub old_files: Vec<(String, Option<Vec<u8>>)>,
+    /// A sheet for each piece of a file that came.
+    pub pieces: Vec<SheetId>,
+    pub old_files: Vec<(String, super::old_database::Came)>,
     pub links: Vec<&'static str>,
 }
 

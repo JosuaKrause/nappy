@@ -375,3 +375,18 @@ fn foot_of_a_door_shut(plan: &RegionPlan, feet: &[Vec2]) -> usize {
         })
         .count()
 }
+
+/// A wall across a street posts a guard at each end of each sidewalk's barrier and none in the road.
+#[test]
+fn a_wall_across_a_street_posts_two_guards_on_each_sidewalk_and_none_in_the_road() {
+    let city = city();
+    let plan = planned(&city, &[], walled_day());
+    assert!(!plan.wall_segments().is_empty());
+    for segment in plan.wall_segments() {
+        let guards: Vec<usize> = bodies_on(&city, plan.wall_plans(), segment)
+            .iter()
+            .map(|body| body.row().look().guard_sides().len())
+            .collect();
+        assert_eq!(guards, [2, 0, 2], "{:?}", segment.key());
+    }
+}

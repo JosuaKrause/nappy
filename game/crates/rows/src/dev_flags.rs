@@ -544,6 +544,23 @@ impl DevFlags {
         self.layers_override_reporting(&mut Vec::new())
     }
 
+    /// `map` among the names `--layers` (or `?layers=`) is given: the day's map starts on, the one layer with no
+    /// number, for a phone, which has no key. The old game has none.
+    pub fn map_override(&self) -> bool {
+        self.layers_word()
+            .is_some_and(|word| word.split(',').any(|word| word == MAP_LAYER))
+    }
+
+    fn layers_word(&self) -> Option<&str> {
+        if let Some(word) = self.word_at("--layers", 1) {
+            return Some(word);
+        }
+        if !self.live_debug_requested() {
+            return None;
+        }
+        values(&self.query, "layers").next()
+    }
+
     /// `--invincible` (or `?invincible=1` in the open bundle): nothing ends the day but a win, the day clock
     /// stands still and nothing adds to the excitement meter, though decay may still run it down — so a capture
     /// waiting for a moment gets quiet held time rather than a flashing alarm and a darkening day (2026-09-11,
@@ -1082,16 +1099,7 @@ impl DevFlags {
     }
 
     pub(crate) fn layers_override_reporting(&self, refused: &mut Vec<String>) -> Vec<i64> {
-        if let Some(word) = self.word_at("--layers", 1) {
-            return layers(word, refused);
-        }
-        if !self.live_debug_requested() {
-            return Vec::new();
-        }
-        layers(
-            values(&self.query, "layers").next().unwrap_or_default(),
-            refused,
-        )
+        layers(self.layers_word().unwrap_or_default(), refused)
     }
 
     pub(crate) fn parent_override_reporting(&self, refused: &mut Vec<String>) -> String {
@@ -1302,6 +1310,9 @@ fn zoom(raw: &str, refused: &mut Vec<String>) -> f64 {
     to_float(raw)
 }
 
+/// The day's map by its name among the layers.
+const MAP_LAYER: &str = "map";
+
 /// A malformed entry (not a number, or outside the valid indices, `4` included) is dropped rather than failing the
 /// whole flag: a rig's one typo should not turn off the layers it did ask for.
 fn layers(raw: &str, refused: &mut Vec<String>) -> Vec<i64> {
@@ -1309,7 +1320,7 @@ fn layers(raw: &str, refused: &mut Vec<String>) -> Vec<i64> {
     if raw.is_empty() {
         return found;
     }
-    for word in raw.split(',') {
+    for word in raw.split(',').filter(|word| *word != MAP_LAYER) {
         if !is_valid_int(word) {
             refused.push(format!("--layers: ignoring non-numeric entry '{word}'"));
             continue;

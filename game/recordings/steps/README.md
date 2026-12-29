@@ -61,12 +61,17 @@ all of its lines, one after the other: turn, line and number, 13 bytes each.
 
 **Widths**: `f32` and `f64`; `i32` and `u32`; `u8`; `word`, a `u32` that is a word's number.
 
+## All that is planned
+
+Beside each recording lies `NAME.plans.txt`, as the walk begins and as it ends, and for each section of the escape: a line
+`== step N`, then a line for each event planned anywhere in the city (row, role, mast, places and times by the bits of the
+numbers), then the city's ground row by row, `#` where nobody can walk. `steps play --plans FILE` writes the new game's.
+
 ## What the resistance sent
 
 Beside each recording lies `NAME.sent`: what the old game's resistance sent among the live events, the neighbor who leaves
-for work each morning and who waits at a task. **It stands in for the resistance's tasks as long as the new game has none**
-(`steps play WALK OUT --sent NAME.sent`), so that the crowd round who was sent and everything behind them can be compared,
-and goes with the first task of its own. The neighbor who leaves for work is the new game's own: the runner leaves him out. A line has four cells with tabs between: the step, 0 for the dawn; what was
+for work each morning and who waits at a task. The new game sends them itself, so nothing of
+it is handed to it: the file says whom to look for where two walks differ. A line has four cells with tabs between: the step, 0 for the dawn; what was
 done; a word; and places, each part the four bytes of an `f32` in hex, the lowest first.
 
 | What | Word | Places |
@@ -103,10 +108,15 @@ her place given, and everything else held to the bit; or her keys alone, and her
 **right after the camera's place is noted** (`ports::StepPart::CameraPlace`): she has gone her own way by then, and what
 may put her elsewhere in the same step, a door that lets her out, comes later.
 
+**A walk may hold more than one section of the escape.** The screens between them are no steps. A section that was lost and is
+tried again has ended in a step with the phase 2 in the middle of the walk; the building's exit is reached in the picture after
+a step, which the next one shows. Once the city is won the steps go on, the phase 2 in each, until she is led into the tunnel or
+across the bridge.
+
 **The step in which the day ends may have no `given`.** Where the day's clock, her goal or the cordon ends it, the old
 game stops before her own step (`main.gd` steps before her and pauses the tree), so nothing is given in it: `given` is
-whole with 0 things, and every other group is there as in any step, she as she stands. Only the walk's last step may be
-so. `play` hands the game what the step before was given, which a game whose day ends there too never reads; one whose
+whole with 0 things, and every other group is there as in any step, she as she stands. Only a step with the phase 2 and
+the walk's last may be so. `play` hands the game what the step before was given, which a game whose day ends there too never reads; one whose
 day goes on differs in `day`. Where the baby, an event or a car ends the day, she has taken her step and `given` holds
 it.
 
@@ -263,9 +273,10 @@ What it holds:
 | `coat` | 0 for a picture whose sheet holds numbers in place of colors, -1 for every other |
 | `tint` | the call's color times that of everything it is a part of. The rim round what excites her has its glow's; a picture that fades from corner to corner is as strong as at its strongest |
 
-- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) the feet, level where the engine
-  takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
-  `CanvasLayer` stands in place of the feet. **On every other layer the order is the tree's**, though the engine lets a
+- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) and on `Warning`, where the
+  engine orders them the same way, the feet, level where the engine takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
+  `CanvasLayer` stands in place of the feet, and layers of one number follow each one's place among its own parent's
+  children, as the engine has them. **On every other layer the order is the tree's**, though the engine lets a
   shadow follow its owner's feet: which of two shadows lies on the other shows nowhere, since all are one color.
   **The rim round what excites her lies right behind its owner, on the owner's layer** (`EntityHalo`), and not on `Halo`.
 - **It is on the list where it touches the picture**: what the camera's noted place shows, a tile more on each side. Each
@@ -298,7 +309,7 @@ the fixtures and her stand there from the first page on, each with its place.
 
 ```sh
 game/recordings/steps/record.sh old.walk day-01 --whole 1-1201 --once -- --seed 4242 --day 1 --route calm,home --invincible
-tools/game.sh steps play old.walk new.walk --sent old.walk.sent --whole 1-1201
+tools/game.sh steps play old.walk new.walk --whole 1-1201
 game/recordings/steps/seen.py old.walk new.walk
 ```
 
@@ -551,3 +562,10 @@ and its answers whole would be some hundred. gzip takes it to a quarter. What is
 to 420 things in a step, up to 22 KB if it were whole, and as a fingerprint it is thirteen bytes; to put the list together
 takes a fifth of the time. The old game plays 12 to 15 steps a second while it writes, so such a day takes seven to nine
 minutes, and twice that since it is played twice.
+
+## The log of a walk
+
+`record.sh FILE NAME --log` writes the lines of the old game's run log beside the walk (`FILE.log.txt`), and `tools/game.sh
+steps play --log FILE` those of the new one. The walks of `small.tsv` have theirs packed in `small/NAME.log.gz`, and the test
+`small_walks` of `runner-and-comparer` holds the new game's to them, line for line, without the kinds the new log leaves out
+and what the old route rig says of itself. A section's head is laid out otherwise than in a real log.

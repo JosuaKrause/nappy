@@ -63,9 +63,11 @@ const server = createServer(async (request, answer) => {
   fetched[name] = (fetched[name] ?? 0) + 1;
   if (name === 'never.png' || name === isSilentOn) return;
   if (name === 'index.html' && isNewerHere(request)) {
-    const text = await readFile(join(page, name), 'utf8');
+    const text = newer.isAnotherGames ? '<!DOCTYPE html><title>another game</title>' : await readFile(join(page, name), 'utf8');
     return answer.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(text.replace(`${NAMES}{}`, `${NAMES}{"index.html":"newer"}`));
   }
+  // One that answers while the page itself stands still.
+  if (name === 'late.png') await wait(2000);
   // A line that falls silent in the middle of a sheet, and a slow one on which it keeps coming.
   if (name === 'half.png' || name === 'slow.png') {
     answer.writeHead(200, { 'content-type': 'image/png', 'content-length': sheet.length, 'cache-control': 'no-store' });
@@ -78,7 +80,7 @@ const server = createServer(async (request, answer) => {
     return answer.end();
   }
   try {
-    const made = { 'sheet.png': sheet, 'noise.png': sheet, 'wide.png': wide }[name];
+    const made = { 'sheet.png': sheet, 'late.png': sheet, 'noise.png': sheet, 'wide.png': wide }[name];
     const body = made ?? await readFile(join(page, name.replaceAll('..', '')));
     answer.writeHead(200, { 'content-type': KINDS[name.split('.').pop()] ?? 'image/png', 'cache-control': 'no-store' }).end(body);
   } catch { answer.writeHead(404).end(); }
@@ -149,9 +151,9 @@ const saved = async (name) => {
   await until('window.savedFile', 'the file');
   return ask('(() => { const file = decodeURIComponent(savedFile.split(",")[1]); savedFile = ""; return file; })()');
 };
-// The log once it has `text` in it, or as it is after five seconds.
+// The log once it has `text` in it, or as it is after 40 seconds.
 const logged = async (text) => {
-  for (const end = Date.now() + 5000; ; await wait(100)) {
+  for (const end = Date.now() + 40000; ; await wait(100)) {
     const log = await saved('log');
     if (log.includes(text) || Date.now() > end) return log;
   }
@@ -200,10 +202,12 @@ const cases = [
     holds('the picture has the px of the screen', size[0] === 1000 && size[1] === 2150, size);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 300, id: 0 }] });
     await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 280.9, y: 600.9, id: 0 }] });
-    await wait(4500);
-    const there = await box();
+    // The box is on its way for as long as the machine takes to draw its steps, so it is asked for until it is there.
+    const short = (at) => (at ? Math.hypot(at[0] - 280.9, at[1] - 600.9) : Infinity);
+    let there = await box();
+    for (const end = Date.now() + 40000; short(there) >= 0.6 && Date.now() < end; there = await box()) await wait(100);
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    holds('the box comes under the finger, to a fraction of a px', Math.hypot(there[0] - 280.9, there[1] - 600.9) < 0.6, there);
+    holds('the box comes under the finger, to a fraction of a px', short(there) < 0.6, there);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y: 200, id: 1 }] });
     await wait(300);
     await send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
@@ -229,7 +233,7 @@ const cases = [
   async function the_old_games_files() {
     await open('old=save.json');
     const nothing = await logged('old save.json');
-    holds('no old game: nothing is read', nothing.includes('old save.json: None'), nothing);
+    holds('no old game: nothing is read', nothing.includes('old save.json: NotThere'), nothing);
     holds('and no database is left behind', (await ask('indexedDB.databases().then((all) => all.length)')) === 0);
     // The database as the old page keeps it, with its folders, and beside the recorded save the release's and a broken one.
     const [store] = oldDatabase.stores;
@@ -238,6 +242,8 @@ const cases = [
     const record = store.files.find((file) => file.fields.contents);
     holds('the recorded save is the candidate\'s, in bytes with a sign', record.key.endsWith('/save-rc.json') && record.fields.contents === 'Int8Array', record);
     const written = [...Object.entries(saves).map(([name, text]) => [name, [...Buffer.from(text)]]), ['broken.json', [0xff, 0xfe, 0x7b]]];
+    // A browser keeps a view with its whole buffer, and the old engine's may begin before the file and end behind it.
+    const inside = '{"day": 9}', around = [...Buffer.from(`##${inside}##`)];
     await ask(`new Promise((done, failed) => {
       const form = ${JSON.stringify(oldDatabase)}, store = form.stores[0];
       const open = indexedDB.open(form.name, form.version); open.onerror = failed;
@@ -247,6 +253,9 @@ const cases = [
         for (const file of store.files.filter((file) => !file.fields.contents)) into.put({ timestamp: new Date(), mode: file.fields.mode }, file.key);
         for (const [name, bytes] of ${JSON.stringify(written)})
           into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(bytes).buffer) }, ${JSON.stringify(folder)} + "/" + name);
+        into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(${JSON.stringify(around)}).buffer, 2, ${inside.length}) }, ${JSON.stringify(folder)} + "/inside.json");
+        // Bytes are all the old game puts there: a record with a text in their place is none of its files.
+        into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: ${JSON.stringify(inside)} }, ${JSON.stringify(folder)} + "/text.json");
         all.oncomplete = () => { open.result.close(); done(); };
       };
     })`);
@@ -256,13 +265,28 @@ const cases = [
         done(JSON.stringify([version, keys.result, values.result.map((value) => [value.timestamp, value.mode, value.contents && [value.contents.constructor.name, ...value.contents]])])); };
     }; })`);
     const before = await everything();
-    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `Some(${JSON.stringify(text)})`]), ['broken.json', 'None'], ['away.json', 'None']]) {
+    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `There(${JSON.stringify(text)})`]), ['inside.json', `There(${JSON.stringify(inside)})`], ['text.json', 'DidNotCome("it is kept as no file is")'], ['broken.json', 'DidNotCome("what it holds is no text")'], ['away.json', 'NotThere']]) {
       await open(`old=${name}`);
       const log = await logged(`old ${name}`);
       holds(`the old game's ${name} is read as it is`, log.includes(`old ${name}: ${text}`), log);
     }
     holds('and the old database is as it was', (await everything()) === before, [before, await everything()]);
-    await ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
+    const away = () => ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
+    await away();
+    // A database of the same name and another shape: a version of its own, and no store of files in it.
+    const other = 'indexedDB.databases().then((all) => JSON.stringify(all))';
+    await ask(`new Promise((done) => { const open = indexedDB.open("/userfs", 3); open.onupgradeneeded = () => open.result.createObjectStore("OTHER"); open.onsuccess = () => { open.result.close(); done(1); }; })`);
+    await open('old=save.json');
+    const odd = await logged('old save.json');
+    holds('a database of another shape is said to be one', odd.includes('old save.json: DidNotCome('), odd);
+    holds('and stays as it is', (await ask(other)) === '[{"name":"/userfs","version":3}]', await ask(other));
+    await away();
+    // Private windows of some browsers have no database at all.
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: 'IDBFactory.prototype.open = () => { throw new DOMException("it is not allowed here", "SecurityError"); };' });
+    await open('old=save.json');
+    const refused = await logged('old save.json');
+    holds('a browser that hands over no database says why', refused.includes('old save.json: DidNotCome("it is not allowed here")'), refused);
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   },
   async function sheets_and_a_lost_surface() {
     await open('sheet=sheet.png&noise=noise.png');
@@ -313,6 +337,12 @@ const cases = [
     const took = Date.now() - from, figures = JSON.parse(await saved('figures')), log = await saved('log');
     holds('a sheet that keeps coming for longer than the limit arrives, fetched once',
       took > 31000 && fetched['slow.png'] === 1 && figures.sheets_held === 1 && !log.includes('did not load'), [took, fetched, figures, log]);
+  },
+  async function a_page_that_stands_still() {
+    await open('sheet=late.png');
+    await ask('new Promise((done) => setTimeout(() => { for (const from = Date.now(); Date.now() - from < 33000;); done(); }, 0))');
+    await until(`${says} === ""`, 'the sheet that came meanwhile', 5000);
+    holds('a sheet that comes while the page stands still for longer than the limit is taken and not asked for again', fetched['late.png'] === 1, fetched);
   },
   async function a_fetch_that_falls_silent() {
     await open('sheet=never.png&noise=half.png');
@@ -365,7 +395,7 @@ const cases = [
     await until(`!window.sameVisit && location.search === "" && ${says} === ""`, 'the new start');
     await key('keyUp', 'ArrowRight');
     const log = await saved('log');
-    holds('the next start knows of it, once', /fault at .*one_box\.rs:\d+:\d+ in one box: broken on purpose/.test(log) && !(await ask('localStorage.getItem("nappy-rust-fault")')), log);
+    holds('the next start knows of it, once', /fault at .*one_box\.rs:\d+:\d+ in one box: broken on purpose/.test(log) && !(await ask('localStorage.getItem("nappy-rust-trial/fault")')), log);
   },
   async function a_picture_cut_to_a_part_of_the_canvas() {
     await send('Emulation.setDeviceMetricsOverride', { width: 800, height: 450, deviceScaleFactor: 1, mobile: false });
@@ -403,6 +433,16 @@ const cases = [
     await until(link, 'the line about the other page', 15000);
     await wait(1500);
     holds('of two pages handed out by turns each is loaded for once, and then the line is there', fetched['index.html'] - from === 6 && (await ask(link)), fetched['index.html'] - from);
+    // The old game's page is put back there, which says nothing of files.
+    newer = null;
+    await ask('sessionStorage.clear()');
+    await open();
+    newer = { isVisited: true, isAnotherGames: true };
+    await ask('document.dispatchEvent(new Event("visibilitychange"))');
+    await until(link, 'the line about another page');
+    await ask('document.querySelector("#newer a").click()');
+    await until('document.title === "another game"', 'the other game');
+    holds('a page that was left open is told of another game at its address too', true);
     newer = null;
   },
   async function a_program_nobody_answers_for() {

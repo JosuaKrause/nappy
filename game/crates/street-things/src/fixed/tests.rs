@@ -1,5 +1,6 @@
 //! What is fixed for the run: where it stands, what it looks like and what hides it.
 
+use super::{HEAD_FEET, HEAD_SHADOW_FOOT, WALK_FEET, WALK_FIGURES, WALK_SHADOW_FOOT, foot_in};
 use crate::StreetThings;
 use crate::tests::{
     city, drawn, kept_to_each_side, laid_on, left_out_just_beyond, names, pictures, show_only,
@@ -9,6 +10,7 @@ use base::{Cell, CellRect, Rect, TileType, Vec2, hash, palette};
 use facts::{AuthoredScene, CityDraft, CityMap, Stretch, Today, TrafficSignals};
 use paint::{DrawList, FakePictures, Layer, Look, PictureNow, Shape, Shine};
 use ports::SolidThings;
+use rows::city_kit::drawn_art::{self, SOLID};
 use rows::{PictureSizes, city_kit, fixture, fixture_kinds, tree_pictures};
 
 #[test]
@@ -614,4 +616,112 @@ fn only_the_emptied_pit_loses_its_tree() {
         trees(&things),
         [(Layer::Ground, kept), (Layer::Entities, kept)]
     );
+}
+
+/// The lowest row of `art` with a pixel more than half opaque.
+fn lowest_solid_row(art: &drawn_art::Picture) -> i64 {
+    let whole = (0, 0, art.width(), art.height());
+    let solid = art.rect_within(whole, SOLID).expect("something solid");
+    solid.end().y() as i64 - 1
+}
+
+/// A shadow's picture laid with `foot` on the fixture's place starts at the post and runs west and south of it, at
+/// least `west` px and `south` px.
+fn a_shadow_falls_from_the_post(named: &str, foot: Vec2, west: f64, south: f64) {
+    let corner = -foot;
+    let end = corner + drawn_art::picture(named).size();
+    assert!(
+        corner.x() < -west
+            && (0.0..=10.0).contains(&end.x())
+            && (-8.0..=0.0).contains(&corner.y())
+            && end.y() > south,
+        "{named}: it does not start at the post and run west and south ({corner:?} to {end:?})"
+    );
+}
+
+/// Carried over from `tests/test_traffic_light.gd`: a head stands on its post and its shadow starts there. Judged
+/// from the picture's own pixels, never from the table alone: its lowest solid row within a few px of the head's
+/// place and its base centered on it. A foot of zero, one picture's foot given to another, a foot sunk into the
+/// ground and a shadow laid by the wrong sign each fail one of these.
+#[test]
+fn a_signal_head_stands_on_its_post_and_its_shadow_falls_from_it() {
+    for way in ["south", "east", "north", "west"] {
+        let lamp = if way == "north" { "dark" } else { "red" };
+        let named = format!("illustrated/street-fixtures/signal_{way}_{lamp}");
+        let art = drawn_art::picture(&named);
+        let foot = foot_in(&HEAD_FEET, way);
+        let low = lowest_solid_row(&art);
+        let below = low as f64 - foot.y();
+        assert!(
+            (0.0..=4.0).contains(&below),
+            "{named}: its lowest solid row lies {below} px below the head's place"
+        );
+        let (mut total, mut count) = (0, 0);
+        for y in low - 2..=low {
+            for x in (0..art.width()).filter(|&x| art.shows(x, y, SOLID)) {
+                total += x;
+                count += 1;
+            }
+        }
+        let center = total as f64 / f64::from(count.max(1)) - foot.x();
+        assert!(
+            center.abs() <= 1.5,
+            "{named}: its base is {center} px off the post"
+        );
+        let shadow = format!("illustrated/long-shadows/signal_{way}");
+        a_shadow_falls_from_the_post(&shadow, HEAD_SHADOW_FOOT, 40.0, 40.0);
+    }
+}
+
+/// Carried over from `tests/test_walk_light.gd`: the picture stands with the middle of its base on the light's
+/// place, the lit side toward the way it is turned.
+#[test]
+fn a_walk_light_stands_on_its_post_turned_its_way() {
+    for (way, toward) in [("west", -1.0), ("east", 1.0)] {
+        let foot = foot_in(&WALK_FEET, way);
+        for figure in WALK_FIGURES {
+            let named = format!("illustrated/street-fixtures/walk_{way}_{figure}");
+            let art = drawn_art::picture(&named);
+            let low = lowest_solid_row(&art);
+            let below = low as f64 - foot.y();
+            assert!(
+                (0.0..=5.0).contains(&below),
+                "{named}: its lowest solid row lies {below} px below its place"
+            );
+            let base = art
+                .rect_within((0, low - 2, art.width(), 1), SOLID)
+                .expect("a base over its lowest row");
+            let middle = (base.position.x() + base.end().x()) * 0.5 - foot.x();
+            assert!(middle.abs() <= 1.5, "{named}: its base is {middle} px off");
+            let reach = art.width() as f64 * 0.5 - foot.x();
+            assert_eq!(
+                reach.signum(),
+                toward,
+                "{named}: its lamps do not reach out the way it is turned"
+            );
+        }
+        let shadow = format!("illustrated/long-shadows/walk_{way}");
+        a_shadow_falls_from_the_post(&shadow, WALK_SHADOW_FOOT, 30.0, 30.0);
+    }
+}
+
+/// With the power out no glass is lit: in the dark picture of every head and walk light no solid pixel's channels
+/// differ by more than the paint, the pale rim of a plate and the button's box do, in levels of 255. A dim red,
+/// amber or green glass is over it.
+#[test]
+fn no_glass_is_colored_with_the_power_out() {
+    const UNLIT: u8 = 24;
+    let heads = HEAD_FEET.map(|(way, _)| format!("illustrated/street-fixtures/signal_{way}_dark"));
+    let walks = WALK_FEET.map(|(way, _)| format!("illustrated/street-fixtures/walk_{way}_dark"));
+    for named in heads.iter().chain(&walks) {
+        let art = drawn_art::picture(named);
+        let mut most = 0;
+        for y in 0..art.height() {
+            for x in (0..art.width()).filter(|&x| art.shows(x, y, SOLID)) {
+                let [r, g, b, _] = art.pixel(x, y);
+                most = most.max(r.max(g).max(b) - r.min(g).min(b));
+            }
+        }
+        assert!(most <= UNLIT, "{named} holds a color of {most}");
+    }
 }

@@ -2,7 +2,7 @@
 
 use super::listen::Heard;
 use super::storage::said;
-use crate::sheets::SILENT_AFTER_MS;
+use crate::silence::{LOOK_EVERY_MS, Silence};
 use paint::SheetId;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -34,63 +34,69 @@ fn when(
 /// What each piece of an answer goes through on its way.
 type Passes = Closure<dyn FnMut(JsValue, TransformStreamDefaultController)>;
 
-/// **Ends a fetch once nothing has come of it for a while** ([`SILENT_AFTER_MS`]), before its answer or in the middle of
-/// it. One that is arriving, however slowly, is left to arrive.
-struct Silence {
+/// **Ends a fetch once nothing has come of it for a while** ([`Silence`]), before its answer or in the middle of it. One
+/// that is arriving, however slowly, is left to arrive.
+struct Listens {
     window: Window,
     controller: AbortController,
-    /// What the timer calls and what the pieces go through, both let go of once the fetch is over.
-    end: RefCell<Option<Closure<dyn FnMut()>>>,
+    silence: Rc<Cell<Silence>>,
+    /// Told of everything that comes.
+    tell: Box<dyn Fn()>,
+    /// What each look calls and what the pieces go through, both let go of once the fetch is over.
+    look: RefCell<Option<Closure<dyn FnMut()>>>,
     passes: RefCell<Option<Passes>>,
-    timer: Cell<Option<i32>>,
+    looks: Cell<Option<i32>>,
 }
 
-impl Silence {
-    fn begin(window: &Window) -> Result<Rc<Self>, JsValue> {
+impl Listens {
+    fn begin(window: &Window, tell: Box<dyn Fn()>) -> Result<Rc<Self>, JsValue> {
         let controller = AbortController::new()?;
-        let ends = controller.clone();
-        let silence = Rc::new(Self {
+        let silence = Rc::new(Cell::new(Silence::default()));
+        let (ends, heard) = (controller.clone(), Rc::clone(&silence));
+        let look = Closure::new(move || {
+            let mut now = heard.get();
+            if now.look() {
+                ends.abort();
+            }
+            heard.set(now);
+        });
+        let call = look.as_ref().unchecked_ref();
+        let looks =
+            window.set_interval_with_callback_and_timeout_and_arguments_0(call, LOOK_EVERY_MS)?;
+        Ok(Rc::new(Self {
             window: window.clone(),
             controller,
-            end: RefCell::new(Some(Closure::new(move || ends.abort()))),
+            silence,
+            tell,
+            look: RefCell::new(Some(look)),
             passes: RefCell::new(None),
-            timer: Cell::new(None),
-        });
-        silence.anew();
-        Ok(silence)
+            looks: Cell::new(Some(looks)),
+        }))
     }
 
     /// Something came: the wait begins anew.
     fn anew(&self) {
-        self.still();
-        if let Some(end) = self.end.borrow().as_ref() {
-            let end = end.as_ref().unchecked_ref();
-            let timer = self
-                .window
-                .set_timeout_with_callback_and_timeout_and_arguments_0(end, SILENT_AFTER_MS);
-            self.timer.set(timer.ok());
-        }
-    }
-
-    fn still(&self) {
-        if let Some(timer) = self.timer.take() {
-            self.window.clear_timeout_with_handle(timer);
-        }
+        let mut now = self.silence.get();
+        now.is_broken();
+        self.silence.set(now);
+        (self.tell)();
     }
 
     fn over(&self) {
-        self.still();
-        self.end.take();
+        if let Some(looks) = self.looks.take() {
+            self.window.clear_interval_with_handle(looks);
+        }
+        self.look.take();
         self.passes.take();
     }
 
     /// The same bytes, each piece of which is heard of as it comes.
     fn through(self: &Rc<Self>, body: &ReadableStream) -> Result<ReadableStream, JsValue> {
-        let silence = Rc::downgrade(self);
+        let listens = Rc::downgrade(self);
         let passes = Passes::new(
             move |piece: JsValue, onward: TransformStreamDefaultController| {
-                if let Some(silence) = silence.upgrade() {
-                    silence.anew();
+                if let Some(listens) = listens.upgrade() {
+                    listens.anew();
                 }
                 // It refuses only once the stream is over, when nobody waits for the piece.
                 let _ = onward.enqueue_with_chunk(&piece);
@@ -139,34 +145,36 @@ pub(super) fn fetch_ahead(document: &Document, address: &str) {
 }
 
 /// Fetches a file and hands over the whole of it, or why it did not come: a fetch nothing comes of for a while is ended.
+/// `heard` is called for each piece that comes.
 fn fetch_whole(
     window: &Window,
     address: &str,
+    heard: impl Fn() + 'static,
     came: impl FnOnce(Blob) + 'static,
     failed: impl Fn(String) + Clone + 'static,
 ) {
-    let silence = match Silence::begin(window) {
-        Ok(silence) => silence,
+    let listens = match Listens::begin(window, Box::new(heard)) {
+        Ok(listens) => listens,
         Err(why) => return failed(said(&why)),
     };
     let how = RequestInit::new();
-    how.set_signal(Some(&silence.controller.signal()));
+    how.set_signal(Some(&listens.controller.signal()));
     let asked = Ok(window.fetch_with_str_and_init(address, &how));
     // However the fetch ends, the wait for it ends with it.
     let gave_up = {
-        let silence = Rc::clone(&silence);
+        let listens = Rc::clone(&listens);
         move |why: String| {
-            let why = if silence.controller.signal().aborted() {
-                format!("nothing came of it for {} s", SILENT_AFTER_MS / 1000)
+            let why = if listens.controller.signal().aborted() {
+                format!("nothing came of it for {} s", Silence::seconds())
             } else {
                 why
             };
-            silence.over();
+            listens.over();
             failed(why);
         }
     };
     let (no_answer, no_file) = (gave_up.clone(), gave_up.clone());
-    let arrived = Rc::clone(&silence);
+    let arrived = Rc::clone(&listens);
     let whole = move |blob: JsValue| {
         arrived.over();
         came(blob.unchecked_into());
@@ -174,8 +182,8 @@ fn fetch_whole(
     let read = move |answer: JsValue| {
         let answer: Response = answer.unchecked_into();
         if answer.ok() {
-            silence.anew();
-            when(silence.whole(&answer), whole, no_file);
+            listens.anew();
+            when(listens.whole(&answer), whole, no_file);
         } else {
             gave_up(format!("the server answered {}", answer.status()));
         }
@@ -204,7 +212,11 @@ pub(super) fn fetch_a_picture(
         let came = move |picture: JsValue| tell(Ok(picture.unchecked_into()));
         when(picture, came, move |why| no_picture(Err(why)));
     };
-    fetch_whole(window, address, decode, move |why| no_file(Err(why)));
+    let pieces = Rc::clone(heard);
+    let a_piece = move || pieces.borrow_mut().pieces.push(sheet);
+    fetch_whole(window, address, a_piece, decode, move |why| {
+        no_file(Err(why));
+    });
 }
 
 /// What waits for the texts, and the texts that came so far.
@@ -245,6 +257,6 @@ pub(super) fn fetch_texts(
         };
         let did_not_come = move |why: String| panic!("{file} did not load: {why}");
         let read = move |blob: Blob| when(Ok(blob.text()), came, did_not_come);
-        fetch_whole(window, address, read, did_not_come);
+        fetch_whole(window, address, || {}, read, did_not_come);
     }
 }

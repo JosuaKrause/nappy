@@ -17,7 +17,10 @@ mod old_files;
 mod pace;
 mod sent_home;
 mod sheets;
+mod silence;
 mod start_times;
+#[cfg(test)]
+mod tests;
 mod trouble;
 
 pub use browser::{Card, run};
@@ -25,7 +28,7 @@ pub use figures::Figures;
 pub use game::{Asks, Game, Lent, Setup, Start, Surface};
 pub use kept::{Kept, KeptStore, Settled};
 pub use loading::Loading;
-pub use old_files::OldFiles;
+pub use old_files::{OldFile, OldFiles};
 pub use pace::{Pace, Turn};
 pub use sent_home::SentHome;
 pub use sheets::{DaySheets, SheetFile, Sheets, SheetsNow};

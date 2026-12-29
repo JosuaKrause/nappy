@@ -646,6 +646,15 @@ pub fn place_back(trail: &[Vec2], back: f64) -> Vec2 {
 }
 
 impl EventSeen {
+    /// Whether it lies up and down the picture, its street running across: what a spread, the side a cart shows and a
+    /// barrier's kit go by. [`EventSeen::axis`] is another question, and a cart in most streets has another answer to it;
+    /// only what stands nowhere yet is taken to lie as its long side runs.
+    pub fn lies_up(&self) -> bool {
+        let runs_up = || self.axis.y().abs() > self.axis.x().abs();
+        let stance = self.stance.as_deref();
+        stance.map_or_else(runs_up, BodyStance::lies_vertically)
+    }
+
     /// What a look sees of `event` as it stands, standing still and alone: what a test changes from.
     pub fn of(event: &EventNow) -> Self {
         Self {

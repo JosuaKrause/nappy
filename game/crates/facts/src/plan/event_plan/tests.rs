@@ -778,3 +778,40 @@ fn a_crash_in_pieces_obstructs_further_than_any_of_its_bodies_reaches() {
     assert_eq!(plan.solid_reach(), crash.body().solid_reach());
     assert!(plan.obstructs_within() > plan.solid_reach());
 }
+
+/// What the day keeps between two events is measured to the nearest part of either: where each stands, or the walk
+/// it makes, from whichever side is nearer.
+#[test]
+fn the_gap_between_two_plans_is_to_the_nearest_of_their_places_and_walks() {
+    let stall = row("market_stall");
+    let stands = |x, y| EventPlan::new(&stall, Vec2::new(x, y), &[]);
+    let walks = |from: Vec2, to: Vec2| EventPlan::new(&stall, from, &[from, to]);
+    let (one, other) = (stands(100.0, 100.0), stands(100.0, 340.0));
+    assert_eq!(one.gap_to(&other), 240.0);
+    // A walk past it is as near as it comes to it, asked from either.
+    let past = walks(Vec2::new(0.0, 140.0), Vec2::new(400.0, 140.0));
+    assert_eq!(one.gap_to(&past), 40.0);
+    assert_eq!(past.gap_to(&one), 40.0);
+    // Of two walks, an end of either against the other.
+    let along = walks(Vec2::new(0.0, 0.0), Vec2::new(400.0, 0.0));
+    let ends_beside = walks(Vec2::new(200.0, 900.0), Vec2::new(200.0, 30.0));
+    assert_eq!(along.gap_to(&ends_beside), 30.0);
+    assert_eq!(ends_beside.gap_to(&along), 30.0);
+}
+
+/// Carried from `tests/test_events_costs.gd`: nothing else stands in the whole field of what ends the day, but for two:
+/// what pursues her, whose field follows her and can be kept clear nowhere, and what was placed as a wall.
+#[test]
+fn a_deadly_event_keeps_its_field_clear_unless_it_pursues_or_is_a_wall() {
+    let (pursuer, standing) = (row("alley_robbery"), row("reversing_lorry"));
+    assert!(pursuer.ends_the_day() && pursuer.pursues());
+    assert!(standing.ends_the_day() && !standing.pursues());
+    let keeps = |row: &Rc<EventDef>, role| {
+        let mut plan = EventPlan::new(row, HERE, &[]);
+        plan.give_role(role);
+        plan.keeps_its_field_clear()
+    };
+    assert!(!keeps(&pursuer, BlockerRole::Friction));
+    assert!(keeps(&standing, BlockerRole::Friction));
+    assert!(!keeps(&standing, BlockerRole::Wall));
+}

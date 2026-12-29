@@ -330,6 +330,28 @@ fn a_guard_who_walks_round_buildings_goes_however_far_it_is() {
     assert!(event.now().is.chasing && event.now().facing.x() < -0.9);
 }
 
+/// **The roadblock's guard follows her round the corner**: his hunting row is one that walks round a house, however far
+/// round that is, so that turning the next corner is no way past him.
+#[test]
+fn the_roadblocks_guard_goes_round_the_house_after_her() {
+    let mut street = Street::new();
+    let row = street.rows.escape_roadblock().clone();
+    street.put_her(down(160.0));
+    let mut event = made(&mut street, &row);
+    for _ in 0..100 {
+        if event.now().is.chasing {
+            break;
+        }
+        street.step(&mut event, 0.1);
+    }
+    wall_across(&mut street, 27..28);
+    let corner = event.now().place - Vec2::new(32.0 * 9.0, 0.0);
+    street.chase.round = vec![corner, corner + Vec2::new(0.0, 40.0), street.her.place];
+    street.step(&mut event, LOOKS_ROUND_AFTER + 0.4);
+    assert!(event.now().is.chasing);
+    assert!(event.now().facing.x() < -0.9, "{:?}", event.now().facing);
+}
+
 #[test]
 fn one_set_on_her_by_what_she_did_comes_from_anywhere_round_what_is_shut() {
     let mut street = Street::new();

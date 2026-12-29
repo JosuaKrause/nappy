@@ -8,8 +8,8 @@ use base::her_numbers::PRAM_BODY_RADIUS;
 use base::{GroundShape, HerGround, Rect, UnshortenedGround, Vec2, rolling_wheels, tuning};
 use facts::WorldMap;
 use ports::{
-    Alert, AlertSource, BabyCue, HerFigure, HerKeys, HerNow, HerOrder, HerPlaced, HerSeen, Slide,
-    SolidNearHer, TakesHerPlace, TakesOrders,
+    Alert, AlertSource, BabyCue, Contact, HerFigure, HerKeys, HerNow, HerOrder, HerPlaced, HerSeen,
+    Slide, SolidNearHer, TakesHerPlace, TakesOrders,
 };
 
 /// How quickly a push runs out, in px a second each second: a bump moves her under 3 px.
@@ -84,6 +84,8 @@ pub struct Her {
     mark: Mark,
     camera: Camera,
     seen: HerSeen,
+    /// What her last slide met.
+    met: Vec<Contact>,
     /// The seconds of the last step.
     delta: f64,
 }
@@ -122,6 +124,7 @@ impl Her {
             mark: Mark::default(),
             camera: Camera::new(place, makeup.lead_grows),
             seen,
+            met: Vec::new(),
             delta: a_step(),
         };
         her.refresh();
@@ -140,7 +143,7 @@ impl Her {
         let travel = world.ground_rule().travel();
         let before = self.begin_the_step(delta);
         let (steering, top_speed) = self.steered(delta, keys, world);
-        self.now.velocity = eased(travel, self.now.velocity, steering, top_speed, delta);
+        self.now.velocity = travel.eased(self.now.velocity, steering, top_speed, delta);
         if steering != Vec2::ZERO {
             self.now.facing = turned(self.now.facing, steering.normalized(), delta);
         }
@@ -152,10 +155,9 @@ impl Her {
         // Nothing solid stops one who is led: the escape's end walks her past the map's edge.
         let nothing = SolidNearHer::new();
         let solid = if is_led { &nothing } else { solid };
-        let to = slide
-            .slide(before, stroller, by, solid, world.goes_along_a_wall_from())
-            .to;
-        self.came_to(to, before, delta);
+        let slid = slide.slide(before, stroller, by, solid, world.goes_along_a_wall_from());
+        self.met = slid.met;
+        self.came_to(slid.to, before, delta);
         // The push is moved apart from her velocity, so that what the baby asks of her is not answered for the crowd.
         if self.shove != Vec2::ZERO {
             let pushed = slide.push(self.now.place, stroller, self.shove * delta, solid);
@@ -209,7 +211,8 @@ impl Her {
 
     /// The way she is steered in this step, on the screen, and the pace she is to have.
     fn steered(&mut self, delta: f64, keys: &HerKeys, world: &dyn WorldMap) -> (Vec2, f64) {
-        let mut way = world.ground_rule().travel().heading_seen(keys.way);
+        // What is held is turned to the screen by whoever makes the keys, once.
+        let mut way = keys.way;
         self.now.keys = way;
         let hold = &mut self.now.hold;
         if hold.detained_for > 0.0 {
@@ -268,9 +271,9 @@ impl Her {
     }
 
     /// She stands level with `y`, as she goes and faces, and the camera hears of it in her next step: who walks her down from
-    /// her door sets her on the very place at its end.
+    /// her door sets her on the very place at its end. It is the last bit of her step, so her picture glides there too.
     pub fn stand_level_with(&mut self, y: f64) {
-        self.put_at(Vec2::new(self.now.place.x(), y));
+        self.now.place = Vec2::new(self.now.place.x(), y);
         self.refresh();
     }
 
@@ -297,6 +300,11 @@ impl Her {
         &self.now
     }
 
+    /// What her last own step met on its way, for a walker nobody steers. A push of the crowd's is not in it.
+    pub fn met(&self) -> &[Contact] {
+        &self.met
+    }
+
     /// What her look is drawn from.
     pub fn seen(&self) -> &HerSeen {
         &self.seen
@@ -320,7 +328,7 @@ impl Her {
 
     /// Where the stroller's circle is beside hers: on the edge of her own, so that she can stand close to a wall and the
     /// stroller still does not cut a corner. `None` with the baby on her arm.
-    fn stroller_off(&self) -> Option<Vec2> {
+    pub fn stroller_off(&self) -> Option<Vec2> {
         (!self.now.is_carrying).then_some(self.now.facing * tuning::PLAYER_BODY_RADIUS)
     }
 
@@ -482,16 +490,6 @@ impl TakesHerPlace for Her {
 /// The seconds of a step before the first one has said how long it is.
 fn a_step() -> f64 {
     1.0 / 30.0
-}
-
-/// Her velocity as seen, one step on from `from`: toward `heading` at `speed` px of ground a second, or toward standing. She
-/// goes the way she is steered on the screen, and speeds up and slows over the ground, so up the screen she is seen to go
-/// slower and takes as long to get there.
-fn eased(travel: &UnshortenedGround, from: Vec2, heading: Vec2, speed: f64, delta: f64) -> Vec2 {
-    let going = travel.of_seen(from);
-    let speed = if heading == Vec2::ZERO { 0.0 } else { speed };
-    let wanted = travel.of_seen(travel.step(heading, speed));
-    travel.seen(going.move_toward(wanted, tuning::quickness(going, wanted) * delta))
 }
 
 /// She and the stroller turn toward `target` by as much as a step lets them.

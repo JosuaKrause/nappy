@@ -56,6 +56,9 @@ For a new capture, use a display-capable session and a bounded command such as:
 tools/shot.sh /private/tmp/nappy-shot.webp 4 --seed 4242 --spawn arterial --walk 2s3e
 ```
 
+A still of the new game in Rust is `tools/game.sh shot /private/tmp/nappy-shot.webp 4 --seed 4242 --walk 2s3e`,
+from a headless Chrome, so it opens no window and writes the same format. `tools/game.sh burst` takes a burst of it.
+
 New evidence goes in `docs/evidence/<words>-<slug>-<date>/`, a folder named for the queue entry or
 the playtest it belongs to (polite-sparrow). `<words>` are the two words of the queue entry
 (`busy-otter-roof-cases-2026-09-27/`), and an entry from before names gives its number instead
@@ -109,7 +112,7 @@ one statement of how.
   stands in backticks, and a pattern in backticks, such as `` `frames/*.png` ``, names a set.
 - **It carries only what shows it**: its pixels, its times and a color profile its colors need, never
   camera data, a place, XMP, a comment or a thumbnail, since the repository is public.
-- **The tools write this.** `tools/shot.sh`, `tools/scene-recipes.sh` and `tools/svg-preview.sh`'s
+- **The tools write this.** `tools/shot.sh`, `tools/game.sh shot`, `tools/scene-recipes.sh` and `tools/svg-preview.sh`'s
   ruled sheets write WebP, with `--png` where pixels are compared (`svg-preview.sh`'s raw renders are
   a tool's input and stay PNG). `tools/clip.sh` writes the `.clip.webp` of a burst, and `--mp4` a
   video to watch. `tools/evidence_picture.py` converts and crops any other picture, writes a moving
@@ -147,7 +150,8 @@ bouncy-bunny).
 
 ## Animation sequences
 
-Motion is a burst. What it writes and how `tools/clip.sh` converts it to a clip is in
+Motion is a burst: `--press snapshot_burst` of the old game, `tools/game.sh burst` of the new one, whose pictures are of
+exact steps. What it writes and how `tools/clip.sh` converts it to a clip is in
 `docs/TELEMETRY.md`, "Animation bursts". Judge speed from `burst.json`'s frame times, never the
 12fps target; capture and encode overhead is not an animation defect.
 

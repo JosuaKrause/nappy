@@ -9,7 +9,7 @@ use base::floats::{is_equal_approx, maxf};
 use base::{
     CitySizes, EventKind, StreetLattice, TileType, VehicleFootprint, crowd_numbers, tuning,
 };
-use rows::event_def::SpawnMode;
+use rows::event_def::{Pavement, SpawnMode};
 use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, SidewalkStance, TakeSpec};
 use std::rc::Rc;
 
@@ -65,6 +65,32 @@ fn every_row_keeps_its_contracts() {
             }
         }
     }
+}
+
+/// An event is put in the world as she comes within the streaming's radius of it, so a field wider than that radius
+/// would be dropped on her from inside its own edge.
+#[test]
+fn the_streaming_puts_a_row_in_the_world_before_she_is_inside_its_field() {
+    let rows = catalogue();
+    let timing = rows.charger_timing();
+    let mut widest = 0.0;
+    for row in every(&rows).iter().chain(rows.all()) {
+        for level in 0..=EventCatalogue::heat_levels() {
+            for day in 1..=tuning::RUN_LENGTH_DAYS {
+                let as_it_stands = row.for_day(day).at_heat(level, &timing);
+                let heard = as_it_stands.heard_within();
+                assert!(
+                    heard < tuning::EVENT_STREAM_RADIUS,
+                    "{} on day {day} at heat {level} is heard {heard} px off",
+                    row.id()
+                );
+                if heard > widest {
+                    widest = heard;
+                }
+            }
+        }
+    }
+    assert!(widest > 0.0, "there were fields to ask");
 }
 
 #[test]
@@ -384,4 +410,57 @@ fn whatever_is_made_after_its_warning_comes_in_with_its_telegraph_spent_and_loud
             row.id()
         );
     }
+}
+
+/// How far from where she steps out a row is refused (`clearance_around_her()`, after the old
+/// `tests/test_events_start_clearance.gd`): one that ends the day further than it reaches her with its field, so that
+/// she never steps out under its mark; one that does not only as far as its body asks, however far it is heard; and
+/// one with neither not at all.
+#[test]
+fn what_ends_the_day_is_kept_off_her_door_by_its_field_and_anything_else_by_its_body() {
+    let rows = catalogue();
+    let (mut deadly_past_its_body, mut heard_past_the_clearance, mut neither) = (0, 0, 0);
+    for row in every(&rows) {
+        let clear = rows::event_rules::clearance_around_her(&row);
+        let body = row.obstructs_within();
+        if row.ends_the_day() {
+            assert!(clear > row.heard_within(), "{}: {clear}", row.id());
+            deadly_past_its_body += i32::from(row.heard_within() > body + tuning::TILE_SIZE as f64);
+        } else if body > 0.0 {
+            assert!(
+                clear > body + tuning::PLAYER_BODY_RADIUS,
+                "{}: {clear}",
+                row.id()
+            );
+            heard_past_the_clearance += i32::from(row.heard_within() > clear);
+        } else {
+            assert_eq!(clear, 0.0, "{}", row.id());
+            neither += 1;
+        }
+    }
+    // The cases are real: a deadly field wider than its body, a harmless one heard past the clearance, and a row with
+    // nothing to stand inside.
+    assert!(
+        deadly_past_its_body > 0 && heard_past_the_clearance > 0 && neither > 0,
+        "{deadly_past_its_body} {heard_past_the_clearance} {neither}"
+    );
+}
+
+/// Carried from `tests/test_events_placement.gd`: a row pinned to one side of a sidewalk lists no ground that has no
+/// sides, a square say, since none of that ground would ever be offered to it and the row would quietly be gone from
+/// it.
+#[test]
+fn a_pinned_row_lists_only_ground_that_has_sides() {
+    let catalogue = catalogue();
+    let mut asked = 0;
+    for row in every(&catalogue) {
+        if row.sidewalk_lane() == Pavement::Any {
+            continue;
+        }
+        for ground in row.ground_kinds() {
+            assert_eq!(ground, TileType::Sidewalk, "{}", row.id());
+            asked += 1;
+        }
+    }
+    assert!(asked >= 4, "{asked}");
 }

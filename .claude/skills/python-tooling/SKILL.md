@@ -71,6 +71,9 @@ The rule that a hook change checks `tools/codex-hooks.py`, `.codex/hooks.json` a
 works here again, so the adapter may lag; the pull request that brings Codex back brings them up to
 date (`CLAUDE.md`, "Codex integration is frozen").
 
+**`tools/game_run.py` answers `--help` under the host's `python3` too**, which `tools/game.sh` asks where
+uv is missing, so what that path reaches stays 3.9-compatible; everything else of it runs through `uv`.
+
 ## Add a tooling dependency
 
 Add development-only tooling with `uv add --group dev <package>`, then commit both

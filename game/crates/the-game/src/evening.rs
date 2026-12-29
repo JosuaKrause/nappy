@@ -1,11 +1,12 @@
 //! What the evening's screen, an ending's and the pause say, in words made of the run and of how the day went. Replaces
 //! `src/run/summary_model.gd`.
 
-use base::DayResult;
 use base::tuning::{RESISTANCE_GOAL, RUN_LENGTH_DAYS};
+use base::{CityExit, DayResult};
 use facts::{DayEnd, RunState};
 use ports::Summary;
 use rows::texts;
+use saves_and_counts::TakenUp;
 
 /// The text a table has under `key`.
 fn under<K: PartialEq>(table: &[(K, &str)], key: K) -> Option<String> {
@@ -102,15 +103,86 @@ pub(crate) fn day_over(run: &RunState, end: &DayEnd) -> Summary {
     }
 }
 
+/// The screen a run that was saved goes on from: where it stands, and what the load cost. It names no day that is over.
+pub(crate) fn brief(run: &RunState, taken_up: TakenUp) -> Summary {
+    let day = run.header().day();
+    let note = if taken_up.went_back_to_the_checkpoint {
+        filled(texts::RESUMED_LAST_NERVE, &[&day.to_string()])
+    } else if taken_up.cost_a_nerve {
+        texts::RESUMED_DAY_LOST.to_owned()
+    } else {
+        String::new()
+    };
+    Summary {
+        title: day_line(day),
+        note,
+        body: nerves_line(run.header().nerves()),
+        brief: under(texts::DAY_BRIEF, day).unwrap_or_default(),
+        offers_to_continue: true,
+        ..Summary::default()
+    }
+}
+
+/// The brief a section of the escape opens on, in its own words where a day has its number.
+pub(crate) fn section_brief(run: &RunState, title: &str) -> Summary {
+    Summary {
+        title: title.to_owned(),
+        is_the_title_a_sentence: true,
+        body: nerves_line(run.header().nerves()),
+        offers_to_continue: true,
+        ..Summary::default()
+    }
+}
+
+/// A lost section: why, as after a lost day, and which is tried again. It has no morning and no errand.
+pub(crate) fn section_over(run: &RunState, end: &DayEnd, section: &str) -> Summary {
+    let nerves = nerves_line(run.header().nerves());
+    Summary {
+        title: title_of(end),
+        is_the_title_a_sentence: true,
+        body: [section, "", &nerves].join("\n"),
+        offers_to_continue: true,
+        tells_of_a_loss: true,
+        ..Summary::default()
+    }
+}
+
+/// The escape's last screen: which way out lies behind her, the clock she took it on, and the run's whole time.
+pub(crate) fn epilogue(run: &RunState, end: &DayEnd) -> Summary {
+    let exit = [CityExit::Tunnel, CityExit::Bridge];
+    let exit = exit
+        .into_iter()
+        .find(|exit| *exit as i64 == end.exit_taken());
+    let behind = exit.and_then(|exit| under(texts::FINALE_BODY, exit));
+    let took = RunState::format_clock(end.lasted_seconds());
+    let played = RunState::format_clock(run.header().play_seconds());
+    Summary {
+        heading: texts::FINALE_HEADING.to_owned(),
+        title: texts::FINALE_TITLE.to_owned(),
+        body_prose: behind.unwrap_or_else(|| texts::FINALE_BODY_DEFAULT.to_owned()),
+        body: filled(
+            texts::FINALE_OUT_IN,
+            &["", &took, &played, short_of_time(run)],
+        ),
+        offers_to_continue: true,
+        ..Summary::default()
+    }
+}
+
+/// What stands under a run's total time where a reload in the middle of a day made it short.
+fn short_of_time(run: &RunState) -> &'static str {
+    if run.facts().total_time_is_short() {
+        texts::TIME_PLAYED_INACCURATE
+    } else {
+        ""
+    }
+}
+
 /// The run's last screen: it has no way on.
 pub(crate) fn ending(run: &RunState) -> Summary {
     let which = run.header().ending();
     let is_bad = which == base::Ending::Bad;
-    let short = if run.facts().total_time_is_short() {
-        texts::TIME_PLAYED_INACCURATE
-    } else {
-        ""
-    };
+    let short = short_of_time(run);
     let last = run.facts().last_day_seconds();
     let last_day = if last >= 0.0 {
         filled(texts::ENDING_LAST_DAY, &[&RunState::format_clock(last)])

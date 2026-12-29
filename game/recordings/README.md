@@ -40,6 +40,8 @@ classes, and change nothing of it.
   script by which the old game writes one ([steps/README.md](steps/README.md)).
 - **`sittings/`** plays the old game from its title on, by what a table says is pressed in which picture, and writes a line
   for each picture: the screen, the view, her, the day and who is out. The root's page is pressed the same and held to it.
+  A sitting with a run in the table's last column is played with a save, which may be there before, and the page may be
+  closed and opened again in it: each change of the save and each name that is counted are written down too (`.kept.gz`).
 - **`event-looks/`** has the old looks of events draw, for a stand-in of the event, each in its states, the ways of eight
   and several moments: of people and animals, walking through steps what they keep between frames too, and of vehicles,
   barriers, wreckage, what fills a street and fire. `event-looks/ask.sh --help`
@@ -51,6 +53,14 @@ classes, and change nothing of it.
   stand in `crates/the-game/tests/her_walks/answers/`, since holding them takes her step and her slide together. The large
   set is twenty walks of two minutes with drawn keys through two cities; `her/large.sha256` has its checksums.
   `her/ask.sh --help` says how it is run.
+- **`rigs/`** has the old route rig (`--route`) walk days of several cities (`walks.tsv`) and writes down at each step what
+  it was lent (the ground, the plans, the live events, her place and what her slide met, the tasks) and what it did: how she
+  is steered, the places it walks to, its lines in the log; beside the walk its planner is asked for ways and places of
+  drawn ones. It asks too what the old game presses for words of `--walk`, and which it refuses. `rigs/ask.sh --help` says
+  how it is run. The small set stands in `crates/rigs/tests/old_game/answers/`, `rigs/large.sha256` holds the large set's
+  checksums, and `OLD_GAME_ANSWERS` points the test at it.
+- **`slide/touches.gd`** asks the engine for where and off which side single steps of a slide met a thing; the answers
+  stand in `crates/slide/src/tests/old_touches.rs`.
 - **`hints/`** plays walks of the old game (`walks.tsv`) and writes down at each step what its hints were lent (her,
   the view, the live events and what their noise is where it was asked) and what they said: the bubble, what was told
   and the run log's lines. `hints/ask.sh --help` says how it is run. The small set stands in
@@ -92,6 +102,9 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
+- **`mast-sites/`** asks where the loudspeaker masts stand in the cities of the 200 seeds of `tests/test_generator.gd`,
+  on the game's streets. `mast-sites/ask.sh --help` says how it is run; its whole set is
+  `crates/the-game/src/city/tests/mast_sites.txt`.
 - **`the-cordon/`** closes day 12's park with the old `ParkCordon` in cities with parks of the three sizes, with her in
   the park, at its edge, walking out in time and outside, and writes down every question the cordon asks of the rest of
   the game and, after each step, all it is and draws. `the-cordon/ask.sh --help` says how it is run. Its small set stands
@@ -156,9 +169,9 @@ classes, and change nothing of it.
 `street-judge` and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone, and question by
 question in `street-judge/` and `dawn-draws/`. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
-`day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
-escape's dawn: no run here goes past the last day, so its seals have an asking of their own (`seals/`). The crossing of
-the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
+`day-plan`'s `besides`. The mast sites (`mast-sites/` asks them) and the sidewalks before the walls a poster may go
+up on: not written. The escape's dawn: no run here goes past the last day, so its seals have an asking of their own
+(`seals/`). The crossing of the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
 beside the module that answers it, under one name. Where
@@ -179,6 +192,12 @@ feature.
 - **`shell/`** has the form of the database in which the old game's web page keeps its save (`old-database.json`: the
   names, the paths and what a record holds, no bytes), which `old-database.mjs` reads off a web build of the old game
   played to its first save. `crates/shell/page/check.mjs` builds its old database from it.
+- **`old-runs.json`** beside it has whole databases, saves and all, of runs made for it: the release v0.29.2 closed on
+  day 1 (format 1), and the release candidate closed on day 1, and in the middle of day 10 with three of the resistance's
+  tasks done, in normal and in hard mode, each with what the old page itself made of it when it was opened again.
+  `old-runs.mjs` plays them; no save of a player's is in it. `crates/the-game/page/kept.mjs` builds the browser of
+  somebody who played the old game from it, and the page's rules
+  (`crates/the-game/src/page/tests/from_the_old_page.rs`) hold what is taken up to what the old page made of it.
 
 ## Pictures
 

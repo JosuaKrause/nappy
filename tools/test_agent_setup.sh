@@ -131,7 +131,7 @@ jobs:
             /*
             !/docs/evidence/
 
-  cost-table:  # the one Godot gate
+  cost-table:  # a gate of its own
     steps:
       - with:
           sparse-checkout: |

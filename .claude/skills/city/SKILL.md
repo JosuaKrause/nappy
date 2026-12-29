@@ -51,6 +51,11 @@ description: Rules for the city — the lattice and what may change about it, ti
 - **No building is one tile high**: every piece has a row of wall and a row of roof at the minimum,
   courtyards and every other cut included.
 
+**In `game/`** the compiler holds that the size constants are read by `CitySizes` alone, and `tools/game.sh check`
+holds the rules of the lattice, of the grid and of closures above (`RULES` in `tools/lib_game_crates.py`), in place
+of the scripts named there. **Nothing holds the ground rule there**, at any share: whoever sets the two shares
+otherwise than 1 finds the lengths by `distance_to`, `direction_to` and `length`.
+
 Three reference files beside this one are read on demand: `references/adding-things.md` before
 adding a tile type, a block purpose or a closure kind; `references/sweeps.md` before writing a
 flood fill or any per-tile sweep; `references/street-kinds-and-ground.md` before changing the

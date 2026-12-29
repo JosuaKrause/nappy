@@ -3,12 +3,30 @@
 
 use super::*;
 use crate::tried::{read, table};
+use base::Cell;
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod a_days_ground;
+mod chases;
+mod cordon;
+pub(crate) mod escape;
 mod mornings;
+mod no_pop_in;
+mod roadblocks;
+mod shut_sidewalks;
+mod staged;
+mod tasks;
+mod the_building;
+mod the_same_day_twice;
+mod thought_of_what_she_sees;
 mod thoughts;
 pub(crate) mod whole_days;
+
+// What a real day's suites of the director's row need, in the root's own tests.
+mod loose_dog;
+mod real_day;
+mod sent_rows;
 
 const STEP: f64 = 1.0 / 30.0;
 
@@ -28,30 +46,91 @@ fn behind_the_title(query: &str) -> Play {
 }
 
 fn play_that(opens: Opens, run: RunState, query: &str) -> Play {
+    play_as(Plays { opens, ..plays() }, run, query)
+}
+
+/// The day of the address, played so.
+pub(crate) fn play_with(plays: Plays, query: &str) -> Play {
+    play_as(plays, run_of(4242, &words::run_config(query)), query)
+}
+
+fn play_as(plays: Plays, run: RunState, query: &str) -> Play {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config(query);
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
-    let plays = Plays { opens, ..plays() };
     Play::begin(plays, config, made, run, city, query)
 }
 
+/// With its log open, whose lines a test may read.
 pub(crate) fn plays() -> Plays {
+    let mut log = RunLog::default();
+    log.open(false, "STAMP", "VERSION", &words::run_config(""));
     Plays {
+        log,
         opens: Opens::OnHerWalk,
         clock: Rc::new(crate::StandsStill),
         steps_before: 0,
     }
 }
 
-fn walk(play: &mut Play, way: Vec2, steps: u32) {
+/// What a step tells in which an event bumped her, which the event itself says nothing of the crowd in.
+pub(crate) fn told_of_a_bump(play: &mut Play) -> Vec<Told> {
+    let before = play.told.len();
+    play.told
+        .push(Told::CrowdBumped(play.day.her.now().place, None));
+    play.say_what_the_crowd_gives_her(before);
+    play.told[before..].to_vec()
+}
+
+/// A part of the step under way tells these, and the log hears them.
+pub(crate) fn tell_the_log(play: &mut Play, told: &[Told]) {
+    play.told.extend_from_slice(told);
+    play.with_the_log(|log, watched, _, told, trace| log.hear(watched, told, trace));
+}
+
+/// A step begins for the log: what the last one told is gone.
+pub(crate) fn a_step_begins_for_the_log(play: &mut Play) {
+    play.told.clear();
+    play.with_the_log(|log, watched, _, _, _| log.a_step_begins(watched));
+}
+
+/// A part of the step under way leaves this for the log.
+pub(crate) fn note(play: &mut Play, text: &str) {
+    play.trace.note("test", text.to_owned());
+}
+
+/// Somebody is sent after her, as a torn sheet brings him.
+pub(crate) fn send_a_pursuer(play: &mut Play) {
+    play.with_the_events(Events::send_a_pursuer);
+}
+
+/// The run as a seventh day has it once she read the mark of the sixth and did its task.
+pub(crate) fn did_the_sixth_days_task(play: &mut Play) {
+    for step in [1, 2] {
+        play.run
+            .complete_resistance_step(step, step == 2, &mut Vec::new());
+    }
+}
+
+/// The baby is as excited as it can be.
+pub(crate) fn excite(play: &mut Play) {
+    play.day.baby.set_meters(0.0, tuning::METER_MAX);
+}
+
+pub(crate) fn walk(play: &mut Play, way: Vec2, steps: u32) {
     for _ in 0..steps {
         play.step(STEP, HerKeys { way, runs: false });
     }
 }
 
+/// The last night's errand has gone through.
+pub(crate) fn do_the_sabotage(play: &mut Play) {
+    play.run.resistance_mut().record_the_sabotage();
+}
+
 /// The baby falls asleep with her at home, and the day is settled.
-fn win(play: &mut Play) {
+pub(crate) fn win(play: &mut Play) {
     let map = &play.city().map;
     let home = map.grid().middle_of(map.home_tile());
     play.put_her(home);
@@ -145,6 +224,25 @@ fn nobody_walks_off_the_edge_of_the_world() {
     assert!((0.0..40.0).contains(&west), "she stands at {west}");
 }
 
+/// A place off the city's ground is none, off to either side or up or down: she starts at her door, and the walk goes
+/// on.
+#[test]
+fn a_place_that_is_none_leaves_her_at_her_door() {
+    let door = play("").day().her().now().place;
+    for query in [
+        "?at=1e300,1e300",
+        "?at=-20,1000",
+        "?at=1000,1e300",
+        "?tile=1e300,0",
+        "?tile=-1,5",
+        "?tile=5,-1",
+    ] {
+        let mut play = play(query);
+        assert_eq!(play.day().her().now().place, door, "{query}");
+        walk(&mut play, Vec2::LEFT, 2);
+    }
+}
+
 #[test]
 fn she_is_drawn_between_the_last_two_steps_and_so_is_the_camera() {
     let mut play = play("?at=700,1000");
@@ -168,7 +266,7 @@ fn a_picture_at_her_door_has_ground_houses_and_her_in_this_order() {
     let mut play = play("");
     let list = picture(&mut play, 1.0);
     assert!(
-        play.take_notes()
+        play.take_lines()
             .iter()
             .all(|line| !line.contains("no sheet has"))
     );
@@ -314,7 +412,7 @@ fn play_on_day(day: i64, settled: &[(i64, Cell)]) -> Play {
     })
 }
 
-fn put(play: &mut Play, at: Vec2) {
+pub(crate) fn put(play: &mut Play, at: Vec2) {
     // Nobody walks her down from her door any more.
     play.day.step_out = None;
     let orders = [HerOrder::Release, HerOrder::ResetAt(at, Vec2::DOWN)];
@@ -767,7 +865,8 @@ fn nothing_of_yesterday_stays() {
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
     let of_the_city = (&mut run.city, &mut run.people);
-    let days = (&mut run.run, &mut trace);
+    let mut told = Vec::new();
+    let days = (&mut run.run, &mut trace, &mut told);
     let clock = plays().clock;
     (run.day, run.events) = dawn_whole(
         of_the_city,
@@ -877,7 +976,7 @@ fn a_later_day_begins_in_the_run_and_in_the_houses_too() {
     };
     let (mut first, mut last) = (play_on_day(1, &[]), play_on_day(12, &[]));
     assert!(first.run.checkpoint().is_none() && last.run.checkpoint().is_some());
-    let notes = last.take_notes();
+    let notes = last.take_lines();
     assert!(
         notes.iter().any(|line| line.contains("checkpoint")),
         "{notes:?}"
@@ -941,6 +1040,38 @@ fn a_look_at_another_place_begins_there() {
     );
 }
 
+/// The rims count as rims, and whoever is drawn after one as what they are.
+#[test]
+fn the_list_says_how_much_of_it_is_rims() {
+    let mut play = play("day=5");
+    let near = {
+        let mut bodies = play.people.crowd().everybody();
+        bodies.next().expect("somebody is out").now().place
+    };
+    put(&mut play, near);
+    let of = |play: &mut Play, wanted: DrawKind| {
+        let counts = play.draw(1.0).counts();
+        let kind = counts.iter().find(|(kind, _)| *kind == wanted);
+        kind.map_or(0, |(_, many)| *many)
+    };
+    for _ in 0..90 {
+        walk(&mut play, Vec2::ZERO, 1);
+        play.light_the_rims(0.1);
+        if of(&mut play, DrawKind::Halos) > 0 {
+            break;
+        }
+    }
+    let rims = of(&mut play, DrawKind::Halos);
+    let all = play.draw(1.0).drawn().len();
+    let crowd = of(&mut play, DrawKind::Crowd);
+    play.halo = screens::ExcitementHalo::default();
+    assert!(
+        rims > 0 && all - play.draw(1.0).drawn().len() == rims,
+        "{rims} of {all}"
+    );
+    assert_eq!(of(&mut play, DrawKind::Crowd), crowd);
+}
+
 /// What the frame's record is told of the list: how much of it is she and how much the city.
 #[test]
 fn the_list_says_what_is_scenery_and_what_is_she() {
@@ -951,6 +1082,7 @@ fn the_list_says_what_is_scenery_and_what_is_she() {
         (DrawKind::Player, her),
         (DrawKind::Events, events),
         (DrawKind::Crowd, crowd),
+        (DrawKind::Other, 0),
     ] = counts[..]
     else {
         panic!("{counts:?}");
@@ -1317,12 +1449,11 @@ fn a_picture_the_parks_people_lack_is_noted() {
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
     let run = run_of(city.map.city_seed(), &config);
     let mut play = Play::begin(plays(), config, made, run, city, "");
-    let notes = play.take_notes();
-    let lacks =
-        |line: &String| line.starts_with("no sheet has the picture illustrated/park-people/");
+    let notes = play.take_lines();
+    let lacks = |line: &String| line.contains("no sheet has the picture illustrated/park-people/");
     assert!(notes.iter().any(lacks), "{notes:?}");
     // They lack it on every day; the log is told once.
-    assert!(!play.take_notes().iter().any(lacks));
+    assert!(!play.take_lines().iter().any(lacks));
 }
 
 /// The live events of a day are round her from its first step on.
@@ -1603,4 +1734,21 @@ fn nothing_of_the_day_sees_her_before_it_is_hers() {
         play.step(STEP, HerKeys::default());
     }
     assert!(!play.stands_aside && play.has_been_met);
+}
+
+/// A picture may take several steps, and what is told between two of them is nobody's: the page is handed all of it, once.
+#[test]
+fn the_page_is_handed_everything_that_was_told_and_each_line_once() {
+    let mut play = play("day=6");
+    play.take_what_was_told();
+    play.tell(Told::RoadEntered);
+    walk(&mut play, Vec2::ZERO, 2);
+    play.tell(Told::CalmGroundEntered);
+    let told = play.take_what_was_told();
+    let times = |what: &Told| told.iter().filter(|told| *told == what).count();
+    assert_eq!(times(&Told::RoadEntered), 1);
+    assert_eq!(times(&Told::CalmGroundEntered), 1);
+    assert!(play.take_what_was_told().is_empty());
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(!play.take_what_was_told().contains(&Told::CalmGroundEntered));
 }

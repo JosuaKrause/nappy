@@ -7,12 +7,12 @@
 #   tools/ci-local.sh --jobs 4                everything, four
 #   tools/ci-local.sh --only gates,hooks      two parts that need no Godot
 #
-# The parts are CI's jobs by name: gates, hooks, rust, cost-table, game, shards, browser. `step` below
+# The parts are CI's jobs by name: gates, hooks, rust, page, cost-table, game, shards. `step` below
 # names each step once, and tools/test_ci_workflow.py fails when a step of ci.yml has none here.
 #
 # The order: the boot check first, since it bakes the atlases and imports the project for all the
 # rest; the runner's fixtures alone, since one writes a script that does not compile under src/; then
-# the checks that need no Godot, a lane for each of the three jobs, beside the lanes of Godot runs, which
+# the checks that need no Godot, a lane for each of the four jobs, beside the lanes of Godot runs, which
 # take the shards one by one. The
 # suites run as CI's shards do, through `tools/test.sh --shard I/N --shuffle SEED`, so each process
 # is a twelfth of the suite and its memory is given back when it ends.
@@ -25,7 +25,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PARTS="gates hooks rust cost-table game shards browser"
+PARTS="gates hooks rust page cost-table game shards"
 
 usage() {
     cat <<'USAGE'
@@ -38,20 +38,21 @@ it ran passed; a part it could not run is named and does not fail it.
 
   --jobs N          Godot processes side by side for the suites: default 2. Each takes up to about
                     1 GB of memory, more when --shards cuts fewer parts. The checks that need no
-                    Godot run beside them in three more processes.
+                    Godot run beside them in four more processes.
   --shards N        How many parts the suites are cut into, each one process: default the count CI
                     uses. More parts are shorter ones.
-  --only PARTS      Only these: gates, hooks, rust, cost-table, game, shards, browser (CI's job names).
+  --only PARTS      Only these: gates, hooks, rust, page, cost-table, game, shards (CI's job names).
   --pr N            The pull request whose description the gates read; without it, the
                     branch's own open one, and with none those checks are named as not run.
   --shuffle SEED    The seed of the suites' order: default a new one, printed, so a failure can be
                     run again.
-  --browser PATH    A Chrome for the browser part; without it google-chrome or chromium on PATH, and
-                    with none the part is named as not run.
+  --browser PATH    A Chrome for the page part; without it google-chrome or chromium on PATH, and with
+                    none the part is named as not run.
   --list            Print the steps and run nothing.
 
-A branch whose committed changes are docs and the new game in Rust alone skips what CI skips for it
-(game, shards, browser) unless --only names them. CI_LOCAL_GATE names a command put in front of every Godot run.
+A branch skips what CI skips for its committed changes, unless --only names it: game and shards
+where they are docs and the new game in Rust alone, page where the new game's page is built from and tried
+by none of them. CI_LOCAL_GATE names a command put in front of every Godot run.
 
   tools/ci-local.sh --jobs 4
   tools/ci-local.sh --only gates,hooks,cost-table
@@ -171,6 +172,8 @@ is() { grep -qE "^$1=true" <<<"$flags"; }
 dirty="$(git status --porcelain | head -n 1)"
 skips_old_game=0
 if is skips_old_game && [[ -z "$dirty" ]]; then skips_old_game=1; fi
+skips_new_page=0
+if is skips_new_page && [[ -z "$dirty" ]]; then skips_new_page=1; fi
 [[ -n "$pr" || "$list" -eq 1 ]] || pr="$(gh pr view --json number,state -q 'select(.state == "OPEN") | .number' 2>/dev/null)" || pr=""
 
 # Whether a part that tests the Godot game runs, saying so when it does not.
@@ -196,6 +199,7 @@ gates() {
     step gates "the layers" uv run python tools/check_layers.py
     step gates "the table of the old suites" uv run python tools/suites_table.py --check
     step gates "members only tests read" uv run python tools/check_test_only_members.py --base origin/main
+    step gates "items of game/ only tests name" uv run python tools/lib_game_members.py --base origin/main
     step gates "fields read by another class" uv run python tools/check_field_reads.py --base origin/main
     step gates "the telemetry kinds" uv run python tools/ci_telemetry_kinds.py
     step gates "no handoff file" uv run python tools/ci_no_handoff.py --base origin/main
@@ -221,6 +225,8 @@ rust() {
     step rust "the new game" ./tools/game.sh check
     step rust "what its check has to catch" ./tools/test_game.sh
     step rust "the bake without Godot" ./tools/bake-atlases.sh --test-without-godot
+    step rust "that bake and the check of it" ./tools/bake-atlases.sh --without-godot
+    step rust "that bake and the check of it" ./tools/bake-atlases.sh --without-godot --check
 }
 
 # Takes the piece of work $1 for the lane that asks, once: fails when another has it. A file made with
@@ -228,12 +234,13 @@ rust() {
 # (Ubuntu's since 25.10) looks first and makes it then, and let two lanes run the same shard.
 take() { (set -C; : > "$work/taken-$1") 2>/dev/null; }
 
+cost_table() {
+    step cost-table "the cost table" ./tools/cost-table.sh --check
+}
+
 # One lane of Godot runs: takes the next piece of work nobody has taken, until none is left.
 godot_lane() {
     local i
-    if [[ "$cost_table" -eq 1 ]] && take cost-table; then
-        godot_step cost-table "the cost table" ./tools/cost-table.sh --check
-    fi
     [[ "$suites" -eq 1 ]] || return 0
     for ((i = 1; i <= shards; i++)); do
         take "$i" || continue
@@ -241,25 +248,38 @@ godot_lane() {
     done
 }
 
-browser_part() {
-    local chrome="$browser" node_major
+# Sets `chrome` to a Chrome this machine can run the page in, and says why it has none.
+find_chrome() {
+    local node_major
+    chrome="$browser"
     [[ -n "$chrome" ]] || chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
     node_major="$(node --version 2>/dev/null | sed 's/^v\([0-9]*\).*/\1/')"
-    if [[ "$list" -eq 0 ]]; then
-        if [[ -z "$chrome" ]]; then not_run browser "no Chrome on this machine (--browser PATH)"; return 0; fi
-        if [[ "${node_major:-0}" -lt 22 ]]; then not_run browser "it needs Node 22 or newer"; return 0; fi
+    [[ "$list" -eq 0 ]] || return 0
+    if [[ -z "$chrome" ]]; then not_run page "no Chrome on this machine (--browser PATH)"; return 1; fi
+    if [[ "${node_major:-0}" -lt 22 ]]; then not_run page "it needs Node 22 or newer"; return 1; fi
+}
+
+page_part() {
+    local chrome
+    if [[ "$skips_new_page" -eq 1 && -z "$only" ]]; then
+        not_run page "the branch changes nothing the new game's page is built from or tried by, and CI skips it too"
+        return 0
     fi
-    step browser "the Web engine's template" ./tools/build-web-template.sh || return 0
-    godot_step browser "the engine's own check" ./tools/check-web-engine.sh --browser "$chrome" --output "$work/engine-check"
-    godot_step browser "the Web export" env RELEASE_TAG=ci-local ./tools/export-web.sh || return 0
-    godot_step browser "the game played in Chrome" node tools/web-template/browser-check.mjs \
-        --export build/web --output "$work/browser-result" --browser "$chrome"
+    find_chrome || return 0
+    # As the candidate, which is what CI's job and the deploy of main build.
+    if step page "the new game's page" env NAPPY_CHANNEL=rc ./tools/game.sh page; then
+        step page "the new game's page played in Chrome" node game/crates/the-game/page/try.mjs \
+            --browser "$chrome" --pictures "$work/new-page-result"
+        mkdir -p "$work/new-page-result/kept"
+        step page "the new game's page closed and opened again" node game/crates/the-game/page/kept.mjs \
+            --browser "$chrome" --pictures "$work/new-page-result/kept"
+    fi
+    step page "the shell's try-out page" ./tools/game.sh page one_box || return 0
+    step page "the shell's page played in Chrome" node game/crates/shell/page/check.mjs --browser "$chrome"
 }
 
 seed="${seed:-$started}"
-cost_table=0
 suites=0
-if wanted cost-table; then cost_table=1; fi
 if wants_game shards; then suites=1; fi
 
 if [[ "$list" -eq 1 ]]; then
@@ -268,9 +288,9 @@ if [[ "$list" -eq 1 ]]; then
     gates
     hooks
     rust
-    step cost-table "cost table" ./tools/cost-table.sh --check
+    page_part
+    cost_table
     step shards "every shard" ./tools/test.sh --shard "I/$shards" --shuffle SEED
-    browser_part
     rm -rf "$work"
     exit 0
 fi
@@ -294,15 +314,16 @@ lanes=()
 if wanted gates; then gates & lanes+=("$!"); fi
 if wanted hooks; then hooks & lanes+=("$!"); fi
 if wanted rust; then rust & lanes+=("$!"); fi
+# It builds in the folder `rust` builds in, and Cargo lets one of them build at a time.
+if wanted cost-table; then cost_table & lanes+=("$!"); fi
 for ((lane = 0; lane < jobs; lane++)); do
     godot_lane &
     lanes+=("$!")
 done
 wait "${lanes[@]}"
 
-if wants_game browser; then
-    if [[ "$booted" -eq 1 ]]; then browser_part; fi
-fi
+# By itself, after the lanes: what it waits for in the browser is time, and it builds in the folder `rust` builds in.
+if wanted page; then page_part; fi
 
 took="$(($(date +%s) - started))"
 failed="$(grep -c '^FAILED' "$results")"

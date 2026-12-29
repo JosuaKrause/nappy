@@ -6,7 +6,7 @@
 
 use base::{EventKind, MarbleBag, OrderedMap, Random, TileType, floats, hash, marble_bag, tuning};
 use facts::EventPlan;
-use ports::DaysPlans;
+use ports::{DaysPlans, RouteBag};
 use rows::day_spec::DirectorSends;
 use rows::event_def::SpawnMode;
 use rows::{EventCatalogue, EventDef};
@@ -182,6 +182,35 @@ impl Queue {
             let walkers = vec![DAY_ONE_DOG_WALKER.to_owned(); DAY_ONE_DOG_WALKERS];
             self.rig(&walkers, within, heat, rows);
         }
+    }
+
+    /// A staged scene's route, behind [`Queue::start_day`]: what she is owed becomes marbles of `bag`, whose own rows have
+    /// their day's bounds, and what is asked for the day's way home is not owed yet. All else is as on a day.
+    pub(super) fn start_a_scenes_route(
+        &mut self,
+        bag: &RouteBag,
+        heat: i64,
+        rows: &EventCatalogue,
+    ) {
+        self.route_rows = OrderedMap::new();
+        self.kinds = OrderedMap::new();
+        self.cold_copies = OrderedMap::new();
+        for row in bag.marbles.iter().chain(&bag.before) {
+            let id = row.id().to_owned();
+            if !self.route_rows.has(&id) {
+                let routed = self.routed(row, heat, rows);
+                self.route_rows.insert(id, routed);
+            }
+        }
+        let names = |rows: &[Rc<EventDef>]| -> Vec<String> {
+            rows.iter().map(|row| row.id().to_owned()).collect()
+        };
+        let marbles = names(&bag.marbles);
+        let seed = self.seed_of("");
+        self.route = Some(MarbleBag::new(&names(&bag.before), &marbles, seed));
+        self.ordinary = marbles;
+        self.owed = (0..bag.owed).map(|_| None).collect();
+        self.next_in = bag.first_after.unwrap_or_else(|| self.roll_a_wait());
     }
 
     /// From the next day on, this row alone, every so many seconds.

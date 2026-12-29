@@ -3,6 +3,7 @@
 pub mod bake;
 pub mod composed;
 pub mod letters;
+pub mod manifest;
 pub mod membership;
 pub mod outlines;
 pub mod pack;
@@ -12,3 +13,6 @@ pub mod shadow;
 pub mod svg;
 pub mod table;
 pub mod unpainted;
+
+#[cfg(test)]
+mod art;

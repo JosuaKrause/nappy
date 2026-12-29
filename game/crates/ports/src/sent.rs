@@ -21,8 +21,8 @@ pub struct AroundHer<'a> {
     pub rows: &'a EventCatalogue,
     /// How large everything is drawn, for whether a thing is out of her picture ([`rows::event_boxes`]).
     pub sizes: &'a PictureSizes,
-    /// The day's routes, as questions: what lies ahead of her on them.
-    pub routes: &'a RouteTree,
+    /// The day's routes, as questions: what lies ahead of her on them. `None` for a walk that grows none, the escape's.
+    pub routes: Option<&'a RouteTree>,
     /// The first day's way with its lessons; `None` on every other day.
     pub first_days_route: Option<&'a TutorialRoute>,
     /// Where a house may burn today, empty where the day keeps no street open for an engine. A fire on her way is laid
@@ -150,6 +150,9 @@ pub enum SendAsk {
     /// after the day began and before its first step, with the stream radius and twice the draws' reach: what stands round
     /// her door is there as she comes out.
     TheGroundRound(Vec2, f64),
+    /// The next so many units of what [`SendAsk::TheGroundRound`] draws, in its order, for a dawn that is made in pieces.
+    /// [`Sent::Nothing`] once all of them are drawn.
+    AFewOfTheGroundRound(Vec2, f64, u32),
     /// One of these rows waits on her route, `just_ahead` or anywhere on it. Asked as a mark is read. A row that stands at
     /// a front is laid only where the street's judge was handed the day's poster walls; without them it is owed for ever.
     OnHerRoute {
@@ -169,6 +172,22 @@ pub enum SendAsk {
     /// This row, every so many seconds: the flag `--force`. **Asked before [`SendsToHer::begin_day`]**; after it the day's
     /// own things still come, at this row's pace.
     Force(Rc<EventDef>, f64),
+    /// Her route holds what this bag holds and nothing the day would have sent her: a staged scene's, asked once her walk
+    /// has begun.
+    ARouteFrom(RouteBag),
+}
+
+/// What a staged scene owes her route, in place of what the day would send her.
+#[derive(Clone, Debug)]
+pub struct RouteBag {
+    /// The bag its things are drawn from, one marble each, and filled with again once it is empty.
+    pub marbles: Vec<Rc<EventDef>>,
+    /// What is drawn from before that bag.
+    pub before: Vec<Rc<EventDef>>,
+    /// How many things her route is owed.
+    pub owed: u32,
+    /// After how many seconds of walking the first is due, `None` for a wait as long as any other.
+    pub first_after: Option<f64>,
 }
 
 /// What came of it.

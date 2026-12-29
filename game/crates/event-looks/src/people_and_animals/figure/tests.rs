@@ -7,10 +7,12 @@ use crate::people_and_animals::testing::{
     Every, Picture, Shot, list, near, place, seen, size, standing_at,
 };
 use base::{Color, Rect, Vec2, palette};
+use facts::BodyStance;
 use paint::{Drawn, Look, PartOf};
 use ports::{EventSeen, FigurePose, ModelledFigure};
 use rows::event_pictures;
 use std::cell::RefCell;
+use std::rc::Rc;
 
 fn whole() -> FigureLook {
     FigureLook::new(&|_| Vec::new())
@@ -222,6 +224,30 @@ fn a_food_cart_lies_along_the_curb_of_its_street_and_faces_west_turned_over() {
     assert!(shot.pictures()[0].is_mirrored);
     assert_eq!(shot.pictures()[0].on, standing_at(place()));
     assert!(!shot.shadows().is_empty());
+}
+
+/// The way its street lies and not the way its long side runs: seen from its end, a cart's long side is the one that leads
+/// away.
+#[test]
+fn a_food_cart_that_stands_goes_by_its_street() {
+    for (lies_up, long_side, name) in [
+        (true, Vec2::RIGHT, event_pictures::FOOD_CART),
+        (false, Vec2::DOWN, event_pictures::FOOD_CART_END),
+    ] {
+        let mut cart = seen("food_cart");
+        cart.axis = long_side;
+        let stance = BodyStance::new(
+            &cart.row,
+            cart.place,
+            lies_up,
+            false,
+            cart.facing,
+            None,
+            None,
+        );
+        cart.stance = Some(Rc::new(stance));
+        assert_eq!(drawn(&cart).names(), [name]);
+    }
 }
 
 #[test]

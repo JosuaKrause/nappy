@@ -6,17 +6,28 @@ use super::*;
 use crate::tried::{sheets, table, without};
 use base::Vec2;
 use paint::card::{CardTarget, CardTexture, QUAD_BYTES};
-use ports::{FakePage, FakeStore, Key, Pointer};
-use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
-use std::cell::Cell;
-use std::collections::BTreeSet;
+use ports::{FakeChance, FakePage, Key, Pointer};
+use shell::{
+    Asks, DaySheets, Fault, Figures, Game, Kept, KeptStore, Loading, OldFiles, Surface, Turn,
+};
+use std::cell::{Cell, RefCell};
+use std::collections::{BTreeMap, BTreeSet};
 
 mod day_change;
+mod days_sheets;
+mod debug_view;
+mod escape;
+mod from_the_old_page;
+mod kept;
+mod log;
 mod meters;
+mod own_city;
 mod screens;
 mod signs;
 mod sittings;
+mod stamp;
 mod stands_still;
+mod taken_over;
 
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
 #[test]
@@ -24,7 +35,6 @@ fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
     let there = sheets();
     for name in FIRST_SHEETS
         .iter()
-        .chain(&LATER_SHEETS)
         .chain(&["mother", "father"])
         .filter(|name| **name != crate::made::LETTERS)
     {
@@ -38,7 +48,12 @@ fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
 #[derive(Default)]
 struct FakeSheets {
     ready: (usize, usize),
+    /// What `ready` is from the next call of `need` on.
+    then: Option<(usize, usize)>,
+    /// After which of the calls of `need` everything else was let go of.
+    let_go_at: Vec<usize>,
     missing: usize,
+    pieces: u32,
     problems: Vec<String>,
     needed: Vec<(Vec<SheetId>, f64)>,
     named: Vec<(Vec<SheetId>, f64)>,
@@ -47,6 +62,10 @@ struct FakeSheets {
 impl DaySheets for FakeSheets {
     fn need(&mut self, sheets: &[SheetId], now: f64) {
         self.needed.push((sheets.to_vec(), now));
+        self.ready = self.then.take().unwrap_or(self.ready);
+    }
+    fn let_go_of_the_rest(&mut self) {
+        self.let_go_at.push(self.needed.len());
     }
     fn name(&mut self, sheets: &[SheetId], now: f64) {
         self.named.push((sheets.to_vec(), now));
@@ -56,6 +75,9 @@ impl DaySheets for FakeSheets {
     }
     fn missing(&self) -> usize {
         self.missing
+    }
+    fn pieces(&self) -> u32 {
+        self.pieces
     }
     fn take_problems(&mut self) -> Vec<String> {
         std::mem::take(&mut self.problems)
@@ -78,9 +100,78 @@ impl Surface for FakeCard {
     }
 }
 
+/// A name in the browser's store and what it was given, `None` for a deletion.
+type Change = (String, Option<String>);
+
+/// What the browser keeps from visit to visit, the same for every window of it.
+#[derive(Clone, Default)]
+struct Browser {
+    kept: Rc<RefCell<BTreeMap<String, String>>>,
+    /// Why it takes nothing.
+    refuses: Rc<RefCell<Option<String>>>,
+    /// Every change it was asked for, by its name, `None` for a deletion.
+    changes: Rc<RefCell<Vec<Change>>>,
+    /// The files of the old game's database, by their names.
+    old_game: Rc<RefCell<BTreeMap<String, String>>>,
+    /// How that database answers.
+    old_database: OldDatabase,
+}
+
+#[derive(Clone, Copy, Default)]
+enum OldDatabase {
+    #[default]
+    Answers,
+    Refuses,
+    NeverAnswers,
+}
+
+impl Browser {
+    fn change(&self, name: &str, to: Option<&str>) -> Result<(), String> {
+        let change = (name.to_owned(), to.map(str::to_owned));
+        self.changes.borrow_mut().push(change);
+        if let Some(why) = self.refuses.borrow().clone() {
+            return Err(why);
+        }
+        let mut kept = self.kept.borrow_mut();
+        match to {
+            Some(text) => kept.insert(name.to_owned(), text.to_owned()),
+            None => kept.remove(name),
+        };
+        Ok(())
+    }
+}
+
+impl Browser {
+    /// The changes since this was asked last, without those of the log's own pieces.
+    fn changes_of_the_save(&self) -> Vec<Change> {
+        let mut changes = std::mem::take(&mut *self.changes.borrow_mut());
+        changes.retain(|(name, _)| !name.contains("nappy-log-"));
+        changes
+    }
+}
+
+impl Kept for Browser {
+    fn get(&self, name: &str) -> Result<Option<String>, String> {
+        Ok(self.kept.borrow().get(name).cloned())
+    }
+    fn set(&mut self, name: &str, text: &str) -> Result<(), String> {
+        self.change(name, Some(text))
+    }
+    fn remove(&mut self, name: &str) -> Result<(), String> {
+        self.change(name, None)
+    }
+}
+
 /// A browser with nobody before it.
 struct Desk {
     query: String,
+    browser: Browser,
+    store: KeptStore<Browser>,
+    chance: FakeChance,
+    old_files: OldFiles,
+    /// The old game's files the page has asked for, and those of them it has not been handed yet.
+    asked_for: Vec<String>,
+    coming: Vec<String>,
     fit: ScreenFit,
     now: f64,
     picture: u64,
@@ -93,6 +184,19 @@ struct Desk {
     /// The clock goes on by a millisecond at each asking.
     asked: Cell<f64>,
     card: FakeCard,
+}
+
+/// The city of a run whose address names none, where a test does not say another.
+const CITY: u32 = 4242;
+
+/// What the page knows before there is a game.
+fn start(table: String, query: &str, has_touch: bool) -> Start {
+    Start {
+        query: query.to_owned(),
+        has_touch,
+        texts: vec![table],
+        clock: || 0.0,
+    }
 }
 
 const WIDE: Vec2 = Vec2::new(1280.0, 720.0);
@@ -111,15 +215,59 @@ impl Desk {
 
     /// The page as a player opens it, its title before the game.
     fn open_at(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
-        let start = Start {
-            query: query.to_owned(),
-            has_touch,
-            texts: vec![table],
-            clock: || 0.0,
-        };
+        Self::open_in(Browser::default(), table, query, window, has_touch)
+    }
+
+    /// The same in a browser that may have kept something.
+    fn open_in(
+        browser: Browser,
+        table: String,
+        query: &str,
+        window: Vec2,
+        has_touch: bool,
+    ) -> (Page, Self) {
+        let start = start(table, query, has_touch);
         let (page, asks) = Page::of(&start);
-        let desk = Self {
-            query: query.to_owned(),
+        (
+            page,
+            Self::around(browser, &start, &asks, window, Page::IS_A_TRIAL),
+        )
+    }
+
+    /// The released page, in a browser that may have kept something.
+    fn open_switched(browser: Browser, query: &str) -> (Page, Self) {
+        Self::open_published(browser, query, BuildInfo::RELEASE, true)
+    }
+
+    /// The page as the site publishes it on `channel`, with the switch as `has_taken_over` has it.
+    fn open_published(
+        browser: Browser,
+        query: &str,
+        channel: &'static str,
+        has_taken_over: bool,
+    ) -> (Page, Self) {
+        let start = start(table(), query, false);
+        let build = BuildInfo { channel, ..BUILD };
+        let (page, asks) = Page::standing(&start, has_taken_over, build);
+        let desk = Self::around(browser, &start, &asks, WIDE, !has_taken_over);
+        (page, desk)
+    }
+
+    fn around(
+        browser: Browser,
+        start: &Start,
+        asks: &Asks,
+        window: Vec2,
+        is_a_trial: bool,
+    ) -> Self {
+        Self {
+            query: start.query.clone(),
+            store: KeptStore::new(browser.clone(), is_a_trial),
+            browser,
+            chance: FakeChance { comes_to: CITY },
+            old_files: OldFiles::default(),
+            asked_for: Vec::new(),
+            coming: Vec::new(),
             fit: ScreenFit::of(window, asks.has_touch),
             now: 1000.0,
             picture: 0,
@@ -134,8 +282,7 @@ impl Desk {
                 is_ready: true,
                 told: Vec::new(),
             },
-        };
-        (page, desk)
+        }
     }
 
     /// The same once she walks: every sheet came at once.
@@ -161,25 +308,56 @@ impl Desk {
         (steps, into): (u32, f64),
         input: &[ScreenInput],
     ) {
-        self.now += seconds * 1000.0;
         let turn = Turn {
             steps,
             into,
             seconds,
             lost: 0.0,
         };
+        self.show_a_turn(page, &turn, input);
+    }
+
+    /// One picture, `seconds` after the last on a device that fell behind: the shell gives the world a tenth of one at
+    /// most and says what it left out.
+    fn show_late(&mut self, page: &mut Page, seconds: f64) {
+        let turn = Turn {
+            seconds: 0.1,
+            lost: seconds - 0.1,
+            ..Turn::default()
+        };
+        self.show_a_turn(page, &turn, &[]);
+    }
+
+    fn show_a_turn(&mut self, page: &mut Page, turn: &Turn, input: &[ScreenInput]) {
+        self.now += (turn.seconds + turn.lost) * 1000.0;
+        let settled = self.store.take_settled();
+        // As the browser does: what was asked for in one picture is there in a later one.
+        for name in std::mem::take(&mut self.coming) {
+            let old = self.browser.old_game.borrow().get(&name).cloned();
+            match self.browser.old_database {
+                OldDatabase::Answers => {
+                    let bytes = old.map(String::into_bytes);
+                    self.old_files.came(name, Ok(bytes));
+                }
+                OldDatabase::Refuses => {
+                    self.old_files.came(name, Err("refused".to_owned()));
+                }
+                OldDatabase::NeverAnswers => {}
+            }
+        }
         page.picture(&mut Lent {
-            turn: &turn,
+            turn,
             now: &self.now,
             picture: &self.picture,
             input,
             fit: &self.fit,
             query: &self.query,
-            store: &mut FakeStore::default(),
-            settled: &[],
+            store: &mut self.store,
+            chance: &mut self.chance,
+            settled: &settled,
             fault: &self.fault,
             sheets: &mut self.sheets,
-            old_files: &mut OldFiles::default(),
+            old_files: &mut self.old_files,
             page: &mut self.page,
             loading: &mut self.loading,
             says: &mut self.says,
@@ -187,9 +365,12 @@ impl Desk {
                 self.asked.set(self.asked.get() + 1.0);
                 self.asked.get()
             },
+            time_of_day: &|| "2026-01-31T17-05-09".to_owned(),
             figures: &mut self.figures,
             surface: &mut self.card,
         });
+        self.coming = self.old_files.take_asked();
+        self.asked_for.extend(self.coming.iter().cloned());
         self.fault = None;
         self.picture += 1;
     }
@@ -222,7 +403,7 @@ impl Desk {
 
 fn play_of(page: &Page) -> &Play {
     match page.stage.as_ref().expect("between two pictures") {
-        Stage::Told => panic!("there is no city yet"),
+        Stage::Asking(..) | Stage::Told => panic!("there is no city yet"),
         Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
@@ -285,7 +466,7 @@ fn at_the_title(query: &str) -> (Page, Desk) {
 /// The city she walks in, for what a test stands in her street.
 fn play_in(page: &mut Page) -> &mut Play {
     match page.stage.as_mut().expect("between two pictures") {
-        Stage::Told => panic!("there is no city yet"),
+        Stage::Asking(..) | Stage::Told => panic!("there is no city yet"),
         Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
@@ -466,12 +647,19 @@ fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_cam
         desk.show(&mut page, 1, 0.0, &[]);
     }
     desk.press(&mut page, Key::Space);
-    let mut pictures = 0;
+    let (mut pictures, mut waited) = (0, false);
     while !matches!(page.stage, Some(Stage::Walked(_))) || is_the_evening(&page) {
         assert!(pictures < 1000, "it never comes to a start");
         desk.show(&mut page, 0, 0.0, &[]);
+        if matches!(page.stage, Some(Stage::Waiting(_))) {
+            // There is no screen to wait behind: the first day's crane is asked for before its first picture.
+            let needed = desk.sheets_needed(&page);
+            assert!(needed.iter().any(|name| name == "crane"), "{needed:?}");
+            waited = true;
+        }
         pictures += 1;
     }
+    assert!(waited);
     let run = play_of(&page).run();
     assert_eq!((run.day(), run.neighbor_was_taken()), (1, false));
     assert!(!boarded(&mut page));
@@ -584,6 +772,19 @@ fn a_pause_stops_the_day_and_a_press_carries_on() {
     assert!(play_of(&page).day().seconds_left() < left);
 }
 
+/// The key that stops the day lets it go on, too.
+#[test]
+fn escape_closes_the_pause_it_has_opened() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    desk.press(&mut page, Key::Escape);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    let left = play_of(&page).day().seconds_left();
+    desk.show(&mut page, 3, 0.0, &[]);
+    assert!(play_of(&page).day().seconds_left() < left);
+}
+
 /// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.
 #[test]
 fn the_figures_say_how_many_there_are_and_what_they_cost() {
@@ -660,14 +861,6 @@ fn held_upright(on_the_layout: Vec2) -> Vec2 {
 
 // ------------------------------------------------------------------------------------------------------------ the start
 
-/// The sheets named in the last picture, each once.
-fn named_last(page: &Page, desk: &Desk) -> BTreeSet<String> {
-    let last = desk.sheets.named.last().expect("named").1.to_bits();
-    let all = desk.sheets.named.iter();
-    let of_it = all.filter(|(_, at)| at.to_bits() == last);
-    of_it.flat_map(|(sheets, _)| names(page, sheets)).collect()
-}
-
 /// The sheet the table lays this picture on.
 fn sheet_of(page: &Page, picture: &str) -> String {
     let id = page.made.pictures().find(picture).expect("in the table");
@@ -681,63 +874,55 @@ fn a_picture_of(figure: &str) -> String {
     of_him.next().expect("he has pictures")
 }
 
-/// Whom a day can bring comes before he is needed and stays: his sheet is named at every picture once she walks. Whom it
-/// cannot bring is never asked for.
+/// Whom a day can bring comes before he is needed and stays: his sheet is among what the day needs once she walks. Whom
+/// it cannot bring is never asked for.
 #[test]
-fn the_sheets_of_whom_the_day_can_bring_are_named_while_she_walks() {
-    let after_her = ["policeman", "guard", "robber"];
+fn the_sheets_of_whom_the_day_can_bring_are_needed_while_she_walks() {
+    let after_her = ["policeman", "guard", "robber", "policeman-carrying"];
     for (day, brings) in [
-        (1, [false, false, false]),
-        (5, [true, false, false]),
-        (12, [false, true, true]),
+        (1, [false, false, false, false]),
+        (5, [true, false, false, false]),
+        (11, [false, true, true, false]),
+        // Day 12's park is cordoned by the police.
+        (12, [true, true, true, true]),
     ] {
         let (mut page, mut desk) = Desk::walked(&format!("day={day}"), WIDE, false);
         for _ in 0..3 {
             desk.show(&mut page, 1, 0.0, &[]);
-            let named = named_last(&page, &desk);
+            let needed = desk.sheets_needed(&page);
             for (figure, comes) in after_her.iter().zip(brings) {
                 let sheet = sheet_of(&page, &a_picture_of(figure));
-                assert_eq!(named.contains(&sheet), comes, "day {day}, {figure}");
+                assert_eq!(needed.contains(&sheet), comes, "day {day}, {figure}");
             }
         }
     }
 }
 
-/// A day that follows another under the same page names its own people, and names no more those of the day before whom
-/// it cannot bring, so that their sheets are let go.
+/// A day that follows another under the same page needs its own people, and no more those of the day before whom it
+/// cannot bring, so that their sheets are let go.
 #[test]
 fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
     let (mut page, mut desk) = Desk::walked("day=1", WIDE, false);
     let (mut twelfth, _) = Desk::walked("day=12", WIDE, false);
     let after_her = ["guard", "robber"].map(|figure| sheet_of(&page, &a_picture_of(figure)));
     desk.show(&mut page, 1, 0.0, &[]);
+    // Each time the stage is another city's, which has asked for nothing.
     let first = std::mem::replace(&mut page.stage, twelfth.stage.take());
+    page.day_asked = None;
     desk.show(&mut page, 1, 0.0, &[]);
-    let named = named_last(&page, &desk);
+    let named = desk.sheets_needed(&page);
     assert!(
         after_her.iter().all(|sheet| named.contains(sheet)),
         "{named:?}"
     );
     page.stage = first;
+    page.day_asked = None;
     desk.show(&mut page, 1, 0.0, &[]);
-    let named = named_last(&page, &desk);
+    let named = desk.sheets_needed(&page);
     assert!(
         !after_her.iter().any(|sheet| named.contains(sheet)),
         "{named:?}"
     );
-}
-
-/// The man who shouts round the first corner is in the first picture, and his sheet is asked for while the city is made
-/// rather than when it stands.
-#[test]
-fn whoever_any_days_streets_have_is_fetched_before_there_is_a_city() {
-    let (mut page, mut desk) = Desk::open("", WIDE, false);
-    desk.show(&mut page, 0, 0.0, &[]);
-    assert!(matches!(page.stage, Some(Stage::Told)));
-    for figure in ["shouter", "sweeper", "dog-walker"] {
-        let sheet = sheet_of(&page, &a_picture_of(figure));
-        assert!(desk.sheets_needed(&page).contains(&sheet), "{figure}");
-    }
 }
 
 #[test]
@@ -759,12 +944,9 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     assert!(asks.has_touch && asks.shows_figures && !asks.build.is_empty());
     assert!(!asks.shows_start_times);
     assert_eq!(asks.most_px, Some(2.0));
-    assert_eq!((page.seed, page.parent), (77, "father"));
-    let run = page.run.as_ref().expect("no city took it yet");
-    assert_eq!(run.header().run_seed(), 77);
     assert!(page.controls.now().is_a_joystick && !page.controls.now().is_left_handed);
 
-    let (page, asks) = Page::of(&Start {
+    let (_, asks) = Page::of(&Start {
         query: "?starttimes=1".to_owned(),
         has_touch: true,
         texts: vec![table()],
@@ -772,8 +954,12 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     });
     assert_eq!((asks.has_touch, asks.most_px), (true, None));
     assert!(asks.shows_start_times);
+    // Whose run it is, is known in the first picture.
+    let query = "seed=77&parent=father";
+    let (mut page, mut desk) = Desk::open_at(table(), query, WIDE, false);
+    desk.show(&mut page, 0, 0.0, &[]);
     let run = page.run.as_ref().expect("no city took it yet");
-    assert_eq!(run.header().run_seed(), page.seed);
+    assert_eq!((run.header().run_seed(), page.parent), (77, "father"));
     assert!(!page.controls.now().is_a_joystick);
 }
 
@@ -795,8 +981,8 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     desk.show(&mut page, 0, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Told)), "it is said first");
     assert_eq!(desk.loading.sentence().as_deref(), Some("Loading the city"));
-    assert!(desk.page.lines[0].contains("it broke"));
-    assert_eq!(desk.page.lines[1], "one did not load");
+    assert!(desk.page.lines[1].contains("it broke"));
+    assert_eq!(desk.page.lines[2], "   0.0  page     one did not load");
     // Before there is a city: what every street needs, and who walks it.
     let first = desk.sheets_needed(&page);
     assert!(first.contains(&"father".to_owned()) && !first.contains(&"mother".to_owned()));
@@ -825,7 +1011,7 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     assert_eq!(play.city().map.city_seed(), 77);
     assert!(play.day().her().seen().is_the_father);
     let line = desk.page.lines.last().expect("the log goes on");
-    assert!(line.starts_with("the first picture needs ") && line.contains("father"));
+    assert!(line.contains("  page     the first picture needs ") && line.contains("father"));
     assert_eq!(
         desk.loading.sentence().as_deref(),
         Some("Loading the pictures, 0 of 9")
@@ -842,11 +1028,10 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     );
     assert_eq!(desk.card.told.len(), 1);
     assert_eq!(desk.reached("the_card_is_ready"), Some(desk.now));
-    // It waits for what the city is drawn from; the buttons and words over it, whose sheets were asked for first, may come later.
+    // It waits for all it shows, and for the whole day with it, since no screen stands before the walk.
     let needed: BTreeSet<String> = desk.sheets_needed(&page).into_iter().collect();
     let read: BTreeSet<String> = sheets_read(&page, desk.last()).into_iter().collect();
-    let buttons = BTreeSet::from(["ui", "letters"].map(str::to_owned));
-    assert_eq!(&needed | &buttons, read);
+    assert!(read.is_subset(&needed), "{:?}", &read - &needed);
     assert_eq!(her(&page), stood);
 
     // Everything is there but the card, to which nothing is told meanwhile.
@@ -855,21 +1040,22 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     desk.show(&mut page, 2, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Waiting(_))));
     assert_eq!(desk.card.told.len(), 1);
-    // And the other way round: one sheet is still to come. One that did not come is not waited for.
+    // And the other way round: one sheet is still to come, which failed and is asked for again.
     desk.card.is_ready = true;
-    desk.sheets.ready = (7, 9);
+    desk.sheets.ready = (8, 9);
     desk.sheets.missing = 1;
     desk.show(&mut page, 2, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Waiting(_))));
     assert_eq!(desk.reached("she_can_walk"), None);
-    desk.sheets.ready = (8, 9);
+    desk.sheets.ready = (9, 9);
     desk.show(&mut page, 2, 0.0, &[]);
     assert_eq!(desk.reached("she_can_walk"), Some(desk.now));
     assert_eq!(desk.loading.sentence(), None);
     assert_eq!(her(&page), stood);
-    // Now the parks' and the edge's come too, before she is there.
+    // The parks' and the edge's are among them, before she is there.
     let needed = desk.sheets_needed(&page);
-    let later = LATER_SHEETS.iter().chain(&FIRST_SHEETS).chain(&["father"]);
+    let later = ["buildings", "park", "decoration", "garbage", "city_edge"];
+    let later = later.iter().chain(&FIRST_SHEETS).chain(&["father"]);
     assert!(
         later
             .clone()
@@ -888,8 +1074,35 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     assert_ne!(her(&page), stood, "and the key that was held walks her");
     assert_eq!(
         desk.page.lines.last().map(String::as_str),
-        Some("another did not")
+        Some("   0.0  page     another did not")
     );
+}
+
+/// The city differs in each run, and what its first picture shows is known once the day stands: none of it waits for what
+/// lies round her to be worked out.
+#[test]
+fn what_the_first_picture_shows_is_asked_for_as_soon_as_the_day_stands() {
+    let (mut page, mut desk) = Desk::open_at(table(), "", WIDE, false);
+    let until = |page: &mut Page, desk: &mut Desk, is_there: fn(&Stage) -> bool| {
+        while !page.stage.as_ref().is_some_and(is_there) {
+            assert!(desk.picture < 1000, "it never comes to that");
+            desk.show(page, 0, 0.0, &[]);
+        }
+    };
+    until(&mut page, &mut desk, |stage| {
+        matches!(stage, Stage::Laying(_))
+    });
+    let named = desk.sheets.named.iter().flat_map(|(sheets, _)| sheets);
+    let first = desk.sheets.needed.iter().flat_map(|(sheets, _)| sheets);
+    let asked: Vec<SheetId> = named.chain(first).copied().collect();
+    until(&mut page, &mut desk, |stage| {
+        matches!(stage, Stage::Waiting(_))
+    });
+    let needed = desk.sheets_needed(&page);
+    assert!(needed.contains(&"men_shouters".to_owned()), "{needed:?}");
+    let asked = names(&page, &asked);
+    let late: Vec<&String> = needed.iter().filter(|name| !asked.contains(name)).collect();
+    assert!(late.is_empty(), "{late:?}");
 }
 
 /// The three moments of the start, each said once: the city stands only when all of its first picture is there and not when

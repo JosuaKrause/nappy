@@ -260,9 +260,8 @@ func _spanning_the_widest_street(spec: BodySpec, span: BodySpec.Span) -> BodySpe
 static func heat_levels() -> int:
 	return Tuning.RESISTANCE_GOAL + 1
 
-## Every row, built and validated once, in catalogue order: what `tools/cost_table.gd` walks, its
-## table's fixed row order being this one. The game asks per day (`available_on()`, `of_kind()`,
-## `by_id()`), and so does a suite (`CatalogueRows.every()`).
+## Every row, built and validated once, in catalogue order. The game asks per day
+## (`available_on()`, `of_kind()`, `by_id()`), and so does a suite (`CatalogueRows.every()`).
 func all() -> Array[EventDef]:
 	if _all.is_empty():
 		_all = _build()

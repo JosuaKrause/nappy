@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Sorts a pull request by the files it changes: queue-only, docs-only, touching code, or leaving the Godot game be.
+"""Sorts a pull request by the files it changes: queue-only, docs-only, touching code, leaving the Godot game be,
+or leaving the new game's page be.
 
-CI's first job runs this and every later job reads the four flags it sets, so which checks a pull
+CI's first job runs this and every later job reads the five flags it sets, so which checks a pull
 request gets is decided once, from its files, never from its title:
 
 - **queue-only**: every file is under `docs/todo/`, `docs/review/` or `docs/playtests/`. It gets
@@ -22,8 +23,14 @@ request gets is decided once, from its files, never from its title:
   as on a docs-only pull request, which is always one of these. `game/.gdignore` is what keeps Godot
   out of `game/`, so a change to it runs everything, as any `.gdignore` does.
 
-An empty diff is none of the four, so it runs everything. In CI the flags go to `GITHUB_OUTPUT` as
-`queue_only`, `docs_only`, `touches_code` and `skips_old_game`, each `true` or `false`; anywhere else they print.
+- **skips-new-page**: no file is one the new game's page is built from or tried by, so CI's `page` job is skipped.
+  Those are `game/`, `art/`, `assets/` and what the job itself is made of (`PAGE_PARTS`): the workflow, its action,
+  the scripts that build and sort, and the Python they run on. A Markdown file is none of them, so a pull request of
+  documents alone always skips the page.
+
+An empty diff is none of the five, so it runs everything. In CI the flags go to `GITHUB_OUTPUT` as
+`queue_only`, `docs_only`, `touches_code`, `skips_old_game` and `skips_new_page`, each `true` or `false`; anywhere
+else they print.
 """
 
 from __future__ import annotations
@@ -50,6 +57,27 @@ NEW_GAME_TOOLS = (
 )
 # Files under docs/ that the game or a check of it reads, so a change to one runs everything.
 GAME_READS = ("docs/TELEMETRY.md", "docs/COSTS.md", "docs/.gdignore")
+# What the new game's page is built from: its code, its pictures and what the bake reads.
+PAGE_INPUTS = (NEW_GAME_FOLDER, "art", "assets")
+# What the `page` job itself is made of, outside those folders.
+PAGE_PARTS = (
+    ".github/workflows/ci.yml",
+    ".github/actions/new-page",
+    ".github/actions/web-browser-check",
+    "tools/game.sh",
+    "tools/lib_platform.sh",
+    "tools/lib_disk_headroom.sh",
+    "tools/lib_baker_cargo.sh",
+    "tools/bake-atlases.sh",
+    "tools/bake-without-godot",
+    "tools/page-files.py",
+    "tools/ci_classify.py",
+    "tools/lib_ci.py",
+    "icon.png",
+    "pyproject.toml",
+    "uv.lock",
+    ".python-version",
+)
 # Godot's own marker for a folder it does not import, read wherever it stands.
 GODOT_IGNORE = ".gdignore"
 
@@ -66,6 +94,13 @@ class Flags:
     docs_only: bool
     touches_code: bool
     skips_old_game: bool
+    skips_new_page: bool
+
+
+def is_read_by_the_page(path: str) -> bool:
+    if path.lower().endswith(".md"):
+        return False
+    return path in PAGE_PARTS or lib_ci.under(path, *PAGE_INPUTS, *PAGE_PARTS)
 
 
 def is_doc(path: str) -> bool:
@@ -85,7 +120,14 @@ def classify(paths: list[str]) -> Flags:
     docs_only = bool(paths) and not touches_code and all(is_doc(path) for path in paths)
     queue_only = docs_only and all(lib_ci.under(path, *QUEUE_FOLDERS) for path in paths)
     skips_old_game = bool(paths) and not touches_code and all(is_doc(path) or is_new_game(path) for path in paths)
-    return Flags(queue_only=queue_only, docs_only=docs_only, touches_code=touches_code, skips_old_game=skips_old_game)
+    skips_new_page = bool(paths) and not any(is_read_by_the_page(path) for path in paths)
+    return Flags(
+        queue_only=queue_only,
+        docs_only=docs_only,
+        touches_code=touches_code,
+        skips_old_game=skips_old_game,
+        skips_new_page=skips_new_page,
+    )
 
 
 def kind(path: str) -> str:
@@ -110,10 +152,12 @@ def parse(argv: list[str]) -> argparse.Namespace:
             " docs/todo/, docs/review/ or docs/playtests/), docs-only (every file Markdown or under docs/,"
             " none under src/ or tests/, none of docs/TELEMETRY.md, docs/COSTS.md, and no"
             " .gdignore), touches-code (a file under src/ or tests/)"
-            " and skips-old-game (docs and the new game in Rust alone: game/, tools/game.sh and its scripts)."
-            " Writes queue_only, docs_only, touches_code and skips_old_game to GITHUB_OUTPUT"
+            " skips-old-game (docs and the new game in Rust alone: game/, tools/game.sh and its scripts)"
+            " and skips-new-page (nothing the new game's page is built from or tried by: game/, art/, assets/"
+            " and what CI's page job is made of)."
+            " Writes queue_only, docs_only, touches_code, skips_old_game and skips_new_page to GITHUB_OUTPUT"
             " when CI sets it, and prints them. A rename counts as a deletion and an addition, and"
-            " an empty diff is none of the four."
+            " an empty diff is none of the five."
         ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -136,6 +180,7 @@ def main(argv: list[str]) -> int:
         "docs_only": flags.docs_only,
         "touches_code": flags.touches_code,
         "skips_old_game": flags.skips_old_game,
+        "skips_new_page": flags.skips_new_page,
     }
     for path in paths:
         print(f"{kind(path):<26} {path}")

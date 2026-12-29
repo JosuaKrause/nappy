@@ -41,12 +41,15 @@ The server sees the browser's user agent and derives a country from the address,
 does. GoatCounter sets no cookie and stores nothing on the device, which is why the page shows no
 consent banner, and a visitor is never followed across days or sites. **A page carrying
 `?debug=1` loads none of it**, so neither its visit nor anything played on it is counted
-(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does the release candidate**, the
-build of `main` served at `/rc/` beside the release at the root
-(`.claude/skills/committing/references/releasing.md`): `tools/export-web.sh` exports it with
-`CHANNEL=rc`, which takes the `count.js` script off its page, so not even its visit is counted, and
-bakes the channel into the build, so the game's own gate refuses its events as well (below) and the
-candidate's build served anywhere counts nothing. `count.js` itself ignores `localhost`,
+(PLAYTEST-132: "anything with debug doesn't get tracked"). **Nor does a build made with the channel
+`rc`**: the build of `main` served at `/rc/` beside the release at the root, and the old game in Godot
+served at `/old/` (`.claude/skills/committing/references/releasing.md`). The deploy hands the channel
+to the action that builds each. In the game in Godot `tools/export-web.sh` takes `CHANNEL=rc`, which
+takes the `count.js` script off its page, so not even its visit is counted, and bakes the channel into
+the build, so the game's own gate refuses its events as well (below) and that build served anywhere
+counts nothing. The page of the game in Rust is told the channel as `NAPPY_CHANNEL`, and its gate
+(`game/crates/saves-and-counts/src/gate.rs`) sends nothing on a release candidate.
+`count.js` itself ignores `localhost`,
 private network addresses, `file:`, a page inside a frame, a prerendered page and a browser that
 has opted out through GoatCounter's own `#toggle-goatcounter` (`skipgc` in its local storage), and
 flags a browser driven by WebDriver as a bot, which GoatCounter does not count, so
@@ -355,7 +358,7 @@ through `GoatCounterPlatform.is_on_the_web()`), it is not a debug build
 channel is not the release candidate's (`GoatCounterPlatform.build_channel()`, in the game
 `BuildInfo.exported_channel()`, the channel the export baked, read by
 `BuildInfo.is_the_release_candidate()`: exactly
-`rc`, which the deploy's export of `main` for `/rc/` bakes), the page was not asked for `?debug=1`
+`rc`, which the deploy bakes into the old game it serves at `/old/`), the page was not asked for `?debug=1`
 (`RunConfig.asks_for_the_readout()`, from the run's configuration `main` hands the counter at
 boot — nothing is sent before then), and `window.goatcounter.count` actually exists as a callable —
 `count.js` can fail to load or be blocked by the visitor's own browser, and `?debug=1` already
@@ -373,6 +376,42 @@ platform of the page it stands for, and reads the script each event sends, or th
 never reached it. A missing or failing
 `window.goatcounter` never raises or prints an engine error: the existence check comes first, and
 the call itself sits inside the page's own `try`/`catch`.
+
+**The new game's page (`game/`) counts on the same site, with the same names and paths**, so the numbers go on in one
+line: `VisitCounter` in `saves-and-counts` sends every name above with the same fields, and its own suite holds the
+names to the old game's answers. What differs is where it is switched on and one thing it adds:
+
+- **The counter's script** is the old page's own, the same path function and the same silence under `?debug=1`.
+  `tools/page-files.py` puts it into a page only where the page is built as the release (`NAPPY_CHANNEL=release`).
+  The release candidate's page and one built with no channel load nothing, so neither their visit nor anything played
+  on them is counted.
+- **The gate of the events** is the old one's: not under `?debug=1`, not on the release candidate, not on a developer's
+  build, which every page is that is not published.
+- **On a page that has the counter, a game that stops is counted**, which the old game does not do, under one of these
+  names:
+
+| Count | When |
+|---|---|
+| `nappy-fault-<crate>-<file>-<line>` | A panic, named by where it stopped in the source and by nothing of the machine that built the page |
+| `nappy-fault-trap` | The game stops with no panic |
+| `nappy-fault-surface` | The browser takes the drawing surface away and does not give it back, which no place in the source is to blame for by name |
+
+- **So is what goes wrong with what the browser keeps**, each once for as long as the page is open. The game goes on, with
+  a new run where no run could be read:
+
+| Count | When |
+|---|---|
+| `nappy-fault-save-not-kept` | The browser did not keep a write or a deletion of the save, which the save's symbol shows too |
+| `nappy-fault-save-broken` | The page's own save is there and is no save |
+| `nappy-fault-old-save-did-not-come` | The page looked for a run of the old game's and the browser did not say whether there is one: it has no database for the page, one of another shape, or gave no answer within five seconds |
+| `nappy-fault-old-save-broken` | The old game's file is there and is no save |
+
+  No old game in the browser is no fault, nor is a save of another format, which the old game drops without a word too.
+
+**No fault is counted for a page that did not load, and its visit is**: `count.js` counts the visit on load, whatever
+the program does after, so a visit is no sign that the game loaded. A panic and a lost surface are counted once the
+game's first picture was asked for, and a trap once the program's start has returned, so a browser without WebGL, a
+program that never ran and a surface lost before that picture count no fault.
 
 ## Where the logs are
 
@@ -500,9 +539,11 @@ decision. A sentence elsewhere in this document about one of these is about the 
   `switched routes` stay), `plan regions:`, `plan hint shows left:`, a thought bubble's `obsolete`, `seen` and
   `taken down`, `replaced` or `withheld` lines (the line as it goes up stays), and the second of two
   identical `nerve` lines that name the run's mode.
+- **Two kinds of line are its own, `page` and `fault`** (their rows stand under "The entry kinds"): what the page alone
+  knows, and what the old game printed as an engine error or warning and played on after.
 - **A page keeps the runs in the browser's store**, at most 500,000 characters, the oldest run going first.
-- **Until the new game takes the old one's place, its page logs without being asked**, in a release build too:
-  `?telemetry=1` is asked of it only from then on.
+- **The release candidate's page, and one built with no channel, logs without being asked**, since it is there to be
+  tried, and its link "Save the log" hands the log over as a file. The release's page logs nobody.
 
 The list of lines left out is `is_left_out_of_the_log()` in `game/crates/base/src/run_trace.rs`.
 
@@ -760,6 +801,8 @@ is made as the warning goes up, so the first line already knows.
 | `save` | `GameSave` | When the run was written to disk, and whether a day was under way at the time — the only record of the one thing a trace cannot otherwise see, since a closed window and a reopened one are two different runs of the game and not two lines in the same log. Followed by whether the save was kept: on the web, a line when the browser's IndexedDB copy is confirmed ("the browser kept the save") or not ("the browser did not keep the save", with the browser's own error or the timeout); anywhere, a line when the save could not be kept at all ("the save was not kept": the file could not be written, or the page's storage was refused at boot). **Deleting the save file writes the same kind** — "deleted the save" when the file was removed, then on the web "the browser dropped the deleted save" or "the browser did not drop the deleted save" (with the browser's own error or the timeout), and "the deletion was not kept" when the file could not be removed or the page's storage was refused at boot; a deletion with no file to delete writes nothing. A held restart logs its deletion's first line, because it deletes the save before the run log closes; a web deletion's later answer is logged only if a log is open when it arrives, so it may land in the next run's log after the reload |
 | `shot` | `RunSession`, `Telemetry` | **A person requested a screenshot or animation burst** — where she was, what the meters read, which screen was up, and capture start/completion/refusal context. This entry records somebody observing the game |
 | `still` | `StillWatch` | **`--quit-when-still` fired** — she moved once, then held within a few pixels of one spot for the given time. Excludes any frame she is detained (`Stroller.is_detained()`, every `detains_for()` row), a checkpoint hold that outlives the input lock (`CheckpointController.door_holding_her_at()`), or the signalled junction nearest her among those visible on screen showing her red on the main road's own light (`StillWatch.facing_a_red_light()`) — wherever on screen she herself is standing, since a mother who is really stuck is still stuck once the light turns green and the watch catches her then. A held frame restarts the count rather than freezing it, so it cannot fire the instant she is released. Her tile and the nearest live event or vehicle, so the picture that follows has a reason attached to it rather than only a place |
+| `page` | the new game alone: the root's run log (`RunLog`, the-game) | What did the player's browser meet that no rule of play says? A picture that did not load, one no sheet has, what the first picture is drawn from, and the fault that stopped the page before |
+| `fault` | the new game alone: the city's making (`city-making`), the event manager | Did something go wrong that the game played on after? What the old game printed as an engine error or warning: a city no seed near the run's satisfies, a second pedestrian street that found no place, a row that calls in one nobody knows |
 
 ### Reading the meter breakdown
 
@@ -986,6 +1029,14 @@ no pre-draw or post-draw callback, so its whole span after the process step is `
 runs in the engine's flush in every mode, so without the window the scenery cost would land in `draw`. Its share of a
 frame's `scenery` is the row's `scenery_deferred_usec`.
 
+**In the new game** the record is schema 3 (`game/crates/frame-figures/src/ledger.rs`), kept under `?framerecord=1` and
+saved by the page's link "Save the frames". What it holds under a name differs in this: `unit_draw` and `physics_tail` stay
+0, since the units drawn as she comes near are part of the events' step (`events`) and there is no engine to do anything
+after a step; `resistance` is the resistance's step, the touch of a mark and what it leads to; `scenery` is the shades
+and fronts laid out ahead of the picture, a piece at a time; `cues` is the rims' choice and the badges' measuring, and
+what lands on her is reckoned as the list is made (`draw`); `render` is laying the list out for the card and handing it
+over. A picture is kept while she walks, in the morning and in the opening shot, and under no screen.
+
 **A slow frame is one that ran into the next refresh: longer than one and a half display
 budgets.** On a display that waits for the refresh a frame lasts one budget or two, so the half
 budget of slack keeps ordinary jitter out while catching every frame that missed. The budget is
@@ -1160,8 +1211,9 @@ plans the saved day, and the file does not say so.
 A start that builds no city (an escape resumed in its building) shows the second figure alone. The
 figures are the first start's of a page: a reload of the game's scene reads no clock.
 
-The new game's page has no title yet, so its line stands from the first picture she could walk from until her
-first step, and one who walks at once does not see it.
+The new game's title stands before all pictures of the day are there, and they come behind it. Its second
+figure is the first picture from which nothing is waited for any more, all that can show up on the day being
+there; its line comes with that picture, and one who presses before it does not see it.
 
 The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
 the download (the bytes the page, the engine and the game's file came as, the seconds until the last
@@ -1330,6 +1382,10 @@ The scan skips active captures and existing videos; ended partial sequences with
 eligible too. Pass a burst folder to select one sequence. If there is nothing to convert, the
 command reports that and succeeds.
 
+**A burst of the new game is `tools/game.sh burst FOLDER [seconds]`**, with `--rate` and `--from`. It writes the same files, and
+`burst.json` names beside each picture's `elapsed_seconds` the `step` of the game it shows. The page is stepped and not
+timed (`game/README.md`), so the times are exact and no picture is late.
+
 ## The debug view
 
 A trace and a snapshot both answer "what happened"; this answers "what does the game currently
@@ -1488,6 +1544,31 @@ build has nothing in `project.godot` to reach:
   as a different picture. Built under the same `_debug or _readout_requested` gate as the others,
   off by default, `--layers 7` (or `?layers=7`) starts it on, and the `7` key toggles it in a
   debug build.
+
+**The new game in Rust has one layer more, the day's map, on the `M` key** (`game/crates/frame-figures`):
+the grid over the screen with the main road, the day's routes, what the day placed by its role (a filled
+square for what ends the day, a cross for what costs), what was built over, the calm areas, the closed
+streets, home, the way she has walked and ran since the dawn, and where she is with the way she faces,
+a line of words for each color beside it. It is as large as the screen holds, upright too, and the game
+goes on under it. `M` again takes it away, and so does a tap on the map; in a menu the key does nothing.
+A debug build alone has it, never a release page asked with `?debug=1`. `--layers map` (or `?layers=map`
+on the page, for a phone) starts it on, beside any of the numbers. What does not move is drawn once and
+kept until the day's records or what was placed change; her way is kept a tile apart whether or not the
+map shows.
+
+**What else is its own in the new game's debug view** (`game/crates/the-game/src/debug_view.rs` joins it to the page):
+
+- **Its page opens on what a player sees**, though it is a debug build: the readout comes by its key, by `?debug=1`
+  or by `4` among the layers (`?layers=1,4,map`), and the note stands under `?debug=1` alone.
+- **A key with Control, Alt or Command is the browser's** and turns nothing. Shift alone is how she runs, so a key
+  pressed meanwhile counts.
+- **`P`, `F9` and `B` hand each picture to the browser as a download**: `001-attempt1-asked.png`, and for a burst
+  `burst-<time>-001-frame-0001.png` and on, with `burst-<time>-001-burst.json` once it is over. A browser saves no
+  folder, so what was the folder's name stands before each file's. `tools/clip.sh` reads a folder: put them in one
+  and take that part of the names off.
+- **The page's window reads `unknown`**: the game is told the px its picture is drawn with and no others.
+- **A shadow drawn from a picture is outlined by that picture's box**, a passer-by's too, and a flock has a line for each
+  bird's.
 
 The mapping above is printed once on boot in a debug build. With no `--layers` flag and no
 `--spikes`, a run opens with the readout on and the other six layers off, so an unflagged debug

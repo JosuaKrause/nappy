@@ -1206,7 +1206,11 @@ tools/
   bake-atlases.sh         bake the atlas pages when a source hash moved or a page outlived its
                           group; --check asks, --svg is the custom local SVG build, and every
                           tool that starts the engine (check, test, run, shot, export-web)
-                          calls it first
+                          calls it first; its word BAKER says which of the two bakes below a
+                          plain call takes, and --without-godot takes the second
+  bake-without-godot/     the second bake, a Rust program of our machines' own: the same pages
+                          into build/ for the new game's page, and svg-preview, which draws
+                          tools/svg-preview.sh's renders with the same painter
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
                           with the engine's own rasterizer, cuts a sprite to the part of its
                           canvas that is not empty, and packs it into its page with a
@@ -1216,9 +1220,9 @@ tools/
                           either an error, which is how export-web.sh runs it
   check.sh                import + headless boot, fails on any script error
   test.sh                 the headless suite, sharded; a filter runs one process and says PARTIAL RUN
-  cost-table.sh           regenerate docs/COSTS.md from the real catalogue and Tuning; --check
-                          fails and names what moved, wired into CI
-  cost_table.gd           the survey itself, run headless as a scene (needs the Tuning autoload)
+  cost-table.sh           regenerate docs/COSTS.md from the rows and live events of the game in Rust
+                          (game/crates/rigs, cost_table); --check fails and names what moved, wired
+                          into CI
   lint.sh                 the governed docs, for sentences that go stale on their own
   pycheck.sh              ruff, mypy and the unit tests for the Python here
   check_layers.py         holds src/ to its layers; layer_map.py is the map, as data, and the
@@ -1246,7 +1250,9 @@ tools/
   release.sh              cut a release tag, which publishes its GitHub Release
   release-tags.py         the one reader of version tags, and what a deploy publishes
   root-release.txt        the release the site's root serves
-  assemble-site.py        lay out the Pages site: the named release at the root, main under rc/, a trial's pages under rc/trial/
+  old-game.txt            the tag the old game at /old/ is built from
+  assemble-site.py        lay out the Pages site: the named release at the root, main under rc/, a trial's pages under rc/trial/,
+                          the old game under old/
   codex-hooks.py          adapts Codex's hook payloads to the shared hooks in .claude/hooks/
   test_*.py               the unit tests pycheck.sh runs
 ```

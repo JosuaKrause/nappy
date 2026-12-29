@@ -10,7 +10,7 @@ pub enum PartOf {
     /// The thing itself, traced and in color.
     #[default]
     TheThing,
-    /// Somebody who comes with it and costs her nothing: in color with it, and no glow is his.
+    /// Who comes with it and costs her nothing, or a lamp that flashes on it: in color with it, and no glow is his.
     ItsCompany,
     /// What it stirs up and who stands about it: neither.
     ItsSurroundings,
@@ -253,6 +253,16 @@ impl DrawList {
     pub fn all_are(&mut self, from: usize, of: PartOf) {
         for drawn in &mut self.drawn[from..] {
             drawn.of = of;
+        }
+    }
+
+    /// What of everything written from line `from` on stands among the things of the street lies over them, on
+    /// [`Layer::Warning`], instead. Shadows and whatever else is on another layer stay where they are.
+    pub fn raise_to_the_warning_layer(&mut self, from: usize) {
+        for drawn in &mut self.drawn[from..] {
+            if drawn.layer == Layer::Entities {
+                drawn.layer = Layer::Warning;
+            }
         }
     }
 

@@ -119,10 +119,6 @@ impl RunFlow {
         self.mode
     }
 
-    pub fn plays_an_authored_scene(&self) -> bool {
-        self.plays_a_scene
-    }
-
     /// Whether a won last day hands the run over to the escape.
     pub fn escape_follows(&self) -> bool {
         !self.plays_a_scene

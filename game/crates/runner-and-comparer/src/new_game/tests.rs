@@ -19,14 +19,7 @@ fn a_flag_nobody_reads_is_refused_by_its_name() {
     assert_eq!((config.nerves_override(), config.tasks_override()), (2, 4));
     assert_eq!(config.meters_override(), Vec2::new(60.0, 10.0));
     assert!(query.starts_with("seed=7&day=9&hard&"));
-    for unread in [
-        "force",
-        "spawn",
-        "pelican",
-        "chargers",
-        "skip",
-        "start-escape",
-    ] {
+    for unread in ["force", "spawn", "pelican", "chargers", "skip"] {
         let why = settings_of(&format!("--seed 7 --{unread} word --day 2")).err();
         let why = why.unwrap_or_else(|| panic!("--{unread} is let pass"));
         assert!(why.contains(&format!("--{unread}")), "{why}");
@@ -34,6 +27,16 @@ fn a_flag_nobody_reads_is_refused_by_its_name() {
     let two = settings_of("--spikes --seed 7 --force cat 2").err();
     let two = two.expect("neither is read");
     assert!(two.contains("--spikes, --force"), "{two}");
+}
+
+/// The last night is asked for with the part she begins in, or without.
+#[test]
+fn a_walk_of_the_escape_begins_where_its_head_says() {
+    for (said, part) in [("--start-escape", ""), ("--start-escape city", "city")] {
+        let (config, _) = settings_of(&format!("--seed 7 {said} --route tunnel")).expect("read");
+        assert!(config.starts_in_the_escape());
+        assert_eq!(config.start_escape_at(), part);
+    }
 }
 
 /// A value that says nothing is ignored where a person plays, and the walk was then another.
@@ -54,68 +57,4 @@ fn an_order_is_told_by_its_line_and_its_numbers() {
     let said = [U8(12), F64(2.0), F64(0.35), F64(1.0), F64(0.0)];
     assert_eq!(an_order(&up), said);
     assert_eq!(bits(&[true, false, true]), U8(5));
-}
-
-/// Places are the engine's bytes, the lowest first: read the other way round everybody would stand at nought.
-#[test]
-fn what_was_sent_is_read_by_its_bits() {
-    let at = Vec2::new(1.5, -2.0);
-    let (bits, right) = ("0000c03f000000c0", "0000803f00000000");
-    let text = format!(
-        "0\tdraws\t624.0\t{bits}\n0\tspawns\tneighbor\t{bits}{right}{bits}{right}\n0\tgoes in\t0\t\n7\tretires\t1\t\n"
-    );
-    let sent = [
-        (0, Sent::Draws { at, reach: 624.0 }),
-        (
-            0,
-            Sent::Spawns {
-                row: "neighbor".to_owned(),
-                at,
-                facing: Vec2::RIGHT,
-                way: vec![at, Vec2::RIGHT],
-            },
-        ),
-        (0, Sent::GoesIn(0)),
-        (7, Sent::Retires(1)),
-    ];
-    assert_eq!(sent_of(&text), Some(sent.to_vec()));
-    for wrong in [
-        "0\tdraws\t624.0",
-        "0\tspawns\trow\t00",
-        "0\tdances\t0\t",
-        "x\tgoes in\t0\t",
-    ] {
-        assert_eq!(sent_of(wrong), None, "{wrong}");
-    }
-}
-
-/// The new game sends the neighbor who leaves for work itself, on the mornings before he waits at a task. Sent twice, two of
-/// him would go to the station; and who is named by his number is another without him.
-#[test]
-fn the_neighbor_who_leaves_for_work_is_not_sent_again() {
-    let draws = || Sent::Draws {
-        at: Vec2::ZERO,
-        reach: 9.0,
-    };
-    let spawns = |row: &str| Sent::Spawns {
-        row: row.to_owned(),
-        at: Vec2::ZERO,
-        facing: Vec2::RIGHT,
-        way: Vec::new(),
-    };
-    let sent = vec![
-        (0, draws()),
-        (0, spawns("neighbor")),
-        (0, Sent::GoesIn(0)),
-        (0, draws()),
-        (0, spawns("alley_robbery")),
-        (1, Sent::Retires(1)),
-    ];
-    let of_the_task = [
-        (0, draws()),
-        (0, spawns("alley_robbery")),
-        (1, Sent::Retires(0)),
-    ];
-    assert_eq!(of_the_tasks(sent.clone(), 9), of_the_task);
-    assert_eq!(of_the_tasks(sent.clone(), 10), sent);
 }

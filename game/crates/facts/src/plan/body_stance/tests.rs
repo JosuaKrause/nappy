@@ -1111,3 +1111,34 @@ fn a_disc_is_itself_and_a_longer_shape_a_row_of_discs_nobody_fits_between() {
         [-12.0, -4.0, 4.0, 12.0].map(|along| (Vec2::new(along, 0.0), each))
     );
 }
+
+/// Wherever the day still offers a van's tile with her put down beside it, her body is off the ground the van covers:
+/// the clearance round where she steps out is longer than the van reaches from its tile (the old
+/// `tests/test_events_start_clearance.gd`).
+#[test]
+fn a_parked_vans_clearance_keeps_her_own_body_off_it_on_every_side() {
+    for lattice in spanning_lattices() {
+        let van = rows_on(&lattice).by_id("delivery_van").expect("a row");
+        let clear = rows::event_rules::clearance_around_her(&van);
+        for across in [false, true] {
+            let street = Street::of(&lattice, across);
+            for high in [false, true] {
+                let at = street
+                    .map
+                    .tile_to_world(street.tile(curb_lane(&lattice, across, high)));
+                let plan = EventPlan::new(&van, at, &[]);
+                let solid = BodyStance::of_plan(&street.map, &plan).parked_ground();
+                for step in 0..64 {
+                    let turn = f64::from(step) / 64.0 * std::f64::consts::TAU;
+                    let toward = Vec2::from_angle(turn);
+                    let spot = at + toward * (clear + 0.5);
+                    let off = spot.distance_to(spot.clamp(solid.position, solid.end()));
+                    assert!(
+                        off >= tuning::PLAYER_BODY_RADIUS,
+                        "across {across}, high {high}: {off} px off the van"
+                    );
+                }
+            }
+        }
+    }
+}
