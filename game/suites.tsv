@@ -1,3 +1,4 @@
+# What became of each test suite of the game made with Godot. The suites and every path under src/ or tests/ are those at the tag last-godot.
 suite	lines	checks	part	also	becomes	why
 test_acts.gd	34	7	rows	-	carried over	The catalogue's rows come in only in their acts, and the protest swells over its life. Carried: `rows/tests/catalogue_rules.rs`.
 test_archway_tint_end.gd	156	12	routes	city-dressing,facts	carried over	The yellow curb to a courtyard ends at the far side of its archway on a street no other route runs on. Carried: `facts/src/ways/route_tree/tests.rs`.

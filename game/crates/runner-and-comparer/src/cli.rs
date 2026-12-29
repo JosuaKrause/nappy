@@ -29,10 +29,10 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
   play WALK OUT        Plays the walk of a recording again and writes OUT, which may not be there yet.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
-    --log FILE         Writes the lines of the run's log to FILE, as record.sh --log writes the old game's.
+    --log FILE         Writes the lines of the run's log to FILE, as they stand beside a recording.
     --plans FILE       Writes all that is planned and shut anywhere in the city to FILE, as the walk begins and as it ends,
-                       in the form of record.sh's WALK.plans.txt.
-    --run-left FILE    Writes the run the walk leaves to FILE, in the form of a save, as record.sh writes WALK.run.json.
+                       in the form of a recording's WALK.plans.txt.
+    --run-left FILE    Writes the run the walk leaves to FILE, in the form of a save, as a recording's WALK.run.json.
   logs OLD NEW         Compares two logs of one walk, line by line, without the kinds of line one game alone writes.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
   answers              Prints the table of the questions that are written down, as game/recordings/steps/answers.tsv has

@@ -117,20 +117,13 @@ BATCH_SECONDS=2
 #
 # Only files an edit tool can write have a row. A PNG, a recording or a sound file is written by
 # a tool or copied in, which this hook never sees, so the tools that write them name their skill
-# themselves (tools/reference.sh, tools/synthesize-sfx.py, tools/shot.sh).
+# themselves (tools/reference.sh, tools/synthesize-sfx.py, `tools/game.sh shot`).
 # rules-table-begin
 rows=(
-	"src/events/** => events"
-	"src/city/** src/routes/** => city"
-	"src/crowd/** src/city/traffic_signals.gd src/city/traffic_light.gd src/ground_shape.gd => crowd-traffic"
-	"src/ui/** src/player/hints/** sprites.gd palette.gd src/events/simulation/views/event_look.gd src/events/simulation/views/event_pictures.gd src/crowd/crowd_agent.gd src/player/stroller.gd src/events/simulation/warning_board.gd src/world/drawn_view.gd => cues"
-	"src/telemetry/** src/autoload/telemetry.gd => telemetry"
-	"src/autoload/tuning.gd src/events/data/event_catalogue.gd src/events/model/event_scheduler.gd src/crowd/crowd_lanes.gd src/player/baby.gd src/city/city.gd src/field.gd src/events/model/dawn_phases/ruled_roadblock_ground.gd src/events/model/ruled_location_ground.gd src/events/model/dawn_phases/dawn_masts.gd src/events/model/dawn_phases/dawn_spoilers.gd src/events/data/placement_density.gd src/events/model/unit_fills.gd => balance"
 	"tools/*.py pyproject.toml uv.lock .python-version => python-tooling"
 	"tools/synthesize-sfx.py tools/sound-lab.sh tools/sound-lab/passes.json => sound-effects"
 	"tools/reference.sh tools/reference.py docs/reference/** docs/style-references/** => reference-photos"
-	"tools/** src/dev/dev_flags.gd src/dev/auto_screenshot.gd => cli-tools"
-	"tests/** => verify writing-tests"
+	"tools/** => cli-tools"
 	"docs/playtests/*.md docs/TODO.md docs/todo/** docs/review/** => playtest-feedback"
 	"art/illustrated/** => illustrated-png"
 	"assets/atlases/membership.json => svg-art illustrated-png"
@@ -138,8 +131,6 @@ rows=(
 	"docs/evidence/** => verify session-captures"
 	".github/workflows/** => verify"
 	".claude/settings.json docs/decisions/** => committing"
-	"*.gd *.tscn *.gdshader project.godot => godot"
-	"src/**/*.gd => designing-classes"
 	"*.svg => svg-art"
 	"game/**/*.rs game/**/*.toml => rust"
 	"game/crates/an-event/** game/crates/the-event-manager/** game/crates/dawn-draws/** game/crates/dawn-phases/** game/crates/street-judge/** game/crates/picture-tables/** game/crates/event-looks/** game/crates/rows/** game/crates/facts/** game/crates/ports/** => events"
@@ -151,29 +142,11 @@ rows=(
 	"game/crates/rows/** game/crates/rigs/** game/crates/runner-and-comparer/** => cli-tools"
 	"game/crates/*/tests/** game/crates/*/tests.rs => writing-tests"
 	"game/**/*.rs => designing-classes"
-	"src/** tests/** game/** => orchestrating"
+	"game/** => orchestrating"
 	"tool:Agent tool:Task => orchestrating"
 )
 # rules-table-end
 # Why a row is there, where its paths do not say it:
-# - src/routes/ holds StreetNetwork, ClosurePlanner, RouteTree, SealPlanner and RegionPlanner,
-#   which the city skill's description names.
-# - TrafficSignals and TrafficLight sit under src/city/ and GroundShape at the top of src/; the
-#   crowd-traffic skill's description names TrafficSignals, and GroundShape.tiles_under() is the
-#   crowd's footprint rule.
-# - The first four files named after palette.gd draw the cues: the mark and its color, the car's
-#   caret, the exclamation mark over the stroller, and the warning board that raises it. The fifth,
-#   drawn_view.gd, in src/world/ since it draws nothing, is the box every off-screen redraw gate
-#   asks, which the cues skill's redraw-gate rules are about.
-# - The six files named after tuning.gd hold the numbers the balance skill's description names
-#   outside Tuning: the catalogue's caps and weights, the role-by-view weights, the crowd's
-#   busyness, the baby's excitement, the city's decay multipliers and the field's falloff.
-# - The four files named after field.gd are the dawn phases and the ruled ground, which hold the
-#   roadblocks' close-by distance, the mouse's two numbers (how near a sack pile it prefers to
-#   stand, and how many extra copies of such a spot it draws from), the curfew day and the park
-#   spoilers' numbers.
-# - placement_density.gd is the declared table of the event density, and unit_fills.gd turns it
-#   into the bags' fills, the numbers the balance skill's "Change the event density" sets.
 # - assets/atlases/membership.json is the text file both kinds of artwork are registered in.
 # - docs/evidence/ holds experiment evidence (verify: its method, provenance and retention) and
 #   captures (session-captures: where a frame is kept and what it may be said to prove).
@@ -184,22 +157,22 @@ rows=(
 #   (CLAUDE.md does: its cases in tools/test_rules_hooks.sh, and this table kept in step with
 #   CLAUDE.md's), and a row that names a skill which does not cover its path costs a read and
 #   delivers no rule.
-# - A crate of game/, the game in Rust, brings the skills that the old files it answers for bring, by the
-#   whole crate, since its files have names of their own. Left out, where a read costs more than it
-#   tells: cues for frame-figures, and for the contracts what three of their old files or fewer brought
-#   (cues for base, rows and ports; events and crowd-traffic for base; city for ports). A Rust
-#   module's tests bring writing-tests and not verify, since the rust skill has their one command.
+# - A crate of game/ brings the skills whose rules cover what it holds, by the whole crate, since a
+#   file's name says little of the rules it stands under. Left out, where a read costs more than it
+#   tells: cues for frame-figures, and for the contracts, where they hold little of an area, cues
+#   for base, rows and ports, events and crowd-traffic for base, and city for ports.
 #   tools/test_rules_hooks.sh fails a row that names a crate which is not there.
-# - A Rust module's tests stand in a tests.rs of their own (the rust skill), so that a path tells
-#   them from the code.
-# - The orchestrating row for src/, tests/ and game/ is a backstop for a session that started without
+# - A Rust module's tests bring writing-tests and not verify, since the rust skill has their one
+#   command. They stand in a tests.rs of their own (the rust skill), so that a path tells them
+#   from the code.
+# - The orchestrating row for game/ is a backstop for a session that started without
 #   session-rules.sh, which names that skill at the start and writes the same marker. It is the
 #   orchestrating session's skill, so that row never applies to a sub-agent (an `agent_id` in the
 #   payload); a sub-agent that itself spawns one is named it by the tool row.
 
 # The subject the rows are matched against: the tool, for a spawn, or the file's path inside its
 # checkout. Only a path under the computed repo root qualifies, so a same-named directory
-# elsewhere on disk -- /tmp/elsewhere/src/events/x.gd -- gets none of this project's rules; an
+# elsewhere on disk -- /tmp/elsewhere/game/crates/crowd/x.rs -- gets none of this project's rules; an
 # agent's worktree sits under the root, at .claude/worktrees/<name>/, and its files are governed
 # like the main checkout's.
 #

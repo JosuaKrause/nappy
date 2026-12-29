@@ -64,15 +64,14 @@ matters least for what nobody sees (inbox #2389 in jolly-otter).
 
 ---
 
-## The game moves to Rust, and the old one stands still
+## The game is the one in Rust, refined at `/rc/`, and the old one stands still
 
-**The whole game is written again in Rust, in `game/`, beside the Godot game that ships from `src/`**
-(inbox #2897 in calm-ibis). Until the new one takes its place, **nothing new comes into how the old one
-plays**. What is still changed there is a pull request that was nearly ready when the player decided, a
-bad fault, and what the move itself needs and that changes nothing in play; models, pictures, sounds to
-listen to and plans go on. Every other change to how the game plays is filed for the game in Rust, and
-the other open pull requests wait for it. **orchestrating**, "The move to Rust", has the rest; **rust** has
-the rules of the new code.
+**The game is the one in Rust, in `game/`, whole, and `/rc/` plays it.** It is refined there by the queue, and it is
+released when the player says that it is ready (inbox #3106 in breezy-llama): no release is prepared,
+and nobody asks them for one. **The old game, made with Godot, gets nothing new any more, and its code
+is out of the repository** (inbox #3109 in breezy-llama), kept at the tag `last-godot`. It plays on at `/old/`, and at the front address,
+as its release v0.29.2, until the new one is released. **orchestrating**, "The game in Rust and the old one", has
+the rest; **rust** has the rules of the code.
 
 ---
 
@@ -93,17 +92,10 @@ matters is the moment somebody is about to touch the file.
 
 | Path | Rules that arrive |
 |---|---|
-| `src/events/**` | **events** |
-| `src/city/**`, `src/routes/**` | **city** |
-| `src/crowd/**`, `src/city/traffic_signals.gd`, `src/city/traffic_light.gd`, `src/ground_shape.gd` | **crowd-traffic** |
-| `src/ui/**`, `src/player/hints/**`, `sprites.gd`, `palette.gd`, `src/events/simulation/views/event_look.gd`, `src/events/simulation/views/event_pictures.gd`, `src/crowd/crowd_agent.gd`, `src/player/stroller.gd`, `src/events/simulation/warning_board.gd`, `src/world/drawn_view.gd` | **cues** |
-| `src/telemetry/**`, `src/autoload/telemetry.gd` | **telemetry** |
-| `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `src/events/model/event_scheduler.gd`, `src/crowd/crowd_lanes.gd`, `src/player/baby.gd`, `src/city/city.gd`, `src/field.gd`, `src/events/model/dawn_phases/ruled_roadblock_ground.gd`, `src/events/model/ruled_location_ground.gd`, `src/events/model/dawn_phases/dawn_masts.gd`, `src/events/model/dawn_phases/dawn_spoilers.gd`, `src/events/data/placement_density.gd`, `src/events/model/unit_fills.gd` | **balance** |
 | `tools/*.py`, `pyproject.toml`, `uv.lock`, `.python-version` | **python-tooling** |
 | `tools/synthesize-sfx.py`, `tools/sound-lab.sh`, `tools/sound-lab/passes.json` | **sound-effects** |
 | `tools/reference.sh`, `tools/reference.py`, `docs/reference/**`, `docs/style-references/**` | **reference-photos** |
-| `tools/**`, `src/dev/dev_flags.gd`, `src/dev/auto_screenshot.gd` | **cli-tools** |
-| `tests/**` | **verify**, **writing-tests** |
+| `tools/**` | **cli-tools** |
 | `docs/playtests/*.md`, `docs/TODO.md`, `docs/todo/**`, `docs/review/**` | **playtest-feedback** |
 | `art/illustrated/**` | **illustrated-png** |
 | `assets/atlases/membership.json` | **svg-art**, **illustrated-png** |
@@ -111,8 +103,6 @@ matters is the moment somebody is about to touch the file.
 | `docs/evidence/**` | **verify**, **session-captures** |
 | `.github/workflows/**` | **verify** |
 | `.claude/settings.json`, `docs/decisions/**` | **committing** |
-| any `*.gd`, `*.tscn` or `*.gdshader`, `project.godot` | **godot** |
-| `src/**/*.gd` | **designing-classes** |
 | any `*.svg` | **svg-art** |
 | `game/**/*.rs`, `game/**/*.toml` | **rust** |
 | `game/crates/an-event/**`, `game/crates/the-event-manager/**`, `game/crates/dawn-draws/**`, `game/crates/dawn-phases/**`, `game/crates/street-judge/**`, `game/crates/picture-tables/**`, `game/crates/event-looks/**`, `game/crates/rows/**`, `game/crates/facts/**`, `game/crates/ports/**` | **events** |
@@ -124,7 +114,7 @@ matters is the moment somebody is about to touch the file.
 | `game/crates/rows/**`, `game/crates/rigs/**`, `game/crates/runner-and-comparer/**` | **cli-tools** |
 | `game/crates/*/tests/**`, `game/crates/*/tests.rs` | **writing-tests** |
 | `game/**/*.rs` | **designing-classes** |
-| `src/**`, `tests/**`, `game/**`, outside a sub-agent | **orchestrating** |
+| `game/**`, outside a sub-agent | **orchestrating** |
 | spawning a sub-agent (the `Agent`/`Task` tool, not a path) | **orchestrating** |
 
 **And one is named before anything at all.** `.claude/hooks/session-rules.sh` (`SessionStart`) names

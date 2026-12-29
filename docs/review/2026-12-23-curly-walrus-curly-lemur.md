@@ -2,7 +2,7 @@
 
 The basement of the escape is the model you approved, now in the running game: the brick walls, the stair down from the lobby, the puddle, the bricks out of the wall, the three grates in the floor with their steam, and the exit. What you do in it is as before. The lobby above it still has its old drawings.
 
-Play `tools/run.sh --start-escape basement` once or twice at your own pace, from the stair to the exit.
+Play `tools/game.sh serve --open --start-escape basement` once or twice at your own pace, from the stair to the exit.
 
 **Do you see at every grate whether the way is shut?** Wisps come up while a grate warns, the cloud stands from wall to wall while it blows, and once the way is open again it lifts off the floor and thins out.
 

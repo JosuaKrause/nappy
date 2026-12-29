@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # bouncy-gecko — A headless test run drops the engine's frame sleep, if it pays · filed 2026-11-17
+
+**It is about the old game** (how fast the old game's suites run), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Where it comes from.** No words of the player's: the fixer of #1487 (a sent row's route worked out
 as it goes) found it on 2026-11-16, and the filer proposes the entry and its band.

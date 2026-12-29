@@ -3,8 +3,8 @@
 
 use crate::BadgeSeen;
 use crate::testing::{Rig, Routes, Walking, at};
-use base::{BabyState, Cell, CityExit, DayResult, StreetId, Vec2};
-use facts::{ClosureKind, EventId, RoadClosure};
+use base::{BabyState, Cell, CellRect, CityExit, DayResult, StreetId, Vec2};
+use facts::{ClosureKind, EventId, ParkFence, RoadClosure};
 use ports::{Alert, EventNow, EventPhase, Told};
 
 /// An event of the first row for which `wanted` holds, standing at `place` and heard `heard` px off.
@@ -387,6 +387,49 @@ fn a_barrier_is_seen_once() {
     )));
     walk.steps(70);
     assert!(walk.words("closure").is_empty());
+}
+
+/// The fence along one side of a park of 20 by 3 tiles, a strip of the edge.
+fn side_of_a_park(strip: CellRect, outward: Cell) -> RoadClosure {
+    let (from, long) = if outward.y != 0 {
+        (strip.position.x, strip.size.x)
+    } else {
+        (strip.position.y, strip.size.y)
+    };
+    RoadClosure::of_a_park(ParkFence {
+        anchor: Cell::new(1, 1),
+        area: CellRect::new(4, 2, 20, 3),
+        strip,
+        outward,
+        from_along: f64::from(from * 32),
+        to_along: f64::from((from + long) * 32),
+        joined_start: true,
+        joined_end: true,
+    })
+}
+
+#[test]
+fn each_side_of_a_shut_park_is_seen_for_itself() {
+    let mut rig = Rig::new();
+    // The first two begin in the same corner.
+    rig.closures = vec![
+        side_of_a_park(CellRect::new(4, 2, 1, 3), Cell::LEFT),
+        side_of_a_park(CellRect::new(4, 2, 20, 1), Cell::UP),
+        side_of_a_park(CellRect::new(23, 2, 1, 3), Cell::RIGHT),
+    ];
+    let middles: Vec<Vec2> = rig
+        .closures
+        .iter()
+        .map(|side| side.mouth_centers(&rig.map)[0])
+        .collect();
+    let mut walk = Walking::on(rig);
+    for (middle, words) in middles.into_iter().zip(["v(1,1)", "h(1,1)", "v(1,1)"]) {
+        walk.rig.her.place = middle + Vec2::new(0.0, 8.0);
+        walk.steps(2);
+        let lines = walk.words("closure");
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert!(lines[0].starts_with(&format!("saw the park closed on {words} from (")));
+    }
 }
 
 #[test]

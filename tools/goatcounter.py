@@ -13,7 +13,7 @@ Run it through the wrapper, which owns the environment:
     tools/goatcounter.sh --report --by-release
     tools/goatcounter.sh --report --markdown
 
-`VisitCounter` (`src/autoload/visit_counter.gd`) sends one GoatCounter event per moment worth
+`VisitCounter` (`game/crates/saves-and-counts/src/counter.rs`) sends one GoatCounter event per moment worth
 counting, each path starting `nappy-`, to the game's own site, `nappy.goatcounter.com` -- see
 `docs/TELEMETRY.md`, "The page counts visits". This reads them back through GoatCounter's own read
 API (`GET /api/v0/stats/hits`), groups them the way the names are shaped, and prints the result for

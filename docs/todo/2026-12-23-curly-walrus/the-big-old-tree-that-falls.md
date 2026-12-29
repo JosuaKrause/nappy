@@ -6,7 +6,7 @@
 
 **Modelled, and putting it into the game is what is left** (pull request #2762).
 
-**Putting it into the game waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2762 stays open and is brought up to date after the switch.
+**It is put into the game in Rust:** pull request #2762, written for the old one, is brought up to date for it.
 
 **For putting it into the game.** Read off the pictures, in pixels along the street, where a body across the street is 48 today; the README of the evidence folder has the rest.
 - **Tree:** its body follows the roots, the trunk and the crown, 244 at a slant. The standing one needs a pit of 42 by 36 and room for a crown 118 wide away from a door.

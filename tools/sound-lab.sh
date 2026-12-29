@@ -10,8 +10,8 @@
 # The player, 2026-09-26: "its findings are useful but I'm a bit irritated by having to download
 # an index.html each time. is there a better way to approach this?" -- on a local command that
 # builds and serves the listening page: "yeah I'd prefer a local command"; "same as with the
-# trailer / video" (tools/trailer.sh, which renders into gitignored build/ from a committed shot
-# list, tools/trailer/shots.json). This is that shape for sound: tools/sound-lab/passes.json
+# trailer / video", which is rendered into gitignored build/ from a committed shot
+# list, tools/trailer/shots.json. This is that shape for sound: tools/sound-lab/passes.json
 # records the one current pass's seed, extra flags and its own expected hashes -- the smallest
 # committed description that lets this script confirm a rebuild matches -- and this script runs
 # the tracked tools/synthesize-sfx.py directly (no pinned commit: a pass is squashed away with

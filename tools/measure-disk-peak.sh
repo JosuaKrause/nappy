@@ -2,7 +2,7 @@
 # Run one command and report the peak additional disk allocation it made, the measurement
 # tools/lib_disk_headroom.sh's per-job estimates are taken from.
 #
-#   tools/measure-disk-peak.sh --path build/web -- tools/export-web.sh debug
+#   tools/measure-disk-peak.sh --path game/target/page -- tools/game.sh page
 #
 # **Allocated, not exclusive.** `du -sk` counts the blocks each named path holds, which on APFS
 # includes copy-on-write clones that share blocks with other files, so the peak it reports is an
@@ -32,7 +32,7 @@ largest drop in the volume's available space. Exits with COMMAND's own status.
 Nothing is written except FILE. Sizes are allocated blocks, which can count shared clone blocks,
 so the figure is an upper bound on what the job takes from the volume.
 
-  tools/measure-disk-peak.sh --path build/web -- tools/export-web.sh debug
+  tools/measure-disk-peak.sh --path game/target/page -- tools/game.sh page
 EOF
 }
 

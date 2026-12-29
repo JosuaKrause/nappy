@@ -4063,10 +4063,10 @@ does about it; none says a timing or a pattern (bursts, intervals, when it stops
 decided): a thing to avoid is the hint `walk_wide`, its sign a red rim, *keep off*, and alone in its cloud (a thing to
 cross for has the straight arrow across its street beside it). **No thought says that a thing is harmless** (inbox #2587 in tiny-pelican: that is the opposite of
 what a thought is to teach): a food cart she can squeeze past and a van that leaves her a lane raise none. **Its row says which sign it has**
-(`ThoughtSpec::shown_by()`), one for each kind of noise and not for each thing, so that a sign is learned
-once: the dog, for every dog (inbox #3062 in amber-hedgehog), and never the man who holds its lead; the shouting man, for the seller of the market stall
-and the robber of the chase too; the head with ear defenders, for the guests at the cafe tables and the protest; the two
-children; the loudspeaker, for the mast, the leaf blower and the steam pipe; the notes; the birds; and the crash.
+(`ThoughtSpec::shown_by()`), one for each kind of thing and not for each thing, so that a sign is learned
+once: the dog, for every dog (inbox #3062 in amber-hedgehog), and never the man who holds its lead; the shouting man, for the seller of the market stall,
+the robber of the chase and the protest too; the knife and fork, for a restaurant's tables; the head with ear defenders, for the man with
+the leaf blower and nothing else; the two children; the loudspeaker, for the mast and the steam pipe; the notes; the birds; and the crash.
 **A loud van has no sign yet** (the ice cream van, the night raid's van): the player has not chosen one, so its cloud is the
 small one with the van as the street draws it, beside three amber sound lines or a small blue arrow. The cyclist's sign is
 chosen and drawn, and no thought raises it.

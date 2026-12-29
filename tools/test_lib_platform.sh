@@ -7,17 +7,14 @@
 # What it asserts, on any host (CI's ubuntu runner and a Mac alike), by faking the platform with
 # a stub uname, NAPPY_PLATFORM and stub commands on PATH that record the arguments they get:
 #   - platform_name follows uname, NAPPY_PLATFORM wins, and an unknown host is answered as Linux
-#   - the Godot binary: the environment's GODOT wins over machine.env, which wins over the
-#     platform's default; macOS's default is the application bundle; Linux's is godot, godot4 or
-#     Godot on PATH, then ~/.local/bin, then the bare word; machine.env is parsed in each form it
-#     documents and never sourced; a key it does not read is refused
+#   - machine.env is parsed in each form it documents and never sourced; a key the layer does not
+#     read is refused
 #   - in-place sed, a file's size and modification time, and the memory figures ask each platform
 #     for its own commands (the argument lists are asserted), and the host's own branch is also
 #     run for real
 #   - tools/machine-figures.sh prints the five figures for each platform and refuses what it does
 #     not understand
-#   - no tool outside the layer names macOS's Godot path, calls BSD's stat or sed -i, or branches
-#     on Darwin itself
+#   - no tool outside the layer calls BSD's stat or sed -i, or branches on Darwin itself
 #
 # Needs nothing but bash and the scripts under test. Bash 3.2-safe, like the rest of tools/.
 set -uo pipefail
@@ -29,7 +26,7 @@ usage() {
     cat <<'EOF'
 usage: tools/test_lib_platform.sh [--help|-h]
 
-Exercises tools/lib_platform.sh (the platform layer: Godot, in-place sed, stat, memory, disk) for
+Exercises tools/lib_platform.sh (the platform layer: machine.env, in-place sed, stat, memory, disk) for
 macOS and for Linux with stub commands, and tools/machine-figures.sh. Takes no arguments besides
 --help/-h.
 
@@ -52,7 +49,7 @@ done
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# The host's own PATH after the stubs, minus any godot a developer has installed.
+# The host's own PATH after the stubs.
 base_path="/usr/bin:/bin:/usr/sbin:/sbin"
 checks=0
 failures=0
@@ -95,35 +92,23 @@ same "platform_name answers an unknown host as Linux" linux "$(lay PATH="$work/u
 same "NAPPY_PLATFORM=darwin wins over uname" darwin "$(lay PATH="$work/uname-Linux:$base_path" NAPPY_PLATFORM=darwin -- platform_name)"
 same "NAPPY_PLATFORM=linux wins over uname" linux "$(lay PATH="$work/uname-Darwin:$base_path" NAPPY_PLATFORM=linux -- platform_name)"
 
-# --- the Godot binary -----------------------------------------------------------------------------
-no_env="$work/no-machine.env"
-mac_godot="/Applications/Godot.app/Contents/MacOS/Godot"
-same "macOS's default is the application bundle" "$mac_godot" \
-    "$(lay NAPPY_PLATFORM=darwin NAPPY_MACHINE_ENV="$no_env" GODOT= -- platform_godot)"
-same "GODOT in the environment wins" /env/godot \
-    "$(lay NAPPY_PLATFORM=darwin NAPPY_MACHINE_ENV="$no_env" GODOT=/env/godot -- platform_godot)"
-
+# --- machine.env ---------------------------------------------------------------------------------
 env_file="$work/machine.env"
-godot_from_file() {
+from_file() {
     printf '%s\n' "$1" > "$env_file"
-    lay NAPPY_PLATFORM=darwin NAPPY_MACHINE_ENV="$env_file" GODOT= HOME=/home/someone -- platform_godot
+    lay NAPPY_MACHINE_ENV="$env_file" HOME=/home/someone -- platform_machine_setting LD_LIBRARY_PATH
 }
-same "machine.env: a bare value" /m/godot "$(godot_from_file 'GODOT=/m/godot')"
-same "machine.env: export and double quotes keep a space" "/m/with space/godot" "$(godot_from_file 'export GODOT="/m/with space/godot"')"
-same "machine.env: single quotes" /m/godot "$(godot_from_file "GODOT='/m/godot'")"
-same "machine.env: a leading ~/ is the home" /home/someone/g/Godot "$(godot_from_file 'GODOT=~/g/Godot')"
-same "machine.env: a leading HOME variable is the home" /home/someone/g/Godot "$(godot_from_file 'GODOT=$HOME/g/Godot')"
-same "machine.env: an empty value is no value" "$mac_godot" "$(godot_from_file 'GODOT=')"
-same "machine.env: a comment names nothing" "$mac_godot" "$(godot_from_file '# GODOT=/m/godot')"
-same "machine.env: another key is not read" "$mac_godot" "$(godot_from_file 'OTHER=/m/godot')"
-printf '%s\n' 'GODOT=/first' '# note' 'GODOT=/last' > "$env_file"
-same "machine.env: the last assignment wins" /last \
-    "$(lay NAPPY_PLATFORM=darwin NAPPY_MACHINE_ENV="$env_file" GODOT= -- platform_godot)"
-printf '%s\n' 'GODOT=/from/file' > "$env_file"
-same "machine.env: GODOT in the environment still wins" /env/godot \
-    "$(lay NAPPY_PLATFORM=darwin NAPPY_MACHINE_ENV="$env_file" GODOT=/env/godot -- platform_godot)"
-printf '%s\n' 'GODOT=$(touch '"$work"'/executed)' > "$env_file"
-lay NAPPY_MACHINE_ENV="$env_file" GODOT= -- platform_godot > /dev/null
+same "machine.env: a bare value" /m/lib "$(from_file 'LD_LIBRARY_PATH=/m/lib')"
+same "machine.env: export and double quotes keep a space" "/m/with space/lib" "$(from_file 'export LD_LIBRARY_PATH="/m/with space/lib"')"
+same "machine.env: single quotes" /m/lib "$(from_file "LD_LIBRARY_PATH='/m/lib'")"
+same "machine.env: a leading ~/ is the home" /home/someone/g/lib "$(from_file 'LD_LIBRARY_PATH=~/g/lib')"
+same "machine.env: a leading HOME variable is the home" /home/someone/g/lib "$(from_file 'LD_LIBRARY_PATH=$HOME/g/lib')"
+same "machine.env: an empty value is no value" "" "$(from_file 'LD_LIBRARY_PATH=')"
+same "machine.env: a comment names nothing" "" "$(from_file '# LD_LIBRARY_PATH=/m/lib')"
+same "machine.env: another key is not read" "" "$(from_file 'OTHER=/m/lib')"
+same "machine.env: the last assignment wins" /last "$(from_file "$(printf '%s\n' 'LD_LIBRARY_PATH=/first' '# note' 'LD_LIBRARY_PATH=/last')")"
+printf '%s\n' 'LD_LIBRARY_PATH=$(touch '"$work"'/executed)' > "$env_file"
+lay NAPPY_MACHINE_ENV="$env_file" -- platform_machine_setting LD_LIBRARY_PATH > /dev/null
 if [[ ! -e "$work/executed" ]]; then ok "machine.env is parsed, never executed"; else fail "machine.env was executed"; fi
 lay NAPPY_MACHINE_ENV="$env_file" -- platform_machine_setting NOT_A_KEY > /dev/null 2>&1
 same "machine.env: a key the layer does not read is refused (exit 2)" 2 "$?"
@@ -132,19 +117,7 @@ same "the default file is under XDG_CONFIG_HOME" "$work/xdg/nappy/machine.env" \
 same "the default file is under ~/.config without XDG_CONFIG_HOME" "$work/home/.config/nappy/machine.env" \
     "$(lay HOME="$work/home" XDG_CONFIG_HOME= NAPPY_MACHINE_ENV= -- platform_machine_env_file)"
 
-mkdir -p "$work/home-empty" "$work/path-godot" "$work/path-godot4" "$work/home-local/.local/bin"
-printf '#!/bin/sh\n' > "$work/path-godot/godot"; chmod +x "$work/path-godot/godot"
-printf '#!/bin/sh\n' > "$work/path-godot4/godot4"; chmod +x "$work/path-godot4/godot4"
-printf '#!/bin/sh\n' > "$work/home-local/.local/bin/godot"; chmod +x "$work/home-local/.local/bin/godot"
 linux="NAPPY_PLATFORM=linux"
-same "Linux's default is godot on PATH" "$work/path-godot/godot" \
-    "$(lay $linux HOME="$work/home-empty" PATH="$work/path-godot:$base_path" -- platform_godot_default)"
-same "Linux's default is godot4 on PATH" "$work/path-godot4/godot4" \
-    "$(lay $linux HOME="$work/home-empty" PATH="$work/path-godot4:$base_path" -- platform_godot_default)"
-same "Linux's default is ~/.local/bin when PATH has none" "$work/home-local/.local/bin/godot" \
-    "$(lay $linux HOME="$work/home-local" PATH="$base_path" -- platform_godot_default)"
-same "Linux's default is the bare word godot when nothing is found" godot \
-    "$(lay $linux HOME="$work/home-empty" PATH="$base_path" -- platform_godot_default)"
 
 # --- in-place sed, stat -----------------------------------------------------------------------------
 recorder sed-rec sed
@@ -245,8 +218,6 @@ same "machine-figures.sh names a missing swap figure" "swap: unavailable" "$(sed
 # --- nothing outside the layer answers for a platform -----------------------------------------------------
 # The tools/ files that are neither the layer nor a test (a test may name a platform's path as its fixture).
 outside() { ls tools/*.sh tools/*.py | grep -v -e '^tools/lib_platform\.' -e '^tools/test_'; }
-stray="$(outside | xargs grep -nF -e "$mac_godot" || true)"
-same "no tool names macOS's Godot path but the layer" "" "$stray"
 stray="$(outside | xargs grep -nE -e 'stat -f |sed -i ?'"''" || true)"
 same "no tool calls BSD's stat or sed -i itself" "" "$stray"
 stray="$(outside | xargs grep -nE -e '^[[:space:]]*Darwin\)' || true)"

@@ -77,26 +77,17 @@ fn the_pages_own_script_counts_a_trap_only_where_the_game_ran() {
     assert!(before.contains("if (says.dataset.over) return;"));
 }
 
-/// The page's own script is handed the name by the program, since only the program knows whether it is a trial and on
-/// which channel it is published. The candidate's ends as its save does, so that the root never takes its fault.
+/// The page's own script is handed the name by the program, since only the program knows on which channel it is
+/// published. The candidate's ends as its save does, so that the root never takes its fault.
 #[test]
-fn a_fault_is_kept_under_a_name_of_its_trial_and_its_channel() {
-    for (channel, of_a_trial, of_the_game) in [
-        (None, "nappy-rust-trial/fault", "nappy-game/fault"),
-        (
-            Some("release"),
-            "nappy-rust-trial/fault",
-            "nappy-game/fault",
-        ),
-        (
-            Some("rc"),
-            "nappy-rust-trial/fault-rc",
-            "nappy-game/fault-rc",
-        ),
+fn a_fault_is_kept_under_a_name_of_its_channel() {
+    for (channel, name) in [
+        (None, "nappy-game/fault"),
+        (Some("release"), "nappy-game/fault"),
+        (Some("rc"), "nappy-game/fault-rc"),
     ] {
         let build = BuildInfo::handed_in(None, None, channel);
-        assert_eq!(fault_name(true, &build), of_a_trial, "{channel:?}");
-        assert_eq!(fault_name(false, &build), of_the_game, "{channel:?}");
+        assert_eq!(fault_name(&build), name, "{channel:?}");
     }
     let page = include_str!("../../page/index.html");
     assert!(page.contains("localStorage.setItem(window.nappyFaultName, "));

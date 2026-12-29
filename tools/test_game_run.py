@@ -241,6 +241,10 @@ class Words(unittest.TestCase):
         self.assertEqual(set(game_run.ADDRESS_NAMES.values()) - set(flags), set())
         self.assertIn("--block", game_run.value_forms())
 
+    def test_the_readme_says_what_every_flag_does(self) -> None:
+        section = (game_run.ROOT / "README.md").read_text().split("\n## Dev flags\n")[1].split("\n## ")[0]
+        self.assertEqual([flag for flag in game_run.known_flags() if f"`{flag}" not in section], [])
+
 
 class Walk(unittest.TestCase):
     def test_a_word_holds_its_way_for_the_whole_time(self) -> None:

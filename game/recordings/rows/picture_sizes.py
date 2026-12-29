@@ -5,13 +5,13 @@ and beside the sizes the outlines of what stands on a roof.
     python3 game/recordings/rows/picture_sizes.py           # writes it
     python3 game/recordings/rows/picture_sizes.py --check   # says whether it is what it would write
 
-It is run again whenever a picture was added, taken away or changed. It bakes the new game's sheets itself first
-(`tools/bake-atlases.sh --without-godot`, which needs cargo), so that no earlier bake is read in their place:
+It is run again whenever a picture was added, taken away or changed. It bakes the sheets itself first
+(`tools/bake-atlases.sh`, which needs cargo), so that no earlier bake is read in their place:
 
 1. `pictures` comes from that bake's table, build/bake-without-godot/regions.json: for each picture the size it
    was drawn at and the part of that which is on the sheet.
 2. `figures` comes from figure_boxes.json beside this script: the boxes of the figures rendered from a model, which
-   the old game works out from the way they walk. `ask.sh` beside it writes that file anew.
+   `picture_tables::figure_boxes()` works out from the way they walk (README.md beside it says how they get here).
 3. `roof_outlines` comes from the bake's roof_outlines.json, traced from the pictures' pixels.
 """
 
@@ -71,7 +71,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="write nothing, and fail where the file is another")
     asked = parser.parse_args()
-    bake = subprocess.run([str(BAKER), "--without-godot", "--force"], capture_output=True, text=True, check=False)
+    bake = subprocess.run([str(BAKER), "--force"], capture_output=True, text=True, check=False)
     if bake.returncode != 0:
         sys.stderr.write(bake.stdout + bake.stderr)
         print("picture_sizes.py: the sheets could not be baked", file=sys.stderr)

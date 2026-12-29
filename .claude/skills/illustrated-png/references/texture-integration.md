@@ -30,8 +30,8 @@ Do not change draw offsets, camera scale or animation to compensate for a misreg
 Read the verify skill, then run from the folder the player will use:
 
 ```sh
-tools/bake-atlases.sh --without-godot
-tools/bake-atlases.sh --test-without-godot
+tools/bake-atlases.sh
+tools/bake-atlases.sh --test
 tools/game.sh shot <out.webp> 4 --seed 4242 --walk 2s3e
 ./tools/lint.sh
 git diff --check

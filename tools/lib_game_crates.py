@@ -102,7 +102,6 @@ WORKSPACE_KEYS: dict[str, set[str] | None] = {
 }
 # The files that set a tool, by their place under game/; a crate's own Cargo.toml beside them.
 SETTINGS = {
-    ".gdignore",
     ".gitignore",
     "Cargo.toml",
     "clippy.toml",

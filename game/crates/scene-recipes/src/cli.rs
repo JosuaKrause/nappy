@@ -1,6 +1,5 @@
 //! The command `tools/game.sh scenes`: plays the staged scenes to their ends, says which are as they are meant to be and
-//! ends with 1 where one is not. Its words and its exit codes are those of `tools/scene-recipes.sh`, which plays them in
-//! the old game.
+//! ends with 1 where one is not.
 
 use crate::{BuiltWith, Playing, Recipe, ScriptedWalks, Verdict};
 use base::{RunTrace, StreetLattice, words};

@@ -18,7 +18,7 @@ baker_cargo() {
         export PATH="$pinned:$PATH" CARGO_HOME="$tools/cargo"
         unset RUSTC RUSTC_WRAPPER RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTUP_TOOLCHAIN
     elif ! command -v cargo >/dev/null 2>&1; then
-        echo "$tool: the bake without Godot needs cargo (Rust $version), and there is none" >&2
+        echo "$tool: the bake needs cargo (Rust $version), and there is none" >&2
         echo "  under $tools nor on PATH; tools/game.sh installs the pinned one" >&2
         return 127
     fi

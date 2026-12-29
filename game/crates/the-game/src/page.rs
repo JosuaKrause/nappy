@@ -8,7 +8,7 @@ use crate::run_log::RunLog;
 use crate::words::{names_the_readout, run_config_of_the_page};
 use crate::{City, Made, Opens, Play, Plays};
 use base::screen::DESIGN_SIZE;
-use base::{Bucket, BuildInfo, FrameTiming, Rect, RunTrace, THE_NEW_GAME_HAS_TAKEN_OVER, tuning};
+use base::{Bucket, BuildInfo, FrameTiming, Rect, RunTrace, tuning};
 use controls::{Asked, Controls, Glass, Now, ReturnWindow, Side, SoftArrival};
 use facts::RunState;
 use frame_figures::{Counter, Ledger};
@@ -171,28 +171,12 @@ const BUILD: BuildInfo = BuildInfo::handed_in(
     option_env!("NAPPY_CHANNEL"),
 );
 
-/// Whether the program may be built for this channel. **A published page waits for the switch**
-/// ([`THE_NEW_GAME_HAS_TAKEN_OVER`]): it goes on with a run of the old game's, and before the switch it would keep that run
-/// under the trial's names, which the switched page never reads. What was played there would be gone, and the old run would
-/// be back where the old game left it.
-const fn may_be_built(channel: Option<&str>, has_taken_over: bool) -> bool {
-    has_taken_over || channel.is_none()
-}
-
-const _: () = assert!(
-    may_be_built(option_env!("NAPPY_CHANNEL"), THE_NEW_GAME_HAS_TAKEN_OVER),
-    "NAPPY_CHANNEL names a published page, and the new game has not taken the old one's place: set THE_NEW_GAME_HAS_TAKEN_OVER in game/crates/base/src/build_info.rs, or build with no channel"
-);
-
 /// Where a sheet is, relative to the page.
 fn address_of(sheet: &str) -> String {
     format!("sheets/{sheet}.webp")
 }
 
 impl Page {
-    /// Whether this page is a trial of the new game, which chooses the names it keeps things under ([`shell::run`]).
-    pub const IS_A_TRIAL: bool = !THE_NEW_GAME_HAS_TAKEN_OVER;
-
     /// The build this page is, whose channel chooses the name its fault is kept under ([`shell::run`]).
     pub const BUILD: BuildInfo = BUILD;
 
@@ -209,17 +193,16 @@ impl Page {
 
     /// Reads the table and the words of the address.
     fn of(start: &Start) -> (Self, Asks) {
-        Self::standing(start, THE_NEW_GAME_HAS_TAKEN_OVER, BUILD)
+        Self::built_as(start, BUILD)
     }
 
-    /// The same with the switch as `has_taken_over` has it and built as `build` says, so that the page as it will stand
-    /// is played before it does.
-    fn standing(start: &Start, has_taken_over: bool, build: BuildInfo) -> (Self, Asks) {
+    /// The same built as `build` says, so that the tests play the page of every channel.
+    fn built_as(start: &Start, build: BuildInfo) -> (Self, Asks) {
         let [table] = &start.texts[..] else {
             panic!("the page hands over the file it was asked for");
         };
         let made = Made::of(table).unwrap_or_else(|why| panic!("{why}"));
-        let config = run_config_of_the_page(&start.query, &build, has_taken_over);
+        let config = run_config_of_the_page(&start.query, &build);
         let sheets = (0..).map_while(|line| made.sheet(SheetId(line)));
         let files = sheets
             .map(|name| SheetFile {
@@ -232,10 +215,10 @@ impl Page {
         controls.set_mode(controls::from_word(word), controls::side_from_word(word));
         let most_px = controls::dpr_cap(&config);
         let named = build.text();
-        let gate = Gate::of(has_taken_over, &config, &build, true);
+        let gate = Gate::of(&config, &build, true);
         let page = Self {
             front: front_of(&config, &controls, &build),
-            debug: DebugView::new(&config, &named, names_the_readout(&start.query)),
+            debug: DebugView::new(&config, &build, names_the_readout(&start.query)),
             // Who it is comes with the run, in the first picture.
             parent: "mother",
             day_asked: None,
