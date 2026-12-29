@@ -348,3 +348,33 @@ fn no_event_of_the_first_day_reaches_farther_than_is_asked_round_the_park() {
     }
     assert!(most > 100.0, "a van and its shadow alone are as long");
 }
+
+/// **What an event calls in is asked for with it**: the fire engine of a burning building is no event of the day itself, and is
+/// there within seconds of the first look at the fire.
+#[test]
+fn whoever_is_called_in_is_asked_for_with_the_event_that_calls() {
+    let play = play_with(plays(), "day=13&no-events");
+    let rows = &play.city.rows;
+    let mut called = 0;
+    for row in rows.all() {
+        let Some(comes) = rows.by_id(row.calls_in()) else {
+            assert_eq!(row.calls_in(), "", "a row of that name");
+            continue;
+        };
+        let (caller, comes) = (row.look().picture(), comes.look().picture());
+        for (sheet, _) in OF_THE_EVENTS.iter().filter(|(_, of)| of.contains(&comes)) {
+            assert!(is_drawn_for(sheet, &[caller]), "{caller:?} calls {comes:?}");
+            called += 1;
+        }
+    }
+    assert!(called > 0, "a fire calls its engine");
+}
+
+/// The escape's city comes after its building in the same night, and is a walk of its own with pictures of its own to wait for.
+#[test]
+fn the_two_parts_of_the_escape_are_two_walks() {
+    let [building, city] =
+        ["start-escape", "start-escape=city"].map(|query| play_with(plays(), query).which_walk());
+    assert_eq!(building.0, city.0, "no day begins between them");
+    assert_ne!(building, city);
+}
