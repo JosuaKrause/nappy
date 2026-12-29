@@ -18,27 +18,36 @@ still fill up excitement which might still end the day" (inbox #3083 in freckled
   golden-pelican-tiny-llama, the orchestrator's pick), which may be what looks like a push.
 
 **What it takes:**
-- A car sees her when she steps out and not because she could; it then brakes as hard as a car can. Whether that is
-  enough decides whether she is struck.
-- A car that brakes for her honks, each one, and each horn costs her as a horn does.
-- Nothing she does moves a car. Whether it still keeps over from her is judged once it is played; if it goes on reading as
-  a push, it goes.
+- A car brakes late enough that she can be struck when she comes into the street from the side.
+- A car that brakes in time for her honks, and the horn costs her as a horn does.
+- Nothing she does moves a car.
 - She is never struck where she has the right to cross, as today.
+
+**Proposed, not asked for:**
+- How the braking gets later: a car sees her when she steps out and not because she could, and then brakes as hard as a car
+  can. The plainer alternative is a shorter look ahead with the asking as it is.
+- A car that gives way to her at a crosswalk that is hers stays silent, as today. The horn is for a car she steps out in
+  front of without the right.
+- Whether a car still keeps over from her is judged once it is played; if it goes on reading as a push, it goes.
 
 **This changes what plush-lark built** on "cars indefinitely stay at crosswalks because there are always people" (inbox
 #2566 in fluffy-koala): that a car asks whether she could touch it. What the player asked for there, that cars get past a
 crosswalk somebody only stands near, stays.
 
-**Being shut in between standing cars** is no worry of its own, by the player's word above. A place where standing or
-parked cars and a barrier alone shut her in, with nobody driving, is told to the player with its place, and nothing is
-built for it unasked. That every planned day can be won stays held.
+**Being shut in between standing cars:** "If you get stuck between cars that can only happen if you got hit" (inbox #3083 in
+freckled-marmot). **Read as:** cars that brake and stop round her are nothing to build against. What speckled-wombat measures
+before its rule is kept, that no standing car shuts her in with no way out, stays as it is there, and so does that every
+planned day can be won. **Proposed, not asked for:** a place where standing cars and a barrier alone shut her in is told to the
+player with its place.
 
 **To measure first:** out of 100 times she steps out in front of a car, at a walk and at a run, at each distance: how often
 she is struck, honked at, or neither, before and after. Draft #2640's own table has at most 3 of 72 struck.
 
 **On the main road no car stops for her:** "Also cars on the main road don't stop even if they see you" (inbox #3083 in
 freckled-marmot). **Read as** the rule and not a fault: asked which it is, they answered "this is literally what I said" (the
-same playtest). The main road's cars stop for their light alone, as today, and all of the above holds on the other
-streets.
+same playtest). A car that drives along the main road neither stops nor brakes for her, so the late braking and its
+horn are for the other streets. All else here, and speckled-wombat, holds on the main road too: nothing she does moves a car,
+she is not struck where she has the right to cross, a car that turns onto it gives way to her as today, and a standing one
+does not set off into her.
 
 **What is judged:** by the player, by playing.

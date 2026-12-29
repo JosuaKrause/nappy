@@ -7,10 +7,10 @@
 **What it is:** `/rc/` becomes the new game, then `/` with a release. The old save is read once. The documents land that no longer name the old game's files. Then `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own.
 
 **`/rc/` first, and soon**: "I want to switch ASAP" (inbox #3082 in freckled-marmot), of `/rc/`. **Read as:** `/rc/` shows
-the new game as soon as what a player would miss there is in: their run goes on, every new run has a city of its own, and
-a day's pictures are there before they are seen. The front address keeps the old release until the player says otherwise.
-**Proposed, not asked for:** the documents, the deletion of the old game's files and the comparison of pictures follow
-after it. The plainer alternative is everything at once.
+the new game as early as it can. **Proposed, not asked for:** what is in before it is that a run saved there goes on, that every
+new run has a city of its own, and that a day's pictures are there before they are seen; the documents, the deletion of the
+old game's files and the comparison of pictures follow after it. The plainer alternatives are `/rc/` at once without
+those three, or everything together. The front address keeps the old release until the player gives a release their word.
 
 **What the switch turns in the code**, all of it here and nowhere else. Until it does, the new page is a trial: it counts nothing, keeps everything under names of its own and leaves the old game's save alone.
 
