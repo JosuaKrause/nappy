@@ -1,7 +1,7 @@
-//! What the page says while the game is not there yet.
+//! What is still on its way before the game is there, or its next day.
 
-/// **What the start still waits for**, each named as the player would name it. The page shows something at once and says from then on what
-/// it waits for.
+/// **What the start still waits for**, each with a name. The page writes it down for its own checks and shows it under
+/// `?debug=1` alone (`index.html`): a player sees the title come, or the day, and is not told of what comes first.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Loading {
     parts: Vec<Part>,

@@ -430,7 +430,7 @@ pub fn drawn_as(look: event_def::Look) -> Vec<Picture> {
     found
 }
 
-/// The picture that stands for a row drawn as `look` at any size, in a thought or a badge, for a roadblock of
+/// The picture that stands for a row drawn as `look` is known by at any size, for a roadblock of
 /// `force`: the open one is told by a sidewalk's barrier and the closing one by the road's with its sign.
 ///
 /// Where a caller has none of its own: `force` is `Force::Police`.

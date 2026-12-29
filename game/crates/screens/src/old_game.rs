@@ -7,8 +7,9 @@
 //! of help, whose place the engine does not tell.
 //!
 //! **What is no longer the old game's, by the player's word (inbox #3062 in amber-hedgehog)**, and is not compared: the distance under a badge,
-//! which is gone, the yellow sign over it, and the pictograms of the fire truck and the robber. The recorded sheets have none
-//! of these pictures, so that a badge is drawn here without them, and all else of it is held as it was.
+//! which is gone, the yellow sign over it, and what stands in it, a pictogram where the old game has its own picture of the
+//! thing. The recorded sheets have none of the new pictures, so that a badge is drawn here without them, and its place, its
+//! round, its rim and its pointer are held as they were.
 
 use crate::badges::{BadgeModel, Subject};
 use crate::blast::FlashRhythm;
@@ -744,7 +745,7 @@ fn old_game_screens_lay_what_the_new_ones_lay() {
         }
         let mut old = old_items(state);
         if state.screen == "badges" {
-            old.retain(|item| item.kind != "text");
+            old.retain(|item| item.kind != "text" && item.kind != "picture");
         }
         let mut new = joined(new_items(&list, &sheet));
         if state.screen == "title" && state.is("new_game") {

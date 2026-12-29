@@ -1257,6 +1257,14 @@ impl Keeper {
         }
     }
 
+    /// The shot's camera stands for nobody knows how long, so the ground that was held for its way back is let go and the day's
+    /// own cars come in again: its timetable stands with it and brings no other. Nothing while the whole city's are held.
+    pub fn let_new_cars_in(&mut self) {
+        if self.is_a_patch_held {
+            self.let_cars_in();
+        }
+    }
+
     fn end_the_shots_seating(&mut self) {
         self.shot_timetable = None;
         self.shot_draws = None;

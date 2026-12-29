@@ -123,6 +123,19 @@ impl EventDef {
         self.refusal_of_what_it_says()
             .or_else(|| self.refusal_of_how_it_hunts())
             .or_else(|| self.refusal_of_how_it_is_fair())
+            .or_else(|| self.refusal_of_its_badge())
+    }
+
+    /// Her whole notice of what is warned of first is its badge at the screen's edge, and that says what is coming.
+    fn refusal_of_its_badge(&self) -> Option<String> {
+        let has_a_badge =
+            self.warns_before_it_exists() && self.announces_its_coming(tuning::WALK_SPEED);
+        (has_a_badge && self.look().pictogram().is_none()).then(|| {
+            format!(
+                "event '{}' is warned of before it is there and does not say what its badge shows (`LookSpec....announced_as(Pictogram)`)",
+                self.id()
+            )
+        })
     }
 
     fn refusal_of_what_it_says(&self) -> Option<String> {

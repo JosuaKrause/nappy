@@ -96,7 +96,7 @@ fn a_look_drawn_by_hand_has_no_figure() {
 }
 
 #[test]
-fn whoever_a_look_is_badged_as_is_who_it_is_drawn_from_first() {
+fn whoever_a_look_is_known_by_is_who_it_is_drawn_from_first() {
     let figures = [
         ModelledFigure::Policeman,
         ModelledFigure::Robber,
@@ -108,21 +108,21 @@ fn whoever_a_look_is_badged_as_is_who_it_is_drawn_from_first() {
         ModelledFigure::ChargingDog,
     ];
     let sheet = |name: &str| name.rsplit_once('/').map(|(folder, _)| folder.to_owned());
-    let mut badged_as_one = 0;
+    let mut known_by_one = 0;
     for look in LOOKS {
         let silhouette = event_pictures::silhouette_of(look, barrier_kit::Force::Police);
-        let badge = silhouette.first().and_then(|name| sheet(name));
-        // A barrier's badge is the barrier, and who stands at it is asked below.
-        if badge.as_deref() == Some("illustrated/barrier-kit") {
+        let known_by = silhouette.first().and_then(|name| sheet(name));
+        // A barrier is known by the barrier, and who stands at it is asked below.
+        if known_by.as_deref() == Some("illustrated/barrier-kit") {
             continue;
         }
         let as_whom = figures.iter().find(|figure| {
-            badge == sheet(&figure.picture(ports::FigurePose::Walking, 0, 0.0, None))
+            known_by == sheet(&figure.picture(ports::FigurePose::Walking, 0, 0.0, None))
         });
         assert_eq!(modelled(look).first(), as_whom, "{}", look.name());
-        badged_as_one += i32::from(as_whom.is_some());
+        known_by_one += i32::from(as_whom.is_some());
     }
-    assert!(badged_as_one > 10);
+    assert!(known_by_one > 10);
 }
 
 #[test]

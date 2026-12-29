@@ -10,7 +10,7 @@ use base::{
     CitySizes, EventKind, StreetLattice, TileType, VehicleFootprint, crowd_numbers, tuning,
 };
 use rows::event_def::{Pavement, SpawnMode};
-use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, SidewalkStance, TakeSpec};
+use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, Pictogram, SidewalkStance, TakeSpec};
 use std::rc::Rc;
 
 /// What the baby's meter loses a second while she runs, and gains by it: numbers of the part `her`.
@@ -409,6 +409,42 @@ fn whatever_is_made_after_its_warning_comes_in_with_its_telegraph_spent_and_loud
             "{}: {into} of {beat}",
             row.id()
         );
+    }
+}
+
+/// What the badge at the screen's edge shows, as the player chose it for each (inbox #3062 in amber-hedgehog, and #3105): a
+/// pictogram and never the game's own picture, told by its drawing's name, so that a row that names another's pictogram
+/// and a pictogram that points at another's drawing are both caught. Everything that is warned of before it is there has
+/// its line here.
+#[test]
+fn whatever_comes_from_beyond_the_edge_is_announced_by_its_pictogram() {
+    let rows = catalogue();
+    let chosen = [
+        ("fire_truck", "ui/edge_fire_truck"),
+        ("robber_giving_chase", "ui/edge_robber"),
+        ("cyclist", "ui/edge_bicycle"),
+        ("charging_dog", "ui/edge_dog"),
+        ("policeman_giving_chase", "ui/edge_policeman"),
+        ("guardsman_giving_chase", "ui/edge_soldier"),
+        ("van_guard_giving_chase", "ui/edge_soldier"),
+        ("masked_pursuer", "ui/edge_soldier"),
+        ("military_convoy", "ui/edge_army_truck"),
+        ("abduction", "ui/edge_van"),
+        ("finale_explosion", "ui/edge_explosion"),
+    ];
+    let sent = Rc::clone(rows.task_guard_sent());
+    let of_the_table = chosen.map(|(id, drawing)| (row(&rows, id), drawing));
+    for (row, drawing) in of_the_table.into_iter().chain([(sent, "ui/edge_robber")]) {
+        let (id, warned) = (row.id(), row.as_warned());
+        let shown = warned.look().pictogram().map(Pictogram::picture);
+        assert_eq!(shown, Some(drawing), "{id}");
+        assert!(warned.announces_its_coming(tuning::WALK_SPEED), "{id}");
+        assert_eq!(warned.validate(), Vec::<String>::new(), "{id}");
+    }
+    for row in rows.all() {
+        let is_warned_of = row.as_sent_ahead().warns_before_it_exists();
+        let has_a_line = chosen.iter().any(|(id, _)| *id == row.id());
+        assert!(!is_warned_of || has_a_line, "{}", row.id());
     }
 }
 

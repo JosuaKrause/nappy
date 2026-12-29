@@ -143,8 +143,8 @@ color, so there a page by number takes as much as any other. What stands still o
 - **The painter reads the colors** of a picture drawn with `Shine::ByNumber` and the line of its page's colors
   (`game/crates/painter/`). Whoever lays such a picture like any other shows black and white noise, so whoever draws one asks
   `paint::Region::is_by_number` and says that line.
-- **What is shown small is never one of them.** A badge lays every picture as it is on its page and filters it, and so does a
-  thought bubble with what it shows as the street draws it (a loud van), so the water main's badge picture is a small one of
+- **What is shown small is never one of them.** A thought bubble lays what it shows as the street draws it (a loud van) as it is
+  on its page and filters it, so the picture the water main is known by is a small one of
   its own, in its colors (`rows::StreetLoop::icon()`).
 - **The shader reads whole pixels**, whatever filter the sheet has, since a mix of two numbers is the number of some third
   color. So a page by number suits pictures drawn at their own size, and its colors keep the day's light, the dye of what is
@@ -175,16 +175,22 @@ before the day is walked (`game/crates/the-game/src/play/days_sheets.rs`, `game/
 
 - **Before there is a city** it asks for the sheets that are on nearly every picture of a street
   (`FIRST_SHEETS`), the run's own parent with them.
-- **Before the first picture** it waits for what that picture draws. Behind a screen such as the title
-  nothing more is waited for, so that the screen is there soon; a page that opens on the walk itself waits
-  for the whole day.
+- **Before the title** the street behind it is drawn from the first moment there is one, each picture in it as
+  soon as it is here, and people and cars move in it. The title waits for all that street draws, and then its words, its
+  buttons, the version and the page's own links come together. No press is heard before that. A page that opens on the walk itself is dark until the whole day is here.
 - **As a day dawns** it asks for everything that can show up on it: what stands in the street, the crane
   that shuts one among it, the looks of the events the plan has placed and of those that may still come,
   whom the day can bring (`game/crates/the-game/src/comers.rs`), what every day draws, the run's parent
   and, in the escape, the parent carrying the baby and the pages of the building. Behind the title of a day
   that opens on a shot of the park, the park's own go first.
-- **A press into the walk waits for them** (`game/crates/the-game/src/page/wait.rs`), and goes on without
-  them only where nothing has arrived for 20 s. The opening shot waits for the park's alone.
+- **A walk waits for them** (`game/crates/the-game/src/page/wait.rs`), and goes on without
+  them only where nothing has arrived for 20 s. Day 1 waits at the park: its press is answered at once, and the opening
+  shot rests there for longer (docs/MECHANICS.md, "The opening shot"). Every other walk waits in the dark: the screen
+  before it goes with the press, and the picture is black until the day is there, with the pause alone over it where one is
+  opened (`Over`, `game/crates/the-game/src/front.rs`). While another city is made after a restart it is black with nothing on it.
+- **No sign says that something is loading** (inbox #3107 in breezy-llama). What is still on its way, with its count, is shown under
+  `?debug=1` alone. What did not come is said to everybody: *"A picture did not load: what is on it is missing until it
+  comes."*, and of a game that never starts *"The game did not load: tap to try again."*
 - **Every picture names the sheets it draws from**, and the live events are looked over again every few
   pictures. A sheet the day does not need and no picture has named for half a minute is let go of.
 - **A day's sheets are held until the next day asks for its own**, so none that both days need is let go of

@@ -115,7 +115,7 @@ const chrome = spawn(asked.browser, ['--headless=new', '--no-sandbox', '--disabl
 // Each named step keeps its last picture, for a failure.
 const kept = new Map();
 const errors = [];
-let failed = true, step = 'opening the page', ask, send, logText = '';
+let failed = true, step = 'opening the page', ask, send, logText = '', hasStood = false, isADevelopers = false, tooEarly = null;
 const began = Date.now();
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const passed = (what) => console.log(`${((Date.now() - began) / 1000).toFixed(1).padStart(6)} s  ${what}`);
@@ -156,10 +156,22 @@ try {
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
     return result.value;
   };
-  const says = () => ask('document.getElementById("says")?.textContent ?? null');
+  // The page writes down what is still on its way, which this script waits by, and shows it to nobody but a developer
+  // (`?debug=1`). Read together, since it may be done between two questions.
+  const says = async () => {
+    const [text, isComing, isSeen, hasItsLine] = await ask(`(() => {
+      const said = document.getElementById("says"), line = document.getElementById("files");
+      return said ? [said.textContent, "loading" in said.dataset, said.checkVisibility(), line?.checkVisibility()] : [null];
+    })()`);
+    if (isComing && isSeen && !isADevelopers) tooEarly ??= `the player reads what is still on its way: "${text}"`;
+    if (isComing && hasItsLine && !hasStood) tooEarly ??= 'the line under the picture is there before the title';
+    if (text === '') hasStood = true;
+    return text;
+  };
 
   // What a player would see go wrong, looked at in every wait.
   const healthy = () => {
+    if (tooEarly) throw new Error(tooEarly);
     if (errors.length) throw new Error(`the player would meet a fault, the browser says: ${errors[0]}`);
     if (notThere.length) throw new Error(`a picture or a file is missing for the player: the page asks for ${notThere[0]}, which is not there`);
   };
@@ -172,8 +184,8 @@ try {
       await wait(20);
     }
   };
-  // Waits until `probe` answers something, and fails with what the player would see where it does not. A press that begins a
-  // day may wait for the day's pictures: the page says how many are there, and the wait lasts as long as that goes on.
+  // Waits until `probe` answers something, and fails with what the player would see where it does not. A day that begins may
+  // wait for its pictures: the page writes down how many are there, and the wait lasts as long as that goes on.
   const until = async (sentence, probe, atMost = WAIT_MS) => {
     let end = Date.now() + atMost, last = null;
     for (;;) {
@@ -183,7 +195,7 @@ try {
       if (now !== last) [last, end] = [now, Date.now() + atMost];
       const found = now ? null : await probe();
       if (found) return found;
-      if (Date.now() > end) throw new Error(now ? `${sentence}: the player waits and reads "${now}"` : sentence);
+      if (Date.now() > end) throw new Error(now ? `${sentence}: the player waits, and the page is at "${now}"` : sentence);
       await morePictures(1);
     }
   };
@@ -278,6 +290,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: hasTouch });
     await send('Emulation.setTouchEmulationEnabled', { enabled: hasTouch, maxTouchPoints: 5 });
     await send('Page.navigate', { url: `${origin}/${query}` });
+    [hasStood, isADevelopers] = [false, /[?&]debug=1(&|$)/.test(query)];
     const end = Date.now() + START_AT_MOST_MS;
     let last = null, since = Date.now();
     for (;;) {
@@ -286,7 +299,7 @@ try {
       if (now !== last) [last, since] = [now, Date.now()];
       if (now === '' && (await ask('window.nappyPictures ?? 0')) > 0) return;
       if (now && /broke|did not load/.test(now)) throw new Error(`the page does not start for the player, it says: "${now}"`);
-      if (Date.now() - since > WAIT_MS || Date.now() > end) throw new Error(`the page does not start: the player waits and reads "${now}"`);
+      if (Date.now() - since > WAIT_MS || Date.now() > end) throw new Error(`the page does not start: the player waits, and the page is at "${now}"`);
       await wait(50);
     }
   };
@@ -315,10 +328,19 @@ try {
   // **Day 1 opens on a shot of the city, and a press cuts it to her door only while it runs**: once she walks, Escape
   // opens the pause and a tap walks her. So the press that is to cut it is given as soon as the morning stands, with no
   // wait for a picture at rest, which a slow machine may first meet when the shot has ended by itself. `begin` takes the
-  // title to the morning. Where she walks all the same before the press can be given, the day is begun again on a fresh
-  // page, `afresh`.
+  // title to the morning, once all of the day is here, since the shot rests at the park until then. Where she walks all the
+  // same before the press can be given, the day is begun again on a fresh page, `afresh`.
+  //
+  // **That the press cut it is held by the steps of the game** until she walks: about 70 after a cut, and about 480 where the
+  // shot ends by itself. A press given late in the shot only makes this weaker.
+  const MOST_STEPS_AFTER_THE_CUT = 240;
+  const holdTheCut = async (from, how) => {
+    const took = (await steps()) - from;
+    if (took > MOST_STEPS_AFTER_THE_CUT) throw new Error(`${how} does not cut the opening shot: she comes to her door only as it ends by itself, ${took} steps later`);
+  };
   const beginTheShot = async (begin, afresh) => {
     for (let turn = 1; ; turn++) {
+      await theDayIsHere();
       await begin();
       if (!(await saved('figures')).includes('"pictures_apart_ms_while_she_walks_middle"')) return;
       if (turn === 3) throw new Error('the press that cuts the opening shot came too late three times: she walked before it, so what it does in the shot is not tried');
@@ -342,6 +364,11 @@ try {
       throw new Error(`a player on a phone waits for ${inMb(bytes)} before ${what} in the city ${city}, more than the ${inMb(most)} it may be (${bound} in game/crates/the-game/page/try.mjs)`);
     }
   };
+  // From when on a press starts her walk with no more loading: the pictures of the day come while the title stands.
+  const theDayIsHere = () => until('the pictures of the day do not come while the title stands', async () => {
+    const figures = JSON.parse(await saved('figures'));
+    return figures.reached.she_can_walk_ms ? figures : null;
+  });
   const holdTheTitles = async (city) => {
     const log = await saved('log');
     // The released page keeps no log, so nothing there names the run's city.
@@ -358,12 +385,7 @@ try {
   step = 'the start';
   await open(false);
   passed('the page starts and its title stands');
-  // From when on a press starts her walk with no more loading: the pictures of the day come while the title stands.
-  let reached;
-  await until('the pictures of the day do not come while the title stands', async () => {
-    reached = JSON.parse(await saved('figures')).reached;
-    return reached.she_can_walk_ms;
-  });
+  const { reached } = await theDayIsHere();
   await holdTheTitles(CITY);
   await holdTheDownload(CITY, 'she can walk', reached.she_can_walk_ms, MOST_BYTES_UNTIL_SHE_WALKS, 'MOST_BYTES_UNTIL_SHE_WALKS');
 
@@ -384,8 +406,10 @@ try {
   });
   // The morning shows the city before her door. Only from her door is a walk told: the press that cuts to it moves the
   // picture by itself. Escape is a press like any other while the shot runs, and opens no pause.
+  const beforeEscape = await steps();
   await press('Escape');
   await hasCome('the morning stays: Escape does not bring her to her door', 'while_she_walks');
+  await holdTheCut(beforeEscape, 'Escape');
   const atHerDoor = await settled('the day does not come to her door: the picture never comes to rest', 'the-door');
   await theLinks(false, 'at her door');
   passed('a key begins the day');
@@ -424,8 +448,10 @@ try {
     await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
     await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
   }, async () => { title = await openTheTouchTitle(); });
+  const beforeTheTap = await steps();
   await tap(MIDDLE);
   await hasCome('the morning stays: a tap does not bring her to her door', 'while_she_walks');
+  await holdTheCut(beforeTheTap, 'a tap');
   const door = await settled('the day does not come to her door after a tap: the picture never comes to rest', 'the-door-on-a-phone');
   passed('a tap begins the day');
   await tap(WALK_TO);

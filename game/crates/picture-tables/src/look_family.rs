@@ -92,7 +92,7 @@ pub fn look_family(look: Look) -> LookFamily {
         Look::BurningBuilding => LookFamily::Fire,
         Look::CheckpointHut => LookFamily::Checkpoint,
         Look::CheckpointGate => LookFamily::Boom,
-        // A burnt shell is drawn on the building it stands against, and the explosion only in its badge.
+        // A burnt shell is drawn on the building it stands against, and the explosion nowhere: its badge alone shows it.
         Look::None | Look::BurntShell | Look::Explosion => LookFamily::Plain,
     }
 }

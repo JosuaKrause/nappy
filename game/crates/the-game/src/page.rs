@@ -1,7 +1,7 @@
-//! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
+//! What the browser's page calls once a picture: the city is made, its title comes over it, then she walks.
 
 use crate::debug_view::{self, At, DebugView, Took};
-use crate::front::{Front, Laid, Stands, lay_the_picture, paper};
+use crate::front::{Front, Laid, Over, Stands, lay_the_picture, paper};
 use crate::kept_run::{KeptRun, counted};
 use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
 use crate::run_log::RunLog;
@@ -82,11 +82,24 @@ enum Stage {
     Told,
     /// The city stands, and what lies round her is worked out.
     Laying(Box<Play>),
-    /// It is drawn, and the world stands until everything of its first picture is there.
+    /// It is drawn, and nobody presses anything until everything of its first picture is there: behind a title the street
+    /// lives and fills up as its pictures come, and before a walk with no screen it is dark.
     Waiting(Box<Play>),
-    /// It is played. Nothing here waits for a sheet but the press that begins a day, and day 1's opening shot, which the
-    /// press begins at once, at the park.
+    /// It is played. Nothing here waits for a sheet but a day that begins, in the dark, and day 1's opening shot at the park.
     Walked(Box<Play>),
+}
+
+/// How far a picture is the player's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Goes {
+    /// The world stands in the dark, before a walk with no screen.
+    InTheDark,
+    /// The city lives and nobody presses anything: its title is still to come.
+    ByItself,
+    /// Everything is there. The first picture that shows it takes no step and hears no press yet.
+    NotYet,
+    /// The game is played.
+    WithThePlayer,
 }
 
 /// What a city is made anew for.
@@ -133,7 +146,7 @@ pub struct Page {
     goes_without: bool,
     /// The walk begins with no screen before it, so its first picture waits for the whole day.
     has_no_screen: bool,
-    /// A press that begins a walk, kept while the day's pictures are still coming.
+    /// A press that begins a walk, kept while the day's pictures are still coming. It is dark for as long.
     held: Option<Pressed>,
     /// The same of a press that cuts the opening shot to her door.
     cuts: bool,
@@ -390,18 +403,28 @@ impl Page {
         self.front.stands() != Stands::Pause && (self.held.is_some() || self.cuts || self.rests)
     }
 
-    /// Whether a press has to wait that begins a walk, or, `shows_the_park`, the opening shot: the old game never began a
-    /// day whose pictures were not all there.
-    fn has_to_wait(&mut self, shows_the_park: bool, play: &mut Play, lent: &mut Lent<'_>) -> bool {
+    /// Whether a press has to wait that begins a walk: the old game never began a day whose pictures were not all there.
+    fn has_to_wait(&mut self, play: &mut Play, lent: &mut Lent<'_>) -> bool {
         // Pressed before the next day has dawned, it is dawned now, and its pictures are known.
         while play.dawn_behind_the_evening() {}
         self.ask_for_the_day(play, lent);
-        self.day_asked.is_none() || !shows_the_park && !self.has_waited(lent)
+        self.day_asked.is_none() || !self.has_waited(lent)
     }
 
-    /// What the page says of the pictures: how many are here while the player waits, and that one is missing where the day
-    /// is walked without it once it was waited for. That stands until all are here: another that comes in meanwhile begins the
-    /// wait anew and brings nothing of the missing one.
+    /// What lies over the world in the picture that is drawn now, `goes` as it does.
+    fn over(&self, goes: Goes) -> Over {
+        let is_dark = self.held.is_some() || goes == Goes::InTheDark;
+        match goes {
+            _ if self.leads_to.is_some() => Over::OnlyTheDark,
+            _ if is_dark => Over::TheDark,
+            Goes::ByItself => Over::Nothing,
+            Goes::InTheDark | Goes::NotYet | Goes::WithThePlayer => Over::TheScreens,
+        }
+    }
+
+    /// What the page knows of the pictures: how many are here while the player waits, which it shows a developer alone; and
+    /// what it says to everybody, that one is missing where the title or the day came without it once it was waited for. That
+    /// stands until all are here: another that comes in meanwhile begins the wait anew and brings nothing of the missing one.
     fn say_what_is_waited_for(&mut self, lent: &mut Lent<'_>) {
         let (here, of) = lent.sheets.ready();
         let waits = self.waits_now();
@@ -411,7 +434,7 @@ impl Page {
         lent.loading.behind_a_screen(stands != Stands::Nothing);
         let is_walked = stands == Stands::Nothing;
         self.goes_without = here < of && (self.goes_without || is_walked && self.has_waited(lent));
-        let says_so = self.goes_without && is_walked;
+        let says_so = self.goes_without && matches!(stands, Stands::Nothing | Stands::Title);
         *lent.says = says_so.then(|| PICTURE_MISSING.to_owned());
     }
 
@@ -548,14 +571,23 @@ impl Page {
                     // It was made long ago, and whoever looks at the page sees it only now.
                     self.come_to(StartMoment::CityStands, lent);
                 }
-                let is_ready = is_all_here && lent.surface.is_ready();
+                let can_draw = lent.surface.is_ready();
+                lent.loading.say("the card", usize::from(can_draw), 1);
+                let is_ready = is_all_here && can_draw;
                 if is_ready && self.has_no_screen {
                     self.she_can_walk(lent);
                 }
-                self.play_on(&mut play, false, lent);
+                let goes = match self.front.stands() {
+                    _ if is_ready => Goes::NotYet,
+                    Stands::Title => Goes::ByItself,
+                    Stands::Pause | Stands::Summary | Stands::Nothing => Goes::InTheDark,
+                };
+                self.play_on(&mut play, goes, lent);
                 if !is_ready {
                     return Stage::Waiting(play);
                 }
+                // One that failed the page tells of by itself; of one of which nothing came nobody has.
+                self.goes_without = here + lent.sheets.missing() < of;
                 lent.loading.say("the pictures", of, of);
                 lent.figures.reach("the_first_picture_is_whole", *lent.now);
                 self.ask_for_the_day(&mut play, lent);
@@ -574,7 +606,7 @@ impl Page {
                     let sheets = play.sheets_of_the_events();
                     lent.sheets.name(&sheets, *lent.now);
                 }
-                self.play_on(&mut play, true, lent);
+                self.play_on(&mut play, Goes::WithThePlayer, lent);
                 self.say_what_is_waited_for(lent);
                 if let Some(leads_to) = self.leads_to {
                     self.debug.a_run_ends((lent.clock)(), &mut play, lent.page);
@@ -623,26 +655,32 @@ impl Page {
     }
 
     /// The input, the steps that are due, and the picture.
-    fn play_on(&mut self, play: &mut Play, may_step: bool, lent: &mut Lent<'_>) {
+    fn play_on(&mut self, play: &mut Play, goes: Goes, lent: &mut Lent<'_>) {
+        let is_played = goes == Goes::WithThePlayer;
         self.controls.turn(lent.fit.is_turned);
         let from_the_first = (lent.clock)();
         let mut steps_ms = 0.0;
-        if may_step {
+        if is_played {
             self.note_how_far_apart(play, lent);
         }
-        self.hear(play, may_step, lent);
+        self.hear(play, is_played, lent);
         play.cover(&self.controls.now().covered);
-        if may_step {
+        if is_played || goes == Goes::ByItself {
             for _ in 0..lent.turn.steps {
-                // The opening shot rests on the park, and no step passes, until all that its way back shows is here.
+                // The opening shot rests on the park until all that its way back shows is here, and the city lives on.
                 self.rests = play.leaves_the_park_in(1.0 / STEPS_A_SECOND)
                     && (self.day_asked.is_none() || !self.has_waited(lent));
-                if self.front.stands() == Stands::Pause || self.rests {
+                if self.front.stands() == Stands::Pause {
                     play.stand_still();
                     break;
                 }
+                if self.rests {
+                    play.rest_at_the_park_for_a_step();
+                }
                 let keys = self.controls.her_keys(play.config().ground_rule());
-                if keys.way != base::Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
+                // Before the title nobody can ask for play yet.
+                let is_asked_for = is_played && keys.way != base::Vec2::ZERO;
+                if is_asked_for && self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
                 }
                 let from = (lent.clock)();
@@ -674,7 +712,7 @@ impl Page {
             if self.front.stands() != Stands::Pause
                 && let Some(mut asked) = self.held.take()
             {
-                // The title goes on taking presses, on its box too.
+                // The title's box is read as the run begins.
                 if let Pressed::Begin { is_hard, .. } = &mut asked {
                     *is_hard = self.front.asks_for_hard_mode();
                 }
@@ -717,7 +755,7 @@ impl Page {
         timing.leave(before);
         let stands = self.front.stands();
         self.debug.follow_the_screens(stands, play);
-        if may_step {
+        if is_played {
             self.debug
                 .see_the_picture(lent.turn.seconds, play, *lent.fit);
             self.debug
@@ -729,6 +767,7 @@ impl Page {
             between: lent.turn.into,
             share: self.arrival.share(),
             fit: *lent.fit,
+            over: self.over(goes),
         };
         let screens = (&mut self.front, &self.controls, Some(&mut self.debug));
         let list = lay_the_picture(play, screens, laid, &self.made, &mut self.over);
@@ -759,7 +798,7 @@ impl Page {
             },
             lent.clock,
         );
-        if may_step {
+        if is_played {
             let now = (lent.clock)();
             lent.figures.note("a_picture_ms", now - from);
             let took = Took {
@@ -898,8 +937,11 @@ impl Page {
                 } else if is_down {
                     play.press();
                 }
-            } else if let Some(asked) = self.front.input(input, *lent.fit, &self.made) {
-                self.carry_out(asked, play, lent);
+            } else if self.held.is_none() || self.front.stands() == Stands::Pause {
+                // In the dark no screen is there to be pressed.
+                if let Some(asked) = self.front.input(input, *lent.fit, &self.made) {
+                    self.carry_out(asked, play, lent);
+                }
             }
         }
     }
@@ -917,8 +959,10 @@ impl Page {
         // A saved run's title opens its brief, which is left in turn.
         let begins_a_run = matches!(asked, Pressed::Begin { .. }) && self.taken_up.is_none();
         let begins_a_walk = begins_a_run || matches!(asked, Pressed::GoOn { .. });
-        let shows_the_park = begins_a_run && play.opens_on_a_shot();
-        if begins_a_walk && self.has_to_wait(shows_the_park, play, lent) {
+        // Day 1's shot of the park, behind a title or a saved run's brief, waits by itself, at the park.
+        let is_before_the_first_walk = begins_a_run || play.flow().mode() == day_flow::Mode::Brief;
+        let shows_the_park = is_before_the_first_walk && play.opens_on_a_shot();
+        if begins_a_walk && !shows_the_park && self.has_to_wait(play, lent) {
             self.held = Some(asked);
             return;
         }
@@ -1051,10 +1095,11 @@ impl shell::Game for Page {
         self.keeping.as_ref().map(|keeping| keeping.file(store))
     }
 
-    /// On the title and in the pause, where she does not walk. No screen is drawn before the streets lie.
+    /// On the title and in the pause, where she does not walk, and not before the title is there or while it is dark.
     fn offers_the_links(&self) -> bool {
-        matches!(self.stage, Some(Stage::Waiting(_) | Stage::Walked(_)))
-            && matches!(self.front.stands(), Stands::Title | Stands::Pause)
+        let stands = self.front.stands();
+        matches!(self.stage, Some(Stage::Walked(_)))
+            && (stands == Stands::Pause || stands == Stands::Title && self.held.is_none())
     }
 
     fn file_link(&self) -> Option<&'static str> {

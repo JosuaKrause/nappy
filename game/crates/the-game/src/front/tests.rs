@@ -15,8 +15,13 @@ fn screens_of(front: &mut Front, play: &mut Play) -> DrawList {
     front.step(STEP, play, &mut NoFrameTiming);
     let made = play.made();
     let mut list = DrawList::default();
-    let fit = ScreenFit::of(DESIGN_SIZE, false);
-    front.draw(play, (1.0, 1.0), fit, &made, &mut list);
+    let laid = Laid {
+        between: 1.0,
+        share: 1.0,
+        fit: ScreenFit::of(DESIGN_SIZE, false),
+        over: Over::TheScreens,
+    };
+    front.draw(play, laid, &made, &mut list);
     list
 }
 
