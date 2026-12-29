@@ -26,6 +26,7 @@ description: Create, revise and visually review the repository's SVG game graphi
 - **Whoever lives moves, and some things that do not** (**illustrated-png**, "Whoever lives moves").
 - **A side view and an end view are separate drawings**; rotating one does not make the other.
 - **Open and inspect every rendered image.** A command that succeeded only wrote a file.
+- **A small picture is judged small and blurred** (**cues**, "A small picture is judged small and blurred"; `tools/glance_sheet.py`).
 - **A new picture needs its line in `assets/atlases/membership.json`**, or nothing can draw it.
 - **A game SVG has no `.import` sidecar** (the **godot** skill, "Structure").
 - **A new file under `docs/evidence/` is committed with `git add --sparse <path>`** in an agent's

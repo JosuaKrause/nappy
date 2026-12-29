@@ -1,0 +1,33 @@
+<!-- The thought bubble's cloud round one sign: paper-white in the near-black outline. Its middle is the signs' middle;
+     its two trailing dots are pictures of their own, thought_dot.svg and thought_dot_small.svg.
+     Canvas 148x134, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="134" viewBox="0 0 74 67" shape-rendering="geometricPrecision">
+  <g transform="translate(37.0 33.5)">
+  <rect x="-25.2" y="-23.2" width="50.4" height="46.4" fill="#1b1920"/>
+  <circle cx="-23.0" cy="-21" r="10.4" fill="#1b1920"/>
+  <circle cx="-7.7" cy="-21" r="11.8" fill="#1b1920"/>
+  <circle cx="7.7" cy="-21" r="10.4" fill="#1b1920"/>
+  <circle cx="23" cy="-21.0" r="11.8" fill="#1b1920"/>
+  <circle cx="23" cy="-7.0" r="10.4" fill="#1b1920"/>
+  <circle cx="23" cy="7.0" r="11.8" fill="#1b1920"/>
+  <circle cx="23.0" cy="21" r="10.4" fill="#1b1920"/>
+  <circle cx="7.7" cy="21" r="11.8" fill="#1b1920"/>
+  <circle cx="-7.7" cy="21" r="10.4" fill="#1b1920"/>
+  <circle cx="-23" cy="21.0" r="11.8" fill="#1b1920"/>
+  <circle cx="-23" cy="7.0" r="10.4" fill="#1b1920"/>
+  <circle cx="-23" cy="-7.0" r="11.8" fill="#1b1920"/>
+  <rect x="-23" y="-21" width="46" height="42" fill="#fbf9f2"/>
+  <circle cx="-23.0" cy="-21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-7.7" cy="-21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="7.7" cy="-21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="23" cy="-21.0" r="9.6" fill="#fbf9f2"/>
+  <circle cx="23" cy="-7.0" r="8.2" fill="#fbf9f2"/>
+  <circle cx="23" cy="7.0" r="9.6" fill="#fbf9f2"/>
+  <circle cx="23.0" cy="21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="7.7" cy="21" r="9.6" fill="#fbf9f2"/>
+  <circle cx="-7.7" cy="21" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-23" cy="21.0" r="9.6" fill="#fbf9f2"/>
+  <circle cx="-23" cy="7.0" r="8.2" fill="#fbf9f2"/>
+  <circle cx="-23" cy="-7.0" r="9.6" fill="#fbf9f2"/>
+  </g>
+</svg>

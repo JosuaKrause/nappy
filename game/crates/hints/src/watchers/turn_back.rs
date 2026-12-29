@@ -5,7 +5,6 @@
 use crate::{
     Around, HintKind,
     frame::HintFrame,
-    pictures::Subject,
     shut_streets::shuts_its_street,
     watcher::{Ask, Watcher},
     way::Way,
@@ -37,9 +36,6 @@ pub(crate) struct TurnBack {
     way: WayBack,
     armed: bool,
     pressed: f64,
-    /// What she is against: a body's or the park's fence; `None` at a closed street, whose barriers are the fixed
-    /// picture.
-    subject: Option<Subject>,
     /// The barrier she was last pressed against: its tile and where it stands.
     barrier: Option<(Cell, Vec2)>,
     her: Vec2,
@@ -57,7 +53,6 @@ impl Default for TurnBack {
             way: WayBack::default(),
             armed: true,
             pressed: 0.0,
-            subject: None,
             barrier: None,
             her: Vec2::ZERO,
             way_at_press: Cell::ZERO,
@@ -115,10 +110,6 @@ impl TurnBack {
         let at = frame.position;
         let ahead = rect_ahead(at, step);
         if let Some(closed) = closed_tile_under(city, ahead) {
-            self.subject = city
-                .today
-                .is_in_the_fenced_park(closed)
-                .then_some(Subject::ParksFence);
             self.barrier = Some((closed, city.tile_to_world(closed)));
             return true;
         }
@@ -136,7 +127,6 @@ impl TurnBack {
             if around.holds_off(id, her_own, tuning::PLAYER_BODY_RADIUS)
                 || around.holds_off(id, the_prams, her_numbers::PRAM_BODY_RADIUS)
             {
-                self.subject = Some(Subject::Badge(body.row.picture()));
                 self.barrier = Some((tile, body.body_place));
                 return true;
             }
@@ -185,10 +175,6 @@ impl Watcher for TurnBack {
 
     fn begin_walk(&mut self, _ask: &mut Ask<'_, '_>) {
         *self = Self::default();
-    }
-
-    fn subject(&self) -> Option<Subject> {
-        self.subject
     }
 
     /// The way back for the press asked last, which is the cloud's own once it stands.
