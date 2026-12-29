@@ -1553,15 +1553,20 @@ square for what ends the day, a cross for what costs), what was built over, the 
 streets, home, the way she has walked and ran since the dawn, and where she is with the way she faces,
 a line of words for each color beside it. It is as large as the screen holds, upright too, and the game
 goes on under it. `M` again takes it away, and so does a tap on the map; in a menu the key does nothing.
-A debug build alone has it, never a release page asked with `?debug=1`. `--layers map` (or `?layers=map`
-on the page, for a phone) starts it on, beside any of the numbers. What does not move is drawn once and
+A debug build has it, and so does the page at `/rc/` asked with `?debug=1`; the released page has none, whatever
+it is asked. `--layers map` (or `?layers=map` on the page, for a phone: `/rc/?debug=1&layers=map`) starts it on, beside
+any of the numbers. What does not move is drawn once and
 kept until the day's records or what was placed change; her way is kept a tile apart whether or not the
 map shows.
 
 **What else is its own in the new game's debug view** (`game/crates/the-game/src/debug_view.rs` joins it to the page):
 
-- **Its page opens on what a player sees**, though it is a debug build: the readout comes by its key, by `?debug=1`
+- **Its page opens on what a player sees**, a debug build's too: the readout comes by its key, by `?debug=1`
   or by `4` among the layers (`?layers=1,4,map`), and the note stands under `?debug=1` alone.
+- **The page at `/rc/` asked with `?debug=1` answers every key a debug build does**: `1` to `7`, `M`, and `P`, `F9` and
+  `B` for pictures. Nothing else of a debug build comes with it: the page keeps its run but for a word that
+  `?debug=1` opens (`layers` is one), it counts nobody (the candidate never does), and `at`, `tile`, `force`,
+  `pelican` and `frame-trace` stay a debug build's own. Asked with nothing it is a player's page.
 - **A key with Control, Alt or Command is the browser's** and turns nothing. Shift alone is how she runs, so a key
   pressed meanwhile counts.
 - **`P`, `F9` and `B` hand each picture to the browser as a download**: `001-attempt1-asked.png`, and for a burst
