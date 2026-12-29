@@ -57,7 +57,8 @@ impl Play {
         let is_the_escape = spec.section_kind() != Section::None;
         let carrying = format!("{parent}_carrying");
         let is_hers = |name: &str| {
-            name == parent || is_the_escape && [&carrying, "interior", "escape_rooms"].contains(&name)
+            name == parent
+                || is_the_escape && [&carrying, "interior", "escape_rooms"].contains(&name)
         };
         let all = (0..).map_while(|line| Some((SheetId(line), self.made.sheet(SheetId(line))?)));
         let every_day = all.filter(|(_, name)| !ONLY_SOME_DAYS.contains(name) || is_hers(name));
