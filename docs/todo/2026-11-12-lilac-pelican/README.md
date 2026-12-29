@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # lilac-pelican — The parked probes that fail on main · filed 2026-11-12
+
+**It is about the old game** (probes of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Where this comes from.** The test layer's typing passes typed the parked probes, the measurements
 under `tests/probes/` that run only by path (`tools/test.sh probes/<name>.gd`) and never in the

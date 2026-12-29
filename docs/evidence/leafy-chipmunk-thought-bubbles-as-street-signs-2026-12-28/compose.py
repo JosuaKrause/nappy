@@ -25,7 +25,7 @@ BUBBLES = {
     "no-way-through": ["shut"],
     "turn-here": ["shut", "bend"],
     "the-walk-home": ["home", "go"],
-    "people-who-are-loud": ["people", "go"],
+    "people-who-are-loud": ["leaf_blower", "go"],
     "the-kids": ["kids"],
     "the-biker": ["bicycle"],
     "a-van-that-is-loud": ["van", "go"],

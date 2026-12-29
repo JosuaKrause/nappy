@@ -2,7 +2,21 @@ use super::*;
 use DebugLayer::{Bodies, EventWays, Fields, Graph as Bars, Readout, Routes, Shadows};
 
 fn switches(query: &str, debug: bool) -> Switches {
-    Switches::new(&RunConfig::parse(&[], query, debug, false, None, true))
+    let channel = (!debug).then_some(BuildInfo::RELEASE);
+    let build = BuildInfo::handed_in(None, None, channel);
+    Switches::new(
+        &RunConfig::parse(&[], query, debug, false, None, true),
+        &build,
+    )
+}
+
+/// The page at `/rc/`, which is no debug build.
+fn candidate(query: &str) -> Switches {
+    let build = BuildInfo::handed_in(None, None, Some(BuildInfo::RELEASE_CANDIDATE));
+    Switches::new(
+        &RunConfig::parse(&[], query, false, false, None, true),
+        &build,
+    )
 }
 
 fn shown(switches: &Switches) -> Vec<DebugLayer> {
@@ -84,7 +98,10 @@ fn a_release_page_answers_no_capture_key_and_a_debug_build_does_on_every_screen(
 fn the_players_view_starts_without_the_readout_and_spikes_start_the_graph() {
     let flags = |flag: &str| {
         let args = [flag.to_owned()];
-        Switches::new(&RunConfig::parse(&args, "", true, false, None, true))
+        Switches::new(
+            &RunConfig::parse(&args, "", true, false, None, true),
+            &BuildInfo::handed_in(None, None, None),
+        )
     };
     assert_eq!(shown(&flags("--player-view")), []);
     assert_eq!(shown(&flags("--spikes")), [Readout, Bars]);
@@ -153,4 +170,34 @@ fn a_release_page_has_no_map_and_keeps_no_way_whatever_it_asks() {
         assert!(!release.keeps_her_way());
     }
     assert!(switches("", true).keeps_her_way());
+}
+
+#[test]
+fn the_candidate_asked_for_its_readout_answers_every_key_and_has_the_map() {
+    let mut graph = Graph::default();
+    let mut asked = candidate("?debug=1");
+    assert_eq!(shown(&asked), [Readout]);
+    assert!(asked.answers_the_capture_keys() && asked.keeps_her_way());
+    asked.press(1, &mut graph);
+    asked.press(4, &mut graph);
+    assert_eq!(shown(&asked), [Fields]);
+    asked.press_the_map();
+    assert!(asked.shows(DebugLayer::Map));
+    // For a phone, which has no key.
+    assert!(candidate("?debug=1&layers=map").shows(DebugLayer::Map));
+}
+
+#[test]
+fn the_candidate_not_asked_is_a_players_page() {
+    for query in ["", "?layers=1,map", "?debug=0&layers=map"] {
+        let mut page = candidate(query);
+        page.press(1, &mut Graph::default());
+        page.press_the_map();
+        assert_eq!(shown(&page), [], "{query}");
+        assert!(!page.shows(DebugLayer::Map), "{query}");
+        assert!(
+            !page.answers_the_capture_keys() && !page.keeps_her_way(),
+            "{query}"
+        );
+    }
 }

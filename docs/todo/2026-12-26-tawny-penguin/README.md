@@ -1,7 +1,9 @@
 priority: next
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # tawny-penguin — Two tests of the way past her miss a road's end and her stroller · filed 2026-12-26
+
+**It is about the old game** (suites of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Found by the assistant, not asked for by the player** (the review of pull request #2868). The code is right today; two halves of it are held by no test.
 

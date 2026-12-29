@@ -54,14 +54,16 @@ class Day:
     flags: tuple[str, ...]
     after: str
     """The walk whose run it begins on, `-` where it is a fresh run of its flags."""
-    past: str
-    """How many lost sections of the escape the walk goes on past, "" for none."""
+    asks: tuple[str, ...]
+    """What the recorder is asked for besides: `--past N`, `--then KEYS` and `--from N`, with which `how` may begin."""
 
     @classmethod
     def of(cls, row: list[str]) -> Day:
         flags = tuple(row[3].split())
-        past, flags = (flags[1], flags[2:]) if flags[0] == "--past" else ("", flags)
-        return cls(row[0], flags, row[2], past)
+        asks = tuple[str, ...]()
+        while flags[0] in ("--past", "--then", "--from"):
+            asks, flags = asks + flags[:2], flags[2:]
+        return cls(row[0], flags, row[2], asks)
 
 
 @dataclass(frozen=True)
@@ -120,8 +122,7 @@ def walk(folder: Path, day: Day, into: Path) -> dict[str, bytes]:
     if day.after != "-":
         begun_on.write_bytes(gzip.decompress((folder / f"{day.after}.run.gz").read_bytes()))
         further = ["--run", begun_on]
-    if day.past:
-        further += ["--past", day.past]
+    further += day.asks
     said = subprocess.run(
         [STEPS / "record.sh", file, day.name, "--whole", ALL_STEPS, "--once", "--log", *further, "--", *day.flags],
         capture_output=True,

@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # silver-finch — The frames that carry the physics tick take 17 ms, not 10 · filed 2026-11-25
+
+**It is about the old game** (what a frame of the old game costs), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **The ask.** None. The remeasure's reading: yes, by the planner's bar. The physics runs at 30 Hz, so one frame in four carries a tick (the crowd, the events and the player step on it), and those frames are the slow ones.
 

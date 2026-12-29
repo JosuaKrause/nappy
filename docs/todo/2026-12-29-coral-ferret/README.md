@@ -9,7 +9,7 @@ after: 2026-12-25-sandy-bunny
 
 **The player's words it goes against**, direct quotes: "caret communicates anticipated net gain." · "basically if I keep doing what I'm doing I very likely get that amount in net gain (so the halo will match roughly the caret if that happens)" (PLAYTEST-115 7).
 
-**The band `bug`** is the rule for a fault a refactor finds in code it carries over (inbox #1519 in breezy-magpie), not a word of the player's on this one. **It waits for the move to Rust** (sandy-bunny), since both games do it and are compared as they are: "Keep everything the same for the rewrite which makes it verifiable. After we switched over completely we can resume features etc" (amber-kestrel, "Keep everything the same").
+**The band `bug`** is the rule for a fault a refactor finds in code it carries over (inbox #1519 in breezy-magpie), not a word of the player's on this one. It is mended in the game in Rust alone.
 
 **Beside it:** sunny-plover (the red caret over a turning car reads its straight course) is another fault of the same mark.
 

@@ -336,6 +336,8 @@ assert_exit "game.sh --help" zero ./tools/game.sh --help
 assert_exit "game.sh -h"     zero ./tools/game.sh -h
 assert_exit "record.sh --help" zero ./game/recordings/steps/record.sh --help
 assert_exit "record.sh -h"     zero ./game/recordings/steps/record.sh -h
+assert_exit "count.sh --help" zero ./game/recordings/moments/count.sh --help
+assert_exit "count.sh compared --help" zero ./game/recordings/moments/count.sh compared --help
 assert_exit "test_runner_fixtures.sh --help" zero ./tools/test_runner_fixtures.sh --help
 assert_exit "land-prs.sh --help" zero ./tools/land-prs.sh --help
 assert_exit "land-prs.sh -h"     zero ./tools/land-prs.sh -h
@@ -543,6 +545,13 @@ assert_exit "record.sh (of alone)" nonzero ./game/recordings/steps/record.sh out
 assert_exit "record.sh (no such folder)" nonzero ./game/recordings/steps/record.sh no-such-folder/out.walk day -- --seed 1
 assert_exit "record.sh (small, stray word)" nonzero ./game/recordings/steps/record.sh small a b
 assert_exit "record.sh (alone, no walk)" nonzero ./game/recordings/steps/record.sh alone
+assert_exit "record.sh (then, no route)" nonzero ./game/recordings/steps/record.sh out.walk day --then 2s -- --seed 1
+assert_exit "record.sh (from, no then)" nonzero ./game/recordings/steps/record.sh out.walk day --from 9 -- --seed 1 --route home
+assert_exit "record.sh (moments, no walk)" nonzero ./game/recordings/steps/record.sh moments out
+assert_exit "count.sh (no word)" nonzero ./game/recordings/moments/count.sh
+assert_exit "count.sh compared (no such folder)" nonzero ./game/recordings/moments/count.sh compared no-such-folder .
+assert_exit "count.sh compared (no recordings)" nonzero ./game/recordings/moments/count.sh compared .
+assert_exit "count.sh compared --bogus" nonzero ./game/recordings/moments/count.sh compared --bogus .
 assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
 # What follows `scenes` is its program's to refuse as well (crates/scene-recipes, cli/tests.rs).
 assert_exit "game.sh costs (no file)"    nonzero ./tools/game.sh costs

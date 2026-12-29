@@ -46,7 +46,7 @@ as far as that and stayed silent there, as the old game does; now it comes there
 
 The player, of the whole of day 1: a place that shows a new direction must have no opening in that direction, since somebody may simply go
 the arrow's way; it is shut softly, and from house to house only on the inner side of the way's bend, where the straight way to the park is
-(inbox #3111). So what lies the arrow's way within two streets was looked at from
+(inbox #3111 in breezy-llama). So what lies the arrow's way within two streets was looked at from
 where she stands as each arrow comes up, a tile to each side included.
 
 **The turn's own arrow leads into the street that is meant and nothing else, in all 100 cities and from either sidewalk.** Who follows it in

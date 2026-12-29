@@ -1,7 +1,9 @@
 priority: next
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # tawny-heron — The game's tests take half as long again as five weeks ago · filed 2026-12-15
+
+**It is about the old game** (how long the old game's suites take), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **What it is.** The orchestrating session's own finding, not asked for by the player: CI's legs of the game's tests run close to 15 minutes, so a pull request, and every fix and review round with it, waits that long. The bigger city makes it worse: longer blocks and wider streets are more ground for every suite that lays a city.
 

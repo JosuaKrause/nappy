@@ -1,6 +1,6 @@
 # sandy-bunny — The whole game stands in Rust: steps 0 and 2 to 5 of the plan · 2026-12-29
 
-The steps are those of the plan of the move to Rust (`docs/todo/2026-12-25-sandy-bunny/plan.md`, section 9). Step 1 is the record sandy-bunny-cozy-newt, the speed of step 2 sandy-bunny-sandy-otter, the switch of `/rc/` sandy-bunny-frosty-hawk. With this record five items of the entry close: the contracts and the recordings, people and cars, day 1, the fourteen days with the resistance and saving, and the escape with every ending. What each of them left goes on in the entry's items, named at the end.
+The steps are those of the plan of the move to Rust (`docs/todo/2026-12-29-leafy-quail/plan.md`, section 9). Step 1 is the record sandy-bunny-cozy-newt, the speed of step 2 sandy-bunny-sandy-otter, the switch of `/rc/` sandy-bunny-frosty-hawk. With this record five items of the entry close: the contracts and the recordings, people and cars, day 1, the fourteen days with the resistance and saving, and the escape with every ending. What each of them left goes on in the entry's items, named at the end.
 
 ## What stands
 

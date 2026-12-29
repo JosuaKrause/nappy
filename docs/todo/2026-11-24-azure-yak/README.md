@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # azure-yak — The pictures the end remeasure could not stage · filed 2026-11-24
+
+**It is about the old game** (pictures the old game's flags and recipes cannot stage), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **What this is.** minty-quail's end remeasure promised "pictures of every behavior a step changed on
 purpose" (that wording is the filer's, not the player's: inbox #813 in curly-moose asks only to

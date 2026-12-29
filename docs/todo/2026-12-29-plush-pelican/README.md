@@ -7,7 +7,7 @@ after: 2026-12-25-sandy-bunny
 
 **Found by the assistant, not asked for by the player:** by the tests of the crowd in pull request #3039. Both games do it.
 
-**It waits for the move to Rust** (sandy-bunny), since it changes where cars stand. **The band `later`** is the filer's proposal.
+**The band `later`** is the filer's proposal.
 
 **Items.**
 1. [a-morning-car-has-room-for-its-picture.md](a-morning-car-has-room-for-its-picture.md)
