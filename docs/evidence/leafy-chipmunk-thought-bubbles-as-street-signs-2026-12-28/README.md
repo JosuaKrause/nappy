@@ -2,7 +2,7 @@
 
 **What it shows:** the drawings of the thought bubbles and of the warning at the screen's edge proposed for the game in Rust, each bubble alone on a plain light ground and a
 plain dark one. In each picture, from left to right: sharp; in the pixels of the smallest phone, enlarged; blurred as a glance.
-Nothing in the game draws them yet.
+The game in Rust draws them (`leafy-chipmunk-street-signs-in-the-running-game-2026-12-29`); there the two dots of a cloud are pictures of their own.
 
 **Its limits:** a bubble here is a mockup put together by `compose.py`, not a picture of the running game. That a drawing reads
 is the drawer's own judgment, and nobody who had not seen the drawings was asked.
