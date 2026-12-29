@@ -16,7 +16,8 @@
 #   --whole FROM-TO   write these steps whole, to name what a comparison found
 #   --of N            the whole walk has N steps: stop behind the last whole one
 #   --log             write FILE.log.txt too, the lines of the old game's run log: `steps play --log` writes the new one's
-#   --run SAVE        walk the day the save is in, on what it says of the run: a morning after FILE.run.json of the day before
+#   --run SAVE        walk the day the save is in, on what it says of the run: a morning after FILE.run.json of the day before,
+#                     or the escape where the save stands in it
 #   --past N          go on past N lost sections of the escape, each tried again from its start
 #   --once            play it once; without it, twice, and FILE is written only where both files are the same
 #
@@ -35,7 +36,7 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,33s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,34s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 refuse() { echo "record.sh: $1" >&2; usage >&2; exit 2; }
 
 last=0 whole="" of=0 times=2 log=0 run="" past=0

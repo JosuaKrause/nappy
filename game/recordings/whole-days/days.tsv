@@ -64,3 +64,5 @@ escape-by-the-bridge	4242	-	--seed 4242 --start-escape --route bridge --invincib
 escape-by-the-tunnel	4242	-	--seed 4242 --start-escape --route tunnel --invincible
 escape-lost-in-the-building	4242	-	--past 1 --seed 4242 --start-escape --route tunnel --day-length 12
 escape-lost-in-the-city	4242	-	--past 1 --seed 4242 --start-escape city --route tunnel
+escape-by-the-bridge-on-the-run	4242	run-day-14	--seed 4242 --route bridge --invincible
+escape-by-the-tunnel-on-the-run	4242	run-day-14	--seed 4242 --route tunnel --invincible

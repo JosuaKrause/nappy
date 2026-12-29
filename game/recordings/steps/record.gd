@@ -11,7 +11,8 @@ extends Node
 ##   the last step says then is what it says with the recorder.
 ## - `STEPS_LOG`: a file for the lines of the run log, where they are asked for.
 ## - `STEPS_RUN`: a file with a save, whose day is walked as the game walks it once a run was sent back to its checkpoint:
-##   on what the save says and nothing else. Without it a fresh run of the flags' seed.
+##   on what the save says and nothing else. A save that stands in the escape is taken up as the game goes on into it from a
+##   won day 14, at the brief of its section. Without it a fresh run of the flags' seed.
 ## - `STEPS_PAST`: past how many screens the walk goes on: that of a section of the escape that was lost, whose continue
 ##   tries it again.
 ##
@@ -184,7 +185,10 @@ func _take_up_the_run(path: String) -> bool:
 	var sitting := Sitting.new()
 	sitting.name = Sitting.NODE_NAME
 	sitting.use_run(run)
-	sitting.mark_the_run_carried_over()
+	# The boot that goes on into the escape reads which section it is off the run itself, and one marked as carried over would
+	# begin its day again.
+	if run.facts().escape_section() == DaySpec.Section.NONE:
+		sitting.mark_the_run_carried_over()
 	add_child(sitting)
 	_main.use_sitting_home(self)
 	return true
