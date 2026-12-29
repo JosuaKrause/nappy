@@ -47,7 +47,8 @@ Three more crates may name parts, since each needs more than one: `rigs`, `scene
 `runner-and-comparer`. `tools/lib_game_crates.py` also holds each crate from outside to the one crate that may
 name it (`libm` and `indexmap` to `base`, the browser's to `shell`), and keeps a few things to a few files:
 shutting a street, making the run's lattice or sizes, reckoning a tile by its size, keeping state in a `static`.
-No `pub` item is named by tests alone (`tools/lib_game_members.py`).
+No `pub` item is named by tests alone but those `tools/game_test_only_members.txt` lists
+(`tools/lib_game_members.py`).
 
 ### How the parts reach each other
 
@@ -424,12 +425,13 @@ address and none asks for a flag every step. A test builds the run it wants with
 `rows::DevFlags` is the parser and the manifest of every flag there is.
 
 **A flag answers only on a debug build.** A published page, whose channel is `release` or `rc`, is a release build
-and a page tried out is a debug one (`the-game/src/words.rs`). A release page takes a smaller set behind `?debug=1`: where a run
-starts and how it is drawn (such as the day, invincibility, the debug view's layers, the controls, the escape, the
-meters, the day's length, the ending, the settings below and `?dpr=`), never one that drives input or takes a
-picture. `?starttimes=1` answers on any build, since it only shows how long the page's start took, and
-`?no-telemetry` is a player's opt-out, not developer furniture. **A release page whose address actually used one
-of the debug words keeps no save**, as a debug build with any flag keeps none.
+and a page tried out is a debug one (`the-game/src/words.rs`). A release page takes a smaller set behind
+`?debug=1`, so that the published page itself can be debugged (M193, the live page's ?debug=1 reaches the debug
+flags): where a run starts and how it is drawn (such as the day, invincibility, the debug view's layers, the
+controls, the escape, the meters, the day's length, the settings below and `?dpr=`), never one that drives input
+or takes a picture. `?starttimes=1` answers on any build, since it only shows how long the page's start took,
+and `?no-telemetry` is a player's opt-out, not developer furniture. **A release page whose address actually used
+one of the debug words keeps no save**, as a debug build with any flag keeps none.
 
 **A setting a run is started on is read, refused, shown and kept from the save in one way, whatever it sets.** The
 object it belongs to names it (`base::city_sizes::SETTINGS`, `base::ground_rule::SETTINGS`), `DevFlags` reads both
