@@ -14,8 +14,8 @@ use crate::{
     Readout, ReadoutNow, Sample, Shots, Switches, Timed, Trace, Window,
 };
 use base::{
-    Bucket, Cell, Color, DayPhase, DrawKind, FrameTiming, GroundShape, Json, Rect, RunTrace,
-    TileType, Vec2,
+    Bucket, BuildInfo, Cell, Color, DayPhase, DrawKind, FrameTiming, GroundShape, Json, Rect,
+    RunTrace, TileType, Vec2,
 };
 use paint::{DrawList, Drawn, FakePictures, Layer, PictureId, PictureNow, Pictures, Shape};
 use ports::{
@@ -265,7 +265,7 @@ fn the_record_is_the_old_ones() {
 fn the_graph_draws_the_old_bars_and_lines() {
     let lines = answers("numbers");
     let config = RunConfig::parse(&[], "", true, false, None, true);
-    let mut shown = Switches::new(&config);
+    let mut shown = Switches::new(&config, &BuildInfo::handed_in(None, None, None));
     let mut graph = Graph::default();
     shown.press(6, &mut graph);
     let mut old: Vec<&Words> = Vec::new();

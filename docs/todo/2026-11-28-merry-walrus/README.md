@@ -3,6 +3,8 @@ after: 2026-12-25-sandy-bunny
 
 # merry-walrus — The game is laggy again · filed 2026-11-28
 
+**It was said of the old game, and is asked of the game in Rust now.** First the frames over 16.7 ms a minute are counted on a laptop at `/rc/` (`?debug=1&framerecord=1`), over the walks named below; it closes if they are few enough. The two items are about the old game's code and are not worked on.
+
 **The ask** (speckled-elk #1811): "it is now very laggy we need to sort that out".
 
 **Read as:** `main` plays with visible lag that the player did not see before, and the lag is found and fixed, not only measured.

@@ -95,15 +95,32 @@ A car, a walker or somebody in a park is read only where he is in her sight, or 
 **For whom a walker makes way the game does not say.** The sign takes it for her where she touches him, or where she
 comes toward him within his notice and no figure of an event is that near to him. Where both are, it stays silent.
 
-## What is known of the signs of steps 3 to 5
+## The signs of steps 3 to 5
 
-These say too much or too early. Each is mended before its step is recorded.
-
-| Step | Moment | What is loose |
-|---|---|---|
-| 3 | `does_barrier_post` | said as the guard's warning goes up, before he walks: on `escape-tunnel` he walks 53 steps later |
-| 3 | `does_grab_holding` | also comes by a line of the log that is written out of her sight |
-| 3 | `baby_fed_by_event` | she is in the event's field and the meter is fed, by whomever: a walker beside her does too |
-| 4 | `closure_park_closed` | the log's line, which comes within 200 px whether it is in view or not |
+They were held to one case each, and four that said too much are mended: `does_barrier_post` waits until the guard walks,
+`does_grab_holding` is read off the man and not off the log, `baby_fed_by_event` asks the event's own field what it gives her,
+and `closure_park_closed` is told as every other closing is. **`lose_to_...` by a line of the log asks for a day lost to being
+struck**: a baby who cries beside a robber is a loss `to alley-robbery` in the log too.
 
 **The edge of the city** stops her as well, and no moment names it; the counter says `her:blocked edge`.
+
+## Which moments the compared walks meet
+
+`count.sh compared FOLDER RECORDINGS` says it of every walk on which the two games are laid beside each other step by step:
+those of [days.tsv](../whole-days/days.tsv), of `../steps/small.tsv`, and the sittings from the title on. The old game walks
+each once more with the counter looking on, and **a walk counts only where it is the one that was recorded**: its last step, or
+each picture of a sitting, has to be the recording's.
+
+- [met.tsv](met.tsv) has each moment that is met, with the first walk that comes to it and the step.
+- [missing.tsv](missing.tsv) has each that is not, the worst first, and what a player does to come to it.
+- [scripts.tsv](scripts.tsv) has walks that come to some of the missing ones in the old game. None was recorded and none laid
+  beside the new game, so they prove nothing yet. One becomes a compared walk as a line of `days.tsv`, by `days.py record`,
+  `again` and `compare`; the three with `--force` need that flag and `--pelican` read in `runner-and-comparer` (`new_game.rs`, `READ`) first.
+
+The sum ends with 1 where a moment of `met.tsv` is met no more, or one is in neither. `compared --keep FOLDER` writes `met.tsv`
+anew, once a walk was added.
+
+**What it does not say:** a moment that is met was compared as far as those walks are compared, so nothing of sound or of the
+light. A moment that is missing may be held by a part's own comparison (`../an-event`, `../hints`, `../rigs`, the staged
+scenes), which lays less beside each other than a whole walk. A walk begun on the run of the one before counts as the morning
+after it.

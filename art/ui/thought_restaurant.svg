@@ -1,0 +1,7 @@
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A restaurant: a knife and a fork, the AIGA symbol sign "restaurant".
+     Canvas 110x99, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
+  <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
+  <path d="M 29.34 29.36 C 29.34 30.19 28.59 31.07 27.62 31.07 L 27.62 44.94 C 27.62 46.91 24.93 46.91 24.93 44.94 L 24.93 31.07 C 23.99 31.07 23.16 30.34 23.16 29.25 L 23.16 21.61 C 23.16 20.95 24.13 20.92 24.13 21.64 L 24.13 27.28 L 24.93 27.28 L 24.93 21.59 C 24.93 20.98 25.85 20.94 25.85 21.61 L 25.85 27.28 L 26.68 27.28 L 26.68 21.59 C 26.68 20.96 27.58 20.93 27.58 21.62 L 27.58 27.28 L 28.40 27.28 L 28.40 21.59 C 28.40 20.96 29.34 20.94 29.34 21.62 L 29.34 29.36 Z M 36.50 23.39 L 36.50 44.93 C 36.50 46.86 33.81 46.83 33.81 44.93 L 33.81 36.38 L 32.37 36.38 L 32.37 23.39 C 32.37 20.36 36.50 20.36 36.50 23.39 Z" fill="#1b1920" fill-rule="evenodd"/>
+</svg>

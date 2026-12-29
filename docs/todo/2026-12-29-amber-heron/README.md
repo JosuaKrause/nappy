@@ -15,8 +15,7 @@ bathroom.
 **Read as** (the filer's reading, not the player's words, open to their correction): a house shows the shadow on the shower curtain in one window at the
 most, or in none. What else moves behind the windows (a television's light, a pot, a cat, curtains, a light that goes on and off) stays as it is.
 
-**The band `next`** is the filer's proposal: it is a thing one sees and changes nothing about the route. It waits for the game in Rust
-(sandy-bunny), since the old game stands still and the new one is compared with it window by window until the switch.
+**The band `next`** is the filer's proposal: it is a thing one sees and changes nothing about the route.
 
 **Items.**
 1. [a-house-has-one-shower-at-most.md](a-house-has-one-shower-at-most.md)

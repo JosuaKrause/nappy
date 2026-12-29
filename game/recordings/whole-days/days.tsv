@@ -2,9 +2,13 @@
 # days.py records them of the old game, plays them in the new one and compares them; README.md says what is held.
 # after: the walk whose run it begins on, as a page opened again begins on its save; `-` for a fresh run.
 # how: the old game's dev flags. `--tasks N`: the first N tasks are done as the day begins, so that the day's own is on offer.
-# `run-…` is one run from its first day to its last evening. Its day 12 leaves the mark alone: with the task done the police
-# shut her in the park, and a walk that cannot lose stands there for ever.
-# `--past N` at its head is the recorder's: a section of the escape that is lost is tried again, N times.
+# `run-…` is one run from its first day to its last evening, with every task of the resistance done. Its
+# day 12 settles the baby before the swing is touched, so that she has only to walk out: a walk that cannot lose and is shut in
+# by the police stands there for ever.
+# `lost-in-the-ring` goes by a script of keys: she runs a little way from the robber the swing sends, who gives up, and stands
+# in the park until the police have taped it shut. A walk to somewhere would be caught by him or be out in time.
+# At its head stands what is the recorder's (`../steps/record.sh --help`): `--past N`, a section of the escape that is lost is
+# tried again, N times; `--then KEYS` with `--from N`, keys that take over from the rig.
 walk	city	after	how
 4242-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
 4242-day-02	4242	-	--seed 4242 --day 2 --route calm,home --invincible
@@ -40,6 +44,7 @@ lost-to-a-dog	4242	-	--seed 4242 --day 9 --route calm,home --meters 0 92
 lost-to-a-roadblock	11	-	--seed 11 --day 13 --tasks 7 --route mark,task,calm,home
 lost-to-a-cry	4242	-	--seed 4242 --day 11 --tasks 5 --route calm,home --meters 0 99
 lost-to-a-car	11	-	--seed 11 --day 8 --tasks 2 --route mark,task,calm,home --meters 0 99
+lost-in-the-ring	4242	-	--seed 4242 --day 12 --tasks 6 --screenshot unused.png --after 100 --walk 2.2s0.38w0.3s0.3n2.74w11.9s1.15w0.4s1.5S60p
 4242-day-12-no-swing	4242	-	--seed 4242 --day 12 --tasks 6 --route calm,home --invincible
 11-day-12-no-swing	11	-	--seed 11 --day 12 --tasks 6 --route calm,home --invincible
 run-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
@@ -53,10 +58,12 @@ run-day-08	4242	run-day-07	--seed 4242 --route mark,task,calm,home --invincible
 run-day-09	4242	run-day-08	--seed 4242 --route mark,task,calm,home --invincible
 run-day-10	4242	run-day-09	--seed 4242 --route mark,task,calm,home --invincible
 run-day-11	4242	run-day-10	--seed 4242 --route mark,task,calm,home --invincible
-run-day-12	4242	run-day-11	--seed 4242 --route calm,home --invincible
+run-day-12	4242	run-day-11	--seed 4242 --route mark,calm,task,home --invincible
 run-day-13	4242	run-day-12	--seed 4242 --route mark,task,calm,home --invincible
 run-day-14	4242	run-day-13	--seed 4242 --route mark,task,calm,home --invincible
 escape-by-the-bridge	4242	-	--seed 4242 --start-escape --route bridge --invincible
 escape-by-the-tunnel	4242	-	--seed 4242 --start-escape --route tunnel --invincible
 escape-lost-in-the-building	4242	-	--past 1 --seed 4242 --start-escape --route tunnel --day-length 12
 escape-lost-in-the-city	4242	-	--past 1 --seed 4242 --start-escape city --route tunnel
+escape-by-the-bridge-on-the-run	4242	run-day-14	--seed 4242 --route bridge --invincible
+escape-by-the-tunnel-on-the-run	4242	run-day-14	--seed 4242 --route tunnel --invincible

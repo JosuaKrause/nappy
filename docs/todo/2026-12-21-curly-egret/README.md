@@ -11,7 +11,7 @@ after: 2026-12-25-sandy-bunny
 
 **A larger gap widens the stretch.** 160 px is proposed for the longer army truck (pull request #2542, the army truck at the mail truck's scale), and then the same happens within 160 px of the end for two on one spot and within 320 px for the column's spacing.
 
-**It waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2899, the army truck at real size, carries its mend and stays open as the source (golden-pelican says why).
+**It is built in the game in Rust:** pull request #2899, the army truck at real size, carries its mend and stays open as the source (golden-pelican says why).
 
 **Items.**
 1. [the-column-has-room-for-all-its-trucks.md](the-column-has-room-for-all-its-trucks.md)
