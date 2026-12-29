@@ -93,8 +93,9 @@ doubled red caret says *this ends your day*. The item that installs the drawings
 
 **The band `now`** is the note being one from playing. The pictures are drawn before the switch to
 the game in Rust (inbox #2897 in calm-ibis: models and pictures go on), so the entry waits on no
-other; the second item lands after the switch.
+other; the second item lands after the switch, and so does what the third puts into the game.
 
 **Items,** in order.
 1. [the-bubbles-drawn-anew.md](the-bubbles-drawn-anew.md)
 2. [the-new-bubbles-in-the-game-in-rust.md](the-new-bubbles-in-the-game-in-rust.md)
+3. [the-pictograms-still-to-draw-at-the-edge.md](the-pictograms-still-to-draw-at-the-edge.md)
