@@ -12,7 +12,8 @@ use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
 use base::{
-    BlockCause, Bucket, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, run_trace, tuning,
+    BlockCause, Bucket, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, run_trace,
+    tuning,
 };
 use day_flow::{
     DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews,
