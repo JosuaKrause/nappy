@@ -599,10 +599,9 @@ fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_cam
         assert!(pictures < 1000, "it never comes to a start");
         desk.show(&mut page, 0, 0.0, &[]);
         if matches!(page.stage, Some(Stage::Waiting(_))) {
-            // There is no screen to wait behind: the first day's vans are asked for before its first picture.
+            // There is no screen to wait behind: the first day's crane is asked for before its first picture.
             let needed = desk.sheets_needed(&page);
-            let vans = "vehicle_delivery_and_moving";
-            assert!(needed.iter().any(|name| name == vans), "{needed:?}");
+            assert!(needed.iter().any(|name| name == "crane"), "{needed:?}");
             waited = true;
         }
         pictures += 1;

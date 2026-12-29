@@ -206,6 +206,26 @@ fn a_day_asks_for_nothing_it_cannot_bring() {
     assert!(convoy.iter().any(|one| one == "vehicle_army_truck"));
 }
 
+/// What the dawn placed is not all that comes: whatever a row of the day can still bring while she walks is asked for too.
+#[test]
+fn a_day_asks_for_what_may_still_come_while_she_walks() {
+    let mut unplaced = 0;
+    for day in 1..=14 {
+        let mut play = play_with(plays(), &format!("day={day}"));
+        let asked = asked(&mut play);
+        let plans = play.events.plans().plans().iter();
+        let placed: Vec<EventLook> = plans.map(|plan| plan.row().look().picture()).collect();
+        for row in comers::met(&play.city.rows, &play.day.spec) {
+            let look = row.look().picture();
+            for (sheet, _) in OF_THE_EVENTS.iter().filter(|(_, of)| of.contains(&look)) {
+                assert!(asked.contains(*sheet), "day {day}: {look:?} needs {sheet}");
+                unplaced += u32::from(!is_drawn_for(sheet, &placed));
+            }
+        }
+    }
+    assert!(unplaced > 0, "some of it no dawn had placed");
+}
+
 /// The last night's two walks, on her feet with the baby on her arm.
 #[test]
 fn each_part_of_the_escape_asks_for_all_that_is_drawn_in_it() {
