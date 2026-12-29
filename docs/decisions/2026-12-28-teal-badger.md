@@ -16,7 +16,6 @@ sidewalks alone. The turn bubble comes in 20 when she stays on the sidewalk the 
 - **Where the ways to other parks leave:** at the first corner, on the side away from the park. **Rejected:** behind her, since then no soft block can
   stand there.
 - **How much of the first block stays free:** the road alone. The street away from the park at the first corner has a thing on each sidewalk, by the player's later words (inbox #3111 in breezy-llama), which overrule our pick to leave it open. The older words, "except for the first block (so other routes can be placed)" (inbox #1253 in gentle-owl), are narrowed by the newer ones.
-  routes can be placed)" (inbox #1253 in gentle-owl), are narrowed by the newer ones.
 - **Which corner "softblocks at the corner" means:** where the shown way turns.
 - **Day 2** keeps its streets. The words are on the tutorial's day.
 
