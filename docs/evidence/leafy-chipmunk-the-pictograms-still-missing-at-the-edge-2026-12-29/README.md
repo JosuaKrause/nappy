@@ -49,9 +49,9 @@ read at its commit df98bb14d121d5584aa8ea325785fe5fd3f213d9, Temaki at f2bb5387a
 | 9A | the cloud on a stem of [Temaki, geyser](https://github.com/rapideditor/temaki/blob/f2bb5387ae32d54aefc370959caf5e3ba783930c/icons/geyser_from_ground.svg), and the game's own picture (`art/events/explosion.svg`), a cloud over torn ground | CC0; ours | the cloud is whole, the ground is torn |
 | 9B | [ISO 7010 W002](https://commons.wikimedia.org/wiki/File:ISO_7010_W002.svg), the safety sign for what can explode | public domain | its many thin rays are eight thick points on one body |
 
-**No reference found for the hood (6B).** Looked for at Wikimedia Commons ("balaclava"), in the US transport symbols, ISO 7010, Maki, Temaki and Health Icons. The one drawn
-symbol is [Balaclava of game-icons.net](https://commons.wikimedia.org/wiki/File:Balaclava_-_game-icons.svg), under CC BY 3.0, which is
-neither copied nor shown here.
+**No reference found for the hood (6B).** Looked for at Wikimedia Commons ("balaclava"), in the US transport symbols, ISO 7010, Maki, Temaki and Health Icons. The one symbol
+of the name is [Balaclava of game-icons.net](https://commons.wikimedia.org/wiki/File:Balaclava_-_game-icons.svg), under CC BY 3.0: it was not
+opened, since Commons refused the file, and nothing of it is taken over or shown here.
 
 **Also looked at:** the policeman of [Spain's traffic pictograms](https://commons.wikimedia.org/wiki/File:Spain_traffic_pictograms_-_Polic%C3%ADa.svg), Maki and Temaki,
 which stand from the side or hold up an arm, too small in the round; a tank of the [US Army's road signs](https://commons.wikimedia.org/wiki/File:1981_US_Army_road_sign_W03.svg), but no
