@@ -566,7 +566,8 @@ impl Root {
                     held.area.size.y(),
                     held.drive,
                 ])),
-                SceneNews::ShotCutToHerDoor
+                SceneNews::LetCarsIn
+                | SceneNews::ShotCutToHerDoor
                 | SceneNews::ShotOver
                 | SceneNews::LossShown
                 | SceneNews::WalkedIn => {}

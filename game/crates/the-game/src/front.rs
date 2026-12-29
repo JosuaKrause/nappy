@@ -6,11 +6,11 @@ use crate::evening::standing_line;
 use crate::{Made, Play};
 use base::floats::maxf;
 use base::screen::DESIGN_SIZE;
-use base::{Bucket, DrawKind, FrameTiming, NoFrameTiming};
+use base::{Bucket, Color, DrawKind, FrameTiming, NoFrameTiming, Rect, Vec2};
 use controls::Controls;
 use day_flow::{Mode, Moment};
 use facts::RunState;
-use paint::DrawList;
+use paint::{DrawList, Drawn, Layer, Shape};
 use ports::{LiveEvents, ScreenFit, ScreenInput, Told};
 use rows::RunConfig;
 use rows::day_spec::Goal;
@@ -270,14 +270,16 @@ impl Front {
 
     /// Everything that lies over the world, in the picture `between` two steps. The meters come in with the controls, `share`
     /// of them there.
-    pub fn draw(
-        &mut self,
-        play: &Play,
-        (between, share): (f64, f64),
-        fit: ScreenFit,
-        made: &Made,
-        list: &mut DrawList,
-    ) {
+    pub fn draw(&mut self, play: &Play, laid: Laid, made: &Made, list: &mut DrawList) {
+        let Laid {
+            between,
+            share,
+            fit,
+            over,
+        } = laid;
+        if over == Over::Nothing {
+            return;
+        }
         let paper = paper(made);
         let of_the_step = self.hud_now(play);
         let now = HudNow {
@@ -308,16 +310,35 @@ impl Front {
         }
         self.summary.draw(&paper, list);
         self.title.draw(&paper, list);
+        if over == Over::TheDark {
+            let all = Rect::at(Vec2::ZERO, DESIGN_SIZE);
+            let dark = Drawn::new(Layer::Screen, 0.0, Shape::Filled(all));
+            list.add(dark.tinted(Color::BLACK));
+        }
         self.pause.draw(&paper, list);
     }
 }
 
-/// How a picture lies on the glass: how far it is into the step, how much of the meters and controls is there, and the window.
+/// What a picture has over its world. **Nobody is told that something is still on its way**: a title comes once all of it
+/// can, over a street that fills up meanwhile, and a day that has no such street before it comes out of the dark.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Over {
+    /// The screen that stands, and the controls.
+    TheScreens,
+    /// Nothing: the title waits for what it is drawn from.
+    Nothing,
+    /// Black, and the pause alone over it: the walk that begins waits for its pictures.
+    TheDark,
+}
+
+/// How a picture lies on the glass: how far it is into the step, how much of the meters and controls is there, the window, and
+/// what is over the world.
 #[derive(Clone, Copy)]
 pub(crate) struct Laid {
     pub between: f64,
     pub share: f64,
     pub fit: ScreenFit,
+    pub over: Over,
 }
 
 /// One picture whole, in its order: the world, the screens over it, the controls, and what `debug` has on. `over` is filled
@@ -333,7 +354,7 @@ pub(crate) fn lay_the_picture<'a>(
     let rule = play.config().ground_rule().clone();
     over.begin(play.last_drawn().now());
     over.count_as(DrawKind::Other);
-    front.draw(play, (laid.between, laid.share), laid.fit, made, over);
+    front.draw(play, laid, made, over);
     let list = play.draw(laid.between);
     for drawn in over.drawn() {
         list.add(drawn.clone());
@@ -385,6 +406,7 @@ impl Shown {
             between: 1.0,
             share: 1.0,
             fit: self.fit,
+            over: Over::TheScreens,
         };
         let over = &mut self.over;
         lay_the_picture(

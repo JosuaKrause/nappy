@@ -237,6 +237,7 @@ impl Play {
         for news in news {
             match news {
                 SceneNews::HoldCarsOn(ground) => self.hold_new_cars(Some(ground)),
+                SceneNews::LetCarsIn => self.people.let_new_cars_in(),
                 SceneNews::ShotCutToHerDoor => {
                     self.with_the_events(Events::show_no_more);
                     self.with_the_people(People::cut_to);
@@ -306,6 +307,11 @@ impl Play {
     pub(crate) fn leaves_the_park_in(&self, delta: f64) -> bool {
         let shot = self.day.flow.shot();
         shot.is_some_and(|shot| shot.starts_back_in(delta))
+    }
+
+    /// The view rests on the park in the step that comes too, and the city lives on in it.
+    pub(crate) fn rest_at_the_park_for_a_step(&mut self) {
+        self.day.flow.stay_on_the_shot_for_a_step();
     }
 
     /// The opening shot runs, whose view a press cuts to her door.

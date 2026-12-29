@@ -1134,7 +1134,10 @@ puts in the city for it; the door's sequence is every day's, and the shot ends i
   round the park, and the same people stand when the shot hands her the view, none added and none taken away.
 - **The camera rests on the park for `REST_SECONDS` (2 s), counted from when the picture is whole** (inbox #2355
   in woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's
-  `IN_SECONDS` first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels
+  `IN_SECONDS` first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **It rests for longer where
+  pictures of the day are still on their way** (inbox #3107 in breezy-llama), for as long as they are: people and
+  cars go on, the shot's own time stands (`OpeningShot::stay_for_a_step()`) and no time of the day is spent. A press
+  meanwhile is remembered and cuts to her door once all is here. **Then it travels
   at one speed, `TRAVEL_SPEED` (300 px a second, about two and a half times her walk), however long the way is**
   (inbox #2493 in mossy-lark), so a longer way takes longer. Her door's own sequence is held once, by every
   day's (above). The shot has a view of its own, retired as play begins, which hands the view back to her
