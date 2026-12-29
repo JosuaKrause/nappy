@@ -6,6 +6,12 @@
 
 **What it is:** `/rc/` becomes the new game, then `/` with a release. The old save is read once. The documents land that no longer name the old game's files. Then `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own.
 
+**`/rc/` first, and soon**: "I want to switch ASAP" (inbox #3082 in freckled-marmot), of `/rc/`. **Read as:** `/rc/` shows
+the new game as soon as what a player would miss there is in: their run goes on, every new run has a city of its own, and
+a day's pictures are there before they are seen. The front address keeps the old release until the player says otherwise.
+**Proposed, not asked for:** the documents, the deletion of the old game's files and the comparison of pictures follow
+after it. The plainer alternative is everything at once.
+
 **What the switch turns in the code**, all of it here and nowhere else. Until it does, the new page is a trial: it counts nothing, keeps everything under names of its own and leaves the old game's save alone.
 
 - **`THE_NEW_GAME_HAS_TAKEN_OVER`** (`game/crates/base/src/build_info.rs`) is set. It opens the counts' gate, has a page keep a run log only where a debug page's address asks for one, gives the page the released game's names in the browser in place of the trial's (`names_begin_with()`, `game/crates/shell/src/kept.rs`), so that nothing a trial kept is read, and has a page with no run of its own take up the old game's save. A run that ended does not come back out of that save: the end of a run, a restart among them, leaves a mark beside the page's own save, and the old file is asked for no more. The rules that hold the trial then fail by name and go or are turned, and `game/crates/the-game/page/kept.mjs` names the trial's save.
