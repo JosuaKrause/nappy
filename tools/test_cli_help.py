@@ -66,6 +66,7 @@ ENTRY_POINTS = (
     "check_citations.py",
     "ci_classify.py",
     "ci_telemetry_kinds.py",
+    "ci_steps_readme.py",
     "ci_no_handoff.py",
     "ci_queue_update.py",
     "ci_transcription.py",

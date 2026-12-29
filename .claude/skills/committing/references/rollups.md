@@ -73,17 +73,17 @@ is mended on `main` at once.
 ## A red run
 
 1. **The machine's failure**: `tools/request-ci.sh --again <rollup>`, wrapped, then `land` again.
-2. **A real one is looked for on one's own machine, with the failed suites alone**, never with a run at
+2. **A real one is looked for on one's own machine, with the failed check alone**, never with a run at
    GitHub for each part. The rollup's own history is one merge for each part, so git halves them, in a
    checkout of the rollup's head (`tools/agent-setup.sh --detach <head> <name>`):
 
    ```sh
    git bisect start --first-parent <the rollup's head> <the commit of main it starts at>
-   git bisect run sh -c 'test ! -e tests/<suite>.gd || ./tools/test.sh <suite>.gd'
+   git bisect run sh -c 'test ! -d game/crates/<crate> || tools/game.sh test <crate> <name>'
    ```
 
-   Where the suite's name or its module says which part it is, that part's merge and the one before it are
-   tried first. A suite that fails on the commit of `main` too is `main`'s fault and no part's.
+   Where the test's name or its crate says which part it is, that part's merge and the one before it are
+   tried first. A test that fails on the commit of `main` too is `main`'s fault and no part's.
 3. **The part is taken out by making the rollup anew**: `tools/rollup.py make --instead-of <rollup> <the
    others>` closes the old one. That is one more check and one more run for all the others together. The part
    stays open; what was found goes on it, and it is fixed on its branch. Two parts that are wrong only

@@ -33,8 +33,8 @@ it ran passed; a part it could not run is named and does not fail it.
                     none the part is named as not run.
   --list            Print the steps and run nothing.
 
-A branch skips the page where CI does, unless --only names it: where it is built from and tried by none of the
-branch's committed changes.
+A branch skips what CI does, unless --only names it: rust where its committed changes are documents alone, and the
+page where it is built from and tried by none of them.
 
   tools/ci-local.sh
   tools/ci-local.sh --only gates,hooks,cost-table
@@ -136,7 +136,9 @@ if [[ "$list" -eq 0 ]]; then
 fi
 is() { grep -qE "^$1=true" <<<"$flags"; }
 dirty="$(git status --porcelain | head -n 1)"
+docs_only=0
 skips_new_page=0
+if is docs_only && [[ -z "$dirty" ]]; then docs_only=1; fi
 if is skips_new_page && [[ -z "$dirty" ]]; then skips_new_page=1; fi
 [[ -n "$pr" || "$list" -eq 1 ]] || pr="$(gh pr view --json number,state -q 'select(.state == "OPEN") | .number' 2>/dev/null)" || pr=""
 
@@ -153,6 +155,7 @@ gates() {
     step gates "the trial's built pages" python3 trials/rust-and-typescript/check_built.py
     step gates "items of game/ only tests name" uv run python tools/lib_game_members.py --base origin/main
     step gates "the telemetry kinds" uv run python tools/ci_telemetry_kinds.py
+    step gates "the README of the recorded walks" uv run python tools/ci_steps_readme.py
     step gates "no handoff file" uv run python tools/ci_no_handoff.py --base origin/main
     if [[ -z "$pr" && "$list" -eq 0 ]]; then
         not_run "gates: what the description says" "the branch has no open pull request yet"
@@ -173,6 +176,10 @@ hooks() {
 }
 
 rust() {
+    if [[ "$docs_only" -eq 1 && -z "$only" ]]; then
+        not_run rust "the branch changes documents alone, and CI skips the game's tests too"
+        return 0
+    fi
     step rust "the game" ./tools/game.sh check
     step rust "what its check has to catch" ./tools/test_game.sh
     step rust "the bake" ./tools/bake-atlases.sh --test

@@ -29,6 +29,7 @@ import ci_model_items
 import ci_no_handoff
 import ci_pr_questions
 import ci_queue_update
+import ci_steps_readme
 import ci_telemetry_kinds
 import ci_transcription
 import lib_ci
@@ -279,6 +280,71 @@ class TelemetryKindsTests(unittest.TestCase):
                 path.write_text("x")
             found = ci_telemetry_kinds.rust_sources(root)
             self.assertEqual(sorted(found), ["game/crates/one/src/a.rs"])
+
+
+KINDS = """
+const KINDS: [(&str, usize); 2] = [
+    ("number", 1),
+    ("place", 2),
+];
+"""
+
+OWED = """
+pub(crate) const GROUPS_THAT_MAY: [Owed; 2] = [
+    owed(
+        GIVEN_NAME,
+        InAStep::ButTheLast,
+        InTheWalk::Always,
+        "in the walk's last step",
+    ),
+    owed("cars", InAStep::AfterDayOne, InTheWalk::AfterDayOne, "on day 1"),
+];
+
+pub(crate) const SEAMS: [Owed; 1] = [
+    owed("the way-finder", InAStep::Never, InTheWalk::Never, "in some steps"),
+];
+"""
+
+GIVEN = 'pub(crate) const GIVEN_NAME: &str = "given";'
+
+STEPS_README = """
+| `number` | 1 | itself |
+| `place` | 2 | x and y |
+
+| given | in the walk's last step |
+| cars | on day 1 |
+
+| the way-finder | in some steps |
+"""
+
+
+class StepsReadmeTests(unittest.TestCase):
+    def test_a_readme_that_says_what_the_code_says_passes(self) -> None:
+        self.assertEqual(ci_steps_readme.check(KINDS, OWED, GIVEN, STEPS_README), [])
+
+    def test_each_line_that_is_gone_or_says_something_else_fails(self) -> None:
+        for old, new in (
+            ("| `place` | 2 |", "| `place` | 3 |"),
+            ("| `number` | 1 | itself |\n", ""),
+            ("| given | in the walk's last step |", "| given | in no step |"),
+            ("| cars | on day 1 |", "| cars | on day 1 | too |"),
+            ("| the way-finder |", "| the finder |"),
+        ):
+            with self.subTest(old=old):
+                self.assertIn(old, STEPS_README)
+                failures = ci_steps_readme.check(KINDS, OWED, GIVEN, STEPS_README.replace(old, new))
+                self.assertEqual(len(failures), 1, failures)
+
+    def test_a_list_that_is_not_read_whole_fails(self) -> None:
+        for recorded, owed, groups in (
+            ("", OWED, GIVEN),
+            (KINDS.replace('("place", 2)', "PLACE"), OWED, GIVEN),
+            (KINDS, OWED.replace('"on day 1"', "ON_DAY_ONE"), GIVEN),
+            (KINDS, OWED.replace("SEAMS", "OTHERS"), GIVEN),
+            (KINDS, OWED, ""),
+        ):
+            with self.subTest(recorded=recorded, owed=owed, groups=groups):
+                self.assertEqual(len(ci_steps_readme.check(recorded, owed, groups, STEPS_README)), 1)
 
 
 class NoHandoffTests(unittest.TestCase):
