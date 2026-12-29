@@ -20,4 +20,4 @@ mod walker_look;
 pub use crowd_look::CrowdLook;
 pub use her_look::HerLook;
 pub use pan_timetable::PanTimetable;
-pub use thought_look::{CloudSide, ThoughtLook, ThoughtOverHer};
+pub use thought_look::{CloudStand, ThoughtLook, ThoughtOverHer};

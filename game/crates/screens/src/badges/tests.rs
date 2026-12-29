@@ -189,7 +189,7 @@ fn a_badge_rides_the_edge_toward_its_thing_in_the_color_of_what_it_costs() {
             chevron,
             Some((Vec2::new(at + 34.0 * 0.95 + 19.0, 360.0), color))
         );
-        // It says no distance: the warning is over in a second or two (inbox #3062).
+        // It says no distance: the warning is over in a second or two (inbox #3062 in amber-hedgehog).
         assert!(texts_of(&shown).is_empty());
         // The world is turned with the screen on a phone held upright, so the badge stays where it is.
         let upright = ScreenFit {

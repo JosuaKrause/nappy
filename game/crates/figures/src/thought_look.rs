@@ -7,7 +7,9 @@
 //! round two. The action stands beside the thing and never on it, to its left where its arrow points left.
 //!
 //! **Where the picture has no room over her, the cloud slides down beside her** and its dots go with it, still leading to her
-//! head: she has walked down the screen for a while and the camera leads her far, or stands at the city's upper edge.
+//! head: she has walked down the screen for a while and the camera leads her far, or stands at the city's upper edge. It
+//! slides as softly back once there is room again, at a pace of its own ([`CloudStand`]): the camera is over her again in a
+//! moment as she turns off such a walk, and the cloud would come across her with it.
 //!
 //! **A thing that has no sign yet is shown as the street draws it** (the loud vans), in the small cloud and with the small
 //! marks such a picture has beside it, until the player has chosen its sign.
@@ -35,13 +37,16 @@ const SMALL_DOT_BESIDE_HER: Vec2 = Vec2::new(13.0, -38.0);
 const CLOUD_BESIDE_HER: f64 = 22.0;
 /// How far the cloud may come down over her head before it has to be beside her.
 const ROOM_OVER_HER_HEAD: f64 = 17.0;
+/// How long the cloud takes from beside her back over her head, in seconds.
+const BACK_OVER_HER: f64 = 0.8;
 /// What the clock keeps of the picture's upper edge, and the meters and the pause button of its sides, as shares of its
 /// height and width.
 const CLOCK: f64 = 48.0 / 720.0;
 const METERS: f64 = 300.0 / 1280.0;
 const PAUSE_BUTTON: f64 = 96.0 / 1280.0;
-/// The width of the cloud round two signs.
+/// The width of the cloud round two signs, and the height of either.
 const WIDEST_CLOUD: f64 = 114.0;
+const CLOUD_HEIGHT: f64 = 67.0;
 /// She faces across the screen from this much of her facing on.
 const SLANT: f64 = 0.5;
 /// Between the two signs.
@@ -70,12 +75,10 @@ const MARK_GAP: f64 = 2.0;
 /// The four screen steps in the order a clockwise quarter turn takes one to the next.
 const CLOCKWISE: [Cell; 4] = [Cell::RIGHT, Cell::DOWN, Cell::LEFT, Cell::UP];
 
-/// Which side of her a cloud goes to where the picture has no room over her. It is chosen as the bubble goes up and holds as
-/// long as it stands, so that the cloud never jumps from one side to the other.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum CloudSide {
+/// Which side of her a cloud goes to where the picture has no room over her.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CloudSide {
     Left,
-    #[default]
     Right,
 }
 
@@ -83,7 +86,7 @@ impl CloudSide {
     /// Behind her, where neither the stroller is nor what she walks to; her right where she walks up or down the screen. The
     /// other side where `view`, the picture's part of the world, has no room for the widest cloud there, clear of the
     /// meters at its left and the pause button at its right.
-    pub fn for_her(her: &HerSeen, view: Rect) -> Self {
+    fn for_her(her: &HerSeen, view: Rect) -> Self {
         let wide = CLOUD_BESIDE_HER + WIDEST_CLOUD;
         let at = her.place.x();
         let has_room = |side| match side {
@@ -110,14 +113,55 @@ impl CloudSide {
     }
 }
 
-/// What the bubble is drawn from: the thought, her, over whose head it stands, and `view`, the part of the world the picture
-/// shows, in which it has to have room. Lent for one picture.
+/// How far the clock pushes a cloud down that is to stand over her at `at`, in a picture that shows `view`.
+fn pushed_down(at: Vec2, view: Rect) -> f64 {
+    let highest = view.position.y() + view.size.y() * CLOCK + CLOUD_HEIGHT * 0.5;
+    floats::maxf(highest - (at.y() + OVER_HER.y()), 0.0)
+}
+
+/// Where a cloud stands about her from the step it goes up in to the one it comes down in: the side it goes to where there is
+/// no room over her, and how far down it is.
+///
+/// **The side is chosen once, as the cloud goes up**, and stays the same whatever else changes under it, an arrow that comes
+/// off or turns and a thought that takes the place of another: a cloud that chose anew while it stands beside her would jump
+/// across her.
+#[derive(Clone, Copy, Debug)]
+pub struct CloudStand {
+    side: CloudSide,
+    /// How far down it is at the start of the step and at its end.
+    down: [f64; 2],
+}
+
+impl CloudStand {
+    /// A cloud goes up over her in a picture that shows `view`, at once where it belongs: nothing of one that stood before is
+    /// left in it.
+    pub fn goes_up(her: &HerSeen, view: Rect) -> Self {
+        let down = pushed_down(her.place, view);
+        Self {
+            side: CloudSide::for_her(her, view),
+            down: [down, down],
+        }
+    }
+
+    /// It stands on for `delta` seconds: down at once where the clock comes nearer, since it may never lie under it, and back
+    /// over her head no faster than [`BACK_OVER_HER`].
+    pub fn stands_on(&mut self, her: &HerSeen, view: Rect, delta: f64) {
+        let was = self.down[1];
+        let back = ROOM_OVER_HER_HEAD * delta / BACK_OVER_HER;
+        let no_higher = floats::minf(was, ROOM_OVER_HER_HEAD) - back;
+        let down = floats::maxf(pushed_down(her.place, view), no_higher);
+        self.down = [was, down];
+    }
+}
+
+/// What the bubble is drawn from: the thought, her, over whose head it stands, where its cloud stands about her, and `view`,
+/// the part of the world the picture shows, in which it has to have room. Lent for one picture.
 #[derive(Clone, Copy, Debug)]
 pub struct ThoughtOverHer<'a> {
     pub her: &'a HerSeen,
     pub thought: &'a ThoughtSeen,
     pub view: Rect,
-    pub side: CloudSide,
+    pub stands: CloudStand,
 }
 
 /// The look of the bubble. Its pictures are found by name while it stands, which is seldom and for seconds.
@@ -221,16 +265,13 @@ impl Laid<'_> {
         }
     }
 
-    /// Lays the cloud and its dots, and answers the signs' middle in it. It stands over her head as far as the clock leaves
-    /// it room in `view`, and from there it comes down and goes aside in one movement, so that it is clear of her head by
-    /// the time it is as low.
-    fn cloud(&self, list: &mut DrawList, name: &str, view: Rect, side: CloudSide) -> Vec2 {
+    /// Lays the cloud and its dots, `down` px lower than over her head, and answers the signs' middle in it. It comes down
+    /// and goes aside in one movement, so that it is clear of her head by the time it is as low.
+    fn cloud(&self, list: &mut DrawList, name: &str, (side, down): (CloudSide, f64)) -> Vec2 {
         let cloud = self.pictures.find(name);
         let size = cloud.map_or(Vec2::ZERO, |cloud| {
             self.pictures.region(cloud).size / DRAWN_AT
         });
-        let highest = view.position.y() + view.size.y() * CLOCK + size.y() * 0.5;
-        let down = floats::maxf(highest - (self.at.y() + OVER_HER.y()), 0.0);
         let aside = floats::smoothstep(0.0, ROOM_OVER_HER_HEAD, down);
         let place = |over: Vec2, beside: Vec2| {
             // Aside first and then down, round her head and not across it.
@@ -254,15 +295,14 @@ impl Laid<'_> {
         &self,
         list: &mut DrawList,
         (thing, action): (ThingSign, Option<ActionSign>),
-        view: Rect,
-        side: CloudSide,
+        place: (CloudSide, f64),
     ) {
         let cloud = if action.is_some() {
             CLOUD_OF_TWO
         } else {
             CLOUD_OF_ONE
         };
-        let middle = self.cloud(list, cloud, view, side);
+        let middle = self.cloud(list, cloud, place);
         let mut signs = vec![(thing.picture(), Turn::default())];
         if let Some(action) = action {
             let place = if stands_left(action) { 0 } else { 1 };
@@ -352,7 +392,7 @@ impl<'a> Look<ThoughtOverHer<'a>> for ThoughtLook {
             her,
             thought,
             view,
-            side,
+            stands,
         } = *over;
         if !her.is_shown {
             return;
@@ -372,7 +412,13 @@ impl<'a> Look<ThoughtOverHer<'a>> for ThoughtLook {
             pictures,
         };
         match &thought.thing {
-            ThingSeen::Sign(sign) => laid.signs(list, (*sign, thought.action), view, side),
+            ThingSeen::Sign(sign) => {
+                let [from, to] = stands.down;
+                let slid = floats::lerpf(from, to, between);
+                // The clock keeps its room in every picture, a closer one too.
+                let down = floats::maxf(slid, pushed_down(at, view));
+                laid.signs(list, (*sign, thought.action), (stands.side, down));
+            }
             ThingSeen::FromTheStreet { layers, size } => {
                 laid.as_in_the_street(list, layers, *size, thought.action);
             }

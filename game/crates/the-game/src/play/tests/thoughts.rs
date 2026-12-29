@@ -74,6 +74,52 @@ fn the_cloud_stands_over_her_as_long_as_she_thinks() {
     assert!(!is_the_cloud_drawn(&mut play));
 }
 
+/// How far to her right the cloud's middle is after each step of that walk in which one is up, and whether a thought was told in
+/// the step: one that takes the place of another may have a cloud of another width.
+fn walks_with_a_cloud(play: &mut Play, way: Vec2, steps: u32) -> Vec<(f64, bool)> {
+    let mut seen = Vec::new();
+    for _ in 0..steps {
+        walk(play, way, 1);
+        let is_told = |told: &Told| matches!(told, Told::ThoughtPutUp(_));
+        let is_told = play.told().iter().any(is_told);
+        let her = place(play);
+        seen.extend(cloud(play).map(|cloud| (cloud.center().x() - her.x(), is_told)));
+    }
+    seen
+}
+
+/// A walk down the screen leaves no room over her, so the cloud goes beside her. She turns off, the camera is over her again in a
+/// moment and another thought takes the place of the first: the cloud goes back over her head on the side it was, a little in each
+/// step.
+#[test]
+fn the_cloud_goes_beside_her_and_back_without_a_jump() {
+    let mut play = play("day=1&invincible&at=2768,2514");
+    let mut seen = walks_with_a_cloud(&mut play, Vec2::DOWN, 60);
+    let beside = seen.last().expect("she thinks").0;
+    assert!(beside > 60.0, "{beside} px beside her");
+    let back = walks_with_a_cloud(&mut play, Vec2::RIGHT, 50);
+    let is_another = |now: &(f64, bool)| now.1 && now.0 > 20.0;
+    assert!(back.iter().any(is_another), "no thought changes beside her");
+    assert_eq!(back.last().expect("she thinks").0, 0.0, "over her head");
+    seen.extend(back);
+    for pair in seen.windows(2) {
+        let ((before, _), (now, is_told)) = (pair[0], pair[1]);
+        assert!(now >= 0.0, "from {before} to {now}: her other side");
+        assert!(is_told || (now - before).abs() < 8.0, "{before} to {now}");
+    }
+}
+
+/// The side is the one behind her as the cloud goes up: she walks to the right then, and it goes to her left as she walks down.
+#[test]
+fn the_cloud_goes_to_the_side_that_was_behind_her_as_it_went_up() {
+    let mut play = play("day=1&invincible&at=2768,2514");
+    let over = walks_with_a_cloud(&mut play, Vec2::RIGHT, 15);
+    assert!(!over.is_empty() && over.iter().all(|now| now.0 == 0.0));
+    let down = walks_with_a_cloud(&mut play, Vec2::DOWN, 60);
+    assert!(down.iter().all(|now| now.0 <= 0.0), "{down:?}");
+    assert!(down.iter().any(|now| now.0 < -10.0), "{down:?}");
+}
+
 /// A day that is over takes its thought with it, and her thoughts begin anew with the next one: they are about its lesson, and
 /// what day 1 has shown is still counted.
 #[test]
