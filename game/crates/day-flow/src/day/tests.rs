@@ -673,6 +673,8 @@ fn route(city: &City) -> TutorialRoute {
         alley_mouths: Vec::new(),
         named_mouths: base::OrderedMap::new(),
         kept_ground: Default::default(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     TutorialRoute::laid(laid, &city.map)
 }

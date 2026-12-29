@@ -270,6 +270,8 @@ fn the_first_day_brings_a_car_as_she_comes_onto_the_street_before_the_crossing()
         alley_mouths: Vec::new(),
         named_mouths: OrderedMap::new(),
         kept_ground: Default::default(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     let route = TutorialRoute::laid(walk, &street.map);
     street

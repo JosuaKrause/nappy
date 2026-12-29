@@ -7,12 +7,12 @@
 //! Replaces the laying half of `src/routes/tutorial_route.gd`.
 
 use crate::lesson_line::LineGround;
-use base::{Cell, CellRect, OrderedMap, OrderedSet, StreetId, TileType};
+use base::{Cell, CellRect, OrderedMap, OrderedSet, StreetId, TileType, tuning};
 use facts::{
     AlleyMouth, Bend, CityMap, CityNow, LaidLessonWalk, LessonMouth, LessonWalk, Segment,
-    TutorialRoute, WalkUnit, alley_mouth_rect,
+    TutorialRoute, WalkUnit, WorldMap, alley_mouth_rect,
 };
-use rows::tutorial_lessons::{Layout, Lesson};
+use rows::tutorial_lessons::{Layout, Lesson, ShutWay, ShutWith, Toward};
 
 /// The lessons as the progression numbers them.
 const LESSONS: [Lesson; 7] = [
@@ -25,7 +25,11 @@ const LESSONS: [Lesson; 7] = [
     Lesson::CrossingInTraffic,
 ];
 
-/// `walk` as it lies on `city`, with the lessons of `layout`. The ground is the run's first day's, as the generator leaves
+/// The tiles of one cell of the routes' grid along a street, which is taken whole where any of it is.
+const A_ROUTE_CELL: i32 = tuning::ALLEY_WIDTH_TILES as i32;
+
+/// `walk` as it lies on `city`, with the lessons of `layout` and the ways off it that those shut. **Each way is shut only
+/// where another park is still reached with it**, asked before it is taken. The ground is the run's first day's, as the generator leaves
 /// it: the parks are found among the calm areas of that day. None where there is no street at her door, or a street or a
 /// park of the walk is missing. The generator's own check asks with no lessons, since it wants to know of none.
 pub fn lesson_route(
@@ -66,8 +70,36 @@ pub fn lesson_route(
         also_open,
         remembered_park,
         layout,
+        shut: Vec::new(),
     };
-    Some(TutorialRoute::laid(laying.lay(), map))
+    Some(with_the_ways_shut(laying))
+}
+
+/// The walk with every way off it shut that its lessons name and that leaves another park in reach.
+fn with_the_ways_shut(mut laying: Laying<'_>) -> TutorialRoute {
+    let (map, city) = (laying.map, laying.city);
+    let laid = |laying: &Laying<'_>| TutorialRoute::laid(laying.lay(), map);
+    let named = laying.ways_to_shut();
+    if named.is_empty() {
+        return laid(&laying);
+    }
+    laying.shut = named.clone();
+    let with_all = laid(&laying);
+    if with_all.reaches_a_second_area(city) {
+        return with_all;
+    }
+    laying.shut.clear();
+    let mut route = laid(&laying);
+    for way in named {
+        laying.shut.push(way);
+        let with_it = laid(&laying);
+        if with_it.reaches_a_second_area(city) {
+            route = with_it;
+        } else {
+            laying.shut.pop();
+        }
+    }
+    route
 }
 
 /// The street with `key`, where the city has it.
@@ -94,9 +126,21 @@ struct Laying<'a> {
     /// The calm ground of the park of the day before; no area for none.
     remembered_park: CellRect,
     layout: &'a Layout,
+    /// The ways off the walk that are shut because an arrow points into them.
+    shut: Vec<WayOff<'a>>,
 }
 
-impl Laying<'_> {
+/// A way off the walk that is shut because an arrow points into it: its mouth, and with what.
+#[derive(Clone, Copy)]
+struct WayOff<'a> {
+    street: &'a Segment,
+    opens_at_a: bool,
+    /// The junction it leaves the walk at, by its place on it.
+    at: usize,
+    with: ShutWith,
+}
+
+impl<'a> Laying<'a> {
     fn lay(&self) -> LaidLessonWalk {
         let end_cell = self.end_cell();
         let line = LineGround {
@@ -108,11 +152,20 @@ impl Laying<'_> {
             remembered_park: self.remembered_park,
             end_cell,
         };
-        let mouths = self.side_street_mouths();
+        let mut mouths = self.side_street_mouths();
+        for way in &self.shut {
+            if !mouths
+                .iter()
+                .any(|(street, at_a)| street.key() == way.street.key() && *at_a == way.opens_at_a)
+            {
+                mouths.push((*way.street, way.opens_at_a));
+            }
+        }
         let left_open: Vec<CellRect> = self
             .streets_left_open()
             .flat_map(|street| [street.tile_rect(), self.box_of(self.far_end(street))])
             .collect();
+        let roads_out = self.roads_out();
         LaidLessonWalk {
             doorstep_street: self.home.key(),
             junctions: self.junctions.clone(),
@@ -133,8 +186,10 @@ impl Laying<'_> {
             bend: self.bend(),
             alley_mouths: self.alley_mouths(&mouths),
             named_mouths: self.named_mouths(&mouths),
-            kept_ground: self.kept_ground(&left_open, &mouths),
+            kept_ground: self.kept_ground(&left_open, &mouths, &roads_out),
             left_open,
+            shut_across: self.shut_across(),
+            roads_out,
             side_street_mouths: mouths
                 .iter()
                 .map(|(street, opens_at_a)| LessonMouth {
@@ -232,6 +287,124 @@ impl Laying<'_> {
         found
     }
 
+    /// The ways off the walk its lessons name that somebody can get into, in their order. **A dead end is one of them**: it is
+    /// no street of the city, and yet an opening to whoever comes by.
+    fn ways_to_shut(&self) -> Vec<WayOff<'a>> {
+        self.layout
+            .shut_ways()
+            .iter()
+            .filter_map(|way| {
+                let junction = *self.junctions.get(way.junction())?;
+                let street = self.street_between(junction, junction + self.leads(way)?)?;
+                let opens_at_a = street.a() == junction;
+                let mouth = street.mouth_rect(opens_at_a);
+                let is_open = mouth.cells().any(|tile| self.city.is_walkable(tile));
+                is_open.then_some(WayOff {
+                    street,
+                    opens_at_a,
+                    at: way.junction(),
+                    with: way.with(),
+                })
+            })
+            .collect()
+    }
+
+    /// The screen step a way leads off the walk by. None on a walk that never turns, whose sides are no inner and no outer one.
+    fn leads(&self, way: &ShutWay) -> Option<Cell> {
+        let came_to = |at: usize| match at.checked_sub(1) {
+            Some(before) => self.junctions[at] - self.junctions[before],
+            None => self.junctions[at] - self.home.other_end(self.junctions[at]),
+        };
+        let came = came_to(way.junction());
+        // A quarter turn the way the walk makes its first one.
+        let (before, after) = (1..self.junctions.len())
+            .map(|at| (came_to(at - 1), came_to(at)))
+            .find(|(before, after)| before != after)?;
+        let is_clockwise = before.x * after.y - before.y * after.x > 0;
+        let inner = if is_clockwise {
+            Cell::new(-came.y, came.x)
+        } else {
+            Cell::new(came.y, -came.x)
+        };
+        Some(match way.toward() {
+            Toward::TheInnerSide => inner,
+            Toward::TheOuterSide => -inner,
+            Toward::StraightOn => came,
+        })
+    }
+
+    /// The street between two neighboring junctions, a dead end or one the city lacks included; none past the city's edge.
+    fn street_between(&self, from: Cell, to: Cell) -> Option<&'a Segment> {
+        let network = self.map.street_network();
+        let mut streets = network.segments().iter();
+        streets.find(|street| {
+            [street.a(), street.b()] == [from, to] || [street.b(), street.a()] == [from, to]
+        })
+    }
+
+    fn shut_across(&self) -> OrderedMap<(StreetId, bool), &'static [&'static str]> {
+        let mut found = OrderedMap::new();
+        for way in &self.shut {
+            if let ShutWith::AcrossTheStreet(pictures) = way.with {
+                found.insert((way.street.key(), way.opens_at_a), pictures);
+            }
+        }
+        found
+    }
+
+    /// The road by which other branches leave the walk past the things on a mouth's sidewalks, and one cell farther, where they
+    /// come back onto the sidewalks. **Only at the first junction**: what the walk keeps begins behind it, so no other branch
+    /// comes to a later one.
+    fn roads_out(&self) -> OrderedSet<Cell> {
+        let lattice = self.map.lattice();
+        self.ways_let_out()
+            .flat_map(|way| {
+                let bands =
+                    lattice.sidewalk_bands(way.street.tile_rect(), way.street.is_horizontal());
+                stretch_of(way, 2)
+                    .cells()
+                    .filter(move |tile| !bands.iter().any(|band| band.has_cell(*tile)))
+            })
+            .collect()
+    }
+
+    /// The ways other branches leave by past the things on their sidewalks.
+    fn ways_let_out(&self) -> impl Iterator<Item = &WayOff<'a>> {
+        self.shut
+            .iter()
+            .filter(|way| way.at == 0 && way.with == ShutWith::AThingOnEachSidewalk)
+    }
+
+    /// The streets no other branch may use for a way shut from house to house: that way, and where it leads straight on to a
+    /// corner of the park, what goes on from it as far as there.
+    fn straight_ways(&self) -> Vec<CellRect> {
+        let corners = self
+            .map
+            .calm_edge(self.park_block)
+            .map(|edge| edge.junctions().to_vec())
+            .unwrap_or_default();
+        let mut found = Vec::new();
+        for way in &self.shut {
+            if !matches!(way.with, ShutWith::AcrossTheStreet(_)) {
+                continue;
+            }
+            let start = self.junctions[way.at];
+            let on = way.street.other_end(start) - start;
+            let mut along = vec![way.street.tile_rect()];
+            let mut at = start + on;
+            while !corners.contains(&at) {
+                let Some(next) = self.street_between(at, at + on) else {
+                    along.truncate(1);
+                    break;
+                };
+                along.push(next.tile_rect());
+                at += on;
+            }
+            found.extend(along);
+        }
+        found
+    }
+
     /// The alleys that open onto a lesson street, a street left open or the near half of a side street, each with the mouth
     /// that does.
     fn alley_mouths(&self, mouths: &[(Segment, bool)]) -> Vec<AlleyMouth> {
@@ -267,9 +440,16 @@ impl Laying<'_> {
     }
 
     /// The ground no other branch of the day's tree may use: the lesson streets, every junction's box past the first, what is
-    /// left open, the park, and the near half of each side street, where its seal stands. An area that opens onto a side street
-    /// is then come to along the far half, so that no seal stands on a route.
-    fn kept_ground(&self, left_open: &[CellRect], mouths: &[(Segment, bool)]) -> OrderedSet<Cell> {
+    /// left open, the park, the straight way to it, and the near half of each side street, where its seal stands, but for the
+    /// `roads_out`. Where a way is let out its sidewalks are kept one cell farther, so that a thing has room past a street
+    /// tree near the corner. An area that opens onto a side street is then come to along the far half, so that no seal stands on a
+    /// route.
+    fn kept_ground(
+        &self,
+        left_open: &[CellRect],
+        mouths: &[(Segment, bool)],
+        roads_out: &OrderedSet<Cell>,
+    ) -> OrderedSet<Cell> {
         let boxes = self.junctions.iter().skip(1).map(|at| self.box_of(*at));
         self.streets
             .iter()
@@ -277,8 +457,11 @@ impl Laying<'_> {
             .chain(boxes)
             .chain(left_open.iter().copied())
             .chain([self.park_rect])
+            .chain(self.straight_ways())
             .chain(near_halves(mouths))
+            .chain(self.ways_let_out().map(|way| stretch_of(way, 1)))
             .flat_map(CellRect::cells)
+            .filter(|tile| !roads_out.has(tile))
             .collect()
     }
 
@@ -403,6 +586,18 @@ fn near_half_of(street: &Segment, at_a: bool) -> CellRect {
         };
         CellRect::new(rect.position.x, y, rect.size.x, half)
     }
+}
+
+/// The near half of the street of `way`, `cells` cells of the routes' grid longer.
+fn stretch_of(way: &WayOff, cells: i32) -> CellRect {
+    let mut near = near_half_of(way.street, way.opens_at_a);
+    let across = way.street.is_horizontal();
+    let on = Cell::new(i32::from(across), i32::from(!across)) * (cells * A_ROUTE_CELL);
+    near.size += on;
+    if !way.opens_at_a {
+        near.position -= on;
+    }
+    near
 }
 
 /// The screen step from `from` to the rect `to` beside it.

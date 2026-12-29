@@ -87,6 +87,8 @@ pub fn walk(line: &str) -> Option<LaidLessonWalk> {
             |picture| picture.as_str().expect("a picture's name").to_owned(),
         ),
         kept_ground: list(of(&value, "kept_ground"), cell).into_iter().collect(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     })
 }
 

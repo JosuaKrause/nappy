@@ -98,6 +98,12 @@ pub const SHUTS_HER_FIRST_SIDEWALK: &str = "moving_van";
 /// asked for:* another vehicle than (2)'s, so that she does not meet the same thing twice.
 pub const SHUTS_HER_SIDEWALK: &str = "delivery_van";
 
+/// What shuts a street from house to house on the inner side of day 1's walk, the first that has room: a tree felled across it where one of the street's
+/// own stands, the burst water main, and the fence round street works, which closes a pedestrian street. *Proposed, not
+/// asked for:* which of them and their order.
+pub const SHUTS_THE_INNER_SIDE: &[&str] =
+    &["fallen_tree_seal", "burst_main_seal", "works_fence_seal"];
+
 /// The row whose beat she times for (6).
 pub const PACES_HER_SIDEWALK: &str = "homeless_yeller";
 
@@ -178,14 +184,65 @@ impl NamedMouth {
     }
 }
 
+/// Where a way leads off a walk at one of its junctions, for somebody who comes to it along the walk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Toward {
+    /// The side the walk turns to at its first turn, where a straight way to its park is.
+    TheInnerSide,
+    TheOuterSide,
+    StraightOn,
+}
+
+/// With what a way off the walk is shut.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShutWith {
+    /// From house to house, by the first of these seal pictures that has room there, and never by a soft pair.
+    AcrossTheStreet(&'static [&'static str]),
+    /// A thing on each sidewalk and the road open, a drawn soft pair as in the mouth of any other side street of the walk.
+    AThingOnEachSidewalk,
+}
+
+/// **A way off a walk that is shut because an arrow points into it** (inbox #3111 in breezy-llama): at the walk's junction
+/// number `junction`, the first being the one where it leaves the doorstep's street. The mouths past the first junction that
+/// no walk leaves open are shut without being named.
+#[derive(Clone, Copy, Debug)]
+pub struct ShutWay {
+    junction: usize,
+    toward: Toward,
+    with: ShutWith,
+}
+
+impl ShutWay {
+    pub const fn new(junction: usize, toward: Toward, with: ShutWith) -> Self {
+        Self {
+            junction,
+            toward,
+            with,
+        }
+    }
+
+    pub fn junction(&self) -> usize {
+        self.junction
+    }
+
+    pub fn toward(&self) -> Toward {
+        self.toward
+    }
+
+    pub fn with(&self) -> ShutWith {
+        self.with
+    }
+}
+
 /// **The lessons of one walk**: which street each lesson stands on, the slots of rows, in the order the dawn
-/// stands them, and the mouths whose seal picture the walk names. Built by `TutorialLessons::layout_for()`, or
-/// by a test with a table of its own.
+/// stands them, the mouths whose seal picture the walk names, and the ways off it that are shut on its day alone. Built by
+/// `TutorialLessons::layout_for()`, or by a test with a table of its own.
 #[derive(Clone, Debug)]
 pub struct Layout {
     streets: OrderedMap<Lesson, i64>,
     slots: Vec<Slot>,
     mouths: Vec<NamedMouth>,
+    shut_ways: Vec<ShutWay>,
 }
 
 impl Layout {
@@ -197,7 +254,14 @@ impl Layout {
             streets: streets.clone(),
             slots: slots.to_vec(),
             mouths: mouths.to_vec(),
+            shut_ways: Vec::new(),
         }
+    }
+
+    /// The same with `ways` off the walk shut.
+    pub fn shutting(mut self, ways: &[ShutWay]) -> Self {
+        self.shut_ways = ways.to_vec();
+        self
     }
 
     /// The index of the lesson street `lesson` stands on, or -1 where the layout has none (a crossing, which is
@@ -223,10 +287,18 @@ impl Layout {
     pub fn named_mouths(&self) -> Vec<NamedMouth> {
         self.mouths.clone()
     }
+
+    /// The ways off the walk that are shut because an arrow points into them, in the order they are to be shut in.
+    pub fn shut_ways(&self) -> &[ShutWay] {
+        &self.shut_ways
+    }
 }
 
 /// Day 1's: the streets of lessons 2, 3, 4 and 6, and the three rows the dawn stands; the dog walker of street 1 has no
-/// slot of the dawn's.
+/// slot of the dawn's. What is shut besides, wherever an arrow of the day points into it: at the corner where the walk leaves
+/// her own street, the straight way to the park and the street away from it; where the second van stands, the street that
+/// leads over to the straight way, into which the arrow to the other sidewalk points; and at the park's corner the street that
+/// goes on along the park.
 fn first_walks_layout() -> Layout {
     let mut streets = OrderedMap::new();
     streets.insert(Lesson::AShutSidewalk, 0);
@@ -238,7 +310,21 @@ fn first_walks_layout() -> Layout {
         Slot::new(SHUTS_HER_SIDEWALK, 2, Sidewalk::Far, From::ArrivalBox),
         Slot::new(PACES_HER_SIDEWALK, 3, Sidewalk::Far, From::ArrivalBox),
     ];
-    Layout::new(&streets, &slots, &[])
+    let shut_ways = [
+        ShutWay::new(
+            0,
+            Toward::TheInnerSide,
+            ShutWith::AcrossTheStreet(SHUTS_THE_INNER_SIDE),
+        ),
+        ShutWay::new(0, Toward::TheOuterSide, ShutWith::AThingOnEachSidewalk),
+        ShutWay::new(
+            2,
+            Toward::TheInnerSide,
+            ShutWith::AcrossTheStreet(SHUTS_THE_INNER_SIDE),
+        ),
+        ShutWay::new(4, Toward::StraightOn, ShutWith::AThingOnEachSidewalk),
+    ];
+    Layout::new(&streets, &slots, &[]).shutting(&shut_ways)
 }
 
 /// Day 2's: the pinch on street 1's line sidewalk from its middle, the repair crew on street 2's far sidewalk from the

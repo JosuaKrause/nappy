@@ -20,12 +20,19 @@ thread_local! {
     static MADE: Rc<Made> = Rc::new(Made::of(&the_game::table_of_the_checkout()).expect("the table is read"));
 }
 
+/// The city of `seed` before anything of a day stands in it.
+pub fn city(seed: i64, query: &str) -> City {
+    let made = MADE.with(Rc::clone);
+    let config = the_game::run_config(query);
+    let mut trace = base::RunTrace::new();
+    City::of_a_seed(seed, &config, &made, &mut trace).expect("a city")
+}
+
 /// The day `query` asks of the run of `run_seed`, in the city of `city_seed`.
 pub fn play(city_seed: i64, run_seed: i64, query: &str) -> Play {
     let made = MADE.with(Rc::clone);
     let config = the_game::run_config(query);
-    let mut trace = base::RunTrace::new();
-    let city = City::of_a_seed(city_seed, &config, &made, &mut trace).expect("a city");
+    let city = city(city_seed, query);
     let run = run_of(run_seed, &config);
     let plays = Plays {
         opens: Opens::OnHerWalk,

@@ -6,9 +6,8 @@ use crate::files::{self, of, whole};
 use crate::written;
 use base::hash::hash_text;
 use base::{Cell, Json, OrderedMap, RunTrace, tuning};
-use facts::{CityMap, CityNow, CityState, DawnWishes, RouteTree, Today};
-use ports::LessonRoutes;
-use routes::{LaidWalks, routes_for_day, routes_for_the_run};
+use facts::{CityMap, CityNow, CityState, DawnWishes, RouteTree, Today, TutorialWalks};
+use routes::{routes_for_day, routes_for_the_run};
 use rows::{DaySpec, day_spec::TutorialWalk};
 use std::path::PathBuf;
 
@@ -41,7 +40,7 @@ fn every_tree_and_walk_is_the_old_games() {
             map: &map,
             today: &made,
         };
-        let laid = LaidWalks::on(made);
+        let laid = files::walks_with_nothing_more_shut(made);
         for line in files::text(&folder, &format!("routes-{seed}.json")).lines() {
             let line = Json::parse(line).unwrap_or_else(|why| panic!("{seed}: {why:?}"));
             if let Some(which) = line.get("which") {
@@ -64,9 +63,8 @@ fn every_tree_and_walk_is_the_old_games() {
                 };
                 hold_the_ground(now, &line, &format!("{seed}, day {day}"));
                 let which = DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS).tutorial_walk();
-                let walk = laid
-                    .route_for(which)
-                    .filter(|walk| !walk.has_its_park_among(&spent));
+                let walk =
+                    files::walk_of(&laid, which).filter(|walk| !walk.has_its_park_among(&spent));
                 routes_for_day(now, day, walk)
             };
             hold_the_tree(&tree, &line, &format!("{seed}, day {day}"));
@@ -90,8 +88,8 @@ fn sizes(word: &str) -> Json {
 
 /// The walk as `old` has it, which `routes_file.gd` writes without the walk's slots and with each named mouth's street
 /// and end as four numbers.
-fn hold_the_walk(laid: &LaidWalks, which: TutorialWalk, old: &Json, seed: i64) {
-    let found = laid.route_for(which).map_or(Json::Null, |walk| {
+fn hold_the_walk(laid: &TutorialWalks, which: TutorialWalk, old: &Json, seed: i64) {
+    let found = files::walk_of(laid, which).map_or(Json::Null, |walk| {
         let mut found = written::walk(walk);
         if let Json::Record(fields) = &mut found {
             fields.erase(&"slots".to_string());

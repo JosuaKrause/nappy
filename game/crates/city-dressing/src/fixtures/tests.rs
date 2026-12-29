@@ -223,6 +223,8 @@ fn a_walk(map: &CityMap, street: &Segment) -> TutorialRoute {
         alley_mouths: Vec::new(),
         named_mouths: OrderedMap::new(),
         kept_ground: OrderedSet::new(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     TutorialRoute::laid(laid, map)
 }

@@ -158,6 +158,8 @@ fn mouths_of_the_walk(city: &City) -> TutorialRoute {
             alley_mouths: Vec::new(),
             named_mouths: OrderedMap::new(),
             kept_ground: OrderedSet::new(),
+            shut_across: Default::default(),
+            roads_out: Default::default(),
         },
         city.map(),
     )

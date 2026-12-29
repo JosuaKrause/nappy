@@ -75,6 +75,10 @@ pub struct LaidLessonWalk {
     pub named_mouths: OrderedMap<(StreetId, bool), String>,
     /// The ground no other branch of the day's tree may use.
     pub kept_ground: CellSet,
+    /// The mouths shut from house to house, each with the seal pictures that may do it, the first that has room.
+    pub shut_across: OrderedMap<(StreetId, bool), &'static [&'static str]>,
+    /// The road past the things on the sidewalks of a mouth, by which the day's other branches leave the walk.
+    pub roads_out: CellSet,
 }
 
 /// The walk of a lesson day.
@@ -230,6 +234,18 @@ impl TutorialRoute {
     /// bend, which the loud car accident closes instead of a rolled soft pair.
     pub fn named_mouths(&self) -> &OrderedMap<(StreetId, bool), String> {
         &self.laid.named_mouths
+    }
+
+    /// The mouths of the route that are shut from house to house, as `mouth_key()` of the street and its end to the ids of
+    /// the seal pictures that may do it, the first that has room there: on day 1 the straight way to the park.
+    pub fn shut_across(&self) -> &OrderedMap<(StreetId, bool), &'static [&'static str]> {
+        &self.laid.shut_across
+    }
+
+    /// The road by which the day's other branches leave the route at a mouth with a thing on each sidewalk, as far as
+    /// the sidewalks past them. A branch walks no other road between two junctions.
+    pub fn roads_out(&self) -> &CellSet {
+        &self.laid.roads_out
     }
 
     /// Where the route turns off the street she comes by, for the thought that says so (`TurnHereWatcher`): the one
@@ -600,8 +616,8 @@ impl TutorialRoute {
     }
 
     /// Whether a calm area other than the park is reachable from the doorstep's street and its two junction boxes
-    /// with the route's kept ground out, the carriageway crossed only in a junction box and the main road walked
-    /// only across: the ground the day's other branches grow on.
+    /// with the route's kept ground out, the carriageway crossed only in a junction box or walked where the route lets
+    /// others out by it (`roads_out()`), and the main road walked only across: the ground the day's other branches grow on.
     ///
     /// The park of the day before is taken as shut and is not counted: on the day this walk is walked it is spoiled.
     pub fn reaches_a_second_area(&self, map: CityNow<'_>) -> bool {
@@ -631,7 +647,8 @@ impl TutorialRoute {
         let mut queue: Vec<Cell> = seen.iter().copied().collect();
         let has_a_main_road = map.map.main_road_corridor() >= 0;
         let is_no_way = |tile: Cell| {
-            lattice.junction_at(tile) == Self::NO_JUNCTION
+            !self.laid.roads_out.has(&tile)
+                && lattice.junction_at(tile) == Self::NO_JUNCTION
                 && (Tile::is_road(map.tile_at(tile))
                     || has_a_main_road && map.street_kind_at(true, tile) == StreetKind::Main)
         };

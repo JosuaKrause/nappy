@@ -1,12 +1,11 @@
 //! The routes and the lesson walks of whole dawns the old game played (`game/recordings/dawn/`), each on the ground as that
 //! dawn had painted it.
 
-use crate::files::{cell, cells, city, ground, of, parsed, text, whole};
+use crate::files::{self, cell, cells, city, ground, of, parsed, text, whole};
 use crate::written;
 use base::{Json, tuning};
 use facts::{CityNow, CityState, RunState};
-use ports::LessonRoutes;
-use routes::{LaidWalks, routes_for_day};
+use routes::routes_for_day;
 use rows::DaySpec;
 use std::path::Path;
 
@@ -29,7 +28,7 @@ fn every_recorded_dawn_has_the_old_games_routes() {
         }
         let map = city(folder, seed, &Json::parse(asked).expect("the sizes"));
         let first_day = ground(&map, CityState::new(), 1, Vec::new(), None);
-        let laid = LaidWalks::on(CityNow {
+        let laid = files::walks_with_nothing_more_shut(CityNow {
             map: &map,
             today: &first_day,
         });
@@ -65,7 +64,7 @@ fn every_recorded_dawn_has_the_old_games_routes() {
             let is_walked = folder
                 .join(format!("lesson-walk-{seed}-{day}.json"))
                 .exists();
-            let walk = laid.route_for(which).filter(|_| is_walked);
+            let walk = files::walk_of(&laid, which).filter(|_| is_walked);
             assert_eq!(
                 walk.is_some(),
                 is_walked,

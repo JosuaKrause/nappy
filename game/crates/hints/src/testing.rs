@@ -404,6 +404,8 @@ impl Ground {
             alley_mouths: Vec::new(),
             named_mouths: OrderedMap::new(),
             kept_ground: std::iter::empty().collect(),
+            shut_across: Default::default(),
+            roads_out: Default::default(),
         };
         self.route = Some(TutorialRoute::laid(laid, &self.map));
     }

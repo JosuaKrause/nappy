@@ -294,6 +294,8 @@ fn lesson(city: &City, seed: i64, day: i64) -> Option<TutorialRoute> {
             })
             .collect(),
         kept_ground: OrderedSet::new(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     Some(TutorialRoute::laid(laid, &city.map))
 }

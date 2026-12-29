@@ -1,8 +1,8 @@
 //! The ground the routes grow on: the city's grid with what no route may take left out.
 //!
-//! Left out are a carriageway between two junctions, the main road but where it is crossed at a junction, the ground
-//! and the streets of every open calm area, the ground of a calm area shut today, and the through-alleys. A junction's
-//! box is out for none of the first three. **It is a view of the growth's own**: she may walk all of it, and whatever
+//! Left out are a carriageway between two junctions but where the lesson walk lets others out by it, the main road but where
+//! it is crossed at a junction, the ground and the streets of every open calm area, the ground of a calm area shut today,
+//! and the through-alleys. A junction's box is out for none of the first three. **It is a view of the growth's own**: she may walk all of it, and whatever
 //! asks whether a place can be reached asks the grid.
 //!
 //! Replaces `_ways()` and what it asks of `src/routes/route_tree.gd`.
@@ -23,6 +23,8 @@ pub(crate) type NodeSet = Vec<bool>;
 enum Onto {
     /// Ground no search takes.
     Nothing,
+    /// A carriageway between two junctions, which a search takes only where the lesson walk lets others out by it.
+    TheRoad,
     /// A junction's box, which nothing but shut ground takes out.
     AJunction,
     /// The main road between two junctions.
@@ -114,6 +116,8 @@ pub(crate) struct GrowthGraph {
     beside_parks: NodeSet,
     /// The ground of the lesson walk, which no branch after its own may use.
     kept: NodeSet,
+    /// The road by which the branches after the lesson walk's own leave it.
+    roads_out: NodeSet,
     /// The street a destination stands on, while the spur to it grows: the one beside a park it may always walk.
     destination: NodeSet,
     let_in: LetIn,
@@ -149,6 +153,7 @@ impl GrowthGraph {
             parks: vec![false; count],
             beside_parks: vec![false; count],
             kept: vec![false; count],
+            roads_out: vec![false; count],
             destination: vec![false; count],
             let_in: LetIn::Nothing,
             ways: None,
@@ -198,6 +203,16 @@ impl GrowthGraph {
         for tile in tiles {
             if let Some(node) = self.node_at(*tile) {
                 self.kept[node] = true;
+            }
+        }
+        self.ways = None;
+    }
+
+    /// Lets every search walk the road of `tiles` for good, though it lies between two junctions.
+    pub(crate) fn let_out_by<'t>(&mut self, tiles: impl Iterator<Item = &'t Cell>) {
+        for tile in tiles {
+            if let Some(node) = self.node_at(*tile) {
+                self.roads_out[node] = true;
             }
         }
         self.ways = None;
@@ -255,6 +270,7 @@ impl GrowthGraph {
         }
         match onto {
             Onto::Nothing => false,
+            Onto::TheRoad => self.roads_out[to],
             Onto::AJunction => true,
             Onto::TheMainRoad => {
                 self.let_in >= LetIn::TheMainRoadToo && !self.belongs_to_a_park(to)
@@ -317,7 +333,7 @@ fn onto(city: CityNow<'_>, tile: Cell, band: CellBand, takes_alleys: bool) -> On
         return Onto::AJunction;
     }
     if band.is_carriageway && matches!(city.tile_at(tile), TileType::Road | TileType::Crossing) {
-        return Onto::Nothing;
+        return Onto::TheRoad;
     }
     if band.is_the_main_road {
         Onto::TheMainRoad

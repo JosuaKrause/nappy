@@ -121,6 +121,8 @@ fn first_walk(map: &CityMap) -> LaidLessonWalk {
         alley_mouths: Vec::new(),
         named_mouths: OrderedMap::new(),
         kept_ground: map.lattice().block_rect(PARK).cells().collect(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     }
 }
 

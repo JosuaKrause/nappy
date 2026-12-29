@@ -937,6 +937,8 @@ pub(crate) fn lesson_walk(map: &CityMap, park: Cell, remembered: Option<Cell>) -
         alley_mouths: Vec::new(),
         named_mouths: base::OrderedMap::new(),
         kept_ground: base::OrderedSet::default(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     TutorialRoute::laid(laid, map)
 }

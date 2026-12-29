@@ -4,8 +4,8 @@
 //! day's stream seals the same streets.
 
 use crate::alleys;
-use crate::ground::{SealGround, has_no_room_for, may_seal, may_seal_off_the_walk, tile_along};
-use crate::mouths::{Mouth, seal_a_mouth};
+use crate::ground::{SealGround, has_no_room_for, may_seal, may_seal_a_mouth, tile_along};
+use crate::mouths::{Mouth, seal_a_mouth, seal_across};
 use crate::pictures::{
     Candidate, Strength, is_a_fall, leaves_the_road_free, offers, pick, pictures_for,
 };
@@ -126,18 +126,20 @@ fn seal_the_day(
         if day.skip_streets.has(&key) {
             continue;
         }
-        if day
-            .tutorial
-            .is_some_and(|tutorial| tutorial.leaves_open(segment))
-        {
-            continue;
-        }
         let ends: Vec<bool> = mouths
             .iter()
             .filter(|mouth| mouth.street == key)
             .map(|mouth| mouth.opens_at_a)
             .collect();
-        if !ends.is_empty() && may_seal_off_the_walk(map, spec, walk, segment) {
+        // A street left open that has a mouth to shut is left open but for that.
+        if ends.is_empty()
+            && day
+                .tutorial
+                .is_some_and(|tutorial| tutorial.leaves_open(segment))
+        {
+            continue;
+        }
+        if !ends.is_empty() && may_seal_a_mouth(map, spec, walk, segment) {
             for at_a in ends {
                 seal_a_side_street(day, ground, segment, at_a, pictures, draws, &mut sealed);
             }
@@ -300,6 +302,21 @@ fn seal_a_side_street(
         at_a,
         named,
     };
+    let across = day.tutorial.and_then(|tutorial| {
+        let across = tutorial.shut_across();
+        across.get(&TutorialRoute::mouth_key(segment, at_a))
+    });
+    if let Some(ids) = across {
+        // Barriers at both its ends shut it as well.
+        if !is_closed(ground.city, key)
+            && let Some((sited, pit)) = seal_across(ground, mouth, ids, number, &sealed.bodies)
+        {
+            sited.hold(&mut sealed.marks);
+            sealed.bodies.extend(sited.bodies);
+            sealed.emptied.extend(pit);
+        }
+        return;
+    }
     let at_mouth = seal_a_mouth(ground, mouth, pictures, number, draws, &sealed.bodies);
     let Some(mut at_mouth) = at_mouth else {
         return;

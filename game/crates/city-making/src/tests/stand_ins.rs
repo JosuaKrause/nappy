@@ -199,6 +199,8 @@ pub(crate) fn a_walk(city: CityNow<'_>, walk: &LessonWalk, reaches: bool) -> Tut
         alley_mouths: Vec::new(),
         named_mouths: OrderedMap::new(),
         kept_ground: everything.cells().filter(|_| !reaches).collect(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     TutorialRoute::laid(laid, city.map)
 }

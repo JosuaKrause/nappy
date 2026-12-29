@@ -32,6 +32,8 @@ fn lesson(map: &CityMap) -> TutorialRoute {
         alley_mouths: Vec::new(),
         named_mouths: OrderedMap::new(),
         kept_ground: Default::default(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     TutorialRoute::laid(walk, map)
 }
