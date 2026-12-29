@@ -31,6 +31,7 @@ name = "bake-without-godot"
 version = "0.1.0"
 dependencies = [
  "base",
+ "hints",
  "log",
  "paint",
  "painter",
@@ -38,6 +39,7 @@ dependencies = [
  "resvg",
  "rows",
  "serde_json",
+ "sha1_smol",
  "ttf-parser",
 ]
 
@@ -166,6 +168,17 @@ name = "float-cmp"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
+
+[[package]]
+name = "hints"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "facts",
+ "paint",
+ "ports",
+ "rows",
+]
 
 [[package]]
 name = "imagesize"
@@ -394,6 +407,12 @@ dependencies = [
  "serde_core",
  "zmij",
 ]
+
+[[package]]
+name = "sha1_smol"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d"
 
 [[package]]
 name = "simd-adler32"

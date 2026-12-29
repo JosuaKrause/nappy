@@ -461,3 +461,23 @@ fn a_title_opened_again_has_its_box_as_the_run_has_it_and_not_as_it_was_left() {
     });
     assert!(title.is_checked());
 }
+
+/// As `scenes/ui/title_screen.tscn` has its label: its right end 8 px in from the screen's side and its top 22 px up
+/// from the foot, which puts the base line of letters of 11 at 710.
+#[test]
+fn the_builds_version_stands_in_the_lower_right_corner_where_one_is_handed_in() {
+    let mut title = open(TitleOpens::default());
+    let without = texts_of(&drawn(|paper, list| title.draw(paper, list)));
+    title.shows_the_version("v0.31.0");
+    let with = texts_of(&drawn(|paper, list| title.draw(paper, list)));
+    assert_eq!(with.len(), without.len() + 1);
+    let (_, left, base_line, size) = with
+        .into_iter()
+        .find(|line| line.0 == "v0.31.0")
+        .expect("the version");
+    let mut wide = 0.0;
+    drawn(|paper, _| wide = paper.width("v0.31.0", size));
+    assert_eq!((left + wide, base_line, size), (1272.0, 710.0, 11.0));
+    title.close();
+    assert!(drawn(|paper, list| title.draw(paper, list)).is_empty());
+}

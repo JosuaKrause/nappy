@@ -7,7 +7,7 @@
 //!
 //! Replaces `src/telemetry/goatcounter_outbox.gd` and `src/telemetry/goatcounter_platform.gd`.
 
-use base::{BuildInfo, THE_NEW_GAME_HAS_TAKEN_OVER};
+use base::BuildInfo;
 use ports::Page;
 use rows::RunConfig;
 
@@ -18,10 +18,15 @@ pub struct Gate {
 }
 
 impl Gate {
-    /// The gate of the page this build runs in. `on_web` is false where the game runs outside a browser.
-    pub fn of(config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
+    /// The gate of the page this build runs in. `has_taken_over` is [`base::THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web`
+    /// is false where the game runs outside a browser.
+    pub fn of(has_taken_over: bool, config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {
-            may_send: may_ever_send(THE_NEW_GAME_HAS_TAKEN_OVER, config, build, on_web),
+            may_send: has_taken_over
+                && on_web
+                && !config.is_debug_build()
+                && !config.asks_for_the_readout()
+                && !build.is_the_release_candidate(),
         }
     }
 
@@ -34,21 +39,6 @@ impl Gate {
     pub(crate) fn open() -> Self {
         Self { may_send: true }
     }
-}
-
-/// The rule of [`Gate::of`], with whether the new game has taken over handed in, so that what the switch will ask of
-/// each of the others is held before it.
-fn may_ever_send(
-    has_taken_over: bool,
-    config: &RunConfig,
-    build: &BuildInfo,
-    on_web: bool,
-) -> bool {
-    has_taken_over
-        && on_web
-        && !config.is_debug_build()
-        && !config.asks_for_the_readout()
-        && !build.is_the_release_candidate()
 }
 
 /// The names asked for before the counter's script had loaded, in the order they were asked for.

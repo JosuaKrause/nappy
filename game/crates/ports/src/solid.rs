@@ -106,12 +106,23 @@ pub trait Slide {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Slid {
     pub to: Vec2,
-    /// What she touched on the way, first touched first.
-    pub touched: Vec<SolidOf>,
+    /// What she met on the way, once for each time she was turned off it, first met first: the same thing twice where she
+    /// went along it and met it again.
+    pub met: Vec<Contact>,
+}
+
+/// Something solid that stopped or turned her in a step: what a walker nobody steers reads to find its way off it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Contact {
+    pub of: SolidOf,
+    /// Where they touched, on its edge.
+    pub at: Vec2,
+    /// Away from it, toward her, of length 1.
+    pub normal: Vec2,
 }
 
 /// A slide that goes the whole way or, where she or the stroller would end in something solid, not at all, and then says
-/// what was touched.
+/// what was met, as if straight on.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FakeSlide;
 
@@ -125,13 +136,17 @@ impl Slide for FakeSlide {
         _along_from: f64,
     ) -> Slid {
         let to = from + by;
-        let touched: Vec<SolidOf> = solid
+        let met: Vec<Contact> = solid
             .iter()
             .filter(|thing| thing.holds(to) || stroller.is_some_and(|off| thing.holds(to + off)))
-            .map(|thing| thing.of)
+            .map(|thing| Contact {
+                of: thing.of,
+                at: to,
+                normal: by.normalized() * -1.0,
+            })
             .collect();
-        let to = if touched.is_empty() { to } else { from };
-        Slid { to, touched }
+        let to = if met.is_empty() { to } else { from };
+        Slid { to, met }
     }
     fn push(&self, from: Vec2, stroller: Option<Vec2>, by: Vec2, solid: &SolidNearHer) -> Slid {
         self.slide(from, stroller, by, solid, 0.0)

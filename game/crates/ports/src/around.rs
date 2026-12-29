@@ -927,6 +927,25 @@ pub trait Store {
     fn delete(&mut self, key: &str);
 }
 
+/// Where a new run's seed comes from, the one thing of a game that no seed says. Implemented by the shell, by the
+/// browser's own chance; the same number each time in a test, so that nothing that is compared depends on it.
+pub trait Chance {
+    /// A number of 32 bits, each as likely as another, as the old game drew its seeds.
+    fn draw(&mut self) -> u32;
+}
+
+/// A chance that always comes to the same.
+#[derive(Clone, Debug, Default)]
+pub struct FakeChance {
+    pub comes_to: u32,
+}
+
+impl Chance for FakeChance {
+    fn draw(&mut self) -> u32 {
+        self.comes_to
+    }
+}
+
 /// The page's own counts and pictures. Implemented by the shell; nothing it does or fails to do reaches the game.
 pub trait Page {
     /// Sends a count by its name.
@@ -938,6 +957,8 @@ pub trait Page {
     fn log(&mut self, line: &str);
     /// Asks for the picture on the screen under this name, for the log.
     fn keep_the_picture(&mut self, name: &str);
+    /// Keeps `text` as a file under this name, beside the pictures: what a sequence of them was, when each was taken.
+    fn keep_the_file(&mut self, name: &str, text: &str);
     /// The page's start has come this far. Where the page's address asked for the seconds of its start
     /// ([`rows::RunConfig::asks_for_start_times`]), the shell reads its clock, shows the line and takes it away; else it
     /// reads none. The root says it, in the order of [`StartMoment`].
@@ -1123,6 +1144,7 @@ pub struct FakePage {
     pub counts: Vec<String>,
     pub lines: Vec<String>,
     pub pictures: Vec<String>,
+    pub files: Vec<(String, String)>,
     pub start: Vec<StartMoment>,
 }
 
@@ -1138,6 +1160,9 @@ impl Page for FakePage {
     }
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
+    }
+    fn keep_the_file(&mut self, name: &str, text: &str) {
+        self.files.push((name.to_owned(), text.to_owned()));
     }
     fn start_comes_to(&mut self, moment: StartMoment) {
         self.start.push(moment);

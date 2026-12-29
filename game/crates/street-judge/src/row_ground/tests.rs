@@ -72,6 +72,22 @@ fn nothing_is_offered_on_her_street_when_she_sets_off_from_her_door() {
 }
 
 #[test]
+fn a_door_that_opens_onto_no_street_holds_none_for_her() {
+    let street = a_street_with(|draft: &mut CityDraft| {
+        let block = draft
+            .so_far()
+            .map
+            .lattice()
+            .block_rect(Cell::new(FAR_OFF.0, FAR_OFF.1 - 1));
+        draft.lay_home(CellRect::new(block.position.x + 3, block.position.y, 3, 3));
+    });
+    let row = anywhere(&street);
+    let tile = street.tile(far_off(), 7, 0);
+    let from_her_door = street.rules().ground(street.city(), None, true);
+    assert!(offered(&*from_her_door, &row, tile));
+}
+
+#[test]
 fn nothing_is_offered_on_her_block() {
     const HERS: Cell = Cell::new(5, 5);
     let alley = |draft: &CityDraft, block: Cell| {
@@ -440,4 +456,23 @@ fn another_mast_may_stand_on_a_sidewalk_the_mast_rule_allows() {
         !bare.may_hold_a_mast(street.city(), at(5, 0)),
         "a day with no masts"
     );
+}
+
+/// The square's own poster crew stands on a square and on nothing else (PLAYTEST-107): a square is no sidewalk, so
+/// the sidewalk crew, which pastes against a wall, never comes onto one.
+#[test]
+fn the_squares_poster_crew_is_offered_the_squares_tiles_and_no_other() {
+    let lot = |map: &facts::CityMap| map.lattice().block_rect(Cell::new(3, 3));
+    let street = a_street_with(|draft| {
+        let square = lot(draft.so_far().map);
+        draft.fill_rect(square, TileType::Square);
+    });
+    let row = street.row("poster_crew_square");
+    let rows_ground = ground(&street);
+    let offers = rows_ground.offers_for(&row, None);
+    assert!(!offers.is_empty());
+    let square = lot(&street.map);
+    for (tile, _) in offers.iter() {
+        assert!(square.has_cell(*tile), "{tile:?}");
+    }
 }

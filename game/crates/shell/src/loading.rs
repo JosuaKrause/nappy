@@ -5,6 +5,7 @@
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Loading {
     parts: Vec<Part>,
+    a_screen_stands: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -24,6 +25,16 @@ impl Loading {
         }
     }
 
+    /// Whether a screen stands over the game: then nobody walks, and what has come is made ready as fast as it can be.
+    pub fn behind_a_screen(&mut self, stands: bool) {
+        self.a_screen_stands = stands;
+    }
+
+    /// Whether somebody plays, whom a long picture would jerk.
+    pub(crate) fn may_not_jerk(&self) -> bool {
+        self.is_done() && !self.a_screen_stands
+    }
+
     pub fn is_done(&self) -> bool {
         self.parts.iter().all(|part| part.done >= part.of)
     }
@@ -31,11 +42,7 @@ impl Loading {
     /// The first thing that is not there, in one line; `None` once all is.
     pub fn sentence(&self) -> Option<String> {
         let part = self.parts.iter().find(|part| part.done < part.of)?;
-        Some(if part.of > 1 {
-            format!("Loading {}, {} of {}", part.what, part.done, part.of)
-        } else {
-            format!("Loading {}", part.what)
-        })
+        Some(rows::texts::loading(part.what, part.done, part.of))
     }
 }
 

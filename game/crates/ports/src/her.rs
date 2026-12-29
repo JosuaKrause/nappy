@@ -487,6 +487,11 @@ pub trait ExcitementSources {
     /// Every source that gives anything at `at` now, with what it gives, a second, walls counted, in its owner's order. Of
     /// several barriers that count as one the strongest alone is among them, and stands last.
     fn sources_at(&self, world: &dyn WorldMap, at: Vec2) -> Vec<(SourceId, f64)>;
+    /// The same for the halo, which goes round whatever is loud at `at` **also while a door holds her and nothing outside
+    /// reaches her meter**: the guard who came after her keeps his rim until she is let out.
+    fn loud_at(&self, world: &dyn WorldMap, at: Vec2) -> Vec<(SourceId, f64)> {
+        self.sources_at(world, at)
+    }
     /// She is inside something at `at`, a hut that is looking her over, and nothing outside its owner's list reaches her.
     fn holds_her_alone(&self, at: Vec2) -> bool {
         let _ = at;

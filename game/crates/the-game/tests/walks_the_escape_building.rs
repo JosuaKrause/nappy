@@ -8,13 +8,16 @@ use base::angles::{atan2, cos, sin};
 use base::floats::{deg_to_rad, rad_to_deg};
 use base::{Cell, GroundRule, Rect, Vec2, polygons, tuning};
 use escape_building::{Building, Doors};
+use event_looks::FireLook;
 use facts::WorldMap;
 use her::{Her, HerMakeup, press_for};
+use paint::{DrawList, FakePictures, Look, PictureNow, Pictures, Shape};
 use ports::{
-    HerFigure, HerKeys, HerOrder, PlansTheEscape, Slid, Slide, SolidNearHer, SolidShape,
-    SolidThings, TakesOrders, Told,
+    EventNow, EventSeen, HerFigure, HerKeys, HerOrder, PlansTheEscape, Slid, Slide, SolidNearHer,
+    SolidShape, SolidThings, TakesOrders, Told,
 };
 use rows::EventCatalogue;
+use rows::city_kit::drawn_art;
 use slide::BodySlide;
 use std::cell::Cell as Count;
 use std::rc::Rc;
@@ -38,8 +41,7 @@ impl Slide for Touching {
         along_from: f64,
     ) -> Slid {
         let slid = BodySlide.slide(from, stroller, by, solid, along_from);
-        self.0
-            .set(self.0.get() + usize::from(!slid.touched.is_empty()));
+        self.0.set(self.0.get() + usize::from(!slid.met.is_empty()));
         slid
     }
     fn push(&self, from: Vec2, stroller: Option<Vec2>, by: Vec2, solid: &SolidNearHer) -> Slid {
@@ -228,6 +230,75 @@ fn burning_below(fire: Vec2) -> Rect {
     Rect::new(fire.x() - 16.0 - 128.0, fire.y() + 16.0, 160.0, 110.0)
 }
 
+/// How far to each side of her feet and how high over them she is drawn, both parents, and how far below her feet no
+/// flame may come either.
+const HER_HALF_WIDTH: f64 = 10.0;
+const HER_HEIGHT: f64 = 46.0;
+const BEHIND_HER_FEET: f64 = 3.0;
+
+/// The pictures of one round of the flames on the stairs, each with where the fire's look lays it.
+fn flames_on_the_stairs(fire: Vec2) -> Vec<(String, Rect)> {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let pictures = FakePictures(
+        (0..8)
+            .map(|frame| {
+                let name = format!("illustrated/escape-rooms/fire_{frame}");
+                let size = drawn_art::picture(&name).size();
+                (name, size)
+            })
+            .collect(),
+    );
+    let mut one = EventSeen::of(&EventNow::standing(rows.building_fire(), fire));
+    (0..8)
+        .map(|frame| {
+            one.age = (f64::from(frame) + 0.5) / 10.0;
+            let mut list = DrawList::default();
+            list.begin(PictureNow::default());
+            FireLook.draw(&one, 1.0, &pictures, &mut list);
+            let flames: Vec<_> = list
+                .drawn()
+                .iter()
+                .filter_map(|drawn| match drawn.what {
+                    Shape::Picture { picture, on, .. } => {
+                        Some((pictures.name(picture).to_owned(), on))
+                    }
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(flames.len(), 1, "picture {frame} of the stairs' fire");
+            flames[0].clone()
+        })
+        .collect()
+}
+
+/// No flame of any picture of the loop is over her or behind her feet where she stands at `at`.
+fn assert_no_flame_over_her(at: Vec2, fire: Vec2) {
+    let flames = flames_on_the_stairs(fire);
+    let names: std::collections::BTreeSet<_> = flames.iter().map(|(name, _)| name).collect();
+    assert_eq!(names.len(), 8, "every picture of the loop is asked about");
+    for (name, on) in &flames {
+        let art = drawn_art::picture(name);
+        assert_eq!(on.size, art.size(), "{name} is laid at its own size");
+        let corner = at - Vec2::new(HER_HALF_WIDTH, HER_HEIGHT) - on.position;
+        let over_her = (
+            corner.x() as i64,
+            corner.y() as i64,
+            (2.0 * HER_HALF_WIDTH) as i64,
+            (HER_HEIGHT + BEHIND_HER_FEET) as i64,
+        );
+        assert_eq!(
+            art.rect_within(over_her, 1),
+            None,
+            "{name} is over her, {:?} from the fire's foot",
+            at - fire
+        );
+    }
+}
+
 /// Whoever comes up the burning stairs from the lobby is held below the lowest flame, whichever way they lean there, and
 /// can turn round and go down.
 #[test]
@@ -259,6 +330,7 @@ fn the_steps_below_the_fire_stop_her_and_let_her_go_back() {
         let at = walker.place();
         assert!(ticks < 600, "{way:?}: still going at {at:?}");
         assert!(at.distance_to(start) > 4.0 * TILE, "{way:?}: {at:?}");
+        assert_no_flame_over_her(at, fire);
     }
     for _ in 0..90 {
         walker.step(&here, Vec2::new(-1.0, 0.0), false);

@@ -123,6 +123,20 @@ fn the_first_tile_beyond_a_rect_is_the_one_outside_it_on_every_side() {
     }
 }
 
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "a tile is asked of no place")]
+fn a_tile_is_not_asked_of_a_place_without_a_column() {
+    TileGrid::even().tile_at(at(f64::INFINITY, 0.0));
+}
+
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "a tile is asked of no place")]
+fn a_tile_is_not_asked_of_a_place_without_a_row_on_uneven_tiles_either() {
+    uneven().tile_at(at(0.0, f64::NEG_INFINITY));
+}
+
 /// No tile whose middle lies within a reach is left out of the count of tiles it covers, on smaller and uneven tiles
 /// too, where the reach over 32 would stop short.
 #[test]

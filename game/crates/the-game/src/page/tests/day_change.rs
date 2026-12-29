@@ -157,3 +157,53 @@ fn the_evening_is_seen_before_the_next_day_is_made() {
     }
     assert!(is_making(&desk));
 }
+
+/// The screen before the run-over screen: a hard run's last nerve is gone with the day's light.
+fn before_the_run_is_over() -> (Page, Desk) {
+    let query = "hard&day=11&nerves=1&daylight=0.002";
+    let (mut page, mut desk) = Desk::walked(query, WIDE, false);
+    to_the_evening(&mut page, &mut desk);
+    for _ in 0..20 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(
+        !is_said(&page, "GAME OVER"),
+        "the screen before it, which goes on"
+    );
+    (page, desk)
+}
+
+/// A tap on the screen holds the button's look for two pictures before it goes on, and a key goes on at once. A key
+/// inside those two pictures goes on, and the tap's own continue is dropped: from a hard run's last nerve the ending is
+/// seen and not passed. Carries over the case of `tests/test_run_flow.gd` on the run-over screen.
+#[test]
+fn a_tap_and_then_a_key_show_the_ending_and_go_no_further() {
+    let tap = click(Vec2::new(640.0, 60.0));
+    // The tap lands: it goes on by itself.
+    let (mut page, mut desk) = before_the_run_is_over();
+    desk.show(&mut page, 1, 0.0, &tap);
+    for _ in 0..60 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(is_said(&page, "GAME OVER"), "the tap alone goes on");
+
+    let (mut page, mut desk) = before_the_run_is_over();
+    desk.show(&mut page, 1, 0.0, &tap);
+    desk.press(&mut page, Key::Space);
+    for _ in 0..60 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_eq!(page.front.stands(), Stands::Summary);
+    assert!(is_said(&page, "GAME OVER"), "the run's last screen");
+    assert_eq!(play_of(&page).run().header().ending(), base::Ending::Bad);
+}
+
+/// `?blackout` holds on a city made a piece at a picture, which is how a page makes its first.
+#[test]
+fn a_blackout_asked_for_holds_on_a_city_made_in_pieces() {
+    for (asked, is_lit) in [("day=5", true), ("day=5&blackout", false)] {
+        let (mut page, mut desk) = Desk::walked(asked, WIDE, false);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(play_of(&page).city().has_power(), is_lit, "{asked}");
+    }
+}

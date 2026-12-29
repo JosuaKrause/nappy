@@ -2,7 +2,7 @@
 //! picture it is asked for.
 
 use super::*;
-use crate::tests::seen;
+use crate::tests::{hunting, seen};
 use base::{Color, Rect, Vec2};
 use facts::BodyStance;
 use paint::{
@@ -104,6 +104,16 @@ fn standing(id: &str) -> EventSeen {
         &one.row, one.place, one.facing,
     )));
     one
+}
+
+/// Turns what stands to run along `way`, and its street with it.
+fn turn_with_its_street(one: &mut EventSeen, way: Vec2) {
+    (one.facing, one.axis) = (way, way);
+    let (row, up) = (&one.row, way.y() != 0.0);
+    let lattice = row.lattice();
+    let on = (Some(lattice.grid()), Some(lattice));
+    let stance = BodyStance::new(row, one.place, up, false, way, on.0, on.1);
+    one.stance = Some(Rc::new(stance));
 }
 
 fn guard(is_warning: bool, inside: bool) -> GuardNow {
@@ -707,7 +717,7 @@ fn the_man_who_set_off_from_a_roadblock_is_what_is_after_her() {
 fn a_barrier_lies_whole_across_the_screen_and_in_runs_down_it() {
     let mut one = standing("roadblock");
     for (facing, runs) in [(Vec2::RIGHT, false), (Vec2::DOWN, true)] {
-        (one.facing, one.axis) = (facing, facing);
+        turn_with_its_street(&mut one, facing);
         let all = laid(&roadblock(), &one);
         let barrier: Vec<_> = all
             .iter()
@@ -794,7 +804,7 @@ fn standing_at(foot: Vec2) -> Rect {
 fn a_barrier_stays_where_it_stood_however_far_the_man_who_set_off_has_walked() {
     for facing in [Vec2::RIGHT, Vec2::DOWN] {
         let mut one = standing("roadblock");
-        (one.facing, one.axis) = (facing, facing);
+        turn_with_its_street(&mut one, facing);
         one.posts = Some(PostsSeen {
             chaser_side: -1,
             posted: vec![1],
@@ -826,7 +836,7 @@ fn each_posted_man_stands_on_his_side_of_the_barrier_and_looks_out_from_it() {
     let man = ModelledFigure::Policeman;
     for facing in [Vec2::RIGHT, Vec2::DOWN] {
         let mut one = standing("roadblock");
-        (one.facing, one.axis) = (facing, facing);
+        turn_with_its_street(&mut one, facing);
         for side in [-1, 1] {
             one.posts = Some(PostsSeen {
                 chaser_side: 0,
@@ -1100,6 +1110,7 @@ fn a_lamp_is_on_the_body_it_belongs_to_and_rides_with_it() {
             let on = box_of(drawn);
             assert!((on.position - body.position).length() < 0.001, "{name}");
             assert_eq!(drawn.feet, one.place.y(), "a lamp sorts with its vehicle");
+            assert_eq!(drawn.of, PartOf::ItsCompany, "no glow traces a lamp");
         }
         heights.push(body.position.y());
     }
@@ -2088,4 +2099,100 @@ fn the_cars_of_a_crash_sort_below_the_middle_of_the_road() {
             "{axis:?}"
         );
     }
+}
+
+#[test]
+fn a_roadblocks_man_with_his_hand_up_is_over_the_street_with_his_carets_and_nothing_else_of_it_is()
+{
+    for row in ["roadblock", "closing_roadblock"] {
+        let mut one = standing(row);
+        one.row = hunting(row);
+        one.posts = Some(PostsSeen {
+            chaser_side: -1,
+            posted: vec![1],
+            far_guard: Some(FarGuardSeen {
+                place: Vec2::new(300.0, 300.0),
+                place_before: Vec2::new(300.0, 300.0),
+                heading: Vec2::RIGHT,
+                travelled: 4.0,
+                way: 0,
+            }),
+        });
+        one.caret = Some(Caret {
+            is_lethal: true,
+            is_hollow: true,
+            strength: 1.0,
+        });
+        one.is_telegraphing = true;
+        let calm = laid(&roadblock(), &one);
+        assert!(calm.iter().all(|(_, d)| d.layer != Layer::Warning), "{row}");
+        one.is_standing_for_its_notice = true;
+        let up = laid(&roadblock(), &one);
+        assert_eq!(up.len(), calm.len());
+        let (mut men, mut marks) = (0, 0);
+        for ((name, now), (_, before)) in up.iter().zip(&calm) {
+            if now.layer == before.layer {
+                assert_eq!(now, before);
+                continue;
+            }
+            assert_eq!(now.layer, Layer::Warning);
+            assert_eq!((before.layer, now.feet), (Layer::Entities, one.place.y()));
+            if name.is_empty() {
+                marks += 1;
+            } else {
+                assert!(
+                    name.contains("police") && !name.contains("barrier"),
+                    "{name}"
+                );
+                men += 1;
+            }
+        }
+        // He, and the two carets of what may end the day.
+        assert_eq!(men, 1, "{row}");
+        let mut alone = DrawList::default();
+        paint::carets(Vec2::ZERO, 10.0, Color::WHITE, true, true, 0.0, &mut alone);
+        assert_eq!(marks, alone.drawn().len(), "{row}");
+        // The posted guard and the far one stay where they were.
+        let police = |(name, d): &&(String, Drawn)| {
+            d.layer == Layer::Entities && name.contains("police") && !name.contains("barrier")
+        };
+        assert_eq!(up.iter().filter(police).count(), 2, "{row}");
+    }
+}
+
+#[test]
+fn a_man_of_a_row_that_does_not_say_so_stands_with_his_hand_up_among_the_street() {
+    let look = crate::PursuerLook::new(|_, _| FigurePose::Alert);
+    let mut one = seen("alley_robbery");
+    one.row = hunting("alley_robbery");
+    one.caret = Some(Caret {
+        is_lethal: true,
+        is_hollow: true,
+        strength: 1.0,
+    });
+    one.is_telegraphing = true;
+    one.is_standing_for_its_notice = true;
+    let all = laid(&look, &one);
+    assert!(!all.is_empty());
+    assert!(
+        all.iter().all(|(_, d)| d.layer != Layer::Warning),
+        "{all:?}"
+    );
+}
+
+/// Carried from `tests/test_building_rooms.gd`: the flames on the stairs show their own colors, whatever the light of
+/// the stairwell.
+#[test]
+fn the_flames_on_the_stairs_keep_their_color_under_the_red_light() {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let one = EventSeen::of(&EventNow::standing(rows.building_fire(), Vec2::ZERO));
+    let red = Color::new(1.0, 0.5, 0.25);
+    let all = laid_in_light(&FireLook, &one, 1.0, red);
+    let tint = all[0].1.tint;
+    let shown = [tint.r * red.r, tint.g * red.g, tint.b * red.b];
+    assert_eq!(shown, [1.0, 1.0, 1.0]);
 }

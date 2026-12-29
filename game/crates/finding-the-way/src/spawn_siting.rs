@@ -150,15 +150,17 @@ impl SpawnSiting {
         let world = sight.world;
         let her = asked.her;
         let mover = walks(asked);
-        let tile = world.world_to_tile(at);
+        // Asked for by the rules of the ground alone: a place that is nowhere (`Vec2::INF`, the spot of a mark's guard who
+        // has none) has no tile, and is asked about her picture only.
+        let tile = || world.world_to_tile(at);
         let beside = || beside_distance(&seen_from(sight.view, her), asked.drawing, her);
         // A map with no ground is open ground, which the rules about the ground say yes to.
         let open = !world.has_ground();
         let walled = &self.region.walled_alleys;
         match rule {
-            StartRule::LegalGround => open || world.is_legal_ground(tile, walled, false),
-            StartRule::GroundEvenIfHeld => open || world.is_legal_ground(tile, walled, true),
-            StartRule::OpenToIt => open || is_open_to(world, tile, mover),
+            StartRule::LegalGround => open || world.is_legal_ground(tile(), walled, false),
+            StartRule::GroundEvenIfHeld => open || world.is_legal_ground(tile(), walled, true),
+            StartRule::OpenToIt => open || is_open_to(world, tile(), mover),
             StartRule::OutOfSight => {
                 is_out_of_sight(&seen_from(sight.view, her), asked.drawing, her, at)
             }
@@ -166,7 +168,7 @@ impl SpawnSiting {
             StartRule::DrawingOffTheView => !draws_on_the_view(sight.view, asked.drawing, at),
             StartRule::ClearOfTheBoundary => !self.runs_through(at, her, her, beside()),
             StartRule::ClearRun => {
-                (open || is_open_to(world, tile, mover))
+                (open || is_open_to(world, tile(), mover))
                     && world.clear_line(at, her, Some(mover), &OrderedSet::new())
             }
             StartRule::ReachesHer => {

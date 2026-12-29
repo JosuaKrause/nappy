@@ -246,6 +246,20 @@ class ReleaseNotesTests(unittest.TestCase):
         ):
             self.assertIn(subject, out)
 
+    def test_the_new_games_folder_and_the_old_games_alike_count_as_game(self) -> None:
+        self.commit("README.md", "start")
+        self.tag("v0.1.0")
+        paths = ("game/crates/her/src/lib.rs", "src/player/baby.gd", "art/a.svg", "assets/a.json")
+        for number, path in enumerate(paths):
+            self.commit(path, f"changed {number}")
+        self.commit("tools/a.py", "a tool")
+        self.tag("v0.1.1")
+        game, tooling = self.notes("v0.1.1").split("## Tooling and docs")
+        for number in range(4):
+            self.assertIn(f"- changed {number}", game)
+        self.assertIn("- a tool", tooling)
+        self.assertNotIn("a tool", game)
+
     def test_a_commit_touching_both_kinds_of_path_counts_as_game(self) -> None:
         self.commit("src/a.gd", "root game commit (#1)")
         self.tag("v0.0.0")

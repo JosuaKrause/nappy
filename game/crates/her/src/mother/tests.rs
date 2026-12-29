@@ -88,8 +88,16 @@ fn whichever_way_she_walks_she_covers_the_same_ground_and_it_is_no_run() {
 #[test]
 fn what_is_pressed_for_a_way_on_the_screen_walks_her_that_way() {
     let way = Vec2::new(0.6, -0.8);
-    let now = free(&mut made(false), keys(press_for(&street(), way)), 60);
-    assert!(now.velocity.normalized().distance_to(way) < 1e-5);
+    let short = OpenGround::new(GroundRule::new(0.5, 1.0));
+    // The keys are turned to the screen as they are read, and by nobody after that.
+    let pressed = press_for(&short, way);
+    let read = keys(short.ground_rule().travel().heading_seen(pressed));
+    let mut her = made(false);
+    for _ in 0..60 {
+        her.step(STEP, &read, &short, &FakeSlide, &Vec::new());
+    }
+    assert!(her.now().velocity.normalized().distance_to(way) < 1e-5);
+    assert_eq!(her.now().keys, read.way);
 }
 
 #[test]
@@ -126,7 +134,11 @@ fn pressed_against_a_wall_she_turns_and_has_not_stepped() {
     assert!(now.facing.distance_to(EAST) < 1e-5 && !now.has_stepped);
     assert_eq!(her.seen().goes_in_a_cycle, Vec2::ZERO);
     assert!(her.seen().stride > 0.0);
+    let met = her.met();
+    assert_eq!((met.len(), met[0].of), (1, SolidOf::City));
+    assert_eq!(met[0].normal, EAST * -1.0);
     assert!(free(&mut her, keys(EAST), 1).has_stepped);
+    assert!(her.met().is_empty());
 }
 
 #[test]

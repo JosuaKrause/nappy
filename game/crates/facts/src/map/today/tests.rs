@@ -1005,3 +1005,119 @@ fn a_repaint_lists_the_tiles_of_each_type_anew() {
         assert!(!after.is_empty(), "the other parks are parkland still");
     }
 }
+
+/// What a block becomes moves no walkable tile and opens no yard (the old `tests/test_blocks.gd`): whatever the dawn
+/// paints over a block, she walks where the city was laid to be walked, through its court, square, alley and archway.
+#[test]
+fn no_purpose_a_block_can_take_moves_a_walkable_tile() {
+    use BlockPurpose::*;
+    let lattice = game_lattice();
+    let lot = lattice.block_rect(A);
+    let piece = |x, y, w, h| CellRect::new(lot.position.x + x, lot.position.y + y, w, h);
+    let open = piece(0, 0, 3, 3);
+    let square = piece(4, 0, 2, 2);
+    let alley = piece(0, 4, lot.size.x, 2);
+    let archway = piece(3, 6, 1, 2);
+    let yard = piece(5, 6, 2, 2);
+    for purpose in [
+        Park,
+        Forest,
+        QuietSquare,
+        Courtyard,
+        Residential,
+        Commercial,
+        Industrial,
+        Civic,
+        Requisitioned,
+        BoardedUp,
+        BurntOut,
+        BigBuilding,
+    ] {
+        let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+        // Laid as it is walked: the carves open, everything else solid.
+        draft.fill_rect(open, TileType::Spoiled);
+        draft.fill_rect(square, TileType::Square);
+        draft.fill_rect(alley, TileType::Alley);
+        draft.fill_rect(archway, TileType::Alley);
+        draft.plan_block(A, BlockPlan::of(purpose));
+        let mut layout = BlockLayout::new();
+        layout.carve_open_ground(open);
+        layout.carve_playground(piece(0, 0, 2, 2));
+        layout.carve_square(square);
+        layout.carve_alley(alley);
+        layout.carve_passage(archway);
+        draft.carve_block(A, layout);
+        draft.add_front_yard(yard);
+        let map = draft.finish();
+        let (today, _) = dawn(&map, &wishes(&[], 1, None));
+        let now = CityNow {
+            map: &map,
+            today: &today,
+        };
+        for tile in lot.cells() {
+            assert_eq!(
+                Tile::is_walkable(now.tile_at(tile)),
+                Tile::is_walkable(map.laid_tile(tile)),
+                "{purpose:?}: {tile:?}"
+            );
+        }
+        assert!(
+            yard.cells()
+                .all(|tile| !Tile::is_walkable(now.tile_at(tile))),
+            "{purpose:?}: the yard is open"
+        );
+    }
+}
+
+/// Carried from `tests/routes_closures_rig.gd`: a court with two archways is entered from both their streets, which the
+/// day's closures keep open as they keep every way into calm.
+#[test]
+fn a_court_with_two_archways_is_entered_from_both_their_streets() {
+    let block = Cell::new(3, 3);
+    let lot = game_lattice().block_rect(block);
+    let court = CellRect::at(lot.position + Cell::new(4, 4), Cell::new(4, 4));
+    let west = CellRect::new(lot.position.x, court.position.y + 1, 4, 1);
+    let east = CellRect::new(
+        court.end().x,
+        court.position.y + 1,
+        lot.end().x - court.end().x,
+        1,
+    );
+    let lattice = game_lattice();
+    let mut draft = streets(&lattice);
+    draft.plan_block(block, BlockPlan::of(BlockPurpose::Courtyard));
+    let mut layout = BlockLayout::new();
+    layout.carve_open_ground(court);
+    layout.carve_passage(west);
+    layout.carve_passage(east);
+    draft.carve_block(block, layout);
+    draft.fill_rect(lot, TileType::Building);
+    draft.fill_rect(court, TileType::Courtyard);
+    draft.fill_rect(west, TileType::Alley);
+    draft.fill_rect(east, TileType::Alley);
+    draft.repaint();
+    let map = draft.finish();
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &CityState::new());
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let areas = now.calm_areas();
+    let court_area = areas.iter().find(|area| area.block == block);
+    let access: Vec<StreetId> = court_area
+        .expect("the court is calm")
+        .access
+        .iter()
+        .map(Segment::key)
+        .collect();
+    let beside = |x| StreetId {
+        junction: Cell::new(x, 3),
+        runs_up: true,
+    };
+    assert_eq!(access.len(), 2, "{access:?}");
+    assert!(
+        access.contains(&beside(3)) && access.contains(&beside(4)),
+        "{access:?}"
+    );
+}

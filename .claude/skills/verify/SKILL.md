@@ -71,8 +71,8 @@ alone, and compare check counts only between runs of the same suites.
 
 **A builder verifies on their own machine; GitHub's run of a branch is asked for once the pull request
 is ready to be merged, to see whether something was missed; `main` runs everything at every commit**
-(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `cost-table`,
-`game`, `shards`, `browser`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
+(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `page`,
+`cost-table`, `game`, `shards`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
 reviewer reads in place of CI.
 
 **Which of it a builder runs before handing over** goes by how long it takes: everything takes well over
@@ -88,10 +88,12 @@ a quarter of an hour on the machine the builders share (the record snowy-elk has
   `--only gates,hooks`, and `cost-table` or `game` where the script changed is one they run.
 - **A change that moves where anything is at a given moment** (her pace, the camera, the crowd, a
   vehicle's size or arrival, what stands on a sidewalk or in a park, a scene recipe or what plays it):
-  `tools/scene-recipes.sh` too. No suite and no CI job plays a full or bounded scene to its end, the
-  trailer's scenes among them, so this run is what holds their checks.
+  `tools/scene-recipes.sh` too, and in the new game `tools/game.sh scenes`. No suite and no CI job plays a full
+  or bounded scene to its end, the trailer's scenes among them, so this run is what holds their checks.
 - **A change to the game in Rust:** `tools/game.sh check`, which the part `rust` runs too, with
   `--only gates,hooks,rust` where the pull request carries more than `game/` ("The game in Rust").
+- **A change to what the new game's page does in a browser** (the shell, the root's page, `index.html`, what the
+  page fetches): `tools/ci-local.sh --only page` too, which needs a Chrome (`--browser PATH`).
 
 A run that came back red at GitHub is reproduced here, by the `REPLAY` line below, not by pushing to ask
 a question.
@@ -114,6 +116,14 @@ between passes (a `static var`, an autoload field) before CI does.
 
 ## The game in Rust
 
+**The new game is played with `tools/game.sh serve` and photographed with `tools/game.sh shot`**, as
+`run.sh` and `shot.sh` do the old one. Both take the old flags and turn them into words of the page's
+address. `shot` opens no window: a headless Chrome plays the page (it needs Chrome and Node), its
+seconds count the game's steps from when she can walk, and `--walk` holds the page's keys, so a
+bearing is one of eight. `--force` stages an event and `--start-escape [word]` opens the escape, as on
+the old game. A flag the new page does not act on yet (`--spawn`, `--follow`, `--press`, `--flee`,
+`--ending` among them) is refused by name, so a capture of the new game has no burst.
+
 **`tools/game.sh check` is the whole local check of `game/`**, and the commands that start
 Godot say nothing about it, since Godot does not read that folder. `check <part>` is a part's own,
 takes seconds and is green before the part is handed in; `tools/game.sh --help` lists the rest. GitHub's
@@ -128,15 +138,45 @@ the check name it. So a red one is reproduced here with the same command.
   silently on the page, and a fetch, a key, the store and WebGL are only on the page. Equal to the bit
   says nothing about how it feels, nor about the speed on a phone, which is measured in a release
   build on the phone.
+- **The page is built and played by CI's job `page`** (`.github/actions/web-browser-check`, which the
+  deploy runs too), since `check` runs no browser: "The new game's page" below says what it holds.
 - **Two pictures are compared only when the browser drew both by software**, since a graphics card's
   pixels differ from the next one's.
 - **A change to a contract is checked over the whole workspace**, `tools/game.sh check` with no name.
+
+## The new game's page
+
+**CI's job `page` builds the page as the candidate, by the action the deploy builds `main` with, and plays it in the
+runner's Chrome.** It runs on every
+push to `main` and on a pull request whose tests were asked for that changes `game/`, `art/`, `assets/` or what the job
+is made of (`tools/ci_classify.py`, `skips_new_page`; a Markdown file counts for nothing). `tools/ci-local.sh --only
+page` runs the same here, and each failure is a sentence that says what a player would see, with pictures kept only then.
+
+**It holds** (`game/crates/the-game/page/try.mjs`): the page starts; what is downloaded before she can walk stays under
+the bound, `MOST_BYTES_UNTIL_SHE_WALKS` in that script, which the pull request that makes the page larger raises and
+says why; no file the page asks for is missing; the title stands; a day is begun by a key and, on a touchscreen, by a
+tap; the street scrolls under her as the arrow keys are held and after a tap on it; Escape and the pause button stop
+the world and both ways of going on start it again; the browser reports no error and the page's log holds no fault.
+`game/crates/the-game/page/kept.mjs` then closes the page and opens it again: the run is there and a day left in the
+middle costs its nerve, a private window and a browser that keeps nothing cost no play, a run the old game saved goes on
+where the page is built as `release` or `rc` and does not come back once it is thrown away, a page built with no channel
+never looks for one, the old game's save stays as it is and nothing is sent. Both hold of a page built for any channel
+(`NAPPY_CHANNEL`). Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
+
+**It does not hold:** anything of a day past its first seconds (no loss, no evening, no second day), sound, how it looks (it tells that the picture moved, stood or dimmed, never what is in it), speed or memory on a
+phone, another browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those
+seconds. Its bound is on bytes and says nothing of how long a phone takes with them.
+
+**A failure of `page` fails `test`, on a pull request and on a push to `main` alike**, so nothing is published from a
+`main` whose page does not pass. A push that only moves the root is published over a failed `test` (**committing**,
+`references/releasing.md`).
 
 ## What `test` means on each kind of pull request
 
 **What a green `test` says depends on the files the pull request changes**, sorted by
 `tools/ci_classify.py` in CI's first job, never by the title. There is none until the tests were asked
-for on the head as it stands:
+for on the head as it stands. The new game's page is built and played on any of these kinds that changes what it is made
+from ("The new game's page"):
 
 - **On a pull request that touches `src/` or `tests/`, or anything that is neither documentation nor
   the game in Rust**: every check ran and passed — the repository's consistency checks, the check of
@@ -156,12 +196,11 @@ for on the head as it stands:
   docs-only, plus the queue update's mechanical checks.
 
 **The two kinds of check are told apart by what a check is about, not by how long it takes.** A
-test of the Godot game — the boot check, the two runner fixtures `tools/test.sh` must fail on, the full
-suite in shards, and the browser check, which exports the release build and plays it in Chrome —
-is skipped where only documents and the game in Rust change. The job `rust` runs on every
+test of the Godot game — the boot check, the two runner fixtures `tools/test.sh` must fail on and the full
+suite in shards — is skipped where only documents and the game in Rust change. The job `rust` runs on every
 one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
-cost table's check (`tools/cost-table.sh --check`, the one that needs Godot), and the pull
+cost table's check (`tools/cost-table.sh --check`, which builds with the pinned Rust), and the pull
 request's own checks, which read its files and its description:
 
 - no file it adds is a handoff file (`tools/ci_no_handoff.py`);
@@ -209,17 +248,15 @@ Defects found only that way include a `run` entry claiming a six-hundred-pixel e
 and a meter breakdown reading `crowd 0.0, events 0.0` while the meter climbed, because the player
 was doing it to herself with the run button and nothing said so.
 
-**A green suite says nothing about whether the page starts.** The suite and `check.sh` run
+**A green suite says nothing about whether the old game's page starts.** The suite and `check.sh` run
 headless, so they never meet the browser's keyboard events, its IndexedDB save or the Wasm runtime
-the custom template builds. CI's `browser` job exports the release build the way the deploy does
-(`.github/actions/web-browser-check`, which both run) and runs
-`tools/web-template/browser-check.mjs` on it — the title, keyboard play, a day save and its reload,
-day 2, days 8 and 14 booted by query, and the escape interior — so a commit that passes every
-shard but cannot start a day on the page fails `test`, and the tag ruleset refuses to release it.
-It cannot hear audio, plays no day at full length (day 1 is won through ordinary input from a
-nearly settled baby, which reaches the summary and day 2, and days 8 and 14 are booted by query
-rather than reached), and judges no picture: its screenshots, kept with `result.json` as the job's
-artifact when it does not pass, are evidence somebody has to open.
+the custom template builds. A tag of the game in Godot is exported and played in Chrome by its own
+`web-browser-check` action (`tools/web-template/browser-check.mjs`: the title, keyboard play, a day
+save and its reload, day 2, days 8 and 14 booted by query, and the escape interior) before the deploy
+publishes a build of it that is not cached. It cannot hear audio, plays no day at full length (day 1
+is won through ordinary input from a nearly settled baby, which reaches the summary and day 2, and
+days 8 and 14 are booted by query rather than reached), and judges no picture: its screenshots, kept
+with `result.json` as the job's artifact when it does not pass, are evidence somebody has to open.
 
 **A green `check.sh` says nothing about whether the game looks right** — a headless run calls
 `_draw()` and emits `draw` like any other, but its dummy renderer makes no pixels. Real bugs found

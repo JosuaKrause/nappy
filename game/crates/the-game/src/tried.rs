@@ -1,6 +1,7 @@
 //! What plays with no page in a checkout, the root's suites and the comparer's program, is handed in place of what the page
 //! loads: the table of the pictures the bake last measured, and the files it is read from.
 
+use crate::cordon::HANDS;
 use base::Json;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -30,6 +31,17 @@ pub(crate) fn sheets() -> BTreeMap<String, Vec<String>> {
     sheets
 }
 
+/// The sheets that hold numbers in place of colors.
+fn sheets_of_numbers() -> Vec<String> {
+    let file = Json::parse(&read("../../assets/atlases/membership.json"));
+    let file = file.expect("the bake's own list");
+    let groups = file.get("groups").and_then(Json::as_record);
+    let holds_numbers = |group: &Json| group.get("by_number").and_then(Json::as_bool) == Some(true);
+    let groups = groups.expect("groups").iter();
+    let of_numbers = groups.filter(|(_, group)| holds_numbers(group));
+    of_numbers.map(|(name, _)| name.clone()).collect()
+}
+
 /// The pages the new game's bake cuts out of the list's (`tools/bake-without-godot/src/page_cuts.rs`).
 fn cut(sheets: &mut BTreeMap<String, Vec<String>>) {
     let file = Json::parse(&read("../../tools/bake-without-godot/cuts.json"));
@@ -52,6 +64,8 @@ fn cut(sheets: &mut BTreeMap<String, Vec<String>>) {
         }
         sheets.insert(page.clone(), taken);
     }
+    // As the bake does: a page of which nothing is left is gone.
+    sheets.retain(|_, names| !names.is_empty());
 }
 
 /// The page's table over the pictures the bake last measured, each on the sheet the bake lays it on; what the bake puts
@@ -83,11 +97,17 @@ pub fn table() -> String {
         })
         .collect();
     lines.sort();
-    let rest = ["figures", "roof_outlines"].map(|of| {
-        let its = file.get(of).expect("the bake's own record");
-        format!("\"{of}\":{}", its.write("", false))
-    });
-    let sheets: Vec<String> = sheets.keys().map(|name| format!("{name} 0")).collect();
+    let hands = Json::parse(&read("../../assets/cordon_hands.json")).expect("the bake's own hands");
+    let record = |of| file.get(of).expect("the bake's own record");
+    let rest = [
+        ("figures", record("figures")),
+        ("roof_outlines", record("roof_outlines")),
+        (HANDS, &hands),
+    ];
+    let rest = rest.map(|(of, its)| format!("\"{of}\":{}", its.write("", false)));
+    let of_numbers = sheets_of_numbers();
+    let line = |name: &String| format!("{name} {}", u8::from(of_numbers.contains(name)));
+    let sheets: Vec<String> = sheets.keys().map(line).collect();
     format!(
         "pictures 1\n{} {}\n{}\n{}\nrest\n{{\"pictures\":{{}},{}}}\n",
         sheets.len(),

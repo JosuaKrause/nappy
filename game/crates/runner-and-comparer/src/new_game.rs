@@ -8,14 +8,19 @@ use crate::drawn::tell_what_is_drawn;
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Json, Rect, RunTrace, Vec2, tuning};
-use facts::RunState;
+use base::{Cell, Color, Rect, RunTrace, Vec2, tuning};
+use day_flow::Mode;
+use facts::{RunState, WorldMap as _};
 use ports::fingerprint::{NO_CELL, Value};
-use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPlaced, LiveEvents};
+use ports::{
+    Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerKeys, HerOrder, HerPlaced, LiveEvents,
+};
 use rows::RunConfig;
+use rows::day_spec::Section;
+use saves_and_counts::Walk;
 use std::rc::Rc;
 use the_game::{
-    City, Made, Opens, Placed, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, Sent, Shown, StandsStill,
+    City, Made, Opens, Placed, Play, Plays, RunLog, STEPS_BEFORE_THE_FIRST_DAY, Shown, StandsStill,
     run_config, run_of,
 };
 
@@ -27,7 +32,7 @@ const UNSAID: [&str; 3] = ["ground written", "draws", "answers"];
 const PAST_THE_PICTURE: f64 = 32.0;
 
 /// The dev flags of a recorded walk that the new game reads, each as the old one does.
-const READ: [&str; 21] = [
+const READ: [&str; 22] = [
     "seed",
     "day",
     "parent",
@@ -49,6 +54,7 @@ const READ: [&str; 21] = [
     "archways",
     "roof-reach",
     "up-the-screen",
+    "start-escape",
 ];
 
 /// Those that change nothing here: who walked, since the walk itself holds what was pressed, and what is shown or kept.
@@ -67,6 +73,9 @@ const CHANGES_NOTHING: [&str; 12] = [
     "player-view",
 ];
 
+/// How long her door may take to open and to let her out.
+const MOST_STEPS_AT_HER_DOOR: u32 = 600;
+
 /// The game, with no day before [`Game::begin`].
 #[derive(Default)]
 pub struct NewGame {
@@ -76,68 +85,57 @@ pub struct NewGame {
     delta: f64,
     /// Whether the key to run is held in this step.
     runs: bool,
-    /// What the resistance sent, its tasks and the rest.
-    sent: Vec<(u32, Sent)>,
+    /// She was led out of the city already as this step began.
+    was_led_out: bool,
+    /// The building's exit was reached in the picture after this step: the city stands behind the black, and was gone on into.
+    is_out_of_the_building: bool,
+    steps: u32,
+    planned: Vec<String>,
+    /// The section, and whether it was over, as the plans were written last; nothing where a walk is to come.
+    planned_for: Option<(i64, bool)>,
 }
 
-/// The lines of what was sent: the step, what was done, a word, and places by their bits, with tabs between.
-fn sent_of(text: &str) -> Option<Vec<(u32, Sent)>> {
-    let place = |bits: &str| {
-        let part = |from: usize| {
-            let part = u32::from_str_radix(bits.get(from..from + 8)?, 16).ok()?;
-            Some(f32::from_bits(part.swap_bytes()))
-        };
-        Some(Vec2 {
-            x: part(0)?,
-            y: part(8)?,
-        })
+/// Every event the day has planned by now, then the ground of the city, in the form of `say_plans()` of
+/// `game/recordings/steps/state.gd`.
+fn all_that_is_planned(play: &Play) -> Vec<String> {
+    let hex = |bytes: &[u8]| bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    let line_of = |plan: &facts::EventPlan| {
+        let places = [plan.placed_at(), plan.faces()];
+        let places = places.iter().chain(plan.walks());
+        let places = places.flat_map(|at| [at.x.to_le_bytes(), at.y.to_le_bytes()]);
+        let times = [
+            plan.first_comes_in(),
+            plan.comes_again_every(),
+            plan.arrives_aged(),
+        ];
+        let places: String = hex(&places.flatten().collect::<Vec<u8>>());
+        let times: String = hex(&times.map(f64::to_le_bytes).concat());
+        let (row, role, mast) = (plan.row_id(), plan.role() as i64, plan.mast_id());
+        format!("{row}\t{role}\t{mast}\t{places}\t{times}")
     };
-    let line = |line: &str| {
-        let [step, what, word, places] = line.split('\t').collect::<Vec<_>>()[..] else {
-            return None;
-        };
-        let starts = (0..places.len()).step_by(16);
-        let places: Option<Vec<Vec2>> = starts.map(|from| place(places.get(from..)?)).collect();
-        let sent = match (what, &places?[..]) {
-            ("draws", &[at]) => Sent::Draws {
-                at,
-                reach: word.parse().ok()?,
-            },
-            ("spawns", &[at, facing, ref way @ ..]) => Sent::Spawns {
-                row: word.to_owned(),
-                at,
-                facing,
-                way: way.to_vec(),
-            },
-            ("goes in", []) => Sent::GoesIn(word.parse().ok()?),
-            ("retires", []) => Sent::Retires(word.parse().ok()?),
-            _ => return None,
-        };
-        Some((step.parse().ok()?, sent))
-    };
-    text.lines().map(line).collect()
-}
-
-/// What of `sent` stands in for the tasks: all but the neighbor who leaves for work on the mornings before he waits at one,
-/// whom the new game sends itself. He is the first who comes on such a day, up to the word that he goes in at a door.
-fn of_the_tasks(sent: Vec<(u32, Sent)>, day: i64) -> Vec<(u32, Sent)> {
-    if day >= rows::resistance_steps::NEIGHBOR_DAY {
-        return sent;
+    let plans = play.events().plans().plans().iter();
+    let mut said: Vec<String> = plans.map(line_of).collect();
+    if play.day().flow().spec().section_kind() == Section::Building {
+        return said;
     }
-    let goes_in = |(step, sent): &(u32, Sent)| *step == 0 && *sent == Sent::GoesIn(0);
-    let Some(his) = sent.iter().position(goes_in) else {
-        return sent;
-    };
-    let behind_him = sent.into_iter().skip(his + 1);
-    let numbered = behind_him.map(|(step, sent)| {
-        let sent = match sent {
-            Sent::GoesIn(who) => Sent::GoesIn(who - 1),
-            Sent::Retires(who) => Sent::Retires(who - 1),
-            Sent::Draws { .. } | Sent::Spawns { .. } => sent,
-        };
-        (step, sent)
-    });
-    numbered.collect()
+    let city = play.city().now();
+    let size = city.size_in_tiles();
+    let is_open = |x, y| city.is_open(Cell::new(x, y));
+    let row = |y| (0..size.x).map(move |x| if is_open(x, y) { '.' } else { '#' });
+    said.extend((0..size.y).map(|y| row(y).collect::<String>()));
+    said
+}
+
+/// Presses the continue of each screen that stands before the next walk of the escape: a section's loss, and its brief.
+fn go_on_past_the_screens(play: &mut Play) {
+    while matches!(play.flow().mode(), Mode::SectionLost | Mode::Brief) {
+        play.go_on_from(play.flow().mode().number());
+    }
+}
+
+/// Won at the tunnel or the bridge, she is led on until the last screen comes.
+fn is_led_out(play: &Play) -> bool {
+    play.flow().mode() == Mode::Epilogue && !play.is_the_evening_due()
 }
 
 impl NewGame {
@@ -195,36 +193,74 @@ fn query_of(settings: &str) -> String {
     flags.map(as_a_word).collect::<Vec<_>>().join("&")
 }
 
-impl Game for NewGame {
-    fn takes_what_was_sent(&mut self, text: &str) -> Result<(), String> {
-        self.sent = sent_of(text).ok_or("a line in it is not one of what was sent")?;
-        Ok(())
-    }
+/// The day of a head as it begins: at once hers on a fresh run, behind her door on one that goes on.
+fn play_of(
+    head: &Head,
+    (config, query): (&RunConfig, &str),
+    made: &Rc<Made>,
+) -> Result<Play, String> {
+    let mut trace = RunTrace::new();
+    let (run, opens) = if head.run == "-" {
+        let mut run = run_of(head.seed, config);
+        run.header_mut().set_day(i64::from(head.day));
+        let opens = if config.starts_in_the_escape() {
+            Opens::AtItsBrief
+        } else {
+            Opens::OnHerWalk
+        };
+        (run, opens)
+    } else {
+        let mut run = RunState::new();
+        saves_and_counts::read(&mut run, &head.run).ok_or("no save says the run it begins on")?;
+        let is_in_the_escape = run.facts().escape_section() != 0;
+        let opens = if is_in_the_escape {
+            Opens::AtItsBrief
+        } else {
+            Opens::AtHerDoor
+        };
+        (run, opens)
+    };
+    let city = City::of_a_seed(head.seed, config, made, &mut trace)?;
+    let mut log = RunLog::default();
+    log.open(false, "-", "-", config);
+    let plays = Plays {
+        opens,
+        clock: Rc::new(StandsStill),
+        steps_before: STEPS_BEFORE_THE_FIRST_DAY,
+        log,
+    };
+    let (config, made) = (config.clone(), Rc::clone(made));
+    let mut play = Play::begin(plays, config, made, run, city, query);
+    go_on_past_the_screens(&mut play);
+    Ok(play)
+}
 
+impl Game for NewGame {
     fn begin(&mut self, head: &Head) -> Result<(), String> {
         let (config, query) = settings_of(&head.settings)?;
         let made = Rc::new(Made::of(&the_game::table_of_the_checkout())?);
-        let mut trace = RunTrace::new();
-        let run = if head.run == "-" {
-            let mut run = run_of(head.seed, &config);
-            run.header_mut().set_day(i64::from(head.day));
-            run
-        } else {
-            let saved = Json::parse(&head.run).map_err(|_| "the run is no JSON")?;
-            run_of_a_save(&saved)?
-        };
-        let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
-        let plays = Plays {
-            opens: Opens::OnHerWalk,
-            clock: Rc::new(StandsStill),
-            steps_before: STEPS_BEFORE_THE_FIRST_DAY,
-        };
-        self.shown = Some(Shown::new(&config, &made));
-        let mut play = Play::begin(plays, config, made, run, city, &query);
-        let sent = std::mem::take(&mut self.sent);
-        play.stand_in_for_the_tasks(of_the_tasks(sent, i64::from(head.day)));
-        self.play = Some(play);
+        let mut shown = Shown::new(&config, &made);
         self.delta = 1.0 / f64::from(head.steps_a_second);
+        let begun = || play_of(head, (&config, &query), &made);
+        let mut play = begun()?;
+        // A run that goes on begins behind her door. The step in which she is out is the walk's first, which nobody knows
+        // before it is taken: so it is counted once and the same morning made anew.
+        let mut steps = 0;
+        while !play.is_she_walked() {
+            if steps == MOST_STEPS_AT_HER_DOOR {
+                return Err("she never comes out of her door".to_owned());
+            }
+            play.step(self.delta, HerKeys::default());
+            steps += 1;
+        }
+        if steps > 0 {
+            play = begun()?;
+            for _ in 1..steps {
+                play.step(self.delta, HerKeys::default());
+                shown.follow(self.delta, &mut play);
+            }
+        }
+        (self.play, self.shown) = (Some(play), Some(shown));
         Ok(())
     }
 
@@ -242,15 +278,44 @@ impl Game for NewGame {
         });
         self.runs = given.keys.runs;
         let play = self.play.as_mut().expect("a day is begun before its steps");
+        self.was_led_out = is_led_out(play);
         play.step_to(self.delta, given.keys, at.as_ref());
-        // The old game looks once a picture, and a recorded walk has a picture for each step.
-        let shown = self.shown.as_mut();
-        let shown = shown.expect("made with the day");
-        shown.follow(self.delta, play);
-        play.end().is_none()
+        self.steps += 1;
+        let section = play.day().flow().spec().section_kind() as i64;
+        let now = Some((section, play.end().is_some()));
+        if std::mem::replace(&mut self.planned_for, now) != now {
+            self.planned.push(format!("== step {}", self.steps));
+            self.planned.extend(all_that_is_planned(play));
+        }
+        play.end().is_none() || is_led_out(play)
     }
 
-    fn tell(&self, book: &mut StepBook) {
+    fn goes_on(&mut self) -> bool {
+        let (Some(play), Some(shown)) = (&mut self.play, &mut self.shown) else {
+            return false;
+        };
+        if play.flow().mode() != Mode::SectionLost {
+            return false;
+        }
+        go_on_past_the_screens(play);
+        shown.goes_on();
+        self.planned_for = None;
+        true
+    }
+
+    fn log(&mut self) -> Vec<String> {
+        self.play.as_mut().map_or_else(Vec::new, Play::take_lines)
+    }
+
+    fn plans(&self) -> Vec<String> {
+        self.planned.clone()
+    }
+
+    fn run_left(&self) -> String {
+        saves_and_counts::file_text(self.play().run(), Walk::Nothing, "-")
+    }
+
+    fn tell(&mut self, book: &mut StepBook) {
         let play = self.play();
         self.tell_of_her(book);
         let baby = play.day().baby().now();
@@ -277,7 +342,6 @@ impl Game for NewGame {
         }
         self.tell_of_the_crowd(book);
         self.tell_of_the_events(book);
-        self.tell_what_is_drawn(book);
         book.begin("told");
         for told in play.told() {
             if !told.signal().is_empty() {
@@ -289,12 +353,9 @@ impl Game for NewGame {
         for group in UNSAID {
             book.does_not_say(group);
         }
+        self.take_the_picture();
+        self.tell_what_is_drawn(book);
     }
-}
-
-/// The run a save holds.
-fn run_of_a_save(_: &Json) -> Result<RunState, String> {
-    Err("a walk that begins on a saved run is not played yet: only a fresh run".to_owned())
 }
 
 fn alert(level: Alert) -> u8 {
@@ -446,24 +507,45 @@ impl NewGame {
         }
     }
 
-    /// Everything where the step took it, and nothing in a day's last step, whose picture nobody sees.
+    /// The picture after the step, which the old game takes once for each step of a recorded walk. The doors of the building
+    /// go by pictures too, so whoever stood in one is behind it from here on.
+    fn take_the_picture(&mut self) {
+        let (Some(play), Some(shown)) = (&mut self.play, &mut self.shown) else {
+            return;
+        };
+        self.is_out_of_the_building = play.go_through_the_doors(self.delta);
+        if self.is_out_of_the_building {
+            go_on_past_the_screens(play);
+            shown.goes_on();
+        }
+        shown.follow(self.delta, play);
+    }
+
+    /// Everything where the step took it, and nothing in a walk's last step or behind the black of the building's exit, whose
+    /// pictures nobody sees.
     fn tell_what_is_drawn(&self, book: &mut StepBook) {
         let play = self.play();
-        if play.end().is_some() {
+        let is_led_on = self.was_led_out && is_led_out(play);
+        if play.end().is_some() && !is_led_on || self.is_out_of_the_building {
             book.begin("drawn");
             return;
         }
         let half = tuning::VIEW_HALF_EXTENT;
         let view = Rect::at(play.day().her().camera().place() - half, half * 2.0);
         let view = view.grow(PAST_THE_PICTURE);
-        tell_what_is_drawn(play.last_drawn(), play.pictures(), view, book);
+        let list = play.last_drawn();
+        let light = if play.day().flow().spec().section_kind() == Section::Building {
+            list.now().light
+        } else {
+            Color::WHITE
+        };
+        tell_what_is_drawn((list, light), play.pictures(), view, book);
     }
 
     fn tell_of_the_events(&self, book: &mut StepBook) {
         let play = self.play();
         let events = play.events();
         let (living, her) = (events.living(), play.day().her().now().place);
-        let city = play.city().now();
         book.begin("events");
         for id in living.ids() {
             let Some(seen) = LiveEvents::seen(living, *id) else {
@@ -482,7 +564,7 @@ impl NewGame {
                 F64(seen.age),
                 F64(seen.travelled),
                 F64(seen.intensity),
-                F64(living.gives_alone(*id, &city, her)),
+                F64(play.read_her_ground(|ground| living.gives_alone(*id, ground, her))),
                 F32(flock.x),
                 F32(flock.y),
             ]);

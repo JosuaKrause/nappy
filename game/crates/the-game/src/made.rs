@@ -2,6 +2,8 @@
 
 mod table_file;
 
+use crate::chalk_marks::ChalkMarks;
+use crate::cordon::{HANDS, cordon_look};
 use figures::{CrowdLook, HerLook, ThoughtLook};
 use houses::RoofSilhouettes;
 use paint::{DrawList, Drawn, Pictures, Shape, SheetId};
@@ -9,6 +11,7 @@ use painter::Table;
 use rows::PictureSizes;
 use std::rc::Rc;
 use text_and_menus::LetterSheet;
+use the_cordon::{CordonHands, CordonLook};
 use water_and_edge::{EdgeLook, FountainWater};
 
 /// The one kind of fountain whose water moves: the park's, by its name in the parks' table.
@@ -29,10 +32,17 @@ pub struct Made {
     pub(crate) crowd: CrowdLook,
     pub(crate) edge: EdgeLook,
     pub(crate) fountain: FountainWater,
+    pub(crate) chalk_marks: ChalkMarks,
+    pub(crate) cordon: CordonLook,
     problems: Vec<String>,
 }
 
 impl Made {
+    /// How large each picture is.
+    pub fn sizes(&self) -> &PictureSizes {
+        &self.sizes
+    }
+
     /// Reads the table and looks every picture up. Without it there is no game, so what is wrong with it is the answer.
     pub fn of(table: &str) -> Result<Self, String> {
         let (pictures, sizes, rest) = table_file::read(table)?;
@@ -49,10 +59,16 @@ impl Made {
         let her = HerLook::new(&pictures);
         let crowd = CrowdLook::new(&pictures);
         let edge = EdgeLook::new(&pictures);
+        let chalk_marks = ChalkMarks::new(&pictures);
         let lacks = |name: &str| format!("no sheet has the picture {name}");
         problems.extend(her.missing().iter().map(|name| lacks(name)));
         problems.extend(crowd.missing().iter().map(|name| lacks(name)));
         problems.extend(edge.missing().map(lacks));
+        problems.extend(chalk_marks.missing().map(lacks));
+        let hands = rest.get(HANDS).and_then(CordonHands::read);
+        problems.extend(hands.is_none().then(|| lacks(HANDS)));
+        let cordon = cordon_look(&pictures, hands);
+        problems.extend(cordon.missing().iter().map(|name| lacks(name)));
         Ok(Self {
             fountain: FountainWater::new(FOUNTAIN, &pictures),
             sizes: Rc::new(sizes),
@@ -64,6 +80,8 @@ impl Made {
             pictures,
             crowd,
             edge,
+            chalk_marks,
+            cordon,
             problems,
         })
     }

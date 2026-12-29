@@ -644,8 +644,9 @@ sets what the warning is:
    run kept through her 0.3s reaction before she turns, is not charged at the shipped pair, by 0.37s at
    the least. With a shorter warning she is charged and gets away. No pair in
    the range catches her in either late walk. `--chargers` (or a release page's
-   `?debug=1&chargers=W,R`) plays any other pair (`ChargerTiming`; the player chooses after
-   playing, minty-dolphin #834).
+   `?debug=1&chargers=W,R`) names any other pair (`ChargerTiming`; the player chooses after
+   playing, minty-dolphin #834). The game reads it and the developer's readout shows it, but the
+   catalogue a run is played on is built with the shipped pair (`the-game/src/city.rs`).
 
    **It warns only once its warning would stand in her view** (`EventState::would_stand_in_her_view()`):
    it notices her inside its radius along a clear line and only with the whole of its warning
@@ -2135,7 +2136,8 @@ would close a route or reach calm ground nothing may reach (`Judge`), and a row 
 out of a draw makes empty likelier there, so the day places fewer events than its cells hold, and
 fewest on her route, whose rules refuse the most. That gap is the player's own design, a refused
 row out of the draw and the bag unchanged (inbox #1185 in gentle-owl), not a factor to correct.
-Measure what a day *places*, over several seeds, by cell. The
+Measure what a day *places*, over several seeds (`tools/game.sh placements`, by row, view and kind of
+ground). The
 moments she is owed take no location: the day owes her `placement_density::moments_on()` of them, a
 number an act, so a day's `plan` line reads as *n sited, m ahead*.
 
@@ -3014,8 +3016,8 @@ rules refuse stays in the bag**, and the street draws again among the marbles le
 in the player's order of how many. The empty marbles are counted apart: with a refused marble
 staying in the bag, they are what leaves a street with nothing, and their count holds the share
 of streets that stand nothing: with one empty marble a bag and two and a half bags drawn, about one street in ten. The bag has its own stream off the plan's
-seed, so a lost section replans the same streets. The game's own walker (`game/crates/rigs`,
-`--start-escape city --route tunnel`) walks the game's own plan. **That walker is a plain one**: it does not play the lure, so the
+seed, so a lost section replans the same streets. The game's own walker (the route rig,
+`game/crates/rigs`) walks the game's own plan; no command starts it from `--route`. **That walker is a plain one**: it does not play the lure, so the
 walks it loses are the walks into a posted roadblock band, whose guard charges a straight walker;
 a player who lures the guard off, as the next section says, is
 not such a walker. A posted roadblock band on its chain catches it, and the default bag stands 3.3 more roadblocks
@@ -3478,8 +3480,8 @@ rather than leaving it to follow from the `BlockerRole::Wall` case by coincidenc
 **[`docs/COSTS.md`](COSTS.md) is the generated, checked-in table**: one line per catalogue row, its
 geometry and role, the net rate while walking a fixed distance from it, and the net points from a
 real pass at `tuning::WALK_SPEED` — awake and asleep, at fixed distances and offsets identical for
-every row. `tools/cost-table.sh` regenerates it from the real `EventDef`/`EventInstance`/`Tuning`
-code the game charges with, never a hand-computed copy; `tools/cost-table.sh --check` (wired into
+every row. `tools/cost-table.sh` regenerates it from the rows, the constants and the live events of
+the game in Rust, never a hand-computed copy; `tools/cost-table.sh --check` (wired into
 CI) fails and names every row and column that moved when a balance change touched the catalogue or
 a decay constant without regenerating it. What follows here is the reasoning the table's own numbers
 rest on — regenerate the table itself, do not hand-edit numbers back into it.

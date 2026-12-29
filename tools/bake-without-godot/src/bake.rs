@@ -4,10 +4,11 @@
 //! the same way, and `regions.json` written to the letter as Godot writes it (compact, keys in name
 //! order, a newline at the end). The pages are the same pixels for a picture that is a PNG; a picture
 //! drawn from an SVG differs as far as `resvg` and `ThorVG` differ (`svg.rs`). Godot's `.import`
-//! sidecars and its `bake_manifest.json` are Godot's own and are not written.
+//! sidecars are its own and are not written. The `bake_manifest.json` here has the form of Godot's
+//! (`manifest.rs`).
 //!
-//! **Past Godot's pictures the ground's page holds those the old game puts together as it starts**
-//! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it. Beside
+//! **Past Godot's pictures the pages hold those the old game puts together as it starts**
+//! (`composed.rs`), in rows under the rest of the ground's, so that every other picture lies where Godot lays it. Beside
 //! the table it writes `roof_outlines.json`, the record the old game traces from the pixels of what
 //! stands on a roof (`outlines.rs`), and `pictures.txt`, the compact table the new game reads (`table.rs`).
 
@@ -20,6 +21,7 @@ use serde_json::{Map, Value, json};
 
 use crate::composed::{self, Composed};
 use crate::letters;
+use crate::manifest::{self, Inputs};
 use crate::membership::{self, Group};
 use crate::outlines;
 use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
@@ -29,6 +31,8 @@ use crate::{shadow, svg, table};
 
 /// The empty border a cut picture keeps, where its canvas has one.
 const CUT_BORDER: i32 = 1;
+/// The list of the pages and what is on them, below the repository.
+const LIST: &str = "assets/atlases/membership.json";
 /// The most colors a page by number holds, number 0 being what is quite clear.
 const MOST_COLORS: usize = 255;
 /// The rows under a page by number that hold its colors: red, green, blue and alpha.
@@ -39,9 +43,10 @@ const TABLE: &str = "regions.json";
 const OUTLINES: &str = "roof_outlines.json";
 /// What the new game reads of the table.
 const PICTURES: &str = "pictures.txt";
-/// The files that say where things lie on the pages, or what was read off their pictures: they stand
-/// beside the pages of their own bake or not at all.
-const TABLES: [&str; 4] = [OUTLINES, PICTURES, TABLE, LETTERS_TABLE];
+/// The files that say where things lie on the pages, what was read off their pictures, or what the
+/// pages were made of: they stand beside the pages of their own bake or not at all. The last of them
+/// is the manifest, which says that the folder is whole.
+const TABLES: [&str; 5] = [OUTLINES, PICTURES, TABLE, LETTERS_TABLE, manifest::FILE];
 /// The sheet of letters is on no list of groups: its table is the game's own (`letters.rs`).
 const LETTERS: &str = "letters.png";
 const LETTERS_TABLE: &str = "letters.txt";
@@ -69,20 +74,36 @@ struct Page {
 /// # Errors
 /// Names the member or group that cannot be baked, or the file that cannot be written.
 pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
-    let list = root.join("assets/atlases/membership.json");
+    let list = root.join(LIST);
+    // Summed before they are read (`manifest.rs`).
+    let mut inputs = Inputs::default();
+    inputs.add(root, LIST)?;
+    inputs.add_what_decides(root)?;
     let text = fs::read_to_string(&list)
         .map_err(|e| format!("no membership file at {}: {e}", list.display()))?;
     let groups = page_cuts::apply(root, membership::read(&text, svg_mode)?)?;
+    inputs.add_members(root, &groups, svg_mode)?;
     fs::create_dir_all(into).map_err(|e| format!("cannot create {}: {e}", into.display()))?;
     let earlier = earlier_pages(into);
     let files: Vec<String> = groups
         .keys()
         .map(|name| format!("{name}.png"))
-        .chain(TABLES.map(str::to_owned))
         .chain([LETTERS.to_owned()])
+        .chain(TABLES.map(str::to_owned))
         .collect();
 
-    let done = make(root, &groups, into, svg_mode).and_then(|done| {
+    let made = make(root, &groups, into, svg_mode).and_then(|done| {
+        let wrote: Vec<String> = files
+            .iter()
+            .filter(|file| file.as_str() != manifest::FILE)
+            .cloned()
+            .collect();
+        let path = beside(into, manifest::FILE);
+        fs::write(&path, inputs.manifest(&wrote, svg_mode))
+            .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+        Ok(done)
+    });
+    let done = made.and_then(|done| {
         // The old tables go before the first page takes its name, and the new ones take theirs
         // after the last page.
         for table in TABLES {
@@ -259,7 +280,7 @@ fn read_picture(root: &Path, path: &str, fixes_the_edges: bool) -> Result<Pictur
 
 /// A member's picture: its illustrated PNG in the default mode where one exists and has the size
 /// of its SVG, its own picture otherwise.
-fn member_picture(
+pub(crate) fn member_picture(
     root: &Path,
     member: &str,
     by_number: bool,
@@ -347,11 +368,13 @@ fn bake_group(
         let index = names.iter().position(|region| region == wanted)?;
         pictures.get(index)
     };
-    let composed = if name == composed::GROUP {
+    let mut composed = if name == composed::GROUP {
         composed::make(root, by_name, svg_mode)?
     } else {
         Composed::default()
     };
+    let mountain = composed::mountain_above_its_foot(by_name)?;
+    composed.aliases.extend(mountain);
     if name == outlines::GROUP {
         traced.extend(outlines::record(by_name)?);
     }

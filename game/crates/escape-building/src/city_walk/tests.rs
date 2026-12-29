@@ -607,3 +607,21 @@ fn the_way_to_the_bridge_walks_the_cell_of_her_door_again() {
         "from the door, and past it: {at_the_door}"
     );
 }
+
+/// The two ways out are won in the middle of the main road, on the row where her own control ends: the last she can stand on.
+#[test]
+fn each_way_out_is_won_on_the_last_row_of_the_main_road() {
+    let map = drawn(&PARKS).finish();
+    let thresholds = EscapeRoute::thresholds(&map);
+    let middle = map.lattice().up().middle_px(MAIN_ROAD);
+    for (exit, beyond) in [(CityExit::Tunnel, Cell::UP), (CityExit::Bridge, Cell::DOWN)] {
+        let at = *thresholds.get(&exit).expect("both are there");
+        assert_eq!(at.x(), middle);
+        let tile = map.grid().tile_at(at);
+        assert_eq!(at.y(), map.grid().middle_of(tile).y());
+        assert!(
+            map.is_walkable(tile) && !map.is_walkable(tile + beyond),
+            "{exit:?} at {tile:?}"
+        );
+    }
+}

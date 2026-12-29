@@ -33,8 +33,8 @@ is filed under **Game** or **Tooling and docs** accordingly, and the bracket is 
 bullet. The prefix survives the squash because the pull request's title is the commit's subject. A
 subject with no such prefix -- a commit from before the convention, and any title that forgot it --
 falls back to the path rule below, and an unknown bracket such as `[wip]` is not a category and
-stays in the text. The path rule: **Game** for a commit that touched `src/`, `art/`, `assets/`,
-`scenes/`, `project.godot` or `icon.png`, **Tooling and docs** for everything else. An empty
+stays in the text. The path rule: **Game** for a commit that touched `game/`, `art/`, `assets/`,
+`src/`, `scenes/`, `project.godot` or `icon.png`, **Tooling and docs** for everything else. An empty
 section is omitted entirely, and so is the compare link when there is no previous tag to compare
 against.
 
@@ -43,21 +43,14 @@ pull requests into main (tools/rollup.py), and the table in its message names th
 (tools/lib_rollup.py): each gets its own bullet, `(#its number, with #the rollup's)`, filed by its own
 title's prefix, or by the rollup's where it has none.
 
-**Why these paths are "Game".** `export_presets.cfg`'s Web preset packs `export_filter=
-"all_resources"` -- everything Godot's own import pass sees -- into the `.pck`, except a directory
-carrying its own `.gdignore` (`art/.gdignore`, `tools/.gdignore`, `docs/.gdignore` exclude those
-three trees from the import pass entirely) or a path `export_presets.cfg`'s own `exclude_filter`
-names. So `assets/`, `scenes/`, `project.godot` and `icon.png` ship inside the `.pck`, and `src/`'s
-own `.gd` files compile into it. `art/` itself carries a `.gdignore` and never reaches the `.pck`
-as source, but `tools/export-web.sh` runs `tools/bake-atlases.sh` before exporting, which bakes
-every picture `assets/atlases/membership.json` names -- `art/buildings/*.svg`, `art/events/*.svg`,
-`art/props/*.svg` and the rest -- into `assets/atlases/baked/`, and that directory is what actually
-ships inside the `.pck`. So a change under `art/` reaches the build as the baked atlases' own
-source; `.github/workflows/deploy.yml`'s "Publish the social card image" step, which copies
-`art/social-card.png` straight into `build/web/`, is a second, narrower reason. Everything else --
-`tools/`, `tests/`, `docs/`, `.claude/`, `.github/`, `.codex/`, the repository's own top-level
-tooling files (`pyproject.toml`, `uv.lock`, `.python-version`), `README.md`, the license files --
-is Tooling and docs.
+**Why these paths are "Game".** `game/` is the game's own code and what its page is built from
+(`tools/game.sh page`). `art/` holds the drawn pictures, which are baked into the sheets the page
+fetches and into the social card the deploy publishes, and `assets/` what the bake and the page read
+beside them. `src/`, `scenes/`, `project.godot` and `icon.png` are the old game's, in Godot: the
+notes are read from git's history, so a commit that changed the old game is filed by them whether or
+not the tree still has them. Everything else -- `tools/`, `tests/`, `docs/`, `.claude/`, `.github/`,
+`.codex/`, the repository's own top-level tooling files (`pyproject.toml`, `uv.lock`,
+`.python-version`), `README.md`, the license files -- is Tooling and docs.
 
 Run through the locked environment: `uv run python tools/release-notes.py <tag>`.
 """
@@ -80,7 +73,7 @@ ROOT = Path(__file__).resolve().parent.parent
 Version = tags.Version
 
 # See the module docstring's "Why these paths are 'Game'" for the reasoning behind each entry.
-GAME_PREFIXES = ("src/", "art/", "assets/", "scenes/")
+GAME_PREFIXES = ("game/", "art/", "assets/", "src/", "scenes/")
 GAME_FILES = ("project.godot", "icon.png")
 
 CATEGORY_RE = re.compile(r"^\[(game|tooling)\]\s+", re.IGNORECASE)

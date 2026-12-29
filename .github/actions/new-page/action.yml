@@ -1,0 +1,83 @@
+# The page of the game in Rust, built and tried: the one recipe `ci.yml`'s `page` job and the deploy run, both through
+# .github/actions/web-browser-check, so the page CI passes is built and played the way the one the deploy publishes is.
+# The caller checks out the tree first and, where this fails, keeps the folder `pictures` names (the pictures and the
+# page's log). The page is left in game/target/page/game.
+#
+# **What the page is told of its build is handed over here and nowhere else**, as variables of the compile:
+# NAPPY_BUILD (the version), NAPPY_COMMIT (the short commit of the tree) and NAPPY_CHANNEL (the input `channel`,
+# unset where none is given).
+name: new-page
+description: Build the new game's page with tools/game.sh and play it in the runner's Chrome.
+
+inputs:
+  build-name:
+    description: The name of the build, which the page's figures and faults carry.
+    required: true
+  channel:
+    description: >-
+      Where the page is published, `release` or `rc`; empty for a build that is not published.
+    required: false
+    default: ''
+  pictures:
+    description: >-
+      The folder for the pictures and the page's log; `new-page-result` in the runner's temporary folder where
+      it is left out.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.3.3
+      with:
+        enable-cache: true
+
+    # Node 22 runs the check in Chrome.
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+
+    - name: Cache Rust and the crates from outside
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/nappy-rust
+        key: nappy-rust-page-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/page-tools.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
+
+    # The sheets that were packed once are kept by their own checksums, since packing all of them takes minutes.
+    - name: Keep the packed sheets
+      uses: actions/cache@v6
+      with:
+        path: build/page-sheets
+        key: page-sheets-${{ hashFiles('tools/page-files.py', 'tools/bake-without-godot/src/**', 'assets/atlases/membership.json', 'art/**') }}
+        restore-keys: page-sheets-
+
+    - name: Build the page of the new game
+      shell: bash
+      env:
+        NAPPY_BUILD: ${{ inputs.build-name }}
+        CHANNEL: ${{ inputs.channel }}
+      run: |
+        NAPPY_COMMIT="$(git rev-parse --short HEAD)"
+        export NAPPY_COMMIT
+        if [[ -n "$CHANNEL" ]]; then
+          export NAPPY_CHANNEL="$CHANNEL"
+        fi
+        ./tools/game.sh page
+
+    - name: Play the page of the new game in Chrome
+      shell: bash
+      env:
+        PICTURES: ${{ inputs.pictures }}
+      run: |
+        node game/crates/the-game/page/try.mjs --browser /usr/bin/google-chrome \
+          --pictures "${PICTURES:-$RUNNER_TEMP/new-page-result}"
+
+    # What only a browser shows of a kept run: it is there after the page is closed (kept.mjs says the rest).
+    - name: Close the page of the new game and open it again
+      shell: bash
+      env:
+        PICTURES: ${{ inputs.pictures }}
+      run: |
+        kept="${PICTURES:-$RUNNER_TEMP/new-page-result}/kept"
+        mkdir -p "$kept"
+        node game/crates/the-game/page/kept.mjs --browser /usr/bin/google-chrome --pictures "$kept"

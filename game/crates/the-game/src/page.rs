@@ -1,30 +1,38 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::front::{Front, Laid, Stands, lay_the_picture};
+use crate::debug_view::{self, At, DebugView, Took};
+use crate::front::{Front, Laid, Stands, lay_the_picture, paper};
+use crate::kept_run::{KeptRun, counted};
 use crate::play::STEPS_BEFORE_THE_FIRST_DAY;
-use crate::{City, Made, Opens, Play, Plays, comers, run_config, run_of};
+use crate::run_log::RunLog;
+use crate::words::{names_the_readout, run_config_of_the_page};
+use crate::{City, Made, Opens, Play, Plays};
 use base::screen::DESIGN_SIZE;
-use base::{Rect, RunTrace, tuning};
+use base::{Bucket, BuildInfo, FrameTiming, Rect, RunTrace, THE_NEW_GAME_HAS_TAKEN_OVER, tuning};
 use controls::{Asked, Controls, Glass, Now, ReturnWindow, Side, SoftArrival};
 use facts::RunState;
+use frame_figures::{Counter, Ledger};
 use paint::card::CardWork;
 use paint::{DrawList, SheetId};
 use painter::Painter;
-use ports::{Key, ScreenFit, ScreenInput, StartMoment, Told, WorkClock};
+use ports::{Key, ScreenFit, ScreenInput, StartMoment, Store, Told, WorkClock};
+use rows::RunConfig;
 use rows::controls_mode::Mode;
-use rows::{EventCatalogue, RunConfig};
+use rows::day_spec::Section;
+use rows::texts::PICTURE_MISSING;
+use saves_and_counts::{Gate, TakenUp};
 use screens::Pressed;
-use shell::{Asks, Clock, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
+use shell::{Asks, Clock, Lent, OldFile, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
+use the_run_log::{Keeping, keeps_a_log};
+use wait::Wait;
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
 pub const FILES: [&str; 1] = ["pictures.txt"];
-/// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it.
-const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
 /// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 10] = [
+const FIRST_SHEETS: [&str; 11] = [
     "ground",
     "house_fronts",
     "street_kit",
@@ -34,12 +42,10 @@ const FIRST_SHEETS: [&str; 10] = [
     "moving_rooms",
     "ui",
     "letters",
-    // Who any day's streets have on foot: the old man who shouts, the man with the leaf blower and whoever walks a dog.
-    "men",
+    "buildings",
+    "events",
 ];
 
-/// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge.
-const LATER_SHEETS: [&str; 5] = ["buildings", "park", "decoration", "garbage", "city_edge"];
 /// How many pictures lie between two looks at what the live events will need.
 const PICTURES_BETWEEN_LOOKS: u64 = 15;
 
@@ -61,15 +67,25 @@ impl WorkClock for DevicesClock {
     }
 }
 
+/// How many seconds the start waits for the old game's file. A browser answers in a fraction of one; one whose disk is
+/// busy, or whose database is stuck, answers much later or never, and then the page begins a new run.
+const WAITS_FOR_THE_OLD_FILE: f64 = 5.0;
+/// The most one picture adds to that wait, so that a page held up by its own start does not give up on an answer the
+/// browser had no chance to hand over.
+const A_PICTURE_WAITS_AT_MOST: f64 = 1.0;
+
 /// How far the start is.
 enum Stage {
+    /// The old game's file of this name is asked for, and the run waits for it, for so many seconds by now.
+    Asking(&'static str, f64),
     /// The page has said that the city is made.
     Told,
     /// The city stands, and what lies round her is worked out.
     Laying(Box<Play>),
     /// It is drawn, and the world stands until everything of its first picture is there.
     Waiting(Box<Play>),
-    /// She walks. From here on nothing waits for a sheet: what stands on one that is still to come is not drawn yet.
+    /// It is played. Nothing here waits for a sheet but the press that begins a day, and day 1's opening shot, which the
+    /// press begins at once, at the park.
     Walked(Box<Play>),
 }
 
@@ -80,18 +96,47 @@ enum Anew {
     ARun,
     /// The run is back at its checkpoint, and nothing that happened to the city after it may stand there.
     ItsCheckpoint,
+    /// The last day was won with every task done, and the run goes on in the escape.
+    TheEscape,
 }
 
 /// The game as the page holds it.
 pub struct Page {
     config: RunConfig,
     made: Rc<Made>,
-    seed: i64,
+    /// What is there again after the page was closed.
+    kept: KeptRun,
+    /// The run, from its beginning until there is a city to play it in, and its log.
     run: Option<RunState>,
+    log: RunLog,
+    /// Where the browser keeps the log of the open run, `None` where this page keeps none.
+    keeping: Option<Keeping>,
+    /// What the page alone knows, a line each, until the log takes it.
+    page_notes: Vec<String>,
+    /// What this page is built from: its version at the head of a log and, where the page is published, on the title.
+    build: BuildInfo,
+    /// What became of the saved run this city was made for, `None` for a run that is new or goes on.
+    taken_up: Option<TakenUp>,
+    /// A fault of ours stopped the page before this start. The shell says so in the first picture alone, and the run may
+    /// begin in a later one.
+    has_broken: bool,
     /// The sheet of who walks.
     parent: &'static str,
-    /// The day she walks, by its number, and the sheets of whom it can bring (`comers.rs`).
-    comers: Option<(i64, Vec<SheetId>)>,
+    /// The walk that is under way or comes next, once its day's sheets are asked for ([`Play::which_walk`]).
+    day_asked: Option<(u32, Section)>,
+    /// What the picture of the park needs is asked for, which day 1's opening shot begins on, and the rest of the day not
+    /// yet.
+    park_is_asked: bool,
+    /// How long the day has waited for them.
+    wait: Wait,
+    /// The walk begins with no screen before it, so its first picture waits for the whole day.
+    has_no_screen: bool,
+    /// A press that begins a walk, kept while the day's pictures are still coming.
+    held: Option<Pressed>,
+    /// The same of a press that cuts the opening shot to her door.
+    cuts: bool,
+    /// The opening shot rests on the park for as long as they are.
+    rests: bool,
     stage: Option<Stage>,
     controls: Controls,
     returned: ReturnWindow,
@@ -100,6 +145,7 @@ pub struct Page {
     work: CardWork,
     clock: Rc<dyn WorkClock>,
     front: Front,
+    debug: DebugView,
     /// What the screens lay over the world, filled anew for each picture.
     over: DrawList,
     /// For how many pictures the evening's screen has stood.
@@ -114,12 +160,40 @@ pub struct Page {
     start: Option<StartMoment>,
 }
 
+/// The build, as the one who builds the page hands it to the compiler: the version (`NAPPY_BUILD`), the short commit
+/// (`NAPPY_COMMIT`) and where the page is published (`NAPPY_CHANNEL`, `release` or `rc`; `tools/page-files.py` reads it
+/// too). A channel of another name stops the build ([`BuildInfo::handed_in()`]).
+const BUILD: BuildInfo = BuildInfo::handed_in(
+    option_env!("NAPPY_BUILD"),
+    option_env!("NAPPY_COMMIT"),
+    option_env!("NAPPY_CHANNEL"),
+);
+
+/// Whether the program may be built for this channel. **A published page waits for the switch**
+/// ([`THE_NEW_GAME_HAS_TAKEN_OVER`]): it goes on with a run of the old game's, and before the switch it would keep that run
+/// under the trial's names, which the switched page never reads. What was played there would be gone, and the old run would
+/// be back where the old game left it.
+const fn may_be_built(channel: Option<&str>, has_taken_over: bool) -> bool {
+    has_taken_over || channel.is_none()
+}
+
+const _: () = assert!(
+    may_be_built(option_env!("NAPPY_CHANNEL"), THE_NEW_GAME_HAS_TAKEN_OVER),
+    "NAPPY_CHANNEL names a published page, and the new game has not taken the old one's place: set THE_NEW_GAME_HAS_TAKEN_OVER in game/crates/base/src/build_info.rs, or build with no channel"
+);
+
 /// Where a sheet is, relative to the page.
 fn address_of(sheet: &str) -> String {
     format!("sheets/{sheet}.webp")
 }
 
 impl Page {
+    /// Whether this page is a trial of the new game, which chooses the names it keeps things under ([`shell::run`]).
+    pub const IS_A_TRIAL: bool = !THE_NEW_GAME_HAS_TAKEN_OVER;
+
+    /// The build this page is, whose channel chooses the name its fault is kept under ([`shell::run`]).
+    pub const BUILD: BuildInfo = BUILD;
+
     /// The files the browser begins to fetch before there is a table to say where they are.
     pub fn ahead() -> Vec<String> {
         FIRST_SHEETS.map(address_of).to_vec()
@@ -133,11 +207,17 @@ impl Page {
 
     /// Reads the table and the words of the address.
     fn of(start: &Start) -> (Self, Asks) {
+        Self::standing(start, THE_NEW_GAME_HAS_TAKEN_OVER, BUILD)
+    }
+
+    /// The same with the switch as `has_taken_over` has it and built as `build` says, so that the page as it will stand
+    /// is played before it does.
+    fn standing(start: &Start, has_taken_over: bool, build: BuildInfo) -> (Self, Asks) {
         let [table] = &start.texts[..] else {
             panic!("the page hands over the file it was asked for");
         };
         let made = Made::of(table).unwrap_or_else(|why| panic!("{why}"));
-        let config = run_config(&start.query);
+        let config = run_config_of_the_page(&start.query, &build, has_taken_over);
         let sheets = (0..).map_while(|line| made.sheet(SheetId(line)));
         let files = sheets
             .map(|name| SheetFile {
@@ -149,21 +229,28 @@ impl Page {
         let word = config.controls_word();
         controls.set_mode(controls::from_word(word), controls::side_from_word(word));
         let most_px = controls::dpr_cap(&config);
-        let seed = match config.seed_override() {
-            0 => SEED,
-            asked => asked,
-        };
-        let run = run_of(seed, &config);
+        let named = build.text();
+        let gate = Gate::of(has_taken_over, &config, &build, true);
         let page = Self {
-            front: front_of(&config, &controls),
-            seed,
-            parent: if run.header().parent_is_father() {
-                "father"
-            } else {
-                "mother"
-            },
-            comers: None,
-            run: Some(run),
+            front: front_of(&config, &controls, &build),
+            debug: DebugView::new(&config, &named, names_the_readout(&start.query)),
+            // Who it is comes with the run, in the first picture.
+            parent: "mother",
+            day_asked: None,
+            park_is_asked: false,
+            wait: Wait::default(),
+            has_no_screen: false,
+            held: None,
+            cuts: false,
+            rests: false,
+            kept: KeptRun::new(&build, named.clone(), &config, gate),
+            has_broken: false,
+            run: None,
+            log: RunLog::default(),
+            keeping: None,
+            page_notes: Vec::new(),
+            build,
+            taken_up: None,
             config,
             made: Rc::new(made),
             stage: Some(Stage::Told),
@@ -180,16 +267,90 @@ impl Page {
             restarted_at: None,
             start: None,
         };
-        let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
         let asks = Asks {
             files,
-            build: build.to_owned(),
+            build: named,
             has_touch,
             most_px,
-            shows_figures: true,
+            is_a_first_look: !build.is_published(),
+            shows_figures: !build.is_the_release() || page.config.asks_for_the_readout(),
             shows_start_times: page.config.asks_for_start_times(),
         };
         (page, asks)
+    }
+
+    /// The run this start plays: the one that was saved, the one `old_save` holds, or a new one.
+    fn begin_a_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) {
+        // Each new run has a city of its own, but where the address names one (`?seed=`). A run that is there again has
+        // its own seed in its save, and this one goes unused.
+        let seed = match self.config.seed_override() {
+            0 => i64::from(lent.chance.draw()),
+            named => named,
+        };
+        let begins = (seed, &self.config);
+        let has_broken = std::mem::take(&mut self.has_broken);
+        let (run, taken_up) = self.kept.begin(
+            begins,
+            has_broken,
+            old_save,
+            (&mut *lent.store, &mut *lent.page),
+        );
+        self.parent = if run.header().parent_is_father() {
+            "father"
+        } else {
+            "mother"
+        };
+        self.run = Some(run);
+        self.taken_up = taken_up;
+        self.log = RunLog::default();
+        self.keeping = None;
+        if keeps_a_log(&self.config, &self.build, true) {
+            // The shell's time is a file's name; the log's is the old game's.
+            let mut stamp = (lent.time_of_day)();
+            if let Some(at) = stamp.find('T') {
+                let time = stamp.split_off(at).replace('-', ":");
+                stamp += &time;
+            }
+            self.log
+                .open(true, &stamp, self.build.version, &self.config);
+            self.keeping = Some(Keeping::open(&*lent.store));
+        }
+        self.write_the_log(None, lent);
+    }
+
+    /// What was noted since goes into the log of the run that is open, and from there to the page and the browser's store.
+    fn write_the_log(&mut self, play: Option<&mut Play>, lent: &mut Lent<'_>) {
+        let mut lines = match play {
+            Some(play) => {
+                let mut lines = play.take_lines();
+                note(play.log_mut(), &mut self.page_notes, self.kept.notes());
+                lines.append(&mut play.log_mut().take_lines());
+                lines
+            }
+            None => {
+                note(&mut self.log, &mut self.page_notes, self.kept.notes());
+                self.log.take_lines()
+            }
+        };
+        if self.keeping.is_none() {
+            // With no log the page's own list is all there is to save.
+            lines.append(&mut self.page_notes);
+        }
+        for line in &lines {
+            lent.page.log(line);
+        }
+        if let Some(keeping) = &mut self.keeping {
+            keeping.keep(lent.store, &lines);
+        }
+    }
+
+    /// What the play told and owes since this was asked last goes to whoever keeps it.
+    fn keep(&mut self, play: &mut Play, lent: &mut Lent<'_>) {
+        let at = counted(play.run(), play.day().flow().spec().day_number());
+        self.kept.hear(&play.take_what_was_told(), at, lent.page);
+        let dues = play.take_what_is_due();
+        self.kept
+            .carry_out(dues, (&mut *lent.store, &mut *lent.page));
     }
 
     /// Whether a street needs this sheet, whoever walks it.
@@ -204,21 +365,73 @@ impl Page {
             .collect()
     }
 
-    /// From her first step on, at every picture: whom the day can bring is named, so that their sheets come and stay.
-    fn name_the_comers(&mut self, lent: &mut Lent<'_>) {
-        let Some(Stage::Walked(play)) = &self.stage else {
+    /// The day's sheets are asked for as soon as its streets stand, behind a day's screen the next one's. They are held
+    /// until the day after asks for its own, so that none it needs again is let go of between them.
+    ///
+    /// Behind a title whose press shows the park first, the park's own go before all others.
+    fn ask_for_the_day(&mut self, play: &mut Play, lent: &mut Lent<'_>) {
+        let day = play.which_walk();
+        if self.day_asked == Some(day) {
             return;
-        };
-        let spec = &play.day().spec;
-        let day = spec.day_number();
-        if self.comers.as_ref().is_none_or(|(of, _)| *of != day) {
-            let lattice = Rc::new(play.city().map.lattice().clone());
-            let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
-            let sheets = comers::sheets_of(&rows, spec, self.made.pictures.pictures());
-            self.comers = Some((day, sheets));
         }
-        if let Some((_, sheets)) = &self.comers {
-            lent.sheets.name(sheets, *lent.now);
+        if self.park_is_asked {
+            if !self.has_waited(lent) {
+                return;
+            }
+        } else {
+            self.wait = Wait::default();
+            if self.front.stands() == Stands::Title && play.opens_on_a_shot() {
+                lent.sheets.need(&play.sheets_at_the_park(), *lent.now);
+                self.park_is_asked = true;
+                return;
+            }
+        }
+        lent.sheets
+            .need(&play.sheets_of_the_day(self.parent), *lent.now);
+        lent.sheets.let_go_of_the_rest();
+        self.park_is_asked = false;
+        self.day_asked = Some(day);
+    }
+
+    /// Whether everything asked for last is here, or was waited for long enough.
+    fn has_waited(&mut self, lent: &Lent<'_>) -> bool {
+        let stands = self.waits_now();
+        self.wait.is_over(lent.sheets, stands, *lent.now)
+    }
+
+    /// Whether the player stands waiting for pictures. Not under the pause.
+    fn waits_now(&self) -> bool {
+        self.front.stands() != Stands::Pause && (self.held.is_some() || self.cuts || self.rests)
+    }
+
+    /// Whether a press has to wait that begins a walk, or, `shows_the_park`, the opening shot: the old game never began a
+    /// day whose pictures were not all there.
+    fn has_to_wait(&mut self, shows_the_park: bool, play: &mut Play, lent: &mut Lent<'_>) -> bool {
+        // Pressed before the next day has dawned, it is dawned now, and its pictures are known.
+        while play.dawn_behind_the_evening() {}
+        self.ask_for_the_day(play, lent);
+        self.day_asked.is_none() || !shows_the_park && !self.has_waited(lent)
+    }
+
+    /// What the page says of the pictures: how many are here while the player waits, and that one is missing where the day
+    /// is walked without it once it was waited for.
+    fn say_what_is_waited_for(&mut self, lent: &mut Lent<'_>) {
+        let (here, of) = lent.sheets.ready();
+        let waits = self.waits_now();
+        lent.loading
+            .say("the pictures", if waits { here } else { of }, of);
+        let stands = self.front.stands();
+        lent.loading.behind_a_screen(stands != Stands::Nothing);
+        let goes_without = stands == Stands::Nothing && here < of && self.has_waited(lent);
+        *lent.says = goes_without.then(|| PICTURE_MISSING.to_owned());
+    }
+
+    /// From now on a press starts her walk and nothing is waited for any more (docs/TELEMETRY.md, "The page's start, in
+    /// seconds").
+    fn she_can_walk(&mut self, lent: &mut Lent<'_>) {
+        lent.figures.reach("she_can_walk", *lent.now);
+        if self.start == Some(StartMoment::CityStands) {
+            self.come_to(StartMoment::SheCanWalkFromTheNextPicture, lent);
         }
     }
 
@@ -227,22 +440,44 @@ impl Page {
         match stage {
             Stage::Told if *lent.picture == 0 => {
                 lent.loading.say("the city", 0, 1);
-                let sheets = self.sheets_named(|name| self.is_first(name));
-                lent.sheets.need(&sheets, *lent.now);
-                Stage::Told
+                match self.kept.old_file_to_ask_for(lent.store) {
+                    Some(name) => {
+                        lent.old_files.ask(name);
+                        Stage::Asking(name, 0.0)
+                    }
+                    None => self.begin_the_first_run(None, lent),
+                }
+            }
+            // The browser takes a moment for the file, and says so too where there is none.
+            Stage::Asking(name, waited) => {
+                // The seconds the world leaves out as well: without them a slow device would make a minute of the wait.
+                let gone = lent.turn.seconds + lent.turn.lost;
+                let waited = waited + gone.min(A_PICTURE_WAITS_AT_MOST);
+                let came = lent.old_files.take().into_iter().find(|(of, _)| of == name);
+                let given_up = || OldFile::DidNotCome("no answer".to_owned());
+                let file = came
+                    .map(|(_, file)| file)
+                    .or_else(|| (waited > WAITS_FOR_THE_OLD_FILE).then(given_up));
+                match file {
+                    Some(file) => self.begin_the_first_run(Some(&file), lent),
+                    None => Stage::Asking(name, waited),
+                }
             }
             Stage::Told => {
                 let mut trace = RunTrace::new();
-                let city = City::of_a_seed(self.seed, &self.config, &self.made, &mut trace)
+                let run = self.run.take().expect("a city is made once for each run");
+                let seed = run.header().run_seed();
+                let city = City::of_a_seed(seed, &self.config, &self.made, &mut trace)
                     .unwrap_or_else(|why| panic!("{why}"));
-                for note in trace.take() {
-                    lent.page.log(&format!("{} {}", note.kind, note.text));
-                }
-                let run = self.run.take().expect("a city is made once");
+                self.log.take(&mut trace);
                 let made = Rc::clone(&self.made);
                 let again = self.leads_to.take();
                 let opens = if again == Some(Anew::ItsCheckpoint) {
                     Opens::AtHerDoor
+                } else if again == Some(Anew::TheEscape)
+                    || self.config.starts_in_the_escape() && !self.config.skips_the_title()
+                {
+                    Opens::AtItsBrief
                 } else if self.config.skips_the_title() {
                     Opens::OnHerWalk
                 } else {
@@ -252,19 +487,31 @@ impl Page {
                     opens,
                     clock: Rc::clone(&self.clock),
                     steps_before: STEPS_BEFORE_THE_FIRST_DAY,
+                    log: std::mem::take(&mut self.log),
                 };
-                let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
+                let mut play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
+                if self.taken_up.is_some_and(|run| run.writes_the_dawn) {
+                    play.owe_the_dawn();
+                }
+                self.keep(&mut play, lent);
+                self.debug.a_walk_begins(&play);
                 match opens {
                     Opens::AtTheTitle => {
                         let since = self.restarted_at.map(|at| (*lent.now - at) / 1000.0);
-                        self.front.open_the_title(since);
+                        let is_saved = self.taken_up.is_some();
+                        self.front.open_the_title(since, play.run(), is_saved);
                         self.arrival.hold_back();
                     }
                     Opens::AtHerDoor => self.wait_at_her_door(),
+                    Opens::AtItsBrief => self.arrival.hold_back(),
                     Opens::OnHerWalk => {}
                 }
+                self.has_no_screen = matches!(opens, Opens::AtHerDoor | Opens::OnHerWalk);
                 self.controls.match_the_pause(opens != Opens::OnHerWalk);
                 self.painter.enter(Some(play.harbor()));
+                // On their way while the rest of the first picture is worked out: the line to the page stands idle then.
+                let sheets = play.sheets_of_the_events_in_view();
+                lent.sheets.name(&sheets, *lent.now);
                 Stage::Laying(Box::new(play))
             }
             Stage::Laying(mut play) => {
@@ -272,17 +519,32 @@ impl Page {
                 if !left {
                     return Stage::Laying(play);
                 }
-                for line in self.made.problems().iter().chain(&play.take_notes()) {
-                    lent.page.log(line);
-                }
+                self.page_notes.extend_from_slice(self.made.problems());
                 lent.loading.say("the city", 1, 1);
                 lent.figures.reach("the_city_is_made", *lent.now);
-                let sheets = play.sheets_in_view();
-                lent.sheets.need(&sheets, *lent.now);
+                let mut sheets = play.sheets_in_view();
+                (self.day_asked, self.held) = (None, None);
+                (self.park_is_asked, self.cuts, self.rests) = (false, false, false);
+                self.wait = Wait::default();
                 let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
                 let names: Vec<&str> = names.collect();
-                lent.page
-                    .log(&format!("the first picture needs {}", names.join(", ")));
+                self.page_notes
+                    .push(format!("the first picture needs {}", names.join(", ")));
+                // All at once: the picture waits for them.
+                lent.sheets.name(&sheets, *lent.now);
+                // The picture behind a screen waits for what it shows alone, so that the screen is there soon.
+                if self.has_no_screen {
+                    let of_the_day = play.sheets_of_the_day(self.parent);
+                    let others = of_the_day.iter().filter(|sheet| !sheets.contains(sheet));
+                    let others: Vec<SheetId> = others.copied().collect();
+                    sheets.extend(others);
+                    self.day_asked = Some(play.which_walk());
+                }
+                lent.sheets.need(&sheets, *lent.now);
+                if self.has_no_screen {
+                    lent.sheets.let_go_of_the_rest();
+                }
+                self.write_the_log(Some(&mut play), lent);
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
                 Stage::Waiting(play)
@@ -290,52 +552,80 @@ impl Page {
             Stage::Waiting(mut play) => {
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
-                let is_all_here = here + lent.sheets.missing() >= of;
+                // A screen comes without a sheet that failed; a walk with none before it gives it time to be asked again.
+                let is_all_here = self.wait.is_over(lent.sheets, true, *lent.now)
+                    || !self.has_no_screen && here + lent.sheets.missing() >= of;
                 if is_all_here && self.start.is_none() {
                     // It was made long ago, and whoever looks at the page sees it only now.
                     self.come_to(StartMoment::CityStands, lent);
                 }
-                let can_she_walk = is_all_here && lent.surface.is_ready();
-                if can_she_walk {
-                    self.come_to(StartMoment::SheCanWalkFromTheNextPicture, lent);
+                let is_ready = is_all_here && lent.surface.is_ready();
+                if is_ready && self.has_no_screen {
+                    self.she_can_walk(lent);
                 }
                 self.play_on(&mut play, false, lent);
-                if !can_she_walk {
+                if !is_ready {
                     return Stage::Waiting(play);
                 }
                 lent.loading.say("the pictures", of, of);
-                lent.figures.reach("she_can_walk", *lent.now);
-                let mut sheets =
-                    self.sheets_named(|name| self.is_first(name) || LATER_SHEETS.contains(&name));
-                for sheet in play.sheets_of_the_events() {
-                    if !sheets.contains(&sheet) {
-                        sheets.push(sheet);
-                    }
-                }
-                lent.sheets.need(&sheets, *lent.now);
+                lent.figures.reach("the_first_picture_is_whole", *lent.now);
+                self.ask_for_the_day(&mut play, lent);
                 Stage::Walked(play)
             }
             Stage::Walked(mut play) => {
-                if lent.picture.is_multiple_of(PICTURES_BETWEEN_LOOKS) {
+                self.ask_for_the_day(&mut play, lent);
+                let has_waited = self.has_waited(lent) && self.day_asked.is_some();
+                if has_waited {
+                    self.she_can_walk(lent);
+                    if std::mem::take(&mut self.cuts) {
+                        play.press();
+                    }
+                }
+                if self.day_asked.is_some() && lent.picture.is_multiple_of(PICTURES_BETWEEN_LOOKS) {
                     let sheets = play.sheets_of_the_events();
                     lent.sheets.name(&sheets, *lent.now);
                 }
                 self.play_on(&mut play, true, lent);
+                self.say_what_is_waited_for(lent);
                 if let Some(leads_to) = self.leads_to {
-                    self.front = front_of(&self.config, &self.controls);
-                    self.run = Some(match leads_to {
+                    self.debug.a_run_ends((lent.clock)(), &mut play, lent.page);
+                    self.front = front_of(&self.config, &self.controls, &self.build);
+                    let (run, log) = play.into_run();
+                    self.log = log;
+                    match leads_to {
                         Anew::ARun => {
                             self.restarted_at = Some(*lent.now);
-                            run_of(self.seed, &self.config)
+                            self.kept
+                                .throw_away(&run, (&mut *lent.store, &mut *lent.page));
+                            self.write_the_log(None, lent);
+                            self.begin_a_run(None, lent);
                         }
-                        Anew::ItsCheckpoint => play.into_run(),
-                    });
+                        Anew::ItsCheckpoint => {
+                            let mut run = run;
+                            self.kept.carry_over(&mut run);
+                            self.run = Some(run);
+                            self.taken_up = None;
+                        }
+                        Anew::TheEscape => {
+                            self.run = Some(run);
+                            self.taken_up = None;
+                        }
+                    }
                     lent.loading.say("the city", 0, 1);
                     return Stage::Told;
                 }
                 Stage::Walked(play)
             }
         }
+    }
+
+    /// The run of a page that has just been opened, and the sheets every street of it has on it.
+    fn begin_the_first_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) -> Stage {
+        self.begin_a_run(old_save, lent);
+        let sheets = self.sheets_named(|name| self.is_first(name));
+        lent.sheets.name(&sheets, *lent.now);
+        lent.sheets.need(&sheets, *lent.now);
+        Stage::Told
     }
 
     fn come_to(&mut self, moment: StartMoment, lent: &mut Lent<'_>) {
@@ -346,6 +636,8 @@ impl Page {
     /// The input, the steps that are due, and the picture.
     fn play_on(&mut self, play: &mut Play, may_step: bool, lent: &mut Lent<'_>) {
         self.controls.turn(lent.fit.is_turned);
+        let from_the_first = (lent.clock)();
+        let mut steps_ms = 0.0;
         if may_step {
             self.note_how_far_apart(play, lent);
         }
@@ -353,31 +645,50 @@ impl Page {
         play.cover(&self.controls.now().covered);
         if may_step {
             for _ in 0..lent.turn.steps {
-                if self.front.stands() == Stands::Pause {
+                // The opening shot rests on the park, and no step passes, until all that its way back shows is here.
+                self.rests = play.leaves_the_park_in(1.0 / STEPS_A_SECOND)
+                    && (self.day_asked.is_none() || !self.has_waited(lent));
+                if self.front.stands() == Stands::Pause || self.rests {
                     play.stand_still();
                     break;
                 }
-                let was_over = play.end().is_some();
                 let keys = self.controls.her_keys(play.config().ground_rule());
                 if keys.way != base::Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
                 }
                 let from = (lent.clock)();
-                play.step(1.0 / STEPS_A_SECOND, keys);
-                lent.figures.note("a_step_ms", (lent.clock)() - from);
+                self.debug.on_record(Ledger::physics_step, lent.clock);
+                let timing = &mut self.debug.timing(lent.clock);
+                play.step_timed(1.0 / STEPS_A_SECOND, keys, timing);
+                let took = (lent.clock)() - from;
+                steps_ms += took;
+                lent.figures.note("a_step_ms", took);
+                self.debug
+                    .a_step_was_taken((took, from + took), play, lent.page);
                 self.front.hear(play);
                 if play.told().contains(&Told::LetOutOfTheHold) {
                     self.controls.stand_still_after_the_hold();
                 }
-                if let Some(end) = play.end().filter(|_| !was_over) {
-                    lent.page
-                        .log(&format!("the day is over: {:?} {}", end.result, end.cause));
-                }
+            }
+            self.debug.on_record(Ledger::steps_done, lent.clock);
+            if self.front.stands() != Stands::Pause && play.go_through_the_doors(lent.turn.seconds)
+            {
+                self.debug.a_walk_begins(play);
             }
             play.stock_the_street();
             self.greet_the_day(play, lent);
             self.front.show_the_evening(play);
-            if let Some(asked) = self.front.step(lent.turn.seconds, play) {
+            let timing = &mut self.debug.timing(lent.clock);
+            if let Some(asked) = self.front.step(lent.turn.seconds, play, timing) {
+                self.carry_out(asked, play, lent);
+            }
+            if self.front.stands() != Stands::Pause
+                && let Some(mut asked) = self.held.take()
+            {
+                // The title goes on taking presses, on its box too.
+                if let Pressed::Begin { is_hard, .. } = &mut asked {
+                    *is_hard = self.front.asks_for_hard_mode();
+                }
                 self.carry_out(asked, play, lent);
             }
             // Behind the screens, so that the picture in which the title is left is the fade's first.
@@ -390,7 +701,10 @@ impl Page {
             self.controls.match_the_pause(is_stopped);
             // They are the game's, which the pause stops.
             if self.front.stands() != Stands::Pause {
+                let mut timing = self.debug.timing(lent.clock);
+                let before = timing.enter(Bucket::Cues);
                 play.light_the_rims(lent.turn.seconds);
+                timing.leave(before);
             }
             let [out, seen] = play.counted();
             let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
@@ -405,19 +719,31 @@ impl Page {
                 lent.figures.note(what, many as f64);
             }
             self.arrival.pass(lent.turn.seconds);
-            for line in play.take_notes() {
-                lent.page.log(&line);
-            }
+            self.keep(play, lent);
+            self.write_the_log(Some(play), lent);
         }
-        play.work_ahead();
+        let mut timing = self.debug.timing(lent.clock);
+        let before = timing.enter(Bucket::Scenery);
+        let pieces = play.work_ahead();
+        timing.leave(before);
+        let stands = self.front.stands();
+        self.debug.follow_the_screens(stands, play);
+        if may_step {
+            self.debug
+                .see_the_picture(lent.turn.seconds, play, *lent.fit);
+            self.debug
+                .note_the_moment((stands, *lent.picture), pieces, play);
+        }
         let from = (lent.clock)();
+        self.debug.on_record(Ledger::draw, lent.clock);
         let laid = Laid {
             between: lent.turn.into,
             share: self.arrival.share(),
             fit: *lent.fit,
         };
-        let screens = (&mut self.front, &self.controls);
+        let screens = (&mut self.front, &self.controls, Some(&mut self.debug));
         let list = lay_the_picture(play, screens, laid, &self.made, &mut self.over);
+        self.kept.draw(&paper(&self.made), list);
         let sheets = self.made.sheets_of(list);
         lent.sheets.name(&sheets, *lent.now);
         // What is painted while nothing can be drawn is lost, the water's kept picture with it.
@@ -426,6 +752,8 @@ impl Page {
         }
         lent.figures.reach("the_card_is_ready", *lent.now);
         let glass = glass_of(lent.fit);
+        let lines = list.drawn().len();
+        self.debug.on_record(Ledger::render, lent.clock);
         self.painter.paint(
             list,
             &glass,
@@ -434,8 +762,26 @@ impl Page {
             &mut self.work,
         );
         lent.surface.carry_out(&self.work);
+        let calls = self.work.calls.len();
+        self.debug.on_record(
+            |record, now| {
+                record.drawn(now);
+                record.set(Counter::DrawCalls, calls as i64);
+            },
+            lent.clock,
+        );
         if may_step {
-            lent.figures.note("a_picture_ms", (lent.clock)() - from);
+            let now = (lent.clock)();
+            lent.figures.note("a_picture_ms", now - from);
+            let took = Took {
+                now,
+                seconds: lent.turn.seconds,
+                work_ms: now - from_the_first - steps_ms,
+                calls,
+                lines,
+                quads: self.work.count(),
+            };
+            self.debug.a_picture_is_drawn(took, play, lent.page);
         }
     }
 
@@ -514,6 +860,19 @@ impl Page {
             }
             let is_heard = self.returned.hears(*lent.now);
             let now = self.now_of(play, lent);
+            let at = At {
+                now: (lent.clock)(),
+                can_draw: lent.surface.is_ready(),
+            };
+            let of_the_debug_view = self.debug.hears(
+                (input, is_heard && may_press),
+                (*lent.fit, at),
+                play,
+                lent.page,
+            );
+            if of_the_debug_view {
+                continue;
+            }
             let ground = play.config().ground_rule();
             let asked = self.controls.take(*input, is_heard, &now, ground);
             if !may_press || !is_heard {
@@ -543,7 +902,9 @@ impl Page {
             if is_escape && self.front.stands() != Stands::Pause {
                 self.pause(play);
             } else if self.front.stands() == Stands::Nothing {
-                if is_down {
+                if is_down && play.is_on_the_opening_shot() && !self.has_waited(lent) {
+                    self.cuts = true;
+                } else if is_down {
                     play.press();
                 }
             } else if let Some(asked) = self.front.input(input, *lent.fit, &self.made) {
@@ -562,12 +923,20 @@ impl Page {
 
     /// What a press on a screen asks for.
     fn carry_out(&mut self, asked: Pressed, play: &mut Play, lent: &mut Lent<'_>) {
+        // A saved run's title opens its brief, which is left in turn.
+        let begins_a_run = matches!(asked, Pressed::Begin { .. }) && self.taken_up.is_none();
+        let begins_a_walk = begins_a_run || matches!(asked, Pressed::GoOn { .. });
+        let shows_the_park = begins_a_run && play.opens_on_a_shot();
+        if begins_a_walk && self.has_to_wait(shows_the_park, play, lent) {
+            self.held = Some(asked);
+            return;
+        }
         match asked {
             Pressed::Begin {
                 mode,
                 is_right,
                 is_hard,
-                ..
+                by_key,
             } => {
                 if play.flow().mode() != day_flow::Mode::Title || play.day().flow().fade().is_some()
                 {
@@ -576,6 +945,16 @@ impl Page {
                 let side = if is_right { Side::Right } else { Side::Left };
                 self.controls.set_mode(mode, side);
                 self.front.steers_by(mode == Mode::Joystick);
+                play.tell(Told::ControlsChosen {
+                    joystick: mode == Mode::Joystick,
+                    by_key,
+                });
+                if let Some(taken_up) = self.taken_up {
+                    self.front.close_the_title();
+                    play.open_the_brief(taken_up);
+                    self.front.show_the_evening(play);
+                    return;
+                }
                 play.choose_the_mode(is_hard);
                 if self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
@@ -588,6 +967,7 @@ impl Page {
             Pressed::GoOn { raised_in } => match play.go_on_from(raised_in) {
                 day_flow::Step::CarryToCheckpoint => self.leads_to = Some(Anew::ItsCheckpoint),
                 day_flow::Step::NextDay => {
+                    self.debug.a_walk_begins(play);
                     self.front.put_the_summary_down();
                     self.wait_at_her_door();
                 }
@@ -596,10 +976,20 @@ impl Page {
                     self.front.put_the_summary_down();
                     self.front.show_the_evening(play);
                 }
+                day_flow::Step::Engage => {
+                    self.front.put_the_summary_down();
+                    if self.start != Some(StartMoment::IsOver) {
+                        self.come_to(StartMoment::IsOver, lent);
+                    }
+                    self.wait_at_her_door();
+                }
+                day_flow::Step::ReloadScene => self.leads_to = Some(Anew::TheEscape),
+                day_flow::Step::RetrySection => {
+                    self.debug.a_walk_begins(play);
+                    self.front.put_the_summary_down();
+                    self.front.show_the_evening(play);
+                }
                 day_flow::Step::Nothing
-                | day_flow::Step::Engage
-                | day_flow::Step::RetrySection
-                | day_flow::Step::ReloadScene
                 | day_flow::Step::RetryAuthored
                 | day_flow::Step::ShowOutcome => {}
             },
@@ -615,9 +1005,23 @@ impl Page {
     }
 }
 
-/// The screens, whose words say how she is steered.
-fn front_of(config: &RunConfig, controls: &Controls) -> Front {
+/// What the page and the save noted goes into an open log.
+fn note(log: &mut RunLog, of_the_page: &mut Vec<String>, of_the_save: &mut RunTrace) {
+    if log.is_open() {
+        for line in of_the_page.drain(..) {
+            log.note_of_the_page(&line);
+        }
+    }
+    log.take(of_the_save);
+}
+
+/// The screens, whose words say how she is steered and whose title says the version on a published page. A page built
+/// with no channel shows none.
+fn front_of(config: &RunConfig, controls: &Controls, build: &BuildInfo) -> Front {
     let mut front = Front::new(config);
+    if build.is_published() {
+        front.shows_the_version(build.version);
+    }
     front.steers_by(controls.now().is_a_joystick);
     front
 }
@@ -637,13 +1041,13 @@ impl shell::Game for Page {
     fn picture(&mut self, lent: &mut Lent<'_>) {
         // The shell lends it in the first picture alone.
         if let Some(fault) = lent.fault {
-            lent.page.log(&fault.line());
+            self.page_notes.push(fault.line());
+            self.has_broken = true;
         }
-        for problem in lent.sheets.take_problems() {
-            lent.page.log(&problem);
-        }
-        // Before the picture's own sheets are named, which stay the last that are.
-        self.name_the_comers(lent);
+        self.debug.begin_the_picture(lent.clock, lent.figures);
+        self.page_notes.extend(lent.sheets.take_problems());
+        self.kept.step(lent.turn.seconds);
+        self.kept.settle(lent.settled, lent.page);
         let stage = self
             .stage
             .take()
@@ -652,10 +1056,32 @@ impl shell::Game for Page {
         self.stage = Some(stage);
     }
 
+    fn log_file(&self, store: &dyn Store) -> Option<String> {
+        self.keeping.as_ref().map(|keeping| keeping.file(store))
+    }
+
+    fn file_link(&self) -> Option<&'static str> {
+        self.debug.keeps_a_record().then_some(debug_view::LINK)
+    }
+
+    fn file(&mut self, time_of_day: &str) -> Option<(String, String)> {
+        let run = match &self.stage {
+            Some(Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play)) => {
+                Some(play.run())
+            }
+            Some(Stage::Asking(..) | Stage::Told) | None => self.run.as_ref(),
+        };
+        let named = self.config.seed_override();
+        let seed = run.map_or(named, |run| run.header().run_seed());
+        self.debug.file(seed, time_of_day)
+    }
+
     fn surface_is_new(&mut self) {
         self.painter.lost_the_surface();
     }
 }
+
+mod wait;
 
 #[cfg(test)]
 mod tests;

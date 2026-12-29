@@ -382,8 +382,10 @@ dependencies = [
 name = "rigs"
 version = "0.1.0"
 dependencies = [
+ "an-event",
  "base",
  "facts",
+ "her",
  "paint",
  "ports",
  "rows",
@@ -412,10 +414,12 @@ name = "runner-and-comparer"
 version = "0.1.0"
 dependencies = [
  "base",
+ "day-flow",
  "facts",
  "paint",
  "ports",
  "rows",
+ "saves-and-counts",
  "the-game",
 ]
 
@@ -441,10 +445,23 @@ name = "scene-recipes"
 version = "0.1.0"
 dependencies = [
  "base",
+ "city-dressing",
+ "city-making",
+ "closures-and-regions",
+ "dawn-draws",
+ "dawn-phases",
+ "escape-building",
  "facts",
  "paint",
+ "picture-tables",
  "ports",
+ "resistance",
+ "rigs",
+ "routes",
  "rows",
+ "seals",
+ "street-judge",
+ "the-game",
 ]
 
 [[package]]
@@ -608,6 +625,7 @@ dependencies = [
  "facts",
  "figures",
  "finding-the-way",
+ "frame-figures",
  "her",
  "hints",
  "houses",
@@ -619,6 +637,7 @@ dependencies = [
  "resistance",
  "routes",
  "rows",
+ "saves-and-counts",
  "screens",
  "seals",
  "shadows",
@@ -627,7 +646,9 @@ dependencies = [
  "street-judge",
  "street-things",
  "text-and-menus",
+ "the-cordon",
  "the-event-manager",
+ "the-run-log",
  "water-and-edge",
 ]
 

@@ -175,6 +175,40 @@ class ClassifyTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(ci_classify.classify(["game/Cargo.toml", path]).skips_old_game)
 
+    def test_the_new_games_page_is_tried_where_it_is_built_from_or_tried_by_a_change(self) -> None:
+        for path in (
+            "game/crates/her/src/lib.rs",
+            "game/crates/the-game/page/try.mjs",
+            "art/icon_stroller.svg",
+            "assets/atlases/membership.json",
+            ".github/workflows/ci.yml",
+            ".github/actions/new-page/action.yml",
+            ".github/actions/web-browser-check/action.yml",
+            "tools/game.sh",
+            "tools/lib_baker_cargo.sh",
+            "tools/bake-without-godot/src/pack.rs",
+            "tools/page-files.py",
+            "tools/ci_classify.py",
+            "uv.lock",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(ci_classify.classify(["docs/CITY.md", path]).skips_new_page)
+
+    def test_documents_and_what_the_page_does_not_read_leave_it_unbuilt(self) -> None:
+        for path in (
+            "docs/CITY.md",
+            "game/README.md",
+            "art/illustrated/notes.md",
+            "src/main.gd",
+            "tests/test_x.gd",
+            ".github/workflows/deploy.yml",
+            "tools/lint.sh",
+            "tools/game.sh.txt",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(ci_classify.classify([path]).skips_new_page)
+        self.assertFalse(ci_classify.classify([]).skips_new_page)
+
     def test_a_folder_named_like_a_prefix_is_not_inside_it(self) -> None:
         self.assertEqual(self.flags("docs/todo-notes/x.txt"), (False, True, False))
         self.assertEqual(self.flags("srcs/x.gd"), (False, False, False))
@@ -191,17 +225,32 @@ def written(*extra: str) -> dict[str, str]:
     return {"src/a.gd": calls + "\n" + "\n".join(extra)}
 
 
+LEFT_OUT = """pub fn is_left_out_of_the_log(kind: &str, text: &str) -> bool {
+    match kind {
+        "frame" | "turn" => true,
+        "plan" => starts(&["regions: "]),
+        _ => false,
+    }
+}
+"""
+
+
+def written_new(*extra: str) -> dict[str, str]:
+    calls = "\n".join(f'    trace.note("k{i}", text);' for i in "abcdefghijkl")
+    return {ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT, "game/crates/a/src/a.rs": calls + "\n" + "\n".join(extra)}
+
+
 class TelemetryKindsTests(unittest.TestCase):
     def test_equal_sets_pass(self) -> None:
-        self.assertEqual(ci_telemetry_kinds.check(written(), TABLE), [])
+        self.assertEqual(ci_telemetry_kinds.check(written(), None, TABLE), [])
 
     def test_a_kind_written_and_undocumented_fails(self) -> None:
-        failures = ci_telemetry_kinds.check(written('Telemetry.note("chat", "x")'), TABLE)
+        failures = ci_telemetry_kinds.check(written('Telemetry.note("chat", "x")'), None, TABLE)
         self.assertEqual(len(failures), 1)
         self.assertIn("`chat`", failures[0])
 
     def test_a_row_nothing_writes_fails(self) -> None:
-        failures = ci_telemetry_kinds.check(written(), TABLE + "\n| `stale` | nobody | nothing |")
+        failures = ci_telemetry_kinds.check(written(), None, TABLE + "\n| `stale` | nobody | nothing |")
         self.assertEqual(len(failures), 1)
         self.assertIn("`stale`", failures[0])
 
@@ -243,8 +292,83 @@ class TelemetryKindsTests(unittest.TestCase):
         )
 
     def test_a_scan_that_finds_nothing_is_a_failure(self) -> None:
-        failures = ci_telemetry_kinds.check({}, "")
-        self.assertEqual(len(failures), 2)
+        self.assertEqual(len(ci_telemetry_kinds.check({}, None, "")), 2)
+        self.assertEqual(len(ci_telemetry_kinds.check(None, {ci_telemetry_kinds.LEFT_OUT_IN: LEFT_OUT}, "")), 2)
+        self.assertEqual(len(ci_telemetry_kinds.check(None, None, TABLE)), 13)
+
+    def test_either_game_writing_a_kind_is_enough_and_a_missing_row_names_who_writes(self) -> None:
+        self.assertEqual(ci_telemetry_kinds.check(written(), written_new(), TABLE), [])
+        self.assertEqual(ci_telemetry_kinds.check(None, written_new(), TABLE), [])
+        row = "\n| `page` | the new game | x |"
+        new = written_new('book.note("page", line);')
+        self.assertEqual(ci_telemetry_kinds.check(written(), new, TABLE + row), [])
+        failures = ci_telemetry_kinds.check(written(), new, TABLE)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("game/ writes the kind `page`", failures[0])
+
+    def test_the_shapes_a_call_takes_in_the_new_game(self) -> None:
+        sources = written_new(
+            'const FAULT: &str = "fault";',
+            "lent.around.trace.note(\n            FAULT,\n            told,\n        );",
+            'made.note("plan", format!("{a}, {b}"));',
+            'self.book.note(if calm { "calm" } else { "left" }, &text);',
+            'of_the_trace.note("save", "x".to_owned());',
+            "self.note(note.kind, &note.text);",
+            "self.note(given, made);",
+            'figures.note("a_step_ms", took);',
+            "pub fn note(&mut self, kind: &'static str, text: String) {}",
+            '// trace.note("commented", x);',
+            "camera.note();",
+        )
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertEqual(
+            {kind for kind in kinds if not kind.startswith("k")}, {"fault", "plan", "calm", "left", "save"}
+        )
+
+    def test_a_call_written_by_its_types_path_is_read(self) -> None:
+        sources = written_new(
+            'RunTrace::note(trace, "odd", text);',
+            'Book::note(&mut self.book, if a { "calm" } else if b { "left" } else { "save" }, text);',
+        )
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertEqual({kind for kind in kinds if not kind.startswith("k")}, {"odd", "calm", "left", "save"})
+
+    def test_a_kind_the_new_log_leaves_out_whole_is_not_written_by_it(self) -> None:
+        sources = written_new('trace.note("frame", line);', 'trace.note("plan", line);')
+        kinds, unread = ci_telemetry_kinds.rust_kinds_written(sources)
+        self.assertEqual(unread, [])
+        self.assertNotIn("frame", kinds)
+        self.assertIn("plan", kinds)
+        del sources[ci_telemetry_kinds.LEFT_OUT_IN]
+        self.assertEqual(len(ci_telemetry_kinds.rust_kinds_written(sources)[1]), 1)
+
+    def test_a_call_whose_kind_cannot_be_told_fails(self) -> None:
+        for call in (
+            "book.note(entry, &text);",
+            'journal.note("odd", &text);',
+            'note("odd", &text);',
+            'book.note(if calm { "calm" } else { other }, &text);',
+            'book.note(if calm { "calm" } else if other { kind } else { "left" }, &text);',
+            "RunTrace::note(trace, entry, text);",
+            'Journal::note(journal, "odd", text);',
+        ):
+            with self.subTest(call=call):
+                unread = ci_telemetry_kinds.rust_kinds_written(written_new(call))[1]
+                self.assertEqual(len(unread), 1)
+
+    def test_the_new_games_tests_and_fakes_are_not_read(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            names = ("a.rs", "tests.rs", "testing.rs", "fakes.rs", "old_game.rs", "a/tests/b.rs")
+            for name in names:
+                path = root / "game" / "crates" / "one" / "src" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("x")
+            found = ci_telemetry_kinds.rust_sources(root)
+            self.assertEqual(sorted(found or {}), ["game/crates/one/src/a.rs"])
+            self.assertIsNone(ci_telemetry_kinds.gd_sources(root))
 
 
 class NoHandoffTests(unittest.TestCase):

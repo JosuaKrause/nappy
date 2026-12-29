@@ -1,7 +1,7 @@
 # Drawing an SVG family and rendering it
 
 Read this before drawing or revising an SVG and before rendering one for review: how a family is
-drawn so its views and states agree, and how a source preview is made with the game's own parser.
+drawn so its views and states agree, and how a source preview is made with the baker's painter.
 
 ## Draw and compare
 
@@ -46,47 +46,38 @@ needs an open rim, wrecks need readable damage, and craters need uneven broken g
 shading. Regular concentric rims or radial spokes can read as manufactured structures. Choose
 details for the particular object rather than treating these examples as mandatory decoration.
 
-## Render with the game's SVG parser
+## Render with the baker's painter
 
 Validate XML separately from rendering. `./tools/lint.sh` checks tracked SVGs; for a newly created
 untracked file use `xmllint --noout path/to/file.svg` or pass its path explicitly to the lint tool.
-XML comments cannot contain double hyphens. A forgiving Godot import is not XML validation.
+XML comments cannot contain double hyphens.
 
-Render with `tools/svg-preview.sh --out <scratch> [--scale N]... [--grid] <svgs>`: it does the
-render below in a scratch project (no import pass first) and writes per scale the raw
-`<name>@<scale>x.png` and `<name>@<scale>x-rulers.webp` (`--png` writes it as PNG), the same render over
-a neutral background with rulers in the SVG's own user coordinates (its viewBox origin and size applied)
-along the top and left.
+Render with `tools/svg-preview.sh --out <scratch> [--scale N]... [--grid] <svgs>`: it draws them with
+the painter of the bake without Godot (`tools/bake-without-godot/`), so no engine and no import is
+needed, and writes per scale the raw `<name>@<scale>x.png` and `<name>@<scale>x-rulers.webp` (`--png`
+writes it as PNG), the same render over a neutral background with rulers in the SVG's own user
+coordinates (its viewBox origin and size applied) along the top and left.
 **Open the rulers picture where this skill asks you to look**, and read a position, a width or a gap
 off its ticks (`--grid` adds a faint line at each labelled step), which is the coordinate to write in
 the file, instead of guessing it; the raw picture is the one the defect check reads, and it refuses
 a rulers picture. One call takes SVGs of distinct names only.
 
-A hand-written script does the same without the tool. It uses Godot's `Image.load_svg_from_string()`; a small scratch `SceneTree`
-script can load each requested SVG at scales 1 and 3 and save PNGs. The essential operations are:
+**The old game's pages are still Godot's until the new game takes its place**, and Godot's reader is
+not this one:
 
-```gdscript
-var raster := Image.new()
-var result := raster.load_svg_from_string(FileAccess.get_file_as_string(source), scale)
-if result != OK:
-    push_error("SVG render failed: " + source)
-    quit(1)
-    return
-if raster.save_png(destination) != OK:
-    push_error("PNG save failed: " + destination)
-    quit(1)
-    return
-```
-
-Run the scratch script with the installed Godot binary, `--headless --path <imported-project>
---script <scratch-script> -- <inputs>`. For this hand-written script, import the
-actual checkout with `./tools/check.sh` first; an unimported worktree can fail on unrelated autoload
-types before the renderer runs. A minimal scratch project without game autoloads is another option,
-and the one `tools/svg-preview.sh` uses, so the tool needs no import. Do not wait for a failed script to quit
-if an error prevents its normal exit; inspect the output and stop that process.
-`docs/evidence/male-player-2026-09-19/render-sources.gd` is a committed instance of this script;
-run it with `--help` for its exact usage. An agent's sparse worktree leaves `docs/evidence/` out, so
-there `git show HEAD:docs/evidence/male-player-2026-09-19/render-sources.gd` reads it.
+- **A drawing the painter cannot paint fails by name** (a text, a mask, a filter, an image, an element
+  or attribute it does not know, a color name it does not know, XML that is not well formed), though
+  Godot's reader may draw it without what is named. Change the drawing: the new game's bake stops
+  on it.
+- **A paint Godot's reader does not read, it paints black or not at all, without a word.** It reads a
+  color's name, `#rgb`, `#rrggbb`, `rgb()` of three values with commas, `hsl()` of three values with
+  no unit on the hue, `none`, `currentColor` and `url()`, as far as drawings made for it showed.
+  The preview names any other paint in a `note:` line: `rgba()`, a hex color with an alpha,
+  `transparent`, `inherit`, `rgb()` without commas or with a fourth value, `hsla()` among them. Write
+  `none`, or a color with `fill-opacity` or `stroke-opacity`.
+- **Smoothed edges differ a little, a dash on a curve begins a pixel or so otherwise, and where a
+  stroke crosses itself Godot's pixel is the more solid one.** To see the old game's own pixels, bake
+  (`tools/bake-atlases.sh`) and read the page.
 
 **Open and inspect the saved images.** A successful command only proves that a file was written.
 Run `uv run python tools/art-defect-check.py --scale <render scale> --overlay-dir <scratch> <raw PNGs>`

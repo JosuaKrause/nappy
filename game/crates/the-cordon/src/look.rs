@@ -200,7 +200,10 @@ impl CordonLook {
         };
         let (mut him, mut arm, mut arm_names) = (Vec::new(), Vec::new(), Vec::new());
         for side in SIDES {
-            for way in WAYS {
+            for (number, way) in WAYS.into_iter().enumerate() {
+                // **One with the poles turns by quarters** and is drawn in no slanting way, so none has a picture of one.
+                let is_drawn = number % 2 == 0;
+                let mut find = |name: &str| is_drawn.then(|| find(name)).flatten();
                 for frame in 0..=STANDING {
                     let name = format!(
                         "illustrated/policeman-carrying/{side}_{way}_{}",
@@ -540,14 +543,16 @@ fn hangs(ribbon: CordonRibbonSeen, along: f64, length: f64) -> f64 {
 
 impl Look<CordonSeen> for CordonLook {
     fn draw(&self, seen: &CordonSeen, between: f64, pictures: &dyn Pictures, list: &mut DrawList) {
-        self.draw_tapes(seen, pictures, list);
-        self.draw_poles(seen, pictures, list);
+        // What stands level lies in the order of these lines, and nearly all of a barrier stands level: the officers came
+        // first and brought their loose tape, then each pole was dropped, and the taut tape is strung over both its poles.
         for officer in &seen.officers {
             self.draw_officer(officer, between, pictures, list);
         }
         for &ribbon in &seen.ribbons {
             self.draw_ribbon(seen, ribbon, between, list);
         }
+        self.draw_poles(seen, pictures, list);
+        self.draw_tapes(seen, pictures, list);
         for (number, leaver) in (0..).zip(&seen.leavers) {
             self.draw_leaver(number, leaver, between, pictures, list);
         }

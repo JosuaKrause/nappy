@@ -807,3 +807,31 @@ fn a_room_moves_behind_its_own_bars_from_its_own_moment() {
     );
     assert!(behind_bars > 20, "{behind_bars}");
 }
+
+/// Carried from `tests/test_room_moves.gd`: every room with a light of its own has turns of its own, so the lights of a
+/// town do not change together.
+#[test]
+fn the_lights_of_different_rooms_change_at_different_moments() {
+    let mut moments = Vec::new();
+    for seed in 0..60 {
+        let deals = dealt(&ask(6, 4), seed);
+        let lights = deals.moving_windows(0).into_iter().filter(|&cell| {
+            kind_at(&deals, cell) == Some(room_moves::Kind::Light)
+                && deals.lights_with(0, cell) == cell
+        });
+        for cell in lights {
+            let changed =
+                (0..=360).find(|&at| deals.mover_at(0, cell, false, f64::from(at)).is_some());
+            moments.push(changed.expect("within six minutes"));
+        }
+    }
+    let rooms = moments.len();
+    moments.sort_unstable();
+    moments.dedup();
+    assert!(rooms >= 10, "{rooms}");
+    assert!(
+        moments.len() * 2 > rooms,
+        "{} moments of {rooms} rooms",
+        moments.len()
+    );
+}

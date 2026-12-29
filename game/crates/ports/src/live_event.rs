@@ -323,8 +323,12 @@ impl LiveEvent for FakeLiveEvent {
         }
         self.hear(word, her, on);
     }
-    fn hear(&mut self, word: &EventWord, _her: Option<&HerNow>, _on: &mut GroundAndPlans<'_>) {
+    fn hear(&mut self, word: &EventWord, her: Option<&HerNow>, _on: &mut GroundAndPlans<'_>) {
         match word {
+            // What shows a test where she was in what the word came with.
+            EventWord::LeaveForACompletedTask => {
+                self.now.ways = her.iter().map(|her| her.place).collect();
+            }
             EventWord::Retire => self.now.phase = EventPhase::Leaving,
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
             EventWord::MoveTo(at) => {

@@ -31,8 +31,10 @@ fn a_burst_runs_out_with_the_steps() {
     walker.advance(1.0);
     assert!(walker.is_startled());
     assert_eq!(walker.burst_left().lasts, 1.2);
+    assert_eq!(walker.burst(), Some(BUMP));
     walker.advance(1.0);
     assert!(!walker.is_startled());
+    assert_eq!(walker.burst(), None);
     assert_eq!(walker.burst_left().left, 0.0);
 }
 
@@ -435,4 +437,35 @@ fn the_sums_of_a_caret_ask_the_body_as_it_is() {
         assert_eq!(giving.gives_at(&city, at, after), given);
     }
     assert_eq!(giving.goes_at(), now.velocity);
+}
+
+/// Carried from `tests/test_wall_shield.gd`: the caret over a car asks the wall where the car will be. One that drives
+/// down the far side of a building has none, and one about to come out past its end has one already, though nothing of
+/// it is heard yet.
+#[test]
+fn a_cars_caret_asks_the_wall_where_the_car_will_be() {
+    let shape = GroundShape::point(1.0);
+    let mut car = Excitement::new(true);
+    car.startle(Burst {
+        intensity: 60.0,
+        seconds: 10.0,
+        inner: 60.0,
+        outer: 400.0,
+    });
+    // A wall of one tile between its lane and her, this many tiles long.
+    for (long, is_marked, is_heard_now) in [(16, false, false), (8, true, false), (0, true, true)] {
+        let map = built(CellRect::new(0, 4, long, 1));
+        let today = Today::new(&map);
+        let city = CityNow {
+            map: &map,
+            today: &today,
+        };
+        let mut now = going(100.0);
+        now.place = tiles(&map, 1.5, 3.5);
+        let at = tiles(&map, 9.5, 5.5);
+        let heard = car.gives_at(&now, &shape, &city, at, 0.0) > 0.0;
+        assert_eq!(heard, is_heard_now, "{long}");
+        let caret = car.caret(&now, &shape, city, Some(&lands(at, 1.0, 0.0)));
+        assert_eq!(caret.is_some(), is_marked, "{long}");
+    }
 }
