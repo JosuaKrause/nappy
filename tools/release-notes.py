@@ -157,15 +157,17 @@ def find_predecessor(versions: list[Version], level: str) -> Version | None:
 
 def commit_range(since: str | None, until: str, *, cwd: Path) -> list[tuple[str, str]]:
     """`[(commit hash, subject)]` on `until`'s first-parent history, newest first, since `since`
-    exclusive -- or from the root when `since` is None (the first tag ever)."""
+    exclusive -- or from the root when `since` is None (the first tag ever). Each subject is one
+    line, whatever line breaks a title carries."""
     range_arg = f"{since}..{until}" if since else until
-    output = run_git(["log", "--first-parent", "--format=%H%x1f%s", range_arg], cwd=cwd)
+    output = run_git(["log", "-z", "--first-parent", "--format=%H%x1f%s", range_arg], cwd=cwd)
     commits = []
-    for line in output.splitlines():
-        if not line:
+    # Records end at a NUL: `splitlines` would also break a subject at a form feed or U+2028.
+    for record in output.split("\0"):
+        if not record:
             continue
-        commit_hash, _, subject = line.partition("\x1f")
-        commits.append((commit_hash, subject))
+        commit_hash, _, subject = record.partition("\x1f")
+        commits.append((commit_hash, " ".join(subject.split())))
     return commits
 
 

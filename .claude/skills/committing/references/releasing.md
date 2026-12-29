@@ -113,7 +113,8 @@ is the only thing a push to `main` changes.
 the root serves. A new tag reaches the root only once a pull request names it in
 `tools/root-release.txt`. It acts only when given a second literal `push` argument, and it
 refuses a dirty tree, any branch but `main`, a `main` that is not level with `origin/main`, a
-commit that already carries the newest release tag, and a machine with no `gh` or `uv` — every refusal fires
+commit that already carries the newest release tag, a machine with no `gh` or `uv`, and a run of
+`tools/release-notes.py` that fails, since the tag's deploy makes the same notes — every refusal fires
 in the dry run too, so the dry run tells the truth about whether the real thing would work. **It
 tags nothing until it has read the `test` check on `main`'s commit as green.** That check is CI's
 last job (it needs every other job: classify, gates, hooks, `cost-table`, rust, page, game, plan, shards and costs), so it reads `none` for

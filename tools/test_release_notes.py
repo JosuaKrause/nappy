@@ -247,6 +247,16 @@ class ReleaseNotesTests(unittest.TestCase):
         # Tooling regardless of what its second parent brought in (here, src/side.gd).
         self.assertIn("Merge feature branch (#11)", out, "the merge commit itself must be Game, not Tooling")
 
+    def test_a_line_break_inside_a_title_leaves_one_bullet(self) -> None:
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.0.0")
+        breaks = ("\u2028", "\u0085", "\x0c", "\r")
+        for number, mark in enumerate(breaks):
+            self.commit(f"src/{number}.gd", f"[game] before{mark}after {number}")
+        self.tag("v0.1.0")
+        out = self.notes("v0.1.0")
+        self.assertEqual(out.split("\n")[1:5], [f"- before after {number}" for number in (3, 2, 1, 0)])
+
     # ------------------------------------------------------------------------------ grouping ---
 
     def test_game_tooling_grouping_and_omitted_empty_section(self) -> None:
@@ -413,6 +423,13 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn(NOTHING_ELSE, out)
         self.assertTrue(out.endswith(f"**Full Changelog**: {link}\n"))
         self.assertGreater(len(out) + len(whole[len(listed)]) + 1, GITHUB_TAKES, "no further entry had room")
+
+    def test_many_short_entries_fill_the_text_and_never_go_over(self) -> None:
+        for extra in range(10):  # a line is ten characters, so one of these leaves no slack
+            with self.subTest(extra=extra):
+                subjects = ["[game] " + "a" * 7] * 20_000
+                subjects[0] += "a" * extra
+                self.assertLessEqual(len(rendered(subjects)), GITHUB_TAKES)
 
     def test_an_umlaut_and_an_emoji_count_as_one_character_each(self) -> None:
         for letter in ("\u00e4", "\U0001f600"):
