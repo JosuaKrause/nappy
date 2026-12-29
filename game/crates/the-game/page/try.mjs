@@ -166,16 +166,18 @@ try {
       await wait(20);
     }
   };
-  // Waits until `probe` answers something, and fails with what the player would see where it does not.
+  // Waits until `probe` answers something, and fails with what the player would see where it does not. A press that begins a
+  // day may wait for the day's pictures: the page says how many are there, and the wait lasts as long as that goes on.
   const until = async (sentence, probe, atMost = WAIT_MS) => {
-    const end = Date.now() + atMost;
+    let end = Date.now() + atMost, last = null;
     for (;;) {
       healthy();
       const now = await says();
-      if (now) throw new Error(`the page says to the player: "${now}"`);
-      const found = await probe();
+      if (now && !/^Loading the pictures/.test(now)) throw new Error(`the page says to the player: "${now}"`);
+      if (now !== last) [last, end] = [now, Date.now() + atMost];
+      const found = now ? null : await probe();
       if (found) return found;
-      if (Date.now() > end) throw new Error(sentence);
+      if (Date.now() > end) throw new Error(now ? `${sentence}: the player waits and reads "${now}"` : sentence);
       await morePictures(1);
     }
   };
