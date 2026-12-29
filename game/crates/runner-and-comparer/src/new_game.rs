@@ -32,7 +32,7 @@ const UNSAID: [&str; 3] = ["ground written", "draws", "answers"];
 const PAST_THE_PICTURE: f64 = 32.0;
 
 /// The dev flags of a recorded walk that the new game reads, each as the old one does.
-const READ: [&str; 24] = [
+const READ: [&str; 22] = [
     "seed",
     "day",
     "parent",
@@ -55,8 +55,6 @@ const READ: [&str; 24] = [
     "roof-reach",
     "up-the-screen",
     "start-escape",
-    "force",
-    "pelican",
 ];
 
 /// Those that change nothing here: who walked, since the walk itself holds what was pressed, and what is shown or kept.

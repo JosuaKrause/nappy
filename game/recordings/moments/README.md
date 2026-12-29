@@ -113,6 +113,9 @@ each picture of a sitting, has to be the recording's.
 
 - [met.tsv](met.tsv) has each moment that is met, with the first walk that comes to it and the step.
 - [missing.tsv](missing.tsv) has each that is not, the worst first, and what a player does to come to it.
+- [scripts.tsv](scripts.tsv) has walks that come to some of the missing ones in the old game. None was recorded and none laid
+  beside the new game, so they prove nothing yet. One becomes a compared walk as a line of `days.tsv`, by `days.py record`,
+  `again` and `compare`; the three with `--force` need that flag and `--pelican` read in `runner-and-comparer` (`new_game.rs`, `READ`) first.
 
 The sum ends with 1 where a moment of `met.tsv` is met no more, or one is in neither. `compared --keep FOLDER` writes `met.tsv`
 anew, once a walk was added.

@@ -42,7 +42,3 @@ walked on it to the last screen.
 the meter and nothing ends the day. **The walks named `lost-…` are not**: each ends in another loss, and the morning after one
 begins on the run it leaves, behind her door, in both games as a page opened again begins. How the next morning comes up in a
 page that stays open is on none.
-
-**The walks from `lost-to-a-cyclist` on in `days.tsv` are there for a moment no other comes to**: each way to lose a day that a
-few steps can hold, day 3's fire with its engine, the laid way of day 2. What they walk is written in the words of the recorder
-(`../steps/record.sh --help`), and [`../moments/met.tsv`](../moments/met.tsv) says which moments they are the first to meet.

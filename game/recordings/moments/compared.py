@@ -5,13 +5,13 @@
     game/recordings/moments/count.sh compared --sum FOLDER                  # the sum of what FOLDER holds
     game/recordings/moments/count.sh compared --keep FOLDER                 # the sum, written down in met.tsv
 
-The walks are those of ../whole-days/days.tsv, ../steps/small.tsv and ../sittings/sittings.tsv. The old game plays each once
-more with count.gd looking on, and it counts only where it is the walk that was recorded: its last step, or each picture of
-a sitting, is held against the recording. RECORDINGS is the folder of the whole days (days.py); a walk that is not there is
-said and not counted.
+The walks are those of ../whole-days/days.tsv, ../steps/small.tsv and ../sittings/sittings.tsv. The old game plays each
+once more with count.gd looking on, and it counts only where it is the walk that was recorded: its last step, or each
+picture of a sitting, is held against the recording. RECORDINGS is the folder of the whole days (days.py); a walk
+that is not there is said and not counted.
 
-The sum says how many moments are met, names each that is not with its line of missing.tsv, and ends with 1 where a moment
-that met.tsv has is met no more, or where one is neither met nor in missing.tsv. --help has this text.
+The sum says how many moments are met, names each that is not with its line of missing.tsv, and ends with 1 where a
+moment that met.tsv has is met no more, or where one is neither met nor in missing.tsv. --help has this text.
 """
 
 import argparse
@@ -82,7 +82,7 @@ def ran(*words: str | Path) -> bool:
 
 
 def count_a_walk(folder: Path, recordings: Path, walk: Walk) -> bool:
-    """Play `walk` with the counter looking on; whether it was the one recorded. Only then its count stays in `folder`."""
+    """Play `walk` with the counter looking on; whether it was the one recorded. Only then it is counted."""
     with tempfile.TemporaryDirectory() as made:
         work = Path(made)
         old, file = work / "old.walk", work / walk.name
@@ -126,7 +126,8 @@ def count_a_sitting(folder: Path, name: str) -> bool:
         if not ran(SITTINGS / "record.sh", "moments", sitting, file):
             return False
         for old, new in ((f"{sitting}.gz", file), (f"{sitting}.kept.gz", Path(f"{file}.kept"))):
-            if (packed := SITTINGS / "small" / old).exists() and gzip.decompress(packed.read_bytes()) != new.read_bytes():
+            packed = SITTINGS / "small" / old
+            if packed.exists() and gzip.decompress(packed.read_bytes()) != new.read_bytes():
                 print(f"{name}: not the sitting that was recorded")
                 return False
         keep(folder, file)
@@ -163,14 +164,16 @@ def met_in(folder: Path) -> dict[str, tuple[str, str]]:
 
 
 def sum_up(folder: Path, is_kept: bool) -> bool:
-    counted = [name for name in [walk.name for walk in walks(folder)] + sittings() if (folder / f"{name}.met.tsv").exists()]
+    all_of_them = [walk.name for walk in walks(folder)] + sittings()
+    counted = [name for name in all_of_them if (folder / f"{name}.met.tsv").exists()]
     if not counted:
         raise SystemExit(f"compared.py: no walk is counted in {folder}")
     whats = {row[0]: row[2] for row in rows(RECORDINGS / "moments.tsv")}
     met = met_in(folder)
-    print(f"{len(met)} of {len(whats)} moments met on {len(counted)} walks of {len(walks(folder)) + len(sittings())}.")
+    print(f"{len(met)} of {len(whats)} moments met on {len(counted)} walks of {len(all_of_them)}.")
     if is_kept:
-        head = [line for line in MET.read_text().splitlines(keepends=True) if line.startswith("#")] if MET.exists() else []
+        old = MET.read_text().splitlines(keepends=True) if MET.exists() else []
+        head = [line for line in old if line.startswith("#")]
         lines = [f"{name}\t{met[name][0]}\t{met[name][1]}\n" for name in whats if name in met]
         MET.write_text("".join([*head, "moment\twalk\tstep\n", *lines]))
     before = {row[0]: row[1] for row in rows(MET)} if MET.exists() else {}
@@ -180,15 +183,18 @@ def sum_up(folder: Path, is_kept: bool) -> bool:
         if name not in met:
             is_well = False
             print(f"MET NO MORE {name}: met.tsv has it on {walk}")
-    for name, row in known.items():
+    for name in known:
         if name in met or name not in whats:
             is_well = False
-            print(f"NOT MISSING {name}: take its line out of missing.tsv" + (f", {met[name][0]} meets it" if name in met else ""))
+            who = f", {met[name][0]} meets it" if name in met else ""
+            print(f"NOT MISSING {name}: take its line out of missing.tsv{who}")
     missing = [name for name in whats if name not in met]
     order = {name: place for place, name in enumerate(known)}
     for name in sorted(missing, key=lambda name: order.get(name, -1)):
         if name in known:
-            print(f"missing {name}: {whats[name]}. {known[name][1]}: {known[name][2]}")
+            _, weight, script, how = known[name]
+            tried = "" if script == "-" else f" (scripts.tsv: {script})"
+            print(f"missing {name}: {whats[name]}. {weight}: {how}{tried}")
         else:
             is_well = False
             print(f"MISSING {name}: {whats[name]}. No line in missing.tsv says how it is met")
@@ -197,7 +203,9 @@ def sum_up(folder: Path, is_kept: bool) -> bool:
 
 def main() -> int:
     about = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage=argparse.SUPPRESS
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        usage="count.sh compared FOLDER RECORDINGS [NAME...] | --sum FOLDER | --keep FOLDER",
     )
     about.add_argument("--sum", action="store_true", help=argparse.SUPPRESS)
     about.add_argument("--keep", action="store_true", help=argparse.SUPPRESS)

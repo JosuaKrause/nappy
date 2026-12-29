@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Counts which moments of game/recordings/moments.tsv the walks of the old game come to (count.gd).
-#
+# usage:
 #   game/recordings/moments/count.sh all FOLDER       # every walk that walks.tsv says is `walked`, then the summary
 #   game/recordings/moments/count.sh some FOLDER NAME...   # those of them that are named
 #   game/recordings/moments/count.sh walk FOLDER NAME STEPS [dev flags...]   # one walk of your own

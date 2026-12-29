@@ -9,7 +9,6 @@
 # in the park until the police have taped it shut. A walk to somewhere would be caught by him or be out in time.
 # At its head stands what is the recorder's (`../steps/record.sh --help`): `--past N`, a section of the escape that is lost is
 # tried again, N times; `--then KEYS` with `--from N`, keys that take over from the rig.
-# The walks from `lost-to-a-cyclist` on are there for the moments no other comes to (`../moments/met.tsv` says which).
 walk	city	after	how
 4242-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
 4242-day-02	4242	-	--seed 4242 --day 2 --route calm,home --invincible
@@ -68,16 +67,3 @@ escape-lost-in-the-building	4242	-	--past 1 --seed 4242 --start-escape --route t
 escape-lost-in-the-city	4242	-	--past 1 --seed 4242 --start-escape city --route tunnel
 escape-by-the-bridge-on-the-run	4242	run-day-14	--seed 4242 --route bridge --invincible
 escape-by-the-tunnel-on-the-run	4242	run-day-14	--seed 4242 --route tunnel --invincible
-lost-to-a-cyclist	4242	-	--seed 4242 --day 4 --force cyclist 6 --route calm,home
-lost-to-the-pelican	4242	-	--seed 4242 --day 4 --force cyclist 6 --pelican --route calm,home
-lost-to-the-vans-guard	4242	-	--seed 4242 --day 7 --tasks 1 --route mark,task,calm,home
-lost-to-the-guard-sent-after-her	4242	-	--seed 4242 --day 13 --tasks 7 --route mark,task,calm,home
-lost-under-the-boom	4242	-	--then 0.75@45@1.2n0.7s1.2n12p --seed 4242 --day 9 --tasks 3 --route tile:86x112,boom:88x107
-lost-to-a-guardsman	4242	-	--then 0.6n2@45@0.3p2@315@15p --seed 4242 --day 9 --tasks 3 --route tile:60x108
-lost-to-the-masked-man	4242	-	--then 12p --from 300 --seed 4242 --start-escape --route tunnel
-lost-to-her-own-running	4242	-	--then 2E2W2E2W2E2W2E2W2E2W2E2W --seed 4242 --day 2 --meters 0 85 --route tile:92x109
-the-laid-way-of-day-2	4242	-	--seed 4242 --day 2 --route tile:105x110,tile:70x57,tile:71x39,tile:71x57,tile:55x57,tile:46x48 --invincible
-the-fire-of-day-3	11	-	--seed 11 --day 3 --route calm,tile:33x76,wait:20,home --invincible
-lost-to-a-robber	4242	-	--then 6s8p --seed 4242 --day 8 --tasks 2 --route tile:77x113
-straight-on-past-the-turn	4242	-	--then 6w3p --seed 4242 --day 1 --route wait:9,tile:80x111 --invincible
-a-passer-by-is-taken	4242	-	--then 5p --from 780 --seed 4242 --day 11 --tasks 5 --force abduction 8 --route calm,home
