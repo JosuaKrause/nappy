@@ -4,7 +4,7 @@ A rollup is one pull request that brings several approved ones into main with on
 (tools/rollup.py). It reaches main as one squashed commit whose message is the rollup's description,
 so that text is where main's history keeps each part: a table with one row for each, and below it each
 part's own title and description, and a line for each commit of the rollup's own. tools/rollup.py
-writes and reads them; tools/release-notes.py reads the table to give each part a line of its own.
+writes and reads them; tools/release-notes.py reads the table to file each part by its own title.
 """
 
 from __future__ import annotations

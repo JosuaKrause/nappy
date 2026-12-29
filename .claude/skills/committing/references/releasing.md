@@ -37,11 +37,16 @@ no exception, and a going back that waits until `main` is green.
 **The release's notes are generated, not written.** A release tag's deploy runs `tools/release-notes.py
 <tag>` — deterministic from git alone, no model and no network call to compute — and publishes its
 Markdown as the tag's GitHub Release (`gh release create --notes-file`, or `gh release edit` when a
-release for that tag already exists, so a re-run of the deploy is idempotent). One bullet per
-commit's own subject line on `main`'s first-parent history, grouped into a Game and a Tooling and
-docs section by the `[game]` or `[tooling]` prefix of its title, dropped from the bullet (a title
-without one is sorted by the paths the commit changed). A rollup's commit gets one bullet for each pull
-request it brought in, read from the table in its message (`rollups.md`). A patch tag (`vX.Y.Z`, `Z>0`) covers everything since the
+release for that tag already exists, so a re-run of the deploy is idempotent). The game's part is
+what a player reads, so it comes first and whole: one bullet per commit's own subject line on
+`main`'s first-parent history. The changes to the tools, tests and documents are given as a number
+under Tooling and docs, with the compare link under it. The title's prefix says which is which,
+`[game]` or `[tooling]` (or `[docs]`, `[queue]`, `[tests]` and the like, which name the second), and
+is dropped from the bullet; a title without one is sorted by the paths the commit changed. A
+rollup's commit counts as each pull request it brought in, read from the table in its message
+(`rollups.md`). **GitHub takes at most 125,000 characters for a release's text** and refuses more, so
+where the game's part is too long by itself the notes keep its newest bullets, each whole, and say
+how many more there are, with the compare link. A patch tag (`vX.Y.Z`, `Z>0`) covers everything since the
 previous tag; a minor tag (`vX.Y.0`) covers everything since the previous `.0` tag, folding in every
 patch between them, and a major tag is treated the same way. `tools/release.sh`'s dry run previews
 the same notes before anything is tagged.
@@ -108,7 +113,8 @@ is the only thing a push to `main` changes.
 the root serves. A new tag reaches the root only once a pull request names it in
 `tools/root-release.txt`. It acts only when given a second literal `push` argument, and it
 refuses a dirty tree, any branch but `main`, a `main` that is not level with `origin/main`, a
-commit that already carries the newest release tag, and a machine with no `gh` or `uv` — every refusal fires
+commit that already carries the newest release tag, a machine with no `gh` or `uv`, and a run of
+`tools/release-notes.py` that fails, since the tag's deploy makes the same notes — every refusal fires
 in the dry run too, so the dry run tells the truth about whether the real thing would work. **It
 tags nothing until it has read the `test` check on `main`'s commit as green.** That check is CI's
 last job (it needs every other job: classify, gates, hooks, `cost-table`, rust, page, game, plan, shards and costs), so it reads `none` for
