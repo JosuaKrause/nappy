@@ -29,7 +29,7 @@ things to get right sitting under it.
 
 **And search the docs before believing the code.** The code is evidence of what was **built**; it is
 never evidence of what was **agreed**. A decision can sit written down and unbuilt for twenty
-milestones, and a session that checks only `src/` will confidently tell the player their own
+milestones, and a session that checks only `game/` will confidently tell the player their own
 decision never happened.
 
 **A code comment is positive; the queue is normative** (PLAYTEST-128 3). The code describes what is,
@@ -278,7 +278,7 @@ context until then.
 **Every log, telemetry map or screenshot a doc points at gets copied into `docs/evidence/` in the
 same commit as the sentence that points at it.**
 
-`user://telemetry/` is a scratch directory the player has to be able to empty, and a run log that
+A run log saved from the page is the player's to delete, and a run log that
 records a player's actions cannot be regenerated from the seed, so a finding whose evidence lives
 only there stops being checkable.
 

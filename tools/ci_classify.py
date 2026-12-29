@@ -6,8 +6,9 @@ request gets is decided once, from its files, never from its title:
 
 - **queue-only**: every file is under `docs/todo/`, `docs/review/` or `docs/playtests/`. It gets
   the queue update's mechanical checks (`tools/ci_queue_update.py`), and is docs-only as well.
-- **docs-only**: every file is Markdown or under `docs/`. Its tests are the same as any other's, but for the
-  page: the flag says who writes on such a pull request (committing, "Who a commit and a pull request are from").
+- **docs-only**: every file is Markdown or under `docs/`. It skips every test of the game (the job `rust`, and
+  the page, below) and runs every check of the repository's own consistency (bouncy-heron 20). The flag also says who
+  writes on such a pull request (committing, "Who a commit and a pull request are from").
 - **touches-code**: some file is under `game/` and is no Markdown. It is never docs-only, and it owes the queue its
   item (`tools/ci_code_pr_queue.py`).
 - **skips-new-page**: no file is one the game's page is built from or tried by, so CI's `page` job is skipped.
@@ -111,7 +112,8 @@ def parse(argv: list[str]) -> argparse.Namespace:
         prog="tools/ci_classify.py",
         description=(
             "Lists the files a branch changes since it left BASE and sorts it: queue-only (every file under"
-            " docs/todo/, docs/review/ or docs/playtests/), docs-only (every file Markdown or under docs/),"
+            " docs/todo/, docs/review/ or docs/playtests/), docs-only (every file Markdown or under docs/;"
+            " no test of the game runs),"
             " touches-code (a file under game/ that is no Markdown)"
             " and skips-new-page (nothing the game's page is built from or tried by: game/, art/, assets/"
             " and what CI's page job is made of)."
@@ -150,9 +152,9 @@ def main(argv: list[str]) -> int:
         with Path(output).open("a", encoding="utf-8") as handle:
             handle.write("\n".join(lines) + "\n")
     verdict = (
-        "queue-only: the queue update's checks run too"
+        "queue-only: no test of the game runs, and the queue update's checks do"
         if flags.queue_only
-        else "docs-only"
+        else "docs-only: no test of the game runs"
         if flags.docs_only
         else "the game's page is not built"
         if flags.skips_new_page

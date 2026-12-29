@@ -1,7 +1,7 @@
 # A job's storage cleanup
 
 Part of **session-cleanup** (step 6b). Read it before removing anything a job did not record as its
-own, after a browser run, and before multiplying worktrees or starting a large import, build or
+own, after a browser run, and before multiplying worktrees or starting a large build or
 capture batch: it says what counts as a job's own scratch, how worktrees are reviewed, what a
 browser run leaves behind, and how free space is measured.
 
@@ -30,15 +30,13 @@ locations outside `/tmp`. Stop the owning processes and check exact paths before
 A browser's installed application, the player's regular profile and arbitrary OS/application
 caches are not job-owned scratch. A one-time request to remove identified directories does not
 authorize future blanket deletion of the application's temporary area.
-`tools/web-template/browser-check.mjs` follows this for macOS Chrome's code-sign clone, a copy of
-the browser's own bundle that Chrome removes after a graceful close and leaves behind when it is
-killed: it launches Chrome with the clone disabled, closes it through the debugging protocol and
-waits for it, removes only a clone `lsof` showed its own browser holding once nothing holds it,
-and writes what it removed, kept or could not attribute to `scratch.json` in its output.
+**A Chrome killed on macOS leaves a code-sign clone**, a copy of the browser's own bundle that it
+removes after a graceful close. The page's scripts remove their own profile and do not look for the
+clone, so it is looked for after a run that was killed, and removed only once nothing holds it (`lsof`).
 
 **Check actual free space before and after.** `du` gives allocated sizes that may overlap shared
 copy-on-write blocks; it does not promise exclusive reclaimable bytes. `df` on each destination
-volume measures the available headroom. Before multiplying worktrees or producing large imports,
+volume measures the available headroom. Before multiplying worktrees or producing large
 builds or capture batches, compare estimated peak use with free space and a stated reserve.
 When the peak is unknown, start with a bounded measurement or reuse an existing checkout rather
 than claiming an arbitrary fixed threshold makes the job safe. The tools that allocate a batch

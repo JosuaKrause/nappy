@@ -87,7 +87,7 @@ on, and verifying escape with the actual Baby meter.
 - **Check it with a rig that accelerates.** Nobody turns round in nought seconds; reversing a walk
   into a run takes `(WALK + RUN) / ACCELERATION`, and the contract includes it.
 - **A rig that runs on a timer runs into it.** The director sites a pursuit in front of the
-  direction she is *actually travelling*, so a `--flee` that starts early puts the pursuit in front
+  direction she is *actually travelling*, so a run that starts early puts the pursuit in front
   of the run. It waits for the chase.
 
 ## The waiting state

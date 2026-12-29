@@ -5,7 +5,9 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 
 - a push to a branch and an opened pull request start nothing; a push to main and the label
   `run-tests` run everything; any other label reports no check named `test`
-- `test` passes only when every job passed
+- `test` passes only when every job passed, but for the two that may be left out
+- the game's tests (the job `rust`) are skipped on a pull request of documents alone (bouncy-heron 20), and nowhere
+  else; every check of the repository's own consistency runs there
 - the game's page is skipped only where nothing it is built from changes; a fault of it holds a pull request and a
   push to main alike, and it is built by the action and with the channel the deploy builds main with
 - the deploy builds each page of the site by the action of the tree it builds, keeps only what passed, hands a page its
@@ -25,12 +27,17 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, ClassVar
 
 import yaml  # type: ignore[import-untyped]
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import ci_classify
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -46,8 +53,9 @@ def labeled(name: str) -> dict[str, Any]:
     return {"event_name": "pull_request", "label": name, "number": 42, "sha": "merge", "run_id": 8}
 
 
-def evaluate(expression: str, event: dict[str, Any]) -> Any:
-    """The value of a workflow expression over the few names ci.yml's own conditions use."""
+def evaluate(expression: str, event: dict[str, Any], sorted_as: dict[str, str] | None = None) -> Any:
+    """The value of a workflow expression over the few names ci.yml's own conditions use; `sorted_as` is what
+    `classify` hands on, and a flag it does not name is empty, as each is on a push to main."""
     text = expression.strip()
     if text.startswith("${{"):
         text = text[3:-2]
@@ -59,6 +67,8 @@ def evaluate(expression: str, event: dict[str, Any]) -> Any:
         "github.run_id": event["run_id"],
     }.items():
         text = text.replace(name, repr(value))
+    flags = sorted_as or {}
+    text = re.sub(r"needs\.classify\.outputs\.(\w+)", lambda flag: repr(flags.get(flag[1], "")), text)
     text = text.replace("&&", " and ").replace("||", " or ")
     text = re.sub(r"format\('([^']*)',", r"'\1'.format(", text)
     return eval(" ".join(text.split()), {"__builtins__": {}})
@@ -67,6 +77,12 @@ def evaluate(expression: str, event: dict[str, Any]) -> Any:
 def commands(text: str) -> set[str]:
     """The scripts of this repository a workflow's step or a listed step names, wherever they stand."""
     return set(re.findall(r"(?:[\w-]+/)+[\w-]+\.(?:sh|py|mjs)", text))
+
+
+def flags_of(*paths: str) -> dict[str, str]:
+    """What `classify` hands on for a pull request that changes these files."""
+    flags = ci_classify.classify(list(paths))
+    return {name: str(value).lower() for name, value in vars(flags).items()}
 
 
 class WhenItRunsTests(unittest.TestCase):
@@ -100,8 +116,10 @@ class WhenItRunsTests(unittest.TestCase):
                 self.assertTrue(set(push) & {"branches", "tags"}, path.name)
                 self.assertLessEqual(set(push.get("branches", [])), {"main"}, path.name)
 
-    def asked_jobs(self, event: dict[str, Any]) -> set[str]:
-        """The jobs an event runs, taking every job as passed and the change as one the page is built from."""
+    def asked_jobs(self, event: dict[str, Any], *paths: str) -> set[str]:
+        """The jobs an event runs, taking every job as passed: for a pull request that changes `paths`, or with nothing
+        sorted, as on a push."""
+        sorted_as = flags_of(*paths) if paths else None
         running: set[str] = set()
         for name, job in JOBS.items():
             condition = str(job.get("if", "true"))
@@ -111,13 +129,31 @@ class WhenItRunsTests(unittest.TestCase):
                 running.add(name)
             elif not set(needs) <= running:
                 continue
-            elif "github." not in condition or evaluate(condition, event):
+            elif condition == "true" or evaluate(condition, event, sorted_as):
                 running.add(name)
         return running
 
     def test_main_and_the_label_run_every_job(self) -> None:
         self.assertEqual(self.asked_jobs(PUSH), set(JOBS))
         self.assertEqual(self.asked_jobs(labeled("run-tests")), set(JOBS))
+
+    def test_a_change_to_the_game_or_to_a_tool_runs_the_games_tests(self) -> None:
+        for path in (
+            "game/crates/her/src/lib.rs",
+            "game/Cargo.lock",
+            "tools/lint.sh",
+            "art/x.svg",
+            "scene-recipes/a.json",
+        ):
+            for paths in ((path,), ("docs/CITY.md", path)):
+                with self.subTest(paths=paths):
+                    self.assertIn("rust", self.asked_jobs(labeled("run-tests"), *paths))
+        self.assertEqual(self.asked_jobs(labeled("run-tests"), "game/crates/her/src/lib.rs"), set(JOBS))
+
+    def test_documents_alone_run_no_test_of_the_game_and_every_check_of_the_repository(self) -> None:
+        for path in ("docs/CITY.md", "CLAUDE.md", "game/README.md", "docs/COSTS.md", "docs/todo/a/b.md", "docs/x.webp"):
+            with self.subTest(path=path):
+                self.assertEqual(self.asked_jobs(labeled("run-tests"), path), set(JOBS) - {"rust", "page"})
 
     def test_another_label_runs_no_job_but_the_last(self) -> None:
         for name in ("documentation", "bug", "run-tests-not", ""):
@@ -151,11 +187,12 @@ class WhatTestSaysTests(unittest.TestCase):
         asked: str = "true",
         skips_new_page: str = "false",
         event: str = "pull_request",
+        docs_only: str = "false",
         **results: str,
     ) -> subprocess.CompletedProcess[str]:
         step = JOBS["test"]["steps"][0]
         env = {"PATH": os.environ["PATH"], "ASKED": asked}
-        env |= {"SKIPS_NEW_PAGE": skips_new_page, "EVENT": event}
+        env |= {"SKIPS_NEW_PAGE": skips_new_page, "DOCS_ONLY": docs_only, "EVENT": event}
         for key, value in step["env"].items():
             job = re.search(r"needs\.([\w-]+)\.result", str(value))
             if job:
@@ -167,9 +204,10 @@ class WhatTestSaysTests(unittest.TestCase):
         asked: str = "true",
         skips_new_page: str = "false",
         event: str = "pull_request",
+        docs_only: str = "false",
         **results: str,
     ) -> int:
-        return self.closing(asked, skips_new_page, event, **results).returncode
+        return self.closing(asked, skips_new_page, event, docs_only, **results).returncode
 
     def test_a_run_nobody_asked_for_ends_well_and_says_so(self) -> None:
         skipped = {job.replace("-", "_"): "skipped" for job in NEEDED}
@@ -189,6 +227,22 @@ class WhatTestSaysTests(unittest.TestCase):
             for result in ("failure", "cancelled", "skipped"):
                 got = self.verdict(**{job.replace("-", "_"): result})
                 self.assertNotEqual(got, 0, (job, result))
+
+    def test_the_games_tests_may_be_skipped_on_documents_alone_and_only_there(self) -> None:
+        left_out = {"rust": "skipped", "page": "skipped"}
+        self.assertEqual(self.verdict(docs_only="true", skips_new_page="true", **left_out), 0)
+        # An empty flag is a push to main, or a classify that did not say.
+        for docs_only in ("false", ""):
+            closed = self.closing(docs_only=docs_only, skips_new_page="true", **left_out)
+            self.assertNotEqual(closed.returncode, 0, docs_only)
+            self.assertIn("FAILED: rust is skipped", closed.stderr)
+        for result in ("failure", "cancelled"):
+            self.assertNotEqual(self.verdict(docs_only="true", skips_new_page="true", rust=result, page="skipped"), 0)
+        for job in ("classify", "gates", "hooks", "cost_table"):
+            others = {**left_out, job: "skipped"}
+            self.assertNotEqual(self.verdict(docs_only="true", skips_new_page="true", **others), 0, job)
+        self.assertEqual(JOBS["test"]["steps"][0]["env"]["DOCS_ONLY"], "${{ needs.classify.outputs.docs_only }}")
+        self.assertEqual(JOBS["classify"]["outputs"]["docs_only"], "${{ steps.classify.outputs.docs_only }}")
 
     def test_the_page_may_be_skipped_where_classify_says_so_and_only_there(self) -> None:
         self.assertEqual(self.verdict(skips_new_page="true", page="skipped"), 0)

@@ -28,7 +28,7 @@ author's report of "done and verified" is an input to the review, never a substi
 so a reviewer finds no check on it and waits for none. What there is to read is the local run the
 description names, with what it left out (**verify**, "What runs where"). A description that names none,
 or less than that skill asks of the change, is a finding, and a claim that matters is checked by running
-the part it is about (`tools/ci-local.sh --only <part> --pr <n>`, or the suite).
+the part it is about (`tools/ci-local.sh --only <part> --pr <n>`, or the crate's tests).
 
 **A push after the review is reviewed too.** Whatever lands on the branch after the verdict (a
 fix for a finding, a merge of `main` that needed resolving) gets a review of the delta since the
@@ -121,11 +121,11 @@ touches (the path table in `CLAUDE.md`). Look for:
 - a test that does not test what its name says, builds a real object it does not test
   (inbox #1159 in gray-dolphin), or holds nothing in one of the four ways
   **writing-tests** names (an unreachable setup, a design decision read back, a check that
-  cannot fail, a duplicate; inbox #1097 in curly-rabbit). `tools/check_test_only_members.py`, CI's
-  check that fails a test reading a public member nothing else under `src/` reads (its `--help`
-  says what it counts), covers part of the first and the own-file rule of
-  inbox #1098 in curly-rabbit. Whether a kept line's reason holds is the reviewer's to read, and so
-  is the rest. **A diff that touches the list `tools/test_only_members.txt`, the checker or the
+  cannot fail, a duplicate; inbox #1097 in curly-rabbit). `tools/game.sh check`, which fails what
+  only tests name (`tools/lib_game_members.py` for a `pub` item; its header says what it counts),
+  covers part of the first; the own-file rule of
+  inbox #1098 in curly-rabbit it does not hold. Whether a kept line's reason holds is the reviewer's to read, and so
+  is the rest. **A diff that touches the list `tools/game_test_only_members.txt`, the checker or the
   checker's own exemptions is reviewed as `references/test-only-members.md` says**: it holds what
   CI leaves to the reviewer there, and the procedure for a diff that changes the checker, which CI
   exempts from its rule that the list only shrinks. Where the PR claims a
@@ -141,11 +141,12 @@ touches (the path table in `CLAUDE.md`). Look for:
   the player's rule;
 - an answer to the architecture questions (`references/architecture-questions.md`, under the
   description's `## Architecture questions`) that does not match the change: the reviewer checks
-  each answer against the diff and `tools/check_layers.py --list` on the head, and an answer either
+  each answer against the diff and against what the crate check holds (`tools/lib_game_crates.py`, on the
+  head), and an answer either
   contradicts, or that leaves out a piece or a dependency the diff adds, is a finding (plush-egret
-  #892). So is a break added to `tools/layer_map.py`'s list, or a file moved to another layer
-  there, that no answer justifies. CI sees only that the answers are there and that the code keeps
-  to the map as it stands;
+  #892). So is a name added to one of that script's lists that no answer justifies. CI sees only that
+  the answers are there and that each crate keeps
+  to what it may name;
 - a doc the change made false and left as it was;
 - anything the description claims that the diff does not do.
 

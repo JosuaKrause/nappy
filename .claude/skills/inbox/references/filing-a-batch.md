@@ -56,7 +56,7 @@ player asks** (inbox #1619 in teal-dolphin); a session the player asks to file a
   playtest there is listed), so a second run changes nothing. **Then read `git diff` by eye**: a
   `#N` that is not a note (a pull request, an SVG colour written as three digits) shows up there,
   and an edit the tool should not have made is reverted by hand. Because this edits code comments,
-  the filing pull request may touch `src/` and `tests/`, which makes it a code pull request for CI
+  the filing pull request may touch `game/`, which makes it a code pull request for CI
   (`tools/ci_classify.py`), and **that has a cost**: it is no longer queue-only, so it loses the
   queue update's merge-first lane and its lighter faithfulness review and gets the full review. Its
   commits, push and writes go out as `claude-coder` from that commit on, and its description carries
