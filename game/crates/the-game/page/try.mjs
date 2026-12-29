@@ -21,10 +21,11 @@ import { everyRunDraws, servePage } from './serve.mjs';
 // what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
 // here, in the pull request that makes it larger, which says by how much and why.
 const MOST_BYTES_UNTIL_SHE_WALKS = 6_600_000;
-// Every new run draws a city of its own, and what its first picture shows is another in each. So the bound is held in the
-// cities of 240 drawn ones that needed the most, one for each man who can be in that picture; all is played in CITY.
+// Every new run draws a city of its own, and what its first picture shows is another in each: the bound is held in
+// three of the heaviest cities, the first of them (6.42 MB) the heaviest of 4,001 drawn ones, and in CITY, where all is
+// played.
 const CITY = 4242;
-const HEAVIEST_CITIES = [2095127458, 1418276005, 3223974925];
+const HEAVIEST_CITIES = [2095127458, 3629867360, 1418276005];
 
 // How long a wait for a sign may take, and one for a screen that comes or goes to be done, which takes some seconds of
 // the game's own time and many more of the clock's where the machine is busy.

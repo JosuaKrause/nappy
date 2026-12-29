@@ -48,7 +48,9 @@
 # The bake without Godot writes a manifest of the same form (tools/bake-without-godot/src/manifest.rs),
 # so the one check reads both. Its inputs add what decides its pictures: its own sources, the two
 # contracts of the game it composes with, the font and the recipe of the grass. A leftover page is
-# not looked for there: nothing imports the folder, and the page is packed from its table.
+# not looked for there: nothing imports the folder, and the page is packed from its table. Nor is a
+# group with no page: its manifest is written last, over a whole folder, and its cuts (cuts.json) may
+# leave nothing of a group.
 #
 # A mode mismatch is staleness like any other: a tree baked with --svg is stale for a default
 # bake and the other way round, so the release build can never pick up a local SVG bake.
@@ -232,7 +234,7 @@ try:
         groups = list(json.load(handle)["groups"])
 except (OSError, ValueError, KeyError, TypeError):
     groups = []
-unbaked = sorted(group for group in groups if group + ".png" not in pages)
+unbaked = [] if beside else sorted(group for group in groups if group + ".png" not in pages)
 if unbaked:
     print("groups with no page: %s" % ", ".join(unbaked))
     sys.exit(1)
