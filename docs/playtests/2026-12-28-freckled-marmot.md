@@ -38,3 +38,11 @@ and #3083, on its cars, after the player had been given the address where the wh
 7. **Context** (the assistant's):
 
    The first quote was said right after the second one, and both while the cars' fault (this note) was discussed. Not certain, and asked back: whether the first describes something wrong seen in the new game, or how cars on the main road are meant to be. The second quote answers how the fault is worked on: filed as any other, not at once.
+
+8. **Context** (the assistant's):
+
+   Said in the session chat on the same evening at about 10:30 pm ET, in answer to the question whether "Also cars on the main road don't stop even if they see you" says how it is meant to be or names a fault: "Main road: cars there only stop for the traffic light, not for you. Is that how you want it, or did it strike you as wrong?" The words before "--" are that question's.
+
+9. **The player's words.**
+
+   > 4. Main road: cars there only stop for the traffic light, not for you. -- this is literally what I said

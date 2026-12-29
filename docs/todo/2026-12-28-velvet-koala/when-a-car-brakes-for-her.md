@@ -36,8 +36,9 @@ built for it unasked. That every planned day can be won stays held.
 **To measure first:** out of 100 times she steps out in front of a car, at a walk and at a run, at each distance: how often
 she is struck, honked at, or neither, before and after. Draft #2640's own table has at most 3 of 72 struck.
 
-**Open:** "Also cars on the main road don't stop even if they see you" (inbox #3083 in freckled-marmot) can be a complaint
-or how it is meant to be. The main road's cars stop for their light alone today. The player is asked; until they answer it
-stays so.
+**On the main road no car stops for her:** "Also cars on the main road don't stop even if they see you" (inbox #3083 in
+freckled-marmot). **Read as** the rule and not a fault: asked which it is, they answered "this is literally what I said" (the
+same playtest). The main road's cars stop for their light alone, as today, and all of the above holds on the other
+streets.
 
 **What is judged:** by the player, by playing.
