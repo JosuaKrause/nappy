@@ -9,8 +9,9 @@ use rows::{
 };
 use std::sync::LazyLock;
 
-/// The pictures of every look's badge, back to front, held once for the game's life, since what composes them answers
-/// with a new text each time. Whose roadblocks stand changes the roadblocks' alone, and no thought shows one of those.
+/// The pictures of every look's silhouette, back to front, held once for the game's life, since what composes them
+/// answers with a new text each time. Whose roadblocks stand changes the roadblocks' alone, and no thought shows one of
+/// those.
 static FROM_THE_STREET: LazyLock<Vec<(Look, Vec<String>)>> = LazyLock::new(|| {
     let looks = picture_sizes::LOOKS.iter();
     looks
@@ -45,7 +46,7 @@ pub(crate) fn thing_of(
     Some(ThingSeen::Sign(sign))
 }
 
-/// A thing as the street draws it, by the picture its badge has.
+/// A thing as the street draws it, by its silhouette.
 fn from_the_street(around: &Around<'_>, look: Look) -> Option<ThingSeen> {
     let (_, layers) = FROM_THE_STREET.iter().find(|(one, _)| *one == look)?;
     let body = layers.first()?;

@@ -1,5 +1,5 @@
-//! What she is shown and what she says: a picture no other row has, a silhouette for the badge that is there to draw,
-//! and a thought for what is to be avoided.
+//! What she is shown and what she says: a picture no other row has, a silhouette no other look has, each there to
+//! draw, and a thought for what is to be avoided.
 
 use super::{EventCatalogue, catalogue, every, game, row};
 use crate::barrier_kit::Force;
@@ -39,7 +39,7 @@ fn every_row_has_a_picture_of_its_own() {
     assert!(!explosion.look().is_drawn_in_the_world());
 }
 
-/// The badge never shows a delivery van for a fire engine: every look has a silhouette no other has.
+/// A delivery van is never known for a fire engine: every look has a silhouette no other has.
 #[test]
 fn every_row_has_a_silhouette_of_its_own() {
     let mut seen: Vec<(String, &str)> = Vec::new();
@@ -55,9 +55,9 @@ fn every_row_has_a_silhouette_of_its_own() {
     }
 }
 
-/// The silhouette is the badge's body, and its wheels over it exactly where it rolls, each a picture that is there.
+/// The silhouette is the look's body, and its wheels over it exactly where it rolls, each a picture that is there.
 #[test]
-fn every_silhouette_is_the_badges_body_and_wheels_and_is_drawn() {
+fn every_silhouette_is_a_body_and_its_wheels_and_is_drawn() {
     let art = crate::test_art::root().join("art");
     for row in every(&catalogue()) {
         if row.picture() == Look::None {

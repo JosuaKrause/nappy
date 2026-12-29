@@ -18,7 +18,8 @@ When a badge goes up, where it stands and for how long did not change. The drawi
   `edge_soldier.svg`, as in the game they are one man.
 - **The policeman's head is the reference's own**, point for point, a little larger than its shoulders would have it, since the whole figure of the
   reference made the head and its badge too small for the round. The shoulders are ours.
-- **The star is larger on the helmet than on the reference's**, a little over half as large again: at the reference's size it is a dot on the smallest phone.
+- **The star is larger on the helmet than on the reference's**, a little over half as large again: at the reference's size it is a dot on the smallest phone. That size is our
+  pick, not asked for, and open to the player's overturn.
 
 ## What was turned down
 

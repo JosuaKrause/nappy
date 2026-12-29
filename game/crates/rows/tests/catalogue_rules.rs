@@ -413,28 +413,31 @@ fn whatever_is_made_after_its_warning_comes_in_with_its_telegraph_spent_and_loud
 }
 
 /// What the badge at the screen's edge shows, as the player chose it for each (inbox #3062 in amber-hedgehog, and #3105): a
-/// pictogram and never the game's own picture. Everything that is warned of before it is there has its line here.
+/// pictogram and never the game's own picture, told by its drawing's name, so that a row that names another's pictogram
+/// and a pictogram that points at another's drawing are both caught. Everything that is warned of before it is there has
+/// its line here.
 #[test]
 fn whatever_comes_from_beyond_the_edge_is_announced_by_its_pictogram() {
     let rows = catalogue();
     let chosen = [
-        ("fire_truck", Pictogram::FireTruck),
-        ("robber_giving_chase", Pictogram::Robber),
-        ("cyclist", Pictogram::Bicycle),
-        ("charging_dog", Pictogram::Dog),
-        ("policeman_giving_chase", Pictogram::Policeman),
-        ("guardsman_giving_chase", Pictogram::Soldier),
-        ("van_guard_giving_chase", Pictogram::Soldier),
-        ("masked_pursuer", Pictogram::Soldier),
-        ("military_convoy", Pictogram::ArmyTruck),
-        ("abduction", Pictogram::Van),
-        ("finale_explosion", Pictogram::Explosion),
+        ("fire_truck", "ui/edge_fire_truck"),
+        ("robber_giving_chase", "ui/edge_robber"),
+        ("cyclist", "ui/edge_bicycle"),
+        ("charging_dog", "ui/edge_dog"),
+        ("policeman_giving_chase", "ui/edge_policeman"),
+        ("guardsman_giving_chase", "ui/edge_soldier"),
+        ("van_guard_giving_chase", "ui/edge_soldier"),
+        ("masked_pursuer", "ui/edge_soldier"),
+        ("military_convoy", "ui/edge_army_truck"),
+        ("abduction", "ui/edge_van"),
+        ("finale_explosion", "ui/edge_explosion"),
     ];
     let sent = Rc::clone(rows.task_guard_sent());
-    let of_the_table = chosen.map(|(id, pictogram)| (row(&rows, id), pictogram));
-    for (row, pictogram) in of_the_table.into_iter().chain([(sent, Pictogram::Robber)]) {
+    let of_the_table = chosen.map(|(id, drawing)| (row(&rows, id), drawing));
+    for (row, drawing) in of_the_table.into_iter().chain([(sent, "ui/edge_robber")]) {
         let (id, warned) = (row.id(), row.as_warned());
-        assert_eq!(warned.look().pictogram(), Some(pictogram), "{id}");
+        let shown = warned.look().pictogram().map(Pictogram::picture);
+        assert_eq!(shown, Some(drawing), "{id}");
         assert!(warned.announces_its_coming(tuning::WALK_SPEED), "{id}");
         assert_eq!(warned.validate(), Vec::<String>::new(), "{id}");
     }

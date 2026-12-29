@@ -19,6 +19,7 @@ walk. Then play day 3 until the house burns and the fire truck comes, and day 6 
 
 **Picked, not asked for, each open to your overturn:** the sliding cloud, its side and its pace; no second sign for a thing to keep away from, since its red rim says it; the
 house alone when the baby sleeps, until the way home is worked out (golden-kestrel, her thought of home shows a house and an arrow); all yellow signs flashing together; the yellow sign under the badge where the thing comes from above or the
-top of the screen is in its way; the robber's hat and mask also for the one who already chases somebody; and the red rim round the knife and
+top of the screen is in its way; the robber's hat and mask also for the one who already chases somebody; the star on the soldiers' helmet, a little over half as large again as on
+its reference, since at that size it is a dot on the smallest phone; and the red rim round the knife and
 fork, since a restaurant's tables are a thing to keep away from (the other is white on the blue of a road sign for a place to eat, drawn beside
 it).

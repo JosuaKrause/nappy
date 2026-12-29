@@ -161,25 +161,25 @@ pub enum Look {
     /// across, flat, centred and unshadowed like it, so a car comes past it in the street's other lane.
     LaneCrater,
     /// Three russet squirrels on the grass, sitting up on their haunches while they forage and when they see
-    /// her come, and bounding off across the ground once they go, tails streaming. Badged by the sitting side
+    /// her come, and bounding off across the ground once they go, tails streaming. Known by the sitting side
     /// view.
     Squirrels,
     /// Five children running in a loose pack, smaller than a walker, each with a bright satchel bouncing on the
-    /// back, two pictures alternating down the pack. Badged by the first child's side view.
+    /// back, two pictures alternating down the pack. Known by the first child's side view.
     Schoolchildren,
     /// The alley robber running upright with a snatched red handbag under one arm, glancing back, and the
     /// policeman a torn poster sends later running after him in his own pictures, along the ground the robber
-    /// ran. Badged by the robber's side view.
+    /// ran. Known by the robber's side view.
     StreetChase,
     /// A dark green two-wheeled cart with a steaming pan and the vendor behind it, under a yellow and green
     /// striped umbrella: its side on an east-west street, its end on a north-south one, its long side along the
-    /// kerb either way. Badged by the side view.
+    /// kerb either way. Known by the side view.
     FoodCart,
     /// A utility crew's van on the sidewalk and its site behind it: an open manhole behind a yellow and red
     /// barrier, a worker at his work, orange cones, and a row of cones on the road. Three vehicles of one look
     /// (`LookSpec::in_variants()`), drawn from their models (`VehicleKit`): the sewer crew's gray-green van and
     /// the man climbing in the manhole, the cable crew's white and blue van, its drum and the man who feeds the
-    /// cable down, the power crew's yellow van, its open cabinet and the man with a wrench. Badged by the sewer
+    /// cable down, the power crew's yellow van, its open cabinet and the man with a wrench. Known by the sewer
     /// crew's side view.
     RepairVan,
     /// A sewer rat at a run, from its model (`RatLook`): what crosses before her in the building where a mouse
