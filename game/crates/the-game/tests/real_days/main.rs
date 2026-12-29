@@ -10,3 +10,4 @@ mod crowd_bodies;
 mod dog_walkers;
 mod escape_explosion;
 mod last_night;
+mod lesson_dog;
