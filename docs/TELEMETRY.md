@@ -397,6 +397,18 @@ names to the old game's answers. What differs is where it is switched on and one
 | `nappy-fault-trap` | The game stops with no panic |
 | `nappy-fault-surface` | The browser takes the drawing surface away and does not give it back, which no place in the source is to blame for by name |
 
+- **So is what goes wrong with what the browser keeps**, each once for as long as the page is open. The game goes on, with
+  a new run where no run could be read:
+
+| Count | When |
+|---|---|
+| `nappy-fault-save-not-kept` | The browser did not keep a write or a deletion of the save, which the save's symbol shows too |
+| `nappy-fault-save-broken` | The page's own save is there and is no save |
+| `nappy-fault-old-save-did-not-come` | The page looked for a run of the old game's and the browser did not say whether there is one: it has no database for the page, one of another shape, or gave no answer within five seconds |
+| `nappy-fault-old-save-broken` | The old game's file is there and is no save |
+
+  No old game in the browser is no fault, nor is a save of another format, which the old game drops without a word too.
+
 **No fault is counted for a page that did not load, and its visit is**: `count.js` counts the visit on load, whatever
 the program does after, so a visit is no sign that the game loaded. A panic and a lost surface are counted once the
 game's first picture was asked for, and a trap once the program's start has returned, so a browser without WebGL, a

@@ -158,8 +158,10 @@ says why; no file the page asks for is missing; the title stands; a day is begun
 tap; the street scrolls under her as the arrow keys are held and after a tap on it; Escape and the pause button stop
 the world and both ways of going on start it again; the browser reports no error and the page's log holds no fault.
 `game/crates/the-game/page/kept.mjs` then closes the page and opens it again: the run is there and a day left in the
-middle costs its nerve, a private window and a browser that keeps nothing cost no play, the old game's save stays as it
-is and nothing is sent. Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
+middle costs its nerve, a private window and a browser that keeps nothing cost no play, a run the old game saved goes on
+where the page is built as `release` or `rc` and does not come back once it is thrown away, a page built with no channel
+never looks for one, the old game's save stays as it is and nothing is sent. Both hold of a page built for any channel
+(`NAPPY_CHANNEL`). Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
 
 **It does not hold:** anything of a day past its first seconds (no loss, no evening, no second day), sound, how it looks (it tells that the picture moved, stood or dimmed, never what is in it), speed or memory on a
 phone, another browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those

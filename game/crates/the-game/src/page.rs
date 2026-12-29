@@ -20,7 +20,7 @@ use rows::controls_mode::Mode;
 use rows::{EventCatalogue, RunConfig};
 use saves_and_counts::{Gate, TakenUp};
 use screens::Pressed;
-use shell::{Asks, Clock, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
+use shell::{Asks, Clock, Lent, OldFile, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 use the_run_log::{Keeping, keeps_a_log};
 
@@ -69,10 +69,17 @@ impl WorkClock for DevicesClock {
     }
 }
 
+/// How many seconds the start waits for the old game's file. A browser answers in a fraction of one; one whose disk is
+/// busy, or whose database is stuck, answers much later or never, and then the page begins a new run.
+const WAITS_FOR_THE_OLD_FILE: f64 = 5.0;
+/// The most one picture adds to that wait, so that a page held up by its own start does not give up on an answer the
+/// browser had no chance to hand over.
+const A_PICTURE_WAITS_AT_MOST: f64 = 1.0;
+
 /// How far the start is.
 enum Stage {
-    /// The old game's file of this name is asked for, and the run waits for it.
-    Asking(&'static str),
+    /// The old game's file of this name is asked for, and the run waits for it, for so many seconds by now.
+    Asking(&'static str, f64),
     /// The page has said that the city is made.
     Told,
     /// The city stands, and what lies round her is worked out.
@@ -151,6 +158,19 @@ const BUILD: BuildInfo = BuildInfo::handed_in(
     option_env!("NAPPY_CHANNEL"),
 );
 
+/// Whether the program may be built for this channel. **A published page waits for the switch**
+/// ([`THE_NEW_GAME_HAS_TAKEN_OVER`]): it goes on with a run of the old game's, and before the switch it would keep that run
+/// under the trial's names, which the switched page never reads. What was played there would be gone, and the old run would
+/// be back where the old game left it.
+const fn may_be_built(channel: Option<&str>, has_taken_over: bool) -> bool {
+    has_taken_over || channel.is_none()
+}
+
+const _: () = assert!(
+    may_be_built(option_env!("NAPPY_CHANNEL"), THE_NEW_GAME_HAS_TAKEN_OVER),
+    "NAPPY_CHANNEL names a published page, and the new game has not taken the old one's place: set THE_NEW_GAME_HAS_TAKEN_OVER in game/crates/base/src/build_info.rs, or build with no channel"
+);
+
 /// Where a sheet is, relative to the page.
 fn address_of(sheet: &str) -> String {
     format!("sheets/{sheet}.webp")
@@ -211,7 +231,7 @@ impl Page {
             // Who it is comes with the run, in the first picture.
             parent: "mother",
             comers: None,
-            kept: KeptRun::new(&build, named.clone(), &config, gate, has_taken_over),
+            kept: KeptRun::new(&build, named.clone(), &config, gate),
             has_broken: false,
             run: None,
             log: RunLog::default(),
@@ -248,7 +268,7 @@ impl Page {
     }
 
     /// The run this start plays: the one that was saved, the one `old_save` holds, or a new one.
-    fn begin_a_run(&mut self, old_save: Option<&str>, lent: &mut Lent<'_>) {
+    fn begin_a_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) {
         let begins = (self.seed, &self.config);
         let has_broken = std::mem::take(&mut self.has_broken);
         let (run, taken_up) = self.kept.begin(
@@ -353,17 +373,24 @@ impl Page {
                 match self.kept.old_file_to_ask_for(lent.store) {
                     Some(name) => {
                         lent.old_files.ask(name);
-                        Stage::Asking(name)
+                        Stage::Asking(name, 0.0)
                     }
                     None => self.begin_the_first_run(None, lent),
                 }
             }
-            // The browser takes a moment for the file, and answers for every one, also where there is none.
-            Stage::Asking(name) => {
+            // The browser takes a moment for the file, and says so too where there is none.
+            Stage::Asking(name, waited) => {
+                // The seconds the world leaves out as well: without them a slow device would make a minute of the wait.
+                let gone = lent.turn.seconds + lent.turn.lost;
+                let waited = waited + gone.min(A_PICTURE_WAITS_AT_MOST);
                 let came = lent.old_files.take().into_iter().find(|(of, _)| of == name);
-                match came {
-                    Some((_, text)) => self.begin_the_first_run(text.as_deref(), lent),
-                    None => Stage::Asking(name),
+                let given_up = || OldFile::DidNotCome("no answer".to_owned());
+                let file = came
+                    .map(|(_, file)| file)
+                    .or_else(|| (waited > WAITS_FOR_THE_OLD_FILE).then(given_up));
+                match file {
+                    Some(file) => self.begin_the_first_run(Some(&file), lent),
+                    None => Stage::Asking(name, waited),
                 }
             }
             Stage::Told => {
@@ -499,7 +526,7 @@ impl Page {
     }
 
     /// The run of a page that has just been opened, and the sheets every street of it has on it.
-    fn begin_the_first_run(&mut self, old_save: Option<&str>, lent: &mut Lent<'_>) -> Stage {
+    fn begin_the_first_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) -> Stage {
         self.begin_a_run(old_save, lent);
         let sheets = self.sheets_named(|name| self.is_first(name));
         lent.sheets.need(&sheets, *lent.now);
@@ -927,7 +954,7 @@ impl shell::Game for Page {
             Some(Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play)) => {
                 Some(play.run())
             }
-            Some(Stage::Asking(_) | Stage::Told) | None => self.run.as_ref(),
+            Some(Stage::Asking(..) | Stage::Told) | None => self.run.as_ref(),
         };
         let seed = run.map_or(self.seed, |run| run.header().run_seed());
         self.debug.file(seed, time_of_day)

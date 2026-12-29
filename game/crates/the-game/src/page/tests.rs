@@ -16,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod day_change;
 mod debug_view;
 mod escape;
+mod from_the_old_page;
 mod kept;
 mod log;
 mod meters;
@@ -99,6 +100,16 @@ struct Browser {
     changes: Rc<RefCell<Vec<Change>>>,
     /// The files of the old game's database, by their names.
     old_game: Rc<RefCell<BTreeMap<String, String>>>,
+    /// How that database answers.
+    old_database: OldDatabase,
+}
+
+#[derive(Clone, Copy, Default)]
+enum OldDatabase {
+    #[default]
+    Answers,
+    Refuses,
+    NeverAnswers,
 }
 
 impl Browser {
@@ -209,9 +220,21 @@ impl Desk {
     /// The page as it will stand once the new game has taken the old one's place, in a browser that may have kept
     /// something.
     fn open_switched(browser: Browser, query: &str) -> (Page, Self) {
+        Self::open_published(browser, query, BuildInfo::RELEASE, true)
+    }
+
+    /// The page as the site publishes it on `channel`, with the switch as `has_taken_over` has it.
+    fn open_published(
+        browser: Browser,
+        query: &str,
+        channel: &'static str,
+        has_taken_over: bool,
+    ) -> (Page, Self) {
         let start = start(table(), query, false);
-        let (page, asks) = Page::standing(&start, true, BUILD);
-        (page, Self::around(browser, &start, &asks, WIDE, false))
+        let build = BuildInfo { channel, ..BUILD };
+        let (page, asks) = Page::standing(&start, has_taken_over, build);
+        let desk = Self::around(browser, &start, &asks, WIDE, !has_taken_over);
+        (page, desk)
     }
 
     fn around(
@@ -268,21 +291,45 @@ impl Desk {
         (steps, into): (u32, f64),
         input: &[ScreenInput],
     ) {
-        self.now += seconds * 1000.0;
         let turn = Turn {
             steps,
             into,
             seconds,
             lost: 0.0,
         };
+        self.show_a_turn(page, &turn, input);
+    }
+
+    /// One picture, `seconds` after the last on a device that fell behind: the shell gives the world a tenth of one at
+    /// most and says what it left out.
+    fn show_late(&mut self, page: &mut Page, seconds: f64) {
+        let turn = Turn {
+            seconds: 0.1,
+            lost: seconds - 0.1,
+            ..Turn::default()
+        };
+        self.show_a_turn(page, &turn, &[]);
+    }
+
+    fn show_a_turn(&mut self, page: &mut Page, turn: &Turn, input: &[ScreenInput]) {
+        self.now += (turn.seconds + turn.lost) * 1000.0;
         let settled = self.store.take_settled();
         // As the browser does: what was asked for in one picture is there in a later one.
         for name in std::mem::take(&mut self.coming) {
-            let text = self.browser.old_game.borrow().get(&name).cloned();
-            self.old_files.came(name, text.map(String::into_bytes));
+            let old = self.browser.old_game.borrow().get(&name).cloned();
+            match self.browser.old_database {
+                OldDatabase::Answers => {
+                    let bytes = old.map(String::into_bytes);
+                    self.old_files.came(name, Ok(bytes));
+                }
+                OldDatabase::Refuses => {
+                    self.old_files.came(name, Err("refused".to_owned()));
+                }
+                OldDatabase::NeverAnswers => {}
+            }
         }
         page.picture(&mut Lent {
-            turn: &turn,
+            turn,
             now: &self.now,
             picture: &self.picture,
             input,
@@ -338,7 +385,7 @@ impl Desk {
 
 fn play_of(page: &Page) -> &Play {
     match page.stage.as_ref().expect("between two pictures") {
-        Stage::Asking(_) | Stage::Told => panic!("there is no city yet"),
+        Stage::Asking(..) | Stage::Told => panic!("there is no city yet"),
         Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
@@ -401,7 +448,7 @@ fn at_the_title(query: &str) -> (Page, Desk) {
 /// The city she walks in, for what a test stands in her street.
 fn play_in(page: &mut Page) -> &mut Play {
     match page.stage.as_mut().expect("between two pictures") {
-        Stage::Asking(_) | Stage::Told => panic!("there is no city yet"),
+        Stage::Asking(..) | Stage::Told => panic!("there is no city yet"),
         Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
     }
 }
