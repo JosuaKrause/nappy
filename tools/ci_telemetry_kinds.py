@@ -54,7 +54,7 @@ HELPER = re.compile(r"(?<![\w.])_note\(([^,]*),([^,]*)")
 RUST_CALL = re.compile(r"(?<!\w)(?<!fn )(?:([A-Za-z_]\w*)(?:\(\))?\s*\.\s*)?note\s*\(")
 RUST_CONST = re.compile(r"\bconst\s+([A-Z_][A-Z0-9_]*)\s*:\s*&(?:'static\s+)?str\s*=\s*\"([a-z_]+)\"\s*;")
 # The receivers that hold lines of the log, a name that ends in one of these too, and those that are no log.
-LOG_HOLDERS = ("trace", "book", "made")
+LOG_HOLDERS = ("trace", "book", "made", "notes")
 NOT_THE_LOG = ("figures",)
 NOT_THE_LOG_FILES = ("game/crates/shell/src/figures.rs",)
 TEST_FILES = ("tests.rs", "testing.rs", "fakes.rs", "old_game.rs")
