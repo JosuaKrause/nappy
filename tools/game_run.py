@@ -10,7 +10,8 @@ of the page's address, which `game/crates/the-game/src/words.rs` reads back as f
 `NOT_YET`, here: whoever has the root act on one takes its name out.
 
 **A picture is taken at a step of the game, never at a moment of the machine's clock**: `look.mjs --game-time`
-steps the page from outside, so the same words give the same pictures (`game/crates/the-game/page/stepped.mjs`).
+steps the page from outside, so the same words give the same pictures however busy or slow the machine is
+(`game/crates/the-game/page/stepped.mjs`).
 
 `--help` is answered under the machine's own `python3` too, which `tools/game.sh` asks where uv is missing:
 what it reaches stays 3.9's.
@@ -48,6 +49,8 @@ BURST_RATE = 12
 # A stepped page draws so many pictures for a second of the game (`PICTURES_A_SECOND` in stepped.mjs), and a burst keeps
 # every so many of them.
 PICTURES_A_SECOND = 60
+# The rates of a burst: the whole numbers that keep every so-manieth picture.
+RATES = [rate for rate in range(1, PICTURES_A_SECOND + 1) if PICTURES_A_SECOND % rate == 0]
 # What `tools/clip.py` takes at most (its `MAX_FRAMES`).
 CLIP_FRAMES = 36
 
@@ -346,9 +349,11 @@ def read_command(argv: list[str], root: Path = ROOT) -> Asked:
         elif token == "--from" and asked.command == "burst":
             asked.begins = float(a_number(next(words, ""), token))
         elif token == "--rate" and asked.command == "burst":
-            rate = float(a_number(next(words, ""), token))
-            if not rate or PICTURES_A_SECOND % rate:
-                raise Refused(f"--rate {rate:g}: how many pictures a second, a divisor of {PICTURES_A_SECOND}")
+            word = next(words, "")
+            rate = float(a_number(word, token))
+            if rate not in RATES:
+                taken = ", ".join(str(one) for one in RATES)
+                raise Refused(f"--rate {word}: how many pictures a second is one of {taken}")
             asked.rate = int(rate)
         elif token == "--browser" and asked.takes_pictures:
             asked.browser = next(words, "")
@@ -466,7 +471,8 @@ the address, until Ctrl-C. A run is kept at the plain address alone: any word ma
   --press KEY SECONDS
                   presses pause, or a key as key:r, key:escape, key:enter or key:space, at that second; may be repeated
 
-The game is stepped, not timed: a picture is of an exact step, and the same words give the same picture on any machine.
+The game is stepped, not timed: a picture is of an exact step, and the same words give the same picture however
+busy or slow the machine is.
 Needs a Chrome and Node {NODE_FOR_A_PICTURE} or later. RESOLUTION defaults to 1280x720.
 """
     shot_of = f"""usage: RESOLUTION=WxH tools/game.sh shot [--help|-h] [--png] [--no-build] [--browser PATH]
@@ -490,7 +496,7 @@ pictures at most, a burst any number.
 
   --from SECONDS  how long after she can walk the first picture is (default 0); the times of --walk and
                   --press count from when she can walk
-  --rate NUMBER   how many pictures a second of the game, a divisor of {PICTURES_A_SECOND} (default {BURST_RATE});
+  --rate NUMBER   how many pictures a second of the game, a whole divisor of {PICTURES_A_SECOND} (default {BURST_RATE});
                   at 60 two show one step
 {pictures}
   tools/game.sh burst turn 3 --from 2 --seed 4242 --walk 3s2e && tools/clip.sh turn

@@ -47,7 +47,7 @@ Of day 9's desktop pair, in shares of the pixels that differ:
 
 **A pause pressed at the same second** stands after the same step in both, 30 for a press at 1 s. The old game's picture lies about 6 px further along her way behind the pause screen once that mend is in (2 px without it, where two differences meet), since the engine's camera eases on in the one picture in which the pause opens; nobody has moved. The old game's rig adds its frames up, and for a time that is a whole number of them the last digit of the sum decides which frame is meant: 1 s is a step early, 2 s and 4 s are not. So `--exact` hands each time on half a frame later.
 
-**In the first second and a half of days 1 and 2** the new game's camera stands up to 6.5 px of the ground ahead of the old one's, after a walk down from her door that has no scene before it, which only a rig has. At 1 s 17.0 % of the pixels differ, and 0.6 % with the same mend.
+**In the first second and a half of days 1 and 2** the new game's camera stands up to 6.5 px of the ground ahead of the old one's, after a walk down from her door that has no scene before it: every still and burst begins so, and so does the game of a player who presses at her door on day 1. At 1 s 17.0 % of the pixels differ, and 0.6 % with the same mend.
 
 ## The old game's movie does not serve
 

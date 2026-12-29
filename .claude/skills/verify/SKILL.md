@@ -121,7 +121,7 @@ between passes (a `static var`, an autoload field) before CI does.
 the old flags and turn them into words of the page's
 address. `shot` and `burst` open no window: a headless Chrome plays the page (it needs Chrome and Node) and is stepped
 from outside, so a picture is of an exact step, counted from when she can walk, and the same words give the same
-picture on any machine. `--walk` holds the page's keys, so a
+picture however busy or slow the machine is. `--walk` holds the page's keys, so a
 bearing is one of eight, and `--press pause 2` or `--press key:r 3.5` presses one. `--force` stages an event and `--start-escape [word]` opens the escape, as on
 the old game. A flag the new page does not act on yet (`--spawn`, `--follow`, `--flee`,
 `--ending` among them) is refused by name.
