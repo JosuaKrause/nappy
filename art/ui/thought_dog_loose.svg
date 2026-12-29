@@ -1,13 +1,10 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. A loose dog that barks: the dog of thought_dog.svg without the leash.
+<!-- A street sign of a thought bubble, red rim: danger, keep away. A loose dog that barks, after the US sign RS-017.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M17 34.8 H27 L29.2 27.8 L36.2 32.4 L35 35.6 H31 V41 H17 Z" fill="#1b1920"/>
-  <path d="M18.8 36.4 L17.2 33.4" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18.8 38 V44.8" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M20.8 39.6 L24 44.8" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M29.2 38 V44.8" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M38.6 30.4 L40 29.7" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M38.4 36.6 L42.6 37.9" fill="none" stroke="#1b1920" stroke-width="4.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 25.13 39.52 L 30.89 39.52 L 30.89 44.66 C 30.89 45.51 31.58 46.19 32.42 46.19 C 33.26 46.19 33.94 45.51 33.94 44.66 L 33.94 39.52 C 34.40 39.52 34.44 39.21 34.44 38.87 L 34.44 35.03 L 29.63 32.67 L 19.38 32.67 L 18.06 31.92 C 17.64 31.68 17.10 31.83 16.86 32.26 C 16.62 32.68 16.77 33.22 17.19 33.46 L 19.28 34.65 L 19.28 44.66 C 19.28 45.51 19.96 46.19 20.80 46.19 C 21.64 46.19 22.32 45.51 22.32 44.66 L 22.32 40.74 L 25.08 45.41 C 25.51 46.13 26.45 46.36 27.17 45.93 C 27.89 45.50 28.13 44.57 27.70 43.84 L 25.13 39.52 Z" fill="#1b1920" fill-rule="evenodd"/>
+  <path d="M 30.10 31.62 L 34.43 33.69 L 34.43 32.87 L 37.97 32.87 L 39.26 30.08 L 30.10 25.72 L 30.10 31.62 Z" fill="#1b1920" fill-rule="evenodd"/>
+  <path d="M40.17 33.37 L43.32 34.72" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38.59 36.07 L40.62 38.55" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

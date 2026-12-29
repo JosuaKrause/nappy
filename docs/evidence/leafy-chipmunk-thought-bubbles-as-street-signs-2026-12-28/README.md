@@ -75,22 +75,43 @@ on the sidewalk, who raises no thought in either game yet. The bicycle stands al
 the fork and the frame drawn to the hubs, as on the sign, each wheel blurs into one gray lump. The frame has no upper tube, since at
 the set's line width it closes the frame when small.
 
-**The sign at the screen's edge, asked for:** "You can use 101 stvo for the warning exclamation mark for incoming objects" and "Not in
-a thought bubble but at the screen edge" (inbox #3062). Zeichen 101 of the table is the triangle with the exclamation mark; "Zeichen
-101 - Gefahrstelle, StVO 1970.svg" at Wikimedia Commons is marked public domain and is not in the repository. Taken over: the mark's
-tapered bar over a round dot. The rim, the colors and the size are the set's, so the sign is as large as one in a bubble. It stands
-on the street and in no cloud, so it has a white edge round its rim, `OUTLINE` wide, as real signs do, which sets the red off
-from the dark road. The pointer is the head of the set's arrow in red, since a blue one would say to go there. The meters stand on a plate
-under the sign, as the plates under real signs have them. What the player wants of the thing's picture is not said, so there are two:
-A, `edge-a-*.webp`, the sign alone with pointer and meters; B, `edge-b-*.webp`, the same with the game's own picture of the thing
-on a plate beside it, turned the way it comes.
+**The warning at the screen's edge, asked for:** "You can use 101 stvo for the warning exclamation mark for incoming objects", "Not in
+a thought bubble but at the screen edge", and of the red-rimmed one shown first: "The off screen warning sign. Can you show two
+variations. Yellow warning exclamation mark (either with lines only or solid yellow with black exclamation) and the version that is
+currently in game. Showing what is coming should also be a pictogram and not the in-game graphic" (inbox #3062). So there are three,
+each with the pictogram of what comes, turned the way it comes:
 
-Each is laid at the place the game's badge has today (`game/crates/screens/src/badges.rs`), over stills of the new game: a phone of
-844 by 390 CSS px held across, and the same phone held upright, where the game lies on its side as it does today. A fire truck comes
-down the road and a robber along the sidewalk. `edge-?-alone.webp` is the sign alone on the two plain grounds. Blurred, the sign and its
-pointer read in both; in B the robber is still a man who runs, and the fire truck an orange vehicle. The meters are lost, as any number is.
+- **A1**, `edge-a1-*.webp`: the sign in yellow lines, open inside, with a dark edge along every line, without which yellow is lost on
+  the light sidewalk.
+- **A2**, `edge-a2-*.webp`: the same sign solid yellow with a black mark and a black line inside its edge, as US warning signs have one.
+- **B**, `edge-b-*.webp`: the badge as `game/crates/screens/src/badges.rs` draws it today, by its own numbers: the dark round, its
+  colored ring and pointer, the meters. The pictogram takes the place of the thing's picture, as large as that is, and is white, since
+  black is lost on the dark round.
 
-**How the edge was made:** the stills are the page of e36bad75bbb233b2313ea7c19cd0311c62b2fb23, seed 4242, day 3, she walks south for 1.2 s and east for 1.5 s
+In A1 and A2 the sign is as large as a red one in a bubble, 60 by 55 px of the world with its edge, where the badge is a round of 25,
+and the pictogram stands beside it on a white plate. **Today the badge is amber where the thing costs her and dark red where it ends
+the day. B keeps that; in A the sign is yellow for both, and the pointer and the plate of the meters carry the two colors.** The fire
+truck costs her (`fire_truck` in `game/crates/rows/src/catalogue_rows.rs`) and is amber, the robber ends the day and is dark red.
+
+Each is laid at the place the badge has today, over stills of the new game: a phone of 844 by 390 CSS px held across, and the same phone
+held upright, where the game lies on its side as it does today. A fire truck comes down the road and a robber along the sidewalk.
+`edge-??-alone.webp` and `edge-b-alone.webp` are the warnings alone on the two plain grounds. Blurred, A2 reads best: a solid yellow
+triangle with its mark on either ground, where the inside of A1 runs together on the light one. The man who runs is one in all three; the
+fire truck is a long vehicle in A and a white bar in B. The meters are lost, as any number is.
+
+**What else the game warns of at the edge.** Every row that is warned of before it is there (`EventDef::announces_its_coming` and a
+warning that runs first; `docs/EVENTS.md`, "What telegraphs") would need its pictogram. None of these is drawn:
+
+| What comes | Its badge today | A sign that may have it |
+|---|---|---|
+| The cyclist on the sidewalk, and the pelican it now and then is | dark red | Zeichen 138-10, a bicycle |
+| The dog that charges her | dark red | US sign RS-017, a dog |
+| The guard of the van, the policeman, the guardsman and the masked man, who each run after her | dark red | the runner of the robber's; what tells the four apart is open |
+| The army's trucks | amber | US sign W11-10, a truck |
+| The unmarked van | amber | the same, or the German Sinnbild for a car |
+| The explosion on the last day | amber | none looked up |
+
+**How the edge was made:** the stills are the page built on edfaed11f3cad699978c1f80d98c20b3b8968dd6 (with changes to its code for taking pictures alone), seed 4242, day 3, she walks south for 1.2 s and east for 1.5 s
 (`game/crates/the-game/page/look.mjs --size 844x390 --ratio 3 --touch --bare --game-time`, and `--size 390x844`).
 `tools/svg-preview.sh --out RAW --scale 1.625 --png art/ui/edge_*.svg` paints the pieces, `edge.py RAW ACROSS UPRIGHT` lays them on,
 and `tools/glance_sheet.py` lays out what it writes into `RAW/alone`.

@@ -1,6 +1,6 @@
-<!-- A street sign of a thought bubble, blue: good, this is the place. Home: a house with its door.
+<!-- A street sign of a thought bubble, blue: good, this is the place. Home: a house with its door, after the US sign RS-015 without its flag.
      Canvas 88x88, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
   <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
-  <path d="M26 6 L47 25 H41 V45 H31 V32 H21 V45 H11 V25 H5 Z" fill="#fbf9f2"/>
+  <path d="M 28.29 7.47 L 26.02 6.00 L 6.00 18.92 L 10.69 18.92 L 10.69 34.53 L 22.06 34.53 L 22.06 22.13 L 29.95 22.13 L 29.95 34.26 L 41.32 34.26 L 41.32 18.92 L 46.00 18.92 Z" fill="#fbf9f2" fill-rule="evenodd"/>
 </svg>

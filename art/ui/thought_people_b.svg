@@ -1,10 +1,9 @@
-<!-- A street sign of a thought bubble, red rim: danger, keep away. People who are loud, a version to choose from: the head fills the space between the ear defenders.
+<!-- A street sign of a thought bubble, red rim: danger, keep away. People who are loud: a head with ear defenders on, after the sign ISO 7010 M003, a version to choose from: the face is a line, as in the file.
      Canvas 110x99, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="110" height="99" viewBox="0 0 60 54" shape-rendering="geometricPrecision">
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#d2232a" stroke="#d2232a" stroke-width="10.47" stroke-linejoin="round"/>
   <path d="M30 7 L53.8 48 L6.2 48 Z" fill="#fbf9f2"/>
-  <path d="M23.2 34.6 A6.8 6.8 0 0 1 36.8 34.6 C36.8 41 33.6 45.6 30 45.6 C26.4 45.6 23.2 41 23.2 34.6 Z" fill="#1b1920"/>
-  <rect x="15.8" y="33.4" width="6" height="12" rx="2.8" fill="#1b1920"/>
-  <rect x="38.2" y="33.4" width="6" height="12" rx="2.8" fill="#1b1920"/>
-  <path d="M18.8 34.4 A11.2 11.2 0 0 1 41.2 34.4" fill="none" stroke="#1b1920" stroke-width="3.27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 37.94 33.96 C 38.10 33.04 38.21 32.26 38.21 31.80 C 38.21 31.58 37.97 31.14 37.97 31.14 L 37.97 28.54 L 39.52 28.54 L 39.52 30.81 C 41.74 31.60 42.53 32.88 42.15 34.76 L 41.37 38.52 C 41.06 40.03 39.89 40.81 38.16 40.81 L 36.41 40.81 C 36.52 40.42 36.89 38.93 37.26 37.25 L 36.92 37.14 C 36.30 36.94 36.29 36.38 36.38 35.96 L 36.63 34.76 C 36.72 34.37 36.96 33.81 37.60 33.91 Z M 22.74 37.25 C 23.11 38.92 23.48 40.39 23.58 40.76 L 23.59 40.81 L 21.84 40.81 C 20.11 40.81 18.94 40.03 18.63 38.52 L 17.85 34.76 C 17.47 32.88 18.26 31.60 20.48 30.81 L 20.48 28.54 L 22.03 28.54 L 22.03 31.14 C 22.03 31.14 21.79 31.58 21.79 31.80 C 21.79 32.26 21.89 33.05 22.06 33.96 L 22.40 33.91 C 23.04 33.82 23.28 34.37 23.37 34.76 L 23.62 35.96 C 23.71 36.38 23.70 36.94 23.07 37.14 Z" fill="#1b1920" fill-rule="evenodd"/>
+  <path d="M 21.79 31.80 C 21.79 27.42 25.46 23.87 30.00 23.87 C 34.54 23.87 38.21 27.42 38.21 31.80 C 38.21 33.55 36.64 39.97 36.41 40.81 C 35.49 44.04 33.52 46.36 30.00 46.36 C 26.49 46.36 24.48 44.02 23.58 40.76 C 23.35 39.93 21.79 33.55 21.79 31.80" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 21.25 30.77 C 21.22 25.38 23.94 22.24 28.70 22.24 L 30.00 22.24 L 31.30 22.24 C 36.07 22.24 38.78 25.38 38.75 30.77" fill="none" stroke="#1b1920" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -1,7 +1,7 @@
-<!-- A street sign of a thought bubble. Blue: turn round, this is the way back. Drawn with its head pointing left, laid in quarter turns.
+<!-- A street sign of a thought bubble. Blue: turn round, this is the way back, after the US sign R3-4. Drawn with its head pointing left, laid in quarter turns.
      Canvas 72x72, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
   <circle cx="21" cy="21" r="20" fill="#1d5fb4"/>
-  <path d="M20 11.6 H25.4 A7.7 7.7 0 0 1 25.4 27 H18" fill="none" stroke="#fbf9f2" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M5.6 27 L18.6 17.4 V36.6 Z" fill="#fbf9f2"/>
+  <path d="M 18.93 21.00 L 17.34 26.07 L 18.93 31.17 C 19.27 32.01 18.28 32.80 17.53 32.27 L 8.50 26.06 L 17.53 19.88 C 18.28 19.35 19.27 20.14 18.93 21.00 Z" fill="#fbf9f2" fill-rule="evenodd"/>
+  <path d="M 8.50 9.56 L 8.50 14.28 L 24.06 14.28 C 26.67 14.28 28.78 16.39 28.78 18.99 C 28.78 21.59 26.67 23.71 24.06 23.71 L 17.34 23.71 L 17.34 28.43 L 24.06 28.43 C 29.28 28.43 33.50 24.20 33.50 18.99 C 33.50 13.78 29.28 9.56 24.06 9.56 Z" fill="#fbf9f2" fill-rule="evenodd"/>
 </svg>

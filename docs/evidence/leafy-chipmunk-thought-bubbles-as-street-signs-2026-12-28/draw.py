@@ -2,28 +2,35 @@
 screen's edge for what is coming, art/ui/edge_*.svg.
 
 Run at the repository's root: `python3 <this folder>/draw.py`. One file so that every rim, stroke and head has one
-measure. The signs are what is drawn; `compose.py` beside it puts them into the bubbles,
-and `edge.py` the edge's onto a picture of the game.
+measure. A symbol that an official sign has is that sign's own outline, out of `symbols.py`, which `take_over.py` writes; the
+README says sign by sign which, and what was changed. The signs are what is drawn; `compose.py` beside it puts them into the
+bubbles, and `edge.py` the edge's onto a picture of the game.
 """
 import re
-from math import cos, radians, sin
+from math import cos, hypot, radians, sin
 from pathlib import Path
+
+from symbols import SYMBOLS
 
 UI = Path("art/ui")
 # The colors, one meaning each: danger, keep away; an action or a good place; a place of interest; figures and outlines;
 # the ground inside a sign, a figure on a colored ground, and the cloud.
 RED, BLUE, BROWN, INK, WHITE = "#d2232a", "#1d5fb4", "#7a4712", "#1b1920", "#fbf9f2"
+# At the screen's edge alone: the yellow of a US warning sign, and the two colors the game's badge has today, for what costs
+# her and for what ends the day.
+YELLOW, COSTS, ENDS = "#fcd116", "#e8b64a", "#8f2f38"
 # The widths of lines, in px of the world, so that they are the same in every sign whatever its own units are. A new sign
 # takes its lines from here.
 RIM = 4.8  # the red rim
 OUTLINE = 2.2  # the cloud's outline, and a colored sign's white border
-THIN = 3  # an arm, a band, a stem; nothing is thinner, since it is lost when small
+THIN = 3  # an arm, a band, a stem
+EDGE = 1.2  # the dark line round what stands on the street at the screen's edge
+FINE = 2  # a detail inside a sign: a leash, a sound stroke, a bicycle's frame; a thinner line grays when small (`measure.py`)
 LINE = 3.7  # a leg, and every sound stroke
 BODY = 4.6  # a trunk, a door's frame, the question mark
-ARROW = 5.4  # the shaft of either arrow
 # The two arcs of sound round a loudspeaker's mouth: how far out each stands, in px of the world, and how far it reaches to
-# either side of straight ahead, in degrees. They are LINE wide, as every sound stroke is.
-ARCS, ARC_REACH = (7, 13.7), 37
+# either side of straight ahead, in degrees. They are FINE.
+ARCS, ARC_REACH = (7.5, 13.5), 37
 
 
 def write(name, size, box, about, body):
@@ -56,39 +63,64 @@ def box(x, y, width, height, r, color=INK):
     return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{r}" fill="{color}"/>'
 
 
-def sound(*lines):
+def sound(*lines, width=LINE):
     """Straight strokes: somebody or something shouts or barks, a clear source. Arcs say general noise."""
-    return [stroke(line, LINE) for line in lines]
+    return [stroke(line, width) for line in lines]
 
 
 def arcs(x, y):
     """The arcs of sound in a triangle, round (x, y)."""
     out = [(r * 60 / 55, r * 60 / 55 * cos(radians(ARC_REACH)), r * 60 / 55 * sin(radians(ARC_REACH))) for r in ARCS]
-    return [stroke(f"M{x + a:.2f} {y - b:.2f} A{r:.2f} {r:.2f} 0 0 1 {x + a:.2f} {y + b:.2f}") for r, a, b in out]
+    return [stroke(f"M{x + a:.2f} {y - b:.2f} A{r:.2f} {r:.2f} 0 0 1 {x + a:.2f} {y + b:.2f}", FINE) for r, a, b in out]
 
 
 def arcs_over(x, y):
-    """The same two arcs, open upward, over (x, y). The outer one reaches less far, since the triangle narrows there."""
-    out = [(r * 60 / 55, radians(reach)) for r, reach in zip(ARCS, (ARC_REACH, 25), strict=True)]
-    return [stroke(f"M{x - r * sin(a):.2f} {y - r * cos(a):.2f} A{r:.2f} {r:.2f} 0 0 1 {x + r * sin(a):.2f} {y - r * cos(a):.2f}") for r, a in out]
+    """Two arcs, open upward, over (x, y). They stand nearer to each other and the outer one reaches less far, since the
+    triangle narrows there."""
+    out = [(r * 60 / 55, radians(reach)) for r, reach in zip((7, 12.5), (42, 27), strict=True)]
+    return [stroke(f"M{x - r * sin(a):.2f} {y - r * cos(a):.2f} A{r:.2f} {r:.2f} 0 0 1 {x + r * sin(a):.2f} {y - r * cos(a):.2f}", FINE) for r, a in out]
 
 
-def dog(*leash):
-    return [shape("M17 34.8 H27 L29.2 27.8 L36.2 32.4 L35 35.6 H31 V41 H17 Z"), stroke("M18.8 36.4 L17.2 33.4", THIN),
-            stroke("M18.8 38 V44.8", THIN), stroke("M20.8 39.6 L24 44.8", THIN), stroke("M29.2 38 V44.8", THIN), *leash,
-            *sound("M38.6 30.4 L40 29.7", "M38.4 36.6 L42.6 37.9")]
+def outline(name, k, x, y, color=INK, flip=False, turn=False, grow=0.0, shapes=None, more=()):
+    """An official sign's own outline (`symbols.py`), `k` times as large, its corner at (x, y). `flip` mirrors it, `turn` lays
+    it over, up to the left and left up; `grow` widens every line of it by so many px of the world; `shapes` picks some,
+    and `more` are paths of our own in the outline's units."""
+    _, width, height, paths = SYMBOLS[name]
+
+    def put(a, b):
+        if turn:
+            a, b, wide = height - b, width - a, height
+        else:
+            wide = width
+        return f"{x + (wide - a if flip else a) * k:.2f} {y + b * k:.2f}"
+
+    out = []
+    for i, path in enumerate([*paths, *more]):
+        if shapes is None or i in shapes or i >= len(paths):
+            d = re.sub(r"(-?[\d.]+(?:e-\d+)?) (-?[\d.]+(?:e-\d+)?)", lambda at: put(float(at[1]), float(at[2])), path)
+            line = f' stroke="{color}" stroke-width="{grow}px" stroke-linejoin="round"' if grow else ""
+            out.append(f'<path d="{d}" fill="{color}" fill-rule="evenodd"{line}/>')
+    return out
 
 
-def dog_larger(*leash):
-    """Version B: as large as its two strokes let it be, on legs as wide as any leg of the set."""
-    return [shape("M16 33 H27 L29.6 25.8 L37.6 30.8 L36.2 34.8 H32.4 V39.6 H16 Z"), stroke("M18.4 35 V31.4", THIN), stroke("M17.9 38 V44.6"),
-            stroke("M20.4 38.4 L25 44.6"), stroke("M30.5 38 V44.6"), *leash, *sound("M40.2 32.8 L42 33.3", "M39.4 38.2 L44 40.2")]
-
-
-def dog_silent(*leash):
-    """Version C: as large as the triangle lets it be, without strokes."""
-    return [shape("M15.8 34 H28.4 L31.6 24.4 L42 30.6 L40.2 35.6 H36 V40.4 H15.8 Z"), stroke("M18.2 36 V32.4", THIN), stroke("M17.7 39 V44.6"),
-            stroke("M19.8 39.2 L25.2 44.6"), stroke("M34.1 39 V44.6"), *leash]
+def seat(name, more=(), side=1.5, foot=1.5, flip=False, shapes=None):
+    """How large the outline can stand in the triangle, and where: (k, x, y). It keeps `side` and `foot` px of the world from
+    the red. `more` are further points it brings, in its own units, each with px of the world round it."""
+    _, width, _, paths = SYMBOLS[name]
+    points = [(float(a), float(b), 0.0) for i, path in enumerate(paths) if shapes is None or i in shapes
+              for a, b in re.findall(r"(-?[\d.]+(?:e-\d+)?) (-?[\d.]+(?:e-\d+)?)", path)]
+    points = [(width - a if flip else a, b, c) for a, b, c in points] + list(more)
+    slant = hypot(41, 23.8)
+    # Each side of the white triangle: which way is out, and how far out it lies.
+    sides = [((41 / slant, -23.8 / slant), (53.8 * 41 - 48 * 23.8) / slant, side), ((-41 / slant, -23.8 / slant), (-6.2 * 41 - 48 * 23.8) / slant, side), ((0, 1), 48, foot)]
+    weights = (slant, slant, 2 * 23.8)
+    k = 1.0
+    for _ in range(30):
+        far = [max(a * n[0] + b * n[1] + c * 60 / 55 / k for a, b, c in points) for n, _, _ in sides]
+        k = sum(w * (reach - room * 60 / 55) for w, (_, reach, room) in zip(weights, sides, strict=True)) / sum(w * f for w, f in zip(weights, far, strict=True))
+    y = 48 - foot * 60 / 55 - k * far[2]
+    right, left = (reach - room * 60 / 55 - k * f - n[1] * y for f, (n, reach, room) in zip(far[:2], sides[:2], strict=True))
+    return k, (right / sides[0][0][0] + left / sides[1][0][0]) / 2, y
 
 
 def triangle(name, about, *inner):
@@ -113,18 +145,6 @@ def disc(name, about, *inner, color=BLUE, size=72):
     write(name, (size, size), (42, 42), f"A street sign of a thought bubble. {about}", [dot(21, 21, 20, color), *inner])
 
 
-STRIPES = ("M12 35.5 H17 L12.6 47 H4.6 Z M20.6 35.5 H24.6 L23.4 47 H16 Z "
-           "M27.4 35.5 H31.4 L36 47 H28.6 Z M35 35.5 H40 L47.4 47 H39.4 Z")
-# The noise of the crash: three strokes over its middle.
-OVER = sound("M30 26 L30 19.8", "M24.8 28.8 L23 26", "M35.2 28.8 L37 26")
-CAR = ("M0 10 V6.2 Q0 4.8 1.4 4.6 L3 4.2 L5.4 0.9 Q6 0 7.2 0 H11 Q12.2 0 12.8 0.9 L14.8 4.4 L16 5 "
-       "Q17 5.4 17 6.4 V10 Z")
-
-
-def car(place):
-    return f'<g transform="{place}">{shape(CAR)}{dot(4.2, 10.2, 2.7)}{dot(12.8, 10.2, 2.7)}</g>'
-
-
 def clouds():
     """The bubble's two clouds: round one sign, and round two beside each other."""
     for name, half, about in (("one", 28, "one sign"), ("pair", 48, "two signs, the thing's and the arrow's")):
@@ -147,74 +167,112 @@ def clouds():
 
 
 def edge():
-    """What stands at the screen's edge, on the street itself and in no cloud: so each piece has an edge of its own round it."""
-    around = f'stroke-width="{2 * (RIM + OUTLINE):.1f}px" stroke-linejoin="round"'
-    write("edge_sign", (121, 110), (66, 60), "The sign at the screen's edge, red rim: something is coming. After the symbol of the German sign 101.", [
-        '<g transform="translate(3 3)">', f'<path d="M30 7 L53.8 48 L6.2 48 Z" fill="{WHITE}" stroke="{WHITE}" {around}/>',
-        f'<path d="M30 7 L53.8 48 L6.2 48 Z" fill="{RED}" stroke="{RED}" stroke-width="{2 * RIM}px" stroke-linejoin="round"/>',
-        shape("M30 7 L53.8 48 L6.2 48 Z", WHITE),
-        shape("M25.9 19.9 A4.1 4.1 0 0 1 34.1 19.9 L32.5 34.6 A2.5 2.5 0 0 1 27.5 34.6 Z"), dot(30, 42.2, 3.7), "</g>"])
+    """What stands at the screen's edge, on the street itself and in no cloud: so each piece has an edge of its own round it.
+    Two versions of the yellow sign, the pointer and the plate of the meters in the two colors the game's badge has today, and
+    what is coming, on a plate beside the sign and, white, for the badge's dark round."""
+    inside, size, box_ = "M30 7 L53.8 48 L6.2 48 Z", (121, 110), (66, 60)
+    mark = outline("exclamation mark", *seat("exclamation mark"))
+    # The triangle whose line's outer edge lies as far out as a red rim's.
+    out = RIM / 2 * 60 / 55
+    middle = f"M30 {7 - 2 * out:.2f} L{53.8 + out * 3**0.5:.2f} {48 + out:.2f} L{6.2 - out * 3**0.5:.2f} {48 + out:.2f} Z"
+    around = [stroke(middle, RIM + 2 * EDGE), *outline("exclamation mark", *seat("exclamation mark"), grow=2 * EDGE)]
+    write("edge_sign_lines", size, box_, "The sign at the screen's edge, in lines alone: something is coming. The mark is the German sign 101's.",
+          ['<g transform="translate(3 3)">', *around, stroke(middle, RIM, YELLOW), *[part.replace(INK, YELLOW) for part in mark], "</g>"])
+    write("edge_sign_solid", size, box_, "The sign at the screen's edge, solid yellow: something is coming. The mark is the German sign 101's.",
+          ['<g transform="translate(3 3)">', *[f'<path d="{inside}" fill="{color}" stroke="{color}" stroke-width="{2 * width:.1f}px" stroke-linejoin="round"/>'
+                                               for color, width in ((YELLOW, RIM + OUTLINE), (INK, RIM), (YELLOW, RIM - THIN))], *mark, "</g>"])
     head = "M5 4.4 L18.2 14 L5 23.6 Z"
-    write("edge_pointer", (44, 56), (22, 28), "The pointer beside the sign at the screen's edge: it comes from there. The head of the blue arrow, in red.\n     Drawn pointing right, laid at any turn round the sign.", [
-        f'<path d="{head}" fill="{WHITE}" stroke="{WHITE}" stroke-width="{2 * OUTLINE + 2}px" stroke-linejoin="round"/>',
-        f'<path d="{head}" fill="{RED}" stroke="{RED}" stroke-width="2px" stroke-linejoin="round"/>'])
-    for name, w, h, holds in (("edge_plate_meters", 34, 16, "how far off it is, in letters"), ("edge_plate_picture", 48, 36, "the picture of what is coming")):
-        write(name, (2 * w + 4, 2 * h + 4), (w + 2, h + 2), f"A plate beside the sign at the screen's edge, as real signs have one: it holds {holds}.", [
-            box(1, 1, w, h, 5.9), box(1 + OUTLINE, 1 + OUTLINE, round(w - 2 * OUTLINE, 1), round(h - 2 * OUTLINE, 1), 3.7, WHITE)])
+    for name, color, about in (("costs", COSTS, "costs her"), ("ends", ENDS, "ends the day")):
+        write(f"edge_pointer_{name}", (44, 56), (22, 28), f"The pointer beside the sign at the screen's edge, for what {about}: it comes from there.\n     Drawn pointing right, laid at any turn round the sign.", [
+            f'<path d="{head}" fill="{INK}" stroke="{INK}" stroke-width="{2 * EDGE + 2}px" stroke-linejoin="round"/>',
+            f'<path d="{head}" fill="{color}" stroke="{color}" stroke-width="2px" stroke-linejoin="round"/>'])
+        write(f"edge_meters_{name}", (72, 36), (36, 18), f"The plate under the sign at the screen's edge, for what {about}: it holds how far off it is, in letters.",
+              [box(1, 1, 34, 16, 5.9), box(1 + EDGE, 1 + EDGE, 34 - 2 * EDGE, 16 - 2 * EDGE, 5, color)])
+    for name, symbol, w, h, about in (("fire_truck", "fire truck", 62, 30, "a fire truck, after the US sign W11-8"), ("robber", "runner", 36, 38, "a robber, who runs, after the sign ISO 7010 E002")):
+        _, wide, high, _ = SYMBOLS[symbol]
+        faces_right = symbol == "runner"
+        k = min((w - 8) / wide, (h - 8) / high)
+        write(f"edge_plate_{name}", (2 * w + 4, 2 * h + 4), (w + 2, h + 2), f"What is coming, on a plate beside the sign at the screen's edge: {about}. It faces left.", [
+            box(1, 1, w, h, 5.9), box(1 + OUTLINE, 1 + OUTLINE, round(w - 2 * OUTLINE, 1), round(h - 2 * OUTLINE, 1), 3.7, WHITE),
+            *outline(symbol, k, 1 + (w - wide * k) / 2, 1 + (h - high * k) / 2, flip=faces_right)])
+        # The badge fits what it shows into a square of 17 px of the world, and lies on dark ground.
+        k = 17 / max(wide, high)
+        write(f"edge_{name}", (38, 38), (19, 19), f"What is coming, for the dark round of today's badge: {about}. It faces left.",
+              outline(symbol, k, (19 - wide * k) / 2, (19 - high * k) / 2, WHITE, flip=faces_right))
 
 
 def tutorial():
-    pram = [dot(12.5, 8.6, 3.9), stroke("M12 16.4 L11.6 22", BODY), stroke("M11.2 22.4 L7.6 30.6"), stroke("M12.4 22.4 L16 30.6"),
-            stroke("M13.4 16 L21.6 18.4", THIN), shape("M23 19 H43 Q42.4 27.6 34.6 27.6 H30.6 Q23.6 27.6 23 19 Z M34.6 17 V8 Q42.6 8.6 43 17 Z"),
-            dot(28.4, 30.4, 2.7), dot(38.4, 30.4, 2.7)]
-    square("thought_crossing", "The crosswalk: she pushes the stroller over four stripes that narrow away from the viewer.",
-           *[part.replace(INK, WHITE) for part in pram], shape(STRIPES, WHITE))
+    crossing()
     triangle("thought_shouting", "A person who shouts: head, shoulders and two sound strokes.",
              dot(25, 30.4, 5.4), shape("M12.8 46.6 C13.4 40.8 18.6 38.6 25 38.6 C31.4 38.6 35.6 40.8 36.2 46.6 Z"),
              *sound("M34.2 27.2 L37.6 25", "M35 34.6 L41.6 36.2"))
-    triangle("thought_dog", "A dog on its leash that barks, two sound strokes before it: it stands, from the side, after the symbol\n     of the US sign RS-017.",
-             *dog(stroke("M26.4 35.4 L24.4 21.6", THIN)))
-    triangle("thought_dog_loose", "A loose dog that barks: the dog of thought_dog.svg without the leash.", *dog())
-    for name, drawn, leash, about in (("b", dog_larger, "M26.6 34 L25 20.6", "larger, with its strokes"), ("c", dog_silent, "M28 35 L25.8 19.6", "larger still, with no strokes")):
-        triangle(f"thought_dog_{name}", f"A dog on its leash that barks, a version to choose from: {about}.", *drawn(stroke(leash, THIN)))
-        triangle(f"thought_dog_loose_{name}", f"A loose dog that barks, a version to choose from: {about}.", *drawn())
-    triangle("thought_crash", "A crash that honks: two cars nose to nose, three sound strokes over them.",
-             car("translate(12.6 33.2)"), car("translate(47.4 33.2) scale(-1 1)"),
-             *OVER)
-    square("thought_park", "The park: a tree on its ground.", shape(
-        "M26 5.5 C33 5.5 36.4 10 36 14 C41.4 15.4 43 20 42 24 C41 29.6 36 32 31 31.4 H29.6 V41 H45 V46 H7 V41 H22.4 V31.4 H21 "
-        "C16 32 11 29.6 10 24 C9 20 10.6 15.4 16 14 C15.6 10 19 5.5 26 5.5 Z", WHITE))
-    square("thought_home", "Home: a house with its door.", shape("M26 6 L47 25 H41 V45 H31 V32 H21 V45 H11 V25 H5 Z", WHITE))
-    shaft = ARROW / 2 * 42 / 36
-    disc("thought_go", "Blue: go this way. Drawn pointing right, laid in quarter turns.",
-         shape(f"M5 {21 - shaft} H20 V8.4 L37.4 21 L20 33.6 V{21 + shaft} H5 Z", WHITE))
-    disc("thought_turn", "Blue: turn round, this is the way back. Drawn with its head pointing left, laid in quarter turns.",
-         stroke("M20 11.6 H25.4 A7.7 7.7 0 0 1 25.4 27 H18", ARROW, WHITE), shape("M5.6 27 L18.6 17.4 V36.6 Z", WHITE))
-    disc("thought_shut", "Red: no entry, this street is shut.",
-         f'<rect x="7" y="16" width="28" height="10" rx="1.2" fill="{WHITE}"/>', color=RED, size=88)
+    dogs()
+    k, x, y = seat("crash", side=0.9)
+    # The first six shapes are the cars, the rest their windows.
+    triangle("thought_crash", "A crash that honks: two cars run into each other, after the German plate 1006-31, and three sound strokes over them.",
+             *outline("crash", k, x, y, shapes=range(6), grow=0.5), *outline("crash", k, x, y, WHITE, shapes=range(6, 10), grow=0.2),
+             *sound("M30 32.4 L30 25", "M24.4 33.4 L20.9 28.6", "M35.6 33.4 L39.1 28.6"))
+    # On the plate a truck covers the lower left of the tree's crown: closed with the crown's lower right, mirrored.
+    crown = "M 0.36 42.96 C 3 50 13 51 19.7 48.77 C 17.4 55.71 19.9 59.91 27.44 60.18 C 29.06 66.32 33 67 37 66 L 45 43 Z"
+    square("thought_park", "The park: a tree on its ground, after the German plate 1006-39.",
+           *outline("tree", 0.38, 26 - 0.38 * 37, 5.4, WHITE, more=[crown]), box(7, 43.2, 38, round(FINE / 44 * 52, 2), 0, WHITE))
+    square("thought_home", "Home: a house with its door, after the US sign RS-015 without its flag.", *outline("house", 0.4, 6, 6, WHITE))
+    k = 32 / 100
+    disc("thought_go", "Blue: go this way, after the German sign 211. Drawn pointing right, laid in quarter turns.",
+         *outline("arrow", k, 21 - 50 * k, 21 - SYMBOLS["arrow"][2] * k / 2, WHITE))
+    k = 25 / 100
+    disc("thought_turn", "Blue: turn round, this is the way back, after the US sign R3-4. Drawn with its head pointing left, laid in quarter turns.",
+         *outline("turn", k, 21 - 50 * k, 21 - SYMBOLS["turn"][1] * k / 2, WHITE, turn=True))
+    # The bar as the file has it: 520 of the red round's 580 across, and 90 high.
+    disc("thought_shut", "Red: no entry, this street is shut, after the German sign 267.", box(3.07, 17.9, 35.86, 6.2, 0, WHITE), color=RED, size=88)
+
+
+def crossing():
+    """She pushes the stroller over the stripes. The file cuts two of its five stripes for the walker's feet; here they are
+    whole, on the lines the file has: 63.05 from one to the next at the top and 85.2 at the foot."""
+    stripes = []
+    k, left, top = 43 / 391.8, 4.5, 37.4
+    for i in range(5):
+        a, b = 155.5 + 63.05 * i - 104.6, 85.2 * i
+        corners = ((a, 0), (a + 37.8, 0), (b + 51.1, 85.2), (b, 85.2))
+        stripes.append("M" + " L".join(f"{left + u * k:.2f} {top + v * k:.2f}" for u, v in corners) + " Z")
+    k = 30.6 / 100
+    pram = 0.64 * k * 100 / SYMBOLS["stroller"][2]
+    square("thought_crossing", "The crosswalk: she pushes the stroller over five stripes that narrow away from the viewer. She is the walker of the\n     US sign W11-2, the stroller is RS-111's and the stripes are those of the German sign 350-10.",
+           *outline("walker, one arm forward", k, 5.5, 4.6, WHITE, flip=True),
+           *outline("stroller", pram, 19.5, 4.6 + 30.6 - pram * SYMBOLS["stroller"][2], WHITE, flip=True), shape(" ".join(stripes), WHITE))
+
+
+def dogs():
+    """The dog of the US sign RS-017. It barks, so two strokes stand before its mouth, and its leash stands steeper."""
+    bark = [((104, 34), (118, 40)), ((97, 46), (106, 57))]
+    leash = ((56.5, 27), (42, -48))
+    for name, lines, about in (("thought_dog", [*bark, leash], "A dog on its leash that barks"), ("thought_dog_loose", bark, "A loose dog that barks")):
+        k, x, y = seat("dog", [(*end, FINE / 2) for line in lines for end in line], side=1.2)
+        drawn = [stroke("M" + " L".join(f"{x + a * k:.2f} {y + b * k:.2f}" for a, b in line), FINE) for line in lines]
+        triangle(name, f"{about}, after the US sign RS-017.", *outline("dog", k, x, y), *drawn)
+
+
+def people():
+    """The head with ear defenders of the sign ISO 7010 M003. The file draws the face and the band as lines: the face is filled
+    here, with a gap to the ear defenders, or stays a line in the version with the letter."""
+    k, x, y = seat("head with ear defenders")
+    face, cups, band = (outline("head with ear defenders", k, x, y, shapes=[i])[0] for i in range(3))
+    lined = [re.search(r' d="([^"]*?) Z"', part)[1] for part in (face, band)]
+    about = "People who are loud: a head with ear defenders on, after the sign ISO 7010 M003"
+    triangle("thought_people", f"{about}.", cups, face.replace("/>", f' stroke="{WHITE}" stroke-width="{2 * EDGE}px"/>'), stroke(lined[1], FINE))
+    triangle("thought_people_b", f"{about}, a version to choose from: the face is a line, as in the file.", cups, stroke(lined[0], FINE), stroke(lined[1], FINE))
 
 
 def later_days():
-    triangle("thought_people", "People who are loud: a head with thick ear defenders on.",
-             dot(30, 38.4, 5.4), box(17.2, 33, 6, 12, 2.8), box(36.8, 33, 6, 12, 2.8),
-             stroke("M20.2 34.4 A9.8 9.8 0 0 1 39.8 34.4", THIN))
-    triangle("thought_people_b", "People who are loud, a version to choose from: the head fills the space between the ear defenders.",
-             shape("M23.2 34.6 A6.8 6.8 0 0 1 36.8 34.6 C36.8 41 33.6 45.6 30 45.6 C26.4 45.6 23.2 41 23.2 34.6 Z"),
-             box(15.8, 33.4, 6, 12, 2.8), box(38.2, 33.4, 6, 12, 2.8), stroke("M18.8 34.4 A11.2 11.2 0 0 1 41.2 34.4", THIN))
-    triangle("thought_kids", "Children who are loud: a big one and a small one run, after the symbol of the German sign 136-20.",
-             dot(26, 22.8, 3.6), stroke("M25.2 29.8 L24.6 34.8", BODY), stroke("M26 29.2 L31.4 32", THIN), stroke("M24 29.2 L19.4 30.6 L17.8 33.8", THIN),
-             stroke("M23.8 36 L20.4 40.8 L15.6 42.8"), stroke("M25.6 36 L27.4 44.6"),
-             dot(38.4, 31.2, 3.1), stroke("M38.2 37.2 L37.8 39.8", LINE), stroke("M39 37 L42.4 40", THIN), stroke("M37.4 36.8 L34 37.8", THIN),
-             stroke("M37 41.2 L34.6 43.8 L32.2 44.2", THIN), stroke("M38.8 41.2 L39.4 45", THIN))
-    triangle("thought_bicycle", "A bicycle on the sidewalk: nobody on it, after the symbol of the German sign 138-10. The wheels are left empty\n     and the frame has no upper tube, so that it stays open when small.",
-             ring(19.8, 39.8, 5.4), ring(40.2, 39.8, 5.4), stroke("M21.4 33.8 L24.2 24.8 H28.6", THIN), stroke("M23 30 L30 39.6 L36.2 25.4", THIN),
-             stroke("M33.2 25 H37.6", THIN))
-    triangle("thought_van", "A van that is loud: from the side, two arcs of sound over its roof. After the German symbols of vehicles: a body in one piece,\n     its window cut out, and the wheels set off from it.",
-             shape("M15.4 43.2 V36.4 Q15.4 34.6 17.2 34.6 H37.4 Q38.6 34.6 39.2 35.6 L41.4 39 L43.4 39.6 Q44.8 40 44.8 41.2 V43.2 Z"),
-             shape("M33.8 36.9 H37.2 L39 39.2 H33.8 Z", WHITE), *[dot(x, 43.4, r, color) for x in (21.2, 38) for r, color in ((4.2, WHITE), (3.4, INK))],
-             *arcs_over(30, 36.6))
+    people()
+    triangle("thought_kids", "Children who are loud: a big one and a small one run, after the German sign 136-20.", *outline("children", *seat("children")))
+    triangle("thought_bicycle", "A bicycle on the sidewalk: nobody on it, after the German sign 138-10.", *outline("bicycle", *seat("bicycle"), grow=0.8))
+    k = 0.3
+    x, y = 30 - 50 * k, 46.4 - SYMBOLS["truck"][2] * k
+    triangle("thought_van", "A van that is loud: after the US sign W11-10, two arcs of sound over its roof.", *outline("truck", k, x, y), *arcs_over(30, y + 4))
     triangle("thought_loud", "A machine that is loud: a loudspeaker and two arcs of sound.",
-             shape("M15.8 32.8 H19.6 L25.4 26.2 V45 L19.6 38.4 H15.8 Z"), *arcs(24.2, 35.6))
+             shape("M14.6 32.2 H19 L25.7 24.6 V46.2 L19 38.6 H14.6 Z"), *arcs(24.3, 35.4))
     triangle("thought_music", "Music that is loud: two notes on one beam.",
              shape("M23 23 L36.6 19.6 V26 L23 29.4 Z"), stroke("M24.6 26 V42", THIN), stroke("M35 23 V39", THIN),
              '<ellipse cx="21.2" cy="42.6" rx="5.2" ry="4" transform="rotate(-18 21.2 42.6)" fill="' + INK + '"/>',
@@ -223,12 +281,12 @@ def later_days():
              shape("M12.4 42.6 L21.6 37.6 L19.6 26.2 Q28 28.2 31 35.2 L36 23.6 Q41.6 29.2 38.6 36.6 Q40.4 34.4 42.6 35.2 L45.6 37.8 L42 38.8 Q38.6 45.8 30 45.6 Q22.6 45.2 19.6 42.6 Z"))
     brown("thought_chalk_mark", "The chalk mark: the paper boat it is drawn as.",
           shape("M9.4 30.4 H19.6 L26 12 L32.4 30.4 H42.6 L36.4 41 H15.6 Z", WHITE))
-    disc("thought_look", "Blue: what is this, go and look.",
-         stroke("M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25", BODY, WHITE), dot(21, 33, 3.2, WHITE))
-    square("thought_door", "A door she may walk through: one who walks, in an open doorway, after the German symbol of a walker.",
-           stroke("M9 44.6 V8.6 H43 V44.6", BODY, WHITE), dot(26, 17.4, 3.9, WHITE), stroke("M26 25 V30.4", BODY, WHITE),
-           stroke("M25.4 31 L20.4 42", LINE, WHITE), stroke("M26.6 31 L31.6 42", LINE, WHITE),
-           stroke("M24.4 24.4 L20.2 31", THIN, WHITE), stroke("M27.6 24.4 L31.6 29.6", THIN, WHITE))
+    k = 27 / 100
+    disc("thought_look", "Blue: what is this, go and look. The question mark of the AIGA and US Department of Transportation's symbol signs.",
+         *outline("question mark", k, 21 - SYMBOLS["question mark"][1] * k / 2, 21 - 50 * k, WHITE))
+    k = 32 / 100
+    square("thought_door", "A door she may walk through: one who walks, in an open doorway, after the German sign 133-10.",
+           stroke("M9 44.6 V8.6 H43 V44.6", BODY, WHITE), *outline("walker", k, 26 - SYMBOLS["walker"][1] * k / 2, 13.4, WHITE))
 
 
 if __name__ == "__main__":

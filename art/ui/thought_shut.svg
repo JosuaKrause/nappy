@@ -1,6 +1,6 @@
-<!-- A street sign of a thought bubble. Red: no entry, this street is shut.
+<!-- A street sign of a thought bubble. Red: no entry, this street is shut, after the German sign 267.
      Canvas 88x88, laid at half that in the world. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 42 42" shape-rendering="geometricPrecision">
   <circle cx="21" cy="21" r="20" fill="#d2232a"/>
-  <rect x="7" y="16" width="28" height="10" rx="1.2" fill="#fbf9f2"/>
+  <rect x="3.07" y="17.9" width="35.86" height="6.2" rx="0" fill="#fbf9f2"/>
 </svg>
