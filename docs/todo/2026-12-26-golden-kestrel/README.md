@@ -16,5 +16,9 @@ The thought is the cloud over her the first time the baby falls asleep in a run,
 
 **The band `now`** is the filer's proposal, the note being one from playing.
 
+**The house is in the game in Rust, alone**: the blue sign with the house the player approved (`art/ui/thought_home.svg`, "The walk home -- old house is
+better", inbox #3062 in amber-hedgehog), in place of the house symbol of #2892. **What is left is the arrow**, which is the blue round sign beside it that every other way
+has.
+
 **Items.**
 1. [the-house-and-the-arrow.md](the-house-and-the-arrow.md)

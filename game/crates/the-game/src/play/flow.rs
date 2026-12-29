@@ -337,6 +337,13 @@ impl Play {
         })
     }
 
+    /// The ground the picture shows `between` two steps.
+    pub(super) fn shown(&self, between: f64) -> Rect {
+        let looks = self.view(between);
+        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
+        Rect::at(looks.center - half, half * 2.0)
+    }
+
     /// Where the day has just ended: what did it, what the calendar makes of it, and what the evening will say. Nothing of a day
     /// that runs or was settled.
     pub(super) fn settle_the_day(&mut self) {

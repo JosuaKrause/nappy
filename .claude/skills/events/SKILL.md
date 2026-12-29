@@ -59,9 +59,10 @@ skipped is **a drawing** (its step 5): a look, an SVG, its pictures and a badge 
 row's own. There is no generic to borrow, and `tests/test_events_catalogue.gd` fails if two rows
 share a picture or two looks share a silhouette.
 
-**A new row's thought is judged under the cues rule** (**cues**, "The thought bubble is a cloud, a picture and
-at most one sign"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
-teaches": the lesson, and how its picture, sign and words teach it. **Every row declares its thought**
+**A new row's thought is judged under the cues rule** (**cues**, "The thought bubble is a cloud, a street sign and at
+most one beside it"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
+teaches": the lesson, and how its signs and words teach it. **A row that raises one names the street sign that shows it**
+(`ThoughtSpec::shown_by()` in the game in Rust), one that exists before a new one is drawn. **Every row declares its thought**
 (`row.thought(...)`, and `EventDef.validate()` refuses a row that does not): `ThoughtSpec.to_avoid()` with the answer true of
 it (`.crossed_for()`), or `none()` for a harmless thing (no thought says that a thing is harmless, inbox #2587 in tiny-pelican), for a figure who is
 neither to avoid nor to point at and for every row that has a warning or a thought of its own; its reason stands in a

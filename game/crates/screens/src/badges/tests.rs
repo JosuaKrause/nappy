@@ -1,5 +1,5 @@
 use super::*;
-use crate::text::tests::{drawn, lines_of, texts_of};
+use crate::text::tests::{drawn, texts_of};
 use base::{CitySizes, StreetLattice};
 use paint::{FakeLetters, FakePictures, Pictures};
 use ports::{EventNow, FakeEvents, SeenGround, WarningId};
@@ -189,8 +189,8 @@ fn a_badge_rides_the_edge_toward_its_thing_in_the_color_of_what_it_costs() {
             chevron,
             Some((Vec2::new(at + 34.0 * 0.95 + 19.0, 360.0), color))
         );
-        let words = texts_of(&shown);
-        assert_eq!(words.last().expect("the distance").0, metres(6400.0));
+        // It says no distance: the warning is over in a second or two (inbox #3062 in amber-hedgehog).
+        assert!(texts_of(&shown).is_empty());
         // The world is turned with the screen on a phone held upright, so the badge stays where it is.
         let upright = ScreenFit {
             is_turned: true,
@@ -255,12 +255,11 @@ fn a_badge_stays_clear_of_the_clock_and_of_the_meters() {
     }
 }
 
-/// It carries the thing's own picture in its disc, fitted with its shape kept, over its ground and under its
-/// distance.
+/// Where what comes has no pictogram it carries the thing's own picture in its disc, fitted with its shape kept.
 #[test]
 fn a_badge_carries_the_picture_of_what_is_coming() {
     let rows = rows();
-    let row = announcing(&rows, false);
+    let row = &rows.by_id("abduction").expect("a van with no pictogram");
     let names = event_pictures::silhouette_of(row.picture(), Force::Police);
     assert!(!names.is_empty());
     let pictures = FakePictures(
@@ -292,7 +291,7 @@ fn a_badge_carries_the_picture_of_what_is_coming() {
     }
 }
 
-/// The soonest to arrive lies on top, and each distance has its dark copy a px down and right under it.
+/// The soonest to arrive lies on top.
 #[test]
 fn the_soonest_badge_lies_on_the_others() {
     let rows = rows();
@@ -302,15 +301,17 @@ fn the_soonest_badge_lies_on_the_others() {
         warned(row, 2, Vec2::new(-3200.0, 0.0), 5.0),
     ]);
     let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
-    let lines = lines_of(&shown);
-    let words: Vec<&str> = lines.iter().map(|line| line.words.as_str()).collect();
-    let (far, soon) = (metres(3200.0), metres(6400.0));
-    assert_eq!(words, [far.as_str(), &far, &soon, &soon]);
-    for pair in lines.chunks(2) {
-        assert_eq!(pair[0].at, pair[1].at + Vec2::new(1.0, 1.0));
-        assert_eq!(pair[0].color, palette::OUTLINE);
-        assert_eq!(pair[1].color, palette::MARK_COSTLY);
-    }
+    let points: Vec<f64> = shown
+        .iter()
+        .filter_map(|one| match &one.what {
+            Shape::Outline(points) if points.len() == 4 => Some(points[0].x()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        points.len() == 2 && points[0] < points[1],
+        "the far one at the left first: {points:?}"
+    );
 }
 
 /// The dark disc is ringed in the color of what it costs.
@@ -351,4 +352,132 @@ fn the_masked_man_on_the_stairs_is_badged_from_his_warning_until_she_sees_him() 
     assert_eq!(up(Some(1), false), 1, "he runs, out of her sight");
     assert_eq!(up(Some(1), false), 1);
     assert_eq!(up(Some(1), true), 0, "she sees him");
+}
+
+/// The pictures of the badge's own, at the size they are drawn at, and what an edge that measured `badges` lays of them:
+/// each with its box and whether it is mirrored.
+fn pictures_laid(edge: &DangerEdge) -> Vec<(String, Rect, bool)> {
+    let pictures = FakePictures(vec![
+        (SIGN.to_owned(), Vec2::new(121.0, 110.0)),
+        (FIRE_TRUCK.to_owned(), Vec2::new(38.0, 38.0)),
+        (ROBBER.to_owned(), Vec2::new(38.0, 38.0)),
+    ]);
+    let letters = FakeLetters(paint::SheetId(0));
+    let paper = Paper {
+        pictures: &pictures,
+        letters: &letters,
+    };
+    let mut list = DrawList::default();
+    edge.draw(camera(), FLAT, &paper, &mut list);
+    let laid = list.drawn().iter().filter_map(|one| match &one.what {
+        Shape::Picture { picture, on, turn } => {
+            Some((pictures.name(*picture).to_owned(), *on, turn.is_mirrored))
+        }
+        _ => None,
+    });
+    laid.collect()
+}
+
+fn sign_of(edge: &DangerEdge) -> Option<Rect> {
+    let laid = pictures_laid(edge).into_iter();
+    let mut signs = laid.filter(|one| one.0 == SIGN);
+    signs.next().map(|one| one.1)
+}
+
+/// The fire truck and the robber are white pictograms, drawn facing left and turned the way they come.
+#[test]
+fn a_fire_truck_and_a_robber_are_shown_by_their_pictograms() {
+    let rows = rows();
+    for (id, name) in [
+        ("fire_truck", FIRE_TRUCK),
+        ("alley_robbery", ROBBER),
+        ("robber_giving_chase", ROBBER),
+    ] {
+        let row = rows.by_id(id).unwrap_or_else(|| panic!("{id}"));
+        for (from, comes_from_the_left) in [(6400.0, false), (-6400.0, true)] {
+            let edge = measured(&[warned(&row, 1, Vec2::new(from, 0.0), 1.0)]);
+            let laid = pictures_laid(&edge);
+            let middle = Vec2::new(if from > 0.0 { 1176.0 } else { 104.0 }, 360.0);
+            let want = (
+                name.to_owned(),
+                Rect::at(middle - Vec2::new(19.0, 19.0), Vec2::new(38.0, 38.0)),
+                comes_from_the_left,
+            );
+            assert_eq!(laid[0], want, "{id}");
+        }
+    }
+}
+
+/// Whatever comes has the yellow sign over its badge with a gap between the two, and under it where it comes from above: there
+/// the pointer is at the top, and so are the clock, the pause button and the meters of a phone.
+#[test]
+fn the_yellow_sign_stands_clear_of_the_badge_the_screens_edge_and_the_top_lines() {
+    let rows = rows();
+    let row = announcing(&rows, false);
+    let disc = 34.0 * 0.72 + 1.0;
+    let mut sides = [0, 0];
+    for degrees in 0..360 {
+        let way = Vec2::from_angle(f64::from(degrees) * std::f64::consts::PI / 180.0);
+        let edge = measured(&[warned(row, 1, way * 9000.0, 1.0)]);
+        let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
+        let ring = shown.iter().find_map(|one| match &one.what {
+            Shape::Line(points, _) if points.len() == 28 => Some(points.clone()),
+            _ => None,
+        });
+        let ring = ring.expect("a ring");
+        let badge = (ring[0] + ring[14]) * 0.5;
+        let sign = sign_of(&edge).expect("a sign");
+        let (above, below) = (badge.y() - sign.end().y(), sign.position.y() - badge.y());
+        let gap = maxf(above, below) - disc;
+        assert!(gap > 3.0 && gap < 8.0, "{degrees}: {gap}");
+        assert!((sign.center().x() - badge.x()).abs() < 1.0);
+        assert!(sign.position.y() >= hud::TOP_ENDS, "{degrees}: {sign:?}");
+        assert!(Rect::at(Vec2::ZERO, screen::DESIGN_SIZE).encloses(sign));
+        sides[usize::from(below > above)] += 1;
+        if way.y() < -0.7 {
+            assert!(below > above, "{degrees}: the pointer is there");
+        }
+    }
+    assert!(sides[0] > 180 && sides[1] > 45, "over and under: {sides:?}");
+}
+
+/// The sign flashes by the seconds of play, half a second on and three tenths off, from the moment a badge goes up; the badge
+/// itself stays. No play passes in a pause, so it stands still there, and once nothing comes any more it begins anew.
+#[test]
+fn the_sign_flashes_and_the_badge_does_not() {
+    let rows = rows();
+    let row = announcing(&rows, true);
+    let coming = [warned(row, 1, Vec2::new(6400.0, 0.0), 1.0)];
+    let mut edge = DangerEdge::default();
+    let view = SeenGround::around(Vec2::ZERO);
+    let mut next = |badges: &[Badge], played: f64| {
+        edge.measure(0.05, Vec2::ZERO, &FakeEvents::default(), badges, &view);
+        edge.flash(played);
+        let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
+        (sign_of(&edge).is_some(), shown)
+    };
+    let (is_on, badge) = next(&coming, 5.0);
+    assert!(is_on, "it shows at once");
+    // 1.7 seconds in twentieths: on to 0.5, off to 0.8, on to 1.3, off to 1.6, on.
+    for twentieth in 1..=34 {
+        let (is_on, shown) = next(&coming, 0.05);
+        let is_near_a_change = [10, 16, 26, 32].contains(&twentieth);
+        let should = matches!(twentieth, 0..=9 | 17..=25 | 33..);
+        assert!(is_near_a_change || is_on == should, "{twentieth}");
+        assert_eq!(shown, badge, "the badge stays as it is");
+    }
+    let (was_on, _) = next(&coming, 0.55);
+    assert!(!was_on, "off at 2.25");
+    for _ in 0..40 {
+        assert_eq!(next(&coming, 0.0).0, was_on, "the game is stopped");
+    }
+    next(&[], 0.05);
+    assert!(next(&coming, 0.05).0, "the next one shows at once");
+}
+
+#[test]
+fn a_picture_of_its_own_no_sheet_has_is_named() {
+    let table = FakePictures(vec![(SIGN.to_owned(), Vec2::ONE)]);
+    let missing: Vec<_> = DangerEdge::missing(&table).collect();
+    assert_eq!(missing, [FIRE_TRUCK, ROBBER]);
 }
