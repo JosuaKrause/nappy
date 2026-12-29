@@ -6,7 +6,6 @@
 # game shows, or the game gets its caller (many are heads the root does not wire yet). This group only shrinks: a
 # line added to it fails, and so does a line whose item the game names now or that is gone. The pull request that does
 # either deletes the line.
-base/build_info.rs RELEASE
 base/color.rs TRANSPARENT
 base/crowd_numbers.rs STANDS_IN_THE_BOX
 base/crowd_numbers.rs hits
@@ -54,7 +53,6 @@ frame-figures/graph.rs classes
 frame-figures/switches.rs stand_ready
 her/mother.rs press_for
 picture-tables/sheets.rs can_paint_faded
-picture-tables/thought.rs thought_picture_of
 ports/answers.rs say_at
 ports/around.rs ResistanceNow
 ports/fingerprint.rs StepWriter

@@ -1,6 +1,8 @@
 # The house and the arrow
 
-**What is built:** in the game in Rust, the cloud of the thought holds a small house, a symbol for home, and beside it an arrow of the way home. The pram with its sleeping mark is not in it. The words stay as they are, and so does the moment: once in a run, the first time the baby falls asleep (the record azure-owl says when it shows and when it does not).
+**What is there:** in the game in Rust the cloud of the thought holds the house's street sign, alone (the record leafy-chipmunk).
+
+**What is built:** beside it, the arrow of the way home, the straight one or the U-turn one, as every other thought shows its way (`ActionSign`, `game/crates/ports`). The pram with its sleeping mark is not in it. The words stay as they are, and so does the moment: once in a run, the first time the baby falls asleep (the record azure-owl says when it shows and when it does not).
 
 **Read as** (the orchestrating session's reading, not the player's words, open to their correction): the arrow points the way home on foot from where she stands.
 

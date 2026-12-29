@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tries the built page of the new game in a headless Chrome as a player meets it, and fails with a sentence that says
-// what the player would see: how much is downloaded before she can walk, the title, a day begun by a key and one begun
+// what the player would see: how much is downloaded before the title and before she can walk, the title, a day begun by a key and one begun
 // by a tap, a walk, a pause and on, no error. GitHub runs it on every build of the page (.github/actions/new-page).
 //
 //   tools/game.sh page
@@ -15,12 +15,19 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { servePage } from './serve.mjs';
+import { everyRunDraws, servePage } from './serve.mjs';
 
-// **The most a player may download before she can walk**, the one place that number is: what a phone waits for. It is
-// what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
-// here, in the pull request that makes it larger, which says by how much and why.
-const MOST_BYTES_UNTIL_SHE_WALKS = 6_600_000;
+// **The most a player may download before the title stands, and before she can walk**, the one place these numbers are:
+// what a phone waits for. The first is what the page came to when the bound was set, 6.23 MB, and about 6 % more; the
+// second holds all that can show up on day 1 as well, for which its opening shot rests at the park. A page that has to
+// be larger raises one here, in the pull request that makes it larger, which says by how much and why.
+const MOST_BYTES_UNTIL_THE_TITLE = 6_600_000;
+const MOST_BYTES_UNTIL_SHE_WALKS = 9_000_000;
+// Every new run draws a city of its own, and what its first picture shows is another in each: the title's bound is held in
+// three of the heaviest cities, the first of them (6.42 MB) the heaviest of 4,001 drawn ones, and in CITY, where all is
+// played.
+const CITY = 4242;
+const HEAVIEST_CITIES = [2095127458, 3629867360, 1418276005];
 
 // How long a wait for a sign may take, and one for a screen that comes or goes to be done, which takes some seconds of
 // the game's own time and many more of the clock's where the machine is busy.
@@ -104,7 +111,8 @@ const shareChanged = (one, other) => {
 
 const profile = await mkdtemp(join(tmpdir(), 'nappy-try-'));
 const chrome = spawn(asked.browser, ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
-  '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // The released page brings a counter's script, which nothing here may reach.
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 
 // Each named step keeps its last picture, for a failure.
 const kept = new Map();
@@ -166,16 +174,18 @@ try {
       await wait(20);
     }
   };
-  // Waits until `probe` answers something, and fails with what the player would see where it does not.
+  // Waits until `probe` answers something, and fails with what the player would see where it does not. A press that begins a
+  // day may wait for the day's pictures: the page says how many are there, and the wait lasts as long as that goes on.
   const until = async (sentence, probe, atMost = WAIT_MS) => {
-    const end = Date.now() + atMost;
+    let end = Date.now() + atMost, last = null;
     for (;;) {
       healthy();
       const now = await says();
-      if (now) throw new Error(`the page says to the player: "${now}"`);
-      const found = await probe();
+      if (now && !/^Loading the pictures/.test(now)) throw new Error(`the page says to the player: "${now}"`);
+      if (now !== last) [last, end] = [now, Date.now() + atMost];
+      const found = now ? null : await probe();
       if (found) return found;
-      if (Date.now() > end) throw new Error(sentence);
+      if (Date.now() > end) throw new Error(now ? `${sentence}: the player waits and reads "${now}"` : sentence);
       await morePictures(1);
     }
   };
@@ -195,6 +205,38 @@ try {
     return decodeURIComponent(address.slice(address.indexOf(',') + 1));
   };
   // The figures name each moment of a day that pictures were drawn in: at_the_title, in_the_morning, while_she_walks.
+  // The two links that save the figures and the log lie over the picture: on the title and in the pause, and nowhere she
+  // walks. The released page has none.
+  const isTheRelease = () => ask('document.getElementById("first-look").hidden && window.nappyFaultName === "nappy-game/fault"');
+  const theLinks = async (are, where) => {
+    const due = are && !(await isTheRelease());
+    await until(due ? `the links to save the figures and the log are not there ${where}` : `the links to save the figures and the log lie over the picture ${where}`,
+      async () => (await ask('["figures", "log"].map((id) => document.getElementById(id).checkVisibility()).join()')) === `${due},${due}`);
+  };
+  // "Save the log" used by `use` hands over the log and is no press on the screen under it: that stays as it was.
+  const useTheLogsLink = async (use, how, before, sentence, name) => {
+    if (await isTheRelease()) return;
+    await ask(`void (window.handed = null, (() => {
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; window.handed = this.download; };
+    })())`);
+    await use();
+    await until(`${how} on "Save the log" hands no file over`, async () => (await ask('window.handed')) === 'nappy-log.txt');
+    const from = await steps();
+    await until(`the game stands frozen: no step of it in ${WAIT_MS / 1000} s`, async () => (await steps()) >= from + APART_STEPS);
+    if (shareChanged(before, await picture(name)) > QUIET) throw new Error(sentence);
+  };
+  const aFingerOnTheLogsLink = async () => {
+    const { x, y } = await ask('(() => { const box = document.getElementById("log").getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()');
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await morePictures(1);
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  // With the keyboard's focus on the link, as after Tab or a click.
+  const enterOnTheLogsLink = async () => {
+    await ask('void document.getElementById("log").focus()');
+    await press('Enter');
+  };
   const hasCome = (sentence, ...moments) => until(sentence, async () => {
     const figures = await saved('figures');
     return moments.some((moment) => figures.includes(`"pictures_apart_ms_${moment}_middle"`));
@@ -228,8 +270,12 @@ try {
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
 
-  // Opens the page and waits until she can walk: as long as the page's sentence goes on changing.
-  const open = async (hasTouch) => {
+  // Opens the page, whose new run draws `city`, and waits until the title stands: as long as the page's sentence goes
+  // on changing.
+  let draws = null;
+  const open = async (hasTouch, city = CITY) => {
+    if (draws) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: draws });
+    ({ identifier: draws } = await send('Page.addScriptToEvaluateOnNewDocument', { source: everyRunDraws(city) }));
     await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
     await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: hasTouch });
     await send('Emulation.setTouchEmulationEnabled', { enabled: hasTouch, maxTouchPoints: 5 });
@@ -271,27 +317,51 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
 
+  // What was asked for before a moment of the start, which the page's figures tell.
+  const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
+  const downloaded = (before) => ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    .filter((one) => one.startTime <= ${Number(before)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
+  const holdTheDownload = async (city, what, before, most, bound) => {
+    const bytes = await downloaded(before);
+    passed(`${inMb(bytes)} downloaded before ${what} in the city ${city}, of at most ${inMb(most)}`);
+    if (!(bytes > 0)) throw new Error(`the download before ${what} could not be measured`);
+    if (bytes > most && !asked['size-may-exceed']) {
+      throw new Error(`a player on a phone waits for ${inMb(bytes)} before ${what} in the city ${city}, more than the ${inMb(most)} it may be (${bound} in game/crates/the-game/page/try.mjs)`);
+    }
+  };
+  const holdTheTitles = async (city) => {
+    const log = await saved('log');
+    // The released page keeps no log, so nothing there names the run's city.
+    if (log.includes('  run seed ') && !log.includes(`  run seed ${city}  `)) throw new Error(`the new run does not walk the city that was drawn, ${city}`);
+    const { reached } = JSON.parse(await saved('figures'));
+    await holdTheDownload(city, 'the title stands', reached.the_first_picture_is_whole_ms, MOST_BYTES_UNTIL_THE_TITLE, 'MOST_BYTES_UNTIL_THE_TITLE');
+  };
+  step = 'the start in another city';
+  for (const city of HEAVIEST_CITIES) {
+    await open(false, city);
+    await holdTheTitles(city);
+  }
+
   step = 'the start';
   await open(false);
-  passed('the page starts and she can walk');
-  const reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms;
-  // What was asked for before the picture from which she can walk; what comes after it nobody waits for.
-  const bytes = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-    .filter((one) => one.startTime <= ${Number(reached)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
-  const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
-  passed(`${inMb(bytes)} downloaded before she can walk, of at most ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)}`);
-  if (!(bytes > 0)) throw new Error('the download before she can walk could not be measured');
-  if (bytes > MOST_BYTES_UNTIL_SHE_WALKS && !asked['size-may-exceed']) {
-    throw new Error(`a player on a phone waits for ${inMb(bytes)} before she can walk, more than the ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)} it may be (MOST_BYTES_UNTIL_SHE_WALKS in game/crates/the-game/page/try.mjs)`);
-  }
+  passed('the page starts and its title stands');
+  // From when on a press starts her walk with no more loading: the pictures of the day come while the title stands.
+  let reached;
+  await until('the pictures of the day do not come while the title stands', async () => {
+    reached = JSON.parse(await saved('figures')).reached;
+    return reached.she_can_walk_ms;
+  });
+  await holdTheTitles(CITY);
+  await holdTheDownload(CITY, 'she can walk', reached.she_can_walk_ms, MOST_BYTES_UNTIL_SHE_WALKS, 'MOST_BYTES_UNTIL_SHE_WALKS');
 
   step = 'the title';
   await hasCome('the title does not come', 'at_the_title');
   await picture('the-title');
+  await theLinks(true, 'on the title');
   passed('the title stands');
 
   step = 'a day begun by a key';
-  await press('Space');
+  await press('Enter');
   await hasCome('a key on the title begins no day: the title stays', 'in_the_morning');
   await settled('the day does not begin: the picture after the title never comes to rest', 'the-morning');
   // The morning shows the city before her door and waits for a press. Only from her door is a walk told: the press
@@ -299,20 +369,25 @@ try {
   await press('Space');
   await hasCome('the morning stays: a key does not bring her to her door', 'while_she_walks');
   const atHerDoor = await settled('the day does not come to her door: the picture never comes to rest', 'the-door');
+  await theLinks(false, 'at her door');
   passed('a key begins the day');
 
   step = 'the walk';
   // Away from her door, and back to it after the pause.
   await walk(atHerDoor, ['ArrowRight', 'ArrowDown'], 'the-walk');
+  await theLinks(false, 'while she walks');
   passed('she walks');
 
   step = 'the pause';
   const walked = await settled('the street does not come to rest after the walk', 'the-walk');
   await press('Escape');
-  await paused(walked);
+  const dimmed = await paused(walked);
+  await theLinks(true, 'in the pause');
   passed('Escape pauses');
+  await useTheLogsLink(enterOnTheLogsLink, 'Enter', dimmed, 'Enter on "Save the log" ends the pause', 'the-pause-by-a-key');
   await press('Escape');
   await goneOn(walked);
+  await theLinks(false, 'after the pause');
   await walk(await settled('the street does not come to rest after the pause', 'after-the-pause'), ['ArrowLeft', 'ArrowUp'], 'after-the-pause');
   passed('and she walks on');
   await readTheLog();
@@ -321,6 +396,8 @@ try {
   await open(true);
   await hasCome('the title does not come on a touchscreen', 'at_the_title');
   const title = await settled('the title does not come to rest on a touchscreen', 'the-title-on-a-phone');
+  await theLinks(true, 'on a touchscreen\'s title');
+  await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', title, 'a tap on "Save the log" leaves the title: it has begun the day', 'the-title-on-a-phone');
   await tap(TITLE_TAP_BUTTON);
   await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
   await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
@@ -333,12 +410,26 @@ try {
   await until('she does not walk: a tap on the street leaves it standing still', async () => shareChanged(door, await picture('the-walk-on-a-phone')) > SCROLLED);
   passed('a tap walks her');
   const there = await settled('the street does not come to rest after the walk by a tap', 'the-walk-on-a-phone');
+  await theLinks(false, 'while she walks by a tap');
   await tap(PAUSE_BUTTON);
-  await paused(there);
+  const stopped = await paused(there);
+  await theLinks(true, 'in a touchscreen\'s pause');
+  await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', stopped, 'a tap on "Save the log" ends the pause', 'the-pause');
   await tap(CONTINUE_BUTTON);
   await goneOn(there);
   passed('a tap pauses and goes on');
   await readTheLog();
+  // A game that has stopped on a fault hands no file over, so no link is left, and after the page's sentence stands where
+  // the log is. The mark that sentence carries then (`data-over`) is written here by hand, in a pause, which has the
+  // links until then.
+  await theLinks(false, 'after the pause by a tap');
+  await tap(PAUSE_BUTTON);
+  await theLinks(true, 'in the next pause');
+  await ask('void (document.getElementById("says").dataset.over = "yes")');
+  await theLinks(false, 'where the game has stopped on a fault');
+  const after = await ask('getComputedStyle(document.getElementById("says"), "::after").content');
+  const due = (await isTheRelease()) ? 'none' : '" The log can be saved on the title after that."';
+  if (after !== due) throw new Error(`where the game has stopped on a fault, after its sentence stands ${after} and not ${due}`);
   healthy();
   failed = false;
   console.log('the page of the new game starts and is played');

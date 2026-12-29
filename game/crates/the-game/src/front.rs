@@ -4,6 +4,7 @@
 use crate::debug_view::DebugView;
 use crate::evening::standing_line;
 use crate::{Made, Play};
+use base::floats::maxf;
 use base::screen::DESIGN_SIZE;
 use base::{Bucket, DrawKind, FrameTiming, NoFrameTiming};
 use controls::Controls;
@@ -34,6 +35,8 @@ pub(crate) struct Front {
     pause: Pause,
     summary: SummaryScreen,
     edge: DangerEdge,
+    /// The seconds of play at the last picture: the badges' sign flashes by them, so that it stands still in a pause.
+    seconds_seen: f64,
     /// The meters of one picture.
     meters: DrawList,
     /// The HUD speaks of the day that begins: said anew for each morning, the same day's after a loss too, so that a lesson
@@ -61,11 +64,17 @@ impl Front {
             pause: Pause::new(false),
             summary: SummaryScreen::default(),
             edge: DangerEdge::default(),
+            seconds_seen: 0.0,
             meters: DrawList::default(),
             has_told_the_day: false,
             owes_the_walks_words: false,
             is_joystick: false,
         }
+    }
+
+    /// The build's version, which stands in a corner of the title.
+    pub fn shows_the_version(&mut self, version: &'static str) {
+        self.title.shows_the_version(version);
     }
 
     /// How she is steered, for the words of the lessons.
@@ -97,6 +106,11 @@ impl Front {
             in_hard_mode: run.in_hard_mode(),
             since_restart,
         });
+    }
+
+    /// Whether the title's box asks for hard mode now.
+    pub fn asks_for_hard_mode(&self) -> bool {
+        self.title.is_checked()
     }
 
     pub fn close_the_title(&mut self) {
@@ -178,9 +192,12 @@ impl Front {
         let her = play.day().her();
         let view = play.day().view();
         let badges = events.manager().warnings().badges();
+        let seconds = play.seconds();
+        let played = seconds - std::mem::replace(&mut self.seconds_seen, seconds);
         let before = timing.enter(Bucket::Cues);
         self.edge
             .measure(delta, her.now().place, events.living(), &badges, &view);
+        self.edge.flash(maxf(played, 0.0));
         timing.leave(before);
         match self.stands() {
             Stands::Title => self.title.step(delta),
@@ -316,20 +333,12 @@ pub(crate) fn lay_the_picture<'a>(
     let rule = play.config().ground_rule().clone();
     over.begin(play.last_drawn().now());
     over.count_as(DrawKind::Other);
-    // Over the world, her meters and the controls, and under every screen: a section's brief stands on it.
-    let black = play.black_of_a_door();
-    if front.stands() != Stands::Nothing {
-        black.iter().for_each(|black| over.add(black.clone()));
-    }
     front.draw(play, (laid.between, laid.share), laid.fit, made, over);
     let list = play.draw(laid.between);
     for drawn in over.drawn() {
         list.add(drawn.clone());
     }
     controls.draw(Some(&her), &rule, laid.share, list);
-    if front.stands() == Stands::Nothing {
-        black.into_iter().for_each(|black| list.add(black));
-    }
     if let Some(debug) = debug {
         debug.count_what_is_drawn(over, list);
         debug.draw(play);

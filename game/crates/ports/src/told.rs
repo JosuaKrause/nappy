@@ -8,6 +8,7 @@
 
 use base::{BabyState, Cell, DayResult, Ending, Vec2};
 use facts::{EventId, WalkPlace};
+use rows::ThingSign;
 
 /// One thing that happened. Each variant says which signal it stands for by its name; where an event is meant, the row
 /// stands beside the number, since the event may be gone when the line is read.
@@ -334,21 +335,36 @@ pub struct Thought {
 /// The bubble as it is drawn while a thought stands. Made by `hints`, drawn by `figures`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ThoughtSeen {
-    /// The pictures laid over each other, back to front: name, place in the bubble, tint.
-    pub layers: Vec<(&'static str, base::Rect, base::Color)>,
-    pub size: Vec2,
-    pub sign: Option<SignSeen>,
+    /// What it is about, and what to do about it: the second never lies on the first.
+    pub thing: ThingSeen,
+    pub action: Option<ActionSign>,
     /// 1 while it stands, less as it fades.
     pub strength: f64,
 }
 
-/// The one sign beside or on the picture.
+/// What a thought is about, as its bubble shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ThingSeen {
+    Sign(ThingSign),
+    /// The thing as the street draws it, for one that has no sign yet: the names of its pictures, back to front, each
+    /// over the whole canvas of `size`.
+    FromTheStreet {
+        layers: &'static [String],
+        size: Vec2,
+    },
+}
+
+/// **What to do about it**, a blue round of its own beside the thing. A way is one of the four screen steps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SignSeen {
-    pub picture: &'static str,
-    pub quarter_turns: u8,
-    pub sits_left: bool,
-    pub is_on_the_picture: bool,
+pub enum ActionSign {
+    /// Walk on that way.
+    GoOn(Cell),
+    /// Turn round: the way back is that way.
+    TurnBack(Cell),
+    /// She comes by the one step and takes the turn to the other, a quarter turn from it.
+    TakeTheTurn { came: Cell, way_on: Cell },
+    /// What is this: go and look.
+    Look,
 }
 
 /// What a screen or a scene asks for once it is done.

@@ -105,7 +105,7 @@ impl Walk {
 }
 
 #[test]
-fn it_is_counted_per_thing_once_a_run_and_shows_its_picture() {
+fn it_is_counted_per_thing_once_a_run_and_is_about_its_row() {
     let mut walk = Walk::with(crossed);
     assert_eq!(walk.watcher.counted_as(), "walk_wide");
     assert!(walk.ask_here());
@@ -113,10 +113,8 @@ fn it_is_counted_per_thing_once_a_run_and_shows_its_picture() {
     assert_eq!(walk.watcher.counted_as(), format!("walk_wide/{}", row.id()));
     assert_eq!(walk.watcher.shows_a_run(), 1);
     assert!(!walk.watcher.every_time());
-    assert_eq!(
-        walk.watcher.subject(),
-        Some(Subject::Thought(row.picture()))
-    );
+    let seen = walk.watcher.seen_row().expect("the thing's own");
+    assert_eq!(seen.id(), row.id());
 }
 
 #[test]

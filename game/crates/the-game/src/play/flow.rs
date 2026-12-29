@@ -78,7 +78,7 @@ impl Play {
             && self.day.her.now().place.distance_to(door) <= AT_HER_DOOR
     }
 
-    fn opens_on_a_shot(&self) -> bool {
+    pub(crate) fn opens_on_a_shot(&self) -> bool {
         self.day.spec.opens_on_a_shot()
             && self.stands_at_her_door()
             && self.day.streets.tutorial().is_some()
@@ -302,6 +302,17 @@ impl Play {
         self.day.flow.pause()
     }
 
+    /// The view of the opening shot rests on the park and starts back to her door in a step of `delta` seconds from now.
+    pub(crate) fn leaves_the_park_in(&self, delta: f64) -> bool {
+        let shot = self.day.flow.shot();
+        shot.is_some_and(|shot| shot.starts_back_in(delta))
+    }
+
+    /// The opening shot runs, whose view a press cuts to her door.
+    pub(crate) fn is_on_the_opening_shot(&self) -> bool {
+        self.day.flow.shot().is_some()
+    }
+
     /// The middle of what the picture shows: her camera's, but for the opening shot.
     pub(super) fn looks_at(&self) -> Vec2 {
         let shot = self.day.flow.shot();
@@ -324,6 +335,13 @@ impl Play {
             },
             zoom: HER_ZOOM,
         })
+    }
+
+    /// The ground the picture shows `between` two steps.
+    pub(super) fn shown(&self, between: f64) -> Rect {
+        let looks = self.view(between);
+        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
+        Rect::at(looks.center - half, half * 2.0)
     }
 
     /// Where the day has just ended: what did it, what the calendar makes of it, and what the evening will say. Nothing of a day
@@ -573,6 +591,7 @@ impl Play {
                 (&self.clock, Opens::OnHerWalk),
             ));
         }
+        self.days_begun += 1;
         self.told.push(Told::DayStarted);
         self.told.append(&mut self.told_at_dawn);
         self.still = None;

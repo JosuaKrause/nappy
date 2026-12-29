@@ -63,7 +63,7 @@ const server = createServer(async (request, answer) => {
   fetched[name] = (fetched[name] ?? 0) + 1;
   if (name === 'never.png' || name === isSilentOn) return;
   if (name === 'index.html' && isNewerHere(request)) {
-    const text = await readFile(join(page, name), 'utf8');
+    const text = newer.isAnotherGames ? '<!DOCTYPE html><title>another game</title>' : await readFile(join(page, name), 'utf8');
     return answer.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(text.replace(`${NAMES}{}`, `${NAMES}{"index.html":"newer"}`));
   }
   // One that answers while the page itself stands still.
@@ -233,7 +233,7 @@ const cases = [
   async function the_old_games_files() {
     await open('old=save.json');
     const nothing = await logged('old save.json');
-    holds('no old game: nothing is read', nothing.includes('old save.json: None'), nothing);
+    holds('no old game: nothing is read', nothing.includes('old save.json: NotThere'), nothing);
     holds('and no database is left behind', (await ask('indexedDB.databases().then((all) => all.length)')) === 0);
     // The database as the old page keeps it, with its folders, and beside the recorded save the release's and a broken one.
     const [store] = oldDatabase.stores;
@@ -242,6 +242,8 @@ const cases = [
     const record = store.files.find((file) => file.fields.contents);
     holds('the recorded save is the candidate\'s, in bytes with a sign', record.key.endsWith('/save-rc.json') && record.fields.contents === 'Int8Array', record);
     const written = [...Object.entries(saves).map(([name, text]) => [name, [...Buffer.from(text)]]), ['broken.json', [0xff, 0xfe, 0x7b]]];
+    // A browser keeps a view with its whole buffer, and the old engine's may begin before the file and end behind it.
+    const inside = '{"day": 9}', around = [...Buffer.from(`##${inside}##`)];
     await ask(`new Promise((done, failed) => {
       const form = ${JSON.stringify(oldDatabase)}, store = form.stores[0];
       const open = indexedDB.open(form.name, form.version); open.onerror = failed;
@@ -251,6 +253,9 @@ const cases = [
         for (const file of store.files.filter((file) => !file.fields.contents)) into.put({ timestamp: new Date(), mode: file.fields.mode }, file.key);
         for (const [name, bytes] of ${JSON.stringify(written)})
           into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(bytes).buffer) }, ${JSON.stringify(folder)} + "/" + name);
+        into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(${JSON.stringify(around)}).buffer, 2, ${inside.length}) }, ${JSON.stringify(folder)} + "/inside.json");
+        // Bytes are all the old game puts there: a record with a text in their place is none of its files.
+        into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: ${JSON.stringify(inside)} }, ${JSON.stringify(folder)} + "/text.json");
         all.oncomplete = () => { open.result.close(); done(); };
       };
     })`);
@@ -260,13 +265,28 @@ const cases = [
         done(JSON.stringify([version, keys.result, values.result.map((value) => [value.timestamp, value.mode, value.contents && [value.contents.constructor.name, ...value.contents]])])); };
     }; })`);
     const before = await everything();
-    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `Some(${JSON.stringify(text)})`]), ['broken.json', 'None'], ['away.json', 'None']]) {
+    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `There(${JSON.stringify(text)})`]), ['inside.json', `There(${JSON.stringify(inside)})`], ['text.json', 'DidNotCome("it is kept as no file is")'], ['broken.json', 'DidNotCome("what it holds is no text")'], ['away.json', 'NotThere']]) {
       await open(`old=${name}`);
       const log = await logged(`old ${name}`);
       holds(`the old game's ${name} is read as it is`, log.includes(`old ${name}: ${text}`), log);
     }
     holds('and the old database is as it was', (await everything()) === before, [before, await everything()]);
-    await ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
+    const away = () => ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
+    await away();
+    // A database of the same name and another shape: a version of its own, and no store of files in it.
+    const other = 'indexedDB.databases().then((all) => JSON.stringify(all))';
+    await ask(`new Promise((done) => { const open = indexedDB.open("/userfs", 3); open.onupgradeneeded = () => open.result.createObjectStore("OTHER"); open.onsuccess = () => { open.result.close(); done(1); }; })`);
+    await open('old=save.json');
+    const odd = await logged('old save.json');
+    holds('a database of another shape is said to be one', odd.includes('old save.json: DidNotCome('), odd);
+    holds('and stays as it is', (await ask(other)) === '[{"name":"/userfs","version":3}]', await ask(other));
+    await away();
+    // Private windows of some browsers have no database at all.
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: 'IDBFactory.prototype.open = () => { throw new DOMException("it is not allowed here", "SecurityError"); };' });
+    await open('old=save.json');
+    const refused = await logged('old save.json');
+    holds('a browser that hands over no database says why', refused.includes('old save.json: DidNotCome("it is not allowed here")'), refused);
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   },
   async function sheets_and_a_lost_surface() {
     await open('sheet=sheet.png&noise=noise.png');
@@ -413,6 +433,16 @@ const cases = [
     await until(link, 'the line about the other page', 15000);
     await wait(1500);
     holds('of two pages handed out by turns each is loaded for once, and then the line is there', fetched['index.html'] - from === 6 && (await ask(link)), fetched['index.html'] - from);
+    // The old game's page is put back there, which says nothing of files.
+    newer = null;
+    await ask('sessionStorage.clear()');
+    await open();
+    newer = { isVisited: true, isAnotherGames: true };
+    await ask('document.dispatchEvent(new Event("visibilitychange"))');
+    await until(link, 'the line about another page');
+    await ask('document.querySelector("#newer a").click()');
+    await until('document.title === "another game"', 'the other game');
+    holds('a page that was left open is told of another game at its address too', true);
     newer = null;
   },
   async function a_program_nobody_answers_for() {

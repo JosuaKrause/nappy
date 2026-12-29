@@ -63,6 +63,7 @@ run uv run python tools/test_codex_hooks.py
 run uv run python tools/test_resume_guard.py
 run uv run python tools/test_clip.py
 run uv run python tools/test_evidence_picture.py
+run uv run python tools/test_glance_sheet.py
 run uv run python tools/test_picture_metadata.py
 run uv run python tools/test_page_branch.py
 run uv run python tools/test_reference.py
@@ -75,6 +76,7 @@ run uv run python tools/test_test_churn.py
 run uv run python tools/test_mutation_run.py
 run uv run python tools/test_compare_placement_rows.py
 run uv run python tools/test_synthesize_sfx.py
+run uv run python tools/test_guess_the_sound.py
 run uv run python tools/test_ci_workflow.py
 run uv run python tools/test_cli_help.py
 run uv run python tools/test_bake_atlases.py

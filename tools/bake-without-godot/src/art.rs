@@ -3,8 +3,8 @@
 //! nothing is baked. The rules of the pictures that are PNGs stand beside the part whose numbers they compare with,
 //! in `game/`.
 //!
-//! Carried over from `tests/test_closure_marker.gd`, `tests/test_visuals.gd`, `tests/test_hint_pictures.gd`,
-//! `tests/test_event_views.gd`, `tests/test_atlas_events.gd`, `tests/test_atlas_library.gd` and
+//! Carried over from `tests/test_closure_marker.gd`, `tests/test_visuals.gd`, `tests/test_event_views.gd`,
+//! `tests/test_atlas_events.gd`, `tests/test_atlas_library.gd` and
 //! `tests/test_atlas_ground.gd`.
 
 use std::fs;
@@ -171,27 +171,6 @@ fn the_grass_layers_keep_their_tile_and_the_base_covers_it() {
     }
     let (least, _) = alphas(&member("art/tiles/spoiled.svg"));
     assert!(least >= 253, "the spoiled ground has a hole in it");
-}
-
-/// The chalk mark stands in the hint's bubble alone: the part the bubble shows holds every pixel the drawing has, with
-/// no more than two to spare on any side.
-#[test]
-fn the_part_of_the_chalk_mark_a_hint_shows_holds_the_whole_mark() {
-    let mark = member("art/props/chalk_mark.svg");
-    let drawn = shown(&mark, 1);
-    let part = hints::CHALK_DRAWING;
-    let (left, top) = (part.position.x(), part.position.y());
-    let (right, bottom) = (part.end().x(), part.end().y());
-    let held = [
-        f64::from(drawn.x) - left,
-        f64::from(drawn.y) - top,
-        right - f64::from(drawn.x + drawn.w),
-        bottom - f64::from(drawn.y + drawn.h),
-    ];
-    assert!(
-        held.iter().all(|spare| (0.0..=2.0).contains(spare)),
-        "the bubble shows {part:?} of the mark, which is drawn at {drawn:?}: {held:?} to spare"
-    );
 }
 
 /// The pelican cyclist stays SVG: the bake rasterizes it like any SVG, and it is never a converted PNG ("converted to

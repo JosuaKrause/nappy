@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""A dry run of tools/assemble-site.py: the deploy's layout of the Pages site, on stand-in exports.
+"""A dry run of tools/assemble-site.py: the deploy's layout of the Pages site, on stand-in builds.
 
-Each export is a directory shaped as `tools/export-web.sh` leaves `build/web/` (an `index.html`
-naming its files under a directory named for its tag), built in $TMPDIR, so the layout, the two
-forwarding pages and the refusals are checked without Godot or a deploy.
+Each build is a directory with an `index.html` at its top naming a file beside it by a relative path,
+as `build/web/` is left by the recipe of either game, made in $TMPDIR, so the layout, the forwarding
+pages, the going back of the root and the refusals are checked without a build or a deploy.
 """
 
 from __future__ import annotations
@@ -115,7 +115,7 @@ class AssembleSiteTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, f"{build}: {result.stderr}")
             self.assertEqual((out / f"v0.29.2-{build}" / "index.pck").read_text(), f"v0.29.2-{build}")
             self.assertIn("query.delete('rc')", (out / "rc" / "index.html").read_text(), "rc/ forwards to the root")
-            self.assertIn("published alone", result.stdout, "the notice the deploy's summary carries")
+            self.assertIn("published without it", result.stdout, "the notice the deploy's summary carries")
 
     def test_a_failed_build_of_main_on_a_push_that_left_the_root_publishes_nothing(self) -> None:
         """The root is the one already live, so the working /rc/ stays rather than a forward."""
@@ -138,46 +138,70 @@ class AssembleSiteTests(unittest.TestCase):
             self.assertEqual(site.main_to_lay_out(main, "success", moved), (main, None))
             self.assertEqual(site.main_to_lay_out(None, "success", moved), (None, None), "none was handed in")
 
-    # What is laid beside main's build: the word that hands it in, and its folder under rc/.
-    BESIDE_MAIN = (("--trial", "trial"), ("--new-game", "next"))
-
-    def lay_out_with(self, word: str, pages: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
-        out = self.root / f"site{word}"
-        for name in ("v0.30.0", "v0.30.0-4-gab12cd3"):
-            if not (self.root / name).exists():
-                self.export(name)
+    def site_of(self, name: str, *more: str) -> tuple[subprocess.CompletedProcess[str], Path]:
+        """The site with v0.30.0 at the root and main under rc/, and whatever else `more` hands in."""
+        out = self.root / name
+        for tag in ("v0.30.0", "v0.30.0-4-gab12cd3"):
+            if not (self.root / tag).exists():
+                self.export(tag)
         return self.run_tool(
             "--release", str(self.root / "v0.30.0"),
             "--main", str(self.root / "v0.30.0-4-gab12cd3"),
-            word, str(pages),
             "--social-card", str(self.card),
             "--out", str(out),
+            *more,
         ), out  # fmt: skip
 
-    def test_pages_beside_main_go_under_a_folder_of_their_own_and_leave_the_games_pages_as_they_are(self) -> None:
+    def test_rc_next_forwards_to_rc_with_its_query_whether_or_not_main_built(self) -> None:
+        _, out = self.site_of("site")
+        forward = "location.replace('../' + location.search + location.hash)"
+        self.assertIn(forward, (out / "rc" / "next" / "index.html").read_text())
+        alone = self.root / "alone"
+        site.assemble(self.root / "v0.30.0", None, self.card, alone)
+        self.assertIn(forward, (alone / "rc" / "next" / "index.html").read_text())
+
+    def test_a_build_of_main_with_a_next_of_its_own_is_refused(self) -> None:
+        main = self.export("v0.30.0-4-gab12cd3")
+        (main / "next").mkdir()
+        with self.assertRaises(site.AssembleError):
+            site.assemble(self.export("v0.30.0"), main, self.card, self.root / "site")
+
+    # What is laid beside the two builds: the word that hands it in, and its folder of the site.
+    BESIDE = (("--trial", "rc/trial"), ("--old", "old"))
+
+    def test_what_is_laid_beside_goes_under_a_folder_of_its_own_and_leaves_the_builds_as_they_are(self) -> None:
         pages = self.root / "built"
-        (pages / "rust").mkdir(parents=True)
+        (pages / "sub").mkdir(parents=True)
         (pages / "index.html").write_text("start")
-        (pages / "rust" / "walk.wasm").write_bytes(b"wasm")
-        for word, folder in self.BESIDE_MAIN:
+        (pages / "sub" / "walk.wasm").write_bytes(b"wasm")
+        for word, folder in self.BESIDE:
             with self.subTest(word):
-                result, out = self.lay_out_with(word, pages)
+                result, out = self.site_of(f"site{word}", word, str(pages))
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual((out / "rc" / folder / "index.html").read_text(), "start")
-                self.assertEqual((out / "rc" / folder / "rust" / "walk.wasm").read_bytes(), b"wasm")
+                self.assertEqual((out / folder / "index.html").read_text(), "start", "as it was built, no forward")
+                self.assertEqual((out / folder / "sub" / "walk.wasm").read_bytes(), b"wasm")
                 main_page = self.root / "v0.30.0-4-gab12cd3" / "index.html"
                 self.assertEqual((out / "rc" / "index.html").read_text(), main_page.read_text())
 
-    def test_pages_beside_main_that_cannot_be_laid_out_hold_nothing_back(self) -> None:
-        for word, folder in self.BESIDE_MAIN:
+    def test_what_is_laid_beside_and_cannot_be_holds_nothing_back(self) -> None:
+        for word, folder in self.BESIDE:
             with self.subTest(word):
-                result, out = self.lay_out_with(word, self.root / "nowhere")
+                result, out = self.site_of(f"site{word}", word, str(self.root / "nowhere"))
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("left out", result.stdout)
                 self.assertTrue((out / "rc" / "index.html").is_file())
-                self.assertFalse((out / "rc" / folder).exists())
+                self.assertFalse((out / folder).exists())
 
-    def test_with_no_build_of_main_the_new_games_page_is_laid_out_and_the_trials_are_not(self) -> None:
+    def test_a_release_with_an_old_folder_of_its_own_keeps_it_and_says_so(self) -> None:
+        release = self.export("v0.30.0")
+        (release / "old").mkdir()
+        (release / "old" / "its.txt").write_text("its own")
+        result, out = self.site_of("site", "--old", str(self.export("v0.29.2")))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("left out", result.stdout)
+        self.assertEqual((out / "old" / "its.txt").read_text(), "its own")
+
+    def test_with_no_build_of_main_the_old_game_is_laid_out_and_the_trials_are_not(self) -> None:
         pages = self.root / "built"
         pages.mkdir()
         (pages / "index.html").write_text("start")
@@ -188,21 +212,42 @@ class AssembleSiteTests(unittest.TestCase):
             "--main-build", "failure",
             "--root-moved",
             "--trial", str(pages),
-            "--new-game", str(pages),
+            "--old", str(pages),
             "--social-card", str(self.card),
             "--out", str(out),
         )  # fmt: skip
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((out / "rc" / "next" / "index.html").read_text(), "start")
+        self.assertEqual((out / "old" / "index.html").read_text(), "start")
         self.assertIn("query.delete('rc')", (out / "rc" / "index.html").read_text(), "rc/ still forwards to the root")
         self.assertFalse((out / "rc" / "trial").exists())
+
+    def test_the_root_goes_back_to_an_earlier_release_and_forward_again_with_nothing_else_changed(self) -> None:
+        """The going back is the root's build alone: main and the old game stand where they stood."""
+        old = self.export("v0.29.2")
+        sites = []
+        for number, root in enumerate(("v0.30.0", "v0.29.2", "v0.30.0")):
+            if not (self.root / root).exists():
+                self.export(root)
+            out = self.root / f"deploy-{number}"
+            main = self.root / "main" if (self.root / "main").exists() else self.export("main")
+            result = self.run_tool(
+                "--release", str(self.root / root), "--main", str(main), "--old", str(old),
+                "--social-card", str(self.card), "--out", str(out),
+            )  # fmt: skip
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f'src="{root}/index.js"', (out / "index.html").read_text())
+            sites.append(out)
+        for out in sites:
+            self.assertEqual((out / "old" / "v0.29.2" / "index.pck").read_text(), "v0.29.2")
+            self.assertEqual((out / "rc" / "main" / "index.pck").read_text(), "main")
+        self.assertEqual((sites[0] / "index.html").read_text(), (sites[2] / "index.html").read_text())
 
     def test_a_refusal_exits_non_zero_with_its_reason(self) -> None:
         result = self.run_tool(
             "--release", str(self.root / "nothing"), "--social-card", str(self.card), "--out", str(self.root / "s")
         )
         self.assertEqual(result.returncode, 1)
-        self.assertIn("refusing: the release export", result.stderr)
+        self.assertIn("refusing: the release build", result.stderr)
 
 
 if __name__ == "__main__":

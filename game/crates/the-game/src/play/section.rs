@@ -299,12 +299,10 @@ impl Play {
 
     /// The picture of the building, in place of the city's: its rooms, she in the fire's light, and what happens there.
     pub(super) fn draw_the_building(&mut self, between: f64) -> &mut DrawList {
-        let looks = self.view(between);
         let hers = drawn_at(self.moved.her, between);
         let of_the_events = drawn_at(self.moved.events, between);
         let mut glows = self.rims_now();
-        let half = tuning::VIEW_HALF_EXTENT * (HER_ZOOM / looks.zoom);
-        let view = Rect::at(looks.center - half, half * 2.0);
+        let view = self.shown(between);
         let (list, day, made) = (&mut self.list, &self.day, &*self.made);
         let indoors = self.indoors.as_ref();
         let indoors = indoors.expect("the building is drawn for whoever walks in it");
@@ -355,6 +353,7 @@ impl Play {
         self.cast = [0..0, from..list.drawn().len(), 0..0];
         list.count_as(DrawKind::Other);
         self.draw_the_end_of_the_day(view, [of_the_events, 1.0]);
+        self.draw_the_black_of_a_door();
         &mut self.list
     }
 
@@ -382,10 +381,13 @@ impl Play {
         indoors.watch_the_vents(delta, blowing.collect());
     }
 
-    /// The black of a door over the whole picture, `None` where there is none.
-    pub(crate) fn black_of_a_door(&self) -> Option<Drawn> {
-        let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
-        self.indoors.as_ref()?.black(screen)
+    /// Over the world, and under all that lies on the glass for her: the meters, the controls, the edge's badges, and every
+    /// screen, a section's brief among them.
+    pub(super) fn draw_the_black_of_a_door(&mut self) {
+        if let Some(indoors) = &self.indoors {
+            let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
+            indoors.draw_the_black(screen, &mut self.list);
+        }
     }
 
     /// The sheets of all the building's rooms, none outside of it.

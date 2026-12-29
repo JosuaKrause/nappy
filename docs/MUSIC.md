@@ -1,7 +1,7 @@
 # Nappy — Music theory for the score
 
 What the game's music will rest on. **The game has no music**: nothing here is installed, and
-`project.godot` and `src/` know nothing of it. This is the reference a score is authored from, and
+nothing in `game/` knows of it. This is the reference a score is authored from, and
 `tools/music_theory.py` is its helper: the definitions below as Python, so that a score is written as
 names ("A dorian", "i VI III VII", a pattern string) and turned into the oscillator events that
 `tools/trailer/synthesize_score.py` plays. Audio is synthesized from original oscillators, never
@@ -152,9 +152,9 @@ craft.
   (`FADE_IN_SECONDS` and `FADE_OUT_SECONDS` in `synthesize_score.py`), belong to a one-shot, and a
   loop is rendered without them.
 
-The release Web engine has no Ogg/Vorbis or MP3 decoder (`tools/web-template/README.md`), so a loop
-ships as a WAV: uncompressed 16-bit PCM is large (a mono 48 kHz minute is a few megabytes), which
-caps the number and length of loops more than the theory does.
+The game has no audio code, so no format is chosen for a loop. Uncompressed 16-bit PCM is large (a
+mono 48 kHz minute is a few megabytes), which caps the number and length of loops more than the
+theory does.
 
 ## Adaptive music
 
@@ -170,32 +170,23 @@ Two ways to make a score follow the game, and a third that is no music at all.
 - **No adaptation** plays one loop per act. It is the floor, and it is what the first music should be
   until there is a measured reason to go beyond it.
 
-**What this project's release engine allows.** Godot offers the layering natively as
-`AudioStreamSynchronized` (several streams played in lockstep with a volume each),
-`AudioStreamInteractive` (clips with authored transitions) and `AudioStreamPlaylist`. All three live
-in the engine's interactive-music module, and the release Web engine is built with that module
-stripped (`module_interactive_music_enabled=no` in `tools/web-template/profile.args`; the module is
-listed in `tools/web-template/README.md` as restorable with a larger engine). So **the native route
-is closed in the release build**, and re-enabling it means a rebuilt, larger Web engine.
+**Layering is layered players synced by hand**, by these rules:
 
-**The way layering can work here is layered players synced by hand**, by these rules:
-
-1. One `AudioStreamPlayer` per layer, each an `AudioStreamWAV` loop (WAV being the one format the
-   release has).
+1. One player per layer, each playing a loop.
 2. Every layer is rendered at the same sample rate, the same length to the sample and the same
    tempo, so a restart realigns them; a layer is a different part, never a different length.
 3. All layers are started in one call in one frame, and are never started or stopped to follow the
-   game afterwards: **the volume is the control** (a bus or `volume_db` fade over a bar), so the
+   game afterwards: **the volume is the control** (a fade over a bar), so the
    layers never drift apart because none of them ever stops. A silent layer keeps playing.
-4. The layers loop together by giving all the same loop points (the WAV's loop mode and its begin
-   and end), so a one-sample difference cannot accumulate; restarting them on a `finished` signal
+4. The layers loop together by giving all the same loop points (the begin
+   and end), so a one-sample difference cannot accumulate; restarting them as each ends
    would stop and start players, which rule 3 rules out.
 5. A fade lasts a beat or a bar, and a new level is chosen on a bar line rather than mid-bar.
 
-The cost of that route is one decoded stream per layer playing for the whole run (three or four
+The cost of layering is one decoded stream per layer playing for the whole run (three or four
 layers on a browser's mixing thread), and the reliance on players that start in the same frame
 starting within one mix buffer of each other. **That has not been measured in this repository** and
-is the first thing to prove with a short spike on the real Web export before a layered score is
+is the first thing to prove with a short spike in a real browser before a layered score is
 authored: if a browser's start offset between two players is audible as a flam, the fallback is
 horizontal re-sequencing between whole mixed loops, switched on a bar line with a short crossfade
 (two players, the incoming one seeked to the outgoing one's position, which needs no lockstep), and
@@ -220,7 +211,3 @@ Standard references the definitions above follow; no code from any of them is us
   games.
 - Winifred Phillips, *A Composer's Guide to Game Music* (MIT Press, 2014): layering, transitions and
   stingers in interactive scores.
-- Godot Engine documentation, `AudioStreamSynchronized`, `AudioStreamInteractive`,
-  `AudioStreamPlaylist`, `AudioStreamWAV`: the interactive-music classes and the WAV loop modes.
-- `tools/web-template/README.md` and `tools/web-template/profile.args`: what the release Web engine
-  strips.

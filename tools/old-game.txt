@@ -1,0 +1,6 @@
+# The old game, in Godot, which https://nappy.josuakrause.com/old/ serves: one tag that exists, on the
+# one line that is neither blank nor a comment. The deploy builds that tag's own commit with that
+# commit's own recipe, as a release candidate: it keeps the candidate's save (save-rc.json), apart from
+# the root's, and counts nothing (.github/workflows/deploy.yml). tools/release-tags.py reads it; where
+# the line names no tag that exists, the site is published without /old/.
+last-godot

@@ -119,12 +119,13 @@ impl Indoors {
         self.rooms.firelight_on(at, self.light())
     }
 
-    /// The black of a door over the picture, `None` where there is none.
-    pub fn black(&self, screen: base::Rect) -> Option<paint::Drawn> {
+    /// The black of a door, over the world and under every screen.
+    pub fn draw_the_black(&self, screen: base::Rect, list: &mut DrawList) {
         let black = self.doors.black();
-        let dark = Color::BLACK.faded_to(black);
-        let over = paint::Drawn::new(Layer::Screen, 0.0, Shape::Filled(screen)).tinted(dark);
-        (black > 0.0).then_some(over)
+        if black > 0.0 {
+            let dark = Color::BLACK.faded_to(black);
+            list.add(paint::Drawn::new(Layer::Screen, 0.0, Shape::Filled(screen)).tinted(dark));
+        }
     }
 }
 

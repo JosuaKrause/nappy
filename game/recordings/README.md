@@ -192,6 +192,12 @@ feature.
 - **`shell/`** has the form of the database in which the old game's web page keeps its save (`old-database.json`: the
   names, the paths and what a record holds, no bytes), which `old-database.mjs` reads off a web build of the old game
   played to its first save. `crates/shell/page/check.mjs` builds its old database from it.
+- **`old-runs.json`** beside it has whole databases, saves and all, of runs made for it: the release v0.29.2 closed on
+  day 1 (format 1), and the release candidate closed on day 1, and in the middle of day 10 with three of the resistance's
+  tasks done, in normal and in hard mode, each with what the old page itself made of it when it was opened again.
+  `old-runs.mjs` plays them; no save of a player's is in it. `crates/the-game/page/kept.mjs` builds the browser of
+  somebody who played the old game from it, and the page's rules
+  (`crates/the-game/src/page/tests/from_the_old_page.rs`) hold what is taken up to what the old page made of it.
 
 ## Pictures
 

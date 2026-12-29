@@ -275,7 +275,8 @@ What it holds:
 
 - **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) and on `Warning`, where the
   engine orders them the same way, the feet, level where the engine takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
-  `CanvasLayer` stands in place of the feet. **On every other layer the order is the tree's**, though the engine lets a
+  `CanvasLayer` stands in place of the feet, and layers of one number follow each one's place among its own parent's
+  children, as the engine has them. **On every other layer the order is the tree's**, though the engine lets a
   shadow follow its owner's feet: which of two shadows lies on the other shows nowhere, since all are one color.
   **The rim round what excites her lies right behind its owner, on the owner's layer** (`EntityHalo`), and not on `Halo`.
 - **It is on the list where it touches the picture**: what the camera's noted place shows, a tile more on each side. Each

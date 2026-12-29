@@ -78,11 +78,11 @@ impl Watched<'_> {
 }
 
 impl RunLog {
-    /// Opens the log of a run, where this page keeps one. `stamp` is the date and time, `build` the page's own name for
-    /// what it is made of, and `played` whether a person is at the controls.
-    pub fn open(&mut self, played: bool, stamp: &str, build: &str, config: &RunConfig) {
+    /// Opens the log of a run, where this page keeps one. `stamp` is the date and time, `version` what the page is
+    /// built from, without its commit, and `played` whether a person is at the controls.
+    pub fn open(&mut self, played: bool, stamp: &str, version: &str, config: &RunConfig) {
         self.book
-            .open(played, stamp, build, &config.settings_in_words());
+            .open(played, stamp, version, &config.settings_in_words());
     }
 
     pub fn is_open(&self) -> bool {

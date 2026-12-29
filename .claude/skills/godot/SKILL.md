@@ -242,9 +242,10 @@ like a failed flip. Mirror by setting a transform that scales x by −1 about th
 **`draw_set_transform` *replaces* the canvas transform — it does not compose with one somebody else
 already set, and there is no getter to read the old one back.** So a helper that sets an absolute
 matrix silently discards whatever its caller had already set, and the caller cannot defend itself —
-it can only hand the helper what it set. `Sprites` carries a base transform for exactly this reason;
-the contract a caller keeps is the **cues** skill's `references/drawing-and-redraw-gates.md`,
-"Drawing through `Sprites`".
+it can only hand the helper what it set. `Sprites` carries a base transform for exactly this reason: a
+caller of `Sprites.draw_standing()` pairs its own `draw_set_transform*` with
+`Sprites.set_base_transform(canvas, base)` and sets it back to `Transform2D.IDENTITY` when the pass ends,
+or every mirrored halo is drawn on top of its body.
 
 **`_draw()` is retained.** It re-runs only on `queue_redraw()`, so an expensive one-off draw (the
 city ground) is fine, but anything animated must call `queue_redraw()` itself.

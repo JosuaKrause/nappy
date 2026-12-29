@@ -28,11 +28,13 @@
 //! [`Day::hold_the_loss`] once the scenes have run. Each of the three is done once: the moment moves on, so a root
 //! keeps no flag of its own.
 //!
-//! **The next dawn** is made in one step and hangs the page for as long. A day is followed by one where a screen's
-//! continue answers [`Step::NextDay`] or [`Step::RetrySection`], and the escape's city is made at the end of the
-//! building itself, behind the exit's black. No dawn follows here once the run is over, at the hand-over into the
-//! escape or back to a checkpoint (each a reload), or once she is out of the city. Nothing of a day moves while the
-//! screen after it stands, nor at the morning fade's black, but neither moment is free by itself:
+//! **The next dawn** is the root's to make: a next day in pieces behind the evening's screen, one a picture, so
+//! that no picture waits for the whole of it, and a section of the escape, or the first day in a new city, at once.
+//! A day is followed by one where a screen's continue answers [`Step::NextDay`] or [`Step::RetrySection`], and the
+//! escape's city is made at the end of the building itself, behind the exit's black. No dawn follows here once the
+//! run is over, at the hand-over into the escape or back to a checkpoint (each a reload), or once she is out of
+//! the city. Nothing of a day moves while the screen after it stands, nor at the morning fade's black, but neither
+//! moment is free by itself:
 //!
 //! - Behind the screen after a day the world is still drawn, dimmed, after a loss from [`Day::framed`], which a turned
 //!   screen asks anew ([`Day::screen_turned`]). A root that makes the dawn there keeps the picture behind the screen as

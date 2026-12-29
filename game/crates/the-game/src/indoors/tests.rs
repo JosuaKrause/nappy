@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::words::run_config;
-use paint::FakePictures;
+use paint::{FakePictures, PictureNow};
 use ports::HoldsGround as _;
 
 const PICTURE: f64 = 1.0 / 60.0;
@@ -22,7 +22,10 @@ fn the_exit(here: &Building) -> Vec2 {
 }
 
 fn has_a_black(here: &Indoors) -> bool {
-    here.black(base::Rect::new(0.0, 0.0, 10.0, 10.0)).is_some()
+    let mut list = DrawList::default();
+    list.begin(PictureNow::default());
+    here.draw_the_black(base::Rect::new(0.0, 0.0, 10.0, 10.0), &mut list);
+    !list.drawn().is_empty()
 }
 
 /// The black goes back to the picture within a second, and takes her nowhere.

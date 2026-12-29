@@ -63,12 +63,7 @@ The folders that hold pictures are not interchangeable:
   picture to land in the same commit as the sentence; how its folders are named is the
   **session-captures** skill's. `art/` holds the authoring pictures the atlas bake reads, of which
   only `art/social-card.png` ships, copied by `.github/workflows/deploy.yml`; `assets/` is what the
-  engine reads at runtime, and only that.
-
-**`docs/.gdignore` keeps the engine out of both folders, and it is the one not to delete.** Neither
-folder carries a `.gdignore` of its own, since the one in `docs/` covers every folder under it; what
-a `.gdignore` does and why no `.import` sidecar is written there is the **godot** skill's,
-"Structure".
+  bake and the game read, and only that.
 
 ## What the pass does
 

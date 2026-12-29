@@ -2,13 +2,17 @@
 //! two sections makes of the run. The parts' own answers are their suites'.
 
 use super::*;
-use base::{BabyState, CityExit, DayResult, Ending, OrderedSet};
+use crate::front::{Front, Laid, lay_the_picture};
+use base::screen::DESIGN_SIZE;
+use base::{BabyState, CityExit, DayResult, Ending, NoFrameTiming, OrderedSet};
+use controls::Controls;
 use escape_building::{Building, EscapeRoute};
 use her::press_for;
+use ports::ScreenFit;
 use saves_and_counts::Walk;
 
 /// A section the address asks for, behind its brief.
-fn escape(query: &str) -> Play {
+pub(crate) fn escape(query: &str) -> Play {
     let run = run_of(4242, &words::run_config(query));
     play_that(Opens::AtItsBrief, run, query)
 }
@@ -31,26 +35,26 @@ fn of_the_last_day(tasks: i64) -> RunState {
     run
 }
 
-fn continue_on(play: &mut Play) -> day_flow::Step {
+pub(crate) fn continue_on(play: &mut Play) -> day_flow::Step {
     let mode = play.flow().mode().number();
     play.go_on_from(mode)
 }
 
-fn section(play: &Play) -> Section {
+pub(super) fn section(play: &Play) -> Section {
     play.day.spec.section_kind()
 }
 
-fn at(play: &Play) -> Vec2 {
+pub(super) fn at(play: &Play) -> Vec2 {
     play.day.her.now().place
 }
 
-fn building(play: &Play) -> &Building {
+pub(super) fn building(play: &Play) -> &Building {
     let indoors = play.indoors.as_ref().and_then(Indoors::walked);
     indoors.expect("she is in the building")
 }
 
 /// A step and its picture, as the page takes them.
-fn go(play: &mut Play, way: Vec2, runs: bool) {
+pub(super) fn go(play: &mut Play, way: Vec2, runs: bool) {
     play.step(STEP, HerKeys { way, runs });
     play.go_through_the_doors(STEP);
     play.see_what_lands();
@@ -67,12 +71,12 @@ fn written(play: &mut Play) -> Vec<Option<(Walk, i64)>> {
 
 /// She takes the building's way out from where she stands up to the city's brief, running where `runs`. Answers how many
 /// seconds it took, or how she was lost.
-fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
+pub(super) fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
     walk_the_legs(play, runs, usize::MAX)
 }
 
 /// The first `legs` of it, each up to the picture in which its door puts her down.
-fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
+pub(super) fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String> {
     let here = building(play).clone();
     let fire = play.city().rows.building_fire().id();
     let plans = play.events().plans().plans();
@@ -120,6 +124,65 @@ fn walk_the_legs(play: &mut Play, runs: bool, legs: usize) -> Result<f64, String
         }
     }
     Ok(took)
+}
+
+/// The black of a door is the first thing on the glass of a picture as the page lays it: the meters' words and the pause
+/// button lie over it, and so does whatever else is on the glass, the edge's badges among it.
+fn the_black_lies_under_what_is_on_the_glass(play: &mut Play) {
+    let made = play.made();
+    let mut front = Front::new(play.config());
+    front.hear(play);
+    front.step(STEP, play, &mut NoFrameTiming);
+    let mut controls = Controls::new(false, made.pictures());
+    controls.match_the_pause(false);
+    let laid = Laid {
+        between: 1.0,
+        share: 1.0,
+        fit: ScreenFit::of(DESIGN_SIZE, false),
+    };
+    let mut over = DrawList::default();
+    let screens = (&mut front, &controls, None);
+    let list = lay_the_picture(play, screens, laid, &made, &mut over).clone();
+    let glass: Vec<&paint::Drawn> = list
+        .drawn()
+        .iter()
+        .filter(|one| one.layer == Layer::Screen)
+        .collect();
+    let (black, over_it) = glass.split_first().expect("something is on the glass");
+    let tint = black.tint;
+    assert!(
+        matches!(black.what, Shape::Filled(_)) && (tint.r, tint.g, tint.b) == (0.0, 0.0, 0.0),
+        "the first on the glass is {black:?}"
+    );
+    assert!(tint.a > 0.0);
+    let is_a_word = |one: &&paint::Drawn| matches!(one.what, Shape::Text { .. });
+    assert!(over_it.iter().any(is_a_word), "the meters lie over it");
+    let mut buttons = DrawList::default();
+    let (her, rule) = (play.day.her.now(), play.config().ground_rule());
+    controls.draw(Some(her), rule, laid.share, &mut buttons);
+    assert!(!buttons.drawn().is_empty());
+    let lies_over = |button| over_it.contains(&button);
+    assert!(buttons.drawn().iter().all(lies_over), "so does the button");
+}
+
+#[test]
+fn a_doors_black_in_the_building_lies_under_the_meters_and_the_controls() {
+    let mut play = escape("start-escape=1");
+    continue_on(&mut play);
+    walk_the_legs(&mut play, false, 1).expect("the first door can be reached");
+    the_black_lies_under_what_is_on_the_glass(&mut play);
+}
+
+/// Out of the building the black is still lifting as she is the player's again, in the dark city.
+#[test]
+fn the_black_of_the_way_out_lies_under_the_meters_and_the_controls() {
+    let mut play = run_in(Section::Building, |_| {});
+    continue_on(&mut play);
+    walk_out(&mut play, false).expect("the way out can be walked");
+    continue_on(&mut play);
+    go(&mut play, Vec2::ZERO, false);
+    assert_eq!(section(&play), Section::City);
+    the_black_lies_under_what_is_on_the_glass(&mut play);
 }
 
 /// Nothing goes on behind a section's brief; she is the player's in the moment it is put down, the baby asleep on her arm.
@@ -224,6 +287,9 @@ fn she_gets_out_of_the_building_and_stands_in_the_dark_city() {
         "the streets are not empty"
     );
     continue_on(&mut play);
+    // Nothing burns by a lamp as drawn: no street lamp has any strength and nothing powered is drawn lit.
+    let now = picture(&mut play, 1.0).now();
+    assert!(!now.is_powered && now.lamps == 0.0, "{now:?}");
     let before = at(&play);
     walk(&mut play, Vec2::DOWN, 10);
     walk(&mut play, Vec2::UP, 10);
@@ -842,4 +908,52 @@ fn the_log_says_that_a_lost_section_begins_again() {
     lose_to_crying(&mut play);
     continue_on(&mut play);
     assert!(begins(&mut play, "restarted"));
+}
+
+/// **The curbs of the walk's streets are yellow**, so the way out is read from the ground, and again on the section's next
+/// try.
+#[test]
+fn the_curbs_of_the_way_out_are_yellow_on_every_try() {
+    let mut play = run_in(Section::City, |_| {});
+    for tried in 0..2 {
+        continue_on(&mut play);
+        let list = picture(&mut play, 1.0);
+        let curbs = names(&play, &list, "illustrated/ground/curb");
+        let marked = curbs.iter().any(|name| name.ends_with("_on_the_route"));
+        assert!(marked, "try {tried}: {curbs:?}");
+        lose_to_crying(&mut play);
+        for _ in 0..600 {
+            if play.flow().mode() != Mode::Walking {
+                break;
+            }
+            walk(&mut play, Vec2::ZERO, 1);
+        }
+        play.begin_the_section(Section::City);
+    }
+}
+
+/// **The roadblocks of the dark city are the army's and their men guardsmen, whichever way the escape begins**: from the
+/// address on a run of day 1, and from the run that earned it on its last day.
+#[test]
+fn the_armys_roadblocks_and_guardsmen_stand_whichever_way_the_escape_begins() {
+    let by_address = escape("start-escape=city");
+    let by_the_run = run_in(Section::City, |_| {});
+    assert!(by_address.run().header().day() < by_the_run.run().header().day());
+    for mut play in [by_address, by_the_run] {
+        continue_on(&mut play);
+        let mut plans = play.events().plans().plans().iter();
+        let band = plans.find(|plan| plan.row_id() == "roadblock");
+        let band = band.expect("the night stands a roadblock").placed_at();
+        put(&mut play, band + Vec2::new(0.0, 100.0));
+        walk(&mut play, Vec2::ZERO, 3);
+        let list = picture(&mut play, 1.0);
+        let pieces = names(&play, &list, "illustrated/barrier-kit/");
+        let is_the_armys = |name: &String| name.contains("/army_");
+        assert!(
+            !pieces.is_empty() && pieces.iter().all(is_the_armys),
+            "{pieces:?}"
+        );
+        assert!(!names(&play, &list, "illustrated/guard/").is_empty());
+        assert!(names(&play, &list, "illustrated/policeman/").is_empty());
+    }
 }

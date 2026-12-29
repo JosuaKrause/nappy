@@ -98,15 +98,23 @@ fn the_grass_and_the_yellow_curbs_are_the_old_games_to_the_pixel() {
 
 #[test]
 fn the_mountain_above_its_foot_is_a_name_for_its_upper_rows() {
-    let made = made(&members()).unwrap();
+    let mut members = members();
+    let on_the_page = |members: &BTreeMap<String, Picture>| {
+        composed::mountain_above_its_foot(|name| members.get(name))
+    };
     assert_eq!(
-        made.aliases,
-        [composed::Alias {
+        on_the_page(&members),
+        Ok(Some(composed::Alias {
             name: "illustrated/city-edge/mountain_upper".to_owned(),
             of: "illustrated/city-edge/mountain".to_owned(),
             high: Some(352),
-        }]
+        }))
     );
+    let mountain = "illustrated/city-edge/mountain";
+    members.insert(mountain.to_owned(), Picture::new(640, 351));
+    assert!(on_the_page(&members).unwrap_err().contains(mountain));
+    members.remove(mountain);
+    assert_eq!(on_the_page(&members), Ok(None), "another page");
 }
 
 #[test]
@@ -115,7 +123,6 @@ fn a_source_that_is_missing_is_named() {
         "tiles/layers/grass_base",
         "tiles/layers/grass_feature_b",
         "illustrated/ground/curb_main_e",
-        "illustrated/city-edge/mountain",
     ] {
         let mut members = members();
         members.remove(lacking);
@@ -150,19 +157,20 @@ fn the_bake_of_the_tree_puts_each_under_its_name_on_the_grounds_page() {
     bake(&root(), &into, false).unwrap();
     let table: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(into.join("regions.json")).unwrap()).unwrap();
-    let region = |name: &str| {
+    let on = |page: &str, name: &str| {
         let region = &table["regions"][name];
-        assert_eq!(region["group"], "ground", "{name}");
+        assert_eq!(region["group"], page, "{name}");
         region.clone()
     };
+    let region = |name: &str| on("ground", name);
     assert_eq!(region("tiles/grass_5"), region("tiles/forest_5"));
     assert_eq!(
         region("illustrated/ground/curb_n_on_the_route")["size"],
         serde_json::json!([64, 8])
     );
     let (foot, upper) = (
-        region("illustrated/city-edge/mountain"),
-        region("illustrated/city-edge/mountain_upper"),
+        on("ground_at_the_edge", "illustrated/city-edge/mountain"),
+        on("ground_at_the_edge", "illustrated/city-edge/mountain_upper"),
     );
     assert_eq!(upper["size"], serde_json::json!([640, 352]));
     assert_eq!(upper["rect"][0], foot["rect"][0]);

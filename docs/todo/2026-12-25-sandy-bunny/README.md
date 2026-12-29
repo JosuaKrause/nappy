@@ -2,7 +2,7 @@ priority: now
 
 # sandy-bunny — The whole game moves from Godot to Rust · filed 2026-12-25
 
-**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/next/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
+**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It plays as nearly the same as can be checked. It stands at `/rc/`, the old one at `/old/` and, until a release of the new one, at the front address. **Until then nothing new comes into how the old game plays.**
 
 **How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6; each that is still open is an item below, and from step 1 on each is something the player opens on the phone. **Step 1 is built and gate 1 is passed** (inbox #2978 in lilac-penguin; the record sandy-bunny-cozy-newt), so the wave of parts behind it is open. **Gate 2, with people and cars, is passed for speed** (amber-kestrel, "The new page on the phone"; the record sandy-bunny-sandy-otter).
 
@@ -62,7 +62,7 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 
 **The band `now`** is the filer's proposal, the player having named none.
 
-**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), and, after the switch, lilac-osprey (faults of the old game carried over).
+**Found beside the builds and reviews, each in an entry of its own:** misty-otter (rules the dawn lacks), velvet-moose (the live events), tall-squirrel (the screens and the root), bouncy-pelican (the page), pebbly-kestrel (contracts and comparisons), freckled-alpaca (the kept log with two tabs), minty-moose (a run and the trailer recorded from the new game, before the old code goes), downy-walrus (the page again), velvet-panda (small leftovers), and, after the switch, the faults of the old game carried over: lilac-osprey, calm-hedgehog (a patrol car at the curb), misty-gecko (the column's truck), tawny-tapir (what appears or goes in sight), coral-ferret (the caret over a horn), tall-badger (a birch in an archway) and plush-pelican (a morning car at the map's edge).
 
 **Items,** in the plan's order.
 1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0
