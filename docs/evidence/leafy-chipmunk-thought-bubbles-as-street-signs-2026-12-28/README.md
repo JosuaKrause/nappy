@@ -152,9 +152,7 @@ and then blurred, over the sidewalk; one frame with the danger cues beside a bub
 are laid. `for_the_reviewer.py` composes the second and the third from the old bubble's own numbers and the game's pictures, a mockup too,
 and `beside_the_references.py` the first.
 
-**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small; under a line the new ones, which wait for a yes or no:
-the crash; and last
-the new ones as they were before. Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
+**The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small. Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
 
 **Both versions** (`both-*.webp`, made by `versions.py`): each settled sign that was drawn again, the earlier picture above
