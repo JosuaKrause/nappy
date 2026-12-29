@@ -42,9 +42,9 @@ tools/game.sh serve --day 6 --seed 4711 --invincible        # the old game's fla
 tools/game.sh shot door.webp 4 --seed 4242 --walk 2s3e      # one still from a headless Chrome
 ```
 
-`serve` and `shot` build the page where its code or pictures have changed (`--no-build` takes it as it is), serve a
-copy of it to this machine alone. `--help` of each lists the flags
-it takes; one the page does not act on yet is refused.
+`serve` and `shot` build the page where its code, its pictures or the words it is built from (below) have changed
+(`--no-build` takes it as it is), serve a copy of it to this machine alone. `--help` of each lists the flags it takes;
+one the page does not act on yet is refused.
 
 **What a Mac needs for them**, beside git:
 

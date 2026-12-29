@@ -28,14 +28,15 @@ const LONGEST: usize = 2000;
 pub(crate) enum Stop<'a> {
     /// A panic of ours, at this file, line and column.
     Panic(&'a str),
-    /// The drawing surface was taken away and did not come back: the device's doing and no fault in the code, so it
-    /// has a name of its own.
+    /// The drawing surface was taken away and did not come back. No place in the source is to blame for it by name, so
+    /// it has a name of its own.
     LostSurface,
 }
 
 /// The name a stop is counted under, `None` where it is not counted. A page that never came as far as a game did not
-/// load, whatever stopped it, a browser without WebGL among them, and a page that did not load counts nothing
-/// (docs/TELEMETRY.md, "The page counts visits"). `has_begun` is whether a picture of the game was ever asked for.
+/// load, whatever stopped it, a browser without WebGL among them, and no fault is counted for it; its visit is
+/// `count.js`'s and is counted all the same (docs/TELEMETRY.md, "The page counts visits"). `has_begun` is whether a
+/// picture of the game was ever asked for.
 pub(crate) fn counted_as(stop: Stop<'_>, has_begun: bool) -> Option<String> {
     if !has_begun {
         return None;

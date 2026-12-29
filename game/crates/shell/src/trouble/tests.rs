@@ -73,7 +73,7 @@ fn the_pages_own_script_counts_a_trap_only_where_the_game_ran() {
     assert!(ran.contains(&counted), "{counted} in {ran}");
     assert!(!before.contains("goatcounter") && !after.contains("goatcounter"));
     assert_eq!(page.matches("goatcounter.count").count(), 1);
-    // A panic has said its sentence before this is asked, and the program has counted it.
+    // A panic has said its sentence before this is asked, so the script counts no trap on top of it.
     assert!(before.contains("if (says.dataset.over) return;"));
 }
 
@@ -124,7 +124,7 @@ fn a_fault_is_counted_by_its_crate_file_and_line_alone() {
     }
 }
 
-/// A drawing surface that is gone for good is the device's doing and is told apart from a fault in the code.
+/// A drawing surface that is gone for good has no place in the source, and is counted under a name of its own.
 #[test]
 fn a_surface_that_does_not_come_back_is_counted_under_its_own_name() {
     let by = counted_as(Stop::LostSurface, true);
@@ -133,7 +133,7 @@ fn a_surface_that_does_not_come_back_is_counted_under_its_own_name() {
 
 /// A browser without WebGL stops the page before its first picture: the page did not load.
 #[test]
-fn a_page_that_did_not_load_counts_nothing_whatever_stopped_it() {
+fn no_fault_is_counted_for_a_page_that_did_not_load() {
     let webgl = Stop::Panic("crates/shell/src/browser.rs:223:9");
     for stop in [webgl, Stop::LostSurface] {
         assert_eq!(counted_as(stop, false), None, "{stop:?}");

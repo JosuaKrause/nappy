@@ -63,8 +63,9 @@
     if (says.dataset.over) return;
     says.dataset.over = "yes";
     if (runs) {
-      // A fault of the game's own is counted. This one stopped it with no panic: a panic has said its sentence and
-      // counted itself in the program before this is asked. Only a page that may count has the counter.
+      // A fault of the game's own is counted. This one stopped it with no panic: a panic has said its sentence in the
+      // program before this is asked, and the program counts what is counted of it. Only a page that may count has the
+      // counter.
       try {
         const name = "nappy-fault-trap";
         window.goatcounter.count({ path: name, title: name, event: true, no_session: true });

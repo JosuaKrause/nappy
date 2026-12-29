@@ -872,7 +872,7 @@ fn note(log: &mut RunLog, of_the_page: &mut Vec<String>, of_the_save: &mut RunTr
 }
 
 /// The screens, whose words say how she is steered and whose title says the version on a published page. A page tried
-/// out shows none, so that the one at `/rc/next/` reads as it did before the game had a version.
+/// out shows none, so that the title at `/rc/next/` reads as it did before the game had a version.
 fn front_of(config: &RunConfig, controls: &Controls, build: &BuildInfo) -> Front {
     let mut front = Front::new(config);
     if build.is_published() {
