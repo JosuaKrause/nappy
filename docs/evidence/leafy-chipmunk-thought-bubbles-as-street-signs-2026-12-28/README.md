@@ -133,6 +133,12 @@ and then blurred, over the sidewalk; one frame with the danger cues beside a bub
 are laid. `for_the_reviewer.py` composes the second and the third from the old bubble's own numbers and the game's pictures, a mockup too,
 and `beside_the_references.py` the first.
 
+**The catalogue** (`catalogue.webp`): every sign the player has said yes to, in one picture, as they asked for (inbox #3062), each
+large and small. `art/ui` holds the versions they chose: the park, the house, the bar, the sitting dog, the crash and the turn
+arrow as they were at 98832c8e2, the crosswalk of then with the stripes of today, and everything else as of 8d8070b72, the
+straight arrow included. Made by `compose.py SVGS`, then `catalogue.py SVGS PAGE.html`, and a picture of that page in a
+headless Chrome. The pictures of the single signs beside it show both versions and are older than this choice.
+
 **Both versions** (`both-*.webp`, made by `versions.py`): each settled sign that was drawn again, the earlier picture above
 today's. "Before" is the picture of 185f27fab2 that the player said yes to, and of 98832c8e2 for `both-cross-the-street.webp`.
 The player asked for it: "in general if you change something bring both versions up. also, normally you shouldn't change
