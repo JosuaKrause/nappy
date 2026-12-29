@@ -43,7 +43,7 @@ PAGE_SCRIPTS = "game/crates/the-game/page"
 PORT = 8737
 DEFAULT_SECONDS = 1.5
 NODE_FOR_A_PICTURE = 22
-# A burst as the old game's (`src/telemetry/burst_recorder.gd`): so many seconds, so many pictures in each.
+# A burst: so many seconds, so many pictures in each.
 BURST_SECONDS = 3.0
 BURST_RATE = 12
 # A stepped page draws so many pictures for a second of the game (`PICTURES_A_SECOND` in stepped.mjs), and a burst keeps

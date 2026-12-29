@@ -9,3 +9,5 @@ continued	420	--seed 4242	10:Space 40:Space 130:+Left 160:-Left 170:+Down 175:+R
 closed	700	--seed 4242	10:Space 40:Space 60:Space 90:+Down 100:-Down 101:+Right 150:-Right 160:Close 170:Tap@240@480 200:Space 230:Space 245:Space 300:+Left 330:-Left 340:Escape 350:Space 360:+Down 390:-Down 395:Close 405:Space 425:Tap@640@600 440:Space 470:Space 500:+Right 560:-Right	none
 hard	560	--seed 4242	10:Space 40:Space 130:+Left 160:-Left 170:Close 185:Space 260:Space 330:H 340:Space 370:Space 400:Space 420:+Right 450:-Right 470:Close	day=5,nerves=2,hard,under-way
 last-nerve	620	--seed 4242 --daylight 0.01	10:Space 40:Space 240:Space 420:Close 430:Space 460:Space	day=5,nerves=1
+begun-again	420	--seed 4242	10:Space 40:Space 130:+Left 150:-Left 160:Escape 175:R 230:Space 260:Space 340:+Left 380:-Left	-
+the-last-night	470	--seed 4242 --day 14 --meters 99 0	10:Tap@240@480 40:Space 60:Space 64:+Down 74:-Down 75:+Left 135:-Left 136:+Right 196:-Right 197:+Up 225:-Up 290:Space 350:Space 410:Space	none

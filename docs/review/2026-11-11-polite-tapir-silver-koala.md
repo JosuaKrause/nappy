@@ -1,6 +1,6 @@
 # polite-tapir — How full the streets feel after the declared table · 2026-11-16
 
-Play days 1, 3, 8 and 12 on the desktop build (`tools/run.sh --seed 90210 --day 1`, then the same
+Play days 1, 3, 8 and 12 (https://nappy.josuakrause.com/rc/?debug=1&seed=90210&day=1, then the same
 for days 3, 8 and 12), walking her routes as you would and, on days 8 and 12, a detour or two
 through the side streets away from them. Since placement step 3 of polite-tapir, how much stands in
 the city is one declared table: events for every hundred places a thing can stand, by how near her

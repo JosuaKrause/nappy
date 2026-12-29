@@ -81,7 +81,7 @@ pub mod whole;
 pub mod words;
 pub mod work_budgets;
 
-pub use build_info::{BuildInfo, THE_NEW_GAME_HAS_TAKEN_OVER};
+pub use build_info::BuildInfo;
 pub use city_exit::CityExit;
 pub use city_sizes::{CitySizes, StreetSizes};
 pub use color::Color;

@@ -14,12 +14,8 @@ pub fn run_config(query: &str) -> RunConfig {
 /// The same as the page of `build` reads it. **A published page is a release build**, which takes
 /// the flags the old one takes (those `?debug=1` opens) and may count, at the root and at `/rc/` alike; every other
 /// build stays a developer's, which never counts.
-pub(crate) fn run_config_of_the_page(
-    query: &str,
-    build: &BuildInfo,
-    has_taken_over: bool,
-) -> RunConfig {
-    read(query, !(has_taken_over && build.is_published()))
+pub(crate) fn run_config_of_the_page(query: &str, build: &BuildInfo) -> RunConfig {
+    read(query, !build.is_published())
 }
 
 fn read(query: &str, is_debug_build: bool) -> RunConfig {

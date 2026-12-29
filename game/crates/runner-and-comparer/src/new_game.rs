@@ -58,13 +58,15 @@ const READ: [&str; 22] = [
 ];
 
 /// Those that change nothing here: who walked, since the walk itself holds what was pressed, and what is shown or kept.
-const CHANGES_NOTHING: [&str; 12] = [
+const CHANGES_NOTHING: [&str; 14] = [
     "route",
     "walk",
     "smooth-walk",
     "flee",
     "press",
     "tap",
+    "screenshot",
+    "after",
     "steady-camera",
     "no-title",
     "no-focus-pause",

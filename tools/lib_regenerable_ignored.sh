@@ -10,17 +10,17 @@
 # Bash 3.2-safe, like the rest of tools/.
 
 # The ignored paths a worktree may still hold and be removed, because the repository or the OS
-# regenerates them: Godot's import cache, the Python environment and its caches, Finder metadata,
-# the baked atlas pages (tools/bake-atlases.sh), the Web-template compiler scratch, and the
-# `.gdignore` that export-web.sh and build-web-template.sh drop into `build/`, and the
-# `override.cfg` tools/agent-setup.sh writes (its user:// folder, tools/lib_user_dir.sh), and what
-# tools/game.sh compiles. An entry with a `/`
+# regenerates them: the Python environment and its caches, Finder metadata, what tools/game.sh compiles, and
+# what tools/bake-atlases.sh compiles and bakes. An entry with a `/`
 # inside it is anchored at the worktree's root; one without matches at any depth.
-REGENERABLE_IGNORED=".godot/ .venv/ __pycache__/ .mypy_cache/ .ruff_cache/ .DS_Store
-  assets/atlases/baked/ build/web-template-work/ build/.gdignore override.cfg game/target/"
+REGENERABLE_IGNORED=".venv/ __pycache__/ .mypy_cache/ .ruff_cache/ .DS_Store
+  game/target/ tools/bake-without-godot/target/ build/bake-without-godot/"
 
-# And what `tools/bake-atlases.sh --without-godot` compiles.
-REGENERABLE_IGNORED="$REGENERABLE_IGNORED tools/bake-without-godot/target/ build/bake-without-godot/"
+# And what the game in Godot left in a checkout made while it was here, which nothing reads any more: its
+# import cache, its baked pages, the scratch of its web build and the file that named its user folder
+# (tools/lib_user_dir.sh).
+REGENERABLE_IGNORED="$REGENERABLE_IGNORED
+  .godot/ assets/atlases/baked/ build/web-template-work/ build/.gdignore override.cfg"
 
 # Sort the ignored files in worktree $1 into regenerable cache roots ("cache<TAB>root") and
 # anything else ("keep<TAB>path"); $2 is further entries to allow, in REGENERABLE_IGNORED's own

@@ -1,14 +1,15 @@
 # The signs the moments are told by
 
 [moments.tsv](../moments.tsv) lists the moments the recorded walks have to meet, [walks.tsv](../walks.tsv) the walks.
-`count.gd` reads a run of the old game, `signs.gd` says what a reading comes to, and `count.sh --help` says how to ask.
+`count.gd` read a run of the old game, `signs.gd` said what a reading comes to, and `count.sh` asked them; they left with the
+old game, and [../README.md](../README.md) says how to have them again.
 A sign is wrong when something else in the old game makes it true as well: the walk then says it holds a moment
 that is not on it.
 
 **How far each sign is held.** Those of steps 1 and 2 were gone through as a whole: below stands for each what it
 reads and what else could make it true. Each such case that one step can show is one of the cases in `not_by` that
-`count.sh check` tries; those that take two steps (put down anew, a new morning, out of sight for a while) are told by
-what `count.gd` keeps from the step before, and only the walks hold them.
+`count.sh check` tried; those that take two steps (put down anew, a new morning, out of sight for a while) are told by
+what `count.gd` kept from the step before, and only the walks hold them.
 **Those of steps 3 to 5 were each held to one case only.** Whoever records the walks of a step goes through that
 step's signs in the same way just before, adds them here, and counts that step's walks again.
 
@@ -95,15 +96,30 @@ A car, a walker or somebody in a park is read only where he is in her sight, or 
 **For whom a walker makes way the game does not say.** The sign takes it for her where she touches him, or where she
 comes toward him within his notice and no figure of an event is that near to him. Where both are, it stays silent.
 
-## What is known of the signs of steps 3 to 5
+## The signs of steps 3 to 5
 
-These say too much or too early. Each is mended before its step is recorded.
+They were held to one case each, and four that said too much are mended: `does_barrier_post` waits until the guard walks,
+`does_grab_holding` is read off the man and not off the log, `baby_fed_by_event` asks the event's own field what it gives her,
+and `closure_park_closed` is told as every other closing is. **`lose_to_...` by a line of the log asks for a day lost to being
+struck**: a baby who cries beside a robber is a loss `to alley-robbery` in the log too.
 
-| Step | Moment | What is loose |
-|---|---|---|
-| 3 | `does_barrier_post` | said as the guard's warning goes up, before he walks: on `escape-tunnel` he walks 53 steps later |
-| 3 | `does_grab_holding` | also comes by a line of the log that is written out of her sight |
-| 3 | `baby_fed_by_event` | she is in the event's field and the meter is fed, by whomever: a walker beside her does too |
-| 4 | `closure_park_closed` | the log's line, which comes within 200 px whether it is in view or not |
+**The edge of the city** stops her as well, and no moment names it; the counter said `her:blocked edge`.
 
-**The edge of the city** stops her as well, and no moment names it; the counter says `her:blocked edge`.
+## Which moments the compared walks meet
+
+Counted over every walk on which the two games are laid beside each other step by step:
+those of [days.tsv](../whole-days/days.tsv), of `../steps/small.tsv`, and the sittings from the title on. The old game walked
+each once more with the counter looking on (`count.sh compared`), and **a walk counted only where it was the one that was
+recorded**: its last step, or each picture of a sitting, had to be the recording's.
+
+- [met.tsv](met.tsv) has each moment that is met, with the first walk that comes to it and the step.
+- [missing.tsv](missing.tsv) has each that is not, the worst first, and what a player does to come to it.
+- [scripts.tsv](scripts.tsv) has walks that come to some of the missing ones in the old game. None was recorded and none laid
+  beside the new game, so they prove nothing. Recording one takes the old game.
+
+The three stay as they were counted: no command writes them any more.
+
+**What it does not say:** a moment that is met was compared as far as those walks are compared, so nothing of sound or of the
+light. A moment that is missing may be held by a part's own comparison (`../an-event`, `../hints`, `../rigs`, the staged
+scenes), which lays less beside each other than a whole walk. A walk begun on the run of the one before counts as the morning
+after it.

@@ -2,9 +2,9 @@ priority: next
 
 # minty-moose — A run and the trailer are recorded from the game in Rust · filed 2026-12-29
 
-**What the player gets:** a video of any walk a script plays, to watch and judge, and the trailer rendered again from the new game, each by one command. Both exist for the old game alone (`tools/record.sh`, `tools/trailer.sh`) and go with it.
+**What the player gets:** a video of any walk a script plays, to watch and judge, and the trailer rendered again from the new game, each by one command. Both exist for the old game alone (`tools/record.sh`, `tools/trailer.sh`) and go with it; they stay in the tag `last-godot`.
 
-**This is done before the old game's code is deleted** (sandy-bunny, the item the-new-game-takes-the-old-ones-place), so that a new video can be laid beside an old one. It waits for nothing. The plan of the move says that these tools keep their command and get a new inside (`docs/todo/2026-12-25-sandy-bunny/plan.md`, section 12); the review of pull request #3077 found that no item held it.
+**It waits for nothing**, and the old game's code does not wait for it (leafy-quail). The plan of the move says that these tools keep their command and get a new inside (`docs/todo/2026-12-29-leafy-quail/plan.md`, section 12); the review of pull request #3077 found that no item held it.
 
 **The player's words**, direct quotes:
 
@@ -18,6 +18,8 @@ priority: next
 **The band `next`** is the filer's proposal.
 
 **What there is to build on:** `tools/game.sh burst` steps the new page in a browser without a window and keeps a picture at exact steps of a scripted walk, and `tools/clip.sh --mp4` makes a video of such a folder. It records no sound.
+
+**What there is to go by:** in the tag `last-godot`, `tools/record.sh`, `tools/trailer.sh`, `tools/scene-draft.sh`, `tools/lib_movie_evidence.sh` and the walking rig (`src/dev/route_rig.gd`, `src/dev/route_rig_planner.gd`); on `main`, `tools/trailer/` (the shots and the score) and `scene-recipes/` (the staged scenes).
 
 **Beside it:** leafy-toad (a staged scene is played by hand on the new page, and pictured), which pull request #3077 files, puts a staged scene on the page, and the trailer's shots need that too. tiny-walrus (its item the-trailers-shots-fit-their-scenes) and sunny-lark (its item the-city-trailer-scene-fits-its-time-limit) hold faults of the trailer's shots and scenes.
 

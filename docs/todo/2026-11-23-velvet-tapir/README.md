@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # velvet-tapir — Named test runs in parallel checkouts share one user data directory · filed 2026-11-23
+
+**It is about the old game** (how the old game's suites run beside each other), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **What is wrong.** A checkout that has no `override.cfg` uses the player's `user://` folder, so two named
 runs of `test_save_wiring` from two such checkouts fail together (13 and 3 failures were seen, and it passes

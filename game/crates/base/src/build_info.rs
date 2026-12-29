@@ -1,12 +1,5 @@
 //! Replaces `src/build_info.gd`: which build of the game this is.
 
-/// **Whether the new game has taken the old one's place**, which it has. Unset, every page of it is one for trying out:
-/// it counts nothing and keeps everything under names of its own, which the released game never reads, and a page the
-/// site publishes does not compile (`the-game`, `may_be_built()`). `tools/page-files.py` reads it here too.
-/// **Whether a page goes on with a run of the old game's is not this constant's to say but the channel's**
-/// ([`BuildInfo::is_published()`]).
-pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = true;
-
 /// The channel of a build that names none: a page for trying out, neither the release nor its candidate.
 const UNNAMED_CHANNEL: &str = "next";
 /// What stands where the build handed no word in.

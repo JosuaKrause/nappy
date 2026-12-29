@@ -4,6 +4,6 @@ When the mark at the edge of the screen announces the kid on the bike, his stree
 
 The clip `the-bike-keeps-its-street-before-and-now.webp` in `docs/evidence/misty-koala-the-bike-keeps-its-street-2026-12-23/` shows it, before on the left and now on the right: look at which sidewalk he rides up.
 
-To see it yourself, play from the second day. To meet him every few seconds, `tools/run.sh --day 4 --force cyclist 6`. Walk down a sidewalk, and when his mark comes up turn into the next street, or cross the road.
+To see it yourself, play from the second day. To meet him every few seconds, `tools/game.sh serve --open --day 4 --force cyclist 6`. Walk down a sidewalk, and when his mark comes up turn into the next street, or cross the road.
 
 **When you turn away from his mark, does he come where you expect him, riding past on the street you left?**

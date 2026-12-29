@@ -1,9 +1,13 @@
 use super::*;
+use base::BuildInfo;
 use rows::RunConfig;
 
 /// Switches of a debug build with the graph on.
 fn shown() -> Switches {
-    let mut switches = Switches::new(&RunConfig::parse(&[], "", true, false, None, true));
+    let mut switches = Switches::new(
+        &RunConfig::parse(&[], "", true, false, None, true),
+        &BuildInfo::handed_in(None, None, None),
+    );
     switches.press(6, &mut Graph::default());
     switches
 }

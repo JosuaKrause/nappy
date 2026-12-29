@@ -2,7 +2,7 @@
 
 **What the player gets:** in each corner of the map the fence reads as a whole fence, and in the two southern corners it joins the rail on the sea wall.
 
-**First, pictures of all four corners as they are,** shown to the player before anything is drawn anew. `--spawn corner:nw|ne|sw|se` puts her there in the old game (docs/CITY.md, on the city's edge).
+**First, pictures of all four corners as they are,** shown to the player before anything is drawn anew. `--spawn corner:nw|ne|sw|se` puts her there in the old game (docs/CITY.md, on the city's edge); on the new page `tile=X,Y` does (`game/README.md`).
 
 **Then the change,** shown in the same four pictures.
 

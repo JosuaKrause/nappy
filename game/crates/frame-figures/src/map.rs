@@ -8,7 +8,7 @@
 //! **What does not move is drawn once and kept**: the ground and every mark but hers is made anew only when the day or
 //! its records change, or something the day placed is laid again. Each picture adds the kept list, her way and her mark
 //! and makes nothing else. Off, the layer is not asked at all, and the way she walks is one comparison of distance a
-//! step, which the root makes in a debug build alone.
+//! step, which the root makes only where the map can be shown.
 //!
 //! **Not carried over**: the white tile in a thing she came near, since no part measures that any more.
 

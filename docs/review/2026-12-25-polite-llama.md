@@ -2,7 +2,7 @@
 
 **What to do.** Walk a few days and look at the dug-up sidewalks, the dumpsters and the scaffoldings
 you pass where a street crosses, on a street running across and on one running up, for instance day 3
-of seed 1608736915 (`tools/run.sh --seed 1608736915 --day 3 --invincible`).
+of seed 1608736915 (https://nappy.josuakrause.com/rc/?debug=1&seed=1608736915&day=3&invincible=1).
 
 **Where to look.** The end of the thing against the house's corner: nothing of it stands on, or is
 drawn over, the crossing street's sidewalk, the rule you approved for the restaurant's tables.

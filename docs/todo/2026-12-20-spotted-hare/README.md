@@ -3,6 +3,8 @@ after: 2026-12-25-sandy-bunny
 
 # spotted-hare — A day holds only the picture sheets it can use · filed 2026-12-20
 
+**In the game in Rust** a day asks for the sheets it draws from before it is walked (`game/crates/the-game/src/play/days_sheets.rs`), and the new bake cuts pages so that a day fetches no more than it can show (`tools/bake-without-godot/src/page_cuts.rs`). What is left to find out there is which sheets are still held that a day cannot use; the files named below are the old game's.
+
 **The player's words** (the playtest file is `docs/playtests/2026-12-20-teal-ferret.md`, inbox #2485 in teal-ferret). Direct quotes, said after the assistant's line that sixteen ways doubles pictures that are "a small part of what's held in memory": "well no father picture needs to be held if the mother is playing"; "and w/o stroller doesn't need to be loaded either if it's a stroller level"; "things like this we should be somewhat clever about". Asked whether graphics should be stored individually and atlases built on the fly, with unloading from inside the atlas, and how cheap it is to update a loaded texture ("one thing -- should we store the graphics individually and build the atlases on the fly maybe? with unloading from inside the atlas? how cheap is it to update a loaded texture?"), then after the assistant read the Factorio devs' write-ups: "that said, I agree with you, preparing the atlas at daybreak is enough -- no update during the day".
 
 **Read as** (the assistant's reading, not the player's words):

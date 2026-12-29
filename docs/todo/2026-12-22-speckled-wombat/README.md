@@ -40,7 +40,7 @@ Standing, every one of them is solid and harmless to touch.
 
 **All of golden-pelican's steps left, H, I, J and K, come before this rule.** It is the orchestrating session's pick, open to the player's overturn, told to them in the chat, where they did not object. It reads "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten, the playtest file `docs/playtests/2026-12-23-spry-marten.md`), which does not name the car rule, as putting the vehicles at real size into the game first, over the reading of their earlier word on the order (inbox #2611 in quiet-quail) that the car rule is built with the switch to the new graphics beside it. The `after:` line says the same. Pull request #2640, which builds this rule, was open when that was filed.
 
-**It waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2640 stays open and is brought up to date after the switch.
+**It is built in the game in Rust:** pull request #2640, written for the old one, stays open as the source until then.
 
 **Open as well:** whether cars keep further from the curb, in the item.
 

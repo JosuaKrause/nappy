@@ -2,10 +2,11 @@
 //! of the debug view are on and which of them show.
 //!
 //! **Gated, not merely hidden**: a build that is no debug one and was asked for no readout has no layer at all,
-//! whatever its address names. Only a debug build answers a key.
+//! whatever its address names. **Its keys and the day's map are for a debug build, and for the release candidate asked with
+//! `?debug=1`**, which is there to be tried; the released page has neither.
 
 use crate::Graph;
-use base::words;
+use base::{BuildInfo, words};
 use rows::RunConfig;
 
 /// The layers: seven by the number of their key, and the day's map by its own ([`crate::MAP_KEY`]).
@@ -34,6 +35,8 @@ const LAYERS: [DebugLayer; 7] = [
 #[derive(Clone, Debug)]
 pub struct Switches {
     debug: bool,
+    /// The keys are answered and the map is there.
+    has_keys: bool,
     asked: bool,
     on: [bool; 8],
     in_the_title: bool,
@@ -45,8 +48,8 @@ pub struct Switches {
 
 impl Switches {
     /// As the run's configuration starts them: the readout alone, but under the player's view without it; the graph
-    /// under `--spikes`; and whatever `--layers` names, the readout's number not among what it sets.
-    pub fn new(config: &RunConfig) -> Self {
+    /// under `--spikes`; and whatever `--layers` names, the readout's number not among what it sets. `build` is the page's.
+    pub fn new(config: &RunConfig, build: &BuildInfo) -> Self {
         let asked = config.asks_for_the_readout();
         let mut on = [false; 8];
         for (number, is_on) in (1_i64..).zip(&mut on) {
@@ -57,6 +60,7 @@ impl Switches {
         on[DebugLayer::Map as usize] = config.asks_for_the_map();
         let mut switches = Self {
             debug: config.is_debug_build(),
+            has_keys: config.is_debug_build() || asked && build.is_the_release_candidate(),
             asked,
             on,
             in_the_title: false,
@@ -83,13 +87,13 @@ impl Switches {
     }
 
     /// Whether the layer is drawn now. The readout, the graph and the map are also taken off the screen by the title
-    /// and by a screen over the walk, their switches left as they are. **The map is a debug build's alone**: a release
-    /// page asked for its readout has none.
+    /// and by a screen over the walk, their switches left as they are. The map is there where the keys are: the
+    /// released page asked for its readout has none.
     pub fn shows(&self, layer: DebugLayer) -> bool {
         match layer {
             DebugLayer::Readout => self.readout_is_up,
             DebugLayer::Graph => self.graph_is_up,
-            DebugLayer::Map => self.debug && self.is_walking && self.on[layer as usize],
+            DebugLayer::Map => self.has_keys && self.is_walking && self.on[layer as usize],
             _ => self.is_on(layer),
         }
     }
@@ -103,7 +107,7 @@ impl Switches {
         else {
             return;
         };
-        if !self.debug {
+        if !self.has_keys {
             return;
         }
         self.on[*layer as usize] = !self.on[*layer as usize];
@@ -120,7 +124,7 @@ impl Switches {
 
     /// The map's key was pressed, no echo of it: it is shown, and taken away again. In a menu it does nothing.
     pub fn press_the_map(&mut self) {
-        if self.debug && self.is_walking {
+        if self.has_keys && self.is_walking {
             self.on[DebugLayer::Map as usize] = !self.on[DebugLayer::Map as usize];
         }
     }
@@ -130,9 +134,9 @@ impl Switches {
         self.on[DebugLayer::Map as usize] = false;
     }
 
-    /// Whether the way she walks is kept for the map: in a debug build, shown or not.
+    /// Whether the way she walks is kept for the map: where there is one, shown or not.
     pub fn keeps_her_way(&self) -> bool {
-        self.debug
+        self.has_keys
     }
 
     /// The title opens: the readout and the graph speak of a player who is not there, and come off.
@@ -170,10 +174,10 @@ impl Switches {
         self.in_the_title
     }
 
-    /// Whether the keys that keep a picture or a burst of them are answered: in a debug build alone, on every
+    /// Whether the keys that keep a picture or a burst of them are answered: with the other keys, on every
     /// screen.
     pub fn answers_the_capture_keys(&self) -> bool {
-        self.debug
+        self.has_keys
     }
 
     /// Whether the readout's text is kept up to date: its switch is on, seen or not.
