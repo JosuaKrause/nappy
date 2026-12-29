@@ -2,11 +2,11 @@
 
 2026-12-29.
 
-Five notes, captured into the inbox by the orchestrating session in the morning of 2026-12-29 (Eastern Time). The first answers which of the new
+Eight notes, captured into the inbox by the orchestrating session in the morning of 2026-12-29 (Eastern Time). The first answers which of the new
 pictograms for the badge at the screen's edge are right (pull request #3096, the entry leafy-chipmunk). The second answers what has to
 be done before the new game goes to the front address: there is no release, the new game is refined at /rc/. The third is on the loading line as the page
 starts. The fourth is on two things that did not work at /rc/: the key M, and the fire of day 3. The fifth starts the removal of the
-old game. The times of day the notes' contexts gave were guesses and are left out here. All that
+old game. The sixth is on the signs her thought bubbles show for a restaurant and for people who are loud, the seventh on what day 1 shuts where an arrow points, the eighth on what gives way to the fire of day 3. The times of day the notes' contexts gave were guesses and are left out here. All that
 is quoted from the player is in the `>` lines; the rest is the assistant's.
 
 ## #3105
@@ -139,3 +139,81 @@ is quoted from the player is in the `>` lines; the rest is the assistant's.
 2. **The note.**
 
    > also let's start removing the old version. we have proven that both are equivalent. everything else is now just regular bug reports / tasks to do
+
+## #3110
+
+1. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-29, unprompted, while the player was trying /rc/. The ear defenders are the approved street sign for a loud machine in her thought bubbles (#3094), which the tables of a restaurant show as well.
+
+2. **The note.**
+
+   > restaurants should have their own symbol not ear defenders
+
+3. **Context** (the assistant's):
+
+   Said right after the first line. A correction to the first context: the ear defenders are the approved sign for "people who are loud", which the tables of a restaurant and the protest show; the leaf blower shows the sign of a loud machine (a loudspeaker with three arcs), with the loudspeaker mast and the steam. The section of #3058 said that the ear defenders were for the cafe tables and the protest.
+
+4. **The player's words.**
+
+   > I thought ear defenders was specifically for the leaf blower guy?
+
+5. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The ear defenders are the leaf blower's sign and nobody else's. The restaurant gets one of its own. The protest then has none of its own: our pick, open to the player, is the approved sign of a person who shouts. The loudspeaker mast and the steam keep the loudspeaker.
+
+6. **Context** (the assistant's):
+
+   Said on 2026-12-29 of our pick that the protest shows the approved sign of a person who shouts, now that the ear defenders are the leaf blower's alone.
+
+7. **The player's words.**
+
+   > yeah shouting person for protest is correct
+
+## #3111
+
+1. **Context** (the assistant's):
+
+   Said in the chat on 2026-12-29, unprompted, while the player was trying /rc/. The arrow is the blue arrow beside the sign in a thought bubble, which on day 1 says to cross to the other sidewalk or to turn into another street. The plan for day 1 (teal-badger, round-newt) was ready then and nothing of it built.
+
+2. **The note.**
+
+   > in the tutorial any location that indicates a new direction must not have an opening in that direction. imagine someone seeing the arrow and then just switching to go in that direction. the street should be blocked off so the player doesn't wander off
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Wherever a thought on day 1 shows an arrow, somebody who at once walks the way it points, from where they stand, must not get into a street, an alley or a passage that is not the way to the park: such an opening is blocked. The one opening that may be there is the way the arrow means. It holds for the arrow to the other sidewalk as well as for the turn.
+
+4. **Context** (the assistant's):
+
+   Said on 2026-12-29; what stands before the "--" is a line of our answer to the first words: "wherever an arrow points, there can't be an opening that leads people off the path. The only way that can be open there is the one the arrow means. [...] If the arrow points into a street, blocking just the sidewalks isn't enough, because she could still walk down the road. So there it has to be blocked all the way across."
+
+5. **The player's words.**
+
+   > The only way that can be open there is the one the arrow means -- those can be soft closures like construction / vans etc. only the concave closures must be full closures so players don't walk on the street
+
+6. **Read as:** (the assistant's interpretation, not the player's words)
+
+   What leads off where an arrow points is shut softly: something on each sidewalk, the road open. This replaces our reading that it has to be shut all the way across. Shut from house to house are the closures on the inner side of the way's bend alone, where somebody would cut the corner straight to the park ("the direct path to the shown park needs to be hard blocked off", #3053). That "concave" means this inner side is our reading, told to the player.
+
+7. **Context** (the assistant's):
+
+   Said on 2026-12-29 of our reading: "Completely blocked, from house to house, is only the inside of the bend. That is where someone would cut the corner and walk straight to the park, right down the road. That is what I take "concave" to mean." Our answer went on that the street at the first corner that leads away from the park is on the outside, so it gets a soft closure too, and the other parks stay reachable on the road.
+
+8. **The player's words.**
+
+   > yes that's what I mean by concave
+
+## #3114
+
+1. **Context** (the assistant's):
+
+   Said on 2026-12-29 about the fire of day 3, after this answer: "the game picks the fire's spot only once you're walking, on the street you're heading down. Then the fire truck comes and the street is blocked. [...] In one of them, a fire was only possible on 18 streets in the whole city. If you don't walk down one of those, you might never see it. That's only a guess so far."
+
+2. **The note.**
+
+   > the fire should override existing blockages (unless it's buildings in the way)
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   What the day has put in a street (construction, vans, a closure, tables) is no reason for the fire not to stand there: the fire takes the place and what is in its way is not there. Only what the city is built of keeps it out, as where no house front can burn or no road leads the engine there. Our pick, open to the player: nothing goes away before her eyes, so what gives way does so while it is out of the picture.

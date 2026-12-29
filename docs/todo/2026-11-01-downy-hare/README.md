@@ -3,7 +3,7 @@ after: 2026-12-29-leafy-quail
 
 # downy-hare — On the web build the frame goes straight to the screen, then the page draws fewer pixels · filed 2026-11-01
 
-**It is about the old game** (how Godot's web build draws a frame), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
+**Its half on the way to the screen is about the old game** (how Godot's web build draws a frame) and closes when that code goes (leafy-quail). **The pixel cap is a question of the game in Rust too**, which has `?dpr=` and no default: that half stays and is asked of `/rc/`.
 
 [tiny-lark](../../playtests/2026-11-01-tiny-lark.md), #931: "I cannot plug in via usb so we can close that. the frame record is enough. file each of the remaining items, though".
 

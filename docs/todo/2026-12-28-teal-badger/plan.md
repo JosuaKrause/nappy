@@ -2,7 +2,7 @@
 
 A plan for teal-badger (the direct way to the shown park is blocked) and round-newt (the turn bubble comes as she crosses), both in the game in Rust.
 
-**The picks in it are ours, not the player's.** They have seen them and named nothing against them, which is no yes. Each is built as it stands here and open to their overturn; the three at the end above all.
+**The picks in it are ours, not the player's,** but for what stands at the corners, which they have said since (inbox #3111 in breezy-llama). Of the others they have seen all and named nothing against them, which is no yes. Each is built as it stands here and open to their overturn.
 
 **Names used here.** *First corner*: the junction at the end of her own street, where the shown way goes straight on and the straight way turns off to the park. *Straight way*: the three streets from there to the park's near side; it always runs up or down the screen. *The turn*: the next junction, where the shown way turns.
 
@@ -13,8 +13,9 @@ A plan for teal-badger (the direct way to the shown park is blocked) and round-n
 - "seal off the tutorial route except for the first block (so other routes can be placed)" and "doesn't have to be a full hard seal -- street can be open -- just both sidewalks need to be blocked" (inbox #1253 in gentle-owl)
 - "the player would cross the street first and then see that both are blocked so I would do the thought on the other side" (inbox #2688 in azure-sparrow); "a late warning is better than a confusing or incorrect warning" (inbox #2593 in tiny-pelican)
 - "the first obstacle should be a truck not a market stall" (inbox #2812 in grassy-pelican)
+- "in the tutorial any location that indicates a new direction must not have an opening in that direction. [...] the street should be blocked off so the player doesn't wander off" · "those can be soft closures like construction / vans etc. only the concave closures must be full closures so players don't walk on the street" · "yes that's what I mean by concave", of our reading that this is the inner side of the way's bend (inbox #3111 in breezy-llama)
 
-**They agree** that other ways start in the first block and that side streets past it need only their sidewalks shut. **They pull apart** in three places, the newer words winning: the first block is no longer all open; the bubble moves from the far corner to the crossing; and a soft block behind her *and* at the first corner would leave no way to another park, which every day must have (pick 1 at the end).
+**They agree** that other ways start in the first block and that side streets past it need only their sidewalks shut. **They pull apart** in two places, the newer words winning: the first block is no longer all open, and the bubble moves from the far corner to the crossing. A soft block behind her and one at the first corner go together, since the road stays open there and a way to another park leads along it (pick 1 at the end).
 
 **The words on the truck need nothing here.** It is the first obstacle already; the loud stall at half the sidewalk is sunny-koala (the market stall takes half the sidewalk and its seller is loud).
 
@@ -60,9 +61,10 @@ In 1 of 100 that street does not exist and nobody gets through. A crane cannot s
 - **Near enough to be seen.** By today's rule for noisy things the water main would start 71 px past the corner. It is silent, so it may stand nearer, at about 39 px. She then sees it before she turns in, and by calculation the opening shot shows its edge as it passes. Where the park lies down the screen she sees it once she has crossed her street.
 - **No other park's way uses the three streets**, so no yellow line leads down them. The second and third are blocked like any street off the day's ways.
 - **Behind her**, between her door and the other end of her street: scaffolding on her sidewalk, a dumpster across from it, the road free. By their sizes they fit (103 and 154 px, in 160); this has not been laid in the game yet.
-- **At the corners.** The turn keeps its soft blocks. At the first corner the street away from the park stays open: there the ways to other parks leave.
+- **At the corners.** The turn keeps its soft blocks. At the first corner the street away from the park gets one too, a thing on each sidewalk and the road open: the ways to other parks leave along that road. On day 1 whatever leads off where an arrow points is shut in this way; from house to house only on the inner side of the bend, where the straight way to the park is (inbox #3111 in breezy-llama).
+- **Not counted yet:** where else an arrow on day 1, to the other sidewalk or to turn, points at an opening. It is counted before the blocks are built.
 
-**A way always stays.** With the three streets and the way behind her shut, every other park could still be reached in 98 of 100 cities. In the other 2 the street away from the park does not exist; there the block behind her is left out and other ways leave behind her, as today. The rule: the block behind her is put down only if another park is still reached. No city is drawn again for any of this.
+**A way always stays.** With the three streets and the way behind her shut, every other park could still be reached in 98 of 100 cities. In the other 2 the street away from the park does not exist; there the block behind her is left out and other ways leave behind her, as today. The rule: the block behind her is put down only if another park is still reached. No city is drawn again for any of this. These cities were counted with the street away from the park wholly open; with its soft block they are counted again.
 
 **The turn bubble** comes from the moment she steps off the near curb, still heading straight on, if half of the block on her own side is in the picture and any of the other. Barriers count as a block. That is about 205 px, or 1.6 seconds, before she would be stopped. In the 20 cities both blocks were in view by then, except in the 3 with barriers, which are to be measured when built. As today it stays silent if she already turns, after the turn, and on the way home.
 
@@ -81,14 +83,14 @@ In 1 of 100 that street does not exist and nobody gets through. A crane cannot s
 | Pull request | What the player can look at |
 |---|---|
 | 1. **The turn bubble in time** (round-newt). `hints` alone | A clip of the turn on each sidewalk, before and new |
-| 2. **The straight way shut** (teal-badger). The block at the first corner; the three streets off every other way | Day 1 at `/rc/`: walk straight at the park. A picture of the corner up and down the screen, and the map before and new |
+| 2. **The straight way shut** (teal-badger). The block at the first corner; a soft block wherever an arrow points at an opening; the three streets off every other way | Day 1 at `/rc/`: walk straight at the park, and the way each arrow points. A picture of the corner up and down the screen, and the map before and new |
 | 3. **The block behind her** (teal-badger). The pair, and other ways leaving at the first corner | The first picture of play, before and new |
 
 1 and 2 do not depend on each other; 3 needs 2. After 2 and 3 the bubble is measured once more, since the day's draws have moved.
 
 **The three picks a player is most likely to want otherwise**
 
-1. **Where ways to other parks leave:** at the first corner, on the side away from the park. It costs one open street beside a first-time player. The other choice is behind her; then no soft block can stand there.
+1. **Where ways to other parks leave:** at the first corner, on the side away from the park, along the road past the soft block the player's words put there. It leaves one road open beside a first-time player. The other choice is behind her; then no soft block can stand there.
 2. **What shuts the straight way is nearly always the burst water main,** with a tree where one stands. More variety means closing the street with barriers, as roadworks or a crash, which reads less clearly as one big thing in the way.
 3. **The bubble comes when she sees half of the block on her side and only a part of the other.** Asking for half of both is what keeps it away today.
 

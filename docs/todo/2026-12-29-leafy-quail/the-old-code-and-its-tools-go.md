@@ -4,6 +4,9 @@
 
 **What it is:** `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own. The skills about how to work here and `CLAUDE.md` turn to the new game alone with it: draft pull request #3074 has them ready.
 
+**What stays:** `game/parts-of-the-old-game.tsv` and `game/suites.tsv`, though `tools/game_contracts.py`, which reads the first, goes: `docs/TODO.md` sends
+whoever builds an older entry to them.
+
 **What is still to do in the code:**
 
 - **The names of a trial go:** `THE_NEW_GAME_HAS_TAKEN_OVER` (`game/crates/base/src/build_info.rs`), which is set, with `may_be_built()` and `Page::IS_A_TRIAL` (`game/crates/the-game/src/page.rs`), `names_begin_with()` (`game/crates/shell/src/kept.rs`) and what `tools/page-files.py` reads of it.

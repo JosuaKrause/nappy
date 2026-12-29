@@ -12,19 +12,21 @@ proven beside the old one) and sandy-bunny-frosty-hawk (`/rc/` turned).
 - **What is missing before the front address:** polite-heron (the new game goes to the front address), in the band `parked`. It asks nothing: whether a release waits for the cars or for day 1's
   lesson was asked on 2026-12-29, and the answer is the one above.
 - **The last comparisons with the old game are let go**, by the player: "also let's start removing the old version. we have proven that both are equivalent. everything else is now just regular bug
-  reports / tasks to do" (inbox #3109 in breezy-llama). Not made: her walking whole days by herself in both games, and the pictures of every scene, event and screen side by side. One run from day 1 to the
+  reports / tasks to do" (inbox #3109 in breezy-llama). Not made: her walking whole days by herself in both games, and the pictures of every scene, event and screen side by side. Which moments the compared walks
+  meet is counted by pull request #3115: of 457 that must happen at least once, 359 are met and 98 by no walk, and those it lists as met by none were never
+  laid side by side. One run from day 1 to the
   last screen is compared by pull request #3080. What its review found is filed (plaid-plover). **One thing of that list is kept**, since the
   player asked for it by itself: a test that notices when events stand elsewhere (inbox #2491 in mossy-lark), an item of leafy-quail.
 - **The old code going, and the pull requests that waited:** leafy-quail (the old game's code goes), with the plan of the move.
 
 ## What waited for the move, and no longer does
 
-157 entries had the line `after: 2026-12-25-sandy-bunny`; it holds nothing back once the entry is closed, and each keeps its band. Looked through on the day of closing, all by title and opening, and whole where one is about tests, tools or speed or names the move:
+155 entries had the line `after: 2026-12-25-sandy-bunny`; it holds nothing back once the entry is closed, and each keeps its band. Looked through on the day of closing, all by title and opening, and whole where one is about tests, tools or speed or names the move:
 
 - **31 are about the old game's own suites, probes, tools or engine** and wait for leafy-quail instead, to be closed with that code unless the new game has the same.
 - **No entry waited for a last comparison.**
 - **The rest are taken up in the new game.** Where an entry names files of the old one, `docs/TODO.md` says how its crate is found.
-- **The lag** of the old game (merry-walrus, olive-wombat) is asked anew of the new one before anything is worked on. That she is not thrown ahead when a picture takes long (olive-wombat's other item) is built in both: at most two
+- **The lag** of the old game (merry-walrus, olive-wombat, sunny-ibis) is asked anew of the new one before anything is worked on. That she is not thrown ahead when a picture takes long (olive-wombat's other item) is built in both: at most two
   steps for one picture (the record coral-penguin; `game/crates/shell/src/pace.rs`).
 
 **Rejected:** the line taken out of every entry in the same change, since a closed entry holds nothing back and the end-of-session pass deletes the line; a sentence in each entry that names its crate, since one table has them all.

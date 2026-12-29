@@ -837,6 +837,6 @@ to the player's correction:
 - **What "The game in Rust and the old one" adds to the player's words**: theirs are that there is no release, that `/rc/` is
   where everything is refined and that it is released once it is ready (inbox #3106 in breezy-llama), and that features
   resume once switched over (amber-kestrel under "Keep everything the same"), and that the old version is removed (inbox #3109 in
-  breezy-llama). The orchestrator's readings: that work on how the new game plays starts now; that nobody asks for a release; and that
-  `/old/` and the front address stay as they are until the player lets them go. The planners' is what a wave is measured by and what
+  breezy-llama). The orchestrator's readings: that work on how the new game plays starts now; that nobody asks for a release; that no
+  fault is mended in the old game any more, not even a bad one; and that `/old/` and the front address stay as they are until the player lets them go. The planners' is what a wave is measured by and what
   happens near the weekly limit.
