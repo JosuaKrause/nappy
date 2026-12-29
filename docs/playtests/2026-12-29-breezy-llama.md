@@ -96,6 +96,30 @@ is quoted from the player is in the `>` lines; the rest is the assistant's.
 
     > 2. yeah keep like things together
 
+11. **Context** (the assistant's):
+
+    Said on 2026-12-29, of: "Loading progress: normally it will just say the game is loading, with no number. You will only see "11 of 12" with ?debug=1. If a picture really does not load, it will still tell you and ask you to tap."
+
+12. **The player's words.**
+
+    > 1. do we need to show loading? just don't show any UI before the title screen is fully loaded and when the game starts just keep the camera on the park extending the post-fade timeout until everything needed is loaded
+
+13. **Read as:** (the assistant's interpretation, not the player's words)
+
+    No word that it is loading anywhere, neither before the title nor at the start of a day. Before the title nothing at all is shown until the title stands whole. On day 1 the view rests on the park after the fade until all that is needed is there, and only then goes to her door. Open, our pick: a later day has no view of the park, so there the dark between the screen before it and the day lasts until all is there. What stays: with ?debug=1 the count; after 20 s without anything arriving the sentence that it did not load and to tap again.
+
+14. **Context** (the assistant's):
+
+    Said on 2026-12-29; what stands before the "--" is the line of our answer that it corrects.
+
+15. **The player's words.**
+
+    > Before the title: nothing shows up at all until the title is completely there -- no, only the UI doesn't show up until everything is ready. the rest can pop in as it loads
+
+16. **Read as:** (the assistant's interpretation, not the player's words)
+
+    The street behind the title is drawn as its pictures come in, each as soon as it is there. The words, the buttons and the rest of the UI come once everything the title needs is there. This replaces the reading before it, that nothing at all is shown.
+
 ## #3108
 
 1. **Context** (the assistant's):
