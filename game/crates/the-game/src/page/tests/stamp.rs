@@ -16,7 +16,7 @@ fn built(channel: Option<&'static str>, has_taken_over: bool, query: &str) -> (P
 
 #[test]
 fn the_version_stands_on_the_title_and_heads_the_log_and_the_files_name_the_commit_with_it() {
-    let (page, desk, asks) = built(Some("release"), false, "");
+    let (page, desk, asks) = built(Some("rc"), true, "");
     assert!(is_said(&page, "v9.9.9"), "on the title");
     assert!(!is_said(&page, "v9.9.9 ("), "without its commit");
     assert_eq!(
@@ -26,7 +26,7 @@ fn the_version_stands_on_the_title_and_heads_the_log_and_the_files_name_the_comm
     assert_eq!(asks.build, "v9.9.9 (abc1234)");
 }
 
-/// The page tried out, which `/rc/next/` is, says no version on its title; its log and its files name the build as
+/// A page built with no channel says no version on its title; its log and its files name the build as
 /// every page's do.
 #[test]
 fn a_page_that_is_not_published_says_no_version_on_its_title() {
@@ -50,16 +50,16 @@ fn the_title_after_a_restart_says_the_version_too() {
     assert!(is_said(&page, "v9.9.9"));
 }
 
-/// The page tried out keeps its words and its links; the release's and the candidate's show neither, and their links
-/// come back for whoever asks for the readout.
+/// A page built with no channel has the words and the links. The candidate is there to be tried and has the links alone;
+/// the release shows neither, and its links come back for whoever asks for the readout.
 #[test]
-fn only_a_page_that_is_not_published_calls_itself_a_first_look() {
+fn the_releases_page_shows_no_line_and_its_candidates_the_two_links() {
     let shown = [
         (None, "", (true, true)),
         (None, "debug=1", (true, true)),
         (Some("release"), "", (false, false)),
         (Some("release"), "debug=1", (false, true)),
-        (Some("rc"), "", (false, false)),
+        (Some("rc"), "", (false, true)),
         (Some("rc"), "debug=1", (false, true)),
     ];
     for has_taken_over in [false, true] {
@@ -74,8 +74,8 @@ fn only_a_page_that_is_not_published_calls_itself_a_first_look() {
     }
 }
 
-/// From the switch on the release's page is a release build, which counts; its candidate is one that counts nothing, as
-/// is every page before the switch, and a page tried out stays a developer's, with every flag.
+/// The release's page is a release build, which counts; its candidate is one that counts nothing, and a page built with no
+/// channel is a developer's, with every flag. With the switch unset no page counts.
 #[test]
 fn only_the_releases_page_counts_and_only_from_the_switch_on() {
     let counted = [
@@ -96,7 +96,7 @@ fn only_the_releases_page_counts_and_only_from_the_switch_on() {
     }
 }
 
-/// A flag without `?debug=1` is a developer's: the published page takes none of it from the switch on.
+/// A flag without `?debug=1` is a developer's: the published page takes none of it.
 #[test]
 fn a_developers_flag_reaches_no_published_page_after_the_switch() {
     for (channel, has_taken_over, is_taken) in [

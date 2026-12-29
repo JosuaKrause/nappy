@@ -63,7 +63,7 @@ const server = createServer(async (request, answer) => {
   fetched[name] = (fetched[name] ?? 0) + 1;
   if (name === 'never.png' || name === isSilentOn) return;
   if (name === 'index.html' && isNewerHere(request)) {
-    const text = await readFile(join(page, name), 'utf8');
+    const text = newer.isAnotherGames ? '<!DOCTYPE html><title>another game</title>' : await readFile(join(page, name), 'utf8');
     return answer.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(text.replace(`${NAMES}{}`, `${NAMES}{"index.html":"newer"}`));
   }
   // One that answers while the page itself stands still.
@@ -433,6 +433,16 @@ const cases = [
     await until(link, 'the line about the other page', 15000);
     await wait(1500);
     holds('of two pages handed out by turns each is loaded for once, and then the line is there', fetched['index.html'] - from === 6 && (await ask(link)), fetched['index.html'] - from);
+    // The old game's page is put back there, which says nothing of files.
+    newer = null;
+    await ask('sessionStorage.clear()');
+    await open();
+    newer = { isVisited: true, isAnotherGames: true };
+    await ask('document.dispatchEvent(new Event("visibilitychange"))');
+    await until(link, 'the line about another page');
+    await ask('document.querySelector("#newer a").click()');
+    await until('document.title === "another game"', 'the other game');
+    holds('a page that was left open is told of another game at its address too', true);
     newer = null;
   },
   async function a_program_nobody_answers_for() {

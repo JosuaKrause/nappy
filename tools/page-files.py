@@ -17,8 +17,8 @@ what is on them.
   since the table has them.
 
 It puts the icon (`icon.png`) beside them, and into `index.html` the visit counter's script where the page
-may count: built as the release (`NAPPY_CHANNEL=release`, the variable the program was built with) and
-once the new game has taken the old one's place (`base::THE_NEW_GAME_HAS_TAKEN_OVER`, read from its
+may count: built as the release (`NAPPY_CHANNEL=release`, the variable the program was built with),
+while the program's switch is set (`base::THE_NEW_GAME_HAS_TAKEN_OVER`, read from its
 source). Every other page, the release candidate's among them, has no counter and sends nothing.
 
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only

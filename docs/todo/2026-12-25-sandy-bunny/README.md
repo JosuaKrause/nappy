@@ -2,7 +2,7 @@ priority: now
 
 # sandy-bunny — The whole game moves from Godot to Rust · filed 2026-12-25
 
-**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/next/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
+**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It plays as nearly the same as can be checked. It stands at `/rc/`, the old one at `/old/` and, until a release of the new one, at the front address. **Until then nothing new comes into how the old game plays.**
 
 **How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6; each that is still open is an item below, and from step 1 on each is something the player opens on the phone. **Step 1 is built and gate 1 is passed** (inbox #2978 in lilac-penguin; the record sandy-bunny-cozy-newt), so the wave of parts behind it is open. **Gate 2, with people and cars, is passed for speed** (amber-kestrel, "The new page on the phone"; the record sandy-bunny-sandy-otter).
 

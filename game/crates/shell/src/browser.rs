@@ -542,7 +542,7 @@ fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValu
 }
 
 /// The page's counter and its function, `Err` while its script has not loaded or where the browser blocks it.
-/// `index.html` loads it only on a page that may count, the release's from the switch on and never under `?debug=1`
+/// `index.html` loads it only on a page that may count, the release's, and never under `?debug=1`
 /// (`tools/page-files.py` puts the script in), so what finds none sends nothing.
 fn counter_of(window: &Window) -> Result<(JsValue, js_sys::Function), JsValue> {
     let counter = Reflect::get(window, &"goatcounter".into())?;

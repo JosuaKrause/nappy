@@ -1,7 +1,6 @@
 //! The rules of the gate and of the names that wait for the counter.
 
 use super::*;
-use base::THE_NEW_GAME_HAS_TAKEN_OVER;
 use ports::FakePage;
 
 fn build(channel: &'static str) -> BuildInfo {
@@ -31,13 +30,6 @@ fn a_page_counts_only_when_every_one_of_the_five_allows_it() {
             "{bits:05b}"
         );
     }
-}
-
-#[test]
-fn the_new_game_counts_nothing_before_it_takes_the_old_ones_place() {
-    let config = RunConfig::parse(&[], "", false, false, None, false);
-    let build = build(BuildInfo::RELEASE);
-    assert!(!Gate::of(THE_NEW_GAME_HAS_TAKEN_OVER, &config, &build, true).may_send());
 }
 
 #[test]
