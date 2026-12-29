@@ -342,3 +342,6 @@ impl People {
 mod recorded;
 #[cfg(test)]
 pub(crate) mod tests;
+
+mod staged;
+pub use staged::Actor;

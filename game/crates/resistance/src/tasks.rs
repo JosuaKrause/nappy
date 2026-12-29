@@ -30,6 +30,7 @@ mod mast;
 mod near;
 mod neighbor_walks_home;
 mod pick;
+mod pinned;
 mod pursuers;
 mod roadblock;
 mod swing;
@@ -40,6 +41,7 @@ use crate::ResistanceHappenings;
 use base::{Cell, Random, Vec2, run_trace, words};
 use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
+use pinned::OfAScene;
 use ports::{
     AroundHer, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, SendAsk,
     SendsToHer, Sent, StartRule, SweptWalks, Told,
@@ -49,6 +51,7 @@ use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
 
 pub use contact::Touch;
+pub use pinned::PinnedTask;
 pub use warnings::ResistanceWarnings;
 
 /// How far from her middle a bare place is touched, in px: a chalk mark, and what stands on no body.
@@ -112,6 +115,7 @@ struct Lent<'l, 'a, 'b> {
     chance: &'l mut Random,
     ways: &'l mut Ways,
     pursuers: &'l mut Pursuers,
+    scene: &'l mut OfAScene,
     day: i64,
 }
 
@@ -218,6 +222,8 @@ pub struct ResistanceTasks {
     /// Where a mark may stand on the day, made as a day with a mark begins. **A day's repaint moves some of them**, so
     /// they are the day's and not the laid city's.
     marks: Option<ChalkMarks>,
+    /// What a staged scene pinned, and why it cannot have it. Nothing on a day.
+    scene: OfAScene,
 }
 
 impl ResistanceTasks {
@@ -244,6 +250,46 @@ impl ResistanceTasks {
         confirms: &mut dyn ConfirmsAWay,
     ) {
         *self = Self::with(self.lines);
+        self.offer_the_days_step(day, None, around, confirms);
+    }
+
+    /// Begins the task of a staged scene on `day`: the day's own, but that its mark stands where the scene has it, unread,
+    /// and that the neighbor sets out from where it says. **Nothing is moved to make it fit**: the answer is all that may
+    /// not stand as it is asked for, and nothing once the mark, or the task of a day without one, is on offer.
+    ///
+    /// The task behind the mark is placed as on a day, once she has read it. What that refuses is told by
+    /// [`ResistanceTasks::refusals`].
+    pub fn begin_in_a_scene(
+        &mut self,
+        day: i64,
+        pinned: PinnedTask,
+        around: &mut AroundHer<'_>,
+        confirms: &mut dyn ConfirmsAWay,
+    ) -> Vec<String> {
+        *self = Self::with(self.lines);
+        self.scene = OfAScene::with(pinned.neighbor);
+        self.offer_the_days_step(day, pinned.mark, around, confirms);
+        let mut refused = self.refusals().to_vec();
+        if refused.is_empty() && self.on_offer().is_none() {
+            refused.push(format!(
+                "setup.task: day {day}'s task has nowhere to go in this scene"
+            ));
+        }
+        refused
+    }
+
+    /// Why a staged scene cannot have what it pinned, so far.
+    pub fn refusals(&self) -> &[String] {
+        self.scene.refusals()
+    }
+
+    fn offer_the_days_step(
+        &mut self,
+        day: i64,
+        pinned_mark: Option<Vec2>,
+        around: &mut AroundHer<'_>,
+        confirms: &mut dyn ConfirmsAWay,
+    ) {
         self.day = day;
         let mut chance = around.run.day_rng(day, "resistance");
         // A try of a day begins without the package, the first and each one after a lost nerve.
@@ -258,7 +304,7 @@ impl ResistanceTasks {
             &steps,
         );
         if let Some(step) = step {
-            self.offer_at_dawn(step, &mut chance, around, confirms);
+            self.offer_at_dawn(step, pinned_mark, &mut chance, around, confirms);
         }
         self.chance = Some(chance);
     }
@@ -266,6 +312,7 @@ impl ResistanceTasks {
     fn offer_at_dawn(
         &mut self,
         step: Step,
+        pinned_mark: Option<Vec2>,
         chance: &mut Random,
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
@@ -273,9 +320,14 @@ impl ResistanceTasks {
         if step.is_pickup {
             self.marks = around.on.ground.city().map(ChalkMarks::of);
         }
-        let tiles = self.marks.as_ref().map_or(&[][..], ChalkMarks::tiles);
-        let Some(offer) = place_at_dawn(&step, tiles, chance, &mut self.ways, around, confirms)
-        else {
+        let placed = if let (Some(at), Some(marks)) = (pinned_mark, &self.marks) {
+            let (ways, scene) = (&mut self.ways, &mut self.scene);
+            pinned::place_the_mark(&step, at, marks, (ways, scene), around, confirms)
+        } else {
+            let tiles = self.marks.as_ref().map_or(&[][..], ChalkMarks::tiles);
+            place_at_dawn(&step, tiles, chance, &mut self.ways, around, confirms)
+        };
+        let Some(offer) = placed else {
             // Nowhere to go in this city: the day has no task.
             return;
         };
@@ -303,6 +355,7 @@ impl ResistanceTasks {
                     chance,
                     ways: &mut self.ways,
                     pursuers: &mut self.pursuers,
+                    scene: &mut self.scene,
                     day: self.day,
                 };
                 task.after(delta, &mut lent);
@@ -336,6 +389,7 @@ impl ResistanceTasks {
                 chance,
                 ways: &mut self.ways,
                 pursuers: &mut self.pursuers,
+                scene: &mut self.scene,
                 day: self.day,
             };
             task.step(delta, offer, &mut lent);
@@ -513,6 +567,7 @@ impl ResistanceTasks {
                 chance,
                 ways: &mut self.ways,
                 pursuers: &mut self.pursuers,
+                scene: &mut self.scene,
                 day: self.day,
             };
             task.done(&offer, &mut lent);
@@ -570,6 +625,7 @@ impl ResistanceTasks {
                 chance,
                 ways: &mut self.ways,
                 pursuers: &mut self.pursuers,
+                scene: &mut self.scene,
                 day: self.day,
             },
         );
@@ -584,6 +640,7 @@ impl ResistanceTasks {
                 chance,
                 ways: &mut self.ways,
                 pursuers: &mut self.pursuers,
+                scene: &mut self.scene,
                 day: self.day,
             };
             task.is_told_of(&offer, &mut told);

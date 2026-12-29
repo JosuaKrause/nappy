@@ -10,7 +10,7 @@ pub enum PartOf {
     /// The thing itself, traced and in color.
     #[default]
     TheThing,
-    /// Somebody who comes with it and costs her nothing: in color with it, and no glow is his.
+    /// Who comes with it and costs her nothing, or a lamp that flashes on it: in color with it, and no glow is his.
     ItsCompany,
     /// What it stirs up and who stands about it: neither.
     ItsSurroundings,

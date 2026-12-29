@@ -8,6 +8,9 @@ use ports::fingerprint::Value;
 
 use Value::{F32, I32, U8, U32};
 
+/// How the names of an accident's pictures begin.
+const OF_AN_ACCIDENT: &str = "illustrated/car-crash/";
+
 /// One line as the old game's calls are said.
 struct Line {
     picture: String,
@@ -125,16 +128,35 @@ fn line_of(drawn: &Drawn, pictures: &dyn Pictures) -> Line {
 /// The old game's `Color.to_abgr32()`.
 fn number_of(tint: Color, strength: f64) -> u32 {
     // In 32 bits throughout, as Godot has it: nine tenths of 255 is a half there, which goes up, and just under one in 64.
-    let share = |part: f32, by: f32| ((part * by).clamp(0.0, 1.0) * 255.0).round() as u32;
+    // What is brighter than white, a fire that flares up, begins again from the dark there.
+    let share = |part: f32, by: f32| ((part * by).max(0.0) * 255.0).round() as u32 & 0xff;
     share(tint.a, strength as f32) << 24
         | share(tint.b, 1.0) << 16
         | share(tint.g, 1.0) << 8
         | share(tint.r, 1.0)
 }
 
-/// The still ground is left out, with all that lies on it but the harbor's water.
-fn is_said(drawn: &Drawn) -> bool {
-    drawn.layer != Layer::Ground || matches!(drawn.what, Shape::Harbor { .. })
+fn lit(tint: Color, light: Color) -> Color {
+    Color {
+        r: tint.r * light.r,
+        g: tint.g * light.g,
+        b: tint.b * light.b,
+        a: tint.a,
+    }
+}
+
+/// The still ground is left out, with all that lies on it but the harbor's water and what an accident leaves on the road,
+/// which comes and goes with the accident.
+fn is_said(drawn: &Drawn, pictures: &dyn Pictures) -> bool {
+    let is_of_an_accident = || {
+        let (Shape::Picture { picture, .. } | Shape::Part { picture, .. }) = drawn.what else {
+            return false;
+        };
+        pictures.name(picture).starts_with(OF_AN_ACCIDENT)
+    };
+    drawn.layer != Layer::Ground
+        || matches!(drawn.what, Shape::Harbor { .. })
+        || is_of_an_accident()
 }
 
 /// Of a halo's rounds of its thing the first is said, as of the old game's: which of its lines have come so far, by the
@@ -169,21 +191,29 @@ impl Rounds {
     }
 }
 
-/// Says every line of `list`, which is in order, that touches `view`.
+/// Says every line of `list`, which is in order, that touches `view`. `light` is on every thing in the world: the building's,
+/// which the old game has in the color of each and the new painter lays over the whole. The city's is over the picture in both.
 pub(crate) fn tell_what_is_drawn(
-    list: &DrawList,
+    (list, light): (&DrawList, Color),
     pictures: &dyn Pictures,
     view: Rect,
     book: &mut StepBook,
 ) {
     book.begin("drawn");
     let mut rounds = Rounds::of(list);
-    let said = list.drawn().iter().filter(|drawn| is_said(drawn));
+    let said = list.drawn().iter().filter(|drawn| is_said(drawn, pictures));
     for drawn in said.filter(|drawn| rounds.is_in_the_first(drawn)) {
         let line = line_of(drawn, pictures);
         let touches = Rect::at(line.at, line.size).grow(0.001).intersects(view);
-        let tint = number_of(drawn.tint, line.strength);
-        if (drawn.layer != Layer::Screen && !touches) || tint >> 24 == 0 {
+        let is_in_the_world = drawn.layer != Layer::Screen;
+        let has_its_own_light = matches!(drawn.shine, Shine::Light | Shine::InItsOwnColor);
+        let tint = if is_in_the_world && !has_its_own_light {
+            lit(drawn.tint, light)
+        } else {
+            drawn.tint
+        };
+        let tint = number_of(tint, line.strength);
+        if (is_in_the_world && !touches) || tint >> 24 == 0 {
             continue;
         }
         let picture = book.word(&line.picture);

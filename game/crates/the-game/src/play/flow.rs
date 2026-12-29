@@ -263,10 +263,14 @@ impl Play {
 
     /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
     /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would. The first day walked has
-    /// them and no other after it.
+    /// them and no other after it, and no section of the escape, which begins with a baby that sleeps.
     pub(super) fn set_the_meters_asked_for(&mut self) {
         let asked = self.config.meters_override();
-        if asked.x() < 0.0 || std::mem::replace(&mut self.has_set_the_meters, true) {
+        let is_in_the_escape = self.day.spec.section_kind() != Section::None;
+        if asked.x() < 0.0
+            || std::mem::replace(&mut self.has_set_the_meters, true)
+            || is_in_the_escape
+        {
             return;
         }
         self.day.baby.set_meters(asked.x(), asked.y());
@@ -288,7 +292,7 @@ impl Play {
     }
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
-    pub(super) fn pause(&self) -> Pause {
+    pub(crate) fn pause(&self) -> Pause {
         if self.stands_still_behind_a_screen() {
             return Pause::Still;
         }
@@ -577,7 +581,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
-        self.log_the_walk_that_begins();
+        self.log_the_walk_that_begins(false);
         self.begin_to_think();
         self.begin_the_morning(false);
     }
@@ -736,7 +740,8 @@ pub(super) fn go_on_dawning(
                 trace,
             };
             if events.draw_a_few_round_her_start(&mut among) {
-                keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+                let of_the_city = (city.now(), &*city.rows);
+                keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
                 return Dawning::DrawsAhead(both);
             }
             events.stand_round_her(&mut among);
@@ -767,6 +772,7 @@ pub(super) fn go_on_dawning(
         }
         Dawning::Done(both) => Dawning::Done(both),
     };
-    keep_for_the_days_to_come((run, trace), &city.map, &told[told_before..]);
+    let of_the_city = (city.now(), &*city.rows);
+    keep_for_the_days_to_come((run, trace), of_the_city, &told[told_before..]);
     further
 }

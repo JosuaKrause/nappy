@@ -42,9 +42,9 @@ tools/game.sh serve --day 6 --seed 4711 --invincible        # the old game's fla
 tools/game.sh shot door.webp 4 --seed 4242 --walk 2s3e      # one still from a headless Chrome
 ```
 
-`serve` and `shot` build the page where its code or pictures have changed (`--no-build` takes it as it is), serve a
-copy of it to this machine alone. `--help` of each lists the flags
-it takes; one the page does not act on yet is refused.
+`serve` and `shot` build the page where its code, its pictures or the words it is built from (below) have changed
+(`--no-build` takes it as it is), serve a copy of it to this machine alone. `--help` of each lists the flags it takes;
+one the page does not act on yet is refused.
 
 **What a Mac needs for them**, beside git:
 
@@ -70,9 +70,17 @@ node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it an
 `index.html` says and the shell looks up, so that a browser never lays the files of two versions beside each other; the
 game asks by the plain names. The page takes the old game's flags as words of its address
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
-the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place. `starttimes=1` shows the
+the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place; a place off the ground is
+none, and from the switch on a published page takes neither. `starttimes=1` shows the
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
-The page is a debug build: the number keys, `M` and `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
+**What the page is built from is handed to the compiler**: the version in `NAPPY_BUILD`, the short commit in
+`NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the
+build. The version heads a log, and a whole commit handed in as either word is cut to its first seven characters. A
+page of either channel shows the version on its title, shows no line that calls it a first look, and has its links to
+the figures and the log only under `?debug=1`.
+
+The page is a debug build (from the switch on, every page but a published one): the number keys, `M` and
+`?layers=1,4,map` show the debug view, `P` and `B` keep pictures,
 `?framerecord=1` keeps a record of what each picture cost (`docs/TELEMETRY.md`, "The debug view"). `?frame-trace=1` keeps the bare
 time between any two pictures while she walks, and the same link saves it in the record's place. `?force=cyclist,5` sends
 that row to her every five seconds, and `?pelican=1` draws every rider as the pelican.

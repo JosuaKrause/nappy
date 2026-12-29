@@ -197,3 +197,13 @@ fn a_tap_and_then_a_key_show_the_ending_and_go_no_further() {
     assert!(is_said(&page, "GAME OVER"), "the run's last screen");
     assert_eq!(play_of(&page).run().header().ending(), base::Ending::Bad);
 }
+
+/// `?blackout` holds on a city made a piece at a picture, which is how a page makes its first.
+#[test]
+fn a_blackout_asked_for_holds_on_a_city_made_in_pieces() {
+    for (asked, is_lit) in [("day=5", true), ("day=5&blackout", false)] {
+        let (mut page, mut desk) = Desk::walked(asked, WIDE, false);
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert_eq!(play_of(&page).city().has_power(), is_lit, "{asked}");
+    }
+}

@@ -145,6 +145,9 @@ fn the_edge_measures_warned_things_alone_and_takes_a_badge_down_the_picture_its_
         2,
         "the warned thing and the warning; not the other"
     );
+    events.live.get_mut(warned).expect("it stands").phase = EventPhase::Gone;
+    assert_eq!(up(&events), 1, "what is over has none");
+    events.live.get_mut(warned).expect("it stands").phase = EventPhase::Running;
     // Any of what it draws is enough.
     events.live.get_mut(warned).expect("it stands").drawn =
         Rect::at(Vec2::ZERO, Vec2::new(10.0, 10.0));

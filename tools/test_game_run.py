@@ -256,6 +256,24 @@ class Commands(unittest.TestCase):
         get()
         self.assertEqual(builds(self.tree), 3)
 
+    def test_the_page_is_built_anew_for_another_version_commit_or_channel(self) -> None:
+        words = ("NAPPY_BUILD", "NAPPY_COMMIT", "NAPPY_CHANNEL")
+
+        def get() -> None:
+            with game_run.built_page(True, self.tree):
+                pass
+
+        with mock.patch.dict(os.environ):
+            for word in words:
+                os.environ.pop(word, None)
+            get()
+            for built, word in enumerate(words, start=2):
+                with self.subTest(word=word):
+                    os.environ[word] = "rc"
+                    get()
+                    get()
+                    self.assertEqual(builds(self.tree), built)
+
     def test_no_build_takes_the_page_as_it_is_or_says_there_is_none(self) -> None:
         with self.assertRaises(game_run.Failed), game_run.built_page(False, self.tree):
             pass

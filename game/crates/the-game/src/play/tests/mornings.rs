@@ -201,3 +201,18 @@ fn no_picture_of_the_evening_waits_for_all_that_stands_round_her() {
     }
     assert!(drawing > 2, "all of it in {drawing} pieces");
 }
+
+/// Who passes her door as she comes out is named once she walks, where they are by then: the log looks at nothing before.
+#[test]
+fn the_log_looks_round_her_from_her_first_step_on() {
+    let mut run = run_of(4242, &words::run_config(""));
+    run.header_mut().set_day(2);
+    let mut play = play_that(Opens::AtHerDoor, run, "");
+    let is_near = |line: &String| line.contains(" near ");
+    while !play.is_she_walked() {
+        assert!(!play.take_lines().iter().any(is_near));
+        play.step(STEP, HerKeys::default());
+    }
+    walk(&mut play, Vec2::DOWN, 5);
+    assert!(play.take_lines().iter().any(is_near), "the neighbor");
+}
