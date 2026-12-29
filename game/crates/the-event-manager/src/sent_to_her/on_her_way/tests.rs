@@ -49,6 +49,8 @@ fn a_day_owes_her_walk_only_what_it_left_without_a_place() {
         .plans
         .add(EventPlan::new(&row, at(Cell::new(60, 2)), &[]));
     street.plan("dog_walker", Vec2::INF);
+    // The house that burns is lit by a rule of its own.
+    street.plan("burning_building", Vec2::INF);
     assert!(
         OnHerWay::of_the_day(&street.plans)
             .rows(&street.plans)
@@ -165,20 +167,6 @@ fn a_plan_laid_anew_takes_its_body_along() {
         "its ground is taken anew"
     );
     assert_eq!(street.plans.ids(), [id]);
-}
-
-#[test]
-fn two_set_pieces_wait_for_nobody() {
-    let mut street = walking();
-    let row = street.row("burning_building");
-    a_front_for(&mut street, &row, 60);
-    a_front_for(&mut street, &row, 70);
-    let (mut on_her_way, one) = owed_one(&mut street, "burning_building");
-    let other = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
-    on_her_way.owe(other);
-    walk_on(&mut on_her_way, &mut Siting::default(), &mut street, 25.0);
-    let placed = [one, other].map(|id| street.plans.plan(id).is_placed());
-    assert_eq!(placed, [true, true]);
 }
 
 #[test]

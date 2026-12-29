@@ -4,6 +4,7 @@
 //! Replaces `src/events/simulation/event_director.gd` and `src/events/simulation/events_ahead.gd` where they ask the
 //! files beside this one.
 
+use super::burning_front::{self, BurningFront};
 use super::clear_ways::ClearWays;
 use super::down_her_line::{self, Lane};
 use super::encounters::Encounters;
@@ -49,6 +50,7 @@ pub struct Director {
     /// Whether her walk lays places today: the day left it one, or something handed it one since.
     lays_places: bool,
     on_her_way: OnHerWay,
+    burning: BurningFront,
     /// Rows of her route that are laid just ahead of her, by their names.
     just_ahead: Vec<String>,
     /// Marbles of her route that are to be sent ahead of her and found no room.
@@ -320,6 +322,12 @@ impl Director {
         }
         for id in around.on.plans.ids().to_vec() {
             let today = around.on.plans.today(id);
+            if today.is_waiting_to_be_seen() {
+                burning_front::comes_to_pass(id, around);
+                around.on.plans.today_mut(id).spend();
+                self.say_it_was_never_met(id, at, "burns", around);
+                return Sent::Placed(vec![id]);
+            }
             let was_met = today.has_been_in_the_world() || today.is_spent();
             if was_met || !around.on.plans.plan(id).is_a_set_piece_on_her_way() {
                 continue;
@@ -334,28 +342,33 @@ impl Director {
             around.events.stream(&mut around.on, id, false);
             around.on.plans.today_mut(id).spend();
             around.on.ground.release(BodyOwner::Plan(id));
-            let plan = around.on.plans.plan(id);
-            let (row, place) = (plan.row().id(), plan.placed_at());
-            around.on.told.push(Told::EventLitUnmet(row));
-            let text = format!(
-                "{row} was never met: lit at dusk at {}, {:.0}px from where she finished the day, {}",
-                run_trace::tile(around.on.ground.world_to_tile(place)),
-                place.distance_to(at),
-                self.what_her_walk_waited_on(),
-            );
-            around.trace.note("ahead", text);
+            self.say_it_was_never_met(id, at, "lit at dusk", around);
             return Sent::Placed(vec![id]);
         }
         Sent::Nothing
     }
 
+    fn say_it_was_never_met(&self, id: PlanId, at: Vec2, how: &str, around: &mut AroundHer<'_>) {
+        let plan = around.on.plans.plan(id);
+        let (row, place) = (plan.row().id(), plan.placed_at());
+        around.on.told.push(Told::EventLitUnmet(row));
+        let text = format!(
+            "{row} was never met: {how} at {}, {:.0}px from where she finished the day, {}",
+            run_trace::tile(around.on.ground.world_to_tile(place)),
+            place.distance_to(at),
+            self.what_her_walk_waited_on(),
+        );
+        around.trace.note("ahead", text);
+    }
+
     fn what_her_walk_waited_on(&self) -> String {
-        let waits = self.siting.waits();
-        if waits.is_empty() {
+        let waits = [self.siting.waits(), self.burning.waits()];
+        if waits.iter().all(|waits| waits.is_empty()) {
             return "her walk waited on nothing".to_owned();
         }
         let parts: Vec<String> = waits
             .iter()
+            .flat_map(|waits| waits.iter())
             .map(|(why, times)| format!("{why} x{times}"))
             .collect();
         format!("her walk waited on {}", parts.join("; "))
@@ -464,6 +477,7 @@ impl SendsToHer for Director {
     fn site_what_is_on_her_way(&mut self, delta: f64, around: &mut AroundHer<'_>) {
         let siting = self.lays_places.then_some(&mut self.siting);
         self.on_her_way.step(delta, siting, around);
+        self.burning.step(delta, around);
     }
 
     fn place_what_is_owed(&mut self, delta: f64, around: &mut AroundHer<'_>) {
@@ -498,6 +512,7 @@ impl SendsToHer for Director {
             encounters: std::mem::take(&mut self.encounters),
             ways: ClearWays::of_the_day(&*around.on.plans),
             on_her_way: OnHerWay::of_the_day(&*around.on.plans),
+            burning: BurningFront::of_the_day(&*around.on.plans),
             ..Self::default()
         };
         self.encounters
@@ -511,6 +526,10 @@ impl SendsToHer for Director {
             (around.run.header().day(), OF_A_WALK_HANDED_OVER, 0)
         };
         if is_a_day {
+            if let Some(row) = self.burning.prepare(around) {
+                self.lays_places = true;
+                self.siting.prepare(&row, around);
+            }
             for row in self.on_her_way.rows(&*around.on.plans) {
                 self.lays_places = true;
                 self.siting.prepare(&row, around);

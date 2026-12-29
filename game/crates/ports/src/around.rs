@@ -1037,8 +1037,12 @@ impl Fronts for FakeFronts {
         self.walls.clone()
     }
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
-        let mut fronts = self.fronts.iter().map(|(front, _)| *front);
-        fronts.find(|front| front.door.distance_to(at) <= within)
+        let fronts = self.fronts.iter().map(|(front, _)| *front);
+        let near = fronts.filter(|front| front.door.distance_to(at) <= within);
+        near.min_by(|one, other| {
+            let (one, other) = (one.door.distance_to(at), other.door.distance_to(at));
+            one.total_cmp(&other)
+        })
     }
     fn front_at(&self, tile: Cell) -> Option<FrontNow> {
         const TILE: f64 = base::tuning::TILE_SIZE as f64;

@@ -498,7 +498,7 @@ pub const FIRES_FORM: Form = Form {
         field(
             "may_burn",
             W::List(&W::Street),
-            "the keys may_burn_on() says yes to, in the order kept",
+            "the keys the old may_burn_on() says yes to, in the order kept",
         ),
         field(
             "kept_open",

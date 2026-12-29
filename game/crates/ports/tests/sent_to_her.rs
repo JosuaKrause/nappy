@@ -60,7 +60,7 @@ fn on_a_fire_street_if_as_near(
     }
     let may_burn = |tile: &Cell| {
         let street = city.map.street_network().segment_containing(*tile);
-        street.is_some_and(|street| around.fires.may_burn_on(street.key()))
+        street.is_some_and(|street| around.fires.may_burn.has(&street.key()))
     };
     let mut preferred = OrderedMap::new();
     for (place, tiles) in offers.iter() {

@@ -121,22 +121,17 @@ impl DayWalk {
     }
 }
 
-/// The streets a building may burn on today, and the ones a fire must leave open. Making them is the part
+/// The streets the dawn picks for a building to burn on, and the ones it keeps open for the engine. Making them is the part
 /// `closures-and-regions`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FireStreets {
-    /// Where the day may stand its fire.
+    /// The streets of her routes with a house on them that the dawn picks for a fire, each with room for its engine.
     pub may_burn: StreetSet,
     /// Streets the fire's day keeps open, whatever else would close them.
     pub kept_open: StreetSet,
 }
 
 impl FireStreets {
-    /// Whether a house may burn on the street `key`.
-    pub fn may_burn_on(&self, key: StreetId) -> bool {
-        self.may_burn.has(&key)
-    }
-
     /// Whether the street `key` is kept open today: nothing may shut its road.
     pub fn keeps_open(&self, key: StreetId) -> bool {
         self.kept_open.has(&key)

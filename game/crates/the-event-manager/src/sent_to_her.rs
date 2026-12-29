@@ -3,6 +3,7 @@
 //! What stands here is asked by the manager through [`ports::SendsToHer`], which [`Director`] answers; each question has a
 //! file of its own.
 
+mod burning_front;
 mod clear_ways;
 mod director;
 mod down_her_line;
