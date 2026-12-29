@@ -117,14 +117,16 @@ for on the head as it stands.
 
 - **On a pull request that changes code**: every check ran and passed: the repository's consistency checks,
   the check of the game, and the page where it changes what the page is made from.
-- **On a docs-only pull request** (every file Markdown or under `docs/`, and none of `docs/TELEMETRY.md` or
-  `docs/COSTS.md`, which checks read): the consistency checks and the check of the game ran and passed, and
-  the page was not built.
+- **On a docs-only pull request** (every file Markdown or under `docs/`): every consistency check ran and
+  passed, and every test of the game was skipped (bouncy-heron 20): the jobs `rust` and `page`. The two kinds
+  are told apart by what a check is about, not by how long it takes. A skip of `rust` on any other pull
+  request, or on `main`, fails `test`.
 - **On a queue update** (every file under `docs/todo/`, `docs/review/` or `docs/playtests/`): as
   docs-only, plus the queue update's mechanical checks.
 
 The consistency checks are the job `gates` (the doc lint, the CLI help test, the agent-role test, the Python
-gate, the telemetry table's check `tools/ci_telemetry_kinds.py`, the cost table's check) and the job `hooks`,
+gate, the telemetry table's check `tools/ci_telemetry_kinds.py`, that of the README of the recorded walks
+`tools/ci_steps_readme.py`), the job `hooks` and the job `cost-table` (`docs/COSTS.md` against the rows),
 and on a pull request those that read its files and its description:
 
 - no file it adds is a handoff file (`tools/ci_no_handoff.py`);
@@ -141,7 +143,8 @@ and on a pull request those that read its files and its description:
   item it adds or changes (`tools/ci_model_items.py`).
 
 **A new check that compares a doc with the code is a `tools/` script in CI's `gates` job**, not a test of a
-crate: the job `rust` checks out no `docs/`.
+crate: the job `rust` is skipped where documents alone change, a README under `game/` included, and it checks
+out no `docs/`.
 
 ## What each one cannot see
 

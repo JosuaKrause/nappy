@@ -323,7 +323,7 @@ that whatever else differs is shown with its first step. What it passes over has
 
 A group or a seam that both games left empty is the same in both and says nothing. So the comparison calls it "not
 proven" in every step in which the walk itself says that something has to be there: by its day, by whether an event is
-live, by what `her` and `day` say. `owed.rs` has the same list, and a test holds the two together.
+live, by what `her` and `day` say. `owed.rs` has the same list, and `tools/ci_steps_readme.py` holds the two together.
 
 | Group | Where both may leave it empty |
 |---|---|

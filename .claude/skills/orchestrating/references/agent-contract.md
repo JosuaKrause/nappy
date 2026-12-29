@@ -46,9 +46,7 @@ wrong way, as a fork; and, as that skill proposes (plush-kestrel), which layer t
   says `No queue item: <reason>` (`tools/ci_code_pr_queue.py`). Both files are the orchestrator's
   to write ("Scope"), so say in the report which item the work finishes.
 - **Anything CI does not call docs-only: it goes out as the coder identity** ("Identity"). Docs-only
-  is every file Markdown or under `docs/`, and none of
-  `docs/TELEMETRY.md` or `docs/COSTS.md`
-  (`tools/ci_classify.py` prints which a branch is).
+  is every file Markdown or under `docs/` (`tools/ci_classify.py` prints which a branch is).
 
 ## Git
 

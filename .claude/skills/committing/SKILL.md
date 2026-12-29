@@ -215,7 +215,9 @@ time; the player asks for tests that are isolated and not flaky instead.
 
 **A pull request's tests at GitHub run once it is ready to be merged, to see whether something was
 missed, and every commit of `main` runs all of them** (snowy-elk). Before that a builder runs them on
-their own machine (**verify**). A run belongs to the commit it was asked for on, so a push after it
+their own machine (**verify**). A docs-only one skips every test of the game and runs every check of the
+repository's own consistency (bouncy-heron 20; **verify**, "What `test` means on each kind of pull
+request"). A run belongs to the commit it was asked for on, so a push after it
 needs a new ask, and the old green counts for nothing. **Every label a pull request gets is on it before
 the ask**: one put on later starts a run without tests that takes the asked one's place, so the tests are
 asked for again. Only a pull request into `main` is tested.

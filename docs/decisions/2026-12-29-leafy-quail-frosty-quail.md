@@ -18,7 +18,9 @@ never to the environment (PLAYTEST-25 1) in **cli-tools**.
 | The one-line typed header of a suite (inbox #1282 in grassy-trout) | the runner is Cargo's |
 | Nothing new comes into how the old game plays while the new one is written (inbox #2897 in calm-ibis) | its code is gone; that it gets nothing new stays in `CLAUDE.md` |
 
-**One rule is held by less than it says.** A pull request of documents alone skips every test of the game (bouncy-heron 20): CI leaves out the page there and runs the check of the game on every pull request.
+**A pull request of documents alone skips every test of the game** (bouncy-heron 20), and CI does so: the job `rust` is skipped there beside the page, and `test` takes that skip on such a pull request and nowhere else. Every check of the repository's consistency
+runs. Two tests of the crate `runner-and-comparer` read a document, `game/recordings/steps/README.md`, and are the script `tools/ci_steps_readme.py` in the job `gates`; no other step of `rust` reads one.
+**Rejected:** changing the rule's words to what CI did, and calling that README no document, which would run the whole check of the game for a word in it.
 
 **One waits for its test**: the recorded walk that stays until a test notices when events stand elsewhere (inbox #2491 in mossy-lark), which is an item of this entry.
 
