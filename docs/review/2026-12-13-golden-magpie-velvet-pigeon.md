@@ -1,6 +1,6 @@
 # golden-magpie — Do the parents carry the baby as they should in the escape? · 2026-12-24
 
-Run `tools/run.sh --start-escape --parent mother --invincible` for the building, and `--start-escape city` for the street; `--parent father` for him. In the escape the parent is the model who pushes the stroller on every other day, with the baby in the left arm. Walk round in all eight directions, stop, and run, on the stairs too.
+Run `tools/game.sh serve --open --start-escape --parent mother --invincible` for the building, the same with `--start-escape city` for the street, and with `--parent father` for him. In the escape the parent is the model who pushes the stroller on every other day, with the baby in the left arm. Walk round in all eight directions, stop, and run, on the stairs too.
 
 ![Both parents standing, in all eight directions, five times the game's size](../evidence/golden-magpie-parents-carrying-the-baby-2026-12-24/standing-the-baby-looks-out.png)
 

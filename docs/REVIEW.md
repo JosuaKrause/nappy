@@ -22,8 +22,15 @@ tab in step with this folder (**board**); the file stays the item.
 ## Next run, in one sitting
 
 Each file under [review/](review/) is a thing to try or look at and the question it settles.
-`tools/game.sh serve --open` plays the build of this checkout in the browser; `--seed <n> --day <n>` puts a run
-where an item says; `1` to `5` toggle the field, shadow, bounding-box, readout and route-line layers
-(`docs/TELEMETRY.md`, "The debug view"). `--invincible` is the way to walk the whole list in one
-sitting: nothing ends the day, the clock stands still and the excitement meter never rises, so one
-run can stand next to every item for as long as looking takes.
+An address `https://nappy.josuakrause.com/rc/?debug=1&seed=<n>&day=<n>` puts a run where an item says; what
+stands behind it says the rest, and your own run is left as it is. The number keys toggle the layers of the
+debug view, `4` the readout at the top right (`docs/TELEMETRY.md`, "The debug view"). `invincible=1` is the
+way to walk the whole list in one sitting: nothing ends the day, the clock stands still and the excitement
+meter never rises, so one run can stand next to every item for as long as looking takes. Where an item gives
+`tools/game.sh serve --open`, it asks for something that address does not take: the command plays the build of
+a checkout in the browser.
+
+**An item that starts beside a thing (`--spawn`) or in a staged scene (`--recipe`) cannot be started so yet.**
+The page does neither, and tools/run.sh, the command such an item names, went with the old game. A staged
+scene on the page is leafy-toad (a staged scene is played by hand on the new page, and pictured); until then
+the thing is walked to, on the item's seed and day.

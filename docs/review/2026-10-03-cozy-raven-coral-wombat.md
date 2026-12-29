@@ -1,7 +1,7 @@
 # cozy-raven — Schoolchildren running at her down her sidewalk · 2026-12-02
 
 **What to do.** Start seed 4242 on day 3 with nothing but the schoolchildren sent at her
-(`tools/run.sh --seed 4242 --day 3 --force schoolchildren --invincible`): the director hands out a
+(`tools/game.sh serve --open --seed 4242 --day 3 --force schoolchildren --invincible`): the director hands out a
 pack every six seconds down whatever sidewalk she walks. Walk along a sidewalk and meet a few
 packs: stand still for one, step to the other lane for one, and cross the street before one
 arrives. Then play a few ordinary days from day 2 to day 7 and note each pack you meet; about one

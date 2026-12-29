@@ -1,6 +1,6 @@
 # sandy-walrus — Play day 1's first minute: a truck first · 2026-12-25
 
-Play `tools/run.sh --day 1` from the door along the yellow line to the park. The first thing on your own sidewalk, past the
+Play https://nappy.josuakrause.com/rc/?debug=1&day=1 from the door along the yellow line to the park. The first thing on your own sidewalk, past the
 first corner, is a moving van with its ramp down across the whole sidewalk; two streets on, a delivery van shuts it again.
 The pictures are in `docs/evidence/sandy-walrus-a-truck-first-2026-12-25/`.
 

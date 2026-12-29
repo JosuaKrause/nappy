@@ -92,9 +92,5 @@ class CliTests(unittest.TestCase):
         self.assertEqual(self.run_tool("stray").returncode, 2)
 
 
-LIB = Path(__file__).resolve().parent / "lib_quiet_machine.sh"
-BASH = "/bin/bash"  # macOS's is 3.2, where an empty array is unbound under set -u
-
-
 if __name__ == "__main__":
     unittest.main()

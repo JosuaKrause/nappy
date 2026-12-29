@@ -1,6 +1,6 @@
 # polite-tapir — The dog walker, the patrol and the convoy come her way · 2026-11-16
 
-Play days 2 to 5 on the desktop build (`tools/run.sh --seed 90210 --day 2`, then the same for days 3, 4
+Play days 2 to 5 (https://nappy.josuakrause.com/rc/?debug=1&seed=90210&day=2, then the same for days 3, 4
 and 5), walking her routes as you would. The dog walker, the police patrol and, from day 13 or with
 `--force military_convoy`, the military convoy are no longer standing where a street drew them; the
 director sends each one just ahead of her on the street she walks, as a thing handed out from her

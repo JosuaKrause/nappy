@@ -2,7 +2,7 @@
 
 The escape's building has two hallways above the lobby now, as many floors as the front of her home shows. From her floor she takes the left stairs, the fire stops her on the floor below, she crosses that hallway and comes out in the middle of the right stairs, and the masked man runs down them after her from the top floor. She stands still until the picture behind a door is there, at every door, and he is on the flight above her then. She has to run to the lobby's door, and has a little over half a second to start, with the stick pointed anywhere from straight left to almost straight down. Walking does it only for somebody who already holds the stick as the stairs appear, and then by a few pixels. The door to his stairs puts her down on the landing, below the doorway, so that pointing at the lobby's door takes her to the flight down and not up into him. The way through the building takes about 21 seconds where it took 27, for somebody who never stops.
 
-Play `tools/run.sh --start-escape` a few times, on the phone's stick if you can. Come out on the right stairs once ready for him, once a little slow, and once trying to get back into the hallway.
+Play https://nappy.josuakrause.com/rc/?debug=1&escape=1 a few times, on the phone's stick if you can. Come out on the right stairs once ready for him, once a little slow, and once trying to get back into the hallway.
 
 **Is the way down the right stairs a real run, or is it lost before you know what to do, is 21 seconds long enough for the building, and does the short stop at every door feel right?**
 

@@ -116,14 +116,31 @@ class Head(unittest.TestCase):
         # The root's page is given the forward to /rc/ at the top of its one head (tools/assemble-site.py).
         self.assertEqual(len(re.findall(r"<head(\s[^>]*)?>", page)), 1)
 
-    @unittest.skipUnless((TOOLS.parent / "export_presets.cfg").is_file(), "the old game's page is gone")
-    def test_what_a_search_and_a_pasted_link_read_is_the_old_pages_own(self) -> None:
-        presets = (TOOLS.parent / "export_presets.cfg").read_text()
-        old = dict(re.findall(r"<meta (?:name|property)='([^']+)' content='([^']*)'>", presets))
-        new = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', INDEX.read_text()))
-        del new["viewport"]
-        self.assertIn("description", old)
-        self.assertEqual(new, old)
+    def test_what_a_search_and_a_pasted_link_read_is_this_and_nothing_else(self) -> None:
+        name = "Nappy — walk a baby through a city until she sleeps"
+        about = (
+            "A route-planning game about walking a baby through a city: "
+            "choose the streets, keep her calm, and carry her home."
+        )
+        card = "https://nappy.josuakrause.com/social-card.png"
+        said = re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', INDEX.read_text())
+        self.assertEqual(
+            [pair for pair in said if pair[0] != "viewport"],
+            [
+                ("description", about),
+                ("og:title", name),
+                ("og:description", about),
+                ("og:image", card),
+                ("og:image:type", "image/png"),
+                ("og:image:width", "1280"),
+                ("og:image:height", "640"),
+                ("og:url", "https://nappy.josuakrause.com/"),
+                ("og:type", "website"),
+                ("twitter:card", "summary_large_image"),
+                ("twitter:image", card),
+                ("twitter:title", name),
+            ],
+        )
 
 
 class Laid(unittest.TestCase):

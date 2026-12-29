@@ -2,7 +2,7 @@
 
 Every block of the city is 12 tiles deep now, for 10, and no house is under four rows deep, so most have the room for a room and a hallway. A low building stands on each side of the steps in front of her door.
 
-Play a day with `tools/run.sh --seed 4242 --day 1 --invincible`, and one as it comes with `tools/run.sh --day 6 --no-save`. Walk one block along her street and then one block up the next, and look at the houses on the way.
+Play a day with https://nappy.josuakrause.com/rc/?debug=1&seed=4242&day=1&invincible=1, and one as it comes with https://nappy.josuakrause.com/rc/?debug=1&day=6. Walk one block along her street and then one block up the next, and look at the houses on the way.
 
 ![Her door, with a low building on each side of the steps](../evidence/downy-bunny-blocks-ten-by-twelve-2026-12-22/her-door-in-the-game.webp)
 

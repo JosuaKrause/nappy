@@ -9,8 +9,8 @@ this file, a note beside a table or a comment in a test names one (`ask.sh`, `re
 made. To have one again:
 
 ```sh
-git log -1 --diff-filter=D --format=%H -- game/recordings/steps/record.sh   # the commit that took them out
-git checkout THAT_COMMIT^ -- game/recordings src tests scenes project.godot tools   # all it needs, in a checkout of its own
+git log -1 --diff-filter=D --format=%H -- project.godot   # the commit that took them out, with the old game
+git worktree add --detach FOLDER THAT_COMMIT^              # both games as they stood before it, in a checkout of its own
 ```
 
 So what is recorded is never recorded anew for a change of this game: a recording whose rule has a test of its own goes.

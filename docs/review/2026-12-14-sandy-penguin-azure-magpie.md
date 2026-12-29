@@ -15,7 +15,7 @@ Each run below starts her at the thing it is about. One word about one thing is 
 
 **Do the rooms behind the windows and the cages sit right?** Kitchens stand mostly over kitchens and bathrooms over bathrooms, bedrooms and living rooms more loosely, and a room keeps its window when its light goes. A cooling machine down on the street is behind a box of bars, a black mesh or bulging bars, one kind to a house. Two things are my picks: tall windows with balconies stand two by two now, for one room, and a house of four windows or more has two homes on a floor, one the other way round.
 
-- `tools/run.sh --seed 4242 --day 2 --no-save`: any street she walks.
+- https://nappy.josuakrause.com/rc/?debug=1&seed=4242&day=2: any street she walks.
 
 ![One house, its rooms by day and at dusk](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/one-house-and-its-rooms-by-day-and-at-dusk.png)
 
@@ -40,7 +40,7 @@ The same streets early and late in the story:
 
 **Does the smoke come out of the windows now?** On the left as it was, on the right as it is, on a house of one floor, one with fire escapes and a public building.
 
-- `tools/run.sh --seed 4242 --day 3 --no-save`: walk on from her door; the fire breaks out on the way she takes, so no start can stand her before it.
+- https://nappy.josuakrause.com/rc/?debug=1&seed=4242&day=3: walk on from her door; the fire breaks out on the way she takes, so no start can stand her before it.
 
 ![Day 3's fire, the smoke before and now](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/smoke-from-the-windows-before-and-now.png)
 
