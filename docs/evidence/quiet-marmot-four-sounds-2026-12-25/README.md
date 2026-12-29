@@ -2,14 +2,17 @@
 
 **The claim:** each of the five sounds of `tools/guess-the-sound.py` has the parts the facts in the record
 `docs/decisions/2026-12-25-quiet-marmot.md` name, where they name them, and her steps, the stroller's wheels and the
-baby's cry lie within what real ones measure where the versions before them did not. **The limit:** a picture shows that
-a part is there, never what the sound is like. Nobody has listened to the wheels.
+baby's cry lie within what real ones measure where the versions before them did not, but for her steps after the heel:
+the player chose them with less grit, which leaves the sole under the real ones. **The limit:** a picture shows
+that a part is there, never what the sound is like.
 
 **How:** commit `a9cb4b26c2ebbbdff9a334dcc600c6c9ef874de5` (`refs/pull/2843/head`),
 `uv run python tools/guess-the-sound.py --output <folder> --key <another folder>`, the default seed 261225. The truck,
 the horn and the baby are the same bytes as at commit `5a120629ba5c114ac61286775ff1acdf29bbc7ab`, where their pictures
 were made, and the wheels before are that commit's `_wheels()`. The first version is that of commit
-`4004fa3403e76d430ad61e3630cd7975843616ae` (the same ref) from the same command.
+`4004fa3403e76d430ad61e3630cd7975843616ae` (the same ref) from the same command. Her steps, the take the player chose,
+are of commit `2454c84511741edc57d2262fe537f75dca0f7074` (the same ref): `her-steps.webp` from the same command, and in
+`steps-beside-real-ones.webp` that take and, for the eight seeds, the tool's draws at the seven seeds after the default.
 
 - `steps-beside-real-ones.webp`: on the left 4 s each of real steps outdoors, the first version and the one now, the
   wave over its spectrum up to 12 kHz. The first version has the stroller in it, the one now is her steps alone. On the

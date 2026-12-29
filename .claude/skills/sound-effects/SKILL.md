@@ -16,7 +16,7 @@ until the player separately asks for integration.
   constraint.
 - **One sound holds one thing**: her steps are one sound and the stroller's wheels another, each with a random source of
   its own, since the game needs the one without the other (she walks alone in the escape). How loud one lies under the
-  other is the game's to set, never baked into a file (inbox #3089).
+  other is the game's to set, never baked into a file (inbox #3089 in plush-sparrow).
 - Keep the editable generator under `tools/` (`tools/synthesize-sfx.py`) and run it through the
   locked `uv` environment. Give every random source a deterministic seed.
 - No generated audio and no frozen copy of the generator lives in the tree: git history already

@@ -5,16 +5,18 @@ works best. let's try the simple tests 1-4 first" (inbox #2835 in bouncy-bunny).
 sounds. The player guessed all four and named two faults, and her steps and the baby were made anew on their word
 ("The second version", below). Then the steps and the wheels became two sounds ("The steps and the wheels apart"), so
 there are five. **Approved:** the truck ("the ice cream truck is fine"), the horn ("the car horn is fine for now") and
-the baby ("baby cry is fine", all inbox #3089). **Waiting for the player's ear:** her steps alone, and the wheels,
-which nobody has listened to. What follows is what numbers and pictures show. Nothing is installed in the game.
+the baby ("baby cry is fine", all inbox #3089 in plush-sparrow). Of her steps they chose the take with less grit
+under the sole, and of the two mixes of steps and wheels the second ("step B, also the combination should make the
+steps a bit quieter and the wheel a bit louder" · "mix 2", the same note). Nothing is installed in the game.
 
-**What the experiment is**, as the player corrected it (inbox #3089): the real sound's profile is measured and ours is
+**What the experiment is**, as the player corrected it (inbox #3089 in plush-sparrow): the real sound's profile is measured and ours is
 rebuilt until the two agree. That comparing is the maker's work; the player listens to the result.
 
 **How the test stays blind.** The five WAVs (48 kHz mono, 16 bit) lie alone in one folder under the letters K, M, P, R
 and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All five are 8 s long, with
-peaks under -3 dBFS and silent ends. Four are at -28.0 LUFS (ITU-R BS.1770), her steps at -34.0: a heel's knock is so
-much louder than the quiet around it that steps at -28 would pass the ceiling, as every recording of steps does.
+peaks under -3 dBFS and silent ends. Four are at -28.0 LUFS (ITU-R BS.1770), her steps at -35.3, the level the
+player chose them at: a heel's knock is so much louder than the quiet around it that steps at -28 would pass the
+ceiling, as every recording of steps does.
 The first four have been guessed, so a level gives
 nothing away any more. The WAVs are not committed; the same seed makes the same bytes on this setup.
 
@@ -73,7 +75,7 @@ for byte.
 
 **What was wrong.** "K is like what an 80s game would use for walking. you intended it to be walking but it doesn't
 sound at all like footsteps" and "R is a baby crying but with some places where the wave maxes out and some skipping"
-(inbox #3089; K was the steps, R the baby). Measured in the first version:
+(inbox #3089 in plush-sparrow; K was the steps, R the baby). Measured in the first version:
 
 - **Steps:** 5.28 a second; two clean clicks 40 ms apart and then nothing, where a real sole goes on for a fifth of a
   second; the same tones at 1.1, 2.1 and 3.4 kHz in every joint, from the stroller's frame, 13 dB out of the spectrum
@@ -105,17 +107,19 @@ A real cry has breaks as large as the first version's; it has them in the disord
 
 The player asked of the second version "the new steps have some noise. is that intentional or an artefact?", and then:
 "keep concerns separate. have one step sound and one wheel sound. in escape for example we only need the step sound
-anyway" (inbox #3089). `steps-with-the-stroller` became `her-steps` and `stroller-wheels`.
+anyway" (inbox #3089 in plush-sparrow). `steps-with-the-stroller` became `her-steps` and `stroller-wheels`.
 
-- **Her steps** are the second version's, sample for sample, without the wheels: they draw from the source they were
-  heard under, so what differs from the version the player heard is the wheels alone. Whether the grit under the sole
-  should be less is asked of the player.
+- **Her steps** are the second version's without the wheels, with 0.4 of its grit under the sole (B; A had all of
+  it): the player chose B. The tool makes the take they heard, sample for sample, at its default seed: drawn from
+  source 7, its highest sample at 0.45 of full scale, and 0.3 s of silence after it. What the tables of this record
+  measure of the steps is A.
 - **The wheels** are made anew. Before, they were 700 separate grains a second, each at a pitch of its own, so nothing
   in them belonged to one thing, and between the grains there was next to nothing: a crackle.
-- **How loud the one lies under the other** is in neither sound. In the mix the wheels were 13.4 dB quieter than the
-  steps (LUFS, both as heard), after "a step needs to be way more subtle and wheel sound is even quieter"
-  (copper-lark). The files are at -34 and -28 LUFS, so **the game plays the wheels' file 19.4 dB lower than the steps'
-  file** to have that again.
+- **How loud the one lies under the other** is in neither sound: **the game plays the wheels' file 7.4 dB under the
+  steps' file**, the second mix, which the player chose, and the tool's table of sounds holds the number. That mix took
+  the steps' file down 5 dB and the wheels' 12.4 dB; how loud the two are together is the game's to set. In it the two
+  are about equally loud by LUFS, where copper-lark had asked for wheels quieter than a step: this later choice by ear
+  is what holds.
 
 Seven rounds on the wheels: (1) one push for each tire, of grain, stones, joints and a worn spot, through one body:
 the knocks were right and everything over 1 kHz 10 to 20 dB too weak; (2) finer grain: the top was a steady hiss; (3)
@@ -142,9 +146,10 @@ The joints stand 13 to 22 dB out of the rolling.
 - **Truck:** no open recording of one was found, so the horn speaker is held against data sheets and the engine
   against papers' summaries only.
 - **Horn:** the octave at 8 kHz is about 8 dB weaker than in the measured one.
-- **Steps:** from 10 to 25 ms after the heel they are up to 5 dB quieter than the quietest recording (11 dB over 5 kHz);
-  at 100 ms the ball is up to 3 dB louder than the loudest; the steps are a little more alike than real ones (their
-  spectra spread by 2.7 dB, real ones by 3.2 to 4.4). Between two steps the file is silent, where a street never is.
+- **Steps:** with the grit the player chose, what is left after the heel lies under what the four recordings measure:
+  from 10 to 40 ms up to 16 dB under the quietest one (250 to 700 Hz; 11 dB from 700 Hz to 5 kHz), and from 40 to
+  300 ms in places up to 9 dB under it. With all the grit they are a little more alike than real ones (their spectra
+  spread by 2.7 dB, real ones by 3.2 to 4.4). Between two steps the file is silent, where a street never is.
 - **Wheels:** no recording of a stroller on a sidewalk under an open license was found; the suitcases have smaller and
   harder wheels, the wheelchair rolls indoors, and the squeaky stroller is a doll's. The octave at 250 Hz is 1 dB
   stronger than in the strongest recording. Real ones have rarer and sharper knocks over 1.5 kHz (15 in the middle

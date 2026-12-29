@@ -8,7 +8,7 @@ priority: now
 - "I'm curious about how good you are with sfx / music. we had some earlier attempts but let's forget about them for now. can you suggest a starting point for tests?" (inbox #2835 in bouncy-bunny).
 - "you can look at fft breakdowns etc -- I think we wrote some stuff down back in the day. yeah a principled approach to generation works best. let's try the simple tests 1-4 first" (inbox #2835 in bouncy-bunny), of test 1 as proposed to them, "guess the sound": four short sounds without names, of which they say what each is, and one they do not recognize has failed however nice it is.
 
-**Read as** (the assistant's reading, not the player's words): sound is taken up again from a new start. Test 1's sounds are made now, five of them since the player asked for the steps and the wheels apart ("keep concerns separate. have one step sound and one wheel sound", inbox #3089); the recipes and verdicts of the earlier attempts are not where it starts, while the tools and what was written down about analysis are used. Test 2, half a minute of music, waits.
+**Read as** (the assistant's reading, not the player's words): sound is taken up again from a new start; the recipes and verdicts of the earlier attempts are not where it starts, while the tools and what was written down about analysis are used. Test 2, half a minute of music, waits.
 
 **The band `now`** is the orchestrating session's, open to the player's overturn: the note names none.
 
@@ -19,5 +19,4 @@ priority: now
 - spry-osprey (sound lines, `later`) stands: it is a picture of a noise and not a sound.
 
 **Items.**
-1. [four-sounds-to-guess.md](four-sounds-to-guess.md)
-2. [half-a-minute-of-music-in-two-layers.md](half-a-minute-of-music-in-two-layers.md)
+1. [half-a-minute-of-music-in-two-layers.md](half-a-minute-of-music-in-two-layers.md)
