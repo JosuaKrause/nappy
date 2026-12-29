@@ -37,7 +37,7 @@ https://en.wikipedia.org/wiki/Road_signs_in_the_United_States; both tables are t
 | The kids | [Zeichen 136-20 - Kinder, Aufstellung links, StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_136-20_-_Kinder,_Aufstellung_links,_StVO_1992.svg) | Every line 0.5 px wider, since the small child's limbs gray when small. |
 | The biker | [Zeichen 138-10 - Radverkehr, StVO 2013](https://commons.wikimedia.org/wiki/File:Zeichen_138-10_-_Radverkehr,_StVO_2013.svg) | Every line 0.8 px wider, which makes the frame `FINE`: as thin as in the file it is lost when small. |
 | The loud van | [MUTCD W11-10](https://commons.wikimedia.org/wiki/File:MUTCD_W11-10.svg) | Two arcs over the roof. |
-| The crash | Ours, no longer the sign's | Two flat cars without windows, the strokes lower: "I don't think the windows were what's missing. move the sound lines down a tad so they don't touch the rim anymore. make the cars a tad flatter", and "the middle thing should be like a crumpled frame or the hood bending up not a explosion symbol" (inbox #3062), after a jagged star between them. A, `thought_crash.svg`: each hood is bent up; B, `thought_crash_b.svg`: each front is folded to a point. |
+| The crash | Ours, no longer the sign's | Two flat cars without windows, the strokes lower: "I don't think the windows were what's missing. move the sound lines down a tad so they don't touch the rim anymore. make the cars a tad flatter", and "the middle thing should be like a crumpled frame or the hood bending up not a explosion symbol" (inbox #3062), after a jagged star between them. Of two, the one whose fronts were folded to a point was taken, "crash B but with more subtle crumpling": the hoods buckle and no point stands up. |
 | People who are loud | [ISO 7010 M003](https://commons.wikimedia.org/wiki/File:ISO_7010_M003.svg) | The face is 0.84 of its size, so that there is paper between it and the ear defenders, and filled; in B it is 0.9 of its size and a line, as in the file. The band is a line `FINE` wide. |
 | Use the crosswalk, Cross the street | [MUTCD W11-2](https://commons.wikimedia.org/wiki/File:MUTCD_W11-2.svg), she; [MUTCD RS-111](https://commons.wikimedia.org/wiki/File:MUTCD_RS-111.svg), the stroller; [Zeichen 350-10 - Fußgängerüberweg (rechts), StVO 1992](https://commons.wikimedia.org/wiki/File:Zeichen_350-10_-_Fu%C3%9Fg%C3%A4nger%C3%BCberweg_(rechts),_StVO_1992.svg), the stripes | Put together from three, since no sign has a woman with a stroller. W11-2's walker has an arm forward, which holds the stroller. Both are mirrored. The second and the fourth stripe are whole: the file cuts them for the walker's feet. |
 | The park | [Zusatzzeichen 1006-39 - Eingeschränktes Lichtraumprofil durch Bäume (600x600), StVO 1992](https://commons.wikimedia.org/wiki/File:Zusatzzeichen_1006-39_-_Eingeschr%C3%A4nktes_Lichtraumprofil_durch_B%C3%A4ume_(600x600),_StVO_1992.svg) | The tree alone. A truck covers the lower left of its crown there: closed with its lower right, mirrored. The ground is a line of ours. |
@@ -88,7 +88,7 @@ each with the pictogram of what comes, turned the way it comes:
   black is lost on the dark round.
 - **D**, `edge-d-*.webp`: B with A2's sign small on top of it (`SMALL` in `edge.py`), the player's idea: "how about B with a small A2 on top?" with "a gap between warning and object". **This is the one the player chose**: "off screen with the gap looks good" (inbox #3062).
   The yellow sign flashes and the badge does not: "can the yellow warning side be flashing?", "and the object stays opaque". `edge-d-flashing.clip.webp`, by
-  `flashing.py`: 0.5 s on and 0.3 s off, ours, under the three flashes a second above which flashing may harm somebody. Where the
+  `flashing.py`: 0.5 s on and 0.3 s off, ours, under the three flashes a second above which flashing may harm somebody. "blinking warning looks good". Where the
   thing comes from above, the pointer is there and the sign stands under the badge.
 
 In A1, A2 and C everything is laid at three quarters of its drawn size (`SIZE` in `edge.py`), so the sign is 45 by 41 px of the world with its edge, where the badge is a round of 25,
@@ -152,7 +152,7 @@ are laid. `for_the_reviewer.py` composes the second and the third from the old b
 and `beside_the_references.py` the first.
 
 **The catalogue** (`catalogue.webp`): every symbol the player has said yes to, each alone and once, large and small; under a line the new ones, which wait for a yes or no:
-the crash in two versions; and last
+the crash; and last
 the new ones as they were before. Made by `catalogue.py PAGE.html` and a picture of that page in a headless Chrome. The pictures of the single bubbles beside it are older
 than these choices.
 

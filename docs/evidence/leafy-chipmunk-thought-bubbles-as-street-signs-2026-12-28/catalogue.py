@@ -32,14 +32,11 @@ APPROVED = [
     ("edge_plate_robber", "Robber"),
 ]
 TO_LOOK_AT = [
-    ("crash", "Crash A"),
-    ("crash_b", "Crash B"),
-]
-# The same ones as they were shown the time before, at this commit.
-BEFORE = "f539b1f7c951d926605ad70e31cc6519b53517c2"
-AS_THEY_WERE = [
     ("crash", "Crash"),
 ]
+# The same ones as they were shown the time before, at this commit.
+BEFORE = "e82061da5545f0ccde2e18d705181c5f07e4abc8"
+AS_THEY_WERE = [("crash_b", "Crash B")]
 
 
 def tile(name: str, title: str, commit: str = "") -> str:
