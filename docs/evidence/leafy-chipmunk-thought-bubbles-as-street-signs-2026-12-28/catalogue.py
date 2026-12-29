@@ -16,7 +16,7 @@ APPROVED = [
     ("bend", "Turn arrow"),
     ("turn", "U-turn arrow"),
     ("shut", "Closed"),
-    ("people", "Loud people"),
+    ("leaf_blower", "Loud people"),
     ("music", "Musician"),
     ("shouting", "Shouting man"),
     ("loud", "Loud machine"),

@@ -27,8 +27,8 @@ The rules the orchestrating session must not miss, one line each; the sections b
   hook, a general project script or anything else of that kind is started, reviewed and merged
   ahead of everything else but a queue update (inbox #1305 in grassy-trout); a wait the player set on an entry
   holds until they move it.
-- **The old game stands still in how it plays until the game in Rust takes its place**, and a wave of
-  builders starts only if it fits into what is left of the week ("The move to Rust").
+- **The game is the one in Rust, refined at `/rc/`; no release is prepared or asked about**, the old game stands still, and a wave of
+  builders starts only if it fits into what is left of the week ("The game in Rust and the old one").
 - **The queue is read from `origin/main`, after a fetch, before a brief is written.**
 - **The model is the table's.**
 - **A choice about how the work is done that nothing decides is drawn by lot, never picked by taste**
@@ -334,26 +334,23 @@ a brief names the layer its work belongs to. The orchestrator reads **designing-
 writing a brief for code work, and **writing-tests** before one that writes or changes tests (the
 invoke table in `CLAUDE.md`).
 
-## The move to Rust
+## The game in Rust and the old one
 
-**The whole game is written again in Rust, in `game/`, and nothing new comes into how the old one
-plays until the new one takes its place** (inbox #2897 in calm-ibis): the new game is checked
-against the old one, and a change to the old one starts that check again and is built twice.
+**The game is the one in Rust, in `game/`, whole, and it is refined at `/rc/` until the player says that it is ready;
+then it is released** (inbox #3106 in breezy-llama). So no release is prepared, and none is asked about, on the board or
+in the chat. What a release needs is kept in the entry polite-heron, in the band `parked`.
 
-- **What is still changed there**, in `src/`, `tests/` and `scenes/`: a pull request that was nearly
-  ready when the player decided; a bad fault, mended in both games and followed by the recordings it
-  moves; and what the move itself needs and that changes nothing in how it plays, such as the line
-  with the seconds of the start and the recorder. No path is locked: what counts is how it plays.
-- **Every other pull request open then stays open** and is brought up to date for the game in Rust
-  after the switch (inbox #2897 in calm-ibis). None is closed for the move, and none is worked on
-  for the old game.
-- **What goes on**: models, renders, pictures that keep their name, sounds to listen to, plans, the
-  inbox and the queue. They reach players with the new game.
-- **A wish or a fault about how the game plays is filed for the game in Rust**, and its entry waits
-  for the switch. A fault found while a part is carried over is carried over too and filed the same
-  way.
-- **A brief for `game/` names the part, the contracts it is handed and the recording it is held
-  to**, and **rust** among the skills. A part's builder adds the head that its own part needs, with
+- **Work on how the game plays starts from the queue, in its order, and is built in `game/`.** Nothing waits for the move
+  any more ("resume features" once switched over: amber-kestrel under "Keep everything the same").
+- **The old game, in `src/`, `tests/` and `scenes/`, gets nothing new, no fault is mended there, and its code goes**: both are
+  proven equivalent, and what is left are bug reports and tasks like any other (inbox #3109 in breezy-llama; the entry leafy-quail).
+  `/old/` plays it from a tag of its own.
+- **An entry that names files of the old game is built in the new one**: `docs/TODO.md` says how its crate is found. One that is
+  about the old game's own suites, probes or tools waits for leafy-quail and closes with it.
+- **The pull requests that stayed open for the move** (inbox #2897 in calm-ibis) are brought up to date for the game in
+  Rust, each in the turn of its entry; leafy-quail lists them. None is closed before what it holds is in the new game.
+- **A brief for `game/` names the part, the contracts it is handed and what of the recordings it moves on purpose**, and
+  **rust** among the skills. A part's builder adds the head that its own part needs, with
   its line as `game/README.md` says, names it in the architecture questions and checks the whole workspace
   (`tools/game.sh check` without a name). A head that is there is changed or taken away only where the brief
   says so.
@@ -837,8 +834,9 @@ to the player's correction:
   the orchestrator keeps"): the orchestrator's answer to the player's question whether it is
   relevant at all (inbox #1303 in grassy-trout). A resume cannot change an agent's model, so the words decide only
   that the new model's agent is briefed afresh and is not handed the old one's context.
-- **What "The move to Rust" adds to the player's words** (inbox #2897 in calm-ibis): theirs are the move,
-  that the old game stands still but for bad faults, that models and pictures go on, and that open pull
-  requests may wait until after it. The planners': that what the move itself needs still goes into the old
-  game, what a wave is measured by, what happens near the weekly limit, and that a fault found on the way is
-  carried over.
+- **What "The game in Rust and the old one" adds to the player's words**: theirs are that there is no release, that `/rc/` is
+  where everything is refined and that it is released once it is ready (inbox #3106 in breezy-llama), and that features
+  resume once switched over (amber-kestrel under "Keep everything the same"), and that the old version is removed (inbox #3109 in
+  breezy-llama). The orchestrator's readings: that work on how the new game plays starts now; that nobody asks for a release; that no
+  fault is mended in the old game any more, not even a bad one; and that `/old/` and the front address stay as they are until the player lets them go. The planners' is what a wave is measured by and what
+  happens near the weekly limit.

@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # azure-marten — The simulation's five files that name nothing of it: whether each belongs a layer lower · filed 2026-11-23
+
+**It is about the old game** (where files of the old game's code lie), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Where it comes from.** No words of the player's: the design of polite-tapir's standing layer breaks
 (the refactor's design review, which the player approved, inbox #1268 in olive-ferret) found it while

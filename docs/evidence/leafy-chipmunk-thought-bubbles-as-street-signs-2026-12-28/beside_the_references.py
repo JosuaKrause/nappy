@@ -16,7 +16,7 @@ from evidence_picture import save_still  # noqa: E402
 PAIRS = {
     "exclamation mark": ("edge_sign_lines", "edge_sign_solid"), "fire truck": ("edge_plate_fire_truck",), "runner": ("edge_plate_robber",),
     "dog": ("thought_dog",), "children": ("thought_kids",), "bicycle": ("thought_bicycle",), "truck": ("thought_van",),
-    "crash": ("thought_crash",), "head with ear defenders": ("thought_people",), "crossing": ("thought_crossing",),
+    "crash": ("thought_crash",), "head with ear defenders": ("thought_leaf_blower",), "crossing": ("thought_crossing",),
     "walker, one arm forward": ("thought_crossing",), "stroller": ("thought_crossing",), "tree": ("thought_park",),
     "house": ("thought_home",), "arrow": ("thought_go",), "turn": ("thought_turn",), "bend": ("thought_bend",), "question mark": ("thought_look",), "no entry": ("thought_shut",),
 }

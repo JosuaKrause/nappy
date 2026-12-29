@@ -1,7 +1,9 @@
 priority: later
-after: 2026-12-25-sandy-bunny
+after: 2026-12-29-leafy-quail
 
 # tiny-bunny — The ground-frames probe measures the ground mode it names and finishes in its deadline · filed 2026-11-12
+
+**It is about the old game** (a probe of the old game), which gets no more work: it closes when that code goes (leafy-quail), unless the game in Rust has the same.
 
 **Where this comes from.** The orchestrator found two defects in `tests/probes/ground_frames.gd`, a
 parked probe that runs only when called by path (`tools/test.sh probes/ground_frames.gd`) and never in

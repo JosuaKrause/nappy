@@ -9,7 +9,7 @@ mod frame_trace;
 use self::frame_trace::KeptTrace;
 use crate::front::{Stands, paper};
 use crate::{City, Play};
-use base::{Bucket, Cell, DrawKind, FrameTiming, Json, NoFrameTiming, RunTrace};
+use base::{Bucket, BuildInfo, Cell, DrawKind, FrameTiming, Json, NoFrameTiming, RunTrace};
 use day_flow::{Mode, Moment};
 use facts::{RouteTree, WorldMap as _};
 use frame_figures::{
@@ -101,8 +101,9 @@ fn file_name(kept: &str) -> String {
 
 impl DebugView {
     /// `opens_with_the_readout` where the address asks for it among the layers.
-    pub fn new(config: &RunConfig, build: &str, opens_with_the_readout: bool) -> Self {
-        let mut switches = Switches::new(config);
+    pub fn new(config: &RunConfig, build: &BuildInfo, opens_with_the_readout: bool) -> Self {
+        let mut switches = Switches::new(config, build);
+        let build = build.text();
         if switches.writes_the_readout()
             && !opens_with_the_readout
             && !config.asks_for_the_readout()
@@ -112,9 +113,9 @@ impl DebugView {
         }
         let chargers = config.charger_timing();
         Self {
-            note: switches.mode_note(build, Some((chargers.warning(), chargers.notice(1.0)))),
+            note: switches.mode_note(&build, Some((chargers.warning(), chargers.notice(1.0)))),
             switches,
-            readout: Readout::new(config, build),
+            readout: Readout::new(config, &build),
             says: String::new(),
             graph: Graph::default(),
             map: DayMap::default(),
@@ -125,7 +126,7 @@ impl DebugView {
             trace: config.asks_for_a_frame_trace().then(KeptTrace::default),
             bursts: Bursts::default(),
             shots: Shots::default(),
-            build: build.to_owned(),
+            build,
             is_in_a_city: false,
             is_shift_down: false,
             stood: None,

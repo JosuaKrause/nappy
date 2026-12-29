@@ -4,6 +4,7 @@
 # usage:
 #   game/recordings/sittings/record.sh small [FOLDER]     # every line of sittings.tsv, packed, in place of those checked in
 #   game/recordings/sittings/record.sh one NAME FILE      # one of them, as text, to look at
+#   game/recordings/sittings/record.sh moments NAME FILE  # the same played once, with ../moments/count.gd looking on: FILE.met.tsv
 #
 # A line with a run in its last column is played with a save, as a player's page is: that run is there before the page is
 # opened. What is written, deleted and counted then is kept too, as NAME.kept.gz or FILE.kept.
@@ -17,13 +18,13 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 
-usage() { sed -n '2,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,15s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 refuse() { echo "record.sh: $1" >&2; usage >&2; exit 2; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
     small) [[ $# -le 2 && "${2:-}" != -* ]] || refuse "small takes a folder at the most" ;;
-    one) [[ $# -eq 3 && "$2" != -* && "$3" != -* ]] || refuse "one takes a name and a file" ;;
+    one|moments) [[ $# -eq 3 && "$2" != -* && "$3" != -* ]] || refuse "$1 takes a name and a file" ;;
     "") refuse "nothing asked" ;;
     *) refuse "unknown word: $1" ;;
 esac
@@ -32,6 +33,8 @@ if [[ ! -d "$root/.godot/imported" ]] || ! "$root/tools/bake-atlases.sh" --check
     exit 2
 fi
 
+moments=""
+[[ "$1" != moments ]] || moments="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
 work="$(mktemp -d "${TMPDIR:-/tmp}/record-sittings.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
@@ -43,7 +46,7 @@ play() {
         mkdir "$keeps"
     fi
     # shellcheck disable=SC2086 # the flags are words of their own
-    SITTING_OUT="$file" SITTING_PICTURES="$pictures" SITTING_INPUT="$input" SITTING_KEEPS="$keeps" SITTING_RUN="$run" \
+    SITTING_OUT="$file" SITTING_PICTURES="$pictures" SITTING_INPUT="$input" SITTING_KEEPS="$keeps" SITTING_RUN="$run" SITTING_MOMENTS="$moments" \
         timeout 1800 "${GODOT:-godot}" --headless --path "$root" --fixed-fps 30 --resolution 1280x720 \
         --log-file "$file.godot.log" res://game/recordings/sittings/record.tscn -- --no-save --no-telemetry $flags \
         >"$file.log" 2>&1 &
@@ -70,9 +73,9 @@ record() {
     local played="$work/played-$found" part
     mkdir "$played"
     play "$played/first" "$2" "$3" "$4" "$5"
-    play "$played/second" "$2" "$3" "$4" "$5" >/dev/null
+    [[ -n "$moments" ]] || play "$played/second" "$2" "$3" "$4" "$5" >/dev/null
     for part in "" ${keeps_too:+.keeps/kept}; do
-        cmp "$played/first$part" "$played/second$part" || { echo "record.sh: the second time it went otherwise" >&2; return 1; }
+        [[ -n "$moments" ]] || cmp "$played/first$part" "$played/second$part" || { echo "record.sh: the second time it went otherwise" >&2; return 1; }
     done
     cp "$played/first" "$file"
     [[ -z "$keeps_too" ]] || cp "$played/first.keeps/kept" "$file.kept"
