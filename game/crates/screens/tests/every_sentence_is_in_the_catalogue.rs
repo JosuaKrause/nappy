@@ -85,6 +85,10 @@ const DEVELOPERS_FILES: &[(&str, &str)] = &[
         "errors of the pictures' table",
     ),
     (
+        "the-game/src/play/staged.rs",
+        "why a staged scene does not stand",
+    ),
+    (
         "the-game/src/placements.rs",
         "the lines a measurement writes for a developer",
     ),

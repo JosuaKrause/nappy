@@ -127,7 +127,7 @@ impl<'a> Stage<'a> {
     }
 
     pub(crate) fn runs_vertically(&self) -> bool {
-        self.seen.axis.y().abs() > self.seen.axis.x().abs()
+        self.seen.lies_up()
     }
 
     /// A picture with the middle of its lower edge at `foot` from the event, as large as `size` or as it is, the whole of

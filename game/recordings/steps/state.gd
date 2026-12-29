@@ -306,3 +306,25 @@ static func draws_between(state: int, to: int) -> int:
 		plus = (by + 1) * plus
 		by = by * by
 	return distance
+
+
+## Every event the day has planned by now, a line each: its row, its role, where it stands, the way it faces, its way, and when
+## it comes, comes again and rests, by the bits of the numbers. Then the ground of the city, `#` for a tile nobody can walk.
+func say_plans() -> Array[String]:
+	var said: Array[String] = []
+	for plan in manager().plans():
+		var places := PackedVector2Array([plan.placed_at(), plan.faces()])
+		places.append_array(plan.walks())
+		var times := PackedFloat64Array([plan.first_comes_in(), plan.comes_again_every(), plan.arrives_aged()])
+		said.append("\t".join([plan.row_id(), str(plan.role()), plan.mast_id(), places.to_byte_array().hex_encode(),
+				times.to_byte_array().hex_encode()]))
+	var map: CityMap = _main.call("_world_map") as CityMap
+	if map == null:
+		return said
+	var size := map.size_in_tiles()
+	for y in size.y:
+		var row := ""
+		for x in size.x:
+			row += "." if map.is_open(Vector2i(x, y)) else "#"
+		said.append(row)
+	return said

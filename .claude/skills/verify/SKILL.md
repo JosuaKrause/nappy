@@ -88,8 +88,8 @@ a quarter of an hour on the machine the builders share (the record snowy-elk has
   `--only gates,hooks`, and `cost-table` or `game` where the script changed is one they run.
 - **A change that moves where anything is at a given moment** (her pace, the camera, the crowd, a
   vehicle's size or arrival, what stands on a sidewalk or in a park, a scene recipe or what plays it):
-  `tools/scene-recipes.sh` too. No suite and no CI job plays a full or bounded scene to its end, the
-  trailer's scenes among them, so this run is what holds their checks.
+  `tools/scene-recipes.sh` too, and in the new game `tools/game.sh scenes`. No suite and no CI job plays a full
+  or bounded scene to its end, the trailer's scenes among them, so this run is what holds their checks.
 - **A change to the game in Rust:** `tools/game.sh check`, which the part `rust` runs too, with
   `--only gates,hooks,rust` where the pull request carries more than `game/` ("The game in Rust").
 - **A change to what the new game's page does in a browser** (the shell, the root's page, `index.html`, what the

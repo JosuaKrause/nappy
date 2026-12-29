@@ -4,7 +4,7 @@
 use super::contact::{self, Touch};
 use super::{Lent, OnOffer, REACH, Task, mark};
 use crate::{NeighborStarts, StartsAmong};
-use base::{Cell, OrderedSet, Rect, Vec2, floats::roundi, run_trace, tuning};
+use base::{Cell, OrderedSet, Rect, Vec2, floats::roundi, run_trace, tuning, words};
 use facts::{CityNow, EventId, WorldMap};
 use ports::{AroundHer, EventPhase, EventWord, SendAsk, Spawn, StartAsk};
 use rows::EventDef;
@@ -167,6 +167,15 @@ impl NeighborWalksHome {
                 break;
             }
         }
+        if let Some(pinned) = lent.scene.neighbor() {
+            lent.scene.refuse(format!(
+                "setup.task.neighbor {} is not a start the day could draw: a sidewalk tile centre {}±{BAND} tiles and about {} s of walk from home, {}px or more from her",
+                words::vec2(pinned),
+                asked_for.tiles(),
+                words::fixed(WALKS_FOR, 0),
+                words::fixed(CLEAR_OF_HER, 0),
+            ));
+        }
         None
     }
 
@@ -211,6 +220,14 @@ impl NeighborWalksHome {
             return Some((start, walk, tiles(start)));
         }
         let mut offered = self.starts.offered(wanted, &among);
+        if let Some(pinned) = lent.scene.neighbor() {
+            // One of the starts the day would draw among, or none: never the nearest in its place.
+            let start = city.world_to_tile(pinned);
+            let is_one =
+                offered.contains(&start) && city.tile_to_world(start).is_equal_approx(pinned);
+            let walk = is_one.then(|| walk_from(start)).flatten()?;
+            return Some((start, walk, tiles(start)));
+        }
         while !offered.is_empty() {
             let last = i64::try_from(offered.len()).expect("few tiles") - 1;
             let drawn = usize::try_from(lent.chance.randi_range(0, last)).expect("one of them");
