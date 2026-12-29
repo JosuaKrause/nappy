@@ -163,6 +163,44 @@ fn what_burns_is_offered_no_front_whose_road_is_short() {
     assert!(ground.fronts_short_of_road(&other).is_empty());
 }
 
+/// The fire of day 3 goes before what the day has put up, and only the city keeps it out.
+#[test]
+fn a_house_may_burn_whatever_the_day_stands_before_it_but_not_on_a_closed_street_or_hers() {
+    const HERS: Cell = Cell::new(FAR_OFF.0, FAR_OFF.1 - 1);
+    let burns = |street: &Street, tile: Cell| {
+        let row = first_row(street, |row| row.burns_its_front());
+        ground(street).fronts_to_burn(&row).contains(&tile)
+    };
+    let mut street = a_street();
+    let row = first_row(&street, |row| row.burns_its_front());
+    let all = ground(&street);
+    let on_the_street = |street: &Street, tile: Cell| {
+        let on = street.map.street_network().segment_containing(tile);
+        on.is_some_and(|on| on.key() == far_off())
+    };
+    let mut fronts = all.fronts_to_burn(&row).iter().copied();
+    let front = fronts.find(|tile| on_the_street(&street, *tile));
+    let front = front.expect("a house on the street");
+
+    let body = facts::BodyOwner::Plan(facts::PlanId(7));
+    street.today.obstruct_tiles(body, &[front], false);
+    assert!(burns(&street, front));
+    let segments = street.map.street_network().segments();
+    let shut = segments.iter().find(|one| one.key() == far_off());
+    let shut = RoadClosure::of_a_street(facts::ClosureKind::Crash, *shut.expect("it"));
+    street.today.close_streets(&street.map, &[shut], &[]);
+    assert!(!burns(&street, front));
+
+    let street = a_street_with(|draft| {
+        let block = draft.so_far().map.lattice().block_rect(HERS);
+        draft.lay_home(CellRect::new(block.position.x + 3, block.end().y - 3, 3, 3));
+    });
+    let from_her_door = street.rules().ground(street.city(), None, true);
+    assert!(!from_her_door.fronts_to_burn(&row).contains(&front));
+    let other = anywhere(&street);
+    assert!(ground(&street).fronts_to_burn(&other).is_empty());
+}
+
 #[test]
 fn what_takes_no_corner_is_offered_none() {
     let street = a_street();

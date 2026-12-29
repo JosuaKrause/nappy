@@ -675,6 +675,31 @@ fn a_set_piece_she_never_met_is_lit_once_as_she_comes_home() {
     assert_eq!(again, Sent::Nothing);
 }
 
+/// One that burns round the corner she did not take: it has burnt for the days to come, where it stands.
+#[test]
+fn a_set_piece_lit_for_her_and_never_seen_comes_to_pass_where_it_burns() {
+    let mut street = Street::new();
+    let place = at(Cell::new(60, 2));
+    let id = street.plan("burning_building", place);
+    street.plans.today_mut(id).wait_to_be_seen();
+    // The day lays places as she walks, for one more that is owed.
+    street.plan("burning_building", Vec2::INF);
+    let mut director = begun(&mut street, 3);
+    let home = street.her.place;
+    let answer = director.ask(SendAsk::WhatSheNeverMet(home), &mut street.around());
+    assert_eq!(answer, Sent::Placed(vec![id]));
+    let fire = street.row("burning_building");
+    let told = [
+        ports::Told::ScarLeft(fire.scar_id(), place),
+        ports::Told::OneShotSpent(fire.id()),
+        ports::Told::EventLitUnmet(fire.id()),
+    ];
+    assert_eq!(street.told, told);
+    assert_eq!(street.plans.plan(id).placed_at(), place);
+    assert!(street.plans.today(id).is_spent());
+    assert!(!street.plans.today(id).is_waiting_to_be_seen());
+}
+
 #[test]
 fn a_thing_with_one_route_takes_no_other() {
     let mut street = Street::new();

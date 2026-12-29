@@ -1826,8 +1826,7 @@ spent on nothing — which is what placing it like everything else, at a legal s
 map, produces on a day she may never walk that way.
 
 A **set piece sited from her walk** makes that impossible: the day plans it with no position and
-puts it on a building face **on the branch of the tree she is actually walking**, ahead of her by
-distance along that route, once her heading is clear. That is what day 3's fire does, and it is
+puts it on a building face **on the way she is actually walking**, as she is about to see it. That is what day 3's fire does, and it is
 steered onto her on purpose: *"the fire needs to spawn on the current path the player is on"*
 (PLAYTEST-119). `docs/EVENTS.md`, "A set piece happens where she is going", is the built mechanism.
 
@@ -1835,8 +1834,7 @@ steered onto her on purpose: *"the fire needs to spawn on the current path the p
 be accounted for as potentially in one of two places at the very least
 (M50-the-city-points-somewhere). So a row she must meet is sited on her way, and
 `EventDef::validate()`, asked by the tests of `game/crates/rows`, refuses a one-shot that is not (`on_her_way`):
-placed at dawn it would stand in one place and be met only if she walked there. Her walk lays it on a location of
-the next unit on her way that has not drawn (`docs/EVENTS.md`, "A set piece happens where she is going").
+placed at dawn it would stand in one place and be met only if she walked there.
 
 It stays a **place** rather than a moment: a tile, a body, a field, and every question the corridor
 asks of a placement asked of it. `SpawnMode::AheadOfPlayer` is for moments, and a burning building is not
@@ -2088,8 +2086,8 @@ street has more than one such row, the one that keeps the fewest further streets
 
 Whatever would shut a street is told and asks before it is accepted (`DayStreets::keeps_open()`): a closure takes another
 street, so the day closes as many; a seal on such a street is one of the pairs that stand on its two sidewalks and leave
-the road free; and no row of the day lies on its road (`KeptRoad`, `game/crates/street-judge/src/rules/ground_alone.rs`). The fire takes one of the houses as she walks
-(`docs/EVENTS.md`, "A set piece happens where she is going").
+the road free; and no row of the day lies on its road (`KeptRoad`, `game/crates/street-judge/src/rules/ground_alone.rs`). They are streets her routes run on, where the engine comes straight along; the
+fire itself is lit at whatever front she comes to (`docs/EVENTS.md`, "A set piece happens where she is going").
 
 ### Where a closure goes — a wall, off the corridor
 
@@ -2634,15 +2632,9 @@ burnt. `burning_building` only ever catches on a wall a house actually
 draws (the row asks for `AT_THE_FRONT`, the frontage lane of a north sidewalk, and only where the
 tile behind it is on the map), so there is always a real facade behind the scar to burn. Never the
 power station's: its facade is drawn whole whatever its condition says, and its transformer yard
-has no wall at all (`game/crates/street-judge/src/row_ground.rs` refuses that front to a row that burns). It burns on a
-street the day keeps open for its engine ("The streets kept open for the fire's engine") wherever her way ahead holds one no
-more than ten blocks further to walk to than the nearest front (`A_KEPT_STREET_WITHIN`, `game/crates/the-event-manager/src/sent_to_her/siting.rs`: past that she has mostly
-parted from the branch it is on, and would never see it burn), and where it holds none, not first on
-a street with too little road for the engine it calls, which stays on a road all the way
-(`is_short_of_road()`, `game/crates/ports/src/shared.rs`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than 1372px of road (`ROOM_BUT_FOR_ITS_LENGTH` and the engine's own length) at the other. Such a front burns only
-where a look at her way offers the fire no other within a block of it, and only where a road ends in
-reach of it.
+has no wall at all (`game/crates/street-judge/src/row_ground.rs` refuses that front to a row that burns). A road has to
+end within the reach of the engine's sound (`stops_for()`), which leaves out the middle of a long pedestrian street and
+nothing else: with less road than the engine needs before the house itself, it parks where the road ends.
 
 Causes fire during the day; the city presents the result the **next morning**.
 `Today::repaint()` runs at the start of a day, so the fire burns today and the street is

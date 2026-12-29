@@ -44,13 +44,13 @@ fn a_house_burns_on_a_street_across_her_routes_with_three_in_a_row_kept_open() {
     let city = city();
     let up = key(5, ROW, true);
     let fires = planned(&city, &[across(5), up], fire_day(), &RegionPlan::new());
-    assert!(fires.may_burn_on(across(5)));
+    assert!(fires.may_burn.has(&across(5)));
     assert!(
-        !fires.may_burn_on(up),
+        !fires.may_burn.has(&up),
         "no house stands above a street that runs up"
     );
     assert_eq!(open(&fires), [across(4), across(5), across(6)]);
-    assert!(!fires.may_burn_on(across(4)), "no route runs on it");
+    assert!(!fires.may_burn.has(&across(4)), "no route runs on it");
 }
 
 #[test]
@@ -95,7 +95,7 @@ fn no_row_reaches_over_a_wall_a_door_or_a_precinct() {
     let first = precinct.first().expect("a precinct").key();
     let fires = planned(&paved, &[first, across(5)], day, &RegionPlan::new());
     assert!(
-        !fires.may_burn_on(first),
+        !fires.may_burn.has(&first),
         "no house burns on a pedestrian street"
     );
     for street in open(&fires) {
@@ -130,7 +130,7 @@ fn no_house_burns_on_the_streets_round_her_block_while_they_are_kept_clear() {
         }
         let clear = DaySpec::for_day(day, DAY_LENGTH_SECONDS).keeps_the_home_streets_clear();
         let fires = planned(&city, &[beside_home], day, &RegionPlan::new());
-        assert_eq!(fires.may_burn_on(beside_home), !clear, "day {day}");
+        assert_eq!(fires.may_burn.has(&beside_home), !clear, "day {day}");
     }
 }
 
@@ -160,7 +160,7 @@ fn no_house_burns_on_a_pedestrian_street_of_one_block() {
         let street = paved.street(x, ROW, false);
         if paved.map.is_a_precinct(&street) {
             let fires = planned(&paved, &[street.key()], fire_day(), &RegionPlan::new());
-            assert!(!fires.may_burn_on(street.key()));
+            assert!(!fires.may_burn.has(&street.key()));
         }
     }
 }

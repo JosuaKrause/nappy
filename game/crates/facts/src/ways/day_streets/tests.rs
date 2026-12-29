@@ -72,7 +72,7 @@ fn the_fire_streets_say_how_many_burn_and_how_many_are_kept_open() {
         may_burn: [burning].into_iter().collect(),
         kept_open: [burning, kept].into_iter().collect(),
     };
-    assert!(fires.may_burn_on(burning) && !fires.may_burn_on(kept));
+    assert!(fires.may_burn.has(&burning) && !fires.may_burn.has(&kept));
     assert!(fires.keeps_open(kept) && !fires.is_empty());
     assert_eq!(
         fires.summary_words(),

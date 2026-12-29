@@ -30,6 +30,8 @@ pub struct PlanToday {
     /// It stays in the world for the rest of the day wherever she walks.
     kept_in_the_world: bool,
     has_been_in_the_world: bool,
+    /// It comes to pass only as she sees it: until then it leaves no scar and is not spent.
+    waits_to_be_seen: bool,
     /// The resistance silenced it for the rest of the day.
     silenced: bool,
     /// What it was in the middle of when it was last taken out of the world.
@@ -46,6 +48,7 @@ impl PlanToday {
             spent: false,
             kept_in_the_world: false,
             has_been_in_the_world: false,
+            waits_to_be_seen: false,
             silenced: plan.is_silent_from_dawn(),
             saved: EventSave::aged(plan.arrives_aged()),
         }
@@ -87,6 +90,21 @@ impl PlanToday {
         self.has_been_in_the_world
     }
 
+    /// From here on its instance comes to pass only as she sees it: a set piece that is put before her may still be put
+    /// elsewhere while she has not, so what is done exactly once (its scar, the one-shot spent) waits for that.
+    pub fn wait_to_be_seen(&mut self) {
+        self.waits_to_be_seen = true;
+    }
+
+    /// She has seen it: what is done exactly once is done by whoever says so.
+    pub fn has_come_to_pass(&mut self) {
+        self.waits_to_be_seen = false;
+    }
+
+    pub fn is_waiting_to_be_seen(&self) -> bool {
+        self.waits_to_be_seen
+    }
+
     /// Tells the plan its instance has entered the world, standing where `where` says: streaming says it as it puts
     /// the instance there (`EventStreaming.stream_in()`).
     pub fn enter_the_world(&mut self, stands: Standing) {
@@ -120,6 +138,7 @@ impl PlanToday {
         self.event_is_over = false;
         self.saved = save;
     }
+
     /// Silences it for the rest of the day, so a mast silenced while out of reach is still silent the next time she
     /// comes near it.
     pub fn silence(&mut self) {

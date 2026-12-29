@@ -23,9 +23,6 @@ const DUSK_CLEAR_OF_HER: f64 = tuning::EVENT_STREAM_RADIUS;
 const JUST_AHEAD: f64 = tuning::EVENT_STREAM_RADIUS;
 /// How many locations one look offers of each kind, drawn and not drawn yet: an offer is the dear part of a look.
 const LOCATIONS_A_LOOK: usize = 8;
-/// How many blocks farther than the nearest front a front on a street kept open for its engine may be and still be the one
-/// a fire is laid on.
-const A_KEPT_STREET_WITHIN: f64 = 10.0;
 /// How many locations are offered for the fire at dusk, of each of its two choices.
 const DUSK_LOCATIONS: usize = 24;
 
@@ -44,10 +41,8 @@ type Offers = OrderedMap<LocationId, Vec<Cell>>;
 struct RowTiles {
     row: Rc<EventDef>,
     /// The row's own ground, in the order the ground offers it.
-    first_choice: OrderedSet<Cell>,
-    /// Fronts refused only for their short road. An engine that comes near them is good enough where nothing better is.
-    short_of_road: OrderedSet<Cell>,
-    /// Both together by the cell of the routes they lie in, each from the top left on.
+    tiles: OrderedSet<Cell>,
+    /// The same by the cell of the routes they lie in, each from the top left on.
     by_cell: OrderedMap<Cell, Vec<Cell>>,
 }
 
@@ -69,7 +64,6 @@ struct Look {
 #[derive(Clone, Debug, Default)]
 pub(super) struct Siting {
     rows: Vec<RowTiles>,
-    engine_comes_near: OrderedMap<Cell, bool>,
     may_hold_a_mast: OrderedMap<Cell, bool>,
     look: Look,
     laid: OrderedMap<PlanId, LocationId>,
@@ -118,7 +112,7 @@ impl Siting {
         }
         let tiles = self.rows.get(line).into_iter();
         let first = tiles
-            .flat_map(|ground| ground.first_choice.iter())
+            .flat_map(|ground| ground.tiles.iter())
             .find_map(|tile| Some((*tile, free_location_at(*tile, around)?)));
         if let Some((tile, place)) = first {
             self.offer(row, None, place, &[tile], around);
@@ -149,15 +143,8 @@ impl Siting {
         if self.found_nowhere(it, &row, around) {
             return None;
         }
-        let offers = self.on_her_branch(&row, false, around);
-        if row.burns_its_front() && !around.fires.is_empty() {
-            let on_a_kept_street = self.on_her_branch(&row, true, around);
-            if self.is_about_as_near(&on_a_kept_street, &offers, around) {
-                return self.lay_on_the_first(it, &row, &on_a_kept_street, around);
-            }
-        }
-        let in_order = self.first_choices_first(&row, offers, around);
-        self.lay_on_the_first(it, &row, &in_order, around)
+        let offers = self.on_her_branch(&row, around);
+        self.lay_on_the_first(it, &row, &offers, around)
     }
 
     /// Lays it on her path straight ahead of her, where her view does not reach yet and will as she walks past.
@@ -205,7 +192,7 @@ impl Siting {
         let (mut clear_of_the_routes, mut merely_away) = (Offers::new(), Offers::new());
         let line = self.tiles_of(&row, around);
         let tiles: Vec<Cell> = self.rows.get(line).map_or_else(Vec::new, |it| {
-            it.first_choice.iter().copied().collect::<Vec<Cell>>()
+            it.tiles.iter().copied().collect::<Vec<Cell>>()
         });
         for tile in tiles {
             let feet = around.on.ground.tile_to_world(tile);
@@ -347,12 +334,7 @@ impl Siting {
 
     /// Free locations of the row's ground on the branch ahead of her, farther than anything is in the world: those of units
     /// not drawn yet first, since what is laid there is drawn round, and those a draw left empty after them.
-    fn on_her_branch(
-        &mut self,
-        row: &Rc<EventDef>,
-        on_kept_streets_alone: bool,
-        around: &AroundHer<'_>,
-    ) -> Offers {
+    fn on_her_branch(&mut self, row: &Rc<EventDef>, around: &AroundHer<'_>) -> Offers {
         let (mut undrawn, mut left_empty) = (Offers::new(), Offers::new());
         self.look_ahead(around);
         let cells = self.look.ahead.clone().unwrap_or_default();
@@ -363,9 +345,7 @@ impl Siting {
         let line = self.tiles_of(row, around);
         for (cell, _) in &cells {
             for tile in self.tiles_in(line, *cell) {
-                if on_kept_streets_alone && !is_on_a_kept_street(tile, around)
-                    || !self.takes(line, tile, around)
-                {
+                if !self.takes(line, tile, around) {
                     continue;
                 }
                 let feet = around.on.ground.tile_to_world(tile);
@@ -467,80 +447,6 @@ impl Siting {
         offers
     }
 
-    /// Fronts with a road long enough before those without, but only as far as one block past the nearest of all: farther
-    /// on, near beats good.
-    fn first_choices_first(
-        &self,
-        row: &Rc<EventDef>,
-        offers: Offers,
-        around: &AroundHer<'_>,
-    ) -> Offers {
-        let known = self.rows.iter().find(|known| Rc::ptr_eq(&known.row, row));
-        let (Some(known), Some(nearest), Some(city)) = (
-            known.filter(|known| !known.short_of_road.is_empty()),
-            offers.keys().next().copied(),
-            around.on.ground.city(),
-        ) else {
-            return offers;
-        };
-        let is_open = |place: LocationId| around.book.get(place).is_some_and(Location::is_open);
-        let as_far_as =
-            self.walk_to(&offers, nearest, city) + city.map.lattice().longest_period_px();
-        let (mut in_order, mut after) = (Offers::new(), Offers::new());
-        for (place, tiles) in offers.iter() {
-            let good: Vec<Cell> = tiles
-                .iter()
-                .filter(|tile| known.first_choice.has(tile))
-                .copied()
-                .collect();
-            if good.is_empty() {
-                after.insert(*place, tiles.clone());
-            } else if is_open(*place) == is_open(nearest)
-                && self.walk_to(&offers, *place, city) <= as_far_as
-            {
-                in_order.insert(*place, good);
-            } else {
-                after.insert(*place, good);
-            }
-        }
-        for (place, tiles) in after.iter() {
-            in_order.insert(*place, tiles.clone());
-        }
-        in_order
-    }
-
-    fn is_about_as_near(
-        &self,
-        preferred: &Offers,
-        offers: &Offers,
-        around: &AroundHer<'_>,
-    ) -> bool {
-        let (Some(kept), Some(any), Some(city)) = (
-            preferred.keys().next(),
-            offers.keys().next(),
-            around.on.ground.city(),
-        ) else {
-            return false;
-        };
-        self.walk_to(preferred, *kept, city)
-            <= self.walk_to(offers, *any, city)
-                + A_KEPT_STREET_WITHIN * city.map.lattice().longest_period_px()
-    }
-
-    /// How far she walks to the location's first tile.
-    fn walk_to(&self, offers: &Offers, place: LocationId, city: CityNow<'_>) -> f64 {
-        let Some(tile) = offers.get(&place).and_then(|tiles| tiles.first()) else {
-            return 0.0;
-        };
-        let cell = city.map.route_cells().cell_of(*tile);
-        let ahead = self.look.ahead.iter().flatten();
-        ahead
-            .filter(|(known, _)| *known == cell)
-            .map(|(_, walked)| *walked)
-            .next()
-            .unwrap_or(0.0)
-    }
-
     fn look_ahead(&mut self, around: &AroundHer<'_>) {
         if self.look.ahead.is_some() {
             return;
@@ -565,30 +471,24 @@ impl Siting {
         {
             return line;
         }
-        let mut first_choice = OrderedSet::new();
+        let mut tiles = OrderedSet::new();
         if row.stands_at_a_front() {
             // Both lists are a city long, so the walls are looked up in a set.
             let walls = around.ground.posters_go_up_at();
             let walls: OrderedSet<Cell> = walls.iter().copied().collect();
             for (tile, _) in around.ground.fronts_for(row) {
                 if walls.has(tile) {
-                    first_choice.insert(*tile);
+                    tiles.insert(*tile);
                 }
             }
         } else {
             for (tile, _) in around.ground.offers_for(row, None) {
-                first_choice.insert(*tile);
-            }
-        }
-        let mut short_of_road = OrderedSet::new();
-        if row.burns_its_front() {
-            for tile in around.ground.fronts_short_of_road(row) {
-                short_of_road.insert(*tile);
+                tiles.insert(*tile);
             }
         }
         let mut by_cell: OrderedMap<Cell, Vec<Cell>> = OrderedMap::new();
         if let Some(city) = around.on.ground.city() {
-            for tile in first_choice.iter().chain(short_of_road.iter()) {
+            for tile in tiles.iter() {
                 let cell = city.map.route_cells().cell_of(*tile);
                 by_cell.get_or_insert_with(cell, Vec::new).push(*tile);
             }
@@ -598,8 +498,7 @@ impl Siting {
         }
         self.rows.push(RowTiles {
             row: row.clone(),
-            first_choice,
-            short_of_road,
+            tiles,
             by_cell,
         });
         self.rows.len() - 1
@@ -619,32 +518,13 @@ impl Siting {
             return false;
         };
         let row = known.row.clone();
-        if !known.first_choice.has(&tile) {
-            return known.short_of_road.has(&tile) && self.an_engine_comes_near(&row, tile, around);
+        if !known.tiles.has(&tile) {
+            return false;
         }
         if row.stands_at_a_front() && around.on.ground.is_obstructed(tile) {
             return false;
         }
         !row.is_a_mast() || self.a_mast_may_stand(tile, around)
-    }
-
-    fn an_engine_comes_near(&mut self, row: &EventDef, tile: Cell, around: &AroundHer<'_>) -> bool {
-        if let Some(known) = self.engine_comes_near.get(&tile) {
-            return *known;
-        }
-        let comes = match (around.rows.by_id(row.calls_in()), around.on.ground.city()) {
-            (Some(engine), Some(city)) => {
-                let at = around.on.ground.tile_to_world(tile);
-                let burning = where_it_burns(at, around);
-                let stops = around
-                    .ground
-                    .stops_for(city, at, engine.heard_within(), burning);
-                !stops.is_empty()
-            }
-            _ => false,
-        };
-        self.engine_comes_near.insert(tile, comes);
-        comes
     }
 
     fn a_mast_may_stand(&mut self, tile: Cell, around: &AroundHer<'_>) -> bool {
@@ -676,26 +556,6 @@ fn free_location_at(tile: Cell, around: &AroundHer<'_>) -> Option<LocationId> {
 
 fn group(offers: &mut Offers, place: LocationId, tile: Cell) {
     offers.get_or_insert_with(place, Vec::new).push(tile);
-}
-
-/// The middle of what would burn of the house at this front, the front itself where no house stands behind it.
-fn where_it_burns(front: Vec2, around: &AroundHer<'_>) -> Vec2 {
-    let house = around.fronts.front_behind(front, f64::INFINITY);
-    house
-        .and_then(|house| {
-            let parts = around.fronts.parts(&house);
-            let middle = ports::middle_of_the_fire(&parts, around.sizes)?;
-            Some(Vec2::new(parts.foot.x() + middle, front.y()))
-        })
-        .unwrap_or(front)
-}
-
-/// Whether a house on this street may burn today: one the day keeps open for its engine.
-fn is_on_a_kept_street(tile: Cell, around: &AroundHer<'_>) -> bool {
-    around.on.ground.city().is_some_and(|city| {
-        let street = city.map.street_network().segment_containing(tile);
-        street.is_some_and(|street| around.fires.may_burn_on(street.key()))
-    })
 }
 
 /// From the middle of one sidewalk's outer lane to that of the other, on the wider of the two kinds of street.
