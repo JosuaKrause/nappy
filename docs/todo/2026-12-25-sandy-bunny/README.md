@@ -8,7 +8,7 @@ priority: now
 
 **How it is built:** [plan.md](plan.md), signed by two planners. The plan has seven steps, 0 to 6. **Steps 0 to 5 are built** (the records sandy-bunny-cozy-newt, sandy-bunny-sandy-otter and sandy-bunny-plaid-heron), and of step 6, the new game taking the old one's place, `/rc/` has turned (sandy-bunny-frosty-hawk). The release, the last comparisons and the old code going are left.
 
-**What waits for the player:** the word "release", and what only they can try on their own devices; both are in that item.
+**What waits for the player:** whether the release waits for the cars and for day 1's lesson, the word "release", and what only they can try on their own devices; all are in that item.
 
 **The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md`, `docs/playtests/2026-12-26-calm-ibis.md`, `docs/playtests/2026-12-27-amber-kestrel.md` and `docs/playtests/2026-12-28-freckled-marmot.md`), direct quotes, in the order said:
 
