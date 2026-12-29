@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tries the built page of the new game in a headless Chrome as a player meets it, and fails with a sentence that says
-// what the player would see: how much is downloaded before she can walk, the title, a day begun by a key and one begun
+// what the player would see: how much is downloaded before the title and before she can walk, the title, a day begun by a key and one begun
 // by a tap, a walk, a pause and on, no error. GitHub runs it on every build of the page (.github/actions/new-page).
 //
 //   tools/game.sh page
@@ -17,11 +17,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { everyRunDraws, servePage } from './serve.mjs';
 
-// **The most a player may download before she can walk**, the one place that number is: what a phone waits for. It is
-// what the page came to when the bound was set, 6.23 MB, and about 6 % more. A page that has to be larger raises it
-// here, in the pull request that makes it larger, which says by how much and why.
-const MOST_BYTES_UNTIL_SHE_WALKS = 6_600_000;
-// Every new run draws a city of its own, and what its first picture shows is another in each: the bound is held in
+// **The most a player may download before the title stands, and before she can walk**, the one place these numbers are:
+// what a phone waits for. The first is what the page came to when the bound was set, 6.23 MB, and about 6 % more; the
+// second holds all that can show up on day 1 as well, for which its opening shot rests at the park. A page that has to
+// be larger raises one here, in the pull request that makes it larger, which says by how much and why.
+const MOST_BYTES_UNTIL_THE_TITLE = 6_600_000;
+const MOST_BYTES_UNTIL_SHE_WALKS = 9_000_000;
+// Every new run draws a city of its own, and what its first picture shows is another in each: the title's bound is held in
 // three of the heaviest cities, the first of them (6.42 MB) the heaviest of 4,001 drawn ones, and in CITY, where all is
 // played.
 const CITY = 4242;
@@ -172,16 +174,18 @@ try {
       await wait(20);
     }
   };
-  // Waits until `probe` answers something, and fails with what the player would see where it does not.
+  // Waits until `probe` answers something, and fails with what the player would see where it does not. A press that begins a
+  // day may wait for the day's pictures: the page says how many are there, and the wait lasts as long as that goes on.
   const until = async (sentence, probe, atMost = WAIT_MS) => {
-    const end = Date.now() + atMost;
+    let end = Date.now() + atMost, last = null;
     for (;;) {
       healthy();
       const now = await says();
-      if (now) throw new Error(`the page says to the player: "${now}"`);
-      const found = await probe();
+      if (now && !/^Loading the pictures/.test(now)) throw new Error(`the page says to the player: "${now}"`);
+      if (now !== last) [last, end] = [now, Date.now() + atMost];
+      const found = now ? null : await probe();
       if (found) return found;
-      if (Date.now() > end) throw new Error(sentence);
+      if (Date.now() > end) throw new Error(now ? `${sentence}: the player waits and reads "${now}"` : sentence);
       await morePictures(1);
     }
   };
@@ -234,8 +238,8 @@ try {
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
 
-  // Opens the page, whose new run draws `city`, and waits until she can walk: as long as the page's sentence goes on
-  // changing.
+  // Opens the page, whose new run draws `city`, and waits until the title stands: as long as the page's sentence goes
+  // on changing.
   let draws = null;
   const open = async (hasTouch, city = CITY) => {
     if (draws) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: draws });
@@ -281,29 +285,40 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
 
-  // What was asked for before the picture from which she can walk; what comes after it nobody waits for.
+  // What was asked for before a moment of the start, which the page's figures tell.
   const inMb = (count) => `${(count / 1e6).toFixed(2)} MB`;
-  const holdTheDownload = async (city) => {
-    if (!(await saved('log')).includes(`  run seed ${city}  `)) throw new Error(`the new run does not walk the city that was drawn, ${city}`);
-    const reached = JSON.parse(await saved('figures')).reached.she_can_walk_ms;
-    const bytes = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-      .filter((one) => one.startTime <= ${Number(reached)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
-    passed(`${inMb(bytes)} downloaded before she can walk in the city ${city}, of at most ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)}`);
-    if (!(bytes > 0)) throw new Error('the download before she can walk could not be measured');
-    if (bytes > MOST_BYTES_UNTIL_SHE_WALKS && !asked['size-may-exceed']) {
-      throw new Error(`a player on a phone waits for ${inMb(bytes)} before she can walk in the city ${city}, more than the ${inMb(MOST_BYTES_UNTIL_SHE_WALKS)} it may be (MOST_BYTES_UNTIL_SHE_WALKS in game/crates/the-game/page/try.mjs)`);
+  const downloaded = (before) => ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    .filter((one) => one.startTime <= ${Number(before)}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
+  const holdTheDownload = async (city, what, before, most, bound) => {
+    const bytes = await downloaded(before);
+    passed(`${inMb(bytes)} downloaded before ${what} in the city ${city}, of at most ${inMb(most)}`);
+    if (!(bytes > 0)) throw new Error(`the download before ${what} could not be measured`);
+    if (bytes > most && !asked['size-may-exceed']) {
+      throw new Error(`a player on a phone waits for ${inMb(bytes)} before ${what} in the city ${city}, more than the ${inMb(most)} it may be (${bound} in game/crates/the-game/page/try.mjs)`);
     }
+  };
+  const holdTheTitles = async (city) => {
+    if (!(await saved('log')).includes(`  run seed ${city}  `)) throw new Error(`the new run does not walk the city that was drawn, ${city}`);
+    const { reached } = JSON.parse(await saved('figures'));
+    await holdTheDownload(city, 'the title stands', reached.the_first_picture_is_whole_ms, MOST_BYTES_UNTIL_THE_TITLE, 'MOST_BYTES_UNTIL_THE_TITLE');
   };
   step = 'the start in another city';
   for (const city of HEAVIEST_CITIES) {
     await open(false, city);
-    await holdTheDownload(city);
+    await holdTheTitles(city);
   }
 
   step = 'the start';
   await open(false);
-  passed('the page starts and she can walk');
-  await holdTheDownload(CITY);
+  passed('the page starts and its title stands');
+  // From when on a press starts her walk with no more loading: the pictures of the day come while the title stands.
+  let reached;
+  await until('the pictures of the day do not come while the title stands', async () => {
+    reached = JSON.parse(await saved('figures')).reached;
+    return reached.she_can_walk_ms;
+  });
+  await holdTheTitles(CITY);
+  await holdTheDownload(CITY, 'she can walk', reached.she_can_walk_ms, MOST_BYTES_UNTIL_SHE_WALKS, 'MOST_BYTES_UNTIL_SHE_WALKS');
 
   step = 'the title';
   await hasCome('the title does not come', 'at_the_title');

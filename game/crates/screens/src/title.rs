@@ -129,8 +129,8 @@ impl Title {
         self.opens.is_some()
     }
 
-    #[cfg(test)]
-    pub(crate) fn is_checked(&self) -> bool {
+    /// Whether the run that begins is asked for in hard mode, as the box stands now.
+    pub fn is_checked(&self) -> bool {
         self.has_a_checkbox() && self.is_checked
     }
 
@@ -168,7 +168,7 @@ impl Title {
             mode,
             is_right,
             by_key,
-            is_hard: self.has_a_checkbox() && self.is_checked,
+            is_hard: self.is_checked(),
         })
     }
 

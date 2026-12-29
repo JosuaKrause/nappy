@@ -40,6 +40,8 @@ struct Listens {
     window: Window,
     controller: AbortController,
     silence: Rc<Cell<Silence>>,
+    /// Told of everything that comes.
+    tell: Box<dyn Fn()>,
     /// What each look calls and what the pieces go through, both let go of once the fetch is over.
     look: RefCell<Option<Closure<dyn FnMut()>>>,
     passes: RefCell<Option<Passes>>,
@@ -47,7 +49,7 @@ struct Listens {
 }
 
 impl Listens {
-    fn begin(window: &Window) -> Result<Rc<Self>, JsValue> {
+    fn begin(window: &Window, tell: Box<dyn Fn()>) -> Result<Rc<Self>, JsValue> {
         let controller = AbortController::new()?;
         let silence = Rc::new(Cell::new(Silence::default()));
         let (ends, heard) = (controller.clone(), Rc::clone(&silence));
@@ -65,6 +67,7 @@ impl Listens {
             window: window.clone(),
             controller,
             silence,
+            tell,
             look: RefCell::new(Some(look)),
             passes: RefCell::new(None),
             looks: Cell::new(Some(looks)),
@@ -76,6 +79,7 @@ impl Listens {
         let mut now = self.silence.get();
         now.is_broken();
         self.silence.set(now);
+        (self.tell)();
     }
 
     fn over(&self) {
@@ -141,13 +145,15 @@ pub(super) fn fetch_ahead(document: &Document, address: &str) {
 }
 
 /// Fetches a file and hands over the whole of it, or why it did not come: a fetch nothing comes of for a while is ended.
+/// `heard` is called for each piece that comes.
 fn fetch_whole(
     window: &Window,
     address: &str,
+    heard: impl Fn() + 'static,
     came: impl FnOnce(Blob) + 'static,
     failed: impl Fn(String) + Clone + 'static,
 ) {
-    let listens = match Listens::begin(window) {
+    let listens = match Listens::begin(window, Box::new(heard)) {
         Ok(listens) => listens,
         Err(why) => return failed(said(&why)),
     };
@@ -206,7 +212,11 @@ pub(super) fn fetch_a_picture(
         let came = move |picture: JsValue| tell(Ok(picture.unchecked_into()));
         when(picture, came, move |why| no_picture(Err(why)));
     };
-    fetch_whole(window, address, decode, move |why| no_file(Err(why)));
+    let pieces = Rc::clone(heard);
+    let a_piece = move || pieces.borrow_mut().pieces.push(sheet);
+    fetch_whole(window, address, a_piece, decode, move |why| {
+        no_file(Err(why));
+    });
 }
 
 /// What waits for the texts, and the texts that came so far.
@@ -247,6 +257,6 @@ pub(super) fn fetch_texts(
         };
         let did_not_come = move |why: String| panic!("{file} did not load: {why}");
         let read = move |blob: Blob| when(Ok(blob.text()), came, did_not_come);
-        fetch_whole(window, address, read, did_not_come);
+        fetch_whole(window, address, || {}, read, did_not_come);
     }
 }
