@@ -36,7 +36,7 @@ TO_LOOK_AT = [
 ]
 # The same ones as they were shown the time before, at this commit.
 BEFORE = "e82061da5545f0ccde2e18d705181c5f07e4abc8"
-AS_THEY_WERE = [("crash_b", "Crash B")]
+AS_THEY_WERE = [("crash_b", "Crash B"), ("loud", "Loud machine")]
 
 
 def tile(name: str, title: str, commit: str = "") -> str:
