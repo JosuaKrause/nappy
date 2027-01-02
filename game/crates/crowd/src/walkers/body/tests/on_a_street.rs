@@ -2,7 +2,7 @@
 //! he does at a road, how whatever he holds there is given back, and how he meets ground that is shut and figures that
 //! keep their course.
 
-use super::super::super::tests::bare_streets;
+use super::super::super::tests::{bare_streets, streets_of};
 use super::super::Body;
 use crate::walkers::{ClearGround, Field, Huts, Kit, Walker};
 use base::crowd_numbers;
@@ -1089,4 +1089,126 @@ fn no_more_than_three_stand_at_a_hut() {
     body.see_a_hut_ahead(Some((hut, 1.0)));
     street.with(|streets| body.keep_in_the_huts_line(streets, STEP));
     assert_eq!(body.now().velocity, Vec2::ZERO);
+}
+
+/// A walker who goes right on the lane at `offset` of the street, far before the road.
+fn on_the_lane(street: &mut Street, offset: i64) -> Body {
+    let across = street.map.lattice().across();
+    let lanes = across.sidewalk_lanes();
+    let line = CrowdLanes::walker_lane_center(across, STREET, offset, lanes);
+    let place = Vec2::new(Street::at(&street.map, 400.0).x(), line);
+    street.walker_at(1, place, Vec2::RIGHT, true)
+}
+
+/// Half a walker's picture.
+const HALF_A_PICTURE: f64 = 9.0;
+
+/// The houses stand where the street ends, on both of its sides.
+#[test]
+fn a_step_aside_toward_a_house_ends_half_his_picture_short_of_its_wall() {
+    let mut street = Street::new();
+    let across = street.map.lattice().across().clone();
+    let walls = [
+        (1, Vec2::UP, across.start_px(STREET)),
+        (across.width() - 2, Vec2::DOWN, across.end_px(STREET)),
+    ];
+    for (lane, toward, wall) in walls {
+        let mut body = on_the_lane(&mut street, lane);
+        street.with(|streets| body.step_aside(streets, toward, 60.0, 1.5));
+        let mut nearest = f64::INFINITY;
+        for _ in 0..45 {
+            street.goes_for(&mut body, STEP);
+            nearest = nearest.min((body.now().place.y() - wall).abs());
+        }
+        assert!(
+            (nearest - HALF_A_PICTURE).abs() < 0.01,
+            "{nearest} px from the wall, going {toward:?}"
+        );
+    }
+}
+
+/// On sidewalk tiles of 32 px the line of the lane along the houses is 8 px from the wall, nearer than that: who goes
+/// round a body by it ends where a step aside ends.
+#[test]
+fn going_round_a_body_ends_no_nearer_a_wall_than_a_step_aside() {
+    let asked = [("streets-up", "64,96"), ("streets-across", "64,64")];
+    let asked = asked.iter();
+    let asked: base::OrderedMap<String, String> = asked
+        .map(|(setting, said)| ((*setting).to_owned(), (*said).to_owned()))
+        .collect();
+    let mut street = Street::on(streets_of(&base::CitySizes::read(&asked), |_| {}));
+    let mut body = on_the_lane(&mut street, 1);
+    let wall = street.map.lattice().across().start_px(STREET);
+    let first = tiles_ahead(&street, &body, 3, 0);
+    let shut: Vec<Cell> = (0..8).map(|on| first + Cell::RIGHT * on).collect();
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+    let beside_it = street.map.lattice().up().px_of(i64::from(first.x) + 2);
+    for _ in 0..600 {
+        street.goes_for(&mut body, STEP);
+        if body.now().place.x() >= beside_it {
+            break;
+        }
+    }
+    let from_the_wall = body.now().place.y() - wall;
+    assert!(
+        (from_the_wall - HALF_A_PICTURE).abs() < 0.01,
+        "{from_the_wall} px from the wall"
+    );
+}
+
+/// The way his picture is turned, and that of somebody who goes right and down at once.
+fn way(body: &Body) -> Vec2 {
+    base::eight_direction::way(i64::from(body.seen().way))
+}
+fn right_and_down() -> Vec2 {
+    Vec2::new(1.0, 1.0).normalized()
+}
+
+/// What he is drawn facing is the way he went: a step aside that ground he may not stand on stops turns him to neither
+/// side.
+#[test]
+fn a_step_aside_that_is_stopped_turns_nobody() {
+    let mut street = Street::new();
+    let across = street.map.lattice().across().clone();
+    let mut body = on_the_lane(&mut street, 0);
+    let beside = tiles_ahead(&street, &body, -1, 1);
+    let shut: Vec<Cell> = (0..12).map(|on| beside + Cell::RIGHT * on).collect();
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+    let far_edge = across.start_px(STREET) + across.px_of(1) - 1.0;
+    street.with(|streets| body.step_aside(streets, Vec2::DOWN, 40.0, 2.0));
+    street.goes_for(&mut body, STEP);
+    assert_eq!(way(&body), right_and_down(), "while he goes across");
+    let mut held = 0;
+    for _ in 0..40 {
+        let was = body.now().place.y();
+        street.goes_for(&mut body, STEP);
+        if body.now().place.y() == was {
+            assert_eq!(way(&body), Vec2::RIGHT, "held at {was}");
+            held += 1;
+        }
+    }
+    assert_eq!(body.now().place.y(), far_edge, "the case needs him held");
+    assert!(held > 20, "{held}");
+}
+
+/// A shove that takes him farther back across than his step goes on: he is not drawn going where he did not.
+#[test]
+fn who_is_shoved_back_across_is_not_drawn_going_on() {
+    let mut street = Street::new();
+    let mut body = on_the_lane(&mut street, 0);
+    street.with(|streets| body.step_aside(streets, Vec2::DOWN, 40.0, 2.0));
+    street.goes_for(&mut body, STEP);
+    assert_eq!(way(&body), right_and_down());
+    let was = body.now().place.y();
+    street.with(|streets| body.be_pushed(streets, Vec2::new(0.0, -6.0)));
+    street.goes_for(&mut body, STEP);
+    assert!(
+        body.now().place.y() < was,
+        "the case needs him further back"
+    );
+    assert_eq!(way(&body), Vec2::RIGHT);
 }
