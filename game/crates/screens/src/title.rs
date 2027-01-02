@@ -42,6 +42,9 @@ const CHECK_REACH: f64 = 28.0;
 /// How round the box's corners are, and what the engine's picture of an empty box lays over it.
 const CHECK_CORNER: f64 = 3.0;
 const CHECK_EMPTY: Color = Color::with_alpha(0.0, 0.0, 0.0, 0.29);
+/// A chosen box is filled light and holds a dark check mark, which a phone shows apart from an empty one at a glance.
+const CHECK_PICTURE: &str = "ui/check";
+const CHECK_MARK: Color = Color::new(0.12, 0.1, 0.09);
 /// The version: its letters, its color, and how far its line's right end and top lie in from the screen's lower right
 /// corner.
 const VERSION_SIZE: f64 = 11.0;
@@ -365,21 +368,20 @@ impl Title {
             Shape::Outline(rounded(frame, corner)),
         );
         let inside = frame.grow(-CHECK_SCALE);
-        let color = if self.is_checked {
-            let tick = frame.grow(-4.0);
-            lay(
-                list,
-                palette::BUTTON_PRESSED,
-                Shape::Outline(rounded(tick, corner / 2.0)),
-            );
-            BODY
+        let (fill, color) = if self.is_checked {
+            (palette::BUTTON_PRESSED, BODY)
         } else {
-            lay(list, CHECK_EMPTY, Shape::Outline(rounded(inside, corner)));
-            PREMISE
+            (CHECK_EMPTY, PREMISE)
         };
+        lay(list, fill, Shape::Outline(rounded(inside, corner)));
         let mut rim = rounded(frame.grow(-CHECK_SCALE / 2.0), corner);
         rim.push(rim[0]);
         lay(list, palette::BUTTON_HOVER, Shape::Line(rim, CHECK_SCALE));
+        if self.is_checked
+            && let Some(mark) = paper.pictures.find(CHECK_PICTURE)
+        {
+            lay(list, CHECK_MARK, Shape::picture(mark, frame));
+        }
         let size = CHECK_SIZE * CHECK_SCALE;
         let left = frame.end().x() + CHECK_GAP * CHECK_SCALE;
         let top = drawn.position.y() + CHECK_MARGIN * CHECK_SCALE;

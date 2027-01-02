@@ -17318,6 +17318,7 @@
 "tiles/layers/grass_feature_b": [32, 32, 0, 0, 32, 32],
 "tiles/layers/grass_feature_c": [32, 32, 0, 0, 32, 32],
 "tiles/spoiled": [32, 32, 0, 0, 32, 32],
+"ui/check": [48, 48, 6, 9, 36, 30],
 "ui/continue": [128, 128, 43, 33, 52, 62],
 "ui/edge_army_truck": [38, 38, 2, 9, 34, 23],
 "ui/edge_bicycle": [38, 38, 1, 7, 35, 23],

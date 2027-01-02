@@ -35,6 +35,35 @@ fn what_is_chosen_on_the_title_is_how_the_run_is_played() {
     );
 }
 
+/// The box for Hard Mode pressed the way the page is given a press, by a mouse and by a finger on a phone held upright,
+/// and then the button that begins: the run is in hard mode. The box is pressed where it is seen, beside its words.
+#[test]
+fn a_press_on_the_box_begins_the_run_in_hard_mode() {
+    let on_the_box = Vec2::new(574.0, 655.0);
+    let button = base::screen::DESIGN_SIZE * 0.5 + Vec2::DOWN * 120.0;
+    for (window, has_touch) in [(WIDE, false), (base::screen::ROTATED_SIZE, true)] {
+        let (mut page, mut desk) = Desk::open_at(table(), "", window, has_touch);
+        desk.until(&mut page, 1000, |page| {
+            matches!(page.stage, Some(Stage::Walked(_)))
+        });
+        assert_eq!(page.front.stands(), Stands::Title);
+        for at in [on_the_box, button] {
+            // Held upright, the window shows the game's picture a quarter turn round.
+            let (at, by) = if has_touch {
+                (Vec2::new(window.x() - at.y(), at.x()), Pointer::Finger(1))
+            } else {
+                (at, Pointer::Mouse)
+            };
+            desk.show(&mut page, 1, 0.0, &[ScreenInput::Down(by, at)]);
+            desk.show(&mut page, 1, 0.0, &[ScreenInput::Up(by, at)]);
+        }
+        desk.until(&mut page, 300, |page| {
+            page.front.stands() == Stands::Nothing
+        });
+        assert!(play_of(&page).run().in_hard_mode(), "touch: {has_touch}");
+    }
+}
+
 #[test]
 fn she_is_not_in_the_picture_before_the_title_is_left() {
     let (mut page, mut desk) = at_the_title("day=5");

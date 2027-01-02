@@ -160,13 +160,16 @@ fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
     let mut title = open(new_game);
     let words = texts_of(&drawn(|paper, list| title.draw(paper, list)));
     assert!(words.iter().any(|line| line.0 == texts::TITLE_HARD_MODE));
-    // An empty box is darkened and a checked one holds the pressed buttons' color, never both.
+    // An empty box is darkened; a chosen one is filled light, never both, and holds the check mark.
     let looks = |title: &Title| {
         let shown = drawn(|paper, list| title.draw(paper, list));
         let has = |color| shown.iter().any(|one| one.tint == color);
-        (has(CHECK_EMPTY), has(palette::BUTTON_PRESSED))
+        let mark = pictures_of(&shown)
+            .into_iter()
+            .find(|one| one.0 == CHECK_PICTURE);
+        (has(CHECK_EMPTY), has(palette::BUTTON_PRESSED), mark)
     };
-    assert_eq!(looks(&title), (true, false));
+    assert_eq!(looks(&title), (true, false, None));
     // The box low on the screen: a plate whose corners are cut round, under a rim of the hovered buttons' color.
     let shown = drawn(|paper, list| title.draw(paper, list));
     let plate = shown
@@ -181,6 +184,9 @@ fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
     let least = |of: fn(&Vec2) -> f64| plate.iter().map(of).fold(f64::INFINITY, f64::min);
     let corner = Vec2::new(least(|point| point.x()), least(|point| point.y()));
     assert!(plate.iter().all(|point| point.distance_to(corner) > 1.0));
+    let most = |of: fn(&Vec2) -> f64| plate.iter().map(of).fold(0.0, f64::max);
+    let far_corner = Vec2::new(most(|point| point.x()), most(|point| point.y()));
+    let plates_middle = (corner + far_corner) * 0.5;
     assert!(shown.iter().any(|one| {
         matches!(&one.what, Shape::Line(points, _) if points[0].y() > 600.0)
             && one.tint == palette::BUTTON_HOVER
@@ -189,7 +195,10 @@ fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
     let press = ScreenInput::Down(Pointer::Mouse, box_at);
     assert_eq!(give(&mut title, press, FLAT), None);
     assert!(title.is_checked());
-    assert_eq!(looks(&title), (false, true));
+    let (is_darkened, is_filled, mark) = looks(&title);
+    assert_eq!((is_darkened, is_filled), (false, true));
+    let (_, marks_middle) = mark.expect("the check mark");
+    assert!(marks_middle.distance_to(plates_middle) < 0.1);
     let said = give(&mut title, key(Key::Space), FLAT);
     assert!(matches!(said, Some(Pressed::Begin { is_hard: true, .. })));
     give(&mut title, key(Key::Sign('H')), FLAT);
