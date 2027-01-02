@@ -1598,7 +1598,8 @@ hidden inside a checkpoint hut for its hold**, as a walker is (`crowd_numbers::W
 and drawn again on the hut's far side, in her view if she is looking: it queues as a walker does, so
 it vanishes into the hut as a walker does. **And the checkpoint's guard who gave up the chase walks back to the hut he
 came out of and goes in at its door**, which opens for him, as a man a vehicle let out walks back to it and gets in
-(`that_chase/officer.rs`); cut off from it he walks off as anybody does.
+(`that_chase/officer.rs`). Either of them, cut off from his door, walks off as anybody does, and the vehicle waits until he
+is out of her sight.
 
 An event that is over enters a **leaving** phase: it stops emitting, it cannot end the day, it
 carries no cue, and it moves until it is more than `tuning::OUT_OF_SIGHT` from the player — which is

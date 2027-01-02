@@ -32,6 +32,7 @@ Before is `main` as of #3124 and comes to 244 moments; the entry counted 241 thr
 - **One end for whoever leaves: out of her sight**, however long it takes. No list of who is held to it, and no second way of leaving. The six seconds end a departure only while there is nobody to see it, behind the title or before she is out of her door.
 - **Where somebody cannot get away.** One she walks after as fast as he goes stays as long as she follows. One that finds no way out stands where he is until she has gone. Neither costs her anything, catches her or stands in her way.
 - **The checkpoint's guard** goes back the way he came, by the rule that a man let out of a van already has. Cut off from his hut, he walks off as anybody does.
+- **A man a van or a patrol car let out** who is cut off from it walks off too, and the vehicle waits until he is out of her sight. Before, he got in from wherever he stood.
 - **A mouse** waits at the wall where its dash begins.
 - **Garbage** stays as it lies for what is sent at her and only passes. It still gives way to whoever stands there, and to a walk the day itself drew.
 - **A queued car** is moved back only as far as she does not see it, and waits otherwise. Most of these pushes came from a fault in the gap: a lane took its last car's length the way that car was turned, so a car in the middle of a turn changed the gap of the whole queue. A car that lacks up to 4 px for braking a little late is still put right anywhere; it reads as slowing down.
@@ -48,17 +49,24 @@ Before is `main` as of #3124 and comes to 244 moments; the entry counted 241 thr
 - **The guard walks back in at his hut** rather than only walking off. A player understands that best, and the way back was there already.
 - **He walks back at 100 px a second**, as the robber and every other guard who gave up.
 - **A man who is sent at her and put down on a large heap of garbage runs off it** instead of the heap shrinking. He is out of her picture then.
-- **A queued car in her picture may stand nearer to the one ahead than the gap** until that one drives on.
+- **A man cut off from his van walks off**, and the van stands there until he is out of her sight, rather than that he is gone from where he stands.
+- **A queued car in her picture may stand nearer to the one ahead than the gap, and even inside it,** until that one drives on. Seen once in 80 walks of 90 seconds: two cars stood 10 px inside each other for 1.7 s (city 27, day 13, 81.9 s). The old rule pushed the one away after a step. **Where it comes from, and it is not mended here:** a car that stood for her before a closed stretch of road, with no room for a half turn on an arc, turned round on the spot, which is a car's last way out, and slid over into the lane back, where another car stood at the line. It waits for that lane only for a moment, on purpose, since a car that waits for one that stands itself locks the street; so a mend is a rule of its own and not a small one.
 
 ## The recordings of the old game it moves
 
-The faults were in both games, so the new one now differs from the recordings on most days. `game/recordings/whole-days/differs.tsv` names each walk, what differs in it, from which step and in how many; the small walks and the sittings have the same in their own lists. I looked at the first thing of each kind that differs in each of the 57 whole days. It is always one of three:
+The faults were in both games, so the new one now differs from the recordings on most days. `game/recordings/whole-days/differs.tsv` names each walk, what differs in it, from which step and in how many; the small walks and the sittings have the same in their own lists. There are five causes:
 
 - **A mouse that waits at its wall**, often from the first step of the day, since one is about on most days. After it: who makes room for it, and what the log says of it.
 - **The gap of a queue** with a car in the middle of a turn, mostly half a px to 30 px.
-- **Somebody who is still there as he leaves**, on six walks: two mothers, two dogs, a robber and a cat.
+- **Somebody who is still there as he leaves**, on eleven walks: three dogs, two mothers, two robbers, the neighbor on his way to work twice, a guard out of a van and a cat.
+- **The neighbor who comes out of a hut on his own line**, 20 px from where the old game puts him: day 9 in both cities.
+- **A truck of day 13's column** that drives on at the city's edge, where the old one turned on the spot (misty-gecko, day 13's trucks leave by the road and out of sight).
 
-Where she and the camera are and all that is planned and shut is the same as before on every walk; the mark over her head comes at another moment on two days, and the baby hears other things on one morning. **What this costs:** the events of a day with a mouse are no longer held to the bit by the recordings, only how many steps differ.
+Where she and the camera are and all that is planned and shut is the same as before on every walk; the mark over her head comes at another moment on two days, and the baby hears other things on one morning.
+
+**The mouse is left out of the events of these comparisons, by the name of its row, so that every other event of such a day is still held to the last bit** (`LEFT_OUT` in `game/recordings/whole-days/days.py`; the README beside it says so). With it in, the one line "events may differ from step 1 on" let any fault of any event pass on 37 of the 57 days. The small walks that every check plays are cut from the same recordings without it. What the mouse does is held by two tests of its own in `an-event`.
+
+**What is held less than before:** the ten sittings from the title on keep one number for all events of a picture, and nobody kept what it was made of, so the mouse cannot be taken out there; eight of them let the events differ. The whole days and the small walks hold the same events.
 
 ## What no walk asks
 
