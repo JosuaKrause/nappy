@@ -4,6 +4,7 @@
 
 use super::*;
 use base::hash::hash_text;
+use facts::EventPlan;
 use ports::{CrowdBody, CrowdId, LiveEvents};
 use std::path::Path;
 use std::process::Command;
@@ -99,6 +100,29 @@ fn many(all: &[String]) -> String {
     format!("{}:{}", all.len(), hash_text(&all.concat()))
 }
 
+/// **Where the old game's mouse stood while this one waits at the wall its dash begins at**: at the place its plan names,
+/// on the line of the dash (tawny-tapir, nobody appears or goes before her eyes). A sitting keeps one number for all events
+/// of a picture, so a mouse cannot be left out of it; this place is written for it instead, and every other event is held.
+/// `None` for all else, a mouse that waits anywhere but at that wall among it: `an-event` holds where it waits.
+fn where_the_old_mouse_stood(
+    plans: &[EventPlan],
+    row: &str,
+    place: Vec2,
+    ways: &[Vec2],
+) -> Option<Vec2> {
+    let [wall, across] = ways else {
+        return None;
+    };
+    if row != "alley_mouse" || place != *wall {
+        return None;
+    }
+    let along = (*across - *wall).normalized();
+    let mice = plans.iter().filter(|plan| plan.row().id() == row);
+    mice.map(EventPlan::placed_at)
+        .filter(|at| (*at - *wall).cross(along).abs() < 1.0)
+        .min_by(|one, other| one.distance_to(*wall).total_cmp(&other.distance_to(*wall)))
+}
+
 /// What stands in the picture, in the columns of `record.gd`.
 fn said(page: &Page) -> Vec<String> {
     let play = play_of(page);
@@ -129,11 +153,21 @@ fn said(page: &Page) -> Vec<String> {
         })
         .collect();
     let living = play.events().living();
+    let plans = play.events().plans().plans();
     let events: Vec<String> = living
         .ids()
         .iter()
-        .filter_map(|id| LiveEvents::seen(living, *id))
-        .map(|seen| hex(seen.row.id().bytes()) + &bits(&[seen.place.x(), seen.place.y(), seen.age]))
+        .filter_map(|id| {
+            Some((
+                LiveEvents::seen(living, *id)?,
+                LiveEvents::now(living, *id)?,
+            ))
+        })
+        .map(|(seen, now)| {
+            let old = where_the_old_mouse_stood(plans, seen.row.id(), seen.place, &now.ways);
+            let at = old.unwrap_or(seen.place);
+            hex(seen.row.id().bytes()) + &bits(&[at.x(), at.y(), seen.age])
+        })
         .collect();
     // Before the title and a saved run's first screen are left she is in no picture; later she waits behind her door, hidden
     // or out of the picture.
@@ -202,13 +236,8 @@ const AT_REST: &str = "her";
 const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
 
 /// A column that is not the same to the end: the first picture in which it may differ, and in how many it may at most.
+/// **A line of `events` lets any fault of any event pass in its pictures**, since all events of a picture are one number.
 type Differs = (&'static str, usize, usize);
-
-/// A mouse in an alley waits at the wall its dash begins at, where the old game's stood up to 48 px from it until it set off
-/// (tawny-tapir, nobody appears or goes before her eyes), so the events of a day with one about are never the same.
-const fn the_mouse(from: usize, most: usize) -> Differs {
-    ("events", from, most)
-}
 
 /// Where the page keeps the run in the browser.
 pub(super) const SAVE: &str = "nappy-game/save";
@@ -461,12 +490,7 @@ fn of_bits(said: &str) -> Vec<f64> {
 fn a_lost_first_day_is_the_old_games_from_the_title_to_the_same_day_again() {
     let [walkers, cars] = OUT_BEHIND_THE_EVENING;
     // The last car, far off, is parked as she is handed over, which is a picture later here.
-    let but_for = [
-        (AT_REST, 537, 1),
-        (walkers, 785, 76),
-        (cars, 541, 1),
-        the_mouse(0, 901),
-    ];
+    let but_for = [(AT_REST, 537, 1), (walkers, 785, 76), (cars, 541, 1)];
     let found = differing("lost", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
@@ -475,16 +499,20 @@ fn a_lost_first_day_is_the_old_games_from_the_title_to_the_same_day_again() {
 /// and drawn elsewhere, let go, and the other half's disc while she walks by a key.
 #[test]
 fn a_walk_by_the_right_stick_is_the_old_games_from_the_title_on() {
-    let found = differing("right", &[the_mouse(0, 191)]);
+    let found = differing("right", &[]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 /// The same steered by the tap: a press beside her, a doubled one, one on herself, and the pause by its button.
 #[test]
 fn a_walk_by_taps_is_the_old_games_from_the_title_on() {
-    // She comes by it: it is heard from where it now runs, and a walker makes room for it.
+    // She comes by a mouse. The old game's set off in picture 148; this one waits at the wall, 16 px from where that one
+    // stood, and sets off in picture 214 (tawny-tapir, nobody appears or goes before her eyes). So until both have run the
+    // events are another number, and **any fault of any event passes in those pictures**.
+    let sets_off_later = ("events", 148, 73);
+    // It is heard from where it now runs, and a walker makes room for it.
     let heard = [("baby", 207, 14), ("glowing", 207, 14), ("walkers", 207, 2)];
-    let found = differing("tap", &[&[the_mouse(0, 221)], &heard[..]].concat());
+    let found = differing("tap", &[&[sets_off_later], &heard[..]].concat());
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -499,7 +527,6 @@ fn a_won_day_leads_into_the_next_as_the_old_games_does() {
         (AT_REST, 347, 1),
         (walkers, 235, 56),
         (cars, 235, 56),
-        the_mouse(0, 291),
     ];
     let found = differing("won", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
@@ -516,7 +543,7 @@ fn a_saved_run_goes_on_as_the_old_games_does() {
 /// the brief, the stick the second time and the keys the third, and all of it counted once.
 #[test]
 fn a_page_closed_in_the_middle_of_a_day_is_opened_again_as_the_old_games_is() {
-    let found = differing("closed", &[the_mouse(0, 701)]);
+    let found = differing("closed", &[]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -532,14 +559,14 @@ fn a_run_back_at_its_checkpoint_goes_on_as_the_old_games_does() {
 /// the day. A new run follows at the title, which may be a hard one, and is closed in turn.
 #[test]
 fn a_hard_run_closed_twice_ends_as_the_old_games_does() {
-    let found = differing("hard", &[(AT_REST, 81, 1), the_mouse(261, 300)]);
+    let found = differing("hard", &[(AT_REST, 81, 1)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 /// The first day stopped by the pause and begun again from there: the title, and a new run walked into.
 #[test]
 fn a_run_begun_again_in_the_pause_is_the_old_games_from_the_title_on() {
-    let found = differing("begun-again", &[(AT_REST, 97, 2), the_mouse(0, 421)]);
+    let found = differing("begun-again", &[(AT_REST, 97, 2)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -548,9 +575,10 @@ fn a_run_begun_again_in_the_pause_is_the_old_games_from_the_title_on() {
 fn the_last_night_without_a_task_ends_the_run_as_in_the_old_game() {
     // As in the won first day, the word `meters` is carried out as she sets out.
     let asked_for = ("baby", 0, 155);
-    // One mouse in an alley far from her comes as the title goes, and here in the picture after it, a step younger; and in
-    // the run after that night another waits at its wall.
-    let a_mouse = the_mouse(12, 399);
+    // One mouse in an alley far from her comes as the title goes, and here in the picture after it: it is a step younger
+    // until the night is over. So the events are held only before and after that night, and **any fault of any event passes
+    // in the pictures of this line**.
+    let a_mouse = ("events", 12, 339);
     // Behind the evening's screen the still picture lies half a px beside the old one.
     let half_a_px = ("view", 163, 188);
     // At the title after the run the old game is back at the taps and this one still at the stick, until the answer sets it.

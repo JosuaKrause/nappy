@@ -58,15 +58,17 @@ The faults were in both games, so the new one now differs from the recordings on
 
 - **A mouse that waits at its wall**, often from the first step of the day, since one is about on most days. After it: who makes room for it, and what the log says of it.
 - **The gap of a queue** with a car in the middle of a turn, mostly half a px to 30 px.
-- **Somebody who is still there as he leaves**, on eleven walks: three dogs, two mothers, two robbers, the neighbor on his way to work twice, a guard out of a van and a cat.
-- **The neighbor who comes out of a hut on his own line**, 20 px from where the old game puts him: day 9 in both cities.
+- **Somebody who is still there as he leaves**, on fourteen walks: a dog on seven, a robber on six, a mother on two, the neighbor on his way to work on two and a guard out of a van on one.
+- **The neighbor who comes out of a hut on his own line**, up to 20 px from where the old game puts him: day 9 in both cities.
 - **A truck of day 13's column** that drives on at the city's edge, where the old one turned on the spot (misty-gecko, day 13's trucks leave by the road and out of sight).
 
 Where she and the camera are and all that is planned and shut is the same as before on every walk; the mark over her head comes at another moment on two days, and the baby hears other things on one morning.
 
 **The mouse is left out of the events of these comparisons, by the name of its row, so that every other event of such a day is still held to the last bit** (`LEFT_OUT` in `game/recordings/whole-days/days.py`; the README beside it says so). With it in, the one line "events may differ from step 1 on" let any fault of any event pass on 37 of the 57 days. The small walks that every check plays are cut from the same recordings without it. What the mouse does is held by two tests of its own in `an-event`.
 
-**What is held less than before:** the ten sittings from the title on keep one number for all events of a picture, and nobody kept what it was made of, so the mouse cannot be taken out there; eight of them let the events differ. The whole days and the small walks hold the same events.
+**What differs of a whole day's events is said by their row, and a line of `differs.tsv` holds one row**, with its first step and in how many steps (`events: robber_giving_chase`). With one line for all the events of a walk, the cause written beside it was read off the first step that differed, and another row behind it passed unnamed. A change planted in another row, inside the steps already let differ, is found.
+
+**What is held less than before:** the ten sittings from the title on keep one number for all events of a picture, and nobody kept what it was made of, so the mouse cannot be taken out there. While a mouse waits at its wall, the test writes into that number the place where the old one stood, which its plan names, so eight of the ten hold every event in every picture. Two let the events differ in some pictures, and any fault of any event passes there: the walk by taps in 73 pictures from picture 148 on, where the mouse she comes by sets off later than the old one did, and the last night in 339, as before this change. A line of a whole day passes over any fault of its own row within its steps. The small walks keep a fingerprint of all events and hold the same ones, but the morning after a lost day lets them differ in up to 90 steps where it was 31, for the neighbor who is still there as he leaves.
 
 ## What no walk asks
 
