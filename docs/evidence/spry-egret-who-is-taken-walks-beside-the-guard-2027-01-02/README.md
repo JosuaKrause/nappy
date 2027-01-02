@@ -1,7 +1,8 @@
 # Who the van's man takes walks beside him
 
 `taken.webp`: day 11, the same walk played three ways, four moments of it from the grab to the van. Each row is one build;
-each column is the same moment of the walk, cut round the man and the van.
+each column is about the same moment of the walk, cut round the man and the van. In the second column the old guard still
+faces whom he takes, and the new one has already turned back.
 
 - **Old game**, the tag `last-godot` (`73e2808cf3c5a07ee1fe5943aafe2aa19c5fe581`): the passer-by walks back beside him.
 - **New, before**: a build of `main` before this mend, made by the pass that found the slip. That scratch build records no
