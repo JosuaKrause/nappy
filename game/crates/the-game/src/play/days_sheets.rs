@@ -5,11 +5,12 @@
 
 use super::*;
 use crate::comers;
+use crate::made::page_of;
 use facts::EventPlan;
 use rows::DaySpec;
 use rows::event_def::Look as EventLook;
 
-/// The sheets only some days draw, by their files' names, beside the events' ([`OF_THE_EVENTS`]): who walks; her on her
+/// The pages only some days draw, by their names in the bake's list, beside the events' ([`OF_THE_EVENTS`]): who walks; her on her
 /// feet with the baby on her arm and the rooms of the building, both the escape's; the men and dogs a day can bring
 /// (`comers.rs`); and the crane that shuts a street, where one stands.
 const ONLY_SOME_DAYS: [&str; 15] = [
@@ -30,7 +31,7 @@ const ONLY_SOME_DAYS: [&str; 15] = [
     "crane_load_shadow",
 ];
 
-/// The events each of these sheets is drawn for: it is asked for on the days one of them can come. What is drawn from other
+/// The events each of these pages is drawn for: it is asked for on the days one of them can come. What is drawn from other
 /// sheets alone, those of every day, is not here, nor is who is drawn from a model.
 const OF_THE_EVENTS: [(&str, &[EventLook]); 23] = [
     (
@@ -109,9 +110,10 @@ impl Play {
         self.next_walk().0
     }
 
-    /// What `is_asked` for of the sheets there are, by name.
+    /// What `is_asked` for of the sheets there are, by the name of their page.
     fn sheets_named(&self, is_asked: impl Fn(&str) -> bool) -> impl Iterator<Item = SheetId> {
-        let all = (0..).map_while(|line| Some((SheetId(line), self.made.sheet(SheetId(line))?)));
+        let page = |line| Some((SheetId(line), page_of(self.made.sheet(SheetId(line))?)));
+        let all = (0..).map_while(page);
         all.filter(move |(_, name)| is_asked(name))
             .map(|(sheet, _)| sheet)
     }
@@ -142,7 +144,8 @@ impl Play {
         sheets
     }
 
-    /// All that the day whose walk comes next can show with `parent` walking it, each once.
+    /// All that the day whose walk comes next can show with `parent` walking it, each once. She comes first: she is the one a
+    /// title or a brief does without.
     pub(crate) fn sheets_of_the_day(&mut self, parent: &str) -> Vec<SheetId> {
         let half = f64::from(u16::MAX);
         self.ahead.begin(PictureNow {
@@ -153,10 +156,12 @@ impl Play {
         self.city
             .things
             .draw(&self.city.signals, 1.0, pictures, &mut self.ahead);
-        let mut of_the_day = self.ahead.sheets(pictures);
+        let of_the_things = self.ahead.sheets(pictures);
+        let mut of_the_day = self.sheets_named(|name| name == parent).collect::<Vec<_>>();
         let (spec, events) = self.next_walk();
         let rows = &self.city.rows;
-        let mut others = comers::sheets_of(rows, spec, pictures.pictures());
+        let mut others = of_the_things;
+        others.extend(comers::sheets_of(rows, spec, pictures.pictures()));
         let may_come = comers::met(rows, spec);
         let placed = events.plans().plans().iter().map(EventPlan::row);
         let looks = may_come.iter().chain(placed);
@@ -180,7 +185,7 @@ impl Play {
     }
 }
 
-/// Whether the sheet is drawn for one of these events.
+/// Whether the page is drawn for one of these events.
 fn is_drawn_for(sheet: &str, looks: &[EventLook]) -> bool {
     let drawn_for = OF_THE_EVENTS.iter().filter(|(name, _)| *name == sheet);
     let mut drawn_for = drawn_for.flat_map(|(_, of)| *of);

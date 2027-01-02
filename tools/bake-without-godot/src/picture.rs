@@ -7,8 +7,8 @@
 //! `set_pixel()`, which the pictures the old game puts together are made with (`composed.rs`). The
 //! engine's notice stands in `LICENSE-godot.txt` beside the crate.
 
-use std::fs::File;
-use std::io::{BufWriter, Cursor};
+use std::fs;
+use std::io::Cursor;
 use std::path::Path;
 
 use base::Color;
@@ -253,17 +253,27 @@ pub fn write_png(
     data: &[u8],
 ) -> Result<(), String> {
     let fail = |e: String| format!("could not write {}: {e}", path.display());
-    let file = File::create(path).map_err(|e| fail(e.to_string()))?;
-    let mut encoder = png::Encoder::new(
-        BufWriter::new(file),
-        u32::try_from(width).map_err(|e| fail(e.to_string()))?,
-        u32::try_from(height).map_err(|e| fail(e.to_string()))?,
-    );
+    let bytes = png_of(width, height, color, data).map_err(fail)?;
+    fs::write(path, bytes).map_err(|e| fail(e.to_string()))
+}
+
+/// The bytes of that PNG.
+///
+/// # Errors
+/// Says what the encoder does not take.
+pub fn png_of(
+    width: i32,
+    height: i32,
+    color: png::ColorType,
+    data: &[u8],
+) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    let side = |px: i32| u32::try_from(px).map_err(|e| e.to_string());
+    let mut encoder = png::Encoder::new(&mut bytes, side(width)?, side(height)?);
     encoder.set_color(color);
     encoder.set_depth(png::BitDepth::Eight);
-    let mut writer = encoder.write_header().map_err(|e| fail(e.to_string()))?;
-    writer
-        .write_image_data(data)
-        .map_err(|e| fail(e.to_string()))?;
-    writer.finish().map_err(|e| fail(e.to_string()))
+    let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+    writer.write_image_data(data).map_err(|e| e.to_string())?;
+    writer.finish().map_err(|e| e.to_string())?;
+    Ok(bytes)
 }

@@ -427,7 +427,8 @@ minty-dolphin; inbox #896 in plaid-raven).
 to it with the failing output. Then the orchestrator commits the queue's move on the PR branch — the
 finished items' files deleted, the entry's folder too when its last item went, the decision record
 written under the entry's name and any review item filed (**committing** says how), the agent's
-silent choices recorded as open to overturn, not narrated as settled; the PR goes to a review agent
+silent choices recorded as open to overturn, not narrated as settled, and whatever the agent names as left out filed as an
+entry or an item, never kept as a remark (inbox #3127 in coral-gecko); the PR goes to a review agent
 under **pr-review**, which checks that move with everything else; the orchestrator merges it and
 retires its branch as **committing** says ("Merging", "Branches"), each write going out as the pull
 request's own identity and not the session's. The brief is released first, once the agent's

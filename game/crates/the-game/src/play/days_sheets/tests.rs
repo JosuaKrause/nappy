@@ -250,6 +250,46 @@ fn each_part_of_the_escape_asks_for_all_that_is_drawn_in_it() {
     }
 }
 
+/// The day of the address with the pictures of `page` that `goes` names on a second sheet.
+fn play_with_two(page: &str, goes: impl Fn(&str) -> bool, query: &str) -> Play {
+    let made = Made::of(&crate::tried::laid_on_two(page, goes)).expect("the table is read");
+    let config = words::run_config(query);
+    let city = City::of_a_seed(4242, &config, &made, &mut RunTrace::new()).expect("a city is made");
+    let run = run_of(4242, &config);
+    Play::begin(plays(), config, Rc::new(made), run, city, query)
+}
+
+/// A page of some days that lies on several sheets is asked for whole on those days, and on no other.
+#[test]
+fn every_sheet_of_a_page_is_asked_for_on_the_days_of_the_page() {
+    for (page, goes, day, other) in [
+        ("men_robbers", "/long-shadows/", 9, 1),
+        ("front_fire", "/window_", 3, 1),
+        ("cordon_men", "/right_", 12, 5),
+    ] {
+        let both = [page.to_owned(), format!("{page}-2")];
+        let of = |day: i64| {
+            let query = format!("day={day}");
+            asked(&mut play_with_two(page, |name| name.contains(goes), &query))
+        };
+        let (on_it, on_another) = (of(day), of(other));
+        assert!(both.iter().all(|sheet| on_it.contains(sheet)), "{page}");
+        assert!(
+            !both.iter().any(|sheet| on_another.contains(sheet)),
+            "{page}"
+        );
+    }
+}
+
+/// One of a page every day has is never missing from a day, whatever of it is in view.
+#[test]
+fn every_sheet_of_an_every_days_page_is_asked_for() {
+    let mut play = play_with_two("house_fronts", |name| name.contains("/poster_"), "day=1");
+    let in_view = play.sheets_in_view();
+    assert!(!names(&play, &in_view).contains("house_fronts-2"));
+    assert!(asked(&mut play).contains("house_fronts-2"));
+}
+
 /// The crane's sheets are some days' only: asked for where it stands in a street, and held for no other day.
 #[test]
 fn the_crane_is_asked_for_on_the_days_it_stands() {
@@ -271,6 +311,12 @@ fn all_that_is_seen_as_the_view_rests_on_the_park_is_asked_for_first() {
     };
     let mut play = play_with(plays, "");
     let of_the_title = play.sheets_in_view();
+    let hers = ["mother", "stroller"].map(str::to_owned);
+    let shown = names(&play, &of_the_title);
+    assert!(
+        hers.iter().all(|sheet| !shown.contains(sheet)),
+        "she is not there"
+    );
     let of_the_park = play.sheets_at_the_park();
     let asked = names(&play, &[of_the_title, of_the_park].concat());
     let ahead = crate::Page::ahead();
@@ -291,7 +337,10 @@ fn all_that_is_seen_as_the_view_rests_on_the_park_is_asked_for_first() {
     });
     play.write_the_city(1.0, &mut list);
     let drawn = names(&play, &list.sheets(&play.made.pictures));
-    let late: Vec<&String> = drawn.iter().filter(|sheet| !is_there(sheet)).collect();
+    // She is on the list wherever she is, and is not in this picture.
+    assert!(!seen.has_point(play.day.her.now().place));
+    let is_late = |sheet: &&String| !is_there(sheet) && !hers.contains(sheet);
+    let late: Vec<&String> = drawn.iter().filter(is_late).collect();
     assert!(late.is_empty(), "{late:?}");
 
     let plans = play.events.plans().plans().iter();

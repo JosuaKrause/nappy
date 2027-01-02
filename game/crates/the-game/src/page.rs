@@ -29,21 +29,29 @@ use wait::Wait;
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
 pub const FILES: [&str; 1] = ["pictures.txt"];
-/// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
-/// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
-/// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 11] = [
+/// The sheets every title's street is drawn from, asked for before there is a city to say what it needs, so that they come
+/// while it is made. The page asks for these before anything else it does ([`Page::ahead`]). Nothing waits for one because
+/// it stands here: the title waits for what is in its picture.
+const FIRST_SHEETS: [&str; 9] = [
     "ground",
     "house_fronts",
-    "street_kit",
     "shadows",
     "crowd",
-    "stroller",
     "moving_rooms",
     "ui",
     "letters",
     "buildings",
     "events",
+];
+/// The same of what lies on a further sheet of a page that is over the limit (`tools/bake-without-godot/src/page_limit.rs`):
+/// a picture of each, since only the table says on which. They are asked for as soon as it is read.
+const FIRST_PICTURES: [&str; 6] = [
+    "illustrated/house-fronts/her_door_shut",
+    "illustrated/house-fronts/pipe",
+    "illustrated/house-fronts/window_dark_bathroom_towels",
+    "illustrated/crowd-walkers/walker_side_body_by_hand_16",
+    "illustrated/long-shadows/walker_east_by_hand_0",
+    "illustrated/street-fixtures/street_lamp_west",
 ];
 
 /// How many pictures lie between two looks at what the live events will need.
@@ -352,16 +360,19 @@ impl Page {
             .carry_out(dues, (&mut *lent.store, &mut *lent.page));
     }
 
-    /// Whether a street needs this sheet, whoever walks it.
-    fn is_first(&self, name: &str) -> bool {
-        name == self.parent || FIRST_SHEETS.contains(&name)
-    }
-
-    fn sheets_named(&self, is_asked: impl Fn(&str) -> bool) -> Vec<SheetId> {
+    /// What every title's street is drawn from.
+    fn first_sheets(&self) -> Vec<SheetId> {
         let all = (0..).map_while(|line| Some((SheetId(line), self.made.sheet(SheetId(line))?)));
-        all.filter(|(_, name)| is_asked(name))
-            .map(|(sheet, _)| sheet)
-            .collect()
+        let named = all.filter(|(_, name)| FIRST_SHEETS.contains(name));
+        let mut first: Vec<SheetId> = named.map(|(sheet, _)| sheet).collect();
+        let pictures = self.made.pictures();
+        for picture in FIRST_PICTURES.iter().filter_map(|name| pictures.find(name)) {
+            let sheet = pictures.region(picture).sheet;
+            if !first.contains(&sheet) {
+                first.push(sheet);
+            }
+        }
+        first
     }
 
     /// The day's sheets are asked for as soon as its streets stand, behind a day's screen the next one's. They are held
@@ -640,10 +651,10 @@ impl Page {
         }
     }
 
-    /// The run of a page that has just been opened, and the sheets every street of it has on it.
+    /// The run of a page that has just been opened, and the sheets every title has in its picture.
     fn begin_the_first_run(&mut self, old_save: Option<&OldFile>, lent: &mut Lent<'_>) -> Stage {
         self.begin_a_run(old_save, lent);
-        let sheets = self.sheets_named(|name| self.is_first(name));
+        let sheets = self.first_sheets();
         lent.sheets.name(&sheets, *lent.now);
         lent.sheets.need(&sheets, *lent.now);
         Stage::Told
