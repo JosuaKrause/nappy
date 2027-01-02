@@ -1,7 +1,18 @@
 # The choice of the mode on the title is pressed, seen and kept
 
-**First: see it fail on the built page**, by tap, click and keys, on a phone held upright, a phone held sideways and a desktop, with a fresh save and with a saved run. The code has a box (`game/crates/screens/src/title.rs`); `game/crates/the-game/src/page.rs` reads it as the run begins (`asks_for_hard_mode()` in `front.rs` beside it) and hands it on (`choose_the_mode()` in `play/flow.rs`), so what is missing lies between what is drawn, what is pressed and what the run then does. In the old game the same complaint passed unseen because its test called the title's own function (the record plaid-goose).
+**Tried on the built page, and it works:** the box for Hard Mode takes its press on the box, on its words and by
+`H`, on a phone held upright, a phone held sideways and a desktop, with a fresh save and after a run is thrown away
+by the held restart. A chosen box shows its check mark, and the run that begins is in Hard Mode.
 
-**Then:** the box answers a press in sight, and the run that begins is in that mode: in Hard Mode the last nerve lost ends the run, where a normal one goes back to its checkpoint (the record quiet-lynx), a won day gives no nerve back (dotted-hawk), and the title over the saved run names it. Each is looked at on the page, through to the last nerve lost and a start of the page anew.
+**The player is asked what they pressed.** A title over a saved run names the mode where the box would stand,
+"Normal" or "Hard Mode", and nothing happens on a press there, on purpose. If they took that word for a switch,
+their answer says what changes about it.
 
-**A test** sends the press the way the page does, not to the title's own function.
+**Nobody has tried on the page yet:**
+- A last nerve lost while walking: in Hard Mode the run ends, where a normal one goes back to its checkpoint (the
+  record quiet-lynx).
+- A won day, which gives no nerve back in Hard Mode (dotted-hawk).
+- The escape in Hard Mode.
+- The visit counts of the mode, as `docs/TELEMETRY.md` says them.
+- A real phone.
+- Safari.
