@@ -12,3 +12,6 @@ side away from the park. The turn keeps its soft blocks.
 **To be found out first:** by their sizes the two fit (103 and 154 px, in 160); neither was laid there in the game.
 
 **What is judged,** by the player: the first picture of play, before and new, and day 1 by setting off the wrong way.
+
+**Looked at with it:** the one city in a thousand (457) where a street tree leaves no room for a thing on the sidewalk of the first corner's outer side, and the three in a hundred (34, 38, 70) where the arrow
+back points along her own street past her door, which this block is to end (the record `docs/decisions/2026-12-28-teal-badger-feathery-raven.md`).
