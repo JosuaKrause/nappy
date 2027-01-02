@@ -168,10 +168,11 @@ fn the_bake_of_the_tree_puts_each_under_its_name_on_the_grounds_page() {
         region("illustrated/ground/curb_n_on_the_route")["size"],
         serde_json::json!([64, 8])
     );
-    let (foot, upper) = (
-        on("ground_at_the_edge", "illustrated/city-edge/mountain"),
-        on("ground_at_the_edge", "illustrated/city-edge/mountain_upper"),
-    );
+    // Whichever of its page's sheets the mountain is on, what stands above its foot is there too.
+    let foot = &table["regions"]["illustrated/city-edge/mountain"];
+    let its_page = foot["group"].as_str().unwrap();
+    assert!(its_page.starts_with("ground_at_the_edge"), "{its_page}");
+    let upper = on(its_page, "illustrated/city-edge/mountain_upper");
     assert_eq!(upper["size"], serde_json::json!([640, 352]));
     assert_eq!(upper["rect"][0], foot["rect"][0]);
     assert_eq!(upper["rect"][1], foot["rect"][1]);

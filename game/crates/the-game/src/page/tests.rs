@@ -3,7 +3,7 @@
 //! keeps what it was told.
 
 use super::*;
-use crate::tried::{sheets, table, without};
+use crate::tried::{laid_on_two, sheets, table, without};
 use base::Vec2;
 use paint::card::{CardTarget, CardTexture, QUAD_BYTES};
 use ports::{FakeChance, FakePage, Key, Pointer};
@@ -29,16 +29,51 @@ mod stamp;
 mod stands_still;
 mod taken_over;
 
-/// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
+/// What is asked for before there is a city is what the title is drawn from: one that is named wrongly is never asked for,
+/// and one no title shows is waited behind, and nothing says so.
 #[test]
-fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
-    let there = sheets();
-    for name in FIRST_SHEETS
-        .iter()
-        .chain(&["mother", "father"])
-        .filter(|name| **name != crate::made::LETTERS)
-    {
-        assert!(there.contains_key(*name), "{name}");
+fn all_that_is_asked_for_ahead_is_drawn_behind_the_title() {
+    let (mut page, mut desk) = at_the_title("");
+    let mut read = BTreeSet::new();
+    let mut drawn = BTreeSet::new();
+    for _ in 0..600 {
+        desk.show(&mut page, 1, 0.0, &[]);
+        read.extend(sheets_read(&page, desk.last()));
+        let pictures = page.made.pictures();
+        for line in play_of(&page).last_drawn().drawn() {
+            if let paint::Shape::Picture { picture, .. } | paint::Shape::Part { picture, .. } =
+                line.what
+            {
+                drawn.insert(pictures.name(picture).to_owned());
+            }
+        }
+    }
+    for name in FIRST_SHEETS {
+        assert!(read.contains(name), "{name}: {read:?}");
+    }
+    // Not each of them is in every city's picture, and one of its kind is: a lamp of another side of the street.
+    for name in FIRST_PICTURES {
+        let (folder, file) = name.rsplit_once('/').expect("in a folder");
+        let kind = file.split('_').next().expect("a word");
+        let kind = format!("{folder}/{kind}_");
+        let is_there = |drawn: &String| drawn == name || drawn.starts_with(&kind);
+        assert!(drawn.iter().any(is_there), "{name}");
+    }
+}
+
+/// What of a page over the limit lies on a further sheet comes with the head start too, where every title has it.
+#[test]
+fn a_further_sheet_that_every_title_shows_is_asked_for_before_there_is_a_city() {
+    for (goes, is_first) in [("/window_", true), ("/shop_", false)] {
+        let two = laid_on_two("house_fronts", |name| name.contains(goes));
+        let (mut page, mut desk) = Desk::open_at(two, "", WIDE, false);
+        desk.show(&mut page, 0, 0.0, &[]);
+        assert!(matches!(page.stage, Some(Stage::Told)));
+        let first = desk.sheets_needed(&page);
+        let further = "house_fronts-2".to_owned();
+        assert_eq!(first.contains(&further), is_first, "{goes}");
+        let ahead = Page::ahead();
+        assert!(ahead.contains(&address_of("house_fronts")), "{ahead:?}");
     }
 }
 
@@ -1000,13 +1035,16 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     assert_eq!(desk.loading.sentence().as_deref(), Some("Loading the city"));
     assert!(desk.page.lines[1].contains("it broke"));
     assert_eq!(desk.page.lines[2], "   0.0  page     one did not load");
-    // Before there is a city: what every street needs, and who walks it.
+    // Before there is a city: what every title's street needs, and nobody who is not in it.
     let first = desk.sheets_needed(&page);
-    assert!(first.contains(&"father".to_owned()) && !first.contains(&"mother".to_owned()));
+    assert!(!first.contains(&"father".to_owned()) && !first.contains(&"mother".to_owned()));
+    let of_the_pictures = FIRST_PICTURES.map(|picture| sheet_of(&page, picture));
+    let named = FIRST_SHEETS.map(str::to_owned);
     assert!(
-        FIRST_SHEETS
+        named
             .iter()
-            .all(|name| first.contains(&(*name).to_owned()))
+            .chain(&of_the_pictures)
+            .all(|name| first.contains(name))
     );
     assert_eq!(desk.sheets.needed[0].1, desk.now);
 

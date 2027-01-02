@@ -596,7 +596,7 @@ fn the_first_picture_comes_without_what_never_arrives() {
     }
 }
 
-/// Who walks is the saved run's to say, from the first sheets asked for on.
+/// Who walks is the saved run's to say. Nobody walks behind the title, so it waits for neither.
 #[test]
 fn a_saved_run_fetches_the_pictures_of_the_one_who_walks_it() {
     for (is_he, walks, other) in [(true, "father", "mother"), (false, "mother", "father")] {
@@ -612,7 +612,9 @@ fn a_saved_run_fetches_the_pictures_of_the_one_who_walks_it() {
             let asked = names(&page, asked);
             assert!(!asked.iter().any(|name| name == other), "{asked:?}");
         }
-        assert!(names(&page, &sheets.needed[0].0).contains(&walks.to_owned()));
+        let shown = sheets.needed[0].0.iter().chain(&sheets.needed[1].0);
+        let shown: Vec<SheetId> = shown.copied().collect();
+        assert!(!names(&page, &shown).contains(&walks.to_owned()));
         assert!(is_needed(&desk, &page, walks));
     }
 }

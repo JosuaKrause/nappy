@@ -1,5 +1,20 @@
 {
   "version": 1,
+  "limit": {
+    "bytes": 250000,
+    "kits": {
+      "art/events/": 1,
+      "art/illustrated/escape-basement/": 1,
+      "art/illustrated/escape-rooms/": 1,
+      "art/illustrated/front-fire/": 2,
+      "art/illustrated/house-falls/": 3,
+      "art/illustrated/house-fronts/": 1,
+      "art/illustrated/long-shadows/": 1,
+      "art/illustrated/park-things/": 1,
+      "art/illustrated/street-fillings/": 1,
+      "art/illustrated/street-fixtures/": 1
+    }
+  },
   "pages": {
     "dogs_charging": [
       "art/illustrated/charging-dog/",
