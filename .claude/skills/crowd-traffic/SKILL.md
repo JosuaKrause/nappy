@@ -40,7 +40,8 @@ A brake, a repulsion, a steering weight — all of them keep a gap that already 
 them can open one that does not**, so two bodies that start inside each other stay there.
 
 The keeper's `bump()` (`crowd/src/keeper.rs`) resolves the player against a pedestrian by moving both;
-its `space_out_the_traffic()` resolves a lane of cars from the front backwards. **If a new pair of
+its `space_out_the_traffic()` resolves a lane of cars from the front backwards, and moves none where she would see it
+(`room_behind()`): a car in her picture waits for the one ahead to drive on. **If a new pair of
 things must not be inside each other, move them apart; do not ask them to want to be apart.**
 
 **Between the crowd and an event figure only the crowd moves** (plaid-raven #884): each
