@@ -299,7 +299,11 @@ impl Carried {
             memory.held = memory.held.move_toward(belongs, went * HELD_EASE_PER_PX);
         } else {
             memory.holds = true;
-            memory.held = stood;
+            // What is handed in is where they stood in the city, and what is kept is where that is from the man. Whom
+            // he took is within his reach; a man put back with them after he has walked on draws them no farther off.
+            let from_him = stood - seen.place;
+            let take = seen.row.pursuit().and_then(|chase| chase.take());
+            memory.held = take.map_or(from_him, |take| from_him.limit_length(take.contact()));
         }
         memory.man_was = seen.place;
         self.held_at = memory.held.round();

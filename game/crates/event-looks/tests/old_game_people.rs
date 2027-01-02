@@ -600,7 +600,9 @@ fn what_is_carried_from_step_to_step_is_what_the_old_looks_kept() {
         if let Some(word) = words.get("holds")
             && *word != "-"
         {
-            seen.holds = Some((place(word), Color::WHITE));
+            // The recording holds where they stood **from the man's feet**, which is what the old look was asked; an
+            // event here hands in their place in the city.
+            seen.holds = Some((seen.place + place(word), Color::WHITE));
         }
         if let Some(word) = words.get("birds") {
             seen.flock = word
