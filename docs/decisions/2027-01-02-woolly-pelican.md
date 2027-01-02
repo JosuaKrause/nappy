@@ -39,7 +39,7 @@ caught her, where the walk of the count ran her against something on the sidewal
 
 **Why never at 240 px:** he notices within 225 px, and only where his warning is in her picture, which reaches less far up and down the
 screen than across it. **Why never in a courtyard:** he stood in the tile farthest from the mark, a corner. The passage is one tile
-wide, so from out of its line there is no clear line to who stands in it.
+wide, so past a passage of more than one tile there is no clear line from the mark to who stands out of its line.
 
 ## What he does now
 
