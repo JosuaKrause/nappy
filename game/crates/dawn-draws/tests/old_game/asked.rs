@@ -598,9 +598,9 @@ fn holds_her_reach(on: &Drawing, lines: &[Json]) {
             "reach" => {
                 let to = tile(&line[1]);
                 for reach in [&at_once, &kept_up] {
-                    let way = reach.way_from_home(to);
+                    let way = reach.way_from_home(to, ports::WayOnFoot::AlongARoad);
                     let ours = (
-                        reach.reaches(to),
+                        reach.reaches(to, ports::WayOnFoot::AlongARoad),
                         way.len() as i64,
                         sum(&mut way.iter().copied()),
                     );

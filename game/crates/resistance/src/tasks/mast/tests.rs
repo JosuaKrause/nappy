@@ -300,3 +300,26 @@ fn silencing_a_mast_silences_every_speaker_of_it() {
     assert_eq!(silent, [true, true, false]);
     assert!(matches!(stage.events.told[..], [(id, EventWord::Silence)] if id == speaks));
 }
+
+#[test]
+fn a_mast_reached_along_a_road_alone_is_the_task_only_where_no_other_is() {
+    let sent_to = |along_a_road: &[i32]| {
+        let mut stage = Stage::on(town());
+        stage.her.place = stage.city.tile_to_world(sidewalk(0));
+        let mark = stage.her.place;
+        a_mast(&mut stage, "mast_0", sidewalk(12));
+        a_mast(&mut stage, "mast_1", sidewalk(200));
+        for east in along_a_road {
+            let foot = sidewalk(*east);
+            let beside = SIDES.map(|side| foot + side);
+            stage.reach.along_a_road.extend(beside);
+        }
+        let mut task = Mast::default();
+        let offer = Bench::where_a_way(true)
+            .lend(&mut stage, |lent| task.place(&the_mast(), mark, lent));
+        offer.map(|offer| stage.city.world_to_tile(offer.at))
+    };
+    assert_eq!(sent_to(&[]), Some(sidewalk(12)));
+    assert_eq!(sent_to(&[12]), Some(sidewalk(200)));
+    assert_eq!(sent_to(&[12, 200]), Some(sidewalk(12)));
+}

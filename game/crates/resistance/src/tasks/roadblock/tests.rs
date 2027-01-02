@@ -94,6 +94,7 @@ impl ports::ConfirmsAWay for DrawsAsItRefuses {
     fn a_way_stands(
         &mut self,
         tile: Cell,
+        _: ports::WayOnFoot,
         _: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool {
@@ -455,4 +456,23 @@ fn a_second_roadblock_she_touches_at_its_body_is_where_the_task_is_done_instead(
     bench.lend(&mut stage, |lent| task.step(0.1, &mut offer, lent));
     assert_eq!(offer.rider, Some(other));
     assert_eq!(offer.at, there);
+}
+
+#[test]
+fn a_roadblock_reached_along_a_road_alone_gives_way_to_one_farther_off() {
+    let taken = |along_a_road: &[usize]| {
+        let mut stage = with_roadblocks(&[14, 30]);
+        let ids = stage.plans.ids().to_vec();
+        for &which in along_a_road {
+            let plan = stage.plans.plan(ids[which]);
+            let beside = facts::tiles_touching(&stage.city.map, plan);
+            stage.reach.along_a_road.extend(beside);
+        }
+        let offer = placed(&mut stage).expect("two are near");
+        ids.iter()
+            .position(|id| stage.plans.plan(*id).placed_at() == offer.at)
+    };
+    assert_eq!(taken(&[]), Some(0));
+    assert_eq!(taken(&[0]), Some(1));
+    assert_eq!(taken(&[0, 1]), Some(0));
 }

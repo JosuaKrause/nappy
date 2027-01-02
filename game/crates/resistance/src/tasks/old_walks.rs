@@ -26,6 +26,7 @@ impl ConfirmsAWay for Ways {
     fn a_way_stands(
         &mut self,
         tile: Cell,
+        _: ports::WayOnFoot,
         _: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         _: &mut AroundHer<'_>,
     ) -> bool {

@@ -10,7 +10,7 @@ fn picked(stage: &mut crate::testing::Stage, tiles: &[Cell]) -> Option<Cell> {
     stage.lend(|around, _| {
         pick_reachable(
             tiles,
-            Wanted::at_dawn(StartRule::LegalGround),
+            Wanted::at_dawn(StartRule::LegalGround, WayOnFoot::Open),
             &mut chance,
             &mut Ways::default(),
             around,
@@ -91,8 +91,8 @@ fn a_tile_with_something_on_it_is_left_however_its_way_was_confirmed_before() {
     let mut ways = Ways::default();
     let chosen = stage.lend(|around, _| {
         let mut confirms = FakeConfirms(true);
-        assert!(ways.lead_to(TILES[0], &mut |_| true, around, &mut confirms));
-        let wanted = Wanted::at_dawn(StartRule::LegalGround);
+        assert!(ways.lead_to(TILES[0], WayOnFoot::Open, &mut |_| true, around, &mut confirms));
+        let wanted = Wanted::at_dawn(StartRule::LegalGround, WayOnFoot::Open);
         pick_reachable(
             &TILES[..1],
             wanted,
@@ -112,7 +112,7 @@ fn where_every_tile_is_refused_it_is_drawn_twenty_five_times() {
     stage.reach.shut = TILES.to_vec();
     let mut chance = Random::new(3);
     let found = stage.lend(|around, _| {
-        let wanted = Wanted::at_dawn(StartRule::LegalGround);
+        let wanted = Wanted::at_dawn(StartRule::LegalGround, WayOnFoot::Open);
         let confirms = &mut FakeConfirms(true);
         pick_reachable(
             &TILES,
@@ -141,4 +141,23 @@ fn a_thing_of_a_task_is_never_put_down_on_the_foot_of_a_tree_or_a_lamp() {
     let on_it = stage.lend(|around, _| stands_in_something(around, &row, under));
     let clear = stage.lend(|around, _| stands_in_something(around, &row, her + Cell::new(9, 0)));
     assert_eq!((on_it, clear), (true, false));
+}
+
+#[test]
+fn a_tile_no_open_way_leads_to_is_drawn_only_by_who_goes_along_a_road() {
+    let mut stage = with_an_alley();
+    stage.reach.along_a_road = vec![TILES[0], TILES[2]];
+    assert_eq!(picked(&mut stage, &TILES), Some(TILES[1]));
+    assert_eq!(picked(&mut stage, &TILES[..1]), None);
+    let drawn = stage.lend(|around, _| {
+        pick_reachable(
+            &TILES[..1],
+            Wanted::at_dawn(StartRule::LegalGround, WayOnFoot::AlongARoad),
+            &mut Random::new(3),
+            &mut Ways::default(),
+            around,
+            &mut FakeConfirms(true),
+        )
+    });
+    assert_eq!(drawn, Some(TILES[0]));
 }

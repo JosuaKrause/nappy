@@ -196,6 +196,7 @@ impl World {
         let mut around = self.around();
         let found = way.a_way_stands(
             Cell::new(x, 2),
+            WayOnFoot::AlongARoad,
             &mut |_| {
                 asked += 1;
                 still
@@ -350,7 +351,7 @@ fn a_way_whose_ground_never_stops_drawing_is_given_up_after_so_many_passes() {
     let found = {
         let mut around = world.around();
         around.draw = &mut endless;
-        way.a_way_stands(Cell::new(62, 2), &mut |_| true, &mut around)
+        way.a_way_stands(Cell::new(62, 2), WayOnFoot::AlongARoad, &mut |_| true, &mut around)
     };
     assert!(!found);
     assert_eq!(endless.0 % super::PASSES, 0);
@@ -379,4 +380,18 @@ fn a_place_stands_unasked_only_well_short_of_the_nearest_undrawn_unit() {
         .expect("some are short of it");
     assert_eq!(asked(last), 0, "inside the certain ground");
     assert_eq!(asked(last + 1), 1, "past it a way from home is asked");
+}
+
+/// From where she stands she may reach by an open way what she reached along a road herself: one has to lead there from home.
+#[test]
+fn an_open_way_of_hers_is_one_only_where_one_leads_there_from_home() {
+    let mut world = World::new();
+    world.reach.along_a_road = vec![Cell::new(60, 2)];
+    let mut way = WayConfirmation::default();
+    let mut stands = |by| {
+        let mut around = world.around();
+        way.a_way_stands(Cell::new(60, 2), by, &mut |_| true, &mut around)
+    };
+    assert!(stands(WayOnFoot::AlongARoad));
+    assert!(!stands(WayOnFoot::Open));
 }

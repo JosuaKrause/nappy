@@ -431,6 +431,7 @@ impl ConfirmsAWay for AskedFrom {
     fn a_way_stands(
         &mut self,
         _: Cell,
+        _: ports::WayOnFoot,
         _: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool {

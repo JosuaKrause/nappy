@@ -62,3 +62,27 @@ fn beside_any_place_of_the_beat_he_paces_is_beside_him_for_the_arrow() {
         assert_eq!(place.beat, if paces { event.ways } else { Vec::new() });
     }
 }
+
+#[test]
+fn the_arrow_chooses_among_those_an_open_way_leads_to_and_among_all_where_none_has_one() {
+    let mut stage = Stage::on(town());
+    let her = stage.her.place;
+    let men = [300.0, 900.0].map(|east| a_man(&mut stage, her + Vec2::new(east, 0.0)));
+    let pointed_at = |stage: &mut Stage| {
+        let alike = LookAlikes::of(&the_note(), men[0]);
+        let places = Bench::where_a_way(true).lend(stage, |lent| alike.places(lent));
+        let targets: Vec<Target> = places.iter().map(|place| place.target).collect();
+        targets
+    };
+    let both = men.map(Target::Event);
+    assert_eq!(pointed_at(&mut stage), both);
+    let round = |stage: &Stage, east: f64| {
+        let at = her + Vec2::new(east, 0.0);
+        goal_of(&stage.city, 0, at, 200.0, &[]).1
+    };
+    stage.reach.along_a_road = round(&stage, 300.0);
+    assert_eq!(pointed_at(&mut stage), [both[1]]);
+    let other = round(&stage, 900.0);
+    stage.reach.along_a_road.extend(other);
+    assert_eq!(pointed_at(&mut stage), both);
+}

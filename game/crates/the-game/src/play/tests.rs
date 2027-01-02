@@ -14,6 +14,7 @@ mod day_three;
 pub(crate) mod escape;
 mod mornings;
 mod no_pop_in;
+mod open_ways;
 mod roadblocks;
 mod shut_sidewalks;
 mod staged;

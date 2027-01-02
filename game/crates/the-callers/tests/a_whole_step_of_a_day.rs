@@ -153,7 +153,7 @@ impl Resistance {
         if let Some((_, at, _)) = self.contact {
             let city = around.on.ground.city();
             let tile = city.map(|city| city.world_to_tile(at));
-            if !tile.is_some_and(|tile| confirms.a_way_stands(tile, &mut |_| true, around)) {
+            if !tile.is_some_and(|tile| confirms.a_way_stands(tile, WayOnFoot::AlongARoad, &mut |_| true, around)) {
                 self.contact = None;
             }
         }

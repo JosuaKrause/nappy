@@ -121,7 +121,7 @@ fn sent_before_the_door(refused: &[(StartRule, i32)]) -> (Option<i32>, Vec<Vec<S
         .collect();
     stage.siting = Some(siting);
     let mut bench = crate::tasks::lending::Bench::where_a_way(true);
-    let ground = bench.lend(&mut stage, |lent| sidewalk_before(door, lent));
+    let ground = bench.lend(&mut stage, |lent| sidewalk_before(door, WayOnFoot::Open, lent));
     let asked = stage.siting.as_ref().expect("set").asked.borrow();
     let rules = asked.iter().map(|(rules, _, _)| rules.clone()).collect();
     (ground.map(|tile| tile.x - below.x), rules)
@@ -167,4 +167,47 @@ fn a_door_with_no_ground_within_reach_gives_way_to_the_facade_behind_the_shell()
             .any(|line| line.contains("has no ground within reach today")),
         "{said:?}"
     );
+}
+
+/// A run whose fire left a shell where she stands, with a front three tiles on that could burn for the task, and the
+/// ground before the shell's door and before that front.
+fn with_a_shell_and_a_front() -> (Stage, [Vec<Cell>; 2]) {
+    let mut stage = Stage::on(town());
+    stage.run.start_run(7);
+    stage.offered_to = Some("burning_building");
+    let her = stage.city.world_to_tile(stage.her.place);
+    let front = her + Cell::new(6, 0);
+    stage.dawn.offers.push((front, 1.0));
+    stage.run.add_scar("burnt_shell", stage.her.place);
+    let before = |tile: Cell| [-1, 0, 1].map(|across| tile + Cell::new(across, 0)).to_vec();
+    (stage, [before(her), before(front)])
+}
+
+#[test]
+fn a_shell_no_open_way_leads_to_gives_way_to_a_front_near_the_mark() {
+    let burned_at = |stage: &mut Stage| {
+        let offer = place(stage);
+        let scars = stage.run.attempt_spend().scar_positions("burnt_shell");
+        (offer.map(|offer| offer.ground), scars.len())
+    };
+    let (mut stage, [shell, _]) = with_a_shell_and_a_front();
+    assert_eq!(burned_at(&mut stage), (Some(shell[1]), 1));
+    let (mut stage, [shell, front]) = with_a_shell_and_a_front();
+    stage.reach.along_a_road = shell;
+    assert_eq!(burned_at(&mut stage), (Some(front[1]), 2));
+    assert_eq!(stage.fronts_do, [FrontOrder::ShowTheBurnt]);
+    // Neither has one: the run's own, along the road.
+    let (mut stage, [shell, front]) = with_a_shell_and_a_front();
+    stage.reach.along_a_road = [shell.clone(), front].concat();
+    assert_eq!(burned_at(&mut stage), (Some(shell[1]), 1));
+    assert!(stage.fronts_do.is_empty());
+}
+
+/// She is sent to no door that nothing leads to, and nothing is brought for it.
+#[test]
+fn where_no_way_leads_to_a_burnt_house_there_is_no_task() {
+    let (mut stage, grounds) = with_a_shell_and_a_front();
+    stage.reach.shut = grounds.concat();
+    assert!(place(&mut stage).is_none());
+    assert!(stage.events.ids().is_empty());
 }

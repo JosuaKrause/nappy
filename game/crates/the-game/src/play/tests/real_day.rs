@@ -6,7 +6,7 @@ use super::{STEP, plays};
 use crate::tried::table;
 use crate::{City, Made, Opens, Play, Plays, STEPS_BEFORE_THE_FIRST_DAY, run_of};
 use base::{Rect, Vec2};
-use facts::EventPlan;
+use facts::{EventPlan, RunState};
 use ports::HerKeys;
 use rows::EventDef;
 use std::rc::Rc;
@@ -23,11 +23,16 @@ thread_local! {
 
 /// The day `query` asks of the run of `run_seed`, in the city of `city_seed`.
 pub(super) fn play(city_seed: i64, run_seed: i64, query: &str) -> Play {
+    let run = run_of(run_seed, &crate::words::run_config(query));
+    play_the_run(city_seed, run, query)
+}
+
+/// The day `query` asks of `run`, as it stands, in the city of `city_seed`.
+pub(super) fn play_the_run(city_seed: i64, run: RunState, query: &str) -> Play {
     let made = MADE.with(Rc::clone);
     let config = crate::words::run_config(query);
     let mut trace = base::RunTrace::new();
     let city = City::of_a_seed(city_seed, &config, &made, &mut trace).expect("a city");
-    let run = run_of(run_seed, &config);
     let plays = Plays {
         opens: Opens::OnHerWalk,
         steps_before: STEPS_BEFORE_THE_FIRST_DAY,

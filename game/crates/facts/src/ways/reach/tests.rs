@@ -337,3 +337,61 @@ fn a_grid_of_the_ground_is_kept_until_the_ground_is_written() {
         assert_eq!(built.node_at(street) >= 0, is_ground);
     }
 }
+
+/// One street across the screen and the two junctions at its ends, with nothing else to walk on.
+fn one_street() -> (CityDraft, Segment) {
+    let lattice = game_lattice();
+    let everywhere = streets(&lattice);
+    let mut draft = crate::map::today::drawn::houses(&lattice);
+    let (first, last) = (
+        lattice.box_rect(Cell::new(3, 3)),
+        lattice.box_rect(Cell::new(4, 3)),
+    );
+    for tile in first.merge(last).cells() {
+        draft.set_tile(tile, everywhere.so_far().tile_at(tile));
+    }
+    let between = Cell::new(first.end().x, first.position.y);
+    let street = draft
+        .so_far()
+        .map
+        .street_network()
+        .segment_containing(between)
+        .expect("a street")
+        .clone();
+    (draft, street)
+}
+
+/// **With the roads crossed alone, a thing on each sidewalk shuts a street**, wherever along it the two stand and where the
+/// second stands a tile further on; the road past them is a way on the other grid. Two with room to cross between them
+/// shut nothing.
+#[test]
+fn a_road_that_is_crossed_and_not_walked_along_leads_past_no_two_things() {
+    let (draft, street) = one_street();
+    let now = draft.so_far();
+    let (roads_too, crossed_alone) = (now.lattice_grid(), now.open_ways_grid());
+    let tiles = street.tile_rect();
+    let from = tiles.position + Cell::LEFT;
+    let to = Cell::new(tiles.end().x, tiles.position.y);
+    let middle = tiles.position.y + tiles.size.y / 2;
+    let on_the_sidewalk = |x: i32, is_upper: bool| {
+        let tiles = (tiles.position.y..tiles.end().y).map(move |y| Cell::new(x, y));
+        tiles.filter(move |tile| {
+            now.tile_at(*tile) == TileType::Sidewalk && (tile.y < middle) == is_upper
+        })
+    };
+    let passes = |grid: &ReachabilityGrid, upper: i32, lower: Option<i32>| {
+        let mut shut: CellSet = on_the_sidewalk(upper, true).collect();
+        for tile in lower.into_iter().flat_map(|x| on_the_sidewalk(x, false)) {
+            shut.insert(tile);
+        }
+        grid.reaches(to, &grid.flood(&[from], &shut))
+    };
+    for x in tiles.position.x..tiles.end().x - 2 {
+        assert!(passes(&crossed_alone, x, None), "over and back at {x}");
+        for lower in [x, x + 1] {
+            assert!(passes(&roads_too, x, Some(lower)));
+            assert!(!passes(&crossed_alone, x, Some(lower)), "{x} {lower}");
+        }
+        assert!(passes(&crossed_alone, x, Some(x + 2)), "between them at {x}");
+    }
+}
