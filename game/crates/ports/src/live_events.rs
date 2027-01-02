@@ -442,7 +442,7 @@ pub enum EventWord {
     /// One of its men is out, as this event. The manager tells that one in turn whose man he is
     /// ([`EventWord::GotOutOf`]).
     LetOut(EventId),
-    /// This event is a man who got out of that vehicle, which stands `at`, and the one he walks back to
+    /// This event is a man who got out of that vehicle or hut, which stands `at`, and the one he walks back to
     /// (`EventInstance.walk_back_to()`). He turns away from it, unless he stands on it, and in the same breath to the one
     /// he is after where there is one ([`crate::Begin::ComingOutOf`]). Nothing for one that is no man on foot.
     GotOutOf {
@@ -475,7 +475,8 @@ pub enum EventWord {
     StartTheChat,
     GiveUpTheChase,
     RaiseTheGuardsHand(bool),
-    LetAGuardOut,
+    /// A guard goes through this hut's door, out or in: it opens for him and shuts by itself.
+    OpenTheDoor,
     /// A scene recipe takes it into its hand: from here on it steps only as it is walked on by so many seconds.
     HoldByHand,
     WalkOnByHand(f64),

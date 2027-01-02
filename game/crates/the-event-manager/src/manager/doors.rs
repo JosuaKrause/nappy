@@ -318,10 +318,17 @@ impl Doors {
         if !self.is_guard_after_her(living) {
             let her = around.her.clone();
             let mut on = around.on();
-            living.tell(&mut on, Some(&her), crossing.hut, EventWord::LetAGuardOut);
+            living.tell(&mut on, Some(&her), crossing.hut, EventWord::OpenTheDoor);
             let facing = facts::unplanned_heading(&*on.ground, &self.guard, steps_out_at);
             let guard = Spawn::at(&self.guard, steps_out_at, facing);
-            self.guard_after_her = Some(living.spawn(&mut on, &guard));
+            let guard = living.spawn(&mut on, &guard);
+            // His way back once he has given up: the way he came, in at the door he came out by.
+            let out_of_the_hut = EventWord::GotOutOf {
+                vehicle: crossing.hut,
+                at: steps_out_at,
+            };
+            living.tell(&mut on, Some(&her), guard, out_of_the_hut);
+            self.guard_after_her = Some(guard);
         }
         tell_crossed(through, around.told);
         for held in &self.held {

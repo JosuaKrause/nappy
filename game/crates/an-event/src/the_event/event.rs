@@ -685,7 +685,7 @@ impl Event {
                 }
             }
             EventWord::RaiseTheGuardsHand(is_up) => event.core_mut().warns_with_his_hand = *is_up,
-            EventWord::LetAGuardOut => {
+            EventWord::OpenTheDoor => {
                 event.core_mut().door_opened_at = event.core().clock;
             }
             // The manager steps no event it holds by hand, so there is nothing to keep here.
