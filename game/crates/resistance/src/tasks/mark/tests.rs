@@ -42,9 +42,9 @@ fn a_mark_whose_guard_she_sees_stays_however_far_off_it_is() {
     let mut robber = EventNow::standing(&row, his);
     robber.is.waiting = true;
     let id = stage.events.stand(robber);
-    // Her by the far alley, and nothing in any picture but what is set below.
-    stage.her.place =
-        facts::WorldMap::tile_to_world(&stage.city, *marks.tiles().last().expect("marks"));
+    // Her below the far alley, and nothing in any picture but what is set below.
+    let by = facts::WorldMap::tile_to_world(&stage.city, *marks.tiles().last().expect("marks"));
+    stage.her.place = by + Vec2::new(0.0, 250.0);
     let mut siting = Siting::that_allows(StartRule::LegalGround);
     siting.by_the_view = true;
     stage.siting = Some(siting);

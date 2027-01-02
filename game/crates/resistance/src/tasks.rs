@@ -206,7 +206,7 @@ pub struct ResistanceTasks {
     /// The day's task from the step its mark is read in.
     task: Option<Box<dyn Task>>,
     day: i64,
-    /// The day's own stream, none before a day has begun. The guard of a mark that moves is drawn from it too.
+    /// The day's own stream, none before a day has begun.
     chance: Option<Random>,
     today: Today,
     /// Where the mark she read stands, with her line under it, until the day ends.
@@ -336,7 +336,7 @@ impl ResistanceTasks {
             && self.day >= FIRST_GUARDED_DAY
         {
             let clear = guard::ClearOf::TheDoor;
-            self.guard = guard::set_over_the_mark(marks, offer.at, clear, chance, around);
+            self.guard = guard::set_over_the_mark(marks, offer.at, clear, around);
         }
         if step.is_pickup {
             keep_ways_ahead(&step, around);
@@ -472,10 +472,7 @@ impl ResistanceTasks {
                 .events
                 .tell(&mut around.on, her, robber, EventWord::TakeAway);
         }
-        if let Some(chance) = &mut self.chance {
-            let clear = guard::ClearOf::Her;
-            self.guard = guard::set_over_the_mark(marks, new_place, clear, chance, around);
-        }
+        self.guard = guard::set_over_the_mark(marks, new_place, guard::ClearOf::Her, around);
     }
 
     /// Whether she touches the day's place in this step, from her place of now. The place goes with what it rides on.

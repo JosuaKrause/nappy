@@ -2,7 +2,7 @@
 //! view and near her for a while is seen, and stays. One she has not seen moves to the alley she has come near, so that
 //! it is found wherever she walks, and never in front of her.
 
-use super::{REACH, guard};
+use super::guard;
 use base::{Cell, Rect, Vec2};
 use facts::{ChalkMarks, EventId, Mover, WorldMap};
 use ports::{AroundHer, EventPhase, Sight, StartAsk, StartRule};
@@ -95,7 +95,7 @@ fn nearest_alley(marks: &ChalkMarks, her: Vec2, around: &AroundHer<'_>) -> Optio
         if !is_open(around, &StartRule::CONTACT_GROUND, place) || !around.reach.reaches(tile) {
             continue;
         }
-        let guard_at = guard::spot(city, marks, place, &robber, REACH);
+        let guard_at = guard::spot(city, marks, place, &robber);
         if !is_unseen(around, MARK_BOX, place)
             || !is_unseen(around, guard::BOX, guard_at)
             || guard_at.distance_to(her) <= notice

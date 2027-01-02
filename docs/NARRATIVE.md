@@ -239,27 +239,29 @@ touch".)*
   asked whether a mark may sit in the middle of its alley: "Mouth only"; 2026-10-10,
   [azure-puffin](playtests/2026-10-10-azure-puffin.md), inbox #664: "let's move the chalk mark one
   tile into the alley so I actually have to enter the alley to activate it".)*
-- **Every mark is guarded**, from the day the first one can appear. Its own robber stands about
-  two-thirds of the way through the mark's own alley, counted from the mark's end and one tile
-  further for the tile the mark stands in, so he is as far from it as ever: inside
-  the alley rather than at its edge, where he would be easier to see and to avoid. Where the alley
-  is long enough for that spot to be 261px or more from the mark (his 225px trigger range and the
-  36px touch reach), walking in from the mark's own end, reading it and walking back out never
-  wakes him; in a shorter alley, which every alley one block long is, he still stands two-thirds
-  in, and reading the mark may wake him. He never stands within 62px of the mark (his catch and the
-  touch reach), so reading it never lands her inside his catch. *(2026-10-03, minty-hedgehog,
+- **Every mark is guarded**, from the day the first one can appear, **and its robber stands near enough to come**. In
+  an alley that leads through he is wanted two-thirds of the way along, counted from the mark's end and one tile further
+  for the tile the mark stands in: inside the alley rather than at its edge, where he would be easier to see and to
+  avoid. But he stands **no further than 155px from the mark**, which is where two-thirds of an alley of eight tiles put
+  him: an alley is ten or twelve tiles long, so that is between half and two-thirds of the way along, with 117px or more of
+  alley behind him. Whoever walks on to the mark wakes him, his warning in her picture: she gets away at a walk where
+  she goes back at once, and has to run where she stands about. He never stands within 62px of the mark (his catch and
+  the 36px touch reach), so reading it never lands her inside his catch. *(2027-01-02,
+  [coral-gecko](playtests/2027-01-02-coral-gecko.md), inbox #3127: "The new city layout puts the robber too far from the
+  chalk mark. So the robber doesn't actually get triggered"; 2026-10-18, inbox #761 in
+  [minty-lemur](playtests/2026-10-18-minty-lemur.md), of a mark that nearly always wakes him: "It's fine. If there is
+  enough heads-up the player can still properly get the chalk mark"; 2026-10-03, minty-hedgehog,
   statement 3: "the robber should be 2/3rds through the alley not pressed against the edge of it" ·
   "the main reason for this is so the robber is not at the edge of the alley which makes him easier
-  visible and easier to avoid"; asked where he stands in an alley too short for both, inbox #471 in [quiet-yak](playtests/2026-10-03-quiet-yak.md):
-  "Two-thirds wins".)* A mark in the short passage into a
-  courtyard has no other end to the alley, so its robber stands at the courtyard's inner end, as far
-  from the mark as the courtyard allows and never within his catch of it: he may wake as she reads
-  it, and she lures him out. *(2026-09-27: "robber at inner end of the courtyard is fine. I
+  visible and easier to avoid".)* **The 155px are a pick, open to the player.**
+  A mark in the short passage into a courtyard has no other end to the alley, so its robber stands in the courtyard, on
+  the line from the mark to its inner end and no further from the mark than that either, never within his catch of it:
+  she lures him out. Where the inner end is nearer, he stands there. *(2026-09-27: "robber at inner end of the courtyard is fine. I
   encountered it in game and it worked well for me. you just have to lure the robber out
   first.")* That robber is the one thing standing on calm ground she has not used this act, which
   the day's events otherwise leave alone (`unused_ground()`): the courtyard
   behind a guarded passage mark is no place to settle the baby that day until she has lured him
-  out. The player approved exactly this spot (2026-09-27, crisp-moose, statement 3). The roadblock,
+  out. The player approved him on that ground (2026-09-27, crisp-moose, statement 3). The roadblock,
   the one task guarded where it waits, keeps a robber somewhere between 62px and 261px of it
   instead, measured from the ground it is touched from — touched from any side of its band, so he
   stands that far beyond the band's own reach: inside that band touching it is death, always;
