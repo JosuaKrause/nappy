@@ -1,6 +1,6 @@
 # He runs after a second
 
-**First:** is the radius all that keeps him from running? Of those who read the mark and go back, each whom he does not charge is asked why: out of his radius, his line to her not clear, his warning out of her picture, something else.
+**First:** is the radius all that keeps him from running? Of those who read the mark and go back, each whom he does not notice, and each whom he notices and does not charge, is asked why: out of his radius, his line to her not clear, his warning out of her picture, something else.
 
 **What is built:** for the alley robber, the warning lasts 1 second and is not stopped by distance; it stops only where he is out of her picture, and then he waits again. At its end he charges, along a clear line as today. It is data of his row, not a branch on who he is; the other chargers' rows stay as they are.
 

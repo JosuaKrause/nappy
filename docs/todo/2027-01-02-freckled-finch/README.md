@@ -12,7 +12,9 @@ priority: now
 
 **Read as** (the filer's reading): the new words are for the alley robber alone, the mark's guard and the day's own; the dog and the roadblock's guard keep the radius.
 
-**Why he does not run, as far as it is known** (the filer's reading, for the item to settle): since he stands at 155 px from the mark he notices everybody who reads it, and of those who go straight back he charges 23% in alleys that run up the screen and 56% in those across it (the record woolly-pelican). The others are out of his radius before his 1.75 seconds have run. Whether that is all the player met is not shown.
+**Why he does not run, as far as it is known** (from the count of woolly-pelican, since he stands at 155 px from the mark; what of it the player met is for the item to settle):
+- **He does not notice her.** Who walks on to the mark is always noticed. Who turns as soon as it is read, 36 px short of it, is noticed in half the alleys that run up the screen, since his warning has to be in her picture and it reaches less far there; in those across it, always.
+- **He notices her and does not charge.** Of those who go straight back he charges 23% in alleys up the screen and 56% in those across it. By the rule, whoever is out of his radius before his 1.75 seconds have run is let go; how many of the others that is was not counted.
 
 **What has to hold beside it:** "If there is enough heads-up the player can still properly get the chalk mark" (inbox #761 in minty-lemur).
 
