@@ -611,11 +611,7 @@ fn no_garbage_gives_way_to_what_only_passes_through() {
     let plans = FakePlans::default();
     let laid = dressing.laid().to_vec();
     let mut lay = |row: &Rc<EventDef>, at: Vec2| {
-        let mut plan = EventPlan::as_it_stands(row, at, Vec2::RIGHT);
-        if row.moves() {
-            let past = [at - Vec2::new(60.0, 60.0), at + Vec2::new(60.0, 60.0)];
-            plan = EventPlan::new(row, at, &past);
-        }
+        let plan = EventPlan::as_it_stands(row, at, Vec2::RIGHT);
         dressing.make_way_for(WhatComesToStand::WithNoPlan(&plan), &plans, &mut today);
         dressing.laid().to_vec()
     };
@@ -635,6 +631,22 @@ fn no_garbage_gives_way_to_what_only_passes_through() {
         .find(|(name, _)| name.contains("sack"))
         .expect("a sack");
     assert!(lay(&waits, at) != laid, "he stands there");
+
+    // A walk of the day's plan is drawn where she is not, and goes over no large heap.
+    let (_, at) = *laid
+        .iter()
+        .find(|(name, _)| name.contains("heap_large"))
+        .expect("a large heap");
+    let walk = [at - Vec2::new(60.0, 0.0), at + Vec2::new(60.0, 0.0)];
+    let mut plans = FakePlans::default();
+    let walks = plans.add(EventPlan::new(&row("dog_walker"), walk[0], &walk));
+    dressing.make_way_for(WhatComesToStand::Plan(walks), &plans, &mut today);
+    assert!(
+        !dressing
+            .laid()
+            .iter()
+            .any(|(name, there)| name.contains("heap_large") && *there == at)
+    );
 }
 
 /// What `dressing` puts on the list of what is solid near her.

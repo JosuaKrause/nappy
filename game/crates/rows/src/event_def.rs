@@ -1958,7 +1958,7 @@ impl EventDef {
     }
 
     /// **Whether it only passes wherever it is put down**, and never stands there: it comes after her at once, or goes
-    /// its way once and is off. Nothing on the ground gives way to such a one (`Dressing::make_way_for()`).
+    /// its way once and is off. No garbage gives way to such a one as it is sent at her (`Dressing::make_way_for()`).
     pub fn only_passes_through(&self) -> bool {
         let goes_its_way_once =
             self.moves() && !self.paces_a_beat() && !self.parks_where_it_arrives();
