@@ -124,6 +124,29 @@ fn the_fire_stands_below_the_first_floors_landing_and_shuts_the_left_stairs_ther
     );
 }
 
+/// Its upper edge lies a pixel over the top of the fire's body, so the fire is never met before it, and it reaches into the
+/// side of the flight above, so no line on the stairs comes down beside it. It ends where the burning steps begin.
+#[test]
+fn the_ground_before_the_fire_lies_over_its_body_and_reaches_the_side_of_the_stairs() {
+    let inside = inside();
+    let ground = before_the_fire(&inside.here).expect("it burns");
+    let fire = inside.one(inside.rows.building_fire().id());
+    let top = fire.placed_at().y() - fire.row().obstructs_within();
+    assert_eq!(ground.position.y(), top - 1.0);
+    let steps = burning_steps(&inside.here).expect("they burn");
+    assert_eq!(ground.end(), Vec2::new(steps.end().x(), steps.position.y()));
+    let mut walls = ports::SolidNearHer::new();
+    let corner = Rect::at(ground.position, Vec2::ZERO).grow(0.5);
+    ports::SolidThings::solid_within(&inside.here, corner, &mut walls);
+    let is_in_the_side = walls.iter().any(|wall| match &wall.shape {
+        ports::SolidShape::Outline(points) => {
+            base::polygons::is_inside(ground.position - wall.at, points)
+        }
+        _ => false,
+    });
+    assert!(is_in_the_side, "{:?}", ground.position);
+}
+
 #[test]
 fn the_steps_below_the_fire_burn_from_its_tile_down_and_to_the_left() {
     let inside = inside();

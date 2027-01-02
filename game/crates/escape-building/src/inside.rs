@@ -29,6 +29,13 @@ const PURSUER_STARTS_DOWN: f64 = 50.0;
 const BURNS_DOWN: f64 = 110.0;
 const BURNS_ASIDE: f64 = 4.0 * tuning::TILE_SIZE as f64;
 
+/// How far up from the fire's middle the edge lies that leads her past it, in px: one more than its body reaches, so that
+/// she has the edge alone against her, and never the edge and the round of the fire at once.
+const EDGE_ABOVE: f64 = 31.0;
+/// How far to the left of the fire's tile that edge goes, in px: into the side of the flight, so that no line on the
+/// stairs comes down below it.
+const EDGE_ASIDE: f64 = 2.0 * tuning::TILE_SIZE as f64;
+
 /// How long after she is off the masked man's stairs an explosion that fell due on them comes, in seconds.
 const EXPLOSION_AFTER_THE_STAIRS: f64 = 1.0;
 
@@ -46,11 +53,28 @@ pub(crate) fn plans(rows: &EventCatalogue, building: &Building) -> Vec<EventPlan
 }
 
 /// The tile the fire stands on: one further in than the first floor's landing of the left stairs, so that it closes the
-/// flight down and neither door. A walk that takes the way past it keeps off this tile.
+/// flight down and neither door. A walk that takes the way past it keeps off this tile. The flight from above leads onto it
+/// as well as onto the landing, which is what [`before_the_fire`] is for.
 fn fire_tile(building: &Building) -> Option<Cell> {
     let landing = building.plan.place("stairwell_left:landing_first")?;
     let tile = landing + Cell::DOWN;
     building.is_walkable(tile).then_some(tile)
+}
+
+/// **The ground before the fire, whose level upper edge leads her past it**, and which stops her alone. On a flight she
+/// keeps the line she came onto it by, and the lower ones run straight into the fire: against its round body she would
+/// stand there, with no key but the one back up. Along this edge she goes on to the landing from every line, and ends below
+/// the door, no nearer the fire than who comes down the middle.
+pub(crate) fn before_the_fire(building: &Building) -> Option<Rect> {
+    let tile = fire_tile(building)?;
+    let fire = building.tile_rect_to_world(CellRect::at(tile, Cell::ONE));
+    let edge = building.tile_to_world(tile).y() - EDGE_ABOVE;
+    Some(Rect::new(
+        fire.position.x() - EDGE_ASIDE,
+        edge,
+        fire.size.x() + EDGE_ASIDE,
+        fire.end().y() - edge,
+    ))
 }
 
 /// **The steps below the fire, which stop her alone**: who comes up from the lobby is held below the lowest flame and sees

@@ -53,12 +53,14 @@ fn a_tile_beside_a_flight_is_walled_along_the_slope() {
 }
 
 #[test]
-fn the_steps_below_the_fire_stop_whoever_comes_near_and_nobody_else() {
+fn the_ground_before_the_fire_and_the_steps_below_it_stop_whoever_comes_near_and_nobody_else() {
     let here = building();
-    let (steps, solid) = here.burning_steps.clone().expect("they burn");
-    let there = steps.center();
-    assert!(near(&here, there, 4.0).contains(&solid));
-    assert!(!near(&here, there + Vec2::new(0.0, 500.0), 4.0).contains(&solid));
+    assert_eq!(here.burning.len(), 2);
+    for (ground, solid) in &here.burning {
+        let there = ground.center();
+        assert!(near(&here, there, 4.0).contains(solid));
+        assert!(!near(&here, there + Vec2::new(0.0, 500.0), 4.0).contains(solid));
+    }
 }
 
 #[test]

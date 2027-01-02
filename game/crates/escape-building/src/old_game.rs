@@ -119,6 +119,10 @@ fn its_walls_and_what_stops_a_line_are_the_old_games() {
     let mut walls = Vec::new();
     here.solid_within(everywhere, &mut walls);
     let steps = walls.pop().expect("the burning steps come last");
+    // The edge that leads her past the fire, which the old game has not: there the lower lines on the stairs end at it.
+    let before = walls.pop().expect("the ground before the fire");
+    let ground = inside::before_the_fire(&here).expect("the fire has a tile");
+    assert_eq!(before.at, ground.center());
     let ours: Vec<String> = walls
         .iter()
         .map(|wall| {

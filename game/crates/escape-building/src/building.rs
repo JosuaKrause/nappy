@@ -36,8 +36,8 @@ pub struct Building {
     wedges: OrderedMap<Cell, i64>,
     /// Its walls, a tile each, row by row, those of the empty ground between two parts too.
     walls: OrderedMap<Cell, Solid>,
-    /// The steps below the fire, which are ground and stop her alone.
-    burning_steps: Option<(Rect, Solid)>,
+    /// What is ground beside the fire and stops her alone: before it, and the steps below it.
+    burning: Vec<(Rect, Solid)>,
     blocked: BlockedLayer,
     fixtures: CityFixtures,
     grid: TileGrid,
@@ -85,16 +85,23 @@ impl Building {
             cut,
             wedges,
             walls,
-            burning_steps: None,
+            burning: Vec::new(),
             blocked: BlockedLayer::default(),
             fixtures: CityFixtures::none(),
             grid,
             ground_rule,
         };
-        building.burning_steps = inside::burning_steps(&building).map(|steps| {
-            let shape = SolidShape::Rectangle(steps.size * 0.5);
-            (steps, wall(steps.center(), shape))
-        });
+        building.burning = [
+            inside::before_the_fire(&building),
+            inside::burning_steps(&building),
+        ]
+        .into_iter()
+        .flatten()
+        .map(|ground| {
+            let shape = SolidShape::Rectangle(ground.size * 0.5);
+            (ground, wall(ground.center(), shape))
+        })
+        .collect();
         building
     }
 
@@ -285,11 +292,12 @@ impl SolidThings for Building {
                 .filter_map(|tile| self.walls.get(&tile))
                 .cloned(),
         );
-        if let Some((steps, solid)) = &self.burning_steps
-            && steps.touches(within)
-        {
-            out.push(solid.clone());
-        }
+        let burning = self.burning.iter();
+        out.extend(
+            burning
+                .filter(|(ground, _)| ground.touches(within))
+                .map(|(_, solid)| solid.clone()),
+        );
     }
 }
 

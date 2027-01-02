@@ -2186,6 +2186,15 @@ to the one below, then across that hallway to the other stairwell and down it to
 fire means stepping through the nearest corridor door and walking to the other end of that hallway, which is why
 the two stair doors are at opposite ends; the right shaft it leads to is where the masked man is.
 
+**Every line on those stairs leads past the fire** *(inbox #3142, the player: "All parts of the stairs should go
+past the fire since you can't change the position on the stairs once you're on them")*. The flight from above comes
+down onto the fire's tile as well as onto the landing beside it, and on a flight she keeps the line she came onto it
+by, so the ground before the fire has a level upper edge (`before_the_fire()`,
+`game/crates/escape-building/src/inside.rs`), one pixel above the fire's own body (31px over its middle) and
+carried into the side of the flight. Whoever comes down on a low line meets that edge on the last steps, goes on
+along it to the landing with the same key held, and stands below the door, 45px from the fire's middle: as near as
+the fire lets anybody come there, and at the fire's ordinary cost. It stops her alone, as the burning steps do.
+
 **She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to the
 door")*. She comes out on the landing in the middle of the right stairs and a masked man runs down them from the
 top floor after her, past her door and on to the lobby's landing. **That door puts her down on the landing, 58px

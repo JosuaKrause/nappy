@@ -1,5 +1,6 @@
 //! She walks the escape's building with her own step and her real slide: every flight at its slope, a stick held down a
-//! landing, the steps below the fire, the walls, and the whole way out through the doors.
+//! landing, every line past the fire, the steps below it, the walls, and the whole way out through the doors, from every
+//! place she can stand in.
 //!
 //! It stands in the root and not in `escape-building`, since it takes her step (`her`), her slide (`slide`) and the
 //! building at once.
@@ -13,8 +14,8 @@ use facts::WorldMap;
 use her::{Her, HerMakeup, press_for};
 use paint::{DrawList, FakePictures, Look, PictureNow, Pictures, Shape};
 use ports::{
-    EventNow, EventSeen, HerFigure, HerKeys, HerOrder, PlansTheEscape, Slid, Slide, SolidNearHer,
-    SolidShape, SolidThings, TakesOrders, Told,
+    EventNow, EventSeen, HerFigure, HerKeys, HerOrder, PlansTheEscape, Slid, Slide, Solid,
+    SolidNearHer, SolidOf, SolidShape, SolidThings, TakesOrders, Told,
 };
 use rows::EventCatalogue;
 use rows::city_kit::drawn_art;
@@ -54,6 +55,8 @@ struct Walker {
     her: Her,
     slide: Touching,
     solid: SolidNearHer,
+    /// The fire's own body, which is an event's and no wall of the building.
+    fire: Option<Solid>,
 }
 
 impl Walker {
@@ -72,7 +75,14 @@ impl Walker {
             her,
             slide: Touching::default(),
             solid: SolidNearHer::new(),
+            fire: None,
         }
+    }
+    /// The same with the fire burning on the left stairs.
+    fn beside(fire: &Solid, place: Vec2) -> Self {
+        let mut walker = Self::at(place);
+        walker.fire = Some(fire.clone());
+        walker
     }
     fn place(&self) -> Vec2 {
         self.her.now().place
@@ -81,6 +91,7 @@ impl Walker {
         self.solid.clear();
         let near = Rect::at(self.place(), Vec2::ZERO).grow(REACH);
         building.solid_within(near, &mut self.solid);
+        self.solid.extend(self.fire.clone());
         let keys = HerKeys { way, runs };
         self.her
             .step(STEP, &keys, building, &self.slide, &self.solid);
@@ -105,7 +116,8 @@ fn middle(building: &Building, side: &str, x: i32, y: i32) -> Vec2 {
 }
 
 /// Each flight, held down one sideways key from a landing to the next: she goes at 45 degrees and reaches it, and one who
-/// begins level with the flight's end tread never touches its sides.
+/// begins level with the flight's end tread never touches its sides. On the burning stairs that holds down to the ground
+/// before the fire, along which she goes on level.
 #[test]
 fn she_walks_every_flight_at_its_slope() {
     let here = building();
@@ -119,6 +131,7 @@ fn she_walks_every_flight_at_its_slope() {
         (8, 11, 1, -1.0, true),
         (1, 16, 8, 1.0, false),
     ];
+    let edge = burning_before(the_fire(&here)).position.y() - tuning::PLAYER_BODY_RADIUS;
     let mut asked = 0;
     for side in ["left", "right"] {
         let origin = corner(&here, side);
@@ -137,7 +150,8 @@ fn she_walks_every_flight_at_its_slope() {
                 let touched = walker.slide.0.get();
                 walker.step(&here, Vec2::new(way, 0.0), false);
                 let now = walker.place();
-                if !second_row && here.slope_dir_at(before) != 0 {
+                let is_led_past_the_fire = side == "left" && now.y() > edge - 1.0;
+                if !second_row && !is_led_past_the_fire && here.slope_dir_at(before) != 0 {
                     assert_eq!(walker.slide.0.get(), touched, "{label}: touched at {now:?}");
                 }
                 if column_at(now) == column && here.slope_dir_at(now) == 0 {
@@ -148,7 +162,9 @@ fn she_walks_every_flight_at_its_slope() {
                     continue;
                 }
                 let along = (last.x() - start.x()).abs();
-                let on_the_flight = here.slope_dir_at(last) != 0 && here.slope_dir_at(now) != 0;
+                let on_the_flight = !is_led_past_the_fire
+                    && here.slope_dir_at(last) != 0
+                    && here.slope_dir_at(now) != 0;
                 let moved = now - last;
                 if on_the_flight
                     && moved.length() > 1.0
@@ -212,17 +228,103 @@ fn no_stick_held_down_the_landing_stands_her_still() {
 
 /// Where the fire of the left stairs stands.
 fn the_fire(building: &Building) -> Vec2 {
+    the_fires_body(building).at
+}
+
+/// What the fire of the left stairs is for her body: its row's ground where its plan stands it.
+fn the_fires_body(building: &Building) -> Solid {
     let lattice = Rc::new(base::StreetLattice::new(
         &base::CitySizes::of_the_game(),
         None,
     ));
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
-    building
-        .plans_of_the_building(&rows)
-        .iter()
-        .find(|plan| plan.row_id() == rows.building_fire().id())
-        .expect("a fire")
-        .placed_at()
+    let row = rows.building_fire();
+    let plans = building.plans_of_the_building(&rows);
+    let plan = plans.iter().find(|plan| plan.row_id() == row.id());
+    Solid {
+        at: plan.expect("a fire").placed_at(),
+        axis: Vec2::RIGHT,
+        shape: SolidShape::Ground(row.ground_shape().expect("a body")),
+        of: SolidOf::City,
+    }
+}
+
+/// The ground before the fire whose upper edge leads her past it: from 31 px above the fire's middle to the foot of its
+/// tile, and two tiles to the left of it.
+fn burning_before(fire: Vec2) -> Rect {
+    Rect::new(fire.x() - 16.0 - 64.0, fire.y() - 31.0, 96.0, 47.0)
+}
+
+/// She holds `way` until she stands still or `ticks` have gone.
+fn hold(walker: &mut Walker, building: &Building, way: Vec2, runs: bool, ticks: usize) {
+    let mut still = 0;
+    for _ in 0..ticks {
+        let was = walker.place();
+        walker.step(building, way, runs);
+        still = if walker.place().distance_to(was) < 0.1 {
+            still + 1
+        } else {
+            0
+        };
+        if still > 5 {
+            break;
+        }
+    }
+}
+
+/// **Every line on the stairs leads past the fire**: she keeps the line she came onto a flight by, so from anywhere on the
+/// landing at its top one way held down and then a press up has her in the door above the fire, and from anywhere below
+/// that door the same has her back up in the one she came by.
+#[test]
+fn every_line_on_the_burning_stairs_leads_past_the_fire() {
+    let here = building();
+    let fire = the_fires_body(&here);
+    let origin = corner(&here, "left");
+    let radius = tuning::PLAYER_BODY_RADIUS;
+    let door = |x: i32, y: i32| here.world_to_tile(middle(&here, "left", x, y));
+    // The landing's column, its first row and its foot, the way off it, and the door that way leads to.
+    let landings = [
+        (1, 2.0 * TILE, 4.0 * TILE - radius, 1.0, door(8, 7)),
+        (
+            8,
+            7.5 * TILE,
+            fire.at.y() - origin.y() - 45.0,
+            -1.0,
+            door(1, 1),
+        ),
+    ];
+    let mut lines = 0;
+    for (column, first, last, side, to) in landings {
+        for degrees in [-45.0, 0.0, 20.0, 45.0] {
+            let turned = deg_to_rad(degrees);
+            let way = Vec2::new(side * cos(turned), side * sin(turned));
+            for runs in [false, true] {
+                let mut y = first;
+                while y <= last {
+                    let x = (f64::from(column) + 0.5) * TILE;
+                    let mut walker = Walker::beside(&fire, origin + Vec2::new(x, y));
+                    hold(&mut walker, &here, Vec2::new(side, 0.0), runs, 8);
+                    hold(&mut walker, &here, way, runs, 150);
+                    let stood = walker.place() - origin;
+                    let mut is_there = here.world_to_tile(walker.place()) == to;
+                    for _ in 0..30 {
+                        if is_there {
+                            break;
+                        }
+                        walker.step(&here, Vec2::new(0.0, -1.0), runs);
+                        is_there = here.world_to_tile(walker.place()) == to;
+                    }
+                    assert!(
+                        is_there,
+                        "from {x},{y} at {degrees} degrees, running {runs}: she stands at {stood:?}"
+                    );
+                    lines += 1;
+                    y += 2.0;
+                }
+            }
+        }
+    }
+    assert!(lines > 250, "{lines}");
 }
 
 /// The steps that burn below the fire: from the foot of its tile 110 px down and 128 px to its left.
@@ -362,14 +464,15 @@ fn is_in_a_wall(building: &Building, at: Vec2) -> bool {
 fn no_wall_of_the_building_lets_her_through() {
     let here = building();
     let size = here.size_in_tiles();
-    let burning = burning_below(the_fire(&here));
+    let fire = the_fire(&here);
+    let burning = [burning_before(fire), burning_below(fire)];
     let diagonal = std::f64::consts::FRAC_1_SQRT_2;
     let mut asked = 0;
     for y in 0..size.y {
         for x in 0..size.x {
             let tile = Cell::new(x, y);
             let start = here.tile_to_world(tile);
-            if !here.is_walkable(tile) || burning.has_point(start) {
+            if !here.is_walkable(tile) || burning.iter().any(|ground| ground.has_point(start)) {
                 continue;
             }
             for (dx, dy) in [
@@ -399,6 +502,88 @@ fn no_wall_of_the_building_lets_her_through() {
     assert!(asked > 1000, "{asked}");
 }
 
+/// The keys of one who walks `leg` tile by tile, `next` the one she is heading for; none held at its end.
+fn toward(building: &Building, at: Vec2, leg: &[Cell], next: &mut usize) -> Vec2 {
+    let Some(tile) = leg.get(*next) else {
+        return Vec2::ZERO;
+    };
+    let off = building.tile_to_world(*tile) - at;
+    // On a flight a press goes along the slope and keeps her line, so what matters there is how far along it she is.
+    let is_on_a_flight = building.slope_dir_at(at) != 0;
+    let left = if is_on_a_flight {
+        off.x().abs()
+    } else {
+        off.length()
+    };
+    if left < 12.0 {
+        *next += 1;
+    }
+    let heading = if is_on_a_flight && off.x().abs() > 2.0 {
+        Vec2::new(off.x().signum(), 0.0)
+    } else {
+        off.normalized()
+    };
+    press_for(building, heading)
+}
+
+/// **Nobody is stuck in the building**: from every place she can stand in, the way out is walked to its next door, whichever
+/// line on the stairs and whichever end of a hallway she begins at. A door puts her down in one of those places again, so
+/// this is the whole way to the street.
+#[test]
+fn from_every_place_in_the_building_she_gets_to_the_next_door_of_the_way_out() {
+    const EVERY: usize = 8;
+    let here = building();
+    let fire = the_fires_body(&here);
+    let burning = [burning_before(fire.at), burning_below(fire.at)];
+    let burning = burning.map(|ground| ground.grow(tuning::PLAYER_BODY_RADIUS));
+    let mut shut = base::OrderedSet::new();
+    shut.insert(here.world_to_tile(fire.at));
+    let size = here.size_in_tiles();
+    let mut asked = 0;
+    let tiles = (0..size.y).flat_map(|y| (0..size.x).map(move |x| Cell::new(x, y)));
+    for tile in tiles.filter(|tile| here.is_walkable(*tile)) {
+        let legs = here.way_out(tile, &shut);
+        // None from the door the way out ends on, and none from the fire's own tile, where nobody stands.
+        let Some(leg) = legs.first() else {
+            continue;
+        };
+        let to = *leg.last().expect("a leg has tiles");
+        for (across, down) in (0..32)
+            .step_by(EVERY)
+            .flat_map(|x| (0..32).step_by(EVERY).map(move |y| (x, y)))
+        {
+            let start = here.tile_to_world(tile)
+                + Vec2::new(
+                    f64::from(across as i32) - 16.0,
+                    f64::from(down as i32) - 16.0,
+                );
+            if burning.iter().any(|ground| ground.has_point(start)) {
+                continue;
+            }
+            let mut walker = Walker::beside(&fire, start);
+            walker.step(&here, Vec2::ZERO, false);
+            if walker.place().distance_to(start) > 0.5 {
+                // No room for her there: she is moved out of a wall.
+                continue;
+            }
+            let mut next = 1;
+            let mut ticks = 0;
+            while here.world_to_tile(walker.place()) != to {
+                let way = toward(&here, walker.place(), leg, &mut next);
+                walker.step(&here, way, false);
+                ticks += 1;
+                assert!(
+                    ticks < 300,
+                    "from {start:?} to {to:?}: she stands at {:?}",
+                    walker.place()
+                );
+            }
+            asked += 1;
+        }
+    }
+    assert!(asked > 1500, "{asked}");
+}
+
 /// From her own door to the exit on her own feet: down the left stairs, across the floor below the fire, down the right
 /// stairs, through the lobby and the basement, each door taking her as she steps on it.
 #[test]
@@ -422,21 +607,7 @@ fn she_walks_from_her_door_out_of_the_building() {
                 walker.place(),
                 leg[next.min(leg.len() - 1)]
             );
-            let way = if let Some(tile) = leg.get(next) {
-                let off = here.tile_to_world(*tile) - walker.place();
-                if off.length() < 12.0 {
-                    next += 1;
-                }
-                // On a flight a press goes along the slope, so what matters there is its side.
-                let heading = if here.slope_dir_at(walker.place()) != 0 && off.x().abs() > 2.0 {
-                    Vec2::new(off.x().signum(), 0.0)
-                } else {
-                    off.normalized()
-                };
-                press_for(&here, heading)
-            } else {
-                Vec2::ZERO
-            };
+            let way = toward(&here, walker.place(), leg, &mut next);
             walker.step(&here, way, false);
             doors.picture(&here, walker.place(), false, STEP, &mut told);
             if told.len() > came {
