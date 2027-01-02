@@ -380,11 +380,12 @@ ground in view, the light, the lamps, the scenery's clock) is on the list too (`
 
 **The pictures are baked before the page is built.** `tools/bake-atlases.sh`, which
 `tools/game.sh page` runs, draws `art/` into sheets, by the one list of what is on which
-(`assets/atlases/membership.json`), with a table of where each picture lies. **A day's pictures are there before
+(`assets/atlases/membership.json`), one too heavy to be waited for alone on several (docs/VISUALS.md, "Baked
+atlases"), with a table of where each picture lies. **A day's pictures are there before
 they are seen**: all that can show up on the day is asked for as it is made (`the-game/src/play/days_sheets.rs`)
 and held until another day says otherwise (`shell::DaySheets`), and a press into the day waits for them, going on
-without them only where nothing has arrived for 20 s (`the-game/src/page/wait.rs`). The sheets on nearly every
-picture are asked for before there is a city. A sheet no day needs and nobody draws from is let go after half a
+without them only where nothing has arrived for 20 s (`the-game/src/page/wait.rs`). The sheets of every
+title's street are asked for before there is a city. A sheet no day needs and nobody draws from is let go after half a
 minute, and a thing whose sheet is still to come is not drawn yet.
 
 ## The escape's building
