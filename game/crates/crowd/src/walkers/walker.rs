@@ -156,13 +156,20 @@ impl Walker {
             along + BODY_SIDESTEP_TILES * forward(lane.direction),
         )
     }
+    /// Between which two places across his sidewalk whoever leaves his line ends, for a step aside and for going round a
+    /// body alike: its edge at the curb, and half his picture short of a house's wall, which stands where the street ends.
+    /// Nearer the wall half of him would be drawn inside it.
     fn band(street: &StreetSection, lane: &LaneNow, offsets: &[i64]) -> Vec2 {
         let footway = footway_of(street, offsets, lane.lane);
-        let (Some(first), Some(last)) = (footway.first(), footway.last()) else {
+        let (Some(&first), Some(&last)) = (footway.first(), footway.last()) else {
             return Vec2::ONE * street.start_px(lane.corridor);
         };
+        let off_the_wall = |is_at_one: bool| if is_at_one { HALF_WIDTH } else { 0.0 };
         Vec2::ONE * street.start_px(lane.corridor)
-            + Vec2::new(street.px_of(*first), street.px_of(last + 1))
+            + Vec2::new(
+                street.px_of(first) + off_the_wall(first == 0),
+                street.px_of(last + 1) - off_the_wall(last + 1 == street.width()),
+            )
     }
     fn band_to_step_aside_in(city: CityNow<'_>, lane: &LaneNow) -> Vec2 {
         let along = crossing_of(city, lane).coordinate_at(lane.along());
@@ -796,7 +803,10 @@ impl LaneKind for Walker {
     }
     fn face_in_its_picture(&mut self, seen: &mut CrowdSeen, lane: &LaneNow, is_seen: bool) {
         if is_seen || self.look.held_for > 0 {
-            self.look.face(seen, heads(lane, seen.velocity));
+            let gone = seen.place - seen.place_before;
+            let went_across = if lane.runs_up { gone.x() } else { gone.y() };
+            self.look
+                .face(seen, heads(lane, seen.velocity, went_across));
         }
         seen.is_standing = !self.look.walks;
         seen.stands = self.look.motion.now();
@@ -1244,10 +1254,11 @@ impl LaneKind for Walker {
 
 const TICKS_PER_SECOND: u32 = 30;
 
-/// Where he heads on the picture: as he goes, and across to his line.
-fn heads(lane: &LaneNow, velocity: Vec2) -> Vec2 {
+/// Where he heads on the picture: as he goes, and across to his line where his step went across that way, by
+/// `went_across` px. Whom a body holds, or a shove takes the other way, is not drawn going there.
+fn heads(lane: &LaneNow, velocity: Vec2, went_across: f64) -> Vec2 {
     let off = steers_by(lane);
-    if off == 0.0 {
+    if off == 0.0 || signf(off) * went_across <= NO_STEP {
         return velocity;
     }
     let across = signf(off) * STEER_SPEED;

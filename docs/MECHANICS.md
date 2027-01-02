@@ -1003,6 +1003,11 @@ about-faces in front of it — with the other footway and the carriageway still 
 difference between a body and a seal. A precinct is one footway as wide as its street, a lane to every tile
 across it: a body in some of its lanes is stepped round, and whatever leaves no way past, one body across all of
 them or several in neighbouring rows that no lane runs through, is a wall the walker turns round in front of.
+**Nobody leaves their line into a house's wall.** A step aside and a walker's way round a body both end half a
+walker's picture (9px) short of the wall, and at the curb's side at the edge of the sidewalk itself, so whoever has
+no room on the wall's side of them gives way on the curb's. **A walker is drawn facing the way the step really
+went**: steering turns the picture only on a step that went across that way, so one whose step aside a body or a
+shove stops walks on facing along the street.
 **A walker leaves a precinct by a sidewalk**: its middle lanes are the road's past its end, so the same 4 tiles
 before the paving stops, whoever walks down one steps over to the nearest sidewalk lane and keeps to it
 (`leaves_the_precinct_by_a_sidewalk()`, `game/crates/crowd/src/walkers/walker.rs`), and nobody is put down on a

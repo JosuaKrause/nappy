@@ -20,7 +20,12 @@ pub(super) fn bare_streets() -> CityMap {
 
 /// [`bare_streets`] with something more written on them.
 pub(super) fn streets_with(write: impl FnOnce(&mut CityDraft)) -> CityMap {
-    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    streets_of(&CitySizes::of_the_game(), write)
+}
+
+/// The same on a city laid out by `sizes`.
+pub(super) fn streets_of(sizes: &CitySizes, write: impl FnOnce(&mut CityDraft)) -> CityMap {
+    let lattice = StreetLattice::new(sizes, None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
         let at = lattice.offsets_at(tile);
