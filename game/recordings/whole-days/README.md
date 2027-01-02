@@ -17,7 +17,9 @@ Linux, whose sines the old game used: on another system every sum may differ wit
 there for, and `runner-and-comparer/tests/small_walks/whole_days.rs` holds them.
 
 **Compared in every step:** she and the camera, the baby, the day, the orders to her, the walkers, the cars, the events, the
-warnings, what is told, what is drawn (by `../steps/seen.py`, as somebody who looks sees it), and the run's log. At the day's
+warnings, what is told, what is drawn (by `../steps/seen.py`, as somebody who looks sees it), and the run's log.
+**What differs of the events is said by their row**, so a line of `differs.tsv` is about one of them (`events: robber`) and
+passes over nothing of another. Within its steps it passes over anything of its own row. At the day's
 end the run it leaves, number by number of the save.
 
 **As the walk begins and as it ends, all that is planned and all that is shut anywhere in the city** (`NAME.plans.gz`, one line
