@@ -1,14 +1,25 @@
 use super::{Carried, DOG_ASIDE, dog_barks, dog_place};
 use crate::{EventNow, EventPhase, EventSeen, FigurePose};
-use base::{CitySizes, Color, StreetLattice, Vec2};
-use rows::EventCatalogue;
+use base::{CitySizes, Color, StreetLattice, Vec2, eight_direction, tuning};
+use rows::{DaySpec, EventCatalogue, event_pictures};
 use std::rc::Rc;
 
-fn seen(id: &str) -> EventSeen {
+fn catalogue() -> EventCatalogue {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
-    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
-    let row = rows.by_id(id).expect("a row");
+    EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice)
+}
+
+fn seen(id: &str) -> EventSeen {
+    let row = catalogue().by_id(id).expect("a row");
     EventSeen::of(&EventNow::standing(&row, Vec2::new(100.0, 100.0)))
+}
+
+/// The man the unmarked van lets out to take a passer-by.
+fn the_taker() -> EventSeen {
+    let rows = catalogue();
+    let van = rows.by_id("abduction").expect("a row");
+    let man = rows.man_out_of(&van, &DaySpec::for_day(10, tuning::DAY_LENGTH_SECONDS));
+    EventSeen::of(&EventNow::standing(&man, Vec2::new(100.0, 100.0)))
 }
 
 /// `seen` a step of `clock` seconds on, `travelled` px along.
@@ -90,8 +101,8 @@ fn the_charging_dog_sits_rises_stands_barking_and_runs() {
 
 #[test]
 fn whoever_is_held_comes_from_where_they_stood_to_the_mans_side_as_he_goes() {
-    let (mut carried, mut seen) = (Carried::default(), seen("abduction"));
-    seen.holds = Some((Vec2::new(20.0, 4.0), Color::WHITE));
+    let (mut carried, mut seen) = (Carried::default(), the_taker());
+    seen.holds = Some((seen.place + Vec2::new(20.0, 4.0), Color::WHITE));
     step(&mut carried, &mut seen, 0.0, 0.0);
     assert_eq!(carried.held_at, Vec2::new(20.0, 4.0));
     step(&mut carried, &mut seen, 0.1, 0.0);
@@ -106,6 +117,49 @@ fn whoever_is_held_comes_from_where_they_stood_to_the_mans_side_as_he_goes() {
     seen.holds = None;
     step(&mut carried, &mut seen, 0.3, 10.0);
     assert_eq!(carried.held_at, Vec2::ZERO);
+}
+
+#[test]
+fn whoever_is_held_stands_beside_the_man_whichever_way_he_goes_and_never_jumps() {
+    for way in 0..8_u8 {
+        let (mut carried, mut seen) = (Carried::default(), the_taker());
+        // Far from the city's corner, so that a place in the city and a place from him are told apart.
+        seen.place = Vec2::new(3000.0, 2000.0);
+        seen.way = way;
+        let stood = seen.place + Vec2::new(18.0, -9.0);
+        seen.holds = Some((stood, Color::WHITE));
+        step(&mut carried, &mut seen, 0.0, 0.0);
+        let mut drawn = seen.place + carried.held_at;
+        assert_eq!(drawn, stood, "way {way}: they stay as he takes hold");
+        let walk = eight_direction::way(i64::from(way)) * 2.0;
+        for k in 1..=80 {
+            seen.place += walk;
+            let (clock, gone) = (0.1 * f64::from(k), 2.0 * f64::from(k));
+            step(&mut carried, &mut seen, clock, gone);
+            let now = seen.place + carried.held_at;
+            // His 2 px, the 0.6 they come to their place by, and the rounding to whole px.
+            assert!(
+                now.distance_to(drawn) <= 3.5,
+                "way {way}: a jump from {drawn:?} to {now:?}"
+            );
+            drawn = now;
+        }
+        let view = event_pictures::EIGHT_VIEW_BY_SECTOR[usize::from(way)];
+        let mirrored = eight_direction::is_mirrored(i64::from(way));
+        let beside = event_pictures::held_feet(view, mirrored).round();
+        assert_eq!(carried.held_at, beside, "way {way}");
+    }
+}
+
+#[test]
+fn whoever_is_handed_to_a_man_who_has_walked_on_is_drawn_within_his_reach() {
+    let (mut carried, mut seen) = (Carried::default(), the_taker());
+    let reach = seen.row.pursuit().and_then(|chase| chase.take());
+    let reach = reach.expect("he takes a passer-by").contact();
+    // A man put back with whom he holds, who has walked on from where they stood.
+    seen.holds = Some((seen.place - Vec2::new(200.0, 0.0), Color::WHITE));
+    step(&mut carried, &mut seen, 0.0, 0.0);
+    assert_eq!(carried.held_at, Vec2::new(-reach, 0.0));
 }
 
 #[test]
@@ -143,8 +197,8 @@ fn a_walked_dog_keeps_where_it_was_the_step_before_and_the_ground_of_the_last_st
 
 #[test]
 fn whoever_is_held_eases_by_the_ground_of_each_step_once_however_often_it_is_asked() {
-    let (mut carried, mut seen) = (Carried::default(), seen("abduction"));
-    seen.holds = Some((Vec2::new(90.0, 0.0), Color::WHITE));
+    let (mut carried, mut seen) = (Carried::default(), the_taker());
+    seen.holds = Some((seen.place + Vec2::new(22.0, 0.0), Color::WHITE));
     step(&mut carried, &mut seen, 0.0, 0.0);
     let mut held = vec![carried.held_at];
     for k in 1..=3 {

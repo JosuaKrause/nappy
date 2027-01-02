@@ -8,7 +8,7 @@ priority: now
 
 **Pictures:** `docs/evidence/spry-egret-scenes-played-2027-01-02/column-through-a-car.webp`.
 
-**Not known:** whether the old game shows it too. By its rules it would, since nothing there stops a truck behind a car.
+**The old game shows the same**, seen in a copy of it that was run: all trucks drive through the standing car. So it was not lost in the move.
 
 **Beside it:** plush-newt (the column comes near enough to be seen on the larger blocks) and curly-egret (the trucks can be created on one spot) are about where the same column drives.
 

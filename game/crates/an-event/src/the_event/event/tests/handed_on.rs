@@ -630,7 +630,7 @@ impl Ability for ShowsOthers {
     }
     fn step(&mut self, _: &mut dyn EventCore, _: &mut AroundAnEvent<'_>, _: f64) {}
     fn shows(&self, _: &mut EventNow, seen: &mut EventSeen) {
-        seen.holds = Some((Vec2::new(12.0, -3.0), base::Color::WHITE));
+        seen.holds = Some((seen.place + Vec2::new(12.0, -3.0), base::Color::WHITE));
         seen.flock = vec![ports::BirdSeen {
             heading: Vec2::DOWN,
             ..ports::BirdSeen::default()
