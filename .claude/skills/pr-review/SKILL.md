@@ -72,6 +72,10 @@ Each "no" is a finding:
   description names as open to overturn (the agent contract, "Forks come back, never guessed",
   `../orchestrating/references/agent-contract.md`). An unmarked
   addition is a finding; so is a game-wide one the player never agreed to.
+- **Is what it leaves out named, and queued?** (inbox #3127 in coral-gecko) A feature, a step of a scene or a case that the
+  change does not do is under "Left out" in the description, with what somebody who plays will miss, and is an entry or an
+  item of the queue. One the reviewer finds that is not named there is a finding, and so is a control that is drawn and does
+  nothing.
 - **Does it meet every word the player has said of the model?** (inbox #2788 in olive-lemur) For a pull request that
   builds, changes or shows a model, the reviewer reads its work item whole (the brief's `Items:`
   line; an item the branch deletes as it stands on `main`, with the record that takes it over), and

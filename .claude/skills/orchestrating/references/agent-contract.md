@@ -221,6 +221,15 @@ as open to overturn, naming what was read. A brief that contradicts a recorded d
 stated rule is a fork too, however explicit the brief is: build nothing that overturns it, report
 the clash quoting both.
 
+## What is left out is named and queued
+
+**A thing that is hard to build, to carry over or to make the same is flagged and becomes a work item; it is never left out in
+silence** (inbox #3127 in coral-gecko). That holds for a whole feature and for a part of one: a control that is drawn and does
+nothing, a scene without one of its steps, a case the change does not reach. Say it in the pull request's description, under a
+heading of its own, "Left out", each with what somebody who plays will miss; and in the report, so that the orchestrator files
+each as an entry or an item before the pull request lands. A comment in the code, a line in a list of differences or a test that
+passes over it is not saying it. Nothing left out is said too, in one line.
+
 ## Final report
 
 Also the PR description, and the merge review's input: per item, what was built and how it was

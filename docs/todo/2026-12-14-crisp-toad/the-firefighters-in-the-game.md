@@ -28,5 +28,6 @@
 - 2026-12-22: "In general when people exit from the cats do we open the doors or no?" · "It was different because all of them were exciting at the back but now one is exciting in the front" · "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). Open.
 - 2026-12-22: "In both fire truck clips the driver disappears (from the seat) with a gap before they reappear standing" (inbox #2623 in merry-alpaca). Open: gone from the seat in the picture he stands outside in.
 - 2026-12-22: "big fire truck and animation is not in yet" (inbox #2666 in fluffy-panda). Open.
+- between 2026-12-29 and 2027-01-02: "The firetruck arrives now but the fire fighter animation is not playing." (inbox #3127 in coral-gecko). Open: they were never in the game, the old one neither, and the fire truck alone is what stands at the fire.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes, whoever walks, whoever stands, sits or works in one place.
