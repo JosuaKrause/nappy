@@ -53,7 +53,7 @@ walk	group	first	most	why
 4242-day-10	cars	1049	445	the same: a car waits for whoever goes over at another moment
 4242-day-10	walkers	155	1339	the same: who makes room for it, and who for them
 4242-day-10	her	1407	46	the same: the mark over her head, for a car that comes at another moment
-4242-day-10	log	0	3	the same: its lines, and whom she walked into
+4242-day-10	log	0	4	the same: its lines, and whom she walked into; and the mark that nobody guards, as on run-day-12
 4242-day-10	drawn, old: *	36	141	the same, as it is drawn
 4242-day-10	drawn, new: *	36	222	the same, as it is drawn
 4242-day-10	drawn, both: *	1407	19	the same, as it is drawn
@@ -77,7 +77,7 @@ walk	group	first	most	why
 11-day-07	drawn, old: *	504	135	the same, as it is drawn
 11-day-07	drawn, new: *	504	202	the same, as it is drawn
 11-day-07	drawn, both: *	679	72	the same, as it is drawn
-11-day-08	events	1248	683	a mother who has chatted is there until she does not see it, where the old game takes it away after six seconds
+11-day-08	events	1248	15	a mother who has chatted is there until she does not see it, where the old game takes it away after six seconds
 11-day-08	walkers	1833	233	the same: who makes room for it, and who for them
 11-day-09	events	2189	216	the neighbor comes out of a hut on the line he walks on, where the old game's comes out 20 px beside it
 11-day-09	cars	2485	144	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
@@ -86,7 +86,7 @@ walk	group	first	most	why
 11-day-09	drawn, old: *	542	78	the same, as it is drawn
 11-day-09	drawn, new: *	542	167	the same, as it is drawn
 11-day-10	events	1920	4	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
-11-day-11	events	2003	334	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-11	events	2003	131	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
 11-day-13	events	1150	3	a truck of the column drives on out of the city by the main road's end, where the old game's turns there on the spot
 11-day-14	events	2092	374	a cat that has run across is there until she does not see it, where the old game takes it away after six seconds
 11-day-14	cars	2283	224	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
@@ -230,6 +230,7 @@ run-day-*	drawn, *: ui/pause	1	27	the same
 run-day-*	drawn, *: illustrated/moving-rooms/*	1	140	what moves in a room goes by its house's own clock, which ran on while her door opened
 run-day-*	drawn, *: props/chalk_mark	1	125	the mark brightens and dims by a clock that stands behind her door in the one game and runs on in the other
 run-day-*	drawn, *: illustrated/house-fronts/window_lit_*	1	40	the light behind a window goes out by its house's own clock, which ran on while her door opened
+run-day-12	log	0	1	the line on a chalk mark that nobody guards no longer says how many draws it took (woolly-pelican): his places are gone through in order
 run-day-12	drawn, *: illustrated/crowd-walkers/walker_*	900	1	one of the people who leave the park the police close sets out a step later: his half seconds of waiting are counted from the time he has been there, whose last digit is another, since the old game has him there only while his ground is loaded
 run-day-12	drawn, *: illustrated/long-shadows/walker_*	900	1	the same of his shadow
 run-day-13	drawn, *: illustrated/walked-dog/walk*	1393	1	in the step in which the dog begins to bark the old game's rim has its mouth open already and the dog itself not yet; the new game's has it in both
