@@ -6,7 +6,7 @@
 //! is sent to her, and this is what she would see.
 //!
 //! **What comes or goes in the picture and is right as it is**, each by [`is_right`] or by the bounds below: a man who
-//! steps out at his hut or his vehicle or goes back in ("Or guards that pursue her should spawn at the huts",
+//! steps out at his own hut or vehicle or goes back in ("Or guards that pursue her should spawn at the huts",
 //! 2026-09-24, `docs/EVENTS.md`), and the passer-by he takes in with him; the neighbor who goes in at a door or a hut
 //! (minty-hedgehog #449); and a walker who makes room at once for a cyclist or a charging dog (#884 in plaid-raven).
 //!
@@ -66,8 +66,31 @@ struct Event {
     at: Vec2,
     leaving_for: f64,
     is_inside_a_hut: bool,
-    /// It is a man on foot, who may have a hut or a vehicle to come out of.
-    pursues: bool,
+}
+
+/// The door of a hut or of a vehicle, and who alone comes out of it and goes in at it.
+struct Door {
+    /// The middle of the hut or the vehicle, and how far from it the door is at the most.
+    of: Vec2,
+    reach: f64,
+    whose: Whose,
+}
+
+enum Whose {
+    /// The guard of a checkpoint.
+    TheGuard,
+    /// The men a vehicle let out, by their names in [`Seen::events`].
+    ItsMen(Vec<String>),
+}
+
+impl Door {
+    fn is_his(&self, id: &str, one: &Event) -> bool {
+        let is_his = match &self.whose {
+            Whose::TheGuard => one.row == "door_guard",
+            Whose::ItsMen(men) => men.iter().any(|man| man == id),
+        };
+        is_his && self.of.distance_to(one.at) <= self.reach
+    }
 }
 
 #[derive(Default)]
@@ -75,17 +98,14 @@ struct Seen {
     events: BTreeMap<String, Event>,
     bodies: BTreeMap<String, Body>,
     laid: Vec<(String, Vec2)>,
-    /// The middle of each hut and each vehicle that lets men out, and how far from it its door is at the most.
-    doors: Vec<(Vec2, f64)>,
+    doors: Vec<Door>,
     /// Whoever takes a passer-by.
     takers: Vec<Vec2>,
 }
 
 impl Seen {
-    fn has_a_door_at(&self, at: Vec2) -> bool {
-        self.doors
-            .iter()
-            .any(|(door, reach)| door.distance_to(at) <= *reach)
+    fn has_his_door(&self, id: &str, one: &Event) -> bool {
+        self.doors.iter().any(|door| door.is_his(id, one))
     }
 }
 
@@ -95,12 +115,19 @@ fn look(play: &Play, before: &Seen) -> Seen {
     let doors = all()
         .filter_map(|one| {
             let is_a_hut = one.guard.is_some_and(|guard| guard.detains_again);
-            let reach = match (is_a_hut, &one.vehicle) {
-                (true, _) => AT_A_HUTS_DOOR,
-                (false, Some(_)) => AT_A_VEHICLES_DOOR,
+            let (reach, whose) = match (is_a_hut, &one.vehicle) {
+                (true, _) => (AT_A_HUTS_DOOR, Whose::TheGuard),
+                (false, Some(vehicle)) => {
+                    let men = vehicle.officers.iter().map(|man| format!("{man:?}"));
+                    (AT_A_VEHICLES_DOOR, Whose::ItsMen(men.collect()))
+                }
                 (false, None) => return None,
             };
-            Some((one.place, reach))
+            Some(Door {
+                of: one.place,
+                reach,
+                whose,
+            })
         })
         .collect();
     let takers = all()
@@ -121,7 +148,6 @@ fn look(play: &Play, before: &Seen) -> Seen {
                 at: one.place,
                 leaving_for,
                 is_inside_a_hut: one.is.inside,
-                pursues: one.row.pursues(),
             };
             (key, event)
         })
@@ -155,12 +181,14 @@ fn look(play: &Play, before: &Seen) -> Seen {
     }
 }
 
-/// Whether the coming, the going or the jump of one that was `old` and is `new` is one the player asked for: out of a door
-/// or in at one.
-fn is_right(was: &Seen, now: &Seen, old: Option<&Event>, new: Option<&Event>) -> bool {
+/// Whether the coming, the going or the jump of `id`, that was `old` and is `new`, is one the player asked for: out of his
+/// own door or in at it.
+fn is_right(was: &Seen, now: &Seen, id: &str, old: Option<&Event>, new: Option<&Event>) -> bool {
     match (old, new) {
-        (None, Some(one)) | (Some(one), None) if one.pursues => {
-            was.has_a_door_at(one.at) || now.has_a_door_at(one.at)
+        (None, Some(one)) | (Some(one), None)
+            if was.has_his_door(id, one) || now.has_his_door(id, one) =>
+        {
+            true
         }
         // He is gone in the step in which he is in at his door, and leaves by no way.
         (Some(old), None) => old.row == "neighbor" && old.leaving_for <= STEP,
@@ -178,7 +206,7 @@ fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect) -> Vec<String> {
     let mut found = Vec::new();
     for (id, one) in &now.events {
         let old = was.events.get(id);
-        if is_right(was, now, old, Some(one)) {
+        if is_right(was, now, id, old, Some(one)) {
             continue;
         }
         match old {
@@ -199,7 +227,7 @@ fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect) -> Vec<String> {
     }
     for (id, old) in &was.events {
         let is_gone = !now.events.contains_key(id);
-        if is_gone && inside(old.drawn) && !is_right(was, now, Some(old), None) {
+        if is_gone && inside(old.drawn) && !is_right(was, now, id, Some(old), None) {
             found.push(format!("{} {id} went at {:?}", old.row, old.at));
         }
     }
@@ -246,6 +274,39 @@ fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect) -> Vec<String> {
     laid_in(now, was, "was laid", &mut found);
     laid_in(was, now, "was taken up", &mut found);
     found
+}
+
+/// What is let by is whoever's own door it is, and nobody else beside it: a dog that is gone at a hut or a parked van is
+/// a fault, and so is one vehicle's man at another.
+#[test]
+fn only_who_came_out_of_a_door_may_be_gone_at_it() {
+    let at = Vec2::new(100.0, 100.0);
+    let went = |id: &str, row: &str, whose: Whose| {
+        let event = Event {
+            row: row.to_owned(),
+            drawn: Rect::at(at, Vec2::new(20.0, 20.0)),
+            at,
+            leaving_for: 1.0,
+            is_inside_a_hut: false,
+        };
+        let was = Seen {
+            events: BTreeMap::from([(id.to_owned(), event)]),
+            doors: vec![Door {
+                of: at,
+                reach: AT_A_HUTS_DOOR,
+                whose,
+            }],
+            ..Seen::default()
+        };
+        let picture = Rect::at(Vec2::ZERO, Vec2::new(400.0, 400.0));
+        !faults(&was, &Seen::default(), picture, picture).is_empty()
+    };
+    let men = || Whose::ItsMen(vec!["his".to_owned()]);
+    assert!(!went("any", "door_guard", Whose::TheGuard));
+    assert!(!went("his", "police_officer", men()));
+    assert!(went("any", "charging_dog", Whose::TheGuard));
+    assert!(went("any", "charging_dog", men()));
+    assert!(went("another", "police_officer", men()));
 }
 
 struct Walked {
