@@ -27,8 +27,7 @@ impl Task for Errand {
     fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
         let row = lent.around.rows.by_id(step.task_event_id)?;
         let candidates = near::tiles_of(lent.around, &step.placement);
-        let ground = 
-            way::openly_first(|by| near::pick_near(&candidates, &row, mark, by, lent))?;
+        let ground = way::openly_first(|by| near::pick_near(&candidates, &row, mark, by, lent))?;
         let around = &mut *lent.around;
         around.reach.keep_a_way_to(None);
         let at = around.on.ground.tile_to_world(ground);

@@ -786,7 +786,9 @@ fn tell_it_is_on_offer(offer: &OnOffer, ways: &Ways, around: &mut AroundHer<'_>)
     let line = format!("step {index} on offer at {}", run_trace::tile(tile));
     around.trace.note("contact", line);
     if !ways.leads_openly_to(offer.ground) {
-        let line = format!("step {index}: no place of today has an open way; this one is reached along a road");
+        let line = format!(
+            "step {index}: no place of today has an open way; this one is reached along a road"
+        );
         around.trace.note("contact", line);
     }
 }

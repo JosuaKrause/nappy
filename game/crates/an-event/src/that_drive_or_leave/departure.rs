@@ -1,9 +1,12 @@
 //! Going away: an event that is over walks, drives or flies until she could not be watching, and is gone.
 //!
+//! **There is one end for whoever leaves: out of her sight** ([`rows::EventDef::out_of_sight_beyond`]), however long it
+//! takes. One that finds no way stands where it is, over and harmless, until she has gone that far from it.
+//!
 //! Replaces `src/events/simulation/behaviours/event_departure.gd`.
 
 use crate::the_event::moved_by;
-use base::{Cell, CellRect, Json, OrderedMap, Vec2, tuning};
+use base::{Cell, CellRect, Json, OrderedMap, StreetKind, Vec2, tuning};
 use facts::{WorldMap, makes_ground};
 use ports::{
     Ability, AbilityAsk, AbilityKind, AroundAnEvent, Begin, EventCore, EventNow, EventPhase,
@@ -11,7 +14,7 @@ use ports::{
     mover_for,
 };
 
-/// The most it may spend on the way out, a backstop for a departure nobody watches.
+/// The most it may spend on the way out while she is nobody's and so there is no sight to be out of.
 const LEAVING_GIVES_UP: f64 = 6.0;
 /// The most legs one step's walk asks for.
 const LEGS_IN_A_STEP: i32 = 2;
@@ -23,8 +26,6 @@ pub(super) struct Departure {
     /// It was told to go since it came into the world: a word to go that names no way is then the second of one
     /// leaving, the way chosen for it. **Never saved**: one that comes back is told to go anew.
     told_to_go: bool,
-    /// Its time alone does not end it while she could be watching.
-    must_clear_sight: bool,
     leaving_for: f64,
     /// How long, walking straight on, something solid has kept it from making ground.
     stood_for: f64,
@@ -46,6 +47,20 @@ fn turn_from(core: &mut dyn EventCore, her: Option<&HerNow>, toward: f64) {
     {
         core.turn_to((her.place - core.place()).normalized() * toward);
     }
+}
+
+/// Whether what goes by the road drives out of the city here: the main road alone goes on past the map, into the tunnel
+/// and over the bridge, and the crowd's cars leave by the same two.
+fn drives_out_of_the_city(core: &dyn EventCore, world: &dyn WorldMap) -> bool {
+    let way = core.heading();
+    if !core.row().keeps_to_the_carriageway() || way.y().abs() <= way.x().abs() {
+        return false;
+    }
+    let at = world.world_to_tile(core.place());
+    let next = at + Cell::new(0, if way.y() > 0.0 { 1 } else { -1 });
+    let is_on_the_main_road =
+        || world.is_carriageway(at) && world.street_kind_at(true, at) == StreetKind::Main;
+    !world.in_bounds(next) && (!world.in_bounds(at) || is_on_the_main_road())
 }
 
 /// The smallest rectangle of tiles that holds them all, empty for none.
@@ -102,27 +117,18 @@ impl Departure {
         {
             core.turn_to((core.place() - her.place).normalized());
         }
-        if core.row().drives() {
-            // Every step of it into her is refused, so it is gone only once she could not be watching.
-            self.must_clear_sight = true;
-        }
         if self.goes_on_by != GoesOnBy::ItsRouteAlone {
-            self.must_clear_sight = true;
             self.walks_a_way = true;
             self.way.clear();
             self.way_on.clear();
         }
         if core.says(AbilityAsk::HasLeftItsBody) {
             // He walks off over walkable ground and never through his own band.
-            self.must_clear_sight = true;
             self.walks_a_way = true;
             self.way.clear();
             self.way_on.clear();
             self.avoids = around_the_tiles(&core.tiles_under_the_band());
             core.begin(Begin::TheFarGuardGoes, on);
-        }
-        if core.says(AbilityAsk::WalksBack) {
-            self.must_clear_sight = true;
         }
     }
 
@@ -334,7 +340,6 @@ impl Ability for Departure {
                     self.way_on.clear();
                     self.avoids = *keep_off;
                     self.walks_a_way = true;
-                    self.must_clear_sight = true;
                     self.begun = true;
                 }
             }
@@ -345,7 +350,6 @@ impl Ability for Departure {
             Begin::LeavingACompletedTask => {
                 // She is beside it, and it turns away whichever way a beat happened to be walking.
                 self.begun = true;
-                self.must_clear_sight = true;
                 turn_from(core, her, -1.0);
             }
             Begin::GoingOnBy(rule) => self.goes_on_by = *rule,
@@ -387,14 +391,22 @@ impl Ability for Departure {
             self.walk_the_way(core, around, step);
         } else if core.says(AbilityAsk::WalksBack) {
             if !core.walk_back(around, step) {
-                return;
+                // He is in at his door, or cut off from it and walks off as anybody does.
+                self.walks_a_way = true;
+                if core.phase() == EventPhase::Gone {
+                    return;
+                }
             }
         } else {
             let wanted = core.heading() * step;
             let world: &dyn WorldMap = &*around.on.ground;
             let from = core.place();
-            let to = around.ways.step(world, from, wanted, mover_for(core.row()));
-            let moved = moved_by(from, wanted, to);
+            let moved = if drives_out_of_the_city(core, world) {
+                wanted
+            } else {
+                let to = around.ways.step(world, from, wanted, mover_for(core.row()));
+                moved_by(from, wanted, to)
+            };
             self.stood_for = if makes_ground(moved, step) {
                 0.0
             } else {
@@ -415,10 +427,11 @@ impl Ability for Departure {
                 });
             }
         }
-        let gone =
-            her.is_some_and(|her| core.place().distance_to(her) > core.row().out_of_sight_beyond());
-        let may_give_up = !self.must_clear_sight || her.is_none() || gone;
-        if gone || (may_give_up && self.leaving_for >= LEAVING_GIVES_UP) {
+        let is_out_of_sight = match her {
+            Some(her) => core.place().distance_to(her) > core.row().out_of_sight_beyond(),
+            None => self.leaving_for >= LEAVING_GIVES_UP,
+        };
+        if is_out_of_sight {
             if core.says(AbilityAsk::HasLeftItsBody) {
                 core.begin(Begin::StandingAsTheBarrier, &mut around.on);
                 self.reset();
@@ -452,7 +465,6 @@ impl Ability for Departure {
         let mut state = OrderedMap::default();
         for (name, value) in [
             ("leaving_for", Json::Number(self.leaving_for)),
-            ("must_clear_sight", Json::Bool(self.must_clear_sight)),
             ("way", places(&self.way)),
             ("way_on", places(&self.way_on)),
             (
@@ -474,7 +486,6 @@ impl Ability for Departure {
         self.stands_for = number(state, "stands_for");
         self.stood_for = number(state, "stood_for");
         self.leaving_for = number(state, "leaving_for");
-        self.must_clear_sight = flag(state, "must_clear_sight");
         self.way = places_of(state, "way");
         self.way_on = places_of(state, "way_on");
         let avoids = state

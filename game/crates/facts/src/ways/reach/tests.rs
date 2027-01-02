@@ -351,13 +351,8 @@ fn one_street() -> (CityDraft, Segment) {
         draft.set_tile(tile, everywhere.so_far().tile_at(tile));
     }
     let between = Cell::new(first.end().x, first.position.y);
-    let street = draft
-        .so_far()
-        .map
-        .street_network()
-        .segment_containing(between)
-        .expect("a street")
-        .clone();
+    let network = draft.so_far().map.street_network();
+    let street = *network.segment_containing(between).expect("a street");
     (draft, street)
 }
 
@@ -392,6 +387,9 @@ fn a_road_that_is_crossed_and_not_walked_along_leads_past_no_two_things() {
             assert!(passes(&roads_too, x, Some(lower)));
             assert!(!passes(&crossed_alone, x, Some(lower)), "{x} {lower}");
         }
-        assert!(passes(&crossed_alone, x, Some(x + 2)), "between them at {x}");
+        assert!(
+            passes(&crossed_alone, x, Some(x + 2)),
+            "between them at {x}"
+        );
     }
 }

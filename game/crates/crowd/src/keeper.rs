@@ -17,7 +17,7 @@ mod tests;
 
 use crate::cars::{BroughtCars, CarFreeStart, CarsComingBy, Road, SaysOfCars};
 use crate::walkers::{ClearGround, Curbs, Field, Places, is_out_of_view};
-use base::floats::maxf;
+use base::floats::{maxf, minf};
 use base::sort::sort_custom;
 use base::vehicle_footprint::CROWD_CAR;
 use base::{
@@ -32,8 +32,9 @@ use facts::{
 use ports::{
     Alert, AlertSource, AroundTheCrowd, Burst, CameraWay, CarId, CarsMakeWay, ClearRuns,
     CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CrowdView, CurbLines,
-    HeldGround, HerNow, HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, LanePlaces, Leader,
-    PanOverTheCity, PannedCar, PassersBy, Seat, SetDown, Streets, Told, Traffic, WalkerId,
+    HeldGround, HerNow, HerOrder, HutLines, InLine, InView as _, LaneBodyNow, LaneKey, LanePlaces,
+    Leader, PanOverTheCity, PannedCar, PassersBy, Seat, SeenGround, SetDown, Streets, Told,
+    Traffic, WalkerId,
 };
 use rows::EventDef;
 use std::collections::VecDeque;
@@ -41,6 +42,10 @@ use std::rc::Rc;
 
 pub use excitement::Excitement;
 pub use pockets::CrowdPockets;
+
+/// A car moved back by no more than this in a step only slows down to the eye, in px: a car brakes a little late, and what
+/// it lacks of its gap then is less.
+const SHOWS_AS_NO_JUMP: f64 = 4.0;
 
 /// What a day's crowd is made from.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -524,7 +529,7 @@ impl Keeper {
 
     /// The cars are pulled apart and indexed before the first picture, and nobody slides there from anywhere.
     fn resolve_and_settle(&mut self, around: &mut AroundTheCrowd<'_>) {
-        self.resolve_the_queues(around);
+        self.pull_the_queues_apart(around, Rect::default());
         self.index_the_queues();
         for body in &mut self.bodies {
             body.is_drawn_from_here();
@@ -663,9 +668,15 @@ impl Keeper {
         }
     }
 
-    /// The cars by lane and place, moved apart from the front backwards; what is left is how far each is behind the one
-    /// ahead.
+    /// The cars pulled apart as far as nobody sees it.
     fn resolve_the_queues(&mut self, around: &mut AroundTheCrowd<'_>) {
+        self.pull_the_queues_apart(around, around.view.drawn);
+    }
+
+    /// The cars by lane and place, moved apart from the front backwards; what is left is how far each is behind the one
+    /// ahead. **None is moved where `seen` would show it**, `seen` having no size before there is a picture: it waits as
+    /// near as it is until the one ahead has driven on, and what cannot be moved back holds up the one before it.
+    fn pull_the_queues_apart(&mut self, around: &mut AroundTheCrowd<'_>, seen: Rect) {
         self.sort_by_kind();
         for (_, queue) in self.queues.iter_mut() {
             queue.clear();
@@ -685,13 +696,20 @@ impl Keeper {
             sort_custom(queue, |one, other| {
                 bodies[*one].now().along < bodies[*other].now().along
             });
-            let least = car.least_gap(bodies[queue[0]].now().runs_up);
+            // Of the way the lane runs, and not of the way its last car is turned: one in the arc of a turn lies across it.
+            let least = car.least_gap(bodies[queue[0]].now().street_runs_up);
             for place in (0..queue.len() - 1).rev() {
                 let (line, ahead) = (queue[place], queue[place + 1]);
                 let mut gap = bodies[ahead].now().along - bodies[line].now().along;
-                if gap < least {
-                    bodies[line].nudge_back(streets, least - gap);
-                    gap = least;
+                let lacks = least - gap;
+                if lacks > 0.0 {
+                    let by = if lacks <= SHOWS_AS_NO_JUMP {
+                        lacks
+                    } else {
+                        minf(lacks, room_behind(car, bodies, &queue[..=place], seen))
+                    };
+                    bodies[line].nudge_back(streets, by);
+                    gap = if by == lacks { least } else { gap + by };
                 }
                 let speed = bodies[ahead].now().speed;
                 bodies[line].follow(Some(Leader { gap, speed }));
@@ -1680,6 +1698,44 @@ impl Keeper {
 /// Godot's `roundi()` of a number of bodies.
 fn whole_number(count: f64) -> i64 {
     count.round() as i64
+}
+
+/// How far the last car of `queue`, which goes from the back to the front, may be moved back with nobody seeing a car
+/// move in `seen`: up to the edge of the picture, itself and each behind it that would have to make room.
+fn room_behind(
+    car: &VehicleFootprint,
+    bodies: &[Box<dyn CrowdBody>],
+    queue: &[usize],
+    seen: Rect,
+) -> f64 {
+    if !seen.has_area() {
+        return f64::INFINITY;
+    }
+    let seen = SeenGround {
+        picture: seen,
+        margin: 0.0,
+        covered: None,
+    };
+    let mut room = f64::INFINITY;
+    let mut spare = 0.0;
+    let mut ahead: Option<&LaneBodyNow> = None;
+    for &line in queue.iter().rev() {
+        let now = bodies[line].now();
+        if let Some(ahead) = ahead {
+            spare += ahead.along - now.along - car.least_gap(now.street_runs_up);
+        }
+        let up = now.street_runs_up;
+        let (long, wide) = (car.half_length(up), car.half_width(up));
+        let (half, back) = if up {
+            (Vec2::new(wide, long), Vec2::new(0.0, -now.direction))
+        } else {
+            (Vec2::new(long, wide), Vec2::new(-now.direction, 0.0))
+        };
+        let own = seen.comes_into_view_after(now.place, back, Rect::at(-half, half * 2.0));
+        room = minf(room, maxf(0.0, own + spare));
+        ahead = Some(now);
+    }
+    room
 }
 
 fn along_at(car: &PannedCar, moment: f64) -> f64 {

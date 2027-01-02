@@ -126,7 +126,7 @@ fn a_section_whose_nearest_tile_was_shut_by_an_earlier_refusal_takes_it_on_its_n
         asked: Vec::new(),
     };
     let found = Bench::where_a_way(true).lend_with(&mut stage, &mut confirms, |lent| {
-        section_to_swap(&row, &paths, lent)
+        section_to_swap(&row, &paths, WayOnFoot::AlongARoad, lent)
     });
     let (id, _, ground) = found.expect("the farther section still has ground she can reach");
     assert_eq!(id, LocationId(0));
@@ -179,7 +179,9 @@ fn a_spent_a_doors_or_a_walls_roadblock_or_one_past_the_reach_is_never_the_task(
     let row = stage.rows.by_id("roadblock").expect("a row");
     let paths: Paths = stage.reach.paths[0].1.iter().copied().collect();
     let found = |stage: &mut Stage, reach: f64| {
-        stage.lend(|around, _| the_days_nearest(&row, &paths, reach, around))
+        stage.lend(|around, _| {
+            the_days_nearest(&row, &paths, (reach, WayOnFoot::AlongARoad), around)
+        })
     };
     let (_, ground) = found(&mut stage, 5000.0).expect("it stands near");
     let far = paths.get(&ground).copied().expect("on her paths");
@@ -274,7 +276,9 @@ fn takes_the_section(stage: &mut Stage, a_way_stands: bool) -> bool {
     let row = stage.rows.by_id("roadblock").expect("a row");
     let paths: Paths = stage.reach.paths[0].1.iter().copied().collect();
     Bench::where_a_way(a_way_stands)
-        .lend(stage, |lent| section_to_swap(&row, &paths, lent))
+        .lend(stage, |lent| {
+            section_to_swap(&row, &paths, WayOnFoot::AlongARoad, lent)
+        })
         .is_some()
 }
 

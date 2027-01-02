@@ -53,7 +53,7 @@ impl Mover {
 
     /// The tiles under those of the bodies that stay where they are when a figure is put down on them: all of
     /// `BODIES` but a large garbage heap, which goes from under whoever comes to stand there
-    /// (`CityDressing.make_way_for()`). Asked in place of `BODIES` by whoever chooses such a figure's place
+    /// (`CityDressing.make_way_for()`) and holds nobody who only runs through and begins inside it. Asked in place of `BODIES` by whoever chooses such a figure's place
     /// (`put_down()`), and by nobody who walks.
     pub const BODIES_THAT_STAY: i64 = 512;
 
@@ -125,7 +125,7 @@ impl Mover {
     }
 
     /// A figure on foot whose place is being chosen: stopped by what stops `on_foot()`, less the garbage, which
-    /// gives way to it once it stands (`BODIES_THAT_STAY`). So no heap refuses it a place, and none hides one end
+    /// gives way to it once it stands, or lets it run off (`BODIES_THAT_STAY`). So no heap refuses it a place, and none hides one end
     /// of a line asked with this from the other. A way walked to a place still goes round the heaps (`on_foot()`),
     /// so whoever chooses a place by a way may choose another than with none about.
     pub fn put_down() -> Self {

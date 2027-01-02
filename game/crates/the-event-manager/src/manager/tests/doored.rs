@@ -504,6 +504,19 @@ fn while_a_guard_is_after_her_no_door_warns_and_a_hut_that_takes_her_in_shakes_h
     assert_eq!(now.ways, [now.place], "he gave up the chase");
 }
 
+/// He is told which hut he came out of and where, which is his way back in.
+#[test]
+fn the_guard_who_comes_out_of_a_hut_knows_it_for_his_door() {
+    let mut street = a_street();
+    warned_at_a_boom(&mut street);
+    wait_out_the_warning(&mut street);
+    let [guard] = guards(&street)[..] else {
+        panic!("one guard")
+    };
+    let now = street.manager.living().now(guard).expect("he lives");
+    assert_eq!(now.ways, [now.place], "his way back ends where he came out");
+}
+
 #[test]
 fn the_hut_that_warns_is_the_farthest_she_sees_the_hand_of_and_else_the_nearest() {
     let hand_up_with = |picture: Rect| {

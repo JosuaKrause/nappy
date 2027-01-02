@@ -245,8 +245,9 @@ impl Tables {
     }
 
     /// Lays this side's answers beside the old game's in `written` and names every answer that is another. The answer
-    /// to a question that begins with one of `near` is one number, held to 1e-12.
-    pub fn hold_to(&self, written: &str, near: &[&str]) {
+    /// to a question that begins with one of `near` is one number, held to 1e-12. Each question of `changed` has another
+    /// answer on purpose, and has to have one.
+    pub fn hold_to(&self, written: &str, near: &[&str], changed: &[&str]) {
         let mut faults = Vec::new();
         let old = in_tables(written.lines().map(|line| {
             let mut cells = line.split('\t').map(str::to_owned);
@@ -262,6 +263,13 @@ impl Tables {
         for (question, answer) in &old {
             match ours.get(question) {
                 None => faults.push(format!("{question}: not asked here, there {answer}")),
+                Some(here) if changed.contains(&question.as_str()) => {
+                    if here == answer {
+                        faults.push(format!(
+                            "{question}: changed on purpose, and is the old one"
+                        ));
+                    }
+                }
                 Some(here) if here != answer && !(is_near(question) && are_near(here, answer)) => {
                     faults.push(format!(
                         "{question}:\n  there {}\n  here  {}",

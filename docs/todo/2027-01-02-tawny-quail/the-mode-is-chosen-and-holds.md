@@ -5,9 +5,9 @@
 by the held restart. A chosen box shows its check mark, and the run that begins is in Hard Mode. It still is, and the title
 names it, when the page is opened anew.
 
-**The player is asked what they pressed.** A title over a saved run names the mode where the box would stand,
-"Normal" or "Hard Mode", and nothing happens on a press there, on purpose. If they took that word for a switch,
-their answer says what changes about it.
+**What the player had met** was the title over a saved run, where the word "Normal" or "Hard Mode" stands in the
+place of the box and a press does nothing, on purpose: "it was with a saved game. I don’t think we need to change
+anything. I just didn’t realize it was already a running game." (inbox #3137 in coral-stork). So the title stays as it is.
 
 **Nobody has tried on the page yet:**
 - A last nerve lost while walking: in Hard Mode the run ends, where a normal one goes back to its checkpoint (the

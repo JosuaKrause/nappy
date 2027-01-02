@@ -4,8 +4,8 @@
 use crate::{
     BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,
     GroundForRows, HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook,
-    PlaceJudge, Told, Warned, WarningBoard, WarningId, WayFinder, WayOnFoot, WhatStands, WhereToStart,
-    WorkClock,
+    PlaceJudge, Told, Warned, WarningBoard, WarningId, WayFinder, WayOnFoot, WhatStands,
+    WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
 use facts::{EventId, EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};

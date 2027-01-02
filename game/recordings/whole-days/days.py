@@ -8,8 +8,9 @@
 FOLDER holds what the old game wrote: NAME.walk.gz with every step whole, NAME.log.gz, the lines of the run's log,
 NAME.plans.gz, all that is planned and shut in the city as the walk begins and ends, and NAME.run.gz, the run the day
 leaves in the form of a save, on which a walk that comes after it begins. `compare` needs `sums` to hold for
-what it compares. It says for each day which groups are the same to the last step and which are not, and holds what
-differs to differs.tsv: it ends with 0 only where nothing else differs. --help has this text.
+what it compares. It says for each day which groups are the same to the last step and which are not, the picture by what
+is drawn and the events by their row, and holds what differs to differs.tsv: it ends with 0 only where nothing else
+differs. --help has this text.
 
 Ends with 0 where all is as it should be, 1 where something differs or fails, 2 where it is not asked rightly.
 """
@@ -36,6 +37,11 @@ GAME = ROOT / "tools" / "game.sh"
 SUMS = HERE / "large.sha256"
 # The new game has no ear at these three seams, so it says nothing of them (README.md).
 UNSAID = "ground written,draws,answers"
+# The events that are left out of the comparison, by their row (README.md): a mouse in an alley, which waits elsewhere
+# in the new game. Every other event is held to the bit.
+LEFT_OUT = ("alley_mouse",)
+# What stands for the row where events differ in their order and no row of them otherwise.
+ORDER = "in another order"
 OF_A_GROUP = re.compile(r'^  "(?P<group>[^"]+)": (?P<things>\d+) things in (?P<steps>\d+) steps(?P<rest>.*)$')
 DIFFERING = re.compile(r"; (?P<many>\d+) of \d+ steps differ, the first is (?P<first>\d+)")
 WIDTHS = {"u8": 1, "u32": 4, "i32": 4, "f32": 4, "f64": 8, "word": 4}
@@ -158,22 +164,105 @@ class Cut:
     """After how many steps it is cut, 0 for the whole walk."""
 
 
-def cut(walk: bytes, most: int) -> bytes:
-    """A walk whose steps are all whole, made small: `given` whole, a fingerprint of each group both games say but the
-    picture, which is never the same to the last thing, and nothing of the rest (../steps/README.md has the form)."""
+def without(whole: bytes, size: int, words: set[int]) -> bytes:
+    """A group's count and its things, without those that begin with one of these words."""
+    things = [whole[at : at + size] for at in range(4, len(whole), size)]
+    others = [thing for thing in things if struct.unpack_from("<I", thing)[0] not in words]
+    return struct.pack("<I", len(others)) + b"".join(others)
+
+
+def head_of(walk: bytes) -> tuple[int, list[str], list[tuple[str, int]]]:
+    """Where a walk's head ends, the lines of the head, and each group by its name and the bytes of a thing of it."""
     head_ends = 12 + struct.unpack_from("<I", walk, 8)[0]
     lines = walk[12:head_ends].decode().split("\n")
     rows = [line.split("\t") for line in lines if line.startswith("group\t")]
     groups = [(row[1], sum(WIDTHS[quantity.rsplit(":", 1)[1]] for quantity in row[2:])) for row in rows]
+    return head_ends, lines, groups
+
+
+type Events = list[tuple[str, bytes]]
+"""The live events of a step, in their order: each by the name of its row and its bytes."""
+
+
+def events_of(walk: bytes) -> list[Events]:
+    """The events of each step of a walk that has them whole, without those that are left out. ../steps/README.md has
+    the form."""
+    at, _, groups = head_of(walk)
+    words: dict[int, str] = {}
+    steps = list[Events]()
+    while walk[at : at + 1] != b"E":
+        if walk[at : at + 1] == b"W":
+            number, long = struct.unpack_from("<IH", walk, at + 1)
+            words[number] = walk[at + 7 : at + 7 + long].decode()
+            at += 7 + long
+            continue
+        at += 5
+        for name, size in groups:
+            kept = walk[at]
+            at += 1
+            # Nothing of it is said, not even how many things it has.
+            if kept == 2:
+                continue
+            many = struct.unpack_from("<I", walk, at)[0]
+            at += 4
+            if name == "events":
+                if kept != 1:
+                    raise RuntimeError(f"the events are not whole in step {len(steps) + 1}")
+                things = [walk[at + size * of : at + size * (of + 1)] for of in range(many)]
+                named = [(words[struct.unpack_from("<I", thing)[0]], thing) for thing in things]
+                steps.append([(row, thing) for row, thing in named if row not in LEFT_OUT])
+            # A fingerprint, the things themselves, or a print of each question.
+            at += {0: 8, 1: size * many, 3: 10 * many}[kept]
+    return steps
+
+
+def events_by_row(old: list[Events], new: list[Events]) -> tuple[dict[str, Group], int]:
+    """The events as a group for each row that differs, so that a line of differs.tsv is about one row and passes over
+    no other; and in how many steps anything differs."""
+    differing = dict[str, list[int]]()
+    named = dict[str, str]()
+    many = 0
+    for step, (one, two) in enumerate(zip(old, new, strict=False), 1):
+        if one == two:
+            continue
+        many += 1
+        rows = {row for row, _ in one + two}
+        of_old = {row: [thing for of, thing in one if of == row] for row in rows}
+        of_new = {row: [thing for of, thing in two if of == row] for row in rows}
+        apart = {row for row in rows if of_old[row] != of_new[row]}
+        # What is left when these are taken away is the same things, so it can differ in their order alone.
+        if [thing for row, thing in one if row not in apart] != [thing for row, thing in two if row not in apart]:
+            apart.add(ORDER)
+        for row in apart:
+            differing.setdefault(row, []).append(step)
+            has = f"{len(of_old.get(row, []))} of it in the old, {len(of_new.get(row, []))} in the new"
+            named.setdefault(row, f"  in step {step}" + ("" if row == ORDER else f": {has}"))
+    steps = min(len(old), len(new))
+    found = {
+        f"events: {row}": Group(len(of_it), steps, len(of_it), of_it[0], [named[row]])
+        for row, of_it in sorted(differing.items())
+    }
+    return found, many
+
+
+def cut(walk: bytes, most: int) -> bytes:
+    """A walk whose steps are all whole, made small: `given` whole, a fingerprint of each group both games say but the
+    picture, which is never the same to the last thing, and nothing of the rest (../steps/README.md has the form). The
+    fingerprint of the events is made without those that are left out."""
+    head_ends, lines, groups = head_of(walk)
     has = next(int(line.split("\t")[1]) for line in lines if line.startswith("steps\t"))
     most = most or has
     lines = [f"steps\t{most}" if line.startswith("steps\t") else line for line in lines]
     head = "\n".join(lines).encode()
     made = bytearray(walk[:8] + struct.pack("<I", len(head)) + head)
     at, written = head_ends, 0
+    left_out = set[int]()
     while walk[at : at + 1] != b"E" and written < most:
         if walk[at : at + 1] == b"W":
-            at += 7 + struct.unpack_from("<H", walk, at + 5)[0]
+            number, long = struct.unpack_from("<IH", walk, at + 1)
+            if walk[at + 7 : at + 7 + long].decode() in LEFT_OUT:
+                left_out.add(number)
+            at += 7 + long
             continue
         made += walk[at : at + 5]
         at += 5
@@ -185,6 +274,8 @@ def cut(walk: bytes, most: int) -> bytes:
                 raise RuntimeError(f"{name} is not whole in step {written}")
             whole = walk[at + 1 : at + 5 + many * size]
             at += 5 + many * size
+            if name == "events":
+                whole = without(whole, size, left_out)
             if name == "given":
                 is_given = many > 0
             # A step within the walk that she was given nothing for says itself that a section ended in it.
@@ -295,11 +386,19 @@ def compare_a_day(folder: Path, day: str, but_for: list[Known]) -> bool:
         if (has := steps_in(new)) != (of := steps_in(old)):
             print(f"{day}: the new game's walk ends after {has} steps of {of}")
             is_well = False
-        said = of_the_program("compare", old, new, "--before", "0", "--without", f"{UNSAID},drawn")
+        but_these = "--without-events", ",".join(LEFT_OUT)
+        said = of_the_program("compare", old, new, "--before", "0", "--without", f"{UNSAID},drawn", *but_these)
         if said.returncode not in (0, 1, 3):
             print(f"{day}: {said.stderr.strip()}")
             return False
         found = groups_of(said.stdout)
+        if (events := found["events"]).differ:
+            of_rows, many = events_by_row(events_of(old.read_bytes()), events_of(new.read_bytes()))
+            # Both read the same two files, so another number here is a fault of one of the two readings.
+            if many != events.differ:
+                raise RuntimeError(f"{day}: the events differ in {many} steps by their rows, and in {events.differ}")
+            del found["events"]
+            found |= of_rows
         log = of_the_program("logs", old_log, new_log)
         found["log"] = log_of(log.stdout)
         drawn = subprocess.run([STEPS / "seen.py", old, new], capture_output=True, text=True)
@@ -335,6 +434,7 @@ def compare(folder: Path, wanted: list[str]) -> bool:
     but_for = known()
     is_well = [compare_a_day(folder, day, but_for) for day in wanted].count(False) == 0
     print(f"Said by the old game alone, so in no day compared: {UNSAID}.")
+    print(f"Left out of the events of every day: {', '.join(LEFT_OUT)}.")
     print("All as it should be." if is_well else "Something differs that differs.tsv does not have.")
     return is_well
 

@@ -77,7 +77,9 @@ fn the_runs_own(
                 "step {index}: no open way leads to the house the run's fire burned at {tile} today \u{2014} a front near the mark is looked for in its place"
             ),
             WayOnFoot::AlongARoad => {
-                format!("step {index}: no way at all leads to the house the run's fire burned at {tile} today")
+                format!(
+                    "step {index}: no way at all leads to the house the run's fire burned at {tile} today"
+                )
             }
         };
         lent.around.trace.note("contact", line);

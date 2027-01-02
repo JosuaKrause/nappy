@@ -5,7 +5,11 @@ use facts::{EventId, PlanId};
 use ports::AroundHer;
 
 /// Where the day's own `row` stands that is within a tile of `at` and is not over.
-pub(super) fn where_the_days_own_stands(row: &str, at: Vec2, around: &AroundHer<'_>) -> Option<Vec2> {
+pub(super) fn where_the_days_own_stands(
+    row: &str,
+    at: Vec2,
+    around: &AroundHer<'_>,
+) -> Option<Vec2> {
     the_plan(row, at, around).map(|plan| around.on.plans.plan(plan).placed_at())
 }
 

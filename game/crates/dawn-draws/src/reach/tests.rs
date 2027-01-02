@@ -49,7 +49,10 @@ fn a_body_in_the_one_gap_takes_the_far_side_away_however_it_is_asked() {
     let mut searched = Reach::of(city, &[]);
     assert!(searched.reaches(FAR, ALL) && searched.would_reach(city, FAR, &[]));
     assert!(!searched.would_reach(city, FAR, &[&plan]));
-    assert!(searched.reaches(FAR, ALL), "asked what if, and nothing is shut");
+    assert!(
+        searched.reaches(FAR, ALL),
+        "asked what if, and nothing is shut"
+    );
     searched.shut_more(city, &[&plan]);
     let at_once = Reach::of(city, &[&plan]);
     assert!(!searched.reaches(FAR, ALL) && !at_once.reaches(FAR, ALL));
@@ -122,7 +125,10 @@ fn a_way_from_home_is_a_tile_a_step_and_as_short_as_a_walk_can_be() {
     let city = draft.so_far();
     let through = |reach: &Reach, gap: Cell, tile: Cell| {
         let way = reach.way_from_home(tile, ALL);
-        assert_eq!((way.first(), way.last()), (Some(&reach.all.home), Some(&tile)));
+        assert_eq!(
+            (way.first(), way.last()),
+            (Some(&reach.all.home), Some(&tile))
+        );
         let mut steps = way.windows(2).map(|pair| steps_between(pair[0], pair[1]));
         assert!(steps.all(|step| step == 1), "{way:?}");
         assert!(way.contains(&gap) && way.iter().all(|at| !reach.is_shut(*at)));
@@ -232,7 +238,10 @@ fn a_near_question_after_a_draw_makes_no_flood_and_many_far_ones_make_one() {
     let allowed = reach.all.flooded.borrow().search_left;
     assert_eq!(allowed, flood, "what the last flood came to");
     let left = reach.all.flooded.borrow().search_left;
-    assert!(!reach.reaches(GAP, ALL), "shut ground is never searched for");
+    assert!(
+        !reach.reaches(GAP, ALL),
+        "shut ground is never searched for"
+    );
     assert_eq!(reach.all.flooded.borrow().search_left, left);
     assert!(reach.reaches(reach.all.home + Cell::RIGHT, ALL));
     assert!(reach.reaches(reach.all.home, ALL));
@@ -362,7 +371,7 @@ fn a_path_asked_to_one_tile_answers_as_the_whole_walk_does() {
                 for _ in 0..2 {
                     let asked = one.path_reaches_within(city, &seeds, center, radius, tile, ALL);
                     assert_eq!(asked, is_found, "{tile:?} from {seeds:?} in {radius}");
-                    let is_kept = one.circle(&seeds, center, radius).is_some();
+                    let is_kept = one.circle(ALL, &seeds, center, radius).is_some();
                     assert!(is_found || is_kept, "a walk that found nothing is kept");
                 }
                 assert_eq!(
@@ -510,7 +519,9 @@ fn the_way_kept_to_a_place_is_the_open_one_where_there_is_one() {
     let open = reach.way_from_home(far, WayOnFoot::Open);
     assert_eq!(reach.way_kept(), Some(open.as_slice()));
     let is_along_the_road = |pair: &[Cell]| {
-        let on_the_road = pair.iter().all(|tile| city.tile_at(*tile) == TileType::Road);
+        let on_the_road = pair
+            .iter()
+            .all(|tile| city.tile_at(*tile) == TileType::Road);
         on_the_road && pair[0].x != pair[1].x
     };
     assert!(!open.windows(2).any(is_along_the_road), "{open:?}");

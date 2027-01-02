@@ -42,11 +42,15 @@ fn a_thing_near_the_mark_is_drawn_on_the_circle_out_of_her_view_and_else_the_nea
     let close = her + Cell::new(0, 1);
     let candidates = [close, edge[0]];
     let mut bench = Bench::where_a_way(true);
-    let drawn = bench.lend(&mut stage, |lent| pick_near(&candidates, &row, mark, lent));
+    let drawn = bench.lend(&mut stage, |lent| {
+        pick_near(&candidates, &row, mark, WayOnFoot::AlongARoad, lent)
+    });
     assert_eq!(drawn, Some(edge[0]), "the circle's, not the nearer");
     let farther = her + Cell::new(0, 3);
     let inside = [farther, close];
-    let drawn = bench.lend(&mut stage, |lent| pick_near(&inside, &row, mark, lent));
+    let drawn = bench.lend(&mut stage, |lent| {
+        pick_near(&inside, &row, mark, WayOnFoot::AlongARoad, lent)
+    });
     assert_eq!(drawn, Some(close));
     assert!(
         stage
@@ -68,7 +72,7 @@ fn a_stand_in_is_on_open_ground_she_reaches_out_of_her_view_and_in_no_other_plan
     let chosen = |stage: &mut Stage| {
         let mut bench = Bench::where_a_way(true);
         bench.lend(stage, |lent| {
-            nearest_to_the_mark(&candidates, &row, mark, lent)
+            nearest_to_the_mark(&candidates, &row, mark, WayOnFoot::AlongARoad, lent)
         })
     };
     let mut siting = Siting::that_allows(StartRule::LegalGround);
@@ -116,7 +120,7 @@ fn a_thing_of_a_task_is_put_down_with_none_of_its_drawing_in_her_picture() {
             stage.view.picture = base::Rect::at(seen - Vec2::new(0.5, 0.5), Vec2::new(1.0, 1.0));
             let mark = stage.her.place;
             let found = bench.lend(&mut stage, |lent| {
-                nearest_to_the_mark(&[near, far], &row, mark, lent)
+                nearest_to_the_mark(&[near, far], &row, mark, WayOnFoot::AlongARoad, lent)
             });
             assert_eq!(found, Some(takes), "{side:?} {off}");
         }

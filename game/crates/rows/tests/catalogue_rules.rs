@@ -280,6 +280,18 @@ fn whoever_walks_is_bumped_into() {
     assert!(asked > 0);
 }
 
+/// "Nothing vanishes while you are looking at it" (`docs/EVENTS.md`, "Going away"): one with no pace to leave at is gone in
+/// the step it ends, where it stands.
+#[test]
+fn whoever_walks_or_comes_after_her_has_a_pace_to_leave_at() {
+    let rows = catalogue();
+    for row in every(&rows).into_iter().chain([rows.door_guard()]) {
+        if row.moves() || row.pursues() {
+            assert!(row.departure_speed() > 0.0, "{} just vanishes", row.id());
+        }
+    }
+}
+
 #[test]
 fn a_solid_thing_that_ends_the_day_can_still_be_reached() {
     let mut asked = 0;

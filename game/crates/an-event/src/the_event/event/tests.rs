@@ -256,7 +256,7 @@ fn a_huts_door_stands_open_for_the_time_a_guard_needs() {
     let row = street.row(|row| row.detains_again() && !row.is_a_boom());
     let mut event = street.make(&asked(&row));
     assert!(!event.seen().is_its_door_open);
-    street.tell(&mut event, &EventWord::LetAGuardOut);
+    street.tell(&mut event, &EventWord::OpenTheDoor);
     assert!(event.seen().is_its_door_open);
     street.step(&mut event, rows::barrier_kit::DOOR_OPEN_SECONDS - 0.1);
     assert!(event.seen().is_its_door_open);
@@ -570,9 +570,9 @@ fn the_pelican_is_named_as_one_and_an_alley_runner_dashes_across_her_way() {
     assert_eq!(event.now().logged_name, "pelican");
     assert_eq!(event.now().loss_name, "pelican");
     assert!(event.seen().is_the_pelican);
-    let at = event.now().place;
-    let across = Vec2::new(32.0, 0.0);
+    let (at, across) = (spawn.at, Vec2::new(32.0, 0.0));
     assert_eq!(event.now().ways, [at - across, at + across]);
+    assert_eq!(event.now().place, at - across, "it waits where it sets off");
     let plain = street.spawned(&asked(&row_of(|d| d.catch_named_as = "other")), Vec::new());
     assert_eq!(plain.now().logged_name, "a_row");
     assert_eq!(plain.now().loss_name, "other");

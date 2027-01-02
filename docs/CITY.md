@@ -536,7 +536,15 @@ the day's own placement rules accept, none of it a body across her way. Day 13's
 street no route runs along (`game/crates/dawn-phases/src/roadblocks.rs`), or one put across the
 nearest such section out of her sight in place of what it held
 (`section_to_swap()`, `game/crates/resistance/src/tasks/roadblock.rs`); either stands off the routes and closes none of them. Where the resistance may send her is worked out as the walk starts, from the dawn's plan, and
-learns each unit's draw as it is drawn (`DayReach`, `game/crates/ports/src/placing.rs`). **Every place it fixes for her to walk to is
+learns each unit's draw as it is drawn (`DayReach`, `game/crates/ports/src/placing.rs`). **A place a task sends her to has an open way** (inbox #3135 in coral-stork): an open way goes over
+sidewalks, crossings, alleys, squares and parks, and straight over a street's road from one sidewalk to the other
+(`WayOnFoot::Open`, `game/crates/ports/src/placing.rs`). Nothing that is shut is on one. The road between two things that
+take a sidewalk each is none, though she may walk it, and neither is the churned ground of a park that was taken, by which
+she could get round a street shut beside it; a region's door is open, since she walks through it (busy-ibis 10). It is
+asked from her door, for the mark and for the place behind it alike, as the place is chosen: a place without one is no
+candidate, and the whole search goes by the open ways before it goes once more by those along a road
+(`openly_first()`, `game/crates/resistance/src/tasks/way.rs`), for a day that has no other place left. The log says so
+where that happens. Among several that answer a task the red arrow chooses from those with an open way in the same manner. **Every place it fixes for her to walk to is
 asked one question wherever a contact is stood or moved, by where the place stands**
 (`lead_to()` in `game/crates/resistance/src/tasks/way.rs`, `WayConfirmation`). A place inside the ground already
 drawn round her stands as it is: her own paths reach it without coming within
@@ -546,7 +554,8 @@ is looked for and `draw_ahead()` of the unit draw beyond. A place beyond that gr
 confirmed, the units along the way and round the place drawn first, so nothing drawn later can
 shut the way or stand on the place. A place that is refused is no place: a search takes its next,
 a move is not made, and a step left with none has nowhere to go that day. Day 8's burnt building
-stands where the run's fire burned, also on a day none of its frontage can be reached. Where
+is the one the run's fire burned where an open way leads to its door or to the sidewalk before it; where none does, a front near
+the mark burns for the task. Where
 several places answer a task (any man shouting, any roadblock, any live mast), the red arrow
 points at the closest on foot, chosen again twice a second over the ground as it has drawn: a
 choice, not a place fixed. A man shouting or a roadblock it points at is in the world, which the
@@ -2729,7 +2738,9 @@ rather than smuggled in.
   **None stands in anything the day puts down**: once the day is planned they are put out on ground that is free
   (`TakenGround`, `game/crates/city-dressing/src/taken.rs`, which asks the day's plans, the street's fixtures, the houses' ways in and what shuts a street, its barriers and the road dug up; somebody who stands and waits with no
   body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
-  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
+  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **What is
+  sent at her and only passes, a dog or a robber, asks none of it to make way**: he is put down just out of her picture, and the
+  heap beside him may reach into it (`EventDef::only_passes_through()`). One put down on a large heap runs off it. **No sack's
   or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
   behind it. **A sack
   and a small heap have no body, and she walks over them; the large heap, as high as her shoulder, stops her**, on the ground

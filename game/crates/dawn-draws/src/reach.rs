@@ -97,11 +97,7 @@ impl Ground {
 
     /// What the flood would answer for `tile` while the flooded ground is from before more was shut; none where only
     /// the flood can say within the searches' allowance.
-    fn answer_without_the_flood(
-        &self,
-        tile: Cell,
-        flooded: &mut Flooded,
-    ) -> Option<bool> {
+    fn answer_without_the_flood(&self, tile: Cell, flooded: &mut Flooded) -> Option<bool> {
         let is_shut = |tile| self.shut.is_shut(tile);
         if is_shut(tile) || is_shut(self.home) || !self.grid.reaches(tile, &flooded.reached) {
             return Some(false);
@@ -380,7 +376,8 @@ impl DayReach for Reach {
     }
 
     fn way_kept(&self) -> Option<&[Cell]> {
-        (self.way_tile.is_some() && !self.is_stale() && !self.way.is_empty()).then_some(self.way.as_slice())
+        (self.way_tile.is_some() && !self.is_stale() && !self.way.is_empty())
+            .then_some(self.way.as_slice())
     }
 
     fn keep_flooded_ahead(&mut self) {

@@ -91,7 +91,13 @@ fn a_tile_with_something_on_it_is_left_however_its_way_was_confirmed_before() {
     let mut ways = Ways::default();
     let chosen = stage.lend(|around, _| {
         let mut confirms = FakeConfirms(true);
-        assert!(ways.lead_to(TILES[0], WayOnFoot::Open, &mut |_| true, around, &mut confirms));
+        assert!(ways.lead_to(
+            TILES[0],
+            WayOnFoot::Open,
+            &mut |_| true,
+            around,
+            &mut confirms
+        ));
         let wanted = Wanted::at_dawn(StartRule::LegalGround, WayOnFoot::Open);
         pick_reachable(
             &TILES[..1],

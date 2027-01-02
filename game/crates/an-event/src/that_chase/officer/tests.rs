@@ -175,7 +175,30 @@ fn he_goes_back_by_the_way_he_came_and_is_gone_at_the_door() {
 }
 
 #[test]
-fn where_nothing_goes_round_what_shut_his_way_he_gets_in_from_there() {
+fn his_door_is_opened_for_him_as_he_comes_to_it_and_not_before() {
+    let mut street = Street::new();
+    let mut core = ports::FakeCore::of(&officer(), down(100.0));
+    let door = core.id;
+    let mut man = Officer {
+        trail: (0..10).map(|at| down(10.0 * f64::from(at))).collect(),
+        vehicle: Some(door),
+        ..Officer::default()
+    };
+    let mut opened = Vec::new();
+    while core.phase != EventPhase::Gone {
+        assert!(core.travelled < 150.0, "{:?}", core.place);
+        street.to_others.clear();
+        walks_back(&mut street, &mut man, &mut core, 5.0);
+        let told = &street.to_others[..];
+        opened.push(matches!(told, [(to, EventWord::OpenTheDoor)] if *to == door));
+    }
+    let first = opened.iter().position(|is| *is).expect("it was opened");
+    assert!(first > opened.len() / 2, "{first} of {}", opened.len());
+    assert!(opened[first..].iter().all(|is| *is), "until he is in");
+}
+
+#[test]
+fn where_nothing_goes_round_what_shut_his_way_he_has_no_way_back_and_is_not_gone() {
     let mut street = Street::new();
     let mut core = ports::FakeCore::of(&officer(), down(100.0));
     let mut man = Officer {
@@ -187,7 +210,8 @@ fn where_nothing_goes_round_what_shut_his_way_he_gets_in_from_there() {
     // a second one.
     walks_back(&mut street, &mut man, &mut core, 200.0);
     assert!(!walks_back(&mut street, &mut man, &mut core, 200.0));
-    assert_eq!(core.phase, EventPhase::Gone);
+    assert_ne!(core.phase, EventPhase::Gone);
+    assert!(!man.says(AbilityAsk::WalksBack));
     assert!(core.place.y() >= 27.0 * 32.0);
 }
 

@@ -4,6 +4,14 @@
 //! either way, and the closer look as a day changes each show that or less of it. Carried from
 //! `tests/test_no_pop_in.gd`, which asked the geometry each arrival is made by; `the-event-manager` holds that of what
 //! is sent to her, and this is what she would see.
+//!
+//! **What comes or goes in the picture and is right as it is**, each by [`is_right`] or by the bounds below: a man who
+//! steps out at his own hut or vehicle or goes back in ("Or guards that pursue her should spawn at the huts",
+//! 2026-09-24, `docs/EVENTS.md`), and the passer-by he takes in with him; the neighbor who goes in at a door or a hut
+//! (minty-hedgehog #449); and a walker who makes room at once for a cyclist or a charging dog (#884 in plaid-raven).
+//!
+//! Without `OLD_SWEEPS=all` four short walks; with it all fourteen days of five cities, in each of which something came or
+//! went that a walk of the others did not show.
 
 use super::real_day::{is_the_large_set_asked_for, play};
 use super::*;
@@ -12,16 +20,22 @@ use std::collections::BTreeMap;
 
 /// Half a car of the crowd along the way it heads and across it.
 const HALF_A_CAR: (f64, f64) = (base::vehicle_footprint::CROWD_CAR_LONG * 0.5, 23.0);
-/// What nothing walks or drives in a step, so that more is a place it was put.
+/// What nothing walks or drives in a step, so that a car that goes farther was put there.
 const A_STEPS_MOST: f64 = 10.0;
-/// Whoever she walks into is pushed a little farther than a step's walk: more than this, from one place in the picture
-/// to another in a step, is somebody moved.
-const A_PUSHS_MOST: f64 = 20.0;
+/// Whoever she walks into is pushed a little farther than a step's walk, and whoever a cyclist or a dog comes through is
+/// aside at once: a walker that goes farther than this was put there.
+const A_WALKERS_MOST: f64 = 24.0;
 /// Nobody who was hidden comes out farther from where he went in than a hut and its door.
 const THROUGH_A_HUT: f64 = 100.0;
-/// A chaser who gave up is taken away after this long, watched or not (`an-event`'s `LEAVING_GIVES_UP`): his departure
-/// is not held to her sight, as a car's, a guard's or a man's walk back to his van is.
-const LEAVING_GIVES_UP: f64 = 6.0;
+/// How far from the middle of a hut or of a vehicle its door is at the most, and who is taken from whoever takes him.
+const AT_A_HUTS_DOOR: f64 = 40.0;
+const AT_A_VEHICLES_DOOR: f64 = 80.0;
+const WITHIN_HIS_REACH: f64 = 40.0;
+/// Less of a thing than this at the picture's edge is seen by nobody, in px.
+const A_SLIVER: f64 = 2.0;
+/// A departure in her sight goes on for longer than this, the time after which one while she is nobody's ends (`an-event`'s
+/// `LEAVING_GIVES_UP`).
+const LONG_LEAVING: f64 = 6.0;
 
 #[derive(Clone, Copy)]
 struct Body {
@@ -51,7 +65,32 @@ struct Event {
     drawn: Rect,
     at: Vec2,
     leaving_for: f64,
-    gave_up_a_chase: bool,
+    is_inside_a_hut: bool,
+}
+
+/// The door of a hut or of a vehicle, and who alone comes out of it and goes in at it.
+struct Door {
+    /// The middle of the hut or the vehicle, and how far from it the door is at the most.
+    of: Vec2,
+    reach: f64,
+    whose: Whose,
+}
+
+enum Whose {
+    /// The guard of a checkpoint.
+    TheGuard,
+    /// The men a vehicle let out, by their names in [`Seen::events`].
+    ItsMen(Vec<String>),
+}
+
+impl Door {
+    fn is_his(&self, id: &str, one: &Event) -> bool {
+        let is_his = match &self.whose {
+            Whose::TheGuard => one.row == "door_guard",
+            Whose::ItsMen(men) => men.iter().any(|man| man == id),
+        };
+        is_his && self.of.distance_to(one.at) <= self.reach
+    }
 }
 
 #[derive(Default)]
@@ -59,14 +98,43 @@ struct Seen {
     events: BTreeMap<String, Event>,
     bodies: BTreeMap<String, Body>,
     laid: Vec<(String, Vec2)>,
+    doors: Vec<Door>,
+    /// Whoever takes a passer-by.
+    takers: Vec<Vec2>,
+}
+
+impl Seen {
+    fn has_his_door(&self, id: &str, one: &Event) -> bool {
+        self.doors.iter().any(|door| door.is_his(id, one))
+    }
 }
 
 fn look(play: &Play, before: &Seen) -> Seen {
     let living = play.events().living();
-    let events = living
-        .ids()
-        .iter()
-        .filter_map(|&id| living.now(id))
+    let all = || living.ids().iter().filter_map(|&id| living.now(id));
+    let doors = all()
+        .filter_map(|one| {
+            let is_a_hut = one.guard.is_some_and(|guard| guard.detains_again);
+            let (reach, whose) = match (is_a_hut, &one.vehicle) {
+                (true, _) => (AT_A_HUTS_DOOR, Whose::TheGuard),
+                (false, Some(vehicle)) => {
+                    let men = vehicle.officers.iter().map(|man| format!("{man:?}"));
+                    (AT_A_VEHICLES_DOOR, Whose::ItsMen(men.collect()))
+                }
+                (false, None) => return None,
+            };
+            Some(Door {
+                of: one.place,
+                reach,
+                whose,
+            })
+        })
+        .collect();
+    let takers = all()
+        .filter(|one| one.is.after_a_passer_by)
+        .map(|one| one.place)
+        .collect();
+    let events = all()
         .map(|one| {
             let key = format!("{:?}", one.id);
             let leaving_for = if one.phase >= EventPhase::Leaving {
@@ -79,7 +147,7 @@ fn look(play: &Play, before: &Seen) -> Seen {
                 drawn: one.drawn,
                 at: one.place,
                 leaving_for,
-                gave_up_a_chase: one.is.given_up && one.row.pursues() && !one.is.after_a_passer_by,
+                is_inside_a_hut: one.is.inside,
             };
             (key, event)
         })
@@ -108,23 +176,45 @@ fn look(play: &Play, before: &Seen) -> Seen {
         events,
         bodies,
         laid,
+        doors,
+        takers,
+    }
+}
+
+/// Whether the coming, the going or the jump of `id`, that was `old` and is `new`, is one the player asked for: out of his
+/// own door or in at it.
+fn is_right(was: &Seen, now: &Seen, id: &str, old: Option<&Event>, new: Option<&Event>) -> bool {
+    match (old, new) {
+        (None, Some(one)) | (Some(one), None)
+            if was.has_his_door(id, one) || now.has_his_door(id, one) =>
+        {
+            true
+        }
+        // He is gone in the step in which he is in at his door, and leaves by no way.
+        (Some(old), None) => old.row == "neighbor" && old.leaving_for <= STEP,
+        (Some(old), Some(new)) => old.is_inside_a_hut || new.is_inside_a_hut,
+        (None, _) => false,
     }
 }
 
 /// What appeared or went in the picture from `was` to `now`. `picture` and `before` are the camera's now and a step
-/// ago, and a thing counts only where both hold it, so that one the camera just reaches is not held against it. Unless
-/// `strict`, the two breaks both games have are let by
-/// (`not_even_a_queued_car_or_a_given_up_dog_appears_or_goes_in_the_picture`).
-fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect, strict: bool) -> Vec<String> {
-    let inside = |rect: Rect| picture.intersects(rect) && before.intersects(rect);
+/// ago, and a thing counts only where both hold it, so that one the camera just reaches is not held against it.
+fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect) -> Vec<String> {
+    let (all_of_it, all_before) = (picture.grow(-A_SLIVER), before.grow(-A_SLIVER));
+    let inside =
+        |rect: Rect| rect.has_area() && all_of_it.intersects(rect) && all_before.intersects(rect);
     let mut found = Vec::new();
     for (id, one) in &now.events {
-        match was.events.get(id) {
+        let old = was.events.get(id);
+        if is_right(was, now, id, old, Some(one)) {
+            continue;
+        }
+        match old {
             None if inside(one.drawn) => {
                 found.push(format!("{} {id} appeared at {:?}", one.row, one.at));
             }
             Some(old)
-                if old.at.distance_to(one.at) > A_STEPS_MOST * 4.0
+                if old.at.distance_to(one.at) > A_STEPS_MOST * 2.0
                     && (inside(old.drawn) || inside(one.drawn)) =>
             {
                 found.push(format!(
@@ -136,44 +226,40 @@ fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect, strict: bool) -> 
         }
     }
     for (id, old) in &was.events {
-        let was_given_up =
-            !strict && old.gave_up_a_chase && old.leaving_for >= LEAVING_GIVES_UP - 2.0 * STEP;
-        if !now.events.contains_key(id) && !was_given_up && inside(old.drawn) {
+        let is_gone = !now.events.contains_key(id);
+        if is_gone && inside(old.drawn) && !is_right(was, now, id, Some(old), None) {
             found.push(format!("{} {id} went at {:?}", old.row, old.at));
         }
     }
     let both = |body: Body| body.is_in(picture) && body.is_in(before);
-    // A car that the queue's spacing pushed back down its lane, out of the car ahead of it.
-    let was_nudged = |old: Option<&Body>, new: Option<&Body>| {
-        !strict
-            && old.zip(new).is_some_and(|(old, new)| {
-                let went = new.at - old.at;
-                old.is_a_car
-                    && new.heading == old.heading
-                    && went.dot(old.heading) < 0.0
-                    && went.length() <= base::vehicle_footprint::CROWD_CAR_LONG
-            })
+    let most_of = |body: Body| {
+        if body.is_a_car {
+            A_STEPS_MOST
+        } else {
+            A_WALKERS_MOST
+        }
+    };
+    // Somebody hidden in a hut comes out of it; a walker is taken away by the man who takes him.
+    let was_put = |old: Option<&Body>, new: Option<&Body>| {
+        let (Some(old), Some(new)) = (old, new) else {
+            return true;
+        };
+        let went = old.at.distance_to(new.at);
+        went > most_of(*new) && ((old.is_shown && new.is_shown) || went > THROUGH_A_HUT)
     };
     for (id, one) in &now.bodies {
-        let old = was.bodies.get(id);
-        let was_put = old.is_none_or(|old| {
-            old.at.distance_to(one.at) > A_STEPS_MOST
-                && (old.is_shown || old.at.distance_to(one.at) > THROUGH_A_HUT)
-        });
-        let is_new_there =
-            old.is_none_or(|old| !old.is_in(before) || old.at.distance_to(one.at) > A_PUSHS_MOST);
-        if was_put && both(*one) && is_new_there && !was_nudged(old, Some(one)) {
+        if both(*one) && was_put(was.bodies.get(id), Some(one)) {
             found.push(format!("{id} appeared at {:?}", one.at));
         }
     }
     for (id, old) in &was.bodies {
         let new = now.bodies.get(id);
-        let was_put = new.is_none_or(|new| {
-            old.at.distance_to(new.at) > A_STEPS_MOST
-                && (new.is_shown || old.at.distance_to(new.at) > THROUGH_A_HUT)
-        });
-        let is_gone_from_there = new.is_none_or(|new| !new.is_in(picture));
-        if was_put && both(*old) && is_gone_from_there && !was_nudged(Some(old), new) {
+        let is_taken = was
+            .takers
+            .iter()
+            .any(|by| by.distance_to(old.at) <= WITHIN_HIS_REACH);
+        let is_still_seen = new.is_some_and(|new| new.is_in(picture));
+        if both(*old) && was_put(Some(old), new) && !is_still_seen && !is_taken {
             found.push(format!("{id} went at {:?}", old.at));
         }
     }
@@ -190,16 +276,48 @@ fn faults(was: &Seen, now: &Seen, before: Rect, picture: Rect, strict: bool) -> 
     found
 }
 
+/// What is let by is whoever's own door it is, and nobody else beside it: a dog that is gone at a hut or a parked van is
+/// a fault, and so is one vehicle's man at another.
+#[test]
+fn only_who_came_out_of_a_door_may_be_gone_at_it() {
+    let at = Vec2::new(100.0, 100.0);
+    let went = |id: &str, row: &str, whose: Whose| {
+        let event = Event {
+            row: row.to_owned(),
+            drawn: Rect::at(at, Vec2::new(20.0, 20.0)),
+            at,
+            leaving_for: 1.0,
+            is_inside_a_hut: false,
+        };
+        let was = Seen {
+            events: BTreeMap::from([(id.to_owned(), event)]),
+            doors: vec![Door {
+                of: at,
+                reach: AT_A_HUTS_DOOR,
+                whose,
+            }],
+            ..Seen::default()
+        };
+        let picture = Rect::at(Vec2::ZERO, Vec2::new(400.0, 400.0));
+        !faults(&was, &Seen::default(), picture, picture).is_empty()
+    };
+    let men = || Whose::ItsMen(vec!["his".to_owned()]);
+    assert!(!went("any", "door_guard", Whose::TheGuard));
+    assert!(!went("his", "police_officer", men()));
+    assert!(went("any", "charging_dog", Whose::TheGuard));
+    assert!(went("any", "charging_dog", men()));
+    assert!(went("another", "police_officer", men()));
+}
+
 struct Walked {
     faults: Vec<String>,
-    /// Steps on which something whose departure is held to her sight was still leaving in the picture after the six
-    /// seconds that end the others.
+    /// Steps on which something was still leaving in the picture after more than [`LONG_LEAVING`].
     watched_past_its_time: usize,
 }
 
 /// Walks and runs her over eight bearings for `seconds` of the day `day` of the run and city of `seed`, turning every
 /// five seconds and where something holds her.
-fn watch(seed: i64, day: i64, seconds: f64, strict: bool) -> Walked {
+fn watch(seed: i64, day: i64, seconds: f64) -> Walked {
     let mut play = play(seed, seed, &format!("day={day}&invincible"));
     let mut seen = look(&play, &Seen::default());
     let shown = |play: &Play| play.day().her().camera().view(None).picture;
@@ -227,13 +345,13 @@ fn watch(seed: i64, day: i64, seconds: f64, strict: bool) -> Walked {
         watched += now
             .events
             .values()
-            .filter(|one| !one.gave_up_a_chase && one.leaving_for > LEAVING_GIVES_UP + STEP)
+            .filter(|one| one.leaving_for > LONG_LEAVING + STEP)
             .filter(|one| picture.intersects(one.drawn))
             .count();
         if step > 0 {
             let at = f64::from(step) * STEP;
             found.extend(
-                faults(&seen, &now, before, picture, strict)
+                faults(&seen, &now, before, picture)
                     .into_iter()
                     .map(|fault| format!("seed {seed} day {day} at {at:.1} s: {fault}")),
             );
@@ -250,25 +368,36 @@ fn watch(seed: i64, day: i64, seconds: f64, strict: bool) -> Walked {
     }
 }
 
+/// The cities of the large set, each also the run of the same number: the everyday one, and those in which garbage changed,
+/// a guard went where he stood, a queue was pushed about and a mouse jumped.
+const CITIES: [i64; 5] = [4242, 5, 7, 27, 1_009_822_690];
+
 #[test]
 fn nothing_appears_or_goes_in_the_picture_on_days_walked_and_run_every_way() {
-    let (days, seconds): (&[i64], f64) = if is_the_large_set_asked_for() {
-        (&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 100.0)
+    let found: Vec<String> = if is_the_large_set_asked_for() {
+        std::thread::scope(|scope| {
+            let walks = CITIES.map(|city| {
+                scope.spawn(move || {
+                    let days = (1..=14).flat_map(move |day| watch(city, day, 100.0).faults);
+                    days.collect::<Vec<_>>()
+                })
+            });
+            let of_a_city = walks
+                .into_iter()
+                .map(|walk| walk.join().expect("it was walked"));
+            of_a_city.flatten().collect()
+        })
     } else {
-        (&[3], 35.0)
+        watch(4242, 3, 35.0).faults
     };
-    let found: Vec<String> = days
-        .iter()
-        .flat_map(|&day| watch(4242, day, seconds, false).faults)
-        .collect();
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
-/// **A departure that is held to her sight outlasts the six seconds that end the others.** 67 s into day 11 of city 1 a
-/// dog walker is still leaving in the picture; the walks of the test above meet no such moment.
+/// **A departure lasts for as long as she watches it.** 67 s into day 11 of city 1 a dog walker is still leaving in the
+/// picture; the walks of the test above meet no such moment.
 #[test]
-fn what_is_held_to_her_sight_is_not_taken_away_while_she_watches_it_leave() {
-    let walked = watch(1, 11, 70.0, false);
+fn what_leaves_is_not_taken_away_while_she_watches_it() {
+    let walked = watch(1, 11, 70.0);
     assert!(walked.faults.is_empty(), "{}", walked.faults.join("\n"));
     assert!(
         walked.watched_past_its_time > 0,
@@ -276,18 +405,14 @@ fn what_is_held_to_her_sight_is_not_taken_away_while_she_watches_it_leave() {
     );
 }
 
-/// **Two breaks the old game has as well**, in the city and run of 4242, as a run of the old game on the same keys
-/// shows. On day 6 at 15.8 s a car that stands just out of the picture is pushed 50 px back into it, from y 4174.8 to
-/// 4224.7, by the spacing of its queue (`CrowdAgent.nudge_back()`), as the car ahead of it is pushed back into it. On
-/// day 3 at 16.4 s the lesson's dog, which she ran from and then walked back toward, is taken away in the picture at
-/// (3916, 4203): a departure that is not held to her sight, as a chaser's who gave up is not, ends after six seconds,
-/// watched or not.
+/// The two that both games broke longest, in the city and run of 4242. On day 6 at 15.8 s the queue just out of the
+/// picture gets room to make, and its first car stood 50 px farther back in the picture for it. On day 3 at 16.4 s the
+/// lesson's dog, which she ran from and then walked back toward, has been leaving for six seconds at (3916, 4203).
 #[test]
-#[ignore = "both games break it: a queued car is pushed back into the picture, a given-up dog ends in it"]
 fn not_even_a_queued_car_or_a_given_up_dog_appears_or_goes_in_the_picture() {
     let found: Vec<String> = [3, 6]
         .iter()
-        .flat_map(|&day| watch(4242, day, 20.0, true).faults)
+        .flat_map(|&day| watch(4242, day, 20.0).faults)
         .collect();
     assert!(found.is_empty(), "{}", found.join("\n"));
 }

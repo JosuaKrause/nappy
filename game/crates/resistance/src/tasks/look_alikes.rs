@@ -52,7 +52,13 @@ impl LookAlikes {
         if !lent
             .ways
             // She stands there, however she came.
-            .lead_to(stands, WayOnFoot::AlongARoad, &mut |_| true, around, lent.task.confirms)
+            .lead_to(
+                stands,
+                WayOnFoot::AlongARoad,
+                &mut |_| true,
+                around,
+                lent.task.confirms,
+            )
         {
             return;
         }

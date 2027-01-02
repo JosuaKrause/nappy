@@ -164,7 +164,7 @@ that through the day before the last night:
 | --- | --- | --- | --- |
 | 6 | A note for a stranger | Hand it to whichever `homeless_yeller` she walks up to — several are live at once and look alike, and coming near one and walking on commits her to nothing, so there is no wrong one to single out first. | red, on the closest by walking distance |
 | 7 | The package | The delivery van's own drop, touched from any side of the van. Picking it up makes the pram heavier for the rest of the day. | red |
-| 8 | The burnt shell | The building this run's own day-3 fire burned, wherever in the city it stands, the arrow ending on its door, and the drawing left from the near half of the sidewalk in front of it. Only a run that recorded no day-3 scar at all has one burnt for the task, on a front the fire could have caught on near the mark, the moment her mark is read. | red |
+| 8 | The burnt shell | The building this run's own day-3 fire burned, wherever in the city it stands, the arrow ending on its door, and the drawing left from the near half of the sidewalk in front of it. A run that recorded no day-3 scar, or whose burned house no open way leads to today, has one burnt for the task, on a front the fire could have caught on near the mark, the moment her mark is read. | red |
 | 9 | The crossing | Crossing one of that day's own region doors to its other side, in either direction — let through after the inspection or walking through — the first day the wall stands at all. The arrow ends on one of the door's two gatehouses, drawn by the day; standing at it does nothing. | red |
 | 10 | Warn the neighbor | The neighbor, out in the city and walking home, by the red arrow that follows them: about 55 seconds of their walk from her door when the mark is touched. Reached first, the neighbor runs; reaching the door first, they are taken, and from the next morning the wanted notice crosses their face out. | red, with a deadline |
 | 11 | Silence a mast | The foot of any live loudspeaker mast she can reach: the task is placed at one near the mark, drawn among those she can reach — when none is near, a new mast the day puts up near the mark, out of her view — and the mast rigged onto her route and every other live mast answer it too. Its field makes the approach cost while it broadcasts, so the skill is reaching it between broadcasts; reaching it puts that mast's lamp out, and it stays quiet for the rest of the run. | red, on the closest by walking distance |
@@ -188,7 +188,7 @@ the mast it points at is the one her touch silences, and touching any other live
 that one instead.
 
 **A task is near its mark.** The man shouting the task puts in the street, the van, a roadblock
-and the building burnt for a run with no day-3 fire stand where one of her paths from where she
+and the building burnt for a run with no day-3 fire, or whose burned house no open way leads to, stand where one of her paths from where she
 read the mark first reaches the edge of a circle of `facts::mark_reach()` (784px:
 the mark's own block or the next one) round her, drawn among those places — *"create a
 circle around the current player position with the radius of the desired distance -- then follow

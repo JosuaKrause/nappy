@@ -121,7 +121,9 @@ fn sent_before_the_door(refused: &[(StartRule, i32)]) -> (Option<i32>, Vec<Vec<S
         .collect();
     stage.siting = Some(siting);
     let mut bench = crate::tasks::lending::Bench::where_a_way(true);
-    let ground = bench.lend(&mut stage, |lent| sidewalk_before(door, WayOnFoot::Open, lent));
+    let ground = bench.lend(&mut stage, |lent| {
+        sidewalk_before(door, WayOnFoot::Open, lent)
+    });
     let asked = stage.siting.as_ref().expect("set").asked.borrow();
     let rules = asked.iter().map(|(rules, _, _)| rules.clone()).collect();
     (ground.map(|tile| tile.x - below.x), rules)
@@ -179,7 +181,11 @@ fn with_a_shell_and_a_front() -> (Stage, [Vec<Cell>; 2]) {
     let front = her + Cell::new(6, 0);
     stage.dawn.offers.push((front, 1.0));
     stage.run.add_scar("burnt_shell", stage.her.place);
-    let before = |tile: Cell| [-1, 0, 1].map(|across| tile + Cell::new(across, 0)).to_vec();
+    let before = |tile: Cell| {
+        [-1, 0, 1]
+            .map(|across| tile + Cell::new(across, 0))
+            .to_vec()
+    };
     (stage, [before(her), before(front)])
 }
 

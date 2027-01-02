@@ -167,3 +167,23 @@ fn out_of_the_hut_he_is_drawn_again_on_its_far_side() {
     let out = from + Vec2::new(10.0 + WALKER_DOOR_STOP_DISTANCE, 0.0);
     assert_eq!(core.place, out);
 }
+
+/// A hut's middle lies beside the line of whoever comes to it.
+#[test]
+fn he_comes_out_on_the_line_he_walks_on_and_does_not_step_aside_to_it() {
+    let mut town = Town::new();
+    let (mut event, hut_at, hut) = on_his_way(&mut town);
+    let line = hut_at.y();
+    let beside = hut_at + Vec2::new(0.0, 20.0);
+    town.street.huts.open_for_the_day(&[(hut, beside)]);
+    while event.now().place != beside {
+        town.steps(&mut event, 1);
+    }
+    while event.now().is.inside {
+        town.steps(&mut event, 1);
+    }
+    while event.now().place.x() < hut_at.x() + 150.0 {
+        assert_eq!(event.now().place.y(), line);
+        town.steps(&mut event, 1);
+    }
+}

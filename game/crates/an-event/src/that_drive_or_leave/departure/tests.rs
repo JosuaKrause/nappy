@@ -1,7 +1,7 @@
 use super::*;
 use crate::Event;
 use crate::that_drive_or_leave::make_one_that_drives_or_leaves;
-use crate::that_drive_or_leave::testing::{STEP, Town, With, walker};
+use crate::that_drive_or_leave::testing::{MAIN, STEP, Town, With, walker};
 use ports::{EventWord, LiveEvent};
 use rows::RouteSpec;
 use std::rc::Rc;
@@ -34,31 +34,100 @@ fn run_until_gone(town: &mut Town, event: &mut Event) -> f64 {
     f64::from(steps) * STEP
 }
 
+/// However it came to leave: "Nothing vanishes while you are looking at it" (`docs/EVENTS.md`, "Going away").
 #[test]
-fn it_goes_away_from_her_and_is_gone_past_her_sight_or_after_six_seconds() {
+fn whoever_leaves_goes_away_from_her_and_is_gone_only_out_of_her_sight() {
+    for word in [
+        EventWord::Retire,
+        EventWord::GiveUpTheChase,
+        EventWord::LeaveForACompletedTask,
+    ] {
+        let mut town = Town::new();
+        let (mut event, at) = over(&mut town, Vec::new());
+        town.street.tell(&mut event, &word);
+        town.steps(&mut event, 60);
+        assert!((event.now().place - at + Vec2::new(60.0, 0.0)).length() < 0.01);
+        assert_eq!(event.now().facing, -Vec2::RIGHT);
+        let took = run_until_gone(&mut town, &mut event);
+        assert!(took > LEAVING_GIVES_UP, "{word:?}: {took}");
+        let beyond = event.now().row.out_of_sight_beyond();
+        let far = event.now().place.distance_to(town.street.her.place);
+        assert!(far > beyond && far < beyond + 1.1, "{word:?}: {far}");
+    }
+}
+
+/// She walks after it as fast as it goes, so it never comes out of her sight; and she stands by one that has no way out.
+#[test]
+fn one_she_never_loses_sight_of_goes_on_and_one_shut_in_stands_until_she_has_gone() {
     let mut town = Town::new();
     let (mut event, at) = over(&mut town, Vec::new());
     town.street.tell(&mut event, &EventWord::Retire);
-    town.steps(&mut event, 60);
-    assert!((event.now().place - at + Vec2::new(60.0, 0.0)).length() < 0.01);
-    assert_eq!(event.now().facing, -Vec2::RIGHT);
-    let took = run_until_gone(&mut town, &mut event);
-    assert!((took + 1.0 - LEAVING_GIVES_UP).abs() < 0.05, "{took}");
-    assert!(event.now().place.distance_to(town.street.her.place) < tuning::OUT_OF_SIGHT);
+    for step in 1..=450 {
+        town.steps(&mut event, 1);
+        town.put_her(event.now().place + Vec2::new(100.0, 0.0));
+        assert_eq!(event.now().phase, EventPhase::Leaving, "{step}");
+    }
+    assert!(at.x() - event.now().place.x() > 400.0);
+
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street.ways.out = Some(Vec::new());
+    town.street.ways.ends_at = Some(at);
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.steps(&mut event, 900);
+    let now = event.now();
+    assert_eq!((now.phase, now.place), (EventPhase::Leaving, at));
+    assert!(now.solid.is_none(), "it is no wall");
+    let world = &town.street.ground;
+    assert_eq!(event.loudest_at(at), 0.0);
+    assert!(!event.will_strike(world, &town.street.her));
+    town.put_her(at + Vec2::new(event.now().row.out_of_sight_beyond() + 1.0, 0.0));
+    town.steps(&mut event, 1);
+    assert_eq!(event.now().phase, EventPhase::Gone);
 }
 
+/// The main road alone goes on past the map, by the tunnel and the bridge.
 #[test]
-fn one_beside_her_faces_away_and_is_gone_only_out_of_her_sight() {
-    let mut town = Town::new();
-    let (mut event, _) = over(&mut town, Vec::new());
-    town.street
-        .tell(&mut event, &EventWord::LeaveForACompletedTask);
-    assert_eq!(event.now().facing, -Vec2::RIGHT);
-    let took = run_until_gone(&mut town, &mut event);
-    let beyond = event.now().row.out_of_sight_beyond();
-    assert!(took > LEAVING_GIVES_UP);
-    let far = event.now().place.distance_to(town.street.her.place);
-    assert!(far > beyond && far < beyond + 1.1, "{far}");
+fn what_goes_by_the_road_leaves_the_city_by_the_main_road_and_by_no_other_edge() {
+    let by = |tile: base::TileType| {
+        walker(move |d| {
+            d.route = RouteSpec::at(120.0, rows::route_spec::Kind::AlongStreet);
+            d.ground(&[tile]);
+        })
+    };
+    let (car, on_foot) = (by(base::TileType::Road), by(base::TileType::Sidewalk));
+    for (row, corridor, goes_out) in [
+        (&car, MAIN, true),
+        (&car, MAIN + 1, false),
+        (&on_foot, MAIN, false),
+    ] {
+        let mut town = Town::new();
+        let up = town.lattice.streets(true);
+        let lane =
+            facts::CrowdLanes::lane_center(up, corridor, facts::CrowdLanes::road_lane(up, 1.0));
+        let world: &dyn WorldMap = &town.street.ground;
+        let edge = world.world_size().y();
+        let from = Vec2::new(lane, edge - 60.0);
+        let end = Vec2::new(lane, edge - 16.0);
+        town.put_her(from - Vec2::new(60.0, 100.0));
+        let mut event = town.event(row, &[from, end]);
+        let mut headings = Vec::new();
+        while event.now().phase != EventPhase::Leaving {
+            town.steps(&mut event, 1);
+        }
+        // The map ends here, and nobody is let past it.
+        town.street.ways.ends_at = Some(event.now().place);
+        while event.now().phase != EventPhase::Gone && headings.len() < 600 {
+            town.steps(&mut event, 1);
+            headings.push(event.now().facing);
+        }
+        let went = event.now().place;
+        assert_eq!(went.y() > edge + 300.0, goes_out, "{corridor}: {went:?}");
+        if goes_out {
+            assert!(headings.iter().all(|way| *way == Vec2::DOWN), "straight on");
+            assert_eq!(event.now().phase, EventPhase::Gone);
+        }
+    }
 }
 
 #[test]
@@ -150,8 +219,7 @@ fn it_goes_on_by_legs_two_a_step_at_the_most_and_faces_along_the_last() {
     assert_eq!((asked[0].at, asked[0].rule), (at, GoesOnBy::AnyWay));
     let her = town.street.her.place;
     assert_eq!((asked[0].heading, asked[0].her), (-Vec2::RIGHT, her));
-    let took = run_until_gone(&mut town, &mut event);
-    assert!(took > LEAVING_GIVES_UP, "{took}");
+    run_until_gone(&mut town, &mut event);
     // Where no leg goes on it plans a way of its own, and asks for none while it has that.
     assert_eq!(town.says.asked_for_legs.take().len(), 1);
 }
@@ -165,7 +233,6 @@ fn a_departure_is_saved_whole() {
     let was = Departure {
         begun: true,
         told_to_go: true,
-        must_clear_sight: true,
         leaving_for: 1.5,
         stood_for: 0.25,
         stands_for: 0.75,
@@ -183,7 +250,7 @@ fn a_departure_is_saved_whole() {
         .around(|around| again.restore(&state, &mut core, &mut around.on));
     let all = |of: &Departure| {
         (
-            (of.begun, of.must_clear_sight, of.walks_a_way, of.avoids),
+            (of.begun, of.walks_a_way, of.avoids),
             (of.leaving_for, of.stood_for, of.stands_for, of.way_speed),
             (of.way.clone(), of.way_on.clone()),
         )
@@ -350,13 +417,12 @@ fn it_looks_round_after_half_a_second_of_making_no_ground() {
 }
 
 #[test]
-fn with_nobody_to_watch_it_the_backstop_ends_even_what_must_clear_her_sight() {
+fn while_she_is_nobodys_it_is_gone_after_its_six_seconds() {
     let row = walker(|_| {});
     let mut town = Town::new();
     let mut core = ports::FakeCore::of(&row, Vec2::new(500.0, 500.0));
     let mut leaving = Departure {
         begun: true,
-        must_clear_sight: true,
         leaving_for: LEAVING_GIVES_UP,
         ..Departure::default()
     };
@@ -597,7 +663,7 @@ fn one_no_longer_leaving_keeps_the_way_it_had_and_how_it_goes_on() {
         (leaving.way_on.clone(), leaving.leaves_at(&core)),
         (planned, Some(90.0))
     );
-    assert!(!leaving.walks_a_way && !leaving.must_clear_sight);
+    assert!(!leaving.walks_a_way);
     // Told how it goes on before it was stood again, it still goes on so: it starts to walk a way, the old one dropped.
     town.street.around(|around| {
         let on = &mut around.on;
@@ -605,7 +671,7 @@ fn one_no_longer_leaving_keeps_the_way_it_had_and_how_it_goes_on() {
         leaving.begin(&Begin::NoLongerLeaving, &mut core, None, on);
         leaving.begin(&plain_leaving(), &mut core, None, on);
     });
-    assert!(leaving.walks_a_way && leaving.must_clear_sight);
+    assert!(leaving.walks_a_way);
     assert!(leaving.way.is_empty() && leaving.way_on.is_empty());
 }
 
@@ -767,19 +833,26 @@ fn it_stands_facing_her_for_the_time_it_is_told_and_no_shorter() {
 }
 
 #[test]
-fn a_man_still_walking_back_is_gone_for_no_distance() {
+fn a_man_with_no_way_back_to_his_door_walks_off_until_he_is_out_of_her_sight() {
     let row = walker(|d| d.route = RouteSpec::none());
     let mut town = Town::new();
     let mut core = ports::FakeCore::of(&row, Vec2::new(500.0, 500.0));
     core.says = vec![AbilityAsk::WalksBack];
     let mut leaving = Departure::default();
-    town.street.her = HerNow::standing(Vec2::new(5000.0, 500.0), Vec2::RIGHT);
-    town.street.around(|around| {
-        leaving.begin(&plain_leaving(), &mut core, around.her, &mut around.on);
-        core.phase = EventPhase::Leaving;
-        leaving.step_leaving(&mut core, around, STEP);
-    });
-    assert_eq!(core.phase, EventPhase::Leaving);
+    let beyond = row.out_of_sight_beyond();
+    for (away, ends_as) in [
+        (beyond - 100.0, EventPhase::Leaving),
+        (beyond + 100.0, EventPhase::Gone),
+    ] {
+        town.street.her = HerNow::standing(core.place + Vec2::new(away, 0.0), Vec2::RIGHT);
+        town.street.around(|around| {
+            leaving.begin(&plain_leaving(), &mut core, around.her, &mut around.on);
+            core.phase = EventPhase::Leaving;
+            leaving.step_leaving(&mut core, around, STEP);
+        });
+        assert_eq!(core.phase, ends_as);
+        assert!(leaving.walks_a_way);
+    }
 }
 
 #[test]
@@ -886,10 +959,9 @@ fn a_guard_gone_stands_as_his_barrier_again_and_has_nothing_to_save() {
 }
 
 #[test]
-fn a_way_chosen_for_it_replaces_what_it_had_planned_and_holds_it_to_her_sight() {
+fn a_way_chosen_for_it_replaces_what_it_had_planned() {
     let (mut town, mut core, mut leaving) = walking(Vec::new(), 60.0);
     leaving.way_on = vec![core.place];
-    leaving.must_clear_sight = false;
     let her = town.street.her.clone();
     let way = Begin::Leaving {
         way: vec![core.place + Vec2::new(0.0, 9.0)],
@@ -900,10 +972,6 @@ fn a_way_chosen_for_it_replaces_what_it_had_planned_and_holds_it_to_her_sight() 
         leaving.begin(&way, &mut core, Some(&her), &mut around.on);
     });
     assert!(leaving.way_on.is_empty());
-    leaving.leaving_for = LEAVING_GIVES_UP;
-    core.phase = EventPhase::Leaving;
-    goes(&mut town, &mut core, &mut leaving, STEP);
-    assert_eq!(core.phase, EventPhase::Leaving);
 }
 
 #[test]

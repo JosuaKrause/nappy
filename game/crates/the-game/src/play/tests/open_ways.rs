@@ -27,7 +27,8 @@ impl OpenWays {
         };
         let mut shut = ways.reached.clone();
         let plans = play.events().plans().plans().iter();
-        let bodies: Vec<facts::EventPlan> = plans.filter(|plan| plan.obstructs()).cloned().collect();
+        let bodies: Vec<facts::EventPlan> =
+            plans.filter(|plan| plan.obstructs()).cloned().collect();
         let bodies = facts::plan::placing::blocked_by(city, &bodies);
         let soft = city.today.soft_sealed_tiles();
         let taken = city.tiles_of_type(TileType::Spoiled);
@@ -40,7 +41,9 @@ impl OpenWays {
         let road = |tile: Cell| {
             let is_road = city.tile_at(tile) == TileType::Road;
             let street = city.map.street_network().segment_containing(tile);
-            street.filter(|_| is_road).map(|street| street.is_horizontal())
+            street
+                .filter(|_| is_road)
+                .map(|street| street.is_horizontal())
         };
         let home = city.map.home_tile();
         let mut queue = vec![home];
@@ -85,16 +88,28 @@ fn sent_to(play: &mut Play) -> [(Cell, bool); 2] {
     [first, (ground, OpenWays::of(play).lead_to(ground))]
 }
 
-/// Cities and days whose mark or task had no open way to it: day 6, 7, 11 and 13 by what was drawn near the mark.
-const DAYS: [(i64, i64); 6] = [(3, 7), (3, 13), (5, 11), (6, 6), (21, 6), (15, 7)];
+/// Cities and days whose mark (city 6, 5 on day 10 and 16) or whose task (3, 5 on day 11, 15 and 16) is without an open way
+/// where any way at all will do.
+const DAYS: [(i64, i64); 6] = [(6, 6), (3, 7), (5, 10), (5, 11), (16, 11), (15, 13)];
 
+/// Those, or every day with a mark in two hundred cities where the large set is asked for (`OLD_SWEEPS=all`).
 #[test]
 fn an_open_way_leads_to_the_mark_and_to_the_task_behind_it() {
-    for (seed, day) in DAYS {
+    let mut shut_off = Vec::new();
+    let days = if real_day::is_the_large_set_asked_for() {
+        let every_day = |seed| (6..=13).map(move |day| (seed, day));
+        (1..=200).flat_map(every_day).collect()
+    } else {
+        DAYS.to_vec()
+    };
+    for (seed, day) in days {
         let mut play = play_in(seed, seed, &format!("day={day}"));
-        let sent = sent_to(&mut play);
-        assert!(sent.iter().all(|(_, is_open)| *is_open), "{seed}, day {day}: {sent:?}");
+        let [mark, task] = sent_to(&mut play);
+        if !(mark.1 && task.1) {
+            shut_off.push((seed, day, mark, task));
+        }
     }
+    assert!(shut_off.is_empty(), "{shut_off:?}");
 }
 
 /// **The day 8 a player met**, in the city of their run, where the fire of their day 3 had burned at (126,126): the house's door
@@ -103,7 +118,10 @@ fn an_open_way_leads_to_the_mark_and_to_the_task_behind_it() {
 /// way to it at all.
 #[test]
 fn a_burnt_house_no_open_way_leads_to_is_not_where_she_is_sent() {
-    for (seed, burned) in [(1_927_489_207, Cell::new(126, 126)), (6, Cell::new(111, 197))] {
+    for (seed, burned) in [
+        (1_927_489_207, Cell::new(126, 126)),
+        (6, Cell::new(111, 198)),
+    ] {
         let mut day_three = play_in(seed, seed, "day=3");
         let city = day_three.city.now();
         let at = city.tile_to_world(burned);

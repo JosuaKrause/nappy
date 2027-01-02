@@ -26,6 +26,8 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --before N         How many steps before the first difference are told, 0 to 1000 (default 3).
     --only GROUPS      Compares these groups alone, a comma between.
     --without GROUPS   Leaves these out.
+    --without-events ROWS  Leaves the events of these rows out of \"events\", a comma between: one that the new game moves
+                       on purpose. A fingerprint holds what it was made of, so such a file has to be made without them.
   play WALK OUT        Plays the walk of a recording again and writes OUT, which may not be there yet.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
@@ -162,13 +164,20 @@ fn take<'a>(
 }
 
 fn compare_files(words: &[&str], out: &mut dyn Write) -> Result<u8, Refusal> {
-    let known = ["--bounds", "--before", "--only", "--without"];
+    let known = [
+        "--bounds",
+        "--before",
+        "--only",
+        "--without",
+        "--without-events",
+    ];
     let taken = take("compare", words, &known, &known)?;
     let mut bounds_from = None;
     let mut asked = Asked {
         bounds: Bounds::default(),
         before: 3,
         groups: (0..GROUPS.len()).collect(),
+        left_out: Vec::new(),
     };
     for (flag, value) in taken.flags {
         match flag {
@@ -181,6 +190,9 @@ fn compare_files(words: &[&str], out: &mut dyn Write) -> Result<u8, Refusal> {
                     .ok_or_else(|| {
                         Refusal::Words(format!("--before takes a number from 0 to 1000: {value}"))
                     })?;
+            }
+            "--without-events" => {
+                asked.left_out = value.split(',').map(str::to_string).collect();
             }
             "--only" => {
                 let only = groups_of(value)?;

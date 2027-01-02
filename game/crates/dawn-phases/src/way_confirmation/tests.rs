@@ -11,7 +11,7 @@ use ports::{
     AroundHer, ConfirmsAWay, DawnsDraw, DaysPlans, DrawnStreet, FakeCity, FakeClock, FakeCrowd,
     FakeDawn, FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet,
     FakeUnit, FakeWays, GroundAndPlans, HerNow, LocationId, PlaceBook, Readiness, SeenGround, Told,
-    UnitId, WarningBoard,
+    UnitId, WarningBoard, WayOnFoot,
 };
 use rows::{EventCatalogue, PictureSizes, PlacementView};
 use std::rc::Rc;
@@ -351,7 +351,12 @@ fn a_way_whose_ground_never_stops_drawing_is_given_up_after_so_many_passes() {
     let found = {
         let mut around = world.around();
         around.draw = &mut endless;
-        way.a_way_stands(Cell::new(62, 2), WayOnFoot::AlongARoad, &mut |_| true, &mut around)
+        way.a_way_stands(
+            Cell::new(62, 2),
+            WayOnFoot::AlongARoad,
+            &mut |_| true,
+            &mut around,
+        )
     };
     assert!(!found);
     assert_eq!(endless.0 % super::PASSES, 0);

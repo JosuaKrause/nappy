@@ -153,14 +153,14 @@ fn the_nearer_of_two_masts_is_drawn_the_oftener() {
 fn a_mast_on_a_closed_street_or_on_her_home_block_answers_nothing() {
     let mut stage = Stage::on(town());
     let open = a_mast(&mut stage, "mast_0", sidewalk(4));
-    assert!(stage.lend(|around, _| offered(open, around).is_some()));
+    assert!(stage.lend(|around, _| offered(open, WayOnFoot::AlongARoad, around).is_some()));
     let shut = [sidewalk(4)].into_iter().collect();
     stage.city.today.shut_as_recorded(shut, Default::default());
-    assert!(stage.lend(|around, _| offered(open, around).is_none()));
+    assert!(stage.lend(|around, _| offered(open, WayOnFoot::AlongARoad, around).is_none()));
     let home = stage.city.map.home_block_coordinate();
     let at_home = stage.city.map.lot_rect(home).position;
     let mine = a_mast(&mut stage, "mast_1", at_home);
-    assert!(stage.lend(|around, _| offered(mine, around).is_none()));
+    assert!(stage.lend(|around, _| offered(mine, WayOnFoot::AlongARoad, around).is_none()));
 }
 
 #[test]
@@ -169,14 +169,14 @@ fn only_a_mast_that_speaks_answers_the_task() {
     let row = stage.rows.by_id("roadblock").expect("a row");
     let at = stage.city.tile_to_world(sidewalk(4));
     let plan = stage.plans.add(EventPlan::new(&row, at, &[]));
-    assert!(stage.lend(|around, _| offered(plan, around).is_none()));
+    assert!(stage.lend(|around, _| offered(plan, WayOnFoot::AlongARoad, around).is_none()));
 }
 
 /// The feet one more mast may be put up on, with her on the street and a picture somewhere.
 fn feet(stage: &mut Stage) -> Vec<Cell> {
     stage.lend(|around, _| {
         let circle = Circle::round_her(around);
-        let feet = feet_for_one_more(&circle, around);
+        let feet = feet_for_one_more(&circle, WayOnFoot::AlongARoad, around);
         feet.into_iter().map(|(foot, _)| foot).collect()
     })
 }
@@ -220,13 +220,15 @@ fn a_mast_is_put_up_out_of_her_picture_and_only_where_one_may_stand_clear_of_the
 fn a_stand_in_is_a_mast_a_way_was_confirmed_to() {
     let (mut stage, _, _, _) = placed(20, 40, true);
     let mark = stage.her.place;
-    let masts = stage.lend(|around, _| all_offered(around));
+    let masts = stage.lend(|around, _| all_offered(WayOnFoot::AlongARoad, around));
     assert_eq!(masts.len(), 2);
-    let near =
-        Bench::where_a_way(true).lend(&mut stage, |lent| nearest_confirmed(&masts, mark, lent));
+    let near = Bench::where_a_way(true).lend(&mut stage, |lent| {
+        nearest_confirmed(&masts, mark, WayOnFoot::AlongARoad, lent)
+    });
     assert_eq!(near.map(|(plan, _)| plan), Some(stage.plans.ids()[0]));
-    let none =
-        Bench::where_a_way(false).lend(&mut stage, |lent| nearest_confirmed(&masts, mark, lent));
+    let none = Bench::where_a_way(false).lend(&mut stage, |lent| {
+        nearest_confirmed(&masts, mark, WayOnFoot::AlongARoad, lent)
+    });
     assert_eq!(none, None);
 }
 
@@ -238,7 +240,8 @@ fn she_may_be_sent_to_each_of_the_four_tiles_beside_a_mast_that_her_paths_reach(
     for side in SIDES {
         let others = SIDES.into_iter().filter(|other| *other != side);
         stage.reach.shut = others.map(|other| tile + other).collect();
-        let found = stage.lend(|around, _| offered(plan, around).map(|mast| mast.beside));
+        let found = stage
+            .lend(|around, _| offered(plan, WayOnFoot::AlongARoad, around).map(|mast| mast.beside));
         assert_eq!(found, Some(vec![tile + side]), "{side:?}");
     }
 }
@@ -315,8 +318,8 @@ fn a_mast_reached_along_a_road_alone_is_the_task_only_where_no_other_is() {
             stage.reach.along_a_road.extend(beside);
         }
         let mut task = Mast::default();
-        let offer = Bench::where_a_way(true)
-            .lend(&mut stage, |lent| task.place(&the_mast(), mark, lent));
+        let offer =
+            Bench::where_a_way(true).lend(&mut stage, |lent| task.place(&the_mast(), mark, lent));
         offer.map(|offer| stage.city.world_to_tile(offer.at))
     };
     assert_eq!(sent_to(&[]), Some(sidewalk(12)));

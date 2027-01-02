@@ -439,6 +439,15 @@ fn differs(life: &Life<'_>, sizes: &Rc<PictureSizes>, drawn: &[&str]) -> Option<
                 return Some(format!("step {step}: pushes her otherwise"));
             }
         }
+        // A mouse waits at the wall its dash begins at. The old game's stood in the middle of its alley, on open ground 32 px
+        // away, and was put at the wall in the step it set off, from which on it is the same.
+        if life.row == "alley_mouse" && event.save().travelled() == 0.0 {
+            assert_eq!(event.now().place, event.now().ways[0]);
+            if step == last {
+                return Some("it never sets off".to_owned());
+            }
+            continue;
+        }
         if let Some(old) = life.said.get(&step) {
             for (at, (new, old)) in said(&event, &street, &lands).iter().zip(old).enumerate() {
                 if !is_the_same(new, old) {
@@ -473,8 +482,13 @@ fn every_event_lives_as_the_old_games_did() {
         "there were lives to compare: {}",
         lives.len()
     );
+    // Where she comes walking, she is near its wall at another moment than near the middle of its alley, so it sets off at
+    // another: held to the old game's is the mouse she stands beside.
+    let sets_off_otherwise = |life: &&Life<'_>| life.row == "alley_mouse" && life.she != "stands";
+    assert_eq!(lives.iter().filter(sets_off_otherwise).count(), 2);
     let differ: Vec<String> = lives
         .iter()
+        .filter(|life| !sets_off_otherwise(life))
         .filter_map(|life| {
             Some(format!(
                 "{} {}: {}",

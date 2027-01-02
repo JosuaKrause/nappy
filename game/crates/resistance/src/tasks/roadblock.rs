@@ -107,11 +107,7 @@ fn a_way_leads_to_one(
 
 /// The roadblock of the task and the tile she is sent to for it: the nearest of the day's own within each of three
 /// distances in turn, else one swapped in.
-fn close_by(
-    step: &Step,
-    by: WayOnFoot,
-    lent: &mut Lent<'_, '_, '_>,
-) -> Option<(EventId, Cell)> {
+fn close_by(step: &Step, by: WayOnFoot, lent: &mut Lent<'_, '_, '_>) -> Option<(EventId, Cell)> {
     let row = lent.around.rows.by_id(step.task_event_id)?;
     let her = lent.around.her.place;
     let rings = mark_rings(lent.around.on.ground.city()?.map.lattice());

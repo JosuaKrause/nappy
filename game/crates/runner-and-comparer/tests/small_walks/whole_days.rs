@@ -43,6 +43,26 @@ fn cut_short(name: &str) -> Report {
     played_with(&mut NewGame::default(), OF_THE_WHOLE_DAYS, name)
 }
 
+/// Lead by the lesson's route to the park and home, 1,201 steps. Left: that her place is noted in the step in which she is put
+/// down from her door; who makes room for the mouse, which waits elsewhere, and what is told of it.
+#[test]
+fn the_first_day_is_the_old_games_to_its_last_step() {
+    let mut game = NewGame::default();
+    let report = played_with(&mut game, OF_THE_WHOLE_DAYS, "4242-day-01");
+    the_log_is_the_same(OF_THE_WHOLE_DAYS, "4242-day-01", &game.log());
+    let but_for = [
+        ("given", 18, 2),
+        ("walkers", 214, 988),
+        ("told", 227, 2),
+        ("cars", 1066, 6),
+    ];
+    is_the_same(&report, &but_for, &[("events", 6, 91)]);
+    // As many of them in every step all the same.
+    let events = group_named("events").expect("a group");
+    let events = report.tallies.iter().find(|tally| tally.group == events);
+    assert_eq!(events.expect("it is compared").counts_differ, 0);
+}
+
 /// What is laid on her way home, 1,250 steps: a man who shouts stands across the street from her.
 #[test]
 fn what_is_laid_on_her_way_is_put_where_the_old_game_puts_it() {
@@ -59,14 +79,26 @@ fn the_guard_of_the_task_stands_where_the_old_games_does() {
 #[test]
 fn a_day_lost_to_the_clock_leaves_the_run_the_old_game_leaves() {
     let report = to_its_end("lost-to-the-clock");
-    is_the_same(&report, &[("given", 648, 1)], &[("events", 6, 51)]);
+    is_the_same(
+        &report,
+        &[("given", 648, 1), ("cars", 78, 261)],
+        &[("events", 6, 51)],
+    );
 }
 
 /// Behind her door, which opens while the city goes on, and out of it. Left: the three orders of the door.
 #[test]
 fn the_morning_after_a_loss_is_the_old_games() {
     let report = cut_short("lost-to-the-clock-next-morning");
-    is_the_same(&report, &[("orders to her", 1, 1)], &[("events", 18, 31)]);
+    let after_the_mouse = [("walkers", 225, 152), ("told", 146, 2)];
+    // The neighbor on his way to work is there until she does not see him, and no longer for six seconds alone.
+    let he_goes_on = ("events", 145, 64);
+    let but_for = [
+        &[("orders to her", 1, 1), ("cars", 37, 364), he_goes_on],
+        &after_the_mouse[..],
+    ]
+    .concat();
+    is_the_same(&report, &but_for, &[("events", 18, 90)]);
 }
 
 #[test]

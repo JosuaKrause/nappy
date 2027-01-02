@@ -278,7 +278,9 @@ fn rows_over_the_road(open: &[Cell], runs_across: bool) -> Vec<Vec<Cell>> {
         let row = open.iter().filter(|tile| along(tile) == at);
         row.copied().collect()
     };
-    rows.into_iter().flat_map(|at| pieces_of(&row_at(at))).collect()
+    rows.into_iter()
+        .flat_map(|at| pieces_of(&row_at(at)))
+        .collect()
 }
 
 /// The pieces of `open`, a cell's tiles that can be walked in reading order, that hang together side by side: two tiles

@@ -1,5 +1,5 @@
-//! **A man on foot who may stop her and walk back**: everybody who pursues has this. A man a vehicle let out lays a trail
-//! from its door while he chases and walks back along it to get in; one whose catch is a stop stands with her through it
+//! **A man on foot who may stop her and walk back**: everybody who pursues has this. A man a vehicle or a checkpoint's hut
+//! let out lays a trail from its door while he chases and walks back along it to get in; one whose catch is a stop stands with her through it
 //! instead of ending the day. For one whom nothing let out and whose catch ends the day it does nothing.
 //!
 //! Replaces `src/events/simulation/behaviours/event_officer.gd`.
@@ -16,10 +16,12 @@ use ports::{
 /// How far apart the places of a man's trail are, in px: a third of a tile, so a corner he went round is a corner on the
 /// way back.
 const TRAIL_STEP: f64 = 10.0;
+/// How many places of his trail are left as the door is opened for him.
+const AT_HIS_DOOR: usize = 4;
 
 #[derive(Default)]
 pub(super) struct Officer {
-    /// The vehicle that let him out. **Not saved**: it is an event of its own.
+    /// The vehicle or the hut that let him out. **Not saved**: it is an event of its own.
     vehicle: Option<EventId>,
     /// The way he came, from the door on: ground he has walked already, so no house stands between him and his vehicle.
     trail: Vec<Vec2>,
@@ -129,8 +131,8 @@ impl Ability for Officer {
     }
 
     /// Back along his own trail, since a chase can take him round a corner the straight line would cut. Where something
-    /// solid now stands across it he goes round it to the next place of the trail, and where nothing goes round he gets
-    /// in from there.
+    /// solid now stands across it he goes round it to the next place of the trail, and where nothing goes round he has no
+    /// way back and is not gone.
     fn walk_back(
         &mut self,
         core: &mut dyn EventCore,
@@ -166,8 +168,16 @@ impl Ability for Officer {
                 match round.split_last() {
                     // It ends at the trail's place itself; the rest goes on the trail's end, the nearest last.
                     Some((_, before)) => self.trail.extend(before.iter().rev()),
-                    None => self.trail.clear(),
+                    None => {
+                        self.trail.clear();
+                        return false;
+                    }
                 }
+            }
+            if self.trail.len() <= AT_HIS_DOOR
+                && let Some(door) = self.vehicle
+            {
+                around.to_others.push((door, EventWord::OpenTheDoor));
             }
             if !self.trail.is_empty() {
                 return true;
