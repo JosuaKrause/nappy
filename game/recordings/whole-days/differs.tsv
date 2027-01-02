@@ -8,10 +8,187 @@ walk	group	first	most	why
 11-day-03	cars	1152	410	the same: they make way for the engine
 11-day-03	walkers	1156	406	the same: so do they
 11-day-03	orders to her	1263	8	the same: somebody who made way bumps into her at another moment
-11-day-03	log	0	6	the same: the scar and the burnt block are where she met it, and the engine is written
 11-day-03	drawn, new: *	1114	440	the same: the burning house, the engine's badge, and the people and cars that made way for it
 11-day-03	drawn, old: *	1162	206	the same: these people and cars, where the old game has them
 11-day-03	drawn, both: *	1186	275	the same of the cars
+# Nobody appears or goes before her eyes in the new game (tawny-tapir), which both games did: three causes, each in the walks it is in.
+4242-day-01	events	1	228	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-01	cars	1066	6	the same: a car waits for whoever goes over at another moment
+4242-day-01	walkers	214	988	the same: who makes room for it, and who for them
+4242-day-01	drawn, old: *	61	39	the same, as it is drawn
+4242-day-01	drawn, new: *	61	37	the same, as it is drawn
+4242-day-01	drawn, both: *	63	71	the same, as it is drawn
+4242-day-02	cars	1141	61	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-03	cars	94	1130	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-03	walkers	107	1117	the same: who makes room for it, and who for them
+4242-day-03	drawn, old: *	179	331	the same, as it is drawn
+4242-day-03	drawn, new: *	179	217	the same, as it is drawn
+4242-day-04	events	30	1493	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-04	cars	1379	180	the same: a car waits for whoever goes over at another moment
+4242-day-04	walkers	1271	328	the same: who makes room for it, and who for them
+4242-day-04	log	0	2	the same: its lines, and whom she walked into
+4242-day-04	drawn, old: *	1196	106	the same, as it is drawn
+4242-day-04	drawn, new: *	1196	237	the same, as it is drawn
+4242-day-04	drawn, both: *	1565	33	the same, as it is drawn
+4242-day-06	cars	1438	108	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-06	drawn, old: *	1587	24	the same, as it is drawn
+4242-day-06	drawn, new: *	1587	24	the same, as it is drawn
+4242-day-06	drawn, both: *	1587	57	the same, as it is drawn
+4242-day-07	events	1	1732	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-07	cars	78	519	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-07	walkers	530	759	the same: who makes room for it, and who for them
+4242-day-07	log	0	5	the same: its lines, and whom she walked into
+4242-day-07	drawn, old: *	430	62	the same, as it is drawn
+4242-day-07	drawn, new: *	430	64	the same, as it is drawn
+4242-day-08	events	1	575	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-08	cars	1507	33	the same: a car waits for whoever goes over at another moment
+4242-day-08	walkers	503	1455	the same: who makes room for it, and who for them
+4242-day-08	drawn, old: *	220	115	the same, as it is drawn
+4242-day-08	drawn, new: *	224	108	the same, as it is drawn
+4242-day-09	events	1	456	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-09	told	167	13	the same: what is told of it and of whom she meets
+4242-day-09	drawn, old: *	46	75	the same, as it is drawn
+4242-day-09	drawn, new: *	46	78	the same, as it is drawn
+4242-day-10	events	1	857	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-10	cars	1049	445	the same: a car waits for whoever goes over at another moment
+4242-day-10	walkers	155	1339	the same: who makes room for it, and who for them
+4242-day-10	her	1407	46	the same: the mark over her head, for a car that comes at another moment
+4242-day-10	log	0	3	the same: its lines, and whom she walked into
+4242-day-10	drawn, old: *	36	141	the same, as it is drawn
+4242-day-10	drawn, new: *	36	222	the same, as it is drawn
+4242-day-10	drawn, both: *	1407	19	the same, as it is drawn
+4242-day-11	events	7	459	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-12	events	765	648	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-12	cars	533	11	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-13	events	1	1641	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-13	drawn, old: *	96	78	the same, as it is drawn
+4242-day-13	drawn, new: *	96	72	the same, as it is drawn
+4242-day-13	drawn, both: *	98	90	the same, as it is drawn
+4242-day-14	events	407	1853	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+4242-day-14	drawn, old: *	532	23	the same, as it is drawn
+4242-day-14	drawn, new: *	600	10	the same, as it is drawn
+11-day-02	cars	166	179	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-03	log	0	8	the scar and the burnt block are where she met the fire, and the engine is written (downy-bison); and whom she walked into
+11-day-04	events	256	782	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-06	events	624	1348	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-06	cars	52	305	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-06	log	0	1	the same: its lines, and whom she walked into
+11-day-06	drawn, old: *	932	106	the same, as it is drawn
+11-day-06	drawn, new: *	935	100	the same, as it is drawn
+11-day-06	drawn, both: *	1626	82	the same, as it is drawn
+11-day-07	events	291	461	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-07	cars	743	1134	the same: a car waits for whoever goes over at another moment
+11-day-07	walkers	667	1210	the same: who makes room for it, and who for them
+11-day-07	log	0	4	the same: its lines, and whom she walked into
+11-day-07	drawn, old: *	504	135	the same, as it is drawn
+11-day-07	drawn, new: *	504	202	the same, as it is drawn
+11-day-07	drawn, both: *	679	72	the same, as it is drawn
+11-day-08	events	1248	683	a mother who has chatted is there until she does not see it, where the old game takes it away after six seconds
+11-day-08	walkers	1833	233	the same: who makes room for it, and who for them
+11-day-09	events	261	1989	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-09	cars	2485	144	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-09	walkers	2496	133	the same: who makes room for it, and who for them
+11-day-09	log	0	2	the same: its lines, and whom she walked into
+11-day-09	drawn, old: *	542	78	the same, as it is drawn
+11-day-09	drawn, new: *	542	167	the same, as it is drawn
+11-day-10	events	1920	4	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-11	events	2003	334	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-12	events	1452	1479	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-13	events	1	375	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-14	events	2092	374	a cat that has run across is there until she does not see it, where the old game takes it away after six seconds
+11-day-14	cars	2283	224	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-14	log	0	2	the same: its lines, and whom she walked into
+11-day-14	drawn, new: *	2254	100	the same, as it is drawn
+11-day-14	drawn, old: *	2285	95	the same, as it is drawn
+11-day-14	drawn, both: *	2285	33	the same, as it is drawn
+lost-to-the-clock	events	1	419	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+lost-to-the-clock	cars	78	261	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+lost-to-the-clock	drawn, both: *	223	54	the same, as it is drawn
+lost-to-the-clock-next-morning	events	1	734	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+lost-to-the-clock-next-morning	cars	37	1134	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+lost-to-the-clock-next-morning	walkers	225	152	the same: who makes room for it, and who for them
+lost-to-the-clock-next-morning	baby	920	51	the same: what it hears is as far away as it is
+lost-to-the-clock-next-morning	drawn, both: *	182	92	the same, as it is drawn
+lost-to-a-dog	events	1	316	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+lost-to-a-dog	drawn, old: *	46	80	the same, as it is drawn
+lost-to-a-dog	drawn, new: *	46	84	the same, as it is drawn
+lost-to-a-roadblock	events	1	92	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+lost-to-a-cry	events	7	242	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+11-day-12-no-swing	events	309	832	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-01	events	1	228	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-01	cars	1066	6	the same: a car waits for whoever goes over at another moment
+run-day-01	walkers	214	988	the same: who makes room for it, and who for them
+run-day-01	drawn, old: *	61	39	the same, as it is drawn
+run-day-01	drawn, new: *	61	37	the same, as it is drawn
+run-day-01	drawn, both: *	63	71	the same, as it is drawn
+run-day-02	events	1	231	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-03	events	837	366	a mother who has chatted is there until she does not see it, where the old game takes it away after six seconds
+run-day-03	cars	997	243	the same: a car waits for whoever goes over at another moment
+run-day-03	walkers	899	756	the same: who makes room for it, and who for them
+run-day-03	log	0	4	the same: its lines, and whom she walked into
+run-day-03	drawn, new: *	837	268	the same, as it is drawn
+run-day-03	drawn, old: *	899	7	the same, as it is drawn
+run-day-03	drawn, both: *	970	1	the same, as it is drawn
+run-day-04	events	29	1493	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-04	cars	1342	256	the same: a car waits for whoever goes over at another moment
+run-day-04	walkers	1275	323	the same: who makes room for it, and who for them
+run-day-04	log	0	2	the same: its lines, and whom she walked into
+run-day-04	drawn, new: *	387	238	the same, as it is drawn
+run-day-04	drawn, old: *	1195	106	the same, as it is drawn
+run-day-06	events	1436	150	a robber who gave up is there until she does not see it, where the old game takes it away after six seconds
+run-day-06	cars	1537	49	the same: a car waits for whoever goes over at another moment
+run-day-06	walkers	1508	78	the same: who makes room for it, and who for them
+run-day-06	log	0	2	the same: its lines, and whom she walked into
+run-day-06	drawn, new: *	1490	16	the same, as it is drawn
+run-day-06	drawn, old: *	1507	29	the same, as it is drawn
+run-day-06	drawn, both: *	1540	45	the same, as it is drawn
+run-day-07	events	2134	504	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-07	cars	182	700	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+run-day-07	drawn, old: *	182	63	the same, as it is drawn
+run-day-07	drawn, new: *	182	73	the same, as it is drawn
+run-day-07	drawn, both: *	182	121	the same, as it is drawn
+run-day-08	events	1	557	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-08	walkers	2476	193	the same: who makes room for it, and who for them
+run-day-08	log	0	1	the same: its lines, and whom she walked into
+run-day-08	drawn, old: *	211	112	the same, as it is drawn
+run-day-08	drawn, new: *	215	108	the same, as it is drawn
+run-day-09	events	1	792	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-09	cars	241	760	the same: a car waits for whoever goes over at another moment
+run-day-09	walkers	158	1468	the same: who makes room for it, and who for them
+run-day-09	her	1849	11	the same: the mark over her head, for a car that comes at another moment
+run-day-09	told	146	15	the same: what is told of it and of whom she meets
+run-day-09	log	0	6	the same: its lines, and whom she walked into
+run-day-09	drawn, old: *	85	112	the same, as it is drawn
+run-day-09	drawn, new: *	85	260	the same, as it is drawn
+run-day-09	drawn, both: *	159	126	the same, as it is drawn
+run-day-09	the run it leaves	0	2	the same: one hint more was shown
+run-day-10	events	1	1737	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-10	walkers	220	84	the same: who makes room for it, and who for them
+run-day-10	log	0	2	the same: its lines, and whom she walked into
+run-day-10	drawn, old: *	87	262	the same, as it is drawn
+run-day-10	drawn, new: *	87	269	the same, as it is drawn
+run-day-11	events	1	334	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-13	events	1	1644	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+run-day-13	drawn, old: *	95	92	the same, as it is drawn
+run-day-13	drawn, new: *	95	90	the same, as it is drawn
+run-day-14	events	1	624	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+escape-by-the-bridge	events	1	486	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+escape-by-the-bridge	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-bridge	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-bridge	drawn, both: *	455	36	the same, as it is drawn
+escape-by-the-tunnel	events	1	486	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+escape-by-the-tunnel	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-tunnel	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-tunnel	drawn, both: *	455	36	the same, as it is drawn
+escape-lost-in-the-building	events	1	722	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+escape-by-the-bridge-on-the-run	events	1	486	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+escape-by-the-bridge-on-the-run	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-bridge-on-the-run	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-bridge-on-the-run	drawn, both: *	455	36	the same, as it is drawn
+escape-by-the-tunnel-on-the-run	events	1	486	a mouse waits at the wall its dash begins at, up to 48 px from where the old one stood until it set off
+escape-by-the-tunnel-on-the-run	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-tunnel-on-the-run	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-tunnel-on-the-run	drawn, both: *	455	36	the same, as it is drawn
 *	given	18	2	she is put down before her door in this step: the old recorder notes her before it, the new game after it
 *	drawn, *: shadows/oval	18	1	the same step: her shadow lies where she was before it
 *	drawn, *: awake*	18	1	the same step: her pace is read before she is put down in the one and after it in the other

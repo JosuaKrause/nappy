@@ -8,6 +8,12 @@
 //! She is put where the recording has her. **With the old machine's angles (`old-game-angles` beside `base`'s) a walk is the
 //! old game's bits.** With the page's, as the check runs, the last digits of what some events and the baby are at come out
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
+//!
+//! **Two things this game does otherwise on purpose are in most walks** ("nobody appears or goes before her eyes",
+//! tawny-tapir): a mouse in an alley waits at the wall its dash begins at, where the old game's stood up to 48 px from it and
+//! was put there as it set off, so it is the first thing of "events" that differs, from step 1 where one is about; and a lane
+//! keeps the gap of the way it runs also while its last car stands across it in a turn, so a car behind it brakes a little
+//! sooner or later. Whoever walks there makes room at another moment after that.
 
 use runner_and_comparer::{
     Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, compare_logs,
@@ -107,11 +113,14 @@ fn is_the_same(report: &Report, but_for: &[Differs], by_the_page: &[Differs]) {
 #[test]
 fn the_first_day_is_the_old_games_to_its_last_step() {
     let report = played("day-01");
-    is_the_same(&report, &[("given", 18, 2)], &[("events", 6, 91)]);
-    // As many of them in every step all the same.
+    let by_the_mouse = [("events", 1, 304), ("walkers", 214, 988), ("told", 227, 2)];
+    let by_the_gap = [("cars", 1066, 6)];
+    let but_for = [&[("given", 18, 2)], &by_the_mouse[..], &by_the_gap].concat();
+    is_the_same(&report, &but_for, &[]);
+    // As many of them in every step but the two by which the mouse is gone sooner.
     let events = group_named("events").expect("a group");
     let events = report.tallies.iter().find(|tally| tally.group == events);
-    assert_eq!(events.expect("it is compared").counts_differ, 0);
+    assert_eq!(events.expect("it is compared").counts_differ, 2);
 }
 
 /// She reads the mark, goes to the man its note is for, is run after for it, and comes to the park: 525 steps, the task and
