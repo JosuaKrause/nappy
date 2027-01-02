@@ -1,19 +1,20 @@
-//! The robber who waits by a chalk mark: at the far end of its alley, so that reading the mark means standing between him
-//! and the street with the way out behind her.
+//! The robber who waits by a chalk mark: on in its alley, between the mark and the other end, or in the courtyard past
+//! its passage. **Near enough that whoever reads the mark wakes him, and far enough to get away with it**: he walks up
+//! to her for a while before he charges, and the way out is behind her.
 
-use super::alley::{self, Ends};
+use super::alley;
 use super::{REACH, mark};
-use base::{Random, Rect, Vec2, floats::clampf, floats::maxf, tuning, words};
+use base::{Rect, Vec2, floats::clampf, floats::maxf, tuning, words};
 use facts::{ChalkMarks, CityNow, EventId};
 use ports::{AroundHer, Spawn, StartRule};
 use rows::EventDef;
 
-/// How far along an alley that leads through he stands, from the edge nearer the mark.
+/// How far along an alley that leads through he is wanted, from the edge nearer the mark.
 const THROUGH_THE_ALLEY: f64 = 2.0 / 3.0;
-/// How far in from a courtyard's inner end he stands at the most, in px.
-const IN_FROM_THE_INNER_END: f64 = 96.0;
-/// How many places in from the inner end are drawn before the inner end itself is taken.
-const DRAWS: usize = 24;
+/// **How far from the mark he stands at the most, in px**, in an alley that leads through and in a courtyard alike: where
+/// two thirds of an alley of eight tiles put him. At two thirds of today's alleys, ten tiles long or twelve, he notices few of those
+/// who read the mark or none: he is out of his notice of her, or out of her picture, where he cannot warn her.
+pub const MARK_GUARD_WITHIN: f64 = 155.0;
 
 /// The box round its feet that a robber who waits is drawn in, the shadow he throws to the south-west with it.
 pub(super) const BOX: Rect = Rect::new(-28.0, -48.0, 42.0, 72.0);
@@ -27,12 +28,13 @@ pub(super) enum ClearOf {
     Her,
 }
 
-/// Sets the guard of the mark at `at`. **No guard is better than one in a wall**, so there may be none.
+/// Sets the guard of the mark at `at`, no farther from it than `farthest` where the ground takes him. **No guard is better
+/// than one in a wall**, so there may be none.
 pub(super) fn set_over_the_mark(
     marks: &ChalkMarks,
     at: Vec2,
     clear: ClearOf,
-    chance: &mut Random,
+    farthest: f64,
     around: &mut AroundHer<'_>,
 ) -> Option<EventId> {
     let city = around.on.ground.city()?;
@@ -47,20 +49,9 @@ pub(super) fn set_over_the_mark(
         ],
         ClearOf::Her => vec![(around.her.place, robber.notice_within())],
     };
-    let edges = alley::edges_of_a_through_alley(city, at);
-    let (kind, places) = match edges {
-        Some(edges) => (
-            "two-thirds in",
-            two_thirds_through(city, at, edges, &robber),
-        ),
-        None => (
-            "courtyard's inner end",
-            alley::ends_from(city, marks, at).map_or_else(Vec::new, |ends| {
-                near_the_inner_end(at, ends.far, &robber, chance)
-            }),
-        ),
-    };
-    let stands = places.into_iter().find(|&place| {
+    let places = places(city, marks, at, &robber, farthest).unwrap_or_default();
+    let Places { kind, best_first } = places;
+    let stands = best_first.into_iter().find(|&place| {
         clear_of
             .iter()
             .all(|&(from, within)| place.distance_to(from) > within)
@@ -68,9 +59,8 @@ pub(super) fn set_over_the_mark(
             && mark::is_open(around, &StartRule::CONTACT_GROUND, place)
     });
     let Some(place) = stands else {
-        let line =
-            format!("chalk mark unguarded: no walkable ground for the robber in {DRAWS} draws");
-        around.trace.note("roll", line);
+        let line = "chalk mark unguarded: no walkable ground for the robber";
+        around.trace.note("roll", line.to_owned());
         return None;
     };
     let away = words::fixed(at.distance_to(place), 0);
@@ -81,82 +71,119 @@ pub(super) fn set_over_the_mark(
     Some(around.events.spawn(&mut around.on, &asked))
 }
 
-/// Where the guard of a mark at `at` would stand before anything refused his ground, for a mark that is to move:
-/// two-thirds through an alley that leads through, the courtyard's inner end past a passage, and nowhere off an alley.
+/// Where the guard of a mark at `at` would stand before anything refused his ground, for a mark that is to move. Nowhere
+/// off an alley.
 pub(super) fn spot(
     city: CityNow<'_>,
     marks: &ChalkMarks,
     at: Vec2,
     robber: &EventDef,
-    reach: f64,
+    farthest: f64,
 ) -> Vec2 {
-    let Some(edges) = alley::edges_of_a_through_alley(city, at) else {
-        return alley::ends_from(city, marks, at).map_or(Vec2::INF, |ends| ends.far);
-    };
-    let axis = (edges.far - edges.near).normalized();
-    let along = maxf(
-        edges.near.distance_to(edges.far) * THROUGH_THE_ALLEY
-            + alley::depth_of_the_mark(city, at, edges.near, axis),
-        (at - edges.near).dot(axis) + robber.core_within() + reach,
-    );
-    edges.near + axis * along
+    places(city, marks, at, robber, farthest)
+        .and_then(|places| places.best_first.first().copied())
+        .unwrap_or(Vec2::INF)
 }
 
-/// The places along an alley that leads through, the best first: two thirds of the way, but never so near the mark that
-/// she reads it within his reach, then on to the far end in quarters of a tile, then back.
-fn two_thirds_through(city: CityNow<'_>, at: Vec2, edges: Ends, robber: &EventDef) -> Vec<Vec2> {
-    let axis = (edges.far - edges.near).normalized();
-    let length = edges.near.distance_to(edges.far);
-    let lowest = (at - edges.near).dot(axis) + robber.core_within() + REACH;
-    let highest = length - alley::tile_along(city, edges.far - axis, axis) * 0.5;
-    let two_thirds =
-        length * THROUGH_THE_ALLEY + alley::depth_of_the_mark(city, at, edges.near, axis);
-    let wanted = clampf(maxf(two_thirds, lowest), lowest, maxf(highest, lowest));
-    let step = tuning::TILE_SIZE as f64 * 0.25;
-    let mut along = vec![wanted];
-    let mut further = wanted + step;
-    while further <= highest + 0.01 {
-        along.push(further);
-        further += step;
-    }
-    let mut nearer = wanted - step;
-    while nearer >= lowest - 0.01 {
-        along.push(nearer);
-        nearer -= step;
-    }
-    along
-        .into_iter()
-        .map(|offset| edges.near + axis * offset)
-        .collect()
+/// Where he may stand for a mark, and in what words the log says it.
+#[derive(Default)]
+struct Places {
+    kind: &'static str,
+    best_first: Vec<Vec2>,
 }
 
-/// The places in a courtyard, the best first: some way in from its inner end where he would still notice her at the mark,
-/// drawn anew for each mark, and the inner end last. None where the courtyard is so shallow that he would reach her there.
-/// **All the draws are taken before the first place is asked**, so that no refusal moves what the day draws next.
-fn near_the_inner_end(
+/// `None` for a mark in no alley.
+fn places(
+    city: CityNow<'_>,
+    marks: &ChalkMarks,
     at: Vec2,
-    inner_end: Vec2,
     robber: &EventDef,
-    chance: &mut Random,
-) -> Vec<Vec2> {
-    let span = at.distance_to(inner_end);
-    if span < robber.core_within() + REACH {
-        return Vec::new();
+    farthest: f64,
+) -> Option<Places> {
+    if let Some(edges) = alley::edges_of_a_through_alley(city, at) {
+        let axis = (edges.far - edges.near).normalized();
+        let length = edges.near.distance_to(edges.far);
+        let mark_along = (at - edges.near).dot(axis);
+        let two_thirds =
+            length * THROUGH_THE_ALLEY + alley::depth_of_the_mark(city, at, edges.near, axis);
+        let last_tile = length - alley::tile_along(city, edges.far - axis, axis) * 0.5;
+        let way = WayOn {
+            axis,
+            wanted: two_thirds - mark_along,
+            end: last_tile - mark_along,
+        };
+        return Some(Places {
+            kind: if way.wanted <= farthest {
+                "two-thirds in"
+            } else {
+                "near enough, in the alley"
+            },
+            best_first: way.places(at, robber, farthest),
+        });
     }
-    let toward_the_mark = (at - inner_end) / span;
-    let room = clampf(
-        span - (robber.notice_within() + REACH),
-        0.0,
-        IN_FROM_THE_INNER_END,
-    );
-    let mut places = Vec::new();
-    if room > 0.0 {
-        for _ in 0..DRAWS {
-            places.push(inner_end + toward_the_mark * chance.randf_range(0.0, room));
+    let far_side = alley::ends_from(city, marks, at)?.far;
+    let span = at.distance_to(far_side);
+    let way = WayOn {
+        axis: (far_side - at).normalized(),
+        wanted: span,
+        end: span,
+    };
+    // In a courtyard so shallow that he would reach her at the mark from its far side, he stands nowhere.
+    let is_too_shallow = span < nearest_to_the_mark(robber);
+    Some(Places {
+        kind: if span <= farthest {
+            "courtyard's inner end"
+        } else {
+            "near enough, in the courtyard"
+        },
+        best_first: if is_too_shallow {
+            Vec::new()
+        } else {
+            way.places(at, robber, farthest)
+        },
+    })
+}
+
+/// How near a mark he may stand: whoever reads it stands outside his catch.
+fn nearest_to_the_mark(robber: &EventDef) -> f64 {
+    robber.core_within() + REACH
+}
+
+/// The line he stands on, from the mark on: along the alley, or straight into a courtyard. In px from the mark.
+struct WayOn {
+    axis: Vec2,
+    wanted: f64,
+    end: f64,
+}
+
+impl WayOn {
+    /// The places on it for a mark at `at`, the best first and a quarter of a tile apart: where he is wanted, but no
+    /// farther than he comes from; on as far as that; back toward the mark; and past it at the last, since a robber who
+    /// is not woken is still met by whoever comes in from the other end.
+    fn places(&self, at: Vec2, robber: &EventDef, farthest: f64) -> Vec<Vec2> {
+        const HAIR: f64 = 0.01;
+        let step = tuning::TILE_SIZE as f64 * 0.25;
+        let lowest = nearest_to_the_mark(robber);
+        let end = maxf(self.end, lowest);
+        let comes_from = clampf(farthest, lowest, end);
+        let wanted = clampf(self.wanted, lowest, comes_from);
+        let mut along = Vec::new();
+        let mut further = wanted;
+        while further <= comes_from + HAIR {
+            along.push(further);
+            further += step;
         }
+        let mut nearer = wanted - step;
+        while nearer >= lowest - HAIR {
+            along.push(nearer);
+            nearer -= step;
+        }
+        while further <= end + HAIR {
+            along.push(further);
+            further += step;
+        }
+        along.into_iter().map(|far| at + self.axis * far).collect()
     }
-    places.push(inner_end);
-    places
 }
 
 #[cfg(test)]

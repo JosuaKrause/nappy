@@ -240,7 +240,9 @@ fn play_of(
 impl Game for NewGame {
     fn begin(&mut self, head: &Head) -> Result<(), String> {
         let (config, query) = settings_of(&head.settings)?;
-        let made = Rc::new(Made::of(&the_game::table_of_the_checkout())?);
+        // The robber of a mark stands nearer to it than when the walks were recorded; all else of them is held.
+        let made = Made::of(&the_game::table_of_the_checkout())?;
+        let made = Rc::new(made.with_the_old_games_mark_guards());
         let mut shown = Shown::new(&config, &made);
         self.delta = 1.0 / f64::from(head.steps_a_second);
         let begun = || play_of(head, (&config, &query), &made);
