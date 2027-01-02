@@ -1,4 +1,5 @@
 use super::*;
+use crate::MARK_GUARD_WITHIN;
 use crate::testing::Siting;
 use facts::CityNow;
 use ports::EventNow;
@@ -50,7 +51,7 @@ fn a_mark_whose_guard_she_sees_stays_however_far_off_it_is() {
     stage.siting = Some(siting);
     let mut goes = |picture: Rect| {
         stage.view.picture = picture;
-        stage.lend(|around, _| where_it_goes(&marks, at, Some(id), around))
+        stage.lend(|around, _| where_it_goes(&marks, at, Some(id), MARK_GUARD_WITHIN, around))
     };
     assert!(goes(Rect::at(Vec2::ZERO, Vec2::ZERO)).is_some());
     assert_eq!(
@@ -77,7 +78,8 @@ fn a_mark_moves_only_from_more_than_400_px_off() {
     stage.siting = Some(siting);
     for (off, moves) in [(400.0, false), (400.5, true)] {
         let at = her + Vec2::new(-off, 0.0);
-        let goes = stage.lend(|around, _| where_it_goes(&marks, at, None, around));
+        let goes =
+            stage.lend(|around, _| where_it_goes(&marks, at, None, MARK_GUARD_WITHIN, around));
         assert_eq!(goes.is_some(), moves, "{off}");
     }
 }

@@ -12,7 +12,7 @@ fn stands(wanted: f64, end: f64) -> Vec<f64> {
     let at = Vec2::new(16.0, 320.0);
     let axis = Vec2::DOWN;
     let way = WayOn { axis, wanted, end };
-    let places = way.places(at, &robber);
+    let places = way.places(at, &robber, MARK_GUARD_WITHIN);
     places.iter().map(|&place| (place - at).dot(axis)).collect()
 }
 
@@ -20,14 +20,20 @@ fn stands(wanted: f64, end: f64) -> Vec<f64> {
 #[test]
 fn whoever_reads_a_mark_does_it_within_the_notice_of_its_guard() {
     let robber = Stage::on(town()).rows.mark_guard();
-    assert!(FARTHEST + REACH < robber.notice_within());
-    assert!(FARTHEST > nearest_to_the_mark(&robber));
+    assert!(MARK_GUARD_WITHIN + REACH < robber.notice_within());
+    assert!(MARK_GUARD_WITHIN > nearest_to_the_mark(&robber));
 }
 
 #[test]
 fn he_stands_where_he_is_wanted_but_no_farther_than_he_comes_from() {
-    assert_eq!(stands(FARTHEST - 20.0, 400.0)[0], FARTHEST - 20.0);
-    assert_eq!(stands(FARTHEST + 20.0, 400.0)[0], FARTHEST);
+    assert_eq!(
+        stands(MARK_GUARD_WITHIN - 20.0, 400.0)[0],
+        MARK_GUARD_WITHIN - 20.0
+    );
+    assert_eq!(
+        stands(MARK_GUARD_WITHIN + 20.0, 400.0)[0],
+        MARK_GUARD_WITHIN
+    );
     // The way on ends before that.
     assert_eq!(stands(120.0, 120.0)[0], 120.0);
 }
@@ -35,9 +41,9 @@ fn he_stands_where_he_is_wanted_but_no_farther_than_he_comes_from() {
 /// Where his ground is refused he goes on as far as he still comes from, then back, and only then past it.
 #[test]
 fn refused_he_stands_where_he_still_comes_before_he_stands_farther_off() {
-    let along = stands(FARTHEST - 20.0, 400.0);
-    assert!(along[1] > along[0] && along[1] <= FARTHEST);
-    let first_past = along.iter().position(|&far| far > FARTHEST + 0.01);
+    let along = stands(MARK_GUARD_WITHIN - 20.0, 400.0);
+    assert!(along[1] > along[0] && along[1] <= MARK_GUARD_WITHIN);
+    let first_past = along.iter().position(|&far| far > MARK_GUARD_WITHIN + 0.01);
     let (near_enough, past) = along.split_at(first_past.expect("the way goes on"));
     let robber = Stage::on(town()).rows.mark_guard();
     let nearest = near_enough.iter().copied().fold(f64::INFINITY, f64::min);
@@ -64,7 +70,7 @@ fn he_never_stands_within_his_catch_of_who_reads_the_mark() {
 #[test]
 fn at_dawn_he_stands_clear_of_where_she_steps_out() {
     let mark = Vec2::new(1008.0, 912.0);
-    let his = mark + Vec2::DOWN * FARTHEST;
+    let his = mark + Vec2::DOWN * MARK_GUARD_WITHIN;
     let stands = |home: Option<base::CellRect>| {
         let mut stage = crate::tasks::walk_tests::two_alleys_with(|draft| {
             if let Some(home) = home {
@@ -76,8 +82,9 @@ fn at_dawn_he_stands_clear_of_where_she_steps_out() {
             today: &stage.city.today,
         };
         let marks = facts::ChalkMarks::of(city);
-        let guard =
-            stage.lend(|around, _| set_over_the_mark(&marks, mark, ClearOf::TheDoor, around));
+        let guard = stage.lend(|around, _| {
+            set_over_the_mark(&marks, mark, ClearOf::TheDoor, MARK_GUARD_WITHIN, around)
+        });
         guard.map(|id| stage.events.live.get(id).expect("he stands").place)
     };
     assert_eq!(stands(None), Some(his));
@@ -96,7 +103,9 @@ fn he_is_put_down_facing_as_one_of_his_row_stands_there() {
     };
     let marks = facts::ChalkMarks::of(city);
     let mark = facts::WorldMap::tile_to_world(&stage.city, marks.tiles()[0]);
-    stage.lend(|around, _| set_over_the_mark(&marks, mark, ClearOf::TheDoor, around));
+    stage.lend(|around, _| {
+        set_over_the_mark(&marks, mark, ClearOf::TheDoor, MARK_GUARD_WITHIN, around)
+    });
     let (_, spawn) = &stage.events.spawned[0];
     let city = CityNow {
         map: &stage.city.map,
@@ -144,13 +153,17 @@ fn a_longer_alley_and_a_deep_courtyard_have_him_as_near_as_he_comes_from() {
     let robber = stage.rows.mark_guard();
     let stands = |tile: Cell| {
         let mark = city.tile_to_world(tile);
-        let places = places(city, &marks, mark, &robber).expect("a mark's alley");
+        let places =
+            places(city, &marks, mark, &robber, MARK_GUARD_WITHIN).expect("a mark's alley");
         let first = places.best_first[0];
-        assert_eq!(spot(city, &marks, mark, &robber), first);
+        assert_eq!(spot(city, &marks, mark, &robber, MARK_GUARD_WITHIN), first);
         (places.kind, first, first.distance_to(mark))
     };
     let (kind, _, far) = stands(long);
-    assert_eq!((kind, far), ("near enough, in the alley", FARTHEST));
+    assert_eq!(
+        (kind, far),
+        ("near enough, in the alley", MARK_GUARD_WITHIN)
+    );
     let (kind, first, far) = stands(short);
     let edges = alley::edges_of_a_through_alley(city, city.tile_to_world(short)).expect("an alley");
     let length = edges.near.distance_to(edges.far);
@@ -158,12 +171,15 @@ fn a_longer_alley_and_a_deep_courtyard_have_him_as_near_as_he_comes_from() {
     // As far again as the mark stands in from its mouth tile.
     let two_thirds = length * THROUGH_THE_ALLEY + tile;
     assert_eq!(kind, "two-thirds in");
-    assert!((first.distance_to(edges.near) - two_thirds).abs() < 0.01 && far < FARTHEST);
+    assert!((first.distance_to(edges.near) - two_thirds).abs() < 0.01 && far < MARK_GUARD_WITHIN);
     let (kind, first, far) = stands(court);
     assert_eq!(kind, "near enough, in the courtyard");
-    assert!((far - FARTHEST).abs() < 0.01);
+    assert!((far - MARK_GUARD_WITHIN).abs() < 0.01);
     assert_eq!(city.tile_at(city.world_to_tile(first)), TileType::Courtyard);
     // In no alley there is nowhere for him.
     let door = city.map.doorstep_world_position();
-    assert_eq!(spot(city, &marks, door, &robber), Vec2::INF);
+    assert_eq!(
+        spot(city, &marks, door, &robber, MARK_GUARD_WITHIN),
+        Vec2::INF
+    );
 }

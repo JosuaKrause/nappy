@@ -254,9 +254,10 @@ touch".)*
   statement 3: "the robber should be 2/3rds through the alley not pressed against the edge of it" ·
   "the main reason for this is so the robber is not at the edge of the alley which makes him easier
   visible and easier to avoid".)* **The 155px are a pick, open to the player.**
-  A mark in the short passage into a courtyard has no other end to the alley, so its robber stands in the courtyard, on
-  the line from the mark to its inner end and no further from the mark than that either, never within his catch of it:
-  she lures him out. Where the inner end is nearer, he stands there. *(2026-09-27: "robber at inner end of the courtyard is fine. I
+  A mark in the short passage into a courtyard has no other end to the alley, so its robber stands in the courtyard, in
+  the line of the passage and no further from the mark than that either, never within his catch of it: she lures him out.
+  Where the courtyard's far side is nearer, he stands there. Not in its farthest corner: the passage is a tile wide, and
+  from out of its line he does not see whoever reads the mark. *(2026-09-27: "robber at inner end of the courtyard is fine. I
   encountered it in game and it worked well for me. you just have to lure the robber out
   first.")* That robber is the one thing standing on calm ground she has not used this act, which
   the day's events otherwise leave alone (`unused_ground()`): the courtyard

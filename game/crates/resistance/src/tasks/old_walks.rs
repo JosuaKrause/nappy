@@ -8,7 +8,7 @@
 //!
 //! The arrow's sweeps of the city are another part's too, and a walk that goes on until one is done cannot look their
 //! answers up by the question, so [`Swept`] goes over the ground the recording holds (`blocked`) as the old sweep did.
-use super::old_game::{Nearer, asked, begun, bits_of, maybe, of, tile};
+use super::old_game::{asked, begun, bits_of, maybe, of, tile};
 use super::*;
 use crate::testing::old_ground::{WALKS, cells, list, place, whole};
 use crate::testing::{Siting, Stage};
@@ -151,7 +151,6 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
     let dawn = of(walk, "dawn");
     let day = whole(of(dawn, "day"));
     let (mut stage, mut tasks) = begun(map, dawn, day, label);
-    let nearer = Nearer::of(&stage);
     stage.sizes = crate::testing::baked_sizes();
     let mut happenings = ResistanceHappenings::new();
     let steps = list(walk, "steps");
@@ -263,7 +262,7 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
         if let Some(burned) = step.get("burned") {
             stage.run.add_scar("burnt_shell", place(burned));
         }
-        let old = asked(step, &nearer);
+        let old = asked(step);
         let mut siting = Siting::that_allows(StartRule::OutOfSight);
         siting.answers.clone_from(&old.siting);
         // Whoever comes after her had a start, or was owed. Where the search drew nothing he came from across the street.
@@ -596,7 +595,7 @@ fn compare(
     let old_notes: Vec<String> = list(step, "notes")
         .iter()
         .map(|note| note.as_list().expect("a kind and a line")[1].clone())
-        .map(|line| Nearer::line(line.as_str().expect("a line")))
+        .map(|line| line.as_str().expect("a line").to_owned())
         .collect();
     assert_eq!(notes, old_notes, "{label}: the log");
     let siting = stage.siting.as_ref().expect("set for the step");

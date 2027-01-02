@@ -3,18 +3,17 @@
 //! `game/recordings/resistance/ask_dawns.sh` asks the old game and says how these are held to a larger set, with
 //! `cargo test --release -p resistance --lib tasks::old_game`.
 //!
-//! **The guard of a mark is not where the old game had him** ([`Nearer`]): he stands near enough to come. He alone is held
-//! to the place the rule of [`super::guard`] has him in, the old two thirds of his alley or the courtyard's inner end read
-//! as that; all else is the old game's to the bit.
+//! **The robber of a mark is held to where the old game had him**, two thirds along his alley however far that is from the
+//! mark: how far he may stand from it is handed in, and the game's own is [`super::MARK_GUARD_WITHIN`].
 //!
 //! What another part answers is taken from the recording, looked up by the question: whether a place is legal ground or
 //! open, whether the walk reaches it and whether a way to it stands.
 
-use super::{ResistanceTasks, alley, guard};
+use super::ResistanceTasks;
 use crate::testing::old_ground::{DAWNS, bits, cells, list, place, repainted, whole};
 use crate::testing::{Siting, Stage};
-use base::{Cell, Json, Vec2, words};
-use facts::{ChalkMarks, CityMap, CityNow, WorldMap};
+use base::{Cell, Json, Vec2};
+use facts::CityMap;
 use ports::{AroundHer, ConfirmsAWay, StartRule, Told};
 use rows::EventCatalogue;
 use std::rc::Rc;
@@ -71,49 +70,6 @@ fn rules(word: &str) -> Vec<StartRule> {
     }
 }
 
-/// Where the old game had the guard of each mark of the day, and where he stands.
-pub(super) struct Nearer(Vec<(Vec2, Vec2)>);
-
-impl Nearer {
-    pub(super) fn of(stage: &Stage) -> Self {
-        let city = CityNow {
-            map: &stage.city.map,
-            today: &stage.city.today,
-        };
-        let marks = ChalkMarks::of(city);
-        let robber = stage.rows.mark_guard();
-        let moved = |&tile: &Cell| {
-            let mark = city.tile_to_world(tile);
-            let old = match alley::edges_of_a_through_alley(city, mark) {
-                Some(edges) => {
-                    let axis = (edges.far - edges.near).normalized();
-                    let length = edges.near.distance_to(edges.far);
-                    let depth = alley::depth_of_the_mark(city, mark, edges.near, axis);
-                    edges.near + axis * (length * (2.0 / 3.0) + depth)
-                }
-                None => alley::ends_from(city, &marks, mark)?.far,
-            };
-            Some((old, guard::spot(city, &marks, mark, &robber)))
-        };
-        Self(marks.tiles().iter().filter_map(moved).collect())
-    }
-
-    /// Where whoever the old game had, or asked about, at `at` stands now.
-    pub(super) fn place(&self, at: Vec2) -> Vec2 {
-        let moved = self.0.iter().find(|(old, _)| *old == at);
-        moved.map_or(at, |&(_, now)| now)
-    }
-
-    /// The old game's line of the log as it is written now.
-    pub(super) fn line(line: &str) -> String {
-        if line.starts_with("chalk mark guarded (two-thirds in): robber ") {
-            let away = words::fixed(guard::FARTHEST, 0);
-            return format!("chalk mark guarded (near enough, in the alley): robber {away}px away");
-        }
-        line.to_owned()
-    }
-}
-
 /// What the old director asked of one kind, in its order.
 pub(super) struct Asked {
     pub(super) siting: Vec<(Vec<StartRule>, Vec2, bool)>,
@@ -123,7 +79,7 @@ pub(super) struct Asked {
     pub(super) hidden: Vec<Vec2>,
 }
 
-pub(super) fn asked(dawn: &Json, nearer: &Nearer) -> Asked {
+pub(super) fn asked(dawn: &Json) -> Asked {
     let mut asked = Asked {
         siting: Vec::new(),
         ways: Vec::new(),
@@ -148,10 +104,6 @@ pub(super) fn asked(dawn: &Json, nearer: &Nearer) -> Asked {
             }
             // What whoever comes after her is asked by, which is not the tasks' own.
             "?" => {}
-            "guard" | "unseen" => {
-                let at = nearer.place(place(&parts[1]));
-                asked.siting.push((rules(word), at, answer));
-            }
             _ => asked.siting.push((rules(word), place(&parts[1]), answer)),
         }
     }
@@ -180,8 +132,7 @@ fn stage_of(map: &CityMap, dawn: &Json, day: i64, label: &str) -> Stage {
 /// The day begun as the old game began it, held to that.
 pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage, ResistanceTasks) {
     let mut stage = stage_of(map, dawn, day, label);
-    let nearer = Nearer::of(&stage);
-    let old = asked(dawn, &nearer);
+    let old = asked(dawn);
     let mut siting = Siting::that_allows(StartRule::OpenToIt);
     siting.answers.clone_from(&old.siting);
     // A dawn that asked nothing leaves the list empty, and nothing may then be asked.
@@ -191,7 +142,7 @@ pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage
         answers: old.ways.clone(),
         asked: Vec::new(),
     };
-    let mut tasks = ResistanceTasks::new();
+    let mut tasks = ResistanceTasks::new().with_mark_guards_within(f64::INFINITY);
     stage.lend(|around, _| tasks.begin_day(day, around, &mut ways));
 
     let siting = stage.siting.as_ref().expect("set above");
@@ -258,7 +209,7 @@ pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage
         Json::Null => Vec::new(),
         one => vec![(
             of(one, "row").as_str().expect("a row"),
-            bits_of(nearer.place(place(of(one, "at")))),
+            bits_of(place(of(one, "at"))),
             bits_of(place(of(one, "facing"))),
         )],
     };
@@ -290,7 +241,7 @@ pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage
         .map(|note| {
             let pair = note.as_list().expect("a kind and a line");
             let word = |part: &Json| part.as_str().expect("a word").to_owned();
-            (word(&pair[0]), Nearer::line(&word(&pair[1])))
+            (word(&pair[0]), word(&pair[1]))
         })
         .collect();
     assert_eq!(notes, old_notes, "{label}: the log");

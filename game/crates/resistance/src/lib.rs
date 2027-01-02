@@ -21,4 +21,6 @@ pub use happenings::{
     BesideHer, COLUMN_DAY, MARKET_DAY, ResistanceHappenings, every_days_pages, pages_of,
 };
 pub use neighbor_starts::{NeighborStarts, StartsAmong};
-pub use tasks::{ForTheTask, OnOffer, PinnedTask, ResistanceTasks, ResistanceWarnings, Touch};
+pub use tasks::{
+    ForTheTask, MARK_GUARD_WITHIN, OnOffer, PinnedTask, ResistanceTasks, ResistanceWarnings, Touch,
+};

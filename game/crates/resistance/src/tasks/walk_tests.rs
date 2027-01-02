@@ -668,7 +668,7 @@ fn a_moved_mark_and_its_guard_stand_only_where_the_street_takes_them() {
     };
     let robber = stage.rows.mark_guard();
     let marks = tasks.marks.as_ref().expect("marks");
-    let guard_at = guard::spot(city, marks, best, &robber);
+    let guard_at = guard::spot(city, marks, best, &robber, MARK_GUARD_WITHIN);
     // Ground the street refuses for the mark, a guard she would see, and a guard within his notice of her.
     let ground = (StartRule::LegalGround, best);
     let seen = (StartRule::DrawingOffTheView, guard_at);
@@ -730,14 +730,16 @@ fn a_mark_at_dawn_has_its_guard_clear_of_her_door_and_a_moved_one_out_of_her_vie
     let mark = tasks.mark_on_offer().expect("a mark");
     stage.view.picture = Rect::at(mark - Vec2::new(900.0, 900.0), Vec2::new(1800.0, 1800.0));
     stage.her.place = mark + Vec2::new(5000.0, 0.0);
-    let again =
-        stage.lend(|around, _| guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, around));
+    let again = stage.lend(|around, _| {
+        guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, MARK_GUARD_WITHIN, around)
+    });
     assert_eq!(again, None);
     // Nor where he would notice her from the start.
     put(&mut stage, stood + Vec2::new(10.0, 0.0));
     stage.view.picture = Rect::at(Vec2::ZERO, Vec2::ZERO);
-    let near_her =
-        stage.lend(|around, _| guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, around));
+    let near_her = stage.lend(|around, _| {
+        guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, MARK_GUARD_WITHIN, around)
+    });
     let place = near_her.map(|id| stage.events.live.get(id).expect("he stands").place);
     assert!(place.is_none_or(|at| at.distance_to(stage.her.place) > robber.notice_within()));
 }

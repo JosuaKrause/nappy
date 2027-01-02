@@ -14,7 +14,7 @@ const THROUGH_THE_ALLEY: f64 = 2.0 / 3.0;
 /// **How far from the mark he stands at the most, in px**, in an alley that leads through and in a courtyard alike: where
 /// two thirds of an alley of eight tiles put him. Farther off he is neither near enough to notice whoever reads the mark
 /// nor in her picture to warn her, so he never comes; an alley is ten tiles long or twelve.
-pub(super) const FARTHEST: f64 = 155.0;
+pub const MARK_GUARD_WITHIN: f64 = 155.0;
 
 /// The box round its feet that a robber who waits is drawn in, the shadow he throws to the south-west with it.
 pub(super) const BOX: Rect = Rect::new(-28.0, -48.0, 42.0, 72.0);
@@ -28,11 +28,12 @@ pub(super) enum ClearOf {
     Her,
 }
 
-/// Sets the guard of the mark at `at`. **No guard is better than one in a wall**, so there may be none.
+/// Sets the guard of the mark at `at`, no farther from it than `farthest` where the ground takes him. **No guard is better than one in a wall**, so there may be none.
 pub(super) fn set_over_the_mark(
     marks: &ChalkMarks,
     at: Vec2,
     clear: ClearOf,
+    farthest: f64,
     around: &mut AroundHer<'_>,
 ) -> Option<EventId> {
     let city = around.on.ground.city()?;
@@ -47,7 +48,7 @@ pub(super) fn set_over_the_mark(
         ],
         ClearOf::Her => vec![(around.her.place, robber.notice_within())],
     };
-    let Places { kind, best_first } = places(city, marks, at, &robber)?;
+    let Places { kind, best_first } = places(city, marks, at, &robber, farthest)?;
     let stands = best_first.into_iter().find(|&place| {
         clear_of
             .iter()
@@ -70,8 +71,14 @@ pub(super) fn set_over_the_mark(
 
 /// Where the guard of a mark at `at` would stand before anything refused his ground, for a mark that is to move. Nowhere
 /// off an alley.
-pub(super) fn spot(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, robber: &EventDef) -> Vec2 {
-    places(city, marks, at, robber)
+pub(super) fn spot(
+    city: CityNow<'_>,
+    marks: &ChalkMarks,
+    at: Vec2,
+    robber: &EventDef,
+    farthest: f64,
+) -> Vec2 {
+    places(city, marks, at, robber, farthest)
         .and_then(|places| places.best_first.first().copied())
         .unwrap_or(Vec2::INF)
 }
@@ -83,7 +90,13 @@ struct Places {
 }
 
 /// `None` for a mark in no alley.
-fn places(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, robber: &EventDef) -> Option<Places> {
+fn places(
+    city: CityNow<'_>,
+    marks: &ChalkMarks,
+    at: Vec2,
+    robber: &EventDef,
+    farthest: f64,
+) -> Option<Places> {
     if let Some(edges) = alley::edges_of_a_through_alley(city, at) {
         let axis = (edges.far - edges.near).normalized();
         let length = edges.near.distance_to(edges.far);
@@ -97,25 +110,25 @@ fn places(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, robber: &EventDef) ->
             end: last_tile - mark_along,
         };
         return Some(Places {
-            kind: if way.wanted <= FARTHEST {
+            kind: if way.wanted <= farthest {
                 "two-thirds in"
             } else {
                 "near enough, in the alley"
             },
-            best_first: way.places(at, robber),
+            best_first: way.places(at, robber, farthest),
         });
     }
-    let inner_end = alley::ends_from(city, marks, at)?.far;
-    let span = at.distance_to(inner_end);
+    let far_side = alley::ends_from(city, marks, at)?.far;
+    let span = at.distance_to(far_side);
     let way = WayOn {
-        axis: (inner_end - at).normalized(),
+        axis: (far_side - at).normalized(),
         wanted: span,
         end: span,
     };
-    // In a courtyard so shallow that he would reach her at the mark from its inner end, he stands nowhere.
+    // In a courtyard so shallow that he would reach her at the mark from its far side, he stands nowhere.
     let is_too_shallow = span < nearest_to_the_mark(robber);
     Some(Places {
-        kind: if span <= FARTHEST {
+        kind: if span <= farthest {
             "courtyard's inner end"
         } else {
             "near enough, in the courtyard"
@@ -123,7 +136,7 @@ fn places(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, robber: &EventDef) ->
         best_first: if is_too_shallow {
             Vec::new()
         } else {
-            way.places(at, robber)
+            way.places(at, robber, farthest)
         },
     })
 }
@@ -133,7 +146,7 @@ fn nearest_to_the_mark(robber: &EventDef) -> f64 {
     robber.core_within() + REACH
 }
 
-/// The line he stands on, from the mark on: along the alley, or toward a courtyard's inner end. In px from the mark.
+/// The line he stands on, from the mark on: along the alley, or straight into a courtyard. In px from the mark.
 struct WayOn {
     axis: Vec2,
     wanted: f64,
@@ -144,12 +157,12 @@ impl WayOn {
     /// The places on it for a mark at `at`, the best first and a quarter of a tile apart: where he is wanted, but no
     /// farther than he comes from; on as far as that; back toward the mark; and past it at the last, since a robber who
     /// is not woken is still met by whoever comes in from the other end.
-    fn places(&self, at: Vec2, robber: &EventDef) -> Vec<Vec2> {
+    fn places(&self, at: Vec2, robber: &EventDef, farthest: f64) -> Vec<Vec2> {
         const HAIR: f64 = 0.01;
         let step = tuning::TILE_SIZE as f64 * 0.25;
         let lowest = nearest_to_the_mark(robber);
         let end = maxf(self.end, lowest);
-        let comes_from = clampf(FARTHEST, lowest, end);
+        let comes_from = clampf(farthest, lowest, end);
         let wanted = clampf(self.wanted, lowest, comes_from);
         let mut along = Vec::new();
         let mut further = wanted;
