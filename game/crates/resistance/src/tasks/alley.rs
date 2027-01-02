@@ -1,5 +1,5 @@
 //! The two ends of a chalk mark's alley. A mark stands one tile in from the street, in an alley that leads through or in
-//! the passage to a courtyard; its guard stands at the other end.
+//! the passage to a courtyard; its guard stands on the line between them.
 
 use base::{Cell, TileType, Vec2, floats::clampf};
 use facts::{ChalkMarks, CityNow, WorldMap};
@@ -15,10 +15,10 @@ pub(super) struct Ends {
 }
 
 /// The ends of the alley the mark at `at` stands in, `None` where it stands in none: of an alley that leads through, or
-/// the street's end of a passage and the courtyard's inner end.
+/// the street's end of a passage and the courtyard's far side, straight on from it.
 pub(super) fn ends_from(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2) -> Option<Ends> {
     let tile = city.world_to_tile(at);
-    through_alley(city, at, tile).or_else(|| past_a_passage(city, marks, at, tile))
+    through_alley(city, at, tile).or_else(|| past_a_passage(city, marks, tile))
 }
 
 /// The edges of the alley that leads through, along the line of the mark: its whole length, from the outer edge of one
@@ -80,7 +80,15 @@ fn through_alley(city: CityNow<'_>, at: Vec2, tile: Cell) -> Option<Ends> {
     })
 }
 
-fn past_a_passage(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, tile: Cell) -> Option<Ends> {
+fn past_a_passage(city: CityNow<'_>, marks: &ChalkMarks, tile: Cell) -> Option<Ends> {
+    // **Straight on, and not the courtyard's farthest corner**: a passage is a tile wide, so whoever stands out of its
+    // line and whoever reads the mark in it do not see each other.
+    let far_side = |entrance: Cell, step: Cell| {
+        let courts = city.map.courtyard_lots();
+        let court = courts.iter().find(|court| court.has_cell(entrance))?;
+        Some(city.tile_to_world(last_of(entrance, step, |tile| court.has_cell(tile))))
+    };
+    let is_alley = |tile| city.tile_at(tile) == TileType::Alley;
     match city.tile_at(tile) {
         // A passage of one tile has its mark on the courtyard's tile just past it.
         TileType::Courtyard => STEPS.iter().find_map(|&step| {
@@ -90,53 +98,31 @@ fn past_a_passage(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, tile: Cell) -
             }
             Some(Ends {
                 near: city.tile_to_world(mouth),
-                far: inner_end(city, at, tile)?,
+                far: far_side(tile, Cell::new(-step.x, -step.y))?,
             })
         }),
         TileType::Alley => STEPS.iter().find_map(|&step| {
-            let inner = last_of_the_alley(city, tile, step);
+            let inner = last_of(tile, step, is_alley);
             if city.tile_at(inner + step) != TileType::Courtyard {
                 return None;
             }
-            let far = inner_end(city, at, inner + step)?;
             let back = Cell::new(-step.x, -step.y);
             Some(Ends {
-                near: city.tile_to_world(last_of_the_alley(city, tile, back)),
-                far,
+                near: city.tile_to_world(last_of(tile, back, is_alley)),
+                far: far_side(inner + step, step)?,
             })
         }),
         _ => None,
     }
 }
 
-fn last_of_the_alley(city: CityNow<'_>, from: Cell, step: Cell) -> Cell {
+/// The last tile from `from` on, going by `step`, that is still `of_it`.
+fn last_of(from: Cell, step: Cell, of_it: impl Fn(Cell) -> bool) -> Cell {
     let mut tile = from;
-    while city.tile_at(tile + step) == TileType::Alley {
+    while of_it(tile + step) {
         tile += step;
     }
     tile
-}
-
-/// The middle of the tile farthest from `at` in the courtyard that holds `entrance`, of two as far the first row by row.
-fn inner_end(city: CityNow<'_>, at: Vec2, entrance: Cell) -> Option<Vec2> {
-    let court = city
-        .map
-        .courtyard_lots()
-        .iter()
-        .find(|court| court.has_cell(entrance))?;
-    let mut farthest = None;
-    let mut farthest_distance = -1.0;
-    for y in court.position.y..court.position.y + court.size.y {
-        for x in court.position.x..court.position.x + court.size.x {
-            let place = city.tile_to_world(Cell::new(x, y));
-            let distance = at.distance_to(place);
-            if distance > farthest_distance {
-                farthest_distance = distance;
-                farthest = Some(place);
-            }
-        }
-    }
-    farthest
 }
 
 #[cfg(test)]

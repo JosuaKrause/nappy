@@ -307,8 +307,8 @@ her walk touches it *(the player, inbox #555: "make them not start *on* the mark
 "Unread, walk to it")*. The mark stands one tile into its alley, so her walk turns into the alley
 off the street to read it, and back out. She reads it up to the mark's 36px reach away, so the target stands its
 distance from where she read it, and the assertions measure from the mark with that 36px of slack.
-The routes keep out of the robber's notice at the mark and, where the straight way to the target
-runs past him, go round. Each scene saves its own explicit context and uses run seed 11 (day 7's uses 12, on which the bag
+Reading the mark wakes its robber, and the routes go straight back out of his notice and, where the straight way to the
+target runs past him, go round. Each scene saves its own explicit context and uses run seed 11 (day 7's uses 12, on which the bag
 her reading the mark rigs sends the cat before the van), so it starts the same way every time.
 
 Every task scene's route bag is the day's own ordinary bag with a cat in front of it, and each scene
@@ -342,7 +342,7 @@ Play one with `tools/game.sh scenes task-07-package`. Each scene's observations 
 tick that the mark is unread, no arrow is drawn and she stands outside the mark's notice, walk the
 recorded route to the mark and check that reading it completed the mark and offered the task, the
 arrow ends on the target, the target is out of her view and at its stated distance, then walk on and
-check that reaching the target completed the task. The mark's robber stands where the day puts him and the walks keep out of his notice; once a
+check that reaching the target completed the task. The mark's robber stands where the day puts him, and the walks take her on out of his notice; once a
 target is done, the robber or guard the task sends comes from off screen as in a played day, and the
 scene ends before he catches her. Days 10 and 13 send nobody after the target: the neighbor's task has no pursuer, and the
 roadblock keeps its own guard waiting in its band instead. Day 9 and the station door's corner

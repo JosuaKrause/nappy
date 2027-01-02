@@ -113,7 +113,7 @@ fn a_guard_with_no_ground_is_none_and_the_mark_stays() {
     assert_eq!(tasks.guard_of_the_mark(), None);
     assert_eq!(
         shut.said().last().map(String::as_str),
-        Some("chalk mark unguarded: no walkable ground for the robber in 24 draws")
+        Some("chalk mark unguarded: no walkable ground for the robber")
     );
 }
 

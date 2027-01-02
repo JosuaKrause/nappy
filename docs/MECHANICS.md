@@ -1869,19 +1869,16 @@ stands one tile in from it (a courtyard's one-tile passage puts it on the courty
 from the street's edge, so that touching it, within the 36px touch reach of its centre, takes her at least 12px
 inside the alley, never from the pavement at the mouth (*"let's move the chalk mark one tile into the alley so I
 actually have to enter the alley to activate it"*, 2026-10-10, azure-puffin, inbox #664), on the path rather
-than off it, and never where any part of the mark's picture, or of the guard standing two-thirds through that
-alley (or at the courtyard's inner end, past a courtyard's passage), would be on her screen — the camera's whole
+than off it, and never where any part of the mark's picture, or of the guard standing on in that
+alley (or in the courtyard, past a courtyard's passage), would be on her screen — the camera's whole
 view, a corner the joystick's controls cover included, since what stands under the controls is still drawn there
 — so neither is ever planted in front of her — skipping an alley a completed step's mark already stood at as
-long as some other one is still in reach. Its guard moves with it, to two-thirds of the way through that alley
-from the end nearer wherever the mark lands, plus the tile the mark stands in from that end so he keeps the
-distance from it he had when it stood on the mouth, never within 62px of the mark (the courtyard's inner end,
-for a courtyard's passage), the same rule as at dawn (`docs/NARRATIVE.md`, "Risk"), and never within his own
-`EventDef::notice_within()` of her or in view when he is placed. A move never lands where that spot would be
-within his notice of her, as it never lands where he would be in view, so a moved mark always has its guard — so
-where that spot is 261px or more from the mark (his notice, 225px as shipped, and her 36px reach), entering the
-alley from the mark's own end, reading it and leaving the same way never wakes him, and in a shorter alley
-reading it may. The mark does not move while its guard is awake or any part of him is on her screen, since the
+long as some other one is still in reach. Its guard moves with it, to where the same rule as at dawn puts him:
+on in that alley, or in the courtyard, no further than 155px from the mark and never within 62px of it, so that
+whoever reads the mark wakes him (`docs/NARRATIVE.md`, "Every mark is guarded"), and never within his own
+`EventDef::notice_within()` (225px as shipped) of her or in view when he is placed. A move never lands where
+that spot would be within his notice of her, as it never lands where he would be in view, so a moved mark always
+has its guard. The mark does not move while its guard is awake or any part of him is on her screen, since the
 move retires him and he would vanish in front of her or out of a chase; once read, the mark never moves and its
 guard stays until the day ends. The guard a task stands at its own contact, placed the instant she reads its
 mark, is never placed in view of her either.
