@@ -43,7 +43,7 @@ wide, so from out of its line there is no clear line to who stands in it.
 
 ## What he does now
 
-- **No further than 155 px from the mark** (`FARTHEST`, `game/crates/resistance/src/tasks/guard.rs`), two thirds along where that is
+- **No further than 155 px from the mark** (`MARK_GUARD_WITHIN`, `game/crates/resistance/src/tasks/guard.rs`), two thirds along where that is
   nearer. In an alley of ten tiles that is 63% of the way, in one of twelve 53%, with 117 px or more of alley behind him.
 - **In a courtyard he stands in the line of the passage**, no further off than that either, and no longer in the corner.
 - Never within 62 px of the mark, in no wall, out of her view and of his notice as he is put down: as before. Where his ground is
@@ -79,9 +79,14 @@ Nothing else of the tasks is a number of that kind. The column is no task and is
 
 ## Recordings
 
-- `resistance`'s recorded dawns and walks of city 4242 (`tasks/old_game.rs`, `tasks/old_walks.rs`): the guard of a mark is held to the
-  new rule's place, and the log's line of him to the new words. All else in them is held to the bit as before.
-- RECORDINGS
+**Every recording of the old game is held to the bit as before, and none leaves.** What he does to her moves everything after it
+(who bumps into her, the meter, what the day draws next), so a comparison without him alone lost eight of the twelve small walks:
+the sixth and the tenth day, the evening lost to the clock and the morning after it, the days lost to a cry and to a roadblock, and
+those cut to what is laid on her way and to day 13's guard. So how far from a mark he stands at the most is handed in
+(`ResistanceTasks::with_mark_guards_within()`, `Made::with_the_old_games_mark_guards()`), and the comparer and the recorded dawns and
+walks of `resistance` play with no bound, which is the old game's two thirds. Two things of the old rule are gone all the same, the
+courtyard's corner and its draws: a recorded walk of a mark in a courtyard would differ. None of those that are checked in is one;
+the large set of whole days lies outside the repository and was not played.
 
 **Held by:** `tasks/guard/tests.rs` and `tasks/alley/tests.rs` (where he may stand, in a long alley, a short one and a courtyard, and
 that whoever reads the mark is within his notice), and `the-game/src/play/tests/tasks.rs`, in which she walks in to the mark of day 6,

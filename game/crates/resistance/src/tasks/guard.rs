@@ -12,8 +12,8 @@ use rows::EventDef;
 /// How far along an alley that leads through he is wanted, from the edge nearer the mark.
 const THROUGH_THE_ALLEY: f64 = 2.0 / 3.0;
 /// **How far from the mark he stands at the most, in px**, in an alley that leads through and in a courtyard alike: where
-/// two thirds of an alley of eight tiles put him. Farther off he is neither near enough to notice whoever reads the mark
-/// nor in her picture to warn her, so he never comes; an alley is ten tiles long or twelve.
+/// two thirds of an alley of eight tiles put him. At two thirds of today's alleys, ten tiles long or twelve, he notices few of those
+/// who read the mark or none: he is out of his notice of her, or out of her picture, where he cannot warn her.
 pub const MARK_GUARD_WITHIN: f64 = 155.0;
 
 /// The box round its feet that a robber who waits is drawn in, the shadow he throws to the south-west with it.
@@ -28,7 +28,8 @@ pub(super) enum ClearOf {
     Her,
 }
 
-/// Sets the guard of the mark at `at`, no farther from it than `farthest` where the ground takes him. **No guard is better than one in a wall**, so there may be none.
+/// Sets the guard of the mark at `at`, no farther from it than `farthest` where the ground takes him. **No guard is better
+/// than one in a wall**, so there may be none.
 pub(super) fn set_over_the_mark(
     marks: &ChalkMarks,
     at: Vec2,
@@ -48,7 +49,8 @@ pub(super) fn set_over_the_mark(
         ],
         ClearOf::Her => vec![(around.her.place, robber.notice_within())],
     };
-    let Places { kind, best_first } = places(city, marks, at, &robber, farthest)?;
+    let places = places(city, marks, at, &robber, farthest).unwrap_or_default();
+    let Places { kind, best_first } = places;
     let stands = best_first.into_iter().find(|&place| {
         clear_of
             .iter()
@@ -84,6 +86,7 @@ pub(super) fn spot(
 }
 
 /// Where he may stand for a mark, and in what words the log says it.
+#[derive(Default)]
 struct Places {
     kind: &'static str,
     best_first: Vec<Vec2>,

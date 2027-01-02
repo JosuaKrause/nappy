@@ -244,8 +244,9 @@ touch".)*
   for the tile the mark stands in: inside the alley rather than at its edge, where he would be easier to see and to
   avoid. But he stands **no further than 155px from the mark**, which is where two-thirds of an alley of eight tiles put
   him: an alley is ten or twelve tiles long, so that is between half and two-thirds of the way along, with 117px or more of
-  alley behind him. Whoever walks on to the mark wakes him, his warning in her picture: she gets away at a walk where
-  she goes back at once, and has to run where she stands about. He never stands within 62px of the mark (his catch and
+  alley behind him. Whoever walks on to the mark wakes him, his warning in her picture: she has his 1.75 seconds of
+  warning to be off. Going back at once she gets away at a walk about as often as not, and else at a run; standing
+  about, she has to run. He never stands within 62px of the mark (his catch and
   the 36px touch reach), so reading it never lands her inside his catch. *(2027-01-02,
   [coral-gecko](playtests/2027-01-02-coral-gecko.md), inbox #3127: "The new city layout puts the robber too far from the
   chalk mark. So the robber doesn't actually get triggered"; 2026-10-18, inbox #761 in
