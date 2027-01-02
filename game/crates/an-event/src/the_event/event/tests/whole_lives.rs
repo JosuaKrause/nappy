@@ -207,21 +207,25 @@ fn the_alley_mouse_waits_and_then_crosses_the_alleys_short_side() {
             [Vec2::new(at.x(), first.y()), Vec2::new(at.x(), end.y())]
         };
         assert_eq!(ways, expected, "{alley:?}");
+        let start = expected[0];
         street.step(&mut event, 3.0);
         assert!(
-            event.now().is.waiting && event.now().place == at,
-            "not until she is near"
+            event.now().is.waiting && event.now().place == start,
+            "at the wall its dash begins at, not until she is near"
         );
         street.put_her(at + along * (row.notice_within() - 10.0));
         let mut steps = 0;
         while event.now().phase < EventPhase::Leaving && steps < 600 {
+            let was = event.now().place;
             street.step(&mut event, STEP);
             let place = event.now().place;
+            let most = row.speed() * STEP + 0.01;
+            assert!(was.distance_to(place) <= most, "{alley:?}: no jump");
             let off = (place - at).dot(along);
             assert_eq!(off, 0.0, "{alley:?} at {place:?}");
             steps += 1;
         }
-        assert!(event.now().place != at, "it dashed");
+        assert!(event.now().place != start, "it dashed");
     }
 }
 

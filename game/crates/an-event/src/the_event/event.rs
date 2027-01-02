@@ -83,7 +83,15 @@ impl Event {
     ) -> Self {
         let row = &asked.row;
         let world: &dyn WorldMap = &*on.ground;
-        let stance = BodyStance::of(world, row, asked.at, asked.facing);
+        let dash = if row.route().kind() == Kind::AcrossItsAlley {
+            let dash = across_its_alley(world, asked.at);
+            on.ways.trim(world, &dash, mover_for(row))
+        } else {
+            Vec::new()
+        };
+        // What dashes across an alley waits where its dash begins, at the wall, and never steps back to it.
+        let at = dash.first().copied().unwrap_or(asked.at);
+        let stance = BodyStance::of(world, row, at, asked.facing);
         let mut now = EventNow::standing(row, stance.center());
         now.id = id;
         let seen = EventSeen::of(&now);
@@ -150,8 +158,7 @@ impl Event {
             core.notice.start(0.0, f64::INFINITY);
         }
         if row.route().kind() == Kind::AcrossItsAlley {
-            let dash = across_its_alley(world, core.place);
-            core.path = on.ways.trim(world, &dash, mover_for(row));
+            core.path = dash;
         }
         core.body_is_down = row.body().has_a_body() && !core.waits_to_come_down();
         let mut event = Self {

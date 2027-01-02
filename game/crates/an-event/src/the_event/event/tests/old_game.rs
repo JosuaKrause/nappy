@@ -473,8 +473,20 @@ fn every_event_lives_as_the_old_games_did() {
         "there were lives to compare: {}",
         lives.len()
     );
+    // A mouse waits at the wall its dash begins at. The old game's stood in the middle of its alley, on open ground 32 px
+    // away, and was put at the wall in the step it set off.
+    let waits_elsewhere: Vec<&Life<'_>> = lives
+        .iter()
+        .filter(|life| life.row == "alley_mouse")
+        .collect();
+    assert!(!waits_elsewhere.is_empty());
+    for life in waits_elsewhere {
+        let first = differs(life, &sizes, &drawn);
+        assert!(first.is_some_and(|first| first.starts_with("step 0: place is ")));
+    }
     let differ: Vec<String> = lives
         .iter()
+        .filter(|life| life.row != "alley_mouse")
         .filter_map(|life| {
             Some(format!(
                 "{} {}: {}",
