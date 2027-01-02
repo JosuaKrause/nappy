@@ -4,7 +4,7 @@
 stands there now and how often an arrow pointed into an opening before and does now. The record teal-badger-feathery-raven
 (`docs/decisions/2026-12-28-teal-badger-feathery-raven.md`) sums them.
 
-**Where.** New: the game in Rust at commit cf3e3fa6723aed826e84131a1e9b1fa00c12b364, `refs/pull/PRNUMBER/head`. Before: `main` at commit
+**Where.** New: the game in Rust at commit cf3e3fa6723aed826e84131a1e9b1fa00c12b364, `refs/pull/3133/head`. Before: `main` at commit
 a1878172d92b2a3e06c1be4f779c2a168b38a295.
 
 - `first-corner-up.webp`, city 4, whose park lies up the screen: the water main as she comes to the corner. `first-corner-down.webp`, city 3, whose park lies down it: the
