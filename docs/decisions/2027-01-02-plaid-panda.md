@@ -1,6 +1,6 @@
 # plaid-panda — Who is taken walks beside the guard to the van · 2027-01-02 · not from an entry
 
-On days 9 and 11 an unmarked van stops, a guard gets out, runs at a passer-by and takes them to the van.
+From day 8 on an unmarked van stops, a guard gets out, runs at a passer-by and takes them to the van.
 
 **The player's words:** "right now there are glaring unimplemented things in rust." (inbox #3127 in coral-gecko); "I don't want
 any pop in" (olive-hedgehog #598). That this is one of those things is our reading; they did not name it. It was found by the pass
