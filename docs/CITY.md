@@ -2729,7 +2729,9 @@ rather than smuggled in.
   **None stands in anything the day puts down**: once the day is planned they are put out on ground that is free
   (`TakenGround`, `game/crates/city-dressing/src/taken.rs`, which asks the day's plans, the street's fixtures, the houses' ways in and what shuts a street, its barriers and the road dug up; somebody who stands and waits with no
   body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
-  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
+  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **What is
+  sent at her and only passes, a dog or a robber, asks none of it to make way**: he is put down just out of her picture, and the
+  heap beside him may reach into it (`EventDef::only_passes_through()`). One put down on a large heap runs off it. **No sack's
   or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
   behind it. **A sack
   and a small heap have no body, and she walks over them; the large heap, as high as her shoulder, stops her**, on the ground

@@ -1957,6 +1957,14 @@ impl EventDef {
             .is_some_and(|chase| chase.is_after_a_passer_by())
     }
 
+    /// **Whether it only passes wherever it is put down**, and never stands there: it comes after her at once, or goes
+    /// its way once and is off. No garbage gives way to such a one as it is sent at her (`Dressing::make_way_for()`).
+    pub fn only_passes_through(&self) -> bool {
+        let goes_its_way_once =
+            self.moves() && !self.paces_a_beat() && !self.parks_where_it_arrives();
+        !self.has_a_body() && !self.waits_for_her() && (self.pursues() || goes_its_way_once)
+    }
+
     /// Whether it stops where its route ends and stands there for the rest of the day
     /// (`RouteSpec::parking_where_it_arrives()`): day 10's neighbor home before she reached them.
     pub fn parks_where_it_arrives(&self) -> bool {

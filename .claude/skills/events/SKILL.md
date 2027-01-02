@@ -245,7 +245,8 @@ The price is the body: anything mobile is exempt from the solidity rule, so maki
 
 ## Nothing vanishes while you are looking at it
 
-**The one exception is a figure given a door** (`EventWord::GoInAt`): it walks to the door's
+**The one exception is a figure given a door** (`EventWord::GoInAt`, or `EventWord::GotOutOf` for a man who came out of a
+vehicle or a checkpoint's hut and walks back in): it walks to the door's
 pavement, steps into the doorway and is gone there, because the door explains it and the player
 asked for it (minty-hedgehog #449). That figure is also hidden inside a checkpoint hut for the
 walkers' hold and drawn again on its far side, as a walker is, because it is held as a walker is
@@ -261,12 +262,11 @@ the moment it starts leaving.** What never leaves, the one thing that leaves and
 guard who set off from a barrier), and how streaming treats a departure are `docs/EVENTS.md`, "Going
 away". Three things a coder must not miss:
 
-- **A departure that starts beside her, or that she can stand against, is held to the sight rule**
-  (`must_clear_sight`, `an-event/src/that_drive_or_leave/departure.rs`): a completed task's departure, a
-  car that drives, the guard walking away from his barrier, the man a vehicle let out walking back to
-  it, and a walk down a way it was given. The backstop clock (`LEAVING_GIVES_UP` there) does not end one of
-  these while she could be watching; it ends every other departure, a cat's or a flock's included,
-  watched or not.
+- **There is one end for whoever leaves, out of her sight** (`an-event/src/that_drive_or_leave/departure.rs`), and no
+  list of who is held to it: a chaser that gave up, a cat, a flock, a car and a guard alike. The clock
+  (`LEAVING_GIVES_UP` there, six seconds) ends a departure only while she is nobody's and there is no sight to be out of.
+  So a new row needs a pace to leave at (`departs_at`, or its route's): one without is over in the step it ends,
+  where it stands, which is right only for what is part of the street, as a café that closes.
 - **A plan streamed out while its guard is spent or leaving must carry that**
   (`save()` in `an-event/src/that_chase/barrier_post.rs`), or the barrier comes back armed.
 - **Streaming is a way out too.** `stream_around()` (`the-event-manager/src/manager/streaming.rs`) keeps

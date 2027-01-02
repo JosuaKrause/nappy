@@ -72,7 +72,7 @@ fn a_heap_of_cars_is_pulled_apart_from_the_front_backwards() {
         .enumerate()
         .map(|(number, along)| {
             let mut car = street.queued(number as u32, along);
-            car.body.now.runs_up = true;
+            car.body.now.street_runs_up = true;
             street.add(car)
         })
         .collect();
@@ -88,6 +88,71 @@ fn a_heap_of_cars_is_pulled_apart_from_the_front_backwards() {
         assert_eq!(moved.len(), 1);
         assert!((moved[0] - by).abs() < 0.001, "{moved:?} {by}");
     }
+}
+
+/// How far the second of three was moved back that lacks `lacks` px of its gap, with 10 px to spare behind it, and the gap
+/// it was told, in a picture from `from` to `to` along the lane.
+fn moved_in_sight(lacks: f64, from: f64, to: f64) -> (f64, f64) {
+    let mut street = Street::new();
+    let least = street.keeper.car.least_gap(false);
+    let second = 1000.0 - least + lacks;
+    for (number, along) in [1000.0, second, second - least - 10.0]
+        .into_iter()
+        .enumerate()
+    {
+        let mut car = street.queued(number as u32, along);
+        car.body.now.direction = 1.0;
+        street.add(car);
+    }
+    street.view.drawn = Rect::at(Vec2::new(from, 900.0), Vec2::new(to - from, 200.0));
+    street.keeper.resolve_the_queues(&mut around!(street));
+    (second - street.now(1).along, street.now(1).gap_ahead)
+}
+
+/// "I don't want any pop in" (olive-hedgehog #598): a car she sees waits until the one ahead has driven on, and one out of
+/// the picture goes back no farther than to its edge, itself and whoever would have to make room behind it.
+#[test]
+fn a_car_of_a_queue_is_moved_back_only_as_far_as_she_does_not_see_it() {
+    let street = Street::new();
+    let (least, half) = (
+        street.keeper.car.least_gap(false),
+        street.keeper.car.half_length(false),
+    );
+    let second = 1000.0 - least + 40.0;
+    let is = |got: (f64, f64), by: f64| {
+        let gap = least - 40.0 + by;
+        assert!(
+            (got.0 - by).abs() < 0.01 && (got.1 - gap).abs() < 0.01,
+            "{got:?} {by}"
+        );
+    };
+    is(moved_in_sight(40.0, 2000.0, 2600.0), 40.0);
+    is(moved_in_sight(40.0, second, 2000.0), 0.0);
+    // The picture ends 15 px behind its back; behind that stands the third, which nobody sees.
+    is(
+        moved_in_sight(40.0, second - half - 20.0, second - half - 15.0),
+        15.0,
+    );
+    // The third alone is in the picture, and has 10 px to spare.
+    let third = second - least - 10.0;
+    is(moved_in_sight(40.0, third - 20.0, third + 20.0), 10.0);
+    // What no eye tells from braking is made anywhere.
+    let (by, _) = moved_in_sight(SHOWS_AS_NO_JUMP, 0.0, 2000.0);
+    assert!((by - SHOWS_AS_NO_JUMP).abs() < 0.01, "{by}");
+}
+
+/// Before the first picture everything is moved, wherever the camera will stand.
+#[test]
+fn a_mornings_heap_is_pulled_apart_where_she_will_see_it() {
+    let mut street = Street::new();
+    let least = street.keeper.car.least_gap(false);
+    for number in 0..2 {
+        let car = street.queued(number, 1000.0 - f64::from(number));
+        street.add(car);
+    }
+    street.view.drawn = Rect::at(Vec2::ZERO, Vec2::new(4000.0, 4000.0));
+    street.keeper.resolve_and_settle(&mut around!(street));
+    assert!((street.now(0).along - street.now(1).along - least).abs() < 0.01);
 }
 
 /// A turn that lands going east at `landing` in [`LANE`].

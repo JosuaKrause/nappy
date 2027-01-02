@@ -394,6 +394,9 @@ it.
   what is wrong and where, also when the difference lies long before it; so are two that are not the same walk, and a
   group one of them does not say, unless `--without` names it, and two words that have one number.
 - **A walk that ends sooner** is a difference like any other.
+- **An event that the new game moves on purpose is left out by its row** (`--without-events alley_mouse`), so that the others are
+  still held to the bit. It is taken out of what is whole; a fingerprint is the same only where it was made without it. How many
+  were left out of each side stands below what was compared.
 
 ## The recorder of the old game
 

@@ -263,6 +263,13 @@ impl Report {
         if !left_out.is_empty() {
             writeln!(to, "Left out, as asked for: {}.", left_out.join(", "))?;
         }
+        for (row, (left, right)) in self.left_out.said() {
+            writeln!(
+                to,
+                "Left out of \"events\", as asked for: {row}, {left} of the left and {right} of the right, each in every step \
+                 that has it."
+            )?;
+        }
         if self.is_her_place_given {
             writeln!(
                 to,

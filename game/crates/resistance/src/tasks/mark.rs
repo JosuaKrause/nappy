@@ -127,7 +127,8 @@ pub(super) fn is_open(around: &AroundHer<'_>, rules: &[StartRule], at: Vec2) -> 
     allows(around, rules, Rect::default(), None, at)
 }
 
-/// As [`is_open`] for a man who is put down there: a heap of garbage makes way for him, so it refuses him no place.
+/// As [`is_open`] for a man who is put down there: a heap of garbage makes way for him or lets him run off it, so it refuses him
+/// no place.
 pub(super) fn is_open_to_a_man_put_down(around: &AroundHer<'_>, at: Vec2) -> bool {
     let man = Some(Mover::put_down());
     allows(around, &StartRule::CONTACT_GROUND, Rect::default(), man, at)

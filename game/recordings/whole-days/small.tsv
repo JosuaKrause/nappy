@@ -1,6 +1,7 @@
 # The walks of days.tsv that every check plays, cut out of the large ones by `days.py small` into small/, and what each is there for.
 # steps: after how many it is cut, 0 for the whole day, whose log and the run it leaves are held too.
 walk	steps	for
+4242-day-01	0	the first day, led by the lesson's route to the park and home
 4242-day-06	1250	what is laid on her way home takes its way from the run's own stream: a man who shouts, step 1175
 11-day-13	560	the guard of the task is put down where a heap of garbage lies, step 544
 lost-to-the-clock	0	dusk before she is home

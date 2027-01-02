@@ -143,12 +143,9 @@ fn a_sent_dog_walker_is_never_gone_in_her_view_as_it_leaves() {
     );
 }
 
-/// **It fails in both games.** A truck of day 13's column that comes to the city's south edge starts to leave there,
-/// turns on the spot, drives along the sidewalk and is gone in her view, six seconds after it began to leave: city 4242,
-/// run seed 2, she walking after it from her place at (4924, 5568). The old game, asked on the same map with the same
-/// route and her following, turns it the same way at the edge, off the carriageway, and takes it off in her view.
+/// A truck of day 13's column comes to the city's south edge with her walking after it, drives on over the bridge as the
+/// crowd's cars do, and is gone only out of her sight: city 4242, run seed 2, from her place at (4924, 5568).
 #[test]
-#[ignore = "the column's trucks at the city's edge break the rule in both games"]
 fn a_truck_of_the_column_keeps_to_the_road_at_the_citys_edge() {
     let play = rig::play(4242, 2, QUERY);
     let spot = places::of(play.city().now())
@@ -378,14 +375,22 @@ impl Watched {
         if facing.dot(self.axis).abs() < 0.5 && !is_leaving {
             self.turned_a_corner_live = true;
         }
+        // Past the map's north and south edge the main road goes on, through the tunnel and over the bridge.
+        let is_on_its_way_out = |tile: base::Cell| {
+            let in_the_row = base::Cell::new(tile.x, tile.y.clamp(0, city.size_in_tiles().y - 1));
+            in_the_row != tile
+                && city.in_bounds(in_the_row)
+                && city.map.street_kind_at(true, in_the_row) == base::StreetKind::Main
+                && city.is_carriageway(in_the_row)
+        };
         for along in [-HALF_LENGTH, 0.0, HALF_LENGTH] {
             let under = city.world_to_tile(place + facing * along);
-            if !city.map.is_driveable_at(true, under) {
+            if !is_on_its_way_out(under) && !city.map.is_driveable_at(true, under) {
                 self.fault("paving", format!("on paving at {under:?}"));
             }
         }
         let tile = city.world_to_tile(place);
-        if !city.in_bounds(tile) || !city.is_carriageway(tile) {
+        if !is_on_its_way_out(tile) && (!city.in_bounds(tile) || !city.is_carriageway(tile)) {
             self.fault("off", format!("off the carriageway at {tile:?}"));
         }
         if self.last.is_some_and(|last| place.distance_to(last) < 0.01) {

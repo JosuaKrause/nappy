@@ -19,6 +19,7 @@ fn told(whole: Vec<RangeInclusive<u32>>, bounds: &str, change: impl Fn(u32, &mut
         bounds: Bounds::read(bounds).expect("a list"),
         before: 1,
         groups: (0..GROUPS.len()).collect(),
+        left_out: Vec::new(),
     };
     compare(&mut left, &mut right, &asked)
         .expect("both are sound")
@@ -89,6 +90,7 @@ fn of_two(left: &[u8], right: &[u8], groups: Vec<usize>) -> String {
         bounds: Bounds::default(),
         before: 1,
         groups,
+        left_out: vec!["cyclist".to_string()],
     };
     compare(&mut left, &mut right, &asked)
         .expect("both are sound")

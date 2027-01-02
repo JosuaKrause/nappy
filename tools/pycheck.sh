@@ -111,6 +111,8 @@ run uv run python tools/test_page_files.py
 run uv run python tools/test_game_run.py
 # Beside the tool it tests, which holds its table of badges to the pictograms the game's rows declare.
 run uv run python game/recordings/steps/test_seen.py
+# And the whole days' own, for which row of the events it says differs.
+run uv run python game/recordings/whole-days/test_days.py
 
 if [[ $status -ne 0 ]]; then
     echo

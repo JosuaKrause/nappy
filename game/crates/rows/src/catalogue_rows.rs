@@ -1113,6 +1113,8 @@ pub(crate) fn door_guard(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(0.0);
     row.duration = tuning::PURSUIT_TIME;
     row.pursuit = Some(PursuitSpec::at(tuning::PURSUER_SPEED).starting_by(Start::ChargesAtOnce));
+    // Once he has given up he walks back to his hut, as every other guard who gave up walks off.
+    row.departs_at = alley_robbery(writing).departure_speed();
     row.lethal = LethalSpec::at_its_core();
     row.thought = ThoughtSpec::none();
     row.build()

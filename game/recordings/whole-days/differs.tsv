@@ -1,17 +1,180 @@
 # What differs between the two games on the days of days.tsv, and why. walk and group are patterns (`*` is anything, `[!e]*` every walk but the escape's);
 # `drawn, old: NAME` is a picture or a line of text the old game alone draws there, `drawn, new: NAME` the new one alone.
+# `events: ROW` is the live events of that row; `events: in another order` is where events differ in their order and in nothing else.
 # first: the step from which on it may, `last` where in the walk's last step alone; most: in how many steps, or lines of the log, at most.
 walk	group	first	most	why
-11-day-03	events	1078	484	day 3's fire is lit on her way in this step, which the old game never lets her meet, and its engine comes (downy-bison)
+11-day-03	events: burning_building	1078	484	day 3's fire is lit on her way in this step, which the old game never lets her meet (downy-bison)
+11-day-03	events: fire_truck	1151	411	the same: its engine comes
 11-day-03	told	1078	11	the same: the fire, its scar and the engine, and who bumps into her when
 11-day-03	warnings	1121	30	the same: the engine is warned of
 11-day-03	cars	1152	410	the same: they make way for the engine
 11-day-03	walkers	1156	406	the same: so do they
 11-day-03	orders to her	1263	8	the same: somebody who made way bumps into her at another moment
-11-day-03	log	0	6	the same: the scar and the burnt block are where she met it, and the engine is written
 11-day-03	drawn, new: *	1114	440	the same: the burning house, the engine's badge, and the people and cars that made way for it
 11-day-03	drawn, old: *	1162	206	the same: these people and cars, where the old game has them
 11-day-03	drawn, both: *	1186	275	the same of the cars
+# Nobody appears, jumps or goes before her eyes in the new game (tawny-tapir, misty-gecko), which both games did. Five causes: a mouse in an
+# alley waits at the wall its dash begins at; the gap of a queue while a car of it stands across the lane in a turn; somebody who leaves is there until
+# she does not see him; the neighbor comes out of a hut on the line he walks on; a truck of day 13 drives on out of the city.
+# The mouse itself is left out of the events of every walk (README.md). A line of "events: ROW" is about that row of the events alone: where another row
+# differs on the walk too, it needs a line of its own. Somebody is still there as he leaves on fourteen walks: a dog on seven, a robber on six, a mother on
+# two, the neighbor on his way to work on two and a guard out of a van on one. "The same" is what follows of the mouse or of the lines above it in that walk:
+# who makes room, and how it is drawn, the mouse too.
+4242-day-01	cars	1066	6	the same: a car waits for whoever goes over at another moment
+4242-day-01	walkers	214	988	the same: who makes room for it, and who for them
+4242-day-01	drawn, old: *	61	39	the same, as it is drawn
+4242-day-01	drawn, new: *	61	37	the same, as it is drawn
+4242-day-01	drawn, both: *	63	71	the same, as it is drawn
+4242-day-02	cars	1141	61	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-03	cars	94	1130	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-03	walkers	107	1117	the same: who makes room for it, and who for them
+4242-day-03	drawn, old: *	179	331	the same, as it is drawn
+4242-day-03	drawn, new: *	179	217	the same, as it is drawn
+4242-day-04	cars	1379	180	the same: a car waits for whoever goes over at another moment
+4242-day-04	walkers	1271	328	the same: who makes room for it, and who for them
+4242-day-04	log	0	2	the same: its lines, and whom she walked into
+4242-day-04	drawn, old: *	1196	106	the same, as it is drawn
+4242-day-04	drawn, new: *	1196	237	the same, as it is drawn
+4242-day-04	drawn, both: *	1565	33	the same, as it is drawn
+4242-day-06	cars	1438	108	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-06	drawn, old: *	1587	24	the same, as it is drawn
+4242-day-06	drawn, new: *	1587	24	the same, as it is drawn
+4242-day-06	drawn, both: *	1587	57	the same, as it is drawn
+4242-day-07	events: van_guard_giving_chase	1679	9	a guard out of a van who gave up is there until she does not see him, where the old game takes him away after six seconds
+4242-day-07	cars	78	519	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-07	walkers	530	759	the same: who makes room for it, and who for them
+4242-day-07	log	0	5	the same: its lines, and whom she walked into
+4242-day-07	drawn, old: *	430	62	the same, as it is drawn
+4242-day-07	drawn, new: *	430	64	the same, as it is drawn
+4242-day-08	cars	1507	33	the same: a car waits for whoever goes over at another moment
+4242-day-08	walkers	503	1455	the same: who makes room for it, and who for them
+4242-day-08	drawn, old: *	220	115	the same, as it is drawn
+4242-day-08	drawn, new: *	224	108	the same, as it is drawn
+4242-day-09	events: neighbor	740	3	the neighbor comes out of a hut on the line he walks on, where the old game's comes out up to 20 px beside it
+4242-day-09	events: robber_giving_chase	2503	6	a robber who gave up is there until she does not see him, where the old game takes him away after six seconds
+4242-day-09	told	167	13	the same: what is told of it and of whom she meets
+4242-day-09	drawn, old: *	46	75	the same, as it is drawn
+4242-day-09	drawn, new: *	46	78	the same, as it is drawn
+4242-day-10	cars	1049	445	the same: a car waits for whoever goes over at another moment
+4242-day-10	walkers	155	1339	the same: who makes room for it, and who for them
+4242-day-10	her	1407	46	the same: the mark over her head, for a car that comes at another moment
+4242-day-10	log	0	4	the same: its lines, and whom she walked into; and the mark that nobody guards, as on run-day-12
+4242-day-10	drawn, old: *	36	141	the same, as it is drawn
+4242-day-10	drawn, new: *	36	222	the same, as it is drawn
+4242-day-10	drawn, both: *	1407	19	the same, as it is drawn
+4242-day-12	cars	533	11	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+4242-day-13	drawn, old: *	96	78	the same, as it is drawn
+4242-day-13	drawn, new: *	96	72	the same, as it is drawn
+4242-day-13	drawn, both: *	98	90	the same, as it is drawn
+4242-day-14	drawn, old: *	532	23	the same, as it is drawn
+4242-day-14	drawn, new: *	600	10	the same, as it is drawn
+11-day-02	cars	166	179	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-03	events: charging_dog_tutorial	1414	148	the lesson's dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-03	log	0	8	the scar and the burnt block are where she met the fire, and the engine is written (downy-bison); and whom she walked into
+11-day-06	events: charging_dog	1924	200	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-06	cars	52	305	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-06	log	0	1	the same: its lines, and whom she walked into
+11-day-06	drawn, old: *	932	106	the same, as it is drawn
+11-day-06	drawn, new: *	935	100	the same, as it is drawn
+11-day-06	drawn, both: *	1626	82	the same, as it is drawn
+11-day-07	cars	743	1134	the same: a car waits for whoever goes over at another moment
+11-day-07	walkers	667	1210	the same: who makes room for it, and who for them
+11-day-07	log	0	4	the same: its lines, and whom she walked into
+11-day-07	drawn, old: *	504	135	the same, as it is drawn
+11-day-07	drawn, new: *	504	202	the same, as it is drawn
+11-day-07	drawn, both: *	679	72	the same, as it is drawn
+11-day-08	events: chatting_mother	1248	6	a mother who has chatted is there until she does not see it, where the old game takes it away after six seconds
+11-day-08	events: charging_dog	1831	9	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-08	walkers	1833	233	the same: who makes room for it, and who for them
+11-day-09	events: neighbor	2189	1	the neighbor comes out of a hut on the line he walks on, where the old game's comes out up to 20 px beside it
+11-day-09	events: robber_giving_chase	2340	215	a robber who gave up is there until she does not see him, where the old game takes him away after six seconds
+11-day-09	cars	2485	144	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-09	walkers	2496	133	the same: who makes room for it, and who for them
+11-day-09	log	0	2	the same: its lines, and whom she walked into
+11-day-09	drawn, old: *	542	78	the same, as it is drawn
+11-day-09	drawn, new: *	542	167	the same, as it is drawn
+11-day-10	events: charging_dog	1920	4	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-11	events: charging_dog	2003	131	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+11-day-13	events: military_convoy	1150	3	a truck of the column drives on out of the city by the main road's end, where the old game's turns there on the spot
+11-day-14	events: robber_giving_chase	2092	374	a robber who gave up is there until she does not see him, where the old game takes him away after six seconds
+11-day-14	cars	2283	224	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+11-day-14	log	0	2	the same: its lines, and whom she walked into
+11-day-14	drawn, new: *	2254	100	the same, as it is drawn
+11-day-14	drawn, old: *	2285	95	the same, as it is drawn
+11-day-14	drawn, both: *	2285	33	the same, as it is drawn
+lost-to-the-clock	cars	78	261	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+lost-to-the-clock	drawn, both: *	223	54	the same, as it is drawn
+lost-to-the-clock-next-morning	events: neighbor	145	64	the neighbor on his way to work is there until she does not see him, where the old game takes him away after six seconds
+lost-to-the-clock-next-morning	cars	37	1134	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+lost-to-the-clock-next-morning	walkers	225	152	the same: who makes room for it, and who for them
+lost-to-the-clock-next-morning	baby	920	51	the same: what it hears is as far away as it is
+lost-to-the-clock-next-morning	drawn, both: *	182	92	the same, as it is drawn
+lost-to-a-dog	drawn, old: *	46	80	the same, as it is drawn
+lost-to-a-dog	drawn, new: *	46	84	the same, as it is drawn
+run-day-01	cars	1066	6	the same: a car waits for whoever goes over at another moment
+run-day-01	walkers	214	988	the same: who makes room for it, and who for them
+run-day-01	drawn, old: *	61	39	the same, as it is drawn
+run-day-01	drawn, new: *	61	37	the same, as it is drawn
+run-day-01	drawn, both: *	63	71	the same, as it is drawn
+run-day-03	events: chatting_mother	837	360	a mother who has chatted is there until she does not see it, where the old game takes it away after six seconds
+run-day-03	events: charging_dog_tutorial	1413	6	the lesson's dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+run-day-03	cars	997	243	the same: a car waits for whoever goes over at another moment
+run-day-03	walkers	899	756	the same: who makes room for it, and who for them
+run-day-03	log	0	4	the same: its lines, and whom she walked into
+run-day-03	drawn, new: *	837	268	the same, as it is drawn
+run-day-03	drawn, old: *	899	7	the same, as it is drawn
+run-day-03	drawn, both: *	970	1	the same, as it is drawn
+run-day-04	cars	1342	256	the same: a car waits for whoever goes over at another moment
+run-day-04	walkers	1275	323	the same: who makes room for it, and who for them
+run-day-04	log	0	2	the same: its lines, and whom she walked into
+run-day-04	drawn, new: *	387	238	the same, as it is drawn
+run-day-04	drawn, old: *	1195	106	the same, as it is drawn
+run-day-06	events: robber_giving_chase	1436	150	a robber who gave up is there until she does not see him, where the old game takes him away after six seconds
+run-day-06	cars	1537	49	the same: a car waits for whoever goes over at another moment
+run-day-06	walkers	1508	78	the same: who makes room for it, and who for them
+run-day-06	log	0	2	the same: its lines, and whom she walked into
+run-day-06	drawn, new: *	1490	16	the same, as it is drawn
+run-day-06	drawn, old: *	1507	29	the same, as it is drawn
+run-day-06	drawn, both: *	1540	45	the same, as it is drawn
+run-day-07	cars	182	700	a lane keeps its gap while its last car stands across it in a turn, and no car of a queue is pushed in her picture
+run-day-07	drawn, old: *	182	63	the same, as it is drawn
+run-day-07	drawn, new: *	182	73	the same, as it is drawn
+run-day-07	drawn, both: *	182	121	the same, as it is drawn
+run-day-08	events: robber_giving_chase	2470	199	a robber who gave up is there until she does not see him, where the old game takes him away after six seconds
+run-day-08	walkers	2476	193	the same: who makes room for it, and who for them
+run-day-08	log	0	1	the same: its lines, and whom she walked into
+run-day-08	drawn, old: *	211	112	the same, as it is drawn
+run-day-08	drawn, new: *	215	108	the same, as it is drawn
+run-day-09	events: neighbor	145	254	the neighbor on his way to work is there until she does not see him, where the old game takes him away after six seconds
+run-day-09	events: charging_dog	1759	394	a charging dog that gave up is there until she does not see it, where the old game takes it away after six seconds
+run-day-09	events: robber_giving_chase	1975	178	a robber who gave up is there until she does not see him, where the old game takes him away after six seconds
+run-day-09	cars	241	760	the same: a car waits for whoever goes over at another moment
+run-day-09	walkers	158	1468	the same: who makes room for it, and who for them
+run-day-09	her	1849	11	the same: the mark over her head, for a car that comes at another moment
+run-day-09	told	146	15	the same: what is told of it and of whom she meets
+run-day-09	log	0	6	the same: its lines, and whom she walked into
+run-day-09	drawn, old: *	85	112	the same, as it is drawn
+run-day-09	drawn, new: *	85	260	the same, as it is drawn
+run-day-09	drawn, both: *	159	126	the same, as it is drawn
+run-day-09	the run it leaves	0	2	the same: one hint more was shown
+run-day-10	walkers	220	84	the same: who makes room for it, and who for them
+run-day-10	log	0	2	the same: its lines, and whom she walked into
+run-day-10	drawn, old: *	87	262	the same, as it is drawn
+run-day-10	drawn, new: *	87	269	the same, as it is drawn
+run-day-13	drawn, old: *	95	92	the same, as it is drawn
+run-day-13	drawn, new: *	95	90	the same, as it is drawn
+escape-by-the-bridge	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-bridge	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-bridge	drawn, both: *	455	36	the same, as it is drawn
+escape-by-the-tunnel	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-tunnel	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-tunnel	drawn, both: *	455	36	the same, as it is drawn
+escape-by-the-bridge-on-the-run	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-bridge-on-the-run	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-bridge-on-the-run	drawn, both: *	455	36	the same, as it is drawn
+escape-by-the-tunnel-on-the-run	drawn, old: *	455	16	the same, as it is drawn
+escape-by-the-tunnel-on-the-run	drawn, new: *	455	18	the same, as it is drawn
+escape-by-the-tunnel-on-the-run	drawn, both: *	455	36	the same, as it is drawn
 *	given	18	2	she is put down before her door in this step: the old recorder notes her before it, the new game after it
 *	drawn, *: shadows/oval	18	1	the same step: her shadow lies where she was before it
 *	drawn, *: awake*	18	1	the same step: her pace is read before she is put down in the one and after it in the other
@@ -78,6 +241,7 @@ run-day-*	drawn, *: ui/pause	1	27	the same
 run-day-*	drawn, *: illustrated/moving-rooms/*	1	140	what moves in a room goes by its house's own clock, which ran on while her door opened
 run-day-*	drawn, *: props/chalk_mark	1	125	the mark brightens and dims by a clock that stands behind her door in the one game and runs on in the other
 run-day-*	drawn, *: illustrated/house-fronts/window_lit_*	1	40	the light behind a window goes out by its house's own clock, which ran on while her door opened
+run-day-12	log	0	1	the line on a chalk mark that nobody guards no longer says how many draws it took (woolly-pelican): his places are gone through in order
 run-day-12	drawn, *: illustrated/crowd-walkers/walker_*	900	1	one of the people who leave the park the police close sets out a step later: his half seconds of waiting are counted from the time he has been there, whose last digit is another, since the old game has him there only while his ground is loaded
 run-day-12	drawn, *: illustrated/long-shadows/walker_*	900	1	the same of his shadow
 run-day-13	drawn, *: illustrated/walked-dog/walk*	1393	1	in the step in which the dog begins to bark the old game's rim has its mouth open already and the dog itself not yet; the new game's has it in both

@@ -246,13 +246,18 @@ impl Sacks {
     }
 
     /// Moves aside every thing where `plan`, told as `what`, will stand, and lays nothing there from now on. The numbers
-    /// of those taken away and of those that stand anew.
+    /// of those taken away and of those that stand anew. **None for what is put down with no plan and only passes**: that
+    /// is done just out of her picture, and a heap beside it may reach into it, where she would see it change. A plan's
+    /// walk is drawn far from her, and no large heap stays on it.
     pub(crate) fn make_way_for(
         &mut self,
         on: Asked<'_>,
         what: WhatComesToStand<'_>,
         plan: &EventPlan,
     ) -> (Vec<usize>, Vec<usize>) {
+        if matches!(what, WhatComesToStand::WithNoPlan(_)) && plan.row().only_passes_through() {
+            return (Vec::new(), Vec::new());
+        }
         self.taken.add(what, plan);
         let unspent = match what {
             WhatComesToStand::Plan(id) => on.plans.unspent(id),

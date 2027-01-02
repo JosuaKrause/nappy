@@ -346,7 +346,7 @@ impl LiveEvent for FakeLiveEvent {
                     guard.is_warning = *raise;
                 }
             }
-            EventWord::LetAGuardOut => {
+            EventWord::OpenTheDoor => {
                 if let Some(guard) = &mut self.now.guard {
                     guard.is_gone = true;
                 }

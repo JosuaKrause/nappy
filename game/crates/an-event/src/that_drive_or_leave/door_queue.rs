@@ -28,6 +28,8 @@ pub(super) struct DoorQueue {
     inside_left: f64,
     /// How far short of the hut he stopped, along his heading.
     short_of_it: f64,
+    /// From the hut's middle across to the line he walks on, which he comes out on: his next step is on it.
+    line_beside_it: Vec2,
 }
 
 fn heading_of(core: &dyn EventCore) -> Vec2 {
@@ -80,7 +82,8 @@ impl DoorQueue {
                 }
                 around.huts.leave(hut, me);
                 let heading = heading_of(core);
-                core.come_out(around.huts.stands_at(hut) + heading * WALKER_DOOR_STOP_DISTANCE);
+                let past_it = heading * WALKER_DOOR_STOP_DISTANCE;
+                core.come_out(around.huts.stands_at(hut) + self.line_beside_it + past_it);
                 // His route goes on from the far side.
                 core.cover(self.short_of_it + WALKER_DOOR_STOP_DISTANCE);
                 self.state = State::Emerging;
@@ -120,12 +123,15 @@ impl DoorQueue {
             return false;
         };
         huts.join(hut, me);
-        let along = (huts.stands_at(hut) - core.place()).dot(heading_of(core));
+        let heading = heading_of(core);
+        let to_it = huts.stands_at(hut) - core.place();
+        let along = to_it.dot(heading);
         let place = huts.place_of(hut, me).unwrap_or(0);
         if along > WALKER_DOOR_STOP_DISTANCE + f64::from(place) * WALKER_DOOR_QUEUE_SPACING {
             return false;
         }
         self.short_of_it = along;
+        self.line_beside_it = heading * along - to_it;
         self.state = State::Waiting;
         true
     }

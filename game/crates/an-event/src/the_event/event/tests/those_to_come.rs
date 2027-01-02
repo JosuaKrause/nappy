@@ -331,12 +331,15 @@ fn whoever_ends_the_event_in_his_own_turn_is_asked_by_what_takes_it_away() {
     let (mut event, _) = out_of_a_vehicle(&mut street);
     street.step(&mut event, 1.5 + STANDS_WITH_HER + 0.2);
     assert_eq!(event.now().phase, EventPhase::Leaving);
-    let brothers: Vec<&EventWord> = street.to_others.iter().map(|(_, word)| word).collect();
+    let words = street.to_others.iter().map(|(_, word)| word);
+    let brothers: Vec<&EventWord> = words
+        .filter(|word| !matches!(word, EventWord::OpenTheDoor))
+        .collect();
     assert!(matches!(brothers[..], [EventWord::Retire]), "{brothers:?}");
-    let saved = event.save();
-    let departure = saved.state_of(AbilityKind::Departure.saved_as());
-    let must_clear = departure.and_then(|state| state.get("must_clear_sight"));
-    assert_eq!(must_clear.and_then(base::Json::as_bool), Some(true));
+    let from = event.now().place;
+    street.step(&mut event, 0.5);
+    let back = event.now().place.distance_to(here());
+    assert!(back < from.distance_to(here()), "he walks back to it");
 }
 
 /// A barrier across the street whose guard comes for her at 120 px a second once she is within 150 px.
