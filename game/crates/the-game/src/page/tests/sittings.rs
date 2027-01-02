@@ -204,6 +204,12 @@ const OUT_BEHIND_THE_EVENING: [&str; 2] = ["walkers", "cars"];
 /// A column that is not the same to the end: the first picture in which it may differ, and in how many it may at most.
 type Differs = (&'static str, usize, usize);
 
+/// A mouse in an alley waits at the wall its dash begins at, where the old game's stood up to 48 px from it until it set off
+/// (tawny-tapir, nobody appears or goes before her eyes), so the events of a day with one about are never the same.
+const fn the_mouse(from: usize, most: usize) -> Differs {
+    ("events", from, most)
+}
+
 /// Where the page keeps the run in the browser.
 pub(super) const SAVE: &str = "nappy-game/save";
 /// How many pictures the two games may be apart in what they keep: the same step stands in the picture before or after it.
@@ -455,7 +461,12 @@ fn of_bits(said: &str) -> Vec<f64> {
 fn a_lost_first_day_is_the_old_games_from_the_title_to_the_same_day_again() {
     let [walkers, cars] = OUT_BEHIND_THE_EVENING;
     // The last car, far off, is parked as she is handed over, which is a picture later here.
-    let but_for = [(AT_REST, 537, 1), (walkers, 785, 76), (cars, 541, 1)];
+    let but_for = [
+        (AT_REST, 537, 1),
+        (walkers, 785, 76),
+        (cars, 541, 1),
+        the_mouse(0, 901),
+    ];
     let found = differing("lost", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
@@ -464,14 +475,16 @@ fn a_lost_first_day_is_the_old_games_from_the_title_to_the_same_day_again() {
 /// and drawn elsewhere, let go, and the other half's disc while she walks by a key.
 #[test]
 fn a_walk_by_the_right_stick_is_the_old_games_from_the_title_on() {
-    let found = differing("right", &[]);
+    let found = differing("right", &[the_mouse(0, 191)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 /// The same steered by the tap: a press beside her, a doubled one, one on herself, and the pause by its button.
 #[test]
 fn a_walk_by_taps_is_the_old_games_from_the_title_on() {
-    let found = differing("tap", &[]);
+    // She comes by it: it is heard from where it now runs, and a walker makes room for it.
+    let heard = [("baby", 207, 14), ("glowing", 207, 14), ("walkers", 207, 2)];
+    let found = differing("tap", &[&[the_mouse(0, 221)], &heard[..]].concat());
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -486,6 +499,7 @@ fn a_won_day_leads_into_the_next_as_the_old_games_does() {
         (AT_REST, 347, 1),
         (walkers, 235, 56),
         (cars, 235, 56),
+        the_mouse(0, 291),
     ];
     let found = differing("won", &but_for);
     assert!(found.is_empty(), "{}", found.join("\n"));
@@ -502,7 +516,7 @@ fn a_saved_run_goes_on_as_the_old_games_does() {
 /// the brief, the stick the second time and the keys the third, and all of it counted once.
 #[test]
 fn a_page_closed_in_the_middle_of_a_day_is_opened_again_as_the_old_games_is() {
-    let found = differing("closed", &[]);
+    let found = differing("closed", &[the_mouse(0, 701)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -518,14 +532,14 @@ fn a_run_back_at_its_checkpoint_goes_on_as_the_old_games_does() {
 /// the day. A new run follows at the title, which may be a hard one, and is closed in turn.
 #[test]
 fn a_hard_run_closed_twice_ends_as_the_old_games_does() {
-    let found = differing("hard", &[(AT_REST, 81, 1)]);
+    let found = differing("hard", &[(AT_REST, 81, 1), the_mouse(261, 300)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 /// The first day stopped by the pause and begun again from there: the title, and a new run walked into.
 #[test]
 fn a_run_begun_again_in_the_pause_is_the_old_games_from_the_title_on() {
-    let found = differing("begun-again", &[(AT_REST, 97, 2)]);
+    let found = differing("begun-again", &[(AT_REST, 97, 2), the_mouse(0, 421)]);
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -534,9 +548,9 @@ fn a_run_begun_again_in_the_pause_is_the_old_games_from_the_title_on() {
 fn the_last_night_without_a_task_ends_the_run_as_in_the_old_game() {
     // As in the won first day, the word `meters` is carried out as she sets out.
     let asked_for = ("baby", 0, 155);
-    // One mouse in an alley far from her comes as the title goes, and here in the picture after it: it is a step younger
-    // until the night is over. So the events are held only before and after that night.
-    let a_mouse = ("events", 12, 339);
+    // One mouse in an alley far from her comes as the title goes, and here in the picture after it, a step younger; and in
+    // the run after that night another waits at its wall.
+    let a_mouse = the_mouse(12, 399);
     // Behind the evening's screen the still picture lies half a px beside the old one.
     let half_a_px = ("view", 163, 188);
     // At the title after the run the old game is back at the taps and this one still at the stick, until the answer sets it.
