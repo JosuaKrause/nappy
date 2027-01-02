@@ -36,6 +36,9 @@ GAME = ROOT / "tools" / "game.sh"
 SUMS = HERE / "large.sha256"
 # The new game has no ear at these three seams, so it says nothing of them (README.md).
 UNSAID = "ground written,draws,answers"
+# The events that are left out of the comparison, by their row (README.md): a mouse in an alley, which waits elsewhere in
+# the new game. Every other event is held to the bit.
+LEFT_OUT = ("alley_mouse",)
 OF_A_GROUP = re.compile(r'^  "(?P<group>[^"]+)": (?P<things>\d+) things in (?P<steps>\d+) steps(?P<rest>.*)$')
 DIFFERING = re.compile(r"; (?P<many>\d+) of \d+ steps differ, the first is (?P<first>\d+)")
 WIDTHS = {"u8": 1, "u32": 4, "i32": 4, "f32": 4, "f64": 8, "word": 4}
@@ -158,9 +161,17 @@ class Cut:
     """After how many steps it is cut, 0 for the whole walk."""
 
 
+def without(whole: bytes, size: int, words: set[int]) -> bytes:
+    """A group's count and its things, without those that begin with one of these words."""
+    things = [whole[at : at + size] for at in range(4, len(whole), size)]
+    others = [thing for thing in things if struct.unpack_from("<I", thing)[0] not in words]
+    return struct.pack("<I", len(others)) + b"".join(others)
+
+
 def cut(walk: bytes, most: int) -> bytes:
     """A walk whose steps are all whole, made small: `given` whole, a fingerprint of each group both games say but the
-    picture, which is never the same to the last thing, and nothing of the rest (../steps/README.md has the form)."""
+    picture, which is never the same to the last thing, and nothing of the rest (../steps/README.md has the form). The
+    fingerprint of the events is made without those that are left out."""
     head_ends = 12 + struct.unpack_from("<I", walk, 8)[0]
     lines = walk[12:head_ends].decode().split("\n")
     rows = [line.split("\t") for line in lines if line.startswith("group\t")]
@@ -171,9 +182,13 @@ def cut(walk: bytes, most: int) -> bytes:
     head = "\n".join(lines).encode()
     made = bytearray(walk[:8] + struct.pack("<I", len(head)) + head)
     at, written = head_ends, 0
+    left_out = set[int]()
     while walk[at : at + 1] != b"E" and written < most:
         if walk[at : at + 1] == b"W":
-            at += 7 + struct.unpack_from("<H", walk, at + 5)[0]
+            number, long = struct.unpack_from("<IH", walk, at + 1)
+            if walk[at + 7 : at + 7 + long].decode() in LEFT_OUT:
+                left_out.add(number)
+            at += 7 + long
             continue
         made += walk[at : at + 5]
         at += 5
@@ -185,6 +200,8 @@ def cut(walk: bytes, most: int) -> bytes:
                 raise RuntimeError(f"{name} is not whole in step {written}")
             whole = walk[at + 1 : at + 5 + many * size]
             at += 5 + many * size
+            if name == "events":
+                whole = without(whole, size, left_out)
             if name == "given":
                 is_given = many > 0
             # A step within the walk that she was given nothing for says itself that a section ended in it.
@@ -295,7 +312,8 @@ def compare_a_day(folder: Path, day: str, but_for: list[Known]) -> bool:
         if (has := steps_in(new)) != (of := steps_in(old)):
             print(f"{day}: the new game's walk ends after {has} steps of {of}")
             is_well = False
-        said = of_the_program("compare", old, new, "--before", "0", "--without", f"{UNSAID},drawn")
+        but_these = "--without-events", ",".join(LEFT_OUT)
+        said = of_the_program("compare", old, new, "--before", "0", "--without", f"{UNSAID},drawn", *but_these)
         if said.returncode not in (0, 1, 3):
             print(f"{day}: {said.stderr.strip()}")
             return False
@@ -335,6 +353,7 @@ def compare(folder: Path, wanted: list[str]) -> bool:
     but_for = known()
     is_well = [compare_a_day(folder, day, but_for) for day in wanted].count(False) == 0
     print(f"Said by the old game alone, so in no day compared: {UNSAID}.")
+    print(f"Left out of the events of every day: {', '.join(LEFT_OUT)}.")
     print("All as it should be." if is_well else "Something differs that differs.tsv does not have.")
     return is_well
 

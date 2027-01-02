@@ -4,7 +4,7 @@ use super::run;
 use crate::Step;
 use crate::groups::head_lines;
 use crate::runner::Game;
-use crate::toy::{SMALL, Toy, read, recorded};
+use crate::toy::{SMALL, Toy, read, recorded, steps};
 use ports::fingerprint::Value::{F32, F64};
 use std::path::PathBuf;
 
@@ -68,6 +68,7 @@ fn help_is_told_wherever_it_is_asked_and_nothing_else_is_done() {
             "--before",
             "--only",
             "--without",
+            "--without-events",
             "play",
             "--by",
             "--whole",
@@ -171,6 +172,20 @@ fn a_file_that_is_not_there_or_is_none_is_refused_by_its_name() {
         assert!(err.starts_with(&format!("steps: {why}: ")), "{err}");
         assert!(!err.contains("usage:"), "the words were right: {err}");
     }
+}
+
+#[test]
+fn an_event_is_left_out_by_the_name_of_its_row() {
+    let folder = Folder::new("left-out");
+    let old = folder.file("old.walk", &recorded(Toy::new(SMALL), 5, steps(1, 5)));
+    let toy = Toy::new(SMALL).changed_by(|_, said| said.of("events")[1][1] = F32(9.0));
+    let new = folder.file("new.walk", &recorded(toy, 5, steps(1, 5)));
+    let code_of = |flags: &[&str]| typed(&[&["compare", &old, &new][..], flags].concat(), None).0;
+    assert_eq!(code_of(&[]), 1);
+    assert_eq!(code_of(&["--without-events", "pigeon_flock"]), 1);
+    assert_eq!(code_of(&["--without-events", "cyclist"]), 0);
+    // With both no event is left to compare, which proves nothing.
+    assert_eq!(code_of(&["--without-events", "pigeon_flock,cyclist"]), 3);
 }
 
 #[test]

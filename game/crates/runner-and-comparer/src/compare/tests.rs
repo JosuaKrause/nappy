@@ -15,6 +15,7 @@ fn everything() -> Asked {
         bounds: Bounds::default(),
         before: 3,
         groups: (0..GROUPS.len()).collect(),
+        left_out: Vec::new(),
     }
 }
 
@@ -1212,6 +1213,63 @@ fn only_the_groups_that_are_asked_for_are_compared() {
     let change = |_: u32, said: &mut Said| said.of("walkers")[0][0] = F32(9.0);
     assert_eq!(compared(&asked, change).verdict(), Verdict::Same);
     assert_eq!(compared(&everything(), change).verdict(), Verdict::Differs);
+}
+
+/// The toy's second event is a cyclist, its first a flock.
+#[test]
+fn an_event_left_out_by_its_row_hides_no_other() {
+    let asked = Asked {
+        left_out: vec!["cyclist".to_string()],
+        ..everything()
+    };
+    let elsewhere = |_: u32, said: &mut Said| said.of("events")[1][1] = F32(9.0);
+    let gone = |step: u32, said: &mut Said| {
+        if step > 6 {
+            said.of("events").remove(1);
+        }
+    };
+    let report = compared(&asked, elsewhere);
+    assert_eq!(report.verdict(), Verdict::Same, "{report}");
+    let counted = "cyclist, 12 of the left and 12 of the right";
+    assert!(report.to_string().contains(counted), "{report}");
+    assert_eq!(compared(&asked, gone).verdict(), Verdict::Same);
+    assert_eq!(
+        compared(&everything(), elsewhere).verdict(),
+        Verdict::Differs
+    );
+    // The flock beside it is held to the last digit of every quantity, in the steps with a cyclist and in those without.
+    for quantity in 1..GROUPS[place_of("events")].quantities.len() {
+        for at in [1, STEPS] {
+            let report = compared(&asked, |step, said| {
+                gone(step, said);
+                if step == at {
+                    let flock = &mut said.of("events")[0][quantity];
+                    *flock = a_digit_off(*flock);
+                }
+            });
+            let first = report.first.expect("it is found");
+            assert_eq!((first.step, first.group), (at, place_of("events")));
+        }
+    }
+}
+
+/// So a walk that is kept small is cut without the event, and one that was not says so by being another.
+#[test]
+fn a_fingerprint_is_held_to_the_events_it_was_made_of() {
+    let asked = Asked {
+        left_out: vec!["cyclist".to_string()],
+        ..everything()
+    };
+    let without = |_: u32, said: &mut Said| drop(said.of("events").remove(1));
+    let whole = recorded(Toy::new(SMALL), STEPS, steps(1, STEPS));
+    let cut = recorded(Toy::new(SMALL).changed_by(without), STEPS, vec![]);
+    let with_it = recorded(Toy::new(SMALL), STEPS, vec![]);
+    assert_eq!(of_files(&cut, &whole, &asked).verdict(), Verdict::Same);
+    let differs = of_files(&with_it, &whole, &asked).tallies;
+    let events = differs
+        .iter()
+        .find(|tally| tally.group == place_of("events"));
+    assert_eq!(events.expect("it is compared").differ, STEPS);
 }
 
 fn refused(old: &[u8], new: &[u8]) -> String {

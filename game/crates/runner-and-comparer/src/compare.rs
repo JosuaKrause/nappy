@@ -5,6 +5,7 @@ use crate::bounds::{Bounds, apart};
 use crate::fault::Fault;
 use crate::groups::{ANSWERS_NAME, GROUPS, bytes_before, says_which};
 use crate::head::MovedBy;
+use crate::left_out::LeftOut;
 use crate::owed::{SEAMS, Says, of_group};
 use crate::pairing::{Pair, pair_up};
 use crate::reader::WalkReader;
@@ -22,6 +23,8 @@ pub struct Asked {
     pub before: usize,
     /// The groups that are compared, by their place in [`GROUPS`].
     pub groups: Vec<usize>,
+    /// The events that are left out of theirs, by the name of their row.
+    pub left_out: Vec<String>,
 }
 
 /// What came out.
@@ -41,6 +44,8 @@ pub struct Report {
     pub has_an_event: bool,
     /// In one of the two she and the camera were put where a recording had them.
     pub is_her_place_given: bool,
+    /// The events that were left out, as asked for, and how many.
+    pub left_out: LeftOut,
     /// The texts of the words that are told of.
     pub words: BTreeMap<u32, String>,
 }
@@ -299,6 +304,7 @@ pub fn compare<L: Read, R: Read>(
     let mut held: VecDeque<(Step, Step)> = vec![Default::default(); asked.before.max(1) + 1].into();
     let mut held_steps = 0;
     let mut has_an_event = false;
+    let mut left_out = LeftOut::of(&asked.left_out);
     loop {
         let mut now = held.pop_front().unwrap_or_default();
         let last = left.steps();
@@ -320,6 +326,7 @@ pub fn compare<L: Read, R: Read>(
         let before = held.back().filter(|_| held_steps > 0);
         let says = Says::of(&now, before, left.head().day, left.head().steps);
         has_an_event |= says.has_an_event;
+        left_out.take_out(&mut now);
         let mut differ = Vec::new();
         for tally in &mut tallies {
             if !tally.judge(&now.0, &now.1, says, &asked.bounds)? {
@@ -366,6 +373,7 @@ pub fn compare<L: Read, R: Read>(
         is_her_place_given: [left.head(), right.head()]
             .iter()
             .any(|head| head.moved_by == MovedBy::Places),
+        left_out,
         words,
     })
 }

@@ -28,6 +28,16 @@ recorder wrote it have none.
 and with `--past N` past the screen of a section that was lost, whose next try is the same walk's. Nobody is out there, so the
 walkers and the cars are empty in both games.
 
+**One event is left out of the events, by the name of its row: the mouse in an alley** (`LEFT_OUT` in `days.py`, which hands it to
+`steps compare --without-events`, and in `small_walks/main.rs`). In the new game it waits at the wall its dash begins at; in the
+old one it stood up to 48 px from there and was put at the wall as it set off (tawny-tapir, nobody appears or goes before her eyes).
+One is about on most days from the first step on, so with it in, no other event of such a day would be held to anything. **Every
+other event is held to the bit beside it, and how many steps of a mouse were left out is said by each comparison.** What it does is held by
+two tests of `an-event`: `the_alley_mouse_waits_and_then_crosses_the_alleys_short_side`, and `every_event_lives_as_the_old_games_did`,
+which holds one she stands beside to the old game's from
+the step it sets off in. What follows of it (who makes room for it, what is told of it, how it is drawn) is not
+left out and stands in `differs.tsv`. `small/` holds only a fingerprint of the events, so `days.py small` cuts it without the mouse.
+
 **Not compared:** the ground that is laid shut, the random draws and the answers at the seams, which the new game does not
 say; the light over the world, which is no quantity of what is drawn; sound, which the new game does not have; what a
 thought over her head shows, and the picture a badge at the screen's edge holds, since the new game has street signs and

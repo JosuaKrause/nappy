@@ -9,11 +9,10 @@
 //! old game's bits.** With the page's, as the check runs, the last digits of what some events and the baby are at come out
 //! otherwise in some steps, as many in every run and on every machine; those have lines of their own.
 //!
-//! **Two things this game does otherwise on purpose are in most walks** ("nobody appears or goes before her eyes",
-//! tawny-tapir): a mouse in an alley waits at the wall its dash begins at, where the old game's stood up to 48 px from it and
-//! was put there as it set off, so it is the first thing of "events" that differs, from step 1 where one is about; and a lane
-//! keeps the gap of the way it runs also while its last car stands across it in a turn, so a car behind it brakes a little
-//! sooner or later. Whoever walks there makes room at another moment after that.
+//! **What this game does otherwise on purpose** ("nobody appears or goes before her eyes", tawny-tapir) is in many walks. A mouse
+//! in an alley waits elsewhere, so it is left out of the events ([`LEFT_OUT`]) and every other event is held beside it. What
+//! follows of it is not left out: whoever walks there makes room at another moment. And a lane keeps the gap of the way it
+//! runs also while its last car stands across it in a turn, so a car behind it brakes a little sooner or later.
 
 use runner_and_comparer::{
     Asked, Bounds, GROUPS, Game as _, MovedBy, NewGame, Report, WalkReader, compare, compare_logs,
@@ -29,6 +28,12 @@ type Differs = (&'static str, u32, u32);
 
 /// The groups the new game says nothing of.
 const UNSAID: [&str; 4] = ["ground written", "drawn", "draws", "answers"];
+
+/// **The events that are left out**, by their row: a mouse in an alley, which waits at the wall its dash begins at, where the
+/// old game's stood up to 48 px from it and was put there as it set off ("nobody appears or goes before her eyes",
+/// tawny-tapir). What it does is held by `the_alley_mouse_waits_and_then_crosses_the_alleys_short_side` and
+/// `every_event_lives_as_the_old_games_did` of `an-event`. The recordings are cut without it (`LEFT_OUT` of `days.py`).
+const LEFT_OUT: [&str; 1] = ["alley_mouse"];
 
 mod whole_days;
 
@@ -72,13 +77,16 @@ fn played_with(game: &mut NewGame, folder: &str, name: &str) -> Report {
     let old = recorded(folder, &format!("{name}.walk"));
     let mut new = Vec::new();
     let mut walk = WalkReader::open("old", &old[..]).expect("a walk");
-    play(&mut walk, game, MovedBy::Places, Vec::new(), &mut new).expect("it is played");
+    // Whole, since the mouse is taken out of its events, and a fingerprint holds what it was made of.
+    let whole = std::iter::once(1..=walk.head().steps).collect();
+    play(&mut walk, game, MovedBy::Places, whole, &mut new).expect("it is played");
     let asked = Asked {
         bounds: Bounds::default(),
         before: 0,
         groups: (0..GROUPS.len())
             .filter(|group| !UNSAID.contains(&GROUPS[*group].name))
             .collect(),
+        left_out: LEFT_OUT.map(str::to_string).to_vec(),
     };
     let mut old = WalkReader::open("old", &old[..]).expect("a walk");
     let mut new = WalkReader::open("new", &new[..]).expect("a walk");
@@ -106,21 +114,6 @@ fn is_the_same(report: &Report, but_for: &[Differs], by_the_page: &[Differs]) {
         }
     }
     assert!(others.is_empty(), "{}", others.join("; "));
-}
-
-/// Lead by the lesson's route to the park and home, 1,201 steps. Left: that her place is noted in the step in which she is put
-/// down from her door.
-#[test]
-fn the_first_day_is_the_old_games_to_its_last_step() {
-    let report = played("day-01");
-    let by_the_mouse = [("events", 1, 304), ("walkers", 214, 988), ("told", 227, 2)];
-    let by_the_gap = [("cars", 1066, 6)];
-    let but_for = [&[("given", 18, 2)], &by_the_mouse[..], &by_the_gap].concat();
-    is_the_same(&report, &but_for, &[]);
-    // As many of them in every step but the two by which the mouse is gone sooner.
-    let events = group_named("events").expect("a group");
-    let events = report.tallies.iter().find(|tally| tally.group == events);
-    assert_eq!(events.expect("it is compared").counts_differ, 2);
 }
 
 /// She reads the mark, goes to the man its note is for, is run after for it, and comes to the park: 525 steps, the task and

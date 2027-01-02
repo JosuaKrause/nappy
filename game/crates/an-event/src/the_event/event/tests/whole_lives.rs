@@ -168,7 +168,7 @@ fn walking_through_a_flock_costs_more_than_passing_a_loose_dog() {
 }
 
 /// The alley mouse, in an alley up the screen and in one across it: it waits until she is near, and its one dash is
-/// across the alley's short side and ends at its two walls.
+/// across the alley's short side, from the wall it waits at to the other.
 #[test]
 fn the_alley_mouse_waits_and_then_crosses_the_alleys_short_side() {
     for alley in [CellRect::new(20, 10, 2, 8), CellRect::new(10, 20, 8, 2)] {
@@ -207,7 +207,7 @@ fn the_alley_mouse_waits_and_then_crosses_the_alleys_short_side() {
             [Vec2::new(at.x(), first.y()), Vec2::new(at.x(), end.y())]
         };
         assert_eq!(ways, expected, "{alley:?}");
-        let start = expected[0];
+        let [start, other_wall] = expected;
         street.step(&mut event, 3.0);
         assert!(
             event.now().is.waiting && event.now().place == start,
@@ -225,7 +225,11 @@ fn the_alley_mouse_waits_and_then_crosses_the_alleys_short_side() {
             assert_eq!(off, 0.0, "{alley:?} at {place:?}");
             steps += 1;
         }
-        assert!(event.now().place != start, "it dashed");
+        let short_of_it = event.now().place.distance_to(other_wall);
+        assert!(
+            short_of_it <= row.speed() * STEP,
+            "{alley:?}: {short_of_it}"
+        );
     }
 }
 
