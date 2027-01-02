@@ -22,23 +22,20 @@ pub struct SealGround<'a> {
 /// Whether the day may seal `segment` at all: a street off the routes that is there, is not the one she steps out on and,
 /// unless the day seals it too, is not the main road.
 pub fn may_seal(map: &CityMap, spec: &DaySpec, walk: &DayWalk, segment: &Segment) -> bool {
-    !walk.walks_the_street(segment, None) && may_seal_off_the_walk(map, spec, walk, segment)
+    !walk.walks_the_street(segment, None)
+        && map.has_street(segment.key())
+        && may_seal_a_mouth(map, spec, walk, segment)
 }
 
-pub(crate) fn may_seal_off_the_walk(
+/// Whether the day may seal the mouth of `segment` the first walk names, which may be a dead end and no street of the city.
+pub(crate) fn may_seal_a_mouth(
     map: &CityMap,
     spec: &DaySpec,
     walk: &DayWalk,
     segment: &Segment,
 ) -> bool {
-    let key = segment.key();
-    if !map.has_street(key) {
-        return false;
-    }
-    if walk.street_it_starts_in() == Some(key) {
-        return false;
-    }
-    spec.seals_off_the_main_road() || !map.is_main_road_segment(segment)
+    walk.street_it_starts_in() != Some(segment.key())
+        && (spec.seals_off_the_main_road() || !map.is_main_road_segment(segment))
 }
 
 /// The tiles across `segment`, at its middle or at the tile `along` it.

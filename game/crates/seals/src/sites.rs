@@ -150,7 +150,7 @@ fn pit_to_fell(
     })
 }
 
-fn covers_the_main_road(
+pub(crate) fn covers_the_main_road(
     ground: SealGround<'_>,
     segment: &Segment,
     candidate: &Candidate,

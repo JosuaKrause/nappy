@@ -30,6 +30,8 @@ fn naming(city: &City, streets: &[StreetId]) -> TutorialRoute {
                 .map(|&street| ((street, true), "car_accident_seal".to_owned()))
                 .collect(),
             kept_ground: OrderedSet::new(),
+            shut_across: Default::default(),
+            roads_out: Default::default(),
         },
         city.map(),
     )

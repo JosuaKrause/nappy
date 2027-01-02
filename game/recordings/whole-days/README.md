@@ -1,8 +1,12 @@
 # The whole days of both games
 
-**Each of the fourteen days walked from her door to the park and home in the old game, played again in the new one with her
-place given, and laid beside each other step by step**: rung 6 of the proof (`docs/todo/2026-12-29-leafy-quail/plan.md`,
-section 8). `days.tsv` names the days and how each is walked.
+**Each day from the second to the fourteenth walked from her door to the park and home in the old game, played again in the new
+one with her place given, and laid beside each other step by step**: rung 6 of the proof
+(`docs/todo/2026-12-29-leafy-quail/plan.md`, section 8). `days.tsv` names the days and how each is walked.
+
+**Day 1 is on none.** What shuts the ways off its walk is this game's own (inbox #3053 in mossy-elk, #3111 in breezy-llama), and
+what is drawn for the day after that lands elsewhere all over the city, so its streets are not the old game's from its dawn on.
+The rules of its way are held by `crates/the-game/tests/real_days/where_arrows_point.rs`.
 
 ```sh
 game/recordings/whole-days/days.py compare FOLDER    # the new game plays them, and the table says what is the same
@@ -36,10 +40,10 @@ it says is coming (`../steps/seen.py`).
 **That she, the camera and what is given are the same proves nothing**, since she is put where the recording has her.
 
 **`run-…` is one run of one city, day after day to the last evening**, each walk begun on the run the one before leaves, with
-every task done. **It ends with `escape-…-on-the-run`**: day 14 leaves a run that stands in the escape, and both ways out are
+every task done. Day 2's, the first here, begins on what the old game's day 1 left, which its walk has in its head. **It ends with `escape-…-on-the-run`**: day 14 leaves a run that stands in the escape, and both ways out are
 walked on it to the last screen.
 
-**The fourteen days of the two cities are walked with `--invincible`**, so that she comes home: the clock stands, nothing charges
+**The days of the two cities are walked with `--invincible`**, so that she comes home: the clock stands, nothing charges
 the meter and nothing ends the day. **The walks named `lost-…` are not**: each ends in another loss, and the morning after one
 begins on the run it leaves, behind her door, in both games as a page opened again begins. How the next morning comes up in a
 page that stays open is on none.

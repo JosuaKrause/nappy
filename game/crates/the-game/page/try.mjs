@@ -25,10 +25,9 @@ import { everyRunDraws, servePage } from './serve.mjs';
 const MOST_BYTES_UNTIL_THE_TITLE = 5_600_000;
 const MOST_BYTES_UNTIL_SHE_WALKS = 9_000_000;
 // Every new run draws a city of its own, and what its first picture shows is another in each: the title's bound is held in
-// three of the heaviest cities, the first of them the heaviest of 4,001 drawn ones while each page of the bake lay on one
-// sheet, and in CITY, where all is played.
+// three of the heaviest cities, the first of them the heaviest of 3,004 drawn ones, and in CITY, where all is played.
 const CITY = 4242;
-const HEAVIEST_CITIES = [2095127458, 3629867360, 1418276005];
+const HEAVIEST_CITIES = [549, 1397, 2248];
 
 // How long a wait for a sign may take, and one for a screen that comes or goes to be done, which takes some seconds of
 // the game's own time and many more of the clock's where the machine is busy.

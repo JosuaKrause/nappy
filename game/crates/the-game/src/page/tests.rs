@@ -567,14 +567,11 @@ fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
 /// `HUD.use_the_day()` hears of each day begun: how she walks is said on the first day, and on that day again after a loss.
 #[test]
 fn a_first_day_that_begins_again_says_again_how_she_walks() {
-    let (mut page, mut desk) = Desk::walked("day=1&at=3500,3870", WIDE, false);
+    let (mut page, mut desk) = Desk::walked("day=1&at=3500,3870&daylight=0.05", WIDE, false);
     let is_said = |page: &Page| is_said(page, "Tap to walk");
     desk.until(&mut page, 5, is_said);
     desk.until(&mut page, 1500, |page| !is_said(page));
-    let Some(Stage::Walked(play)) = &mut page.stage else {
-        panic!("she walks");
-    };
-    play.put_her(Vec2::new(3300.0, 3762.0));
+    // Dusk takes the day.
     desk.until(&mut page, 1500, |page| {
         page.front.stands() == Stands::Summary
     });
@@ -704,9 +701,13 @@ fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_cam
         assert!(pictures < 1000, "it never comes to a start");
         desk.show(&mut page, 0, 0.0, &[]);
         if matches!(page.stage, Some(Stage::Waiting(_))) {
-            // There is no screen to wait behind: the first day's crane is asked for before its first picture.
+            // There is no screen to wait behind: all of the first day is asked for before its first picture, the man who
+            // shouts by the park among it.
             let needed = desk.sheets_needed(&page);
-            assert!(needed.iter().any(|name| name == "crane"), "{needed:?}");
+            assert!(
+                needed.iter().any(|name| name == "men_shouters"),
+                "{needed:?}"
+            );
             waited = true;
         }
         pictures += 1;
@@ -1157,7 +1158,11 @@ fn what_the_first_picture_shows_is_asked_for_as_soon_as_the_day_stands() {
         matches!(stage, Stage::Waiting(_))
     });
     let needed = desk.sheets_needed(&page);
-    assert!(needed.contains(&"men_shouters".to_owned()), "{needed:?}");
+    // What shuts the straight way to the park reaches into it.
+    assert!(
+        needed.contains(&"burst_water_main_still".to_owned()),
+        "{needed:?}"
+    );
     let asked = names(&page, &asked);
     let late: Vec<&String> = needed.iter().filter(|name| !asked.contains(name)).collect();
     assert!(late.is_empty(), "{late:?}");

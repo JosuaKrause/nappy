@@ -1,7 +1,12 @@
 //! Reads the old game's files: a city with the sizes it stands on, and its ground on a day.
 
 use base::{Cell, CitySizes, Json, OrderedMap, RunTrace, StreetLattice, tuning};
-use facts::{CityMap, CityState, DawnWishes, Today};
+use facts::{
+    CityMap, CityNow, CityState, DawnWishes, Today, TutorialGround, TutorialRoute, TutorialWalks,
+};
+use routes::lesson_route;
+use rows::day_spec::TutorialWalk;
+use rows::tutorial_lessons::layout_for;
 use std::path::Path;
 
 pub fn parsed(folder: &Path, name: &str) -> Json {
@@ -64,4 +69,27 @@ pub fn ground(
     let mut today = Today::new(map);
     today.repaint(map, &state, &wishes, &mut RunTrace::new());
     today
+}
+
+/// Both lesson walks as the old game laid them: **day 1's with none of the ways off it shut that this game shuts besides**
+/// (the straight way to the park and the others an arrow points into, inbox #3111 in breezy-llama), which the old one left
+/// open. What they do to a walk and to a day's tree is held by the rules of `lesson_walk` and by the whole days of `the-game`.
+pub fn walks_with_nothing_more_shut(city: CityNow<'_>) -> TutorialWalks {
+    let ground = city.map.tutorial_ground();
+    let walks = ground.map(TutorialGround::walks).unwrap_or_default();
+    let laid = |index: usize, which: TutorialWalk| {
+        lesson_route(city, walks.get(index)?, &layout_for(which).shutting(&[]))
+    };
+    TutorialWalks {
+        first: laid(0, TutorialWalk::First),
+        second: laid(1, TutorialWalk::Second),
+    }
+}
+
+pub fn walk_of(walks: &TutorialWalks, which: TutorialWalk) -> Option<&TutorialRoute> {
+    match which {
+        TutorialWalk::None => None,
+        TutorialWalk::First => walks.first.as_ref(),
+        TutorialWalk::Second => walks.second.as_ref(),
+    }
 }

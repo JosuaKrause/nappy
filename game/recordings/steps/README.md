@@ -418,7 +418,7 @@ none of these.
 another system can be another set, which is no fault of the walk.
 
 **`small/` holds the walks of `small.tsv`, each packed with gzip**: `gunzip -c small/NAME.walk.gz > NAME.walk` before it is
-compared. `record.sh small` made them.
+compared. `record.sh small` made them. None is of day 1, whose streets are this game's own (`../whole-days/README.md`).
 
 **Nothing of `src/` is changed and nothing of it copied.** What no state and no signal tells is heard by the subclasses in
 `heard/`: one is put on the living thing (`Notes.put_on()`), which keeps every value it holds, and each of its functions

@@ -295,7 +295,7 @@ nothing in play is handed it, and day 2 plays as an ordinary act-I day.
   all, the last on the park's near corner (the park junction). **A route ends where it touches a park**: the street that
   goes on from that junction along the park (the park street, `park_street_key()` of the walk) is
   laid, marked and kept plain like the rest of the ground, but it is no lesson street and no part of
-  the route, so the way along the park is open and empty; the opening shot runs along half of it, from beside the
+  the route; the opening shot runs along half of it, from beside the
   park's middle to the park junction. The
   route's end is the first sidewalk cell of the park street beside the last junction's box, the end
   cell, where she steps off toward the grass. The step out of the door onto the doorstep's street is not counted as the bend, so the bend is one
@@ -1366,8 +1366,10 @@ grows, the shortest way from the park to the doorstep's street along the route's
 junction boxes and the end cell), so the sidewalk the tree walks is the line's and the far one is where a lesson's
 row stands (`docs/EVENTS.md`, "The lessons on the tutorial route"), and grows every other branch on a graph without the route's kept ground (`TutorialRoute::kept_ground()`:
 the lesson streets, their junction boxes past the first, the park street and its far box, the half
-of each side street nearest the route and the park). The doorstep's street, the route's first block, stays open to every branch, so
-the day's other routes start there (gentle-owl #1253). The route is worked out once from the city
+of each side street nearest the route, on day 1 the straight way to the park, and the park). The doorstep's street, the route's first block, stays open to every branch, so
+the day's other routes start there (gentle-owl #1253). **On day 1 they may also leave by the road of the street away from the
+park at the first junction** (`TutorialRoute::roads_out()`), the one road between two junctions a branch may walk: things stand on
+both its sidewalks ("Sealing the tree"), and the branch comes back onto a sidewalk past them. The route is worked out once from the city
 by the root (`game/crates/the-game/src/city.rs`), and the tree is grown with it at dawn and both are handed on in
 `DayStreets`; nothing grows a second tree.
 
@@ -2283,6 +2285,27 @@ never moved past a tree. The mouth's soft pair is rolled first and always, wheth
 stream and every other seal's roll are what they would be with no named mouth. It closes its mouth by its field and its cars, not by bodies on both sidewalks: the crash's
 pavements are gaps she can push through at its price, the one mouth of the route not shut by a whole pair
 (the design's pick, open to the player's overturn: the alternative stands a whole soft pair behind it).
+**On day 1 nothing opens where an arrow points but the way it means** (inbox #3111 in breezy-llama), and the straight way to the
+park is shut so that she cannot even try it (inbox #3053 in mossy-elk). The walk's layout says which ways are shut besides the side
+streets, at which junction, on which side and with what (`tutorial_lessons::Layout::shut_ways()`), and the laid walk carries them:
+
+- **The inner side of the first junction, the straight way to the park: from house to house** (`seal_across()`,
+  `game/crates/seals/src/mouths.rs`). A tree of the street's own that stands in the half nearest the junction falls across it, else
+  the burst water main stands there, else a works fence, each as near the junction as it has room, clear of the box by her own width
+  and before a house's door too; where none has room in that half, the same on the rest of the street. The main is silent, so it
+  starts 39px in, and she sees it from the corner. A day's closure that shuts the street already is left to do it.
+- **The outer side, the street away from the park: a thing on each sidewalk**, the road open, by which the ways to other parks leave.
+- **The inner side of the third junction, where the second van's thought points across the street: from house to house**, as the
+  first.
+- **Straight on at the last junction, along the park: a thing on each sidewalk**, past the end cell.
+
+One of a pair's two things is left out where a street tree near the corner leaves it no room, as at any mouth.
+
+A dead end is shut at its mouth as a street is. **Each way is shut only where another park is still reached with it**
+(`lesson_route()` asks it as the walk is laid); nothing is mended afterwards. Whether every arrow of day 1 is held to this is asked of
+whole days by `game/crates/the-game/tests/real_days/where_arrows_point.rs`, of a hundred cities with `OLD_SWEEPS=all`. *Ours, not
+asked for:* the order of the pictures, how near they stand, and that the third junction's inner side is shut from house to house too.
+
 Every through-alley mouth on a lesson street or a side street's mouth half is walled, with no
 roll. The laid route is one these seals can close ("Guarantees"), which the generator checked before it
 accepted the city, past the first junction and from the first block. The seal planner's tests are in
@@ -2290,10 +2313,11 @@ accepted the city, past the first junction and from the first block. The seal pl
 
 **On a tutorial day the streets the route leaves open are neither sealed nor part of the route**: on
 day 1 the park street, on day 2 the second park's street and the spur, the first walk's park street.
-Each is the one open way on from a route's last junction, so the sidewalk along the park is open and empty. The day's tree
+Each is the one open way on from a route's last junction, so the sidewalk along the park is open and empty, but for day 1's mouth
+(above), whose pair stands past the end cell. The day's tree
 ends at the park's junction and carries one cell of the street, the end cell, which does not put the
 street on the walk, so the seal pass would seal it like any street off the tree:
-`plan_day()` skips them on the days she walks a route, and the other streets at their
+`plan_day()` skips them on the days she walks a route where the walk names no mouth of theirs, and the other streets at their
 far junctions keep their mouth seals.
 
 **On a day that walks no tutorial route the streets of a park are sealed like any street off the tree**, the one a

@@ -117,7 +117,9 @@ recorded**: its last step, or each picture of a sitting, had to be the recording
 - [scripts.tsv](scripts.tsv) has walks that come to some of the missing ones in the old game. None was recorded and none laid
   beside the new game, so they prove nothing. Recording one takes the old game.
 
-The three stay as they were counted: no command writes them any more.
+The three stay as they were counted: no command writes them any more. **Of what `met.tsv` has on a walk of day 1**
+(`4242-day-01`, `11-day-01`, `run-day-01`, `day-01`), nothing is laid beside the new game any more: its streets are its own
+(`../whole-days/README.md`).
 
 **What it does not say:** a moment that is met was compared as far as those walks are compared, so nothing of sound or of the
 light. A moment that is missing may be held by a part's own comparison (`../an-event`, `../hints`, `../rigs`, the staged

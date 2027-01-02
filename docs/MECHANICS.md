@@ -1712,6 +1712,12 @@ route before the park and runs its bag from the park on, and the way-to-park bub
 come into view (`TutorialRoute::is_walked_again()`). `docs/EVENTS.md`, "The lessons on the tutorial route", has
 the lessons and their rows.
 
+**On day 1 the straight way to the park is shut at the first corner**, from house to house and in her sight before she turns in, so
+that a player who walks at the park they were shown finds at once that the way goes round (inbox #3053 in mossy-elk). And nothing opens
+where a thought's arrow points but the way it means: every other street there has a thing on each sidewalk, and one on the inner side
+of the way's bend is shut from house to house (inbox #3111 in breezy-llama). [CITY.md](CITY.md), "Sealing the tree", has what stands
+where.
+
 **On day 1 her thought to turn comes on her way over the crossing street**, once, where the route leaves her street and
 both of its sidewalks are blocked ahead: from the moment she steps off the near curb and still heads straight on, once half
 of what blocks her own sidewalk is in the picture and any of what blocks the other, the barriers of a shut street

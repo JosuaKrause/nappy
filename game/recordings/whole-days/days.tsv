@@ -10,7 +10,6 @@
 # At its head stands what is the recorder's (`../steps/record.sh --help`): `--past N`, a section of the escape that is lost is
 # tried again, N times; `--then KEYS` with `--from N`, keys that take over from the rig.
 walk	city	after	how
-4242-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
 4242-day-02	4242	-	--seed 4242 --day 2 --route calm,home --invincible
 4242-day-03	4242	-	--seed 4242 --day 3 --route calm,home --invincible
 4242-day-04	4242	-	--seed 4242 --day 4 --route calm,home --invincible
@@ -24,7 +23,6 @@ walk	city	after	how
 4242-day-12	4242	-	--seed 4242 --day 12 --tasks 6 --route mark,task,calm,home --invincible
 4242-day-13	4242	-	--seed 4242 --day 13 --tasks 7 --route mark,task,calm,home --invincible
 4242-day-14	4242	-	--seed 4242 --day 14 --tasks 5 --route mark,task,calm,home --invincible
-11-day-01	11	-	--seed 11 --day 1 --route calm,home --invincible
 11-day-02	11	-	--seed 11 --day 2 --route calm,home --invincible
 11-day-03	11	-	--seed 11 --day 3 --route calm,home --invincible
 11-day-04	11	-	--seed 11 --day 4 --route calm,home --invincible
@@ -47,7 +45,6 @@ lost-to-a-car	11	-	--seed 11 --day 8 --tasks 2 --route mark,task,calm,home --met
 lost-in-the-ring	4242	-	--seed 4242 --day 12 --tasks 6 --screenshot unused.png --after 100 --walk 2.2s0.38w0.3s0.3n2.74w11.9s1.15w0.4s1.5S60p
 4242-day-12-no-swing	4242	-	--seed 4242 --day 12 --tasks 6 --route calm,home --invincible
 11-day-12-no-swing	11	-	--seed 11 --day 12 --tasks 6 --route calm,home --invincible
-run-day-01	4242	-	--seed 4242 --day 1 --route calm,home --invincible
 run-day-02	4242	run-day-01	--seed 4242 --route calm,home --invincible
 run-day-03	4242	run-day-02	--seed 4242 --route calm,home --invincible
 run-day-04	4242	run-day-03	--seed 4242 --route calm,home --invincible

@@ -281,6 +281,7 @@ impl<'a> Growing<'a> {
             routes: vec![route],
         });
         self.graph.keep_off(walk.kept_ground().iter());
+        self.graph.let_out_by(walk.roads_out().iter());
         Some(area)
     }
 

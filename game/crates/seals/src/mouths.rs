@@ -1,11 +1,12 @@
 //! The first walk's side streets, sealed at their mouth so that she sees the seal from the junction she passes: a soft
-//! pair on the two sidewalks, as near the box as each has room.
+//! pair on the two sidewalks, as near the box as each has room, or a hard picture from house to house where the walk asks
+//! for one.
 
 use crate::ground::{SealGround, axis_of, has_no_room_for, reaches_a_route};
-use crate::pictures::{Candidate, Strength, candidate_named, offers};
+use crate::pictures::{Candidate, FALLEN_TREE_SEAL_ID, Strength, candidate_named, offers};
 use crate::place::{place, soft_body, soft_place};
 use crate::sited::SitedSeal;
-use crate::sites::stands_in_something;
+use crate::sites::{covers_the_main_road, stands_in_something};
 use crate::ways::MOUTH_STEP;
 use base::tuning::PLAYER_BODY_RADIUS;
 use base::{Cell, Random, words};
@@ -13,6 +14,7 @@ use facts::map::street_network::Segment;
 use facts::plan::placing::ends_at_its_corners;
 use facts::{CityMap, EventPlan, TutorialRoute, WorldMap};
 use rows::EventCatalogue;
+use rows::fixture::Kind as FixtureKind;
 use rows::tutorial_lessons::{SHUTS_HER_FIRST_SIDEWALK, SHUTS_HER_SIDEWALK};
 
 /// The rows of the walk's own lessons, which a side street's mouth is not given.
@@ -78,7 +80,7 @@ pub(crate) fn seal_a_mouth(
         let bodies: Vec<EventPlan> = rows_here
             .iter()
             .enumerate()
-            .filter_map(|(side, id)| body_in_a_mouth(ground, segment, at_a, id, side, standing))
+            .filter_map(|(side, id)| body_in_a_mouth(ground, mouth, id, side, standing))
             .collect();
         if bodies.len() == rows_here.len() {
             return Some(SitedSeal::new(*segment, pair, bodies));
@@ -88,7 +90,7 @@ pub(crate) fn seal_a_mouth(
     let mixed = (0..2)
         .filter_map(|side| {
             ids.iter()
-                .find_map(|id| body_in_a_mouth(ground, segment, at_a, id, side, standing))
+                .find_map(|id| body_in_a_mouth(ground, mouth, id, side, standing))
         })
         .collect();
     Some(SitedSeal::new(*segment, eligible[first], mixed))
@@ -152,6 +154,101 @@ fn seal_a_named_mouth(
     Some(SitedSeal::new(*segment, candidate, bodies))
 }
 
+/// What shuts a mouth from house to house: the first of the pictures `ids` that has room in the half of the street nearest
+/// the mouth, as near the mouth as it has; where none has any there, the first on the rest of the street. A tree falls where
+/// one of the street's own stands, and the pit it leaves empty is given beside it. None where no picture has room anywhere.
+pub(crate) fn seal_across(
+    ground: SealGround<'_>,
+    mouth: Mouth<'_>,
+    ids: &[&str],
+    day: i64,
+    standing: &[EventPlan],
+) -> Option<(SitedSeal, Option<Cell>)> {
+    let Mouth { segment, at_a, .. } = mouth;
+    let map = ground.city.map;
+    let rect = segment.tile_rect();
+    let along_of = |tile: Cell| {
+        if segment.is_horizontal() {
+            tile.x
+        } else {
+            tile.y
+        }
+    };
+    let long = along_of(rect.size);
+    let (first, last) = (along_of(rect.position), along_of(rect.end()) - 1);
+    let steps_in_to = |along: i32| if at_a { along - first } else { last - along };
+    let junction = if at_a { segment.a() } else { segment.b() };
+    let middle = map
+        .grid()
+        .rect_of(map.lattice().box_rect(junction))
+        .center();
+    let pits = map
+        .fixtures()
+        .nearest_first(FixtureKind::StreetTree, segment.key(), middle);
+    let offered = ids
+        .iter()
+        .filter_map(|id| candidate_named(id))
+        .filter(|candidate| {
+            let on_a_precinct = map.is_a_precinct(segment);
+            offers(ground.rows, candidate, day, !pits.is_empty(), on_a_precinct)
+        });
+    // Clear of the junctions at both ends of the street by her own width, and of the routes. Asked of the ground it lies on:
+    // the disc a felled tree is judged by elsewhere is as wide as the street.
+    let street = ground.city.tile_rect_to_world(rect);
+    let axis = axis_of(segment);
+    let is_clear = |body: &EventPlan| {
+        let lies_on = body.body_ground();
+        let around = lies_on.bounds(0.0);
+        let near_it = lies_on.tiles_within(map.grid(), PLAYER_BODY_RADIUS);
+        axis.dot(around.position - street.position) >= PLAYER_BODY_RADIUS
+            && axis.dot(street.end() - around.end()) >= PLAYER_BODY_RADIUS
+            && !near_it
+                .into_iter()
+                .any(|tile| ground.walk.carries_a_route(tile))
+    };
+    // Each picture with the places it may take, the one nearest the mouth first: where along the street, and which tree's pit.
+    let offered: Vec<_> = offered
+        .map(|candidate| {
+            let places: Vec<_> = if candidate.id == FALLEN_TREE_SEAL_ID {
+                let of = |pit: Cell| (along_of(pit), Some(pit));
+                pits.iter().map(|pit| of(pit.tile())).collect()
+            } else {
+                let of = |steps_in: i32| (steps_in_to(steps_in + first) + first, None);
+                (0..long).map(of).collect()
+            };
+            (candidate, places)
+        })
+        .collect();
+    for (is_near, takes_any_foot) in [(true, false), (true, true), (false, false), (false, true)] {
+        for (candidate, places) in &offered {
+            for &(along, pit) in places
+                .iter()
+                .filter(|(along, _)| (steps_in_to(*along) < long / 2) == is_near)
+            {
+                if pit.is_none() && stands_in_something(ground, segment, candidate, along, &[])
+                    || covers_the_main_road(ground, segment, candidate, along)
+                {
+                    continue;
+                }
+                let bodies = place(ground.rows, ground.city, segment, candidate, Some(along));
+                // A tree lies in the pit it stood in, which has no room for anything else. A lamp may stand in what shuts
+                // the street only where it would else stay open so near the corner.
+                let has_room = |body: &EventPlan| {
+                    if pit.is_some() || takes_any_foot {
+                        !standing.iter().any(|other| body.shares_ground_with(other))
+                    } else {
+                        !has_no_room_for(ground, body, standing)
+                    }
+                };
+                if bodies.iter().all(|body| is_clear(body) && has_room(body)) {
+                    return Some((SitedSeal::new(*segment, *candidate, bodies), pit));
+                }
+            }
+        }
+    }
+    None
+}
+
 /// How far along the street the widest body of the picture reaches, her own width more.
 fn reach_of(ground: SealGround<'_>, candidate: &Candidate, segment: &Segment) -> f64 {
     let on_it = ground.city.tile_rect_to_world(segment.tile_rect()).center();
@@ -183,12 +280,12 @@ fn tiles_in_from_the_box(map: &CityMap, segment: &Segment, reach: f64) -> i32 {
 /// latest, clear of what stands and of the routes; none once it would reach past the street's middle or its other end.
 fn body_in_a_mouth(
     ground: SealGround<'_>,
-    segment: &Segment,
-    at_a: bool,
+    mouth: Mouth<'_>,
     id: &str,
     side: usize,
     standing: &[EventPlan],
 ) -> Option<EventPlan> {
+    let Mouth { segment, at_a, .. } = mouth;
     let city = ground.city;
     let street = city.tile_rect_to_world(segment.tile_rect());
     let from = if at_a { street.position } else { street.end() };
@@ -227,7 +324,7 @@ fn body_in_a_mouth(
     None
 }
 
-/// What the run's log says of the mouths the walk names a picture for where it does not stand.
+/// What the run's log says of the mouths the walk names pictures for where none of them stands.
 pub fn named_mouth_notes(
     map: &CityMap,
     seals: &[EventPlan],
@@ -238,22 +335,27 @@ pub fn named_mouth_notes(
     let Some(tutorial) = tutorial else {
         return notes;
     };
-    for (&(key, _), picture) in tutorial.named_mouths().iter() {
-        let (Some(segment), Some(candidate)) =
-            (map.street_network().by_key(key), candidate_named(picture))
-        else {
+    let named = tutorial.named_mouths().iter();
+    let named = named.map(|((key, _), picture)| (*key, vec![picture.as_str()]));
+    let across = tutorial.shut_across().iter();
+    for (key, pictures) in named.chain(across.map(|((key, _), ids)| (*key, ids.to_vec()))) {
+        let candidates: Vec<Candidate> = pictures.into_iter().filter_map(candidate_named).collect();
+        let Some(segment) = map.street_network().by_key(key) else {
             continue;
         };
         let stands = seals.iter().any(|plan| {
-            plan.row_id() == candidate.def_ids[0]
+            candidates
+                .iter()
+                .any(|candidate| plan.row_id() == candidate.def_ids[0])
                 && segment
                     .tile_rect()
                     .has_cell(map.grid().tile_at(plan.body_at()))
         });
-        if !stands {
+        if !stands && !candidates.is_empty() {
+            let ids: Vec<&str> = candidates.iter().map(|candidate| candidate.id).collect();
             notes.push(format!(
                 "day {day}'s tutorial: the {} is refused its tile at the mouth of street {}",
-                candidate.id,
+                ids.join(" or "),
                 words::street(segment.key())
             ));
         }

@@ -268,6 +268,8 @@ fn lesson(city: &City) -> TutorialRoute {
             alley_mouths: Vec::new(),
             named_mouths: OrderedMap::new(),
             kept_ground: OrderedSet::new(),
+            shut_across: Default::default(),
+            roads_out: Default::default(),
         },
         city.map(),
     )
@@ -359,4 +361,175 @@ fn the_crash_does_not_stand_in_a_side_street_that_is_a_pedestrian_one() {
         assert!(!bodies.is_empty());
         assert!(bodies.iter().all(|body| body.row_id() != "car_accident"));
     }
+}
+
+/// The pictures a mouth of the walk is shut across with here.
+const ACROSS: &[&str] = &["fallen_tree_seal", "burst_main_seal", "works_fence_seal"];
+
+/// The walk with its second side street, which opens onto it at its far end, shut from house to house.
+fn shut_across(city: &City) -> Case {
+    let (x, y, runs_up) = AT_ITS_SECOND_END;
+    let mut laid = lesson(city).found().clone();
+    laid.shut_across.insert((key(x, y, runs_up), false), ACROSS);
+    Case {
+        tutorial: Some(TutorialRoute::laid(laid, city.map())),
+        ..Case::default()
+    }
+}
+
+/// The drawn city with a tree in the street of that mouth, `steps_in` tiles from the walk's end of it. Gives its tile too.
+fn with_a_tree_in(steps_in: i32) -> (City, Cell) {
+    let (x, y, runs_up) = AT_ITS_SECOND_END;
+    let bare = city();
+    let street = bare.street(x, y, runs_up);
+    let rect = street.tile_rect();
+    let tile = Cell::new(rect.position.x + 1, rect.end().y - 1 - steps_in);
+    let at = bare.map().grid().middle_of(tile);
+    let tree = Fixture::new(FixtureKind::StreetTree, at, tile, street.key(), Vec2::ZERO);
+    let fixtures = CityFixtures::new(&[tree], bare.map().grid());
+    (city_with(|draft| draft.lay_fixtures(fixtures)), tile)
+}
+
+/// The water main stands from house to house, clear of the junction by her own width and no more than a tile and a half
+/// farther, so that she sees it from the corner. Nothing is drawn for it, the street is held, and its road leads nowhere.
+#[test]
+fn a_mouth_shut_across_has_the_water_main_near_the_corner_and_no_way_past() {
+    let city = city();
+    for day in [1, plain_day()] {
+        for seed in 0..6 {
+            let sealed = planned(&city, day, seed, &shut_across(&city), None);
+            let [_, (segment, opens_at_a, bodies)] = mouths(&city, &sealed.bodies);
+            assert!(!bodies.is_empty(), "seed {seed}");
+            let along = bodies[0].body_at().y();
+            for body in &bodies {
+                assert_eq!(body.row_id(), "burst_water_main");
+                let (from, _) = from_the_mouth(&city, &segment, opens_at_a, body);
+                assert!(
+                    (PLAYER_BODY_RADIUS..48.0 + PLAYER_BODY_RADIUS).contains(&from),
+                    "{from}"
+                );
+            }
+            for place in across(&city, &segment, along) {
+                assert!(
+                    keeps_off(&bodies, place),
+                    "seed {seed}: a way past at {place:?}"
+                );
+            }
+            let held = sealed.today.held_streets();
+            assert!(held.is_for(segment.key(), HeldFor::Seal));
+        }
+    }
+}
+
+#[test]
+fn a_tree_near_the_corner_falls_across_and_leaves_its_pit_and_one_farther_in_stays_up() {
+    let (_, y, _) = AT_ITS_SECOND_END;
+    let half = lattice().street_rect(Cell::new(3, y), false).size.y / 2;
+    for (steps_in, falls) in [(1, true), (half - 1, true), (half + 1, false)] {
+        let (city, pit) = with_a_tree_in(steps_in);
+        for seed in 0..4 {
+            let sealed = planned(&city, 1, seed, &shut_across(&city), None);
+            let [_, (_, _, bodies)] = mouths(&city, &sealed.bodies);
+            let row = if falls {
+                "fallen_tree"
+            } else {
+                "burst_water_main"
+            };
+            assert!(!bodies.is_empty());
+            for body in &bodies {
+                assert_eq!(body.row_id(), row, "{steps_in} in");
+                let at = city.map().grid().tile_at(body.placed_at());
+                assert_eq!(at.y == pit.y, falls);
+            }
+            assert_eq!(
+                sealed.today.is_tree_pit_emptied(pit),
+                falls,
+                "{steps_in} in"
+            );
+        }
+    }
+}
+
+/// The street that goes on along the park is left open and has a mouth all the same: a thing on each sidewalk, none of them
+/// on the cell where the walk ends.
+#[test]
+fn a_street_left_open_with_a_mouth_is_shut_on_its_sidewalks_past_the_walks_end() {
+    let city = city();
+    let park_street = city.street(4, 5, false);
+    let ends_on = CellRect::at(park_street.tile_rect().position, Cell::new(2, 2));
+    let mut laid = lesson(&city).found().clone();
+    laid.side_street_mouths.push(LessonMouth {
+        street: park_street.key(),
+        opens_at_a: true,
+    });
+    let DayWalk::Escape(mut walk) = city.walk(&walked()) else {
+        unreachable!("the plain walk");
+    };
+    for tile in ends_on.cells() {
+        walk.tiles.insert(tile);
+    }
+    let case = Case {
+        walk: Some(DayWalk::Escape(walk)),
+        tutorial: Some(TutorialRoute::laid(laid, city.map())),
+        ..Case::default()
+    };
+    for seed in 0..12 {
+        let sealed = planned(&city, 1, seed, &case, None);
+        let streets = by_street(&city, &sealed.bodies);
+        let bodies = &streets[&(4, 5, false)];
+        assert_eq!(bodies.len(), 2, "seed {seed}");
+        for body in bodies {
+            let ground = body.shut_ground();
+            let end = ends_on.cells().map(|tile| city.now().tile_to_world(tile));
+            for tile in end {
+                assert!(
+                    !ground.is_within(tile, PLAYER_BODY_RADIUS),
+                    "seed {seed}: {tile:?}"
+                );
+            }
+        }
+    }
+}
+
+/// A route that leaves the walk by the road of a mouth goes between the things on its sidewalks: they leave it free, and it
+/// keeps them from nothing.
+#[test]
+fn the_things_of_a_mouth_stand_beside_the_road_a_route_leaves_by() {
+    let city = city();
+    let (x, y, runs_up) = AT_ITS_FIRST_END;
+    let street = city.street(x, y, runs_up);
+    let section = street.section(city.map().lattice());
+    let rect = street.tile_rect();
+    let DayWalk::Escape(mut walk) = city.walk(&walked()) else {
+        unreachable!("the plain walk");
+    };
+    for tile in rect.cells() {
+        if section.is_road(i64::from(tile.x - rect.position.x)) {
+            walk.tiles.insert(tile);
+        }
+    }
+    let case = Case {
+        walk: Some(DayWalk::Escape(walk)),
+        ..walking_the_lesson(&city)
+    };
+    let middle = city.now().tile_rect_to_world(rect).center();
+    for seed in 0..12 {
+        let sealed = planned(&city, 1, seed, &case, None);
+        let [(_, _, bodies), _] = mouths(&city, &sealed.bodies);
+        assert_eq!(bodies.len(), 2, "seed {seed}");
+        for body in &bodies {
+            let on_the_road = Vec2::new(middle.x(), body.body_at().y());
+            assert!(!keeps_off(&bodies, on_the_road), "seed {seed}");
+        }
+    }
+}
+
+/// A dead end is no street of the city, and yet its mouth is an opening.
+#[test]
+fn a_dead_end_is_shut_at_the_mouth_the_walk_names() {
+    let (x, y, runs_up) = AT_ITS_FIRST_END;
+    let city = city_with(|draft| draft.mark_street_absent(key(x, y, runs_up)));
+    let sealed = planned(&city, 1, 0, &walking_the_lesson(&city), None);
+    let [(_, _, bodies), _] = mouths(&city, &sealed.bodies);
+    assert_eq!(bodies.len(), 2);
 }

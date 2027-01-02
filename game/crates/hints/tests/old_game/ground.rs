@@ -175,6 +175,8 @@ pub fn route(map: &CityMap, file: &str) -> TutorialRoute {
             .collect(),
         named_mouths: OrderedMap::new(),
         kept_ground: cells(at("kept_ground")).into_iter().collect(),
+        shut_across: Default::default(),
+        roads_out: Default::default(),
     };
     TutorialRoute::laid(laid, map)
 }

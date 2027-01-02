@@ -2,7 +2,8 @@
 //! lesson it does not teach.
 
 use super::{
-    Lesson, SHUTS_HER_SIDEWALK, Sidewalk, Slot, TAKES_THE_SIDEWALK_SHE_COMES_BY, layout_for,
+    Lesson, SHUTS_HER_SIDEWALK, ShutWith, Sidewalk, Slot, TAKES_THE_SIDEWALK_SHE_COMES_BY, Toward,
+    layout_for,
 };
 use crate::day_spec::TutorialWalk;
 
@@ -64,4 +65,17 @@ fn every_street_of_a_lesson_that_takes_a_sidewalk_is_crossed_onto() {
             }
         }
     }
+}
+
+/// Only the inner side of the bend is shut from house to house, and it always is, so that she walks on no road there (inbox
+/// #3111 in breezy-llama). The second day shuts no way besides.
+#[test]
+fn the_ways_shut_are_shut_across_on_the_inner_side_alone() {
+    let first = layout_for(TutorialWalk::First);
+    assert!(!first.shut_ways().is_empty());
+    for way in first.shut_ways() {
+        let is_across = matches!(way.with(), ShutWith::AcrossTheStreet(_));
+        assert_eq!(is_across, way.toward() == Toward::TheInnerSide, "{way:?}");
+    }
+    assert!(layout_for(TutorialWalk::Second).shut_ways().is_empty());
 }
