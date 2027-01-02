@@ -1,6 +1,4 @@
-priority: next
-after: 2026-12-14-golden-pelican
-after: 2026-12-25-sandy-bunny
+priority: now
 
 # crisp-toad — The burning building burns out of its windows and has firefighters · filed 2026-12-14
 
@@ -24,4 +22,6 @@ after: 2026-12-25-sandy-bunny
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 
-**Proposed, not asked for:** the band `next`; that the clip's picks (the narrow light, the merged layers, the burning entrance and shops) count as accepted, read from the player's answer to the clip with the agent's picks under it; that the pictures are of the fire on the street and not of the stairwell fire of the finale, which the player did not speak of; and that the firefighters and the hose are the same row as the fire truck's standing by the fire, with no new event.
+**The band `now`:** the player met the fire truck at `/rc/` and misses the firefighters there (inbox #3127 in coral-gecko). Nothing is waited for: the larger truck is in the game (the record golden-pelican-crisp-dolphin).
+
+**Proposed, not asked for:** that the clip's picks (the narrow light, the merged layers, the burning entrance and shops) count as accepted, read from the player's answer to the clip with the agent's picks under it; that the pictures are of the fire on the street and not of the stairwell fire of the finale, which the player did not speak of; and that the firefighters and the hose are the same row as the fire truck's standing by the fire, with no new event.

@@ -118,6 +118,34 @@ pub fn table() -> String {
     )
 }
 
+/// The table with the pictures of the page `page` that `goes` names on a further sheet of it, as the bake lays a page over the
+/// limit (`tools/bake-without-godot/src/page_limit.rs`).
+#[cfg(test)]
+pub(crate) fn laid_on_two(page: &str, goes: impl Fn(&str) -> bool) -> String {
+    let whole = table();
+    let count = sheets().len();
+    let line_of = sheets().keys().position(|name| name == page);
+    let line_of = line_of.expect("the bake has it").to_string();
+    let mut lines = Vec::new();
+    for (at, line) in whole.lines().enumerate() {
+        let words: Vec<&str> = line.split(' ').collect();
+        match words[..] {
+            [sheets, pictures] if at == 1 => {
+                assert_eq!(sheets, count.to_string());
+                lines.push(format!("{} {pictures}", count + 1));
+            }
+            [name, sheet, ..] if words.len() == 10 && sheet == line_of && goes(name) => {
+                lines.push(format!("{name} {count} {}", words[2..].join(" ")));
+            }
+            _ => lines.push(line.to_owned()),
+        }
+        if at == count + 1 {
+            lines.push(format!("{page}-2 0"));
+        }
+    }
+    lines.join("\n") + "\n"
+}
+
 /// The table without the pictures `is_gone` names.
 #[cfg(test)]
 pub(crate) fn without(is_gone: impl Fn(&str) -> bool) -> String {

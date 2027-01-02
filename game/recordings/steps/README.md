@@ -316,8 +316,8 @@ game/recordings/steps/seen.py old.walk new.walk
 The prints of the two games differ in every step even where the pictures are the same: the new painter lays a roof's shade in
 pieces and leaves out what is just outside the picture, a figure in a park lives on while nobody is near, and the old game
 draws a thing anew only where its picture changes. Each of these has a name in `seen.py --help` and is left out by it, so
-that whatever else differs is shown with its first step. What it passes over has its cases in `test_seen.py`, run by hand
-(`uv run python game/recordings/steps/test_seen.py`).
+that whatever else differs is shown with its first step. What it passes over has its cases in `test_seen.py`, which
+`tools/pycheck.sh` runs (alone: `uv run python game/recordings/steps/test_seen.py`).
 
 ### What both games may leave empty
 

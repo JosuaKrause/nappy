@@ -170,10 +170,10 @@ fn a_section_says_its_words_each_time_she_sets_out() {
     assert!(is_walked(&page) && is_said(&page, words));
 }
 
-/// The title over a run that was closed in the escape does not show her, and what she and all the rooms are drawn from is
-/// waited for all the same: she walks as soon as it is left, and a door is a cut.
+/// The title over a run that was closed in the escape does not show her and waits for nothing she is drawn from. The walk
+/// behind its brief waits for that and for every room, since a door is a cut.
 #[test]
-fn the_start_waits_for_her_and_for_every_room() {
+fn the_walk_waits_for_her_and_for_every_room_and_the_title_does_not() {
     for section in [Section::Building, Section::City] {
         let browser = closed_in(section);
         let (mut page, mut desk) = Desk::open_in(browser, table(), "", WIDE, false);
@@ -184,9 +184,12 @@ fn the_start_waits_for_her_and_for_every_room() {
             desk.show(&mut page, 0, 0.0, &[]);
         }
         assert!(matches!(page.stage, Some(Stage::Waiting(_))));
-        let needed = desk.sheets.needed.iter().flat_map(|(sheets, _)| sheets);
-        let needed: Vec<SheetId> = needed.copied().collect();
         let hers = format!("{}_carrying", page.parent);
+        let of_the_title = desk.sheets_needed(&page);
+        assert!(!of_the_title.contains(&hers), "{section:?}");
+        desk.show(&mut page, 1, 0.0, &[]);
+        assert!(page.day_asked.is_some(), "behind the title");
+        let (needed, _) = desk.sheets.needed.last().expect("asked for").clone();
         assert!(names(&page, &needed).contains(&hers), "{section:?}");
         if section == Section::Building {
             let rooms = play_in(&mut page).sheets_of_the_events();

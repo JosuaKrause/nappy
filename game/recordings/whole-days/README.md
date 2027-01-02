@@ -34,8 +34,9 @@ walkers and the cars are empty in both games.
 
 **Not compared:** the ground that is laid shut, the random draws and the answers at the seams, which the new game does not
 say; the light over the world, which is no quantity of what is drawn; sound, which the new game does not have; what a
-thought over her head shows, and what a badge at the screen's edge shows of a robber or a fire truck, since the new game has
-the approved street signs there and says no distance. That a thought is up is compared, and that such a badge is, and where.
+thought over her head shows, and the picture a badge at the screen's edge holds, since the new game has street signs and
+pictograms there and says no distance. That a thought is up is compared; of a badge, that it is up, where, and which thing
+it says is coming (`../steps/seen.py`).
 **That she, the camera and what is given are the same proves nothing**, since she is put where the recording has her.
 
 **`run-…` is one run of one city, day after day to the last evening**, each walk begun on the run the one before leaves, with
