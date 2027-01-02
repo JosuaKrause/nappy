@@ -25,6 +25,9 @@ pub struct ReachabilityGrid {
     node_of_tile: Vec<i32>,
     /// node id -> cell coordinate it belongs to.
     cell_of_node: Vec<Cell>,
+    /// node id -> where it is a row of tiles over a road that is crossed and not walked along, whether that street runs
+    /// across the screen: no step along the street leads in or out of one.
+    row_over: Vec<Option<bool>>,
     /// What every node is left by, node after node.
     edges: Vec<BoundaryPair>,
     /// node id -> where its own begin in `edges`; the end of the last behind them.
@@ -40,13 +43,25 @@ impl ReachabilityGrid {
     /// included, so every flood over it sees the row shut the way her body does.
     /// The old default of `mover`: `null`.
     pub fn build(map: CityNow<'_>, mover: Option<Mover>) -> Self {
-        let ground = mover.unwrap_or_else(Mover::lattice);
+        Self::of(map, mover.unwrap_or_else(Mover::lattice), false)
+    }
+
+    /// The same for [`Mover::lattice`] with **every street's road crossed and not walked along**: each row of its tiles
+    /// from one sidewalk to the other is a piece of its own, which leads to the sidewalks at its two ends and not to the
+    /// row beside it. So a street with a thing on each of its sidewalks leads past them nowhere. A junction's box is
+    /// walked as it is.
+    pub fn with_roads_crossed_alone(map: CityNow<'_>) -> Self {
+        Self::of(map, Mover::lattice(), true)
+    }
+
+    fn of(map: CityNow<'_>, ground: Mover, roads_are_crossed_alone: bool) -> Self {
         let size = map.size_in_tiles();
         let cells = map.map.route_cells().clone();
         let mut grid = Self {
             size,
             node_of_tile: vec![Self::NONE as i32; (size.x * size.y).max(0) as usize],
             cell_of_node: Vec::new(),
+            row_over: Vec::new(),
             edges: Vec::new(),
             edges_from: Vec::new(),
             cells,
@@ -69,8 +84,13 @@ impl ReachabilityGrid {
                     .filter(|tile| map.passable(*tile, ground))
                     .collect();
                 // A cell that is open ground throughout, as nearly every one is, is one piece.
+                let crossed = roads_are_crossed_alone
+                    .then(|| road_across(map, tiles.position))
+                    .flatten();
                 let pieces = if open.is_empty() {
                     Vec::new()
+                } else if let Some(runs_across) = crossed {
+                    rows_over_the_road(&open, runs_across)
                 } else if open.len() as i64 == tiles.area() {
                     vec![open]
                 } else {
@@ -79,6 +99,7 @@ impl ReachabilityGrid {
                 for piece in pieces {
                     let node = grid.cell_of_node.len() as i32;
                     grid.cell_of_node.push(Cell::new(x, y));
+                    grid.row_over.push(crossed);
                     for tile in piece {
                         // The last cells reach past the edge of a map that ends inside a band; no tile there is open.
                         if let Some(at) = grid.flat(tile) {
@@ -120,6 +141,15 @@ impl ReachabilityGrid {
     pub fn neighbors(&self, node: i64) -> &[BoundaryPair] {
         let node = node as usize;
         &self.edges[self.edges_from[node]..self.edges_from[node + 1]]
+    }
+
+    /// Whether a step from `tile` to `next`, the one beside it, is one this ground takes.
+    pub fn joins(&self, tile: Cell, next: Cell) -> bool {
+        let goes_across = tile.y == next.y;
+        [tile, next].into_iter().all(|one| {
+            let node = self.node_at(one);
+            node != Self::NONE && self.row_over[node as usize] != Some(goes_across)
+        })
     }
 
     /// Every tile reached from `sources`, as the set of query keys a caller hands to `reaches()`. `blocked` is on
@@ -186,10 +216,10 @@ impl ReachabilityGrid {
     fn join_the_cells(&mut self, columns: &[i32], rows: &[i32]) {
         let mut met: Vec<(usize, BoundaryPair)> = Vec::new();
         let mut join = |here: Cell, there: Cell| {
-            let (from, to) = (self.node_at(here), self.node_at(there));
-            if from == Self::NONE || to == Self::NONE {
+            if !self.joins(here, there) {
                 return;
             }
+            let (from, to) = (self.node_at(here), self.node_at(there));
             let over = |neighbor, here, there| BoundaryPair {
                 neighbor,
                 here,
@@ -227,6 +257,28 @@ impl ReachabilityGrid {
             next[node] += 1;
         }
     }
+}
+
+/// Where the cell that begins at `tile` is the road of a street, whether that street runs across the screen.
+fn road_across(map: CityNow<'_>, tile: Cell) -> Option<bool> {
+    if map.tile_at(tile) != TileType::Road {
+        return None;
+    }
+    let street = map.map.street_network().segment_containing(tile)?;
+    Some(street.is_horizontal())
+}
+
+/// The pieces of a road's `open` tiles, each row of them over the road for itself.
+fn rows_over_the_road(open: &[Cell], runs_across: bool) -> Vec<Vec<Cell>> {
+    let along = |tile: &Cell| if runs_across { tile.x } else { tile.y };
+    let mut rows: Vec<i32> = open.iter().map(along).collect();
+    rows.sort_unstable();
+    rows.dedup();
+    let row_at = |at: i32| -> Vec<Cell> {
+        let row = open.iter().filter(|tile| along(tile) == at);
+        row.copied().collect()
+    };
+    rows.into_iter().flat_map(|at| pieces_of(&row_at(at))).collect()
 }
 
 /// The pieces of `open`, a cell's tiles that can be walked in reading order, that hang together side by side: two tiles
@@ -300,7 +352,9 @@ impl ReachabilityFlood {
             match next {
                 Taken::Tile(tile) => {
                     for step in STEPS {
-                        self.reach(grid, tile + step);
+                        if grid.joins(tile, tile + step) {
+                            self.reach(grid, tile + step);
+                        }
                     }
                 }
                 Taken::Node(node) => {

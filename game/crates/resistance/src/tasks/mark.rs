@@ -5,7 +5,7 @@
 use super::guard;
 use base::{Cell, Rect, Vec2};
 use facts::{ChalkMarks, EventId, Mover, WorldMap};
-use ports::{AroundHer, EventPhase, Sight, StartAsk, StartRule};
+use ports::{AroundHer, EventPhase, Sight, StartAsk, StartRule, WayOnFoot};
 
 /// How near her middle has to come for a mark in her view to be noticed, in px.
 const SEEN_WITHIN: f64 = 150.0;
@@ -77,7 +77,8 @@ pub(super) fn where_it_goes(
 
 /// The mark tile nearest `her`, within reach of a move, where the mark and its guard would both stand out of her view
 /// and the guard out of his notice of her. A tile no earlier task used is taken first, and a used one where no other is
-/// left: a move keeps the mark findable, which outranks that.
+/// left: a move keeps the mark findable, which outranks that. **No open way, no move**: the mark stays where a way to it was
+/// confirmed.
 fn nearest_alley(
     marks: &ChalkMarks,
     her: Vec2,
@@ -98,7 +99,9 @@ fn nearest_alley(
         if far >= any_far && (!unused || far >= unused_far) {
             continue;
         }
-        if !is_open(around, &StartRule::CONTACT_GROUND, place) || !around.reach.reaches(tile) {
+        if !is_open(around, &StartRule::CONTACT_GROUND, place)
+            || !around.reach.reaches(tile, WayOnFoot::Open)
+        {
             continue;
         }
         let guard_at = guard::spot(city, marks, place, &robber, guards_within);

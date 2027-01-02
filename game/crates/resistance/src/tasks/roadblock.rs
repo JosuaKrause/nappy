@@ -7,11 +7,11 @@ mod guard;
 use super::arrow::{Arrow, Target};
 use super::contact::{self, Touch};
 use super::look_alikes::LookAlikes;
-use super::{Lent, OnOffer, Task, kept, mark, near};
+use super::{Lent, OnOffer, Task, kept, mark, near, way};
 use base::{Cell, CellRect, OrderedMap, Random, TileType, Vec2, run_trace, words};
 use facts::{EventId, EventPlan, WorldMap, mark_rings};
 use guard::Guard;
-use ports::{AroundHer, BuildAsk, LocationId, SendAsk, Sent};
+use ports::{AroundHer, BuildAsk, LocationId, SendAsk, Sent, WayOnFoot};
 use rows::resistance_steps::Step;
 use rows::{EventDef, PlacementView};
 use std::rc::Rc;
@@ -28,23 +28,8 @@ pub(super) struct Roadblock {
 
 impl Task for Roadblock {
     fn place(&mut self, step: &Step, _: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
-        let (roadblock, ground) = close_by(step, lent)?;
-        let is_open = lent.ways.lead_to(
-            ground,
-            &mut |around| mark::nothing_stands_on(around, ground),
-            lent.around,
-            lent.task.confirms,
-        );
+        let (roadblock, ground) = way::openly_first(|by| a_way_leads_to_one(step, by, lent))?;
         let around = &mut *lent.around;
-        if !is_open {
-            let line = format!(
-                "step {}: no way stands to {} over ground that has drawn; it has no place",
-                step.index,
-                run_trace::tile(ground)
-            );
-            around.trace.note("contact", line);
-            return None;
-        }
         around.reach.keep_a_way_to(None);
         self.alike = Some(LookAlikes::of(step, roadblock));
         self.arrow = Arrow::at(Target::Event(roadblock));
@@ -95,9 +80,38 @@ impl Task for Roadblock {
     }
 }
 
+/// The roadblock of the task and the tile she is sent to for it, once a way of the kind `by` is confirmed to that.
+fn a_way_leads_to_one(
+    step: &Step,
+    by: WayOnFoot,
+    lent: &mut Lent<'_, '_, '_>,
+) -> Option<(EventId, Cell)> {
+    let (roadblock, ground) = close_by(step, by, lent)?;
+    let is_open = lent.ways.lead_to(
+        ground,
+        by,
+        &mut |around| mark::nothing_stands_on(around, ground),
+        lent.around,
+        lent.task.confirms,
+    );
+    if !is_open {
+        let line = format!(
+            "step {}: no way stands to {} over ground that has drawn; it has no place",
+            step.index,
+            run_trace::tile(ground)
+        );
+        lent.around.trace.note("contact", line);
+    }
+    is_open.then_some((roadblock, ground))
+}
+
 /// The roadblock of the task and the tile she is sent to for it: the nearest of the day's own within each of three
 /// distances in turn, else one swapped in.
-fn close_by(step: &Step, lent: &mut Lent<'_, '_, '_>) -> Option<(EventId, Cell)> {
+fn close_by(
+    step: &Step,
+    by: WayOnFoot,
+    lent: &mut Lent<'_, '_, '_>,
+) -> Option<(EventId, Cell)> {
     let row = lent.around.rows.by_id(step.task_event_id)?;
     let her = lent.around.her.place;
     let rings = mark_rings(lent.around.on.ground.city()?.map.lattice());
@@ -107,7 +121,7 @@ fn close_by(step: &Step, lent: &mut Lent<'_, '_, '_>) -> Option<(EventId, Cell)>
     let around = &mut *lent.around;
     let paths = paths_from(her, farthest, around);
     for &reach in &rings {
-        let Some((at, ground)) = the_days_nearest(&row, &paths, reach, around) else {
+        let Some((at, ground)) = the_days_nearest(&row, &paths, (reach, by), around) else {
             continue;
         };
         if let Some(roadblock) = kept::the_days_own(row.id(), at, around) {
@@ -120,7 +134,7 @@ fn close_by(step: &Step, lent: &mut Lent<'_, '_, '_>) -> Option<(EventId, Cell)>
             return Some((roadblock, ground));
         }
     }
-    if let Some(swapped) = swapped_in(&row, &paths, lent) {
+    if let Some(swapped) = swapped_in(&row, &paths, by, lent) {
         return Some(swapped);
     }
     let line = format!(
@@ -155,7 +169,7 @@ fn paths_from(her: Vec2, far: f64, around: &mut AroundHer<'_>) -> Paths {
 fn the_days_nearest(
     row: &EventDef,
     paths: &Paths,
-    reach: f64,
+    (reach, by): (f64, WayOnFoot),
     around: &AroundHer<'_>,
 ) -> Option<(Vec2, Cell)> {
     let plans = &*around.on.plans;
@@ -171,7 +185,7 @@ fn the_days_nearest(
         {
             continue;
         }
-        if let Some((tile, far)) = touched_from(plan, paths, reach, around)
+        if let Some((tile, far)) = touched_from(plan, paths, (reach, by), around)
             && far < nearest_far
         {
             nearest = Some((plan.placed_at(), tile));
@@ -185,18 +199,19 @@ fn the_days_nearest(
 fn touched_from(
     plan: &EventPlan,
     paths: &Paths,
-    reach: f64,
+    (reach, by): (f64, WayOnFoot),
     around: &AroundHer<'_>,
 ) -> Option<(Cell, f64)> {
     let map = around.on.ground.city()?.map;
     let tiles = facts::tiles_touching(map, plan);
-    nearest_of(tiles.into_iter(), paths, around).filter(|&(_, far)| far < reach)
+    nearest_of(tiles.into_iter(), paths, by, around).filter(|&(_, far)| far < reach)
 }
 
-/// The nearest along her paths of the tiles that can be walked to from home, of two as near the first.
+/// The nearest along her paths of the tiles a way of the kind `by` leads to from home, of two as near the first.
 fn nearest_of(
     tiles: impl Iterator<Item = Cell>,
     paths: &Paths,
+    by: WayOnFoot,
     around: &AroundHer<'_>,
 ) -> Option<(Cell, f64)> {
     let mut nearest: Option<(Cell, f64)> = None;
@@ -204,7 +219,7 @@ fn nearest_of(
         let Some(&far) = paths.get(&tile) else {
             continue;
         };
-        if nearest.is_none_or(|(_, best)| far < best) && around.reach.reaches(tile) {
+        if nearest.is_none_or(|(_, best)| far < best) && around.reach.reaches(tile, by) {
             nearest = Some((tile, far));
         }
     }
@@ -221,14 +236,15 @@ fn tiles_in(area: CellRect) -> impl Iterator<Item = Cell> {
 fn swapped_in(
     row: &Rc<EventDef>,
     paths: &Paths,
+    by: WayOnFoot,
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<(EventId, Cell)> {
     let row = row.for_day(lent.day);
     let her = lent.around.her.place;
-    let found = section_to_swap(&row, paths, lent).or_else(|| {
+    let found = section_to_swap(&row, paths, by, lent).or_else(|| {
         let whole = lent.around.on.ground.city()?.world_size().length();
         let paths = paths_from(her, whole, lent.around);
-        section_to_swap(&row, &paths, lent)
+        section_to_swap(&row, &paths, by, lent)
     });
     let (section, roadblock, ground) = found?;
     let ask = SendAsk::InASection(section, Box::new(roadblock));
@@ -252,6 +268,7 @@ fn swapped_in(
 fn section_to_swap(
     row: &Rc<EventDef>,
     paths: &Paths,
+    by: WayOnFoot,
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<(LocationId, EventPlan, Cell)> {
     let around = &*lent.around;
@@ -260,7 +277,7 @@ fn section_to_swap(
         let Some(section) = around.book.get(id) else {
             continue;
         };
-        if let Some((_, far)) = nearest_of(tiles_in(section.tiles()), paths, around) {
+        if let Some((_, far)) = nearest_of(tiles_in(section.tiles()), paths, by, around) {
             ranked.push((far, id));
         }
     }
@@ -272,11 +289,11 @@ fn section_to_swap(
         }
         // Asked anew: what was drawn for the way to a section refused before may have shut the tile it was ranked by.
         let tiles = lent.around.book.get(id)?.tiles();
-        let (ground, _) = nearest_of(tiles_in(tiles), paths, lent.around)?;
+        let (ground, _) = nearest_of(tiles_in(tiles), paths, by, lent.around)?;
         // It replaces what the section holds, so nothing more is asked of the tile.
         let is_open = lent
             .ways
-            .lead_to(ground, &mut |_| true, lent.around, lent.task.confirms);
+            .lead_to(ground, by, &mut |_| true, lent.around, lent.task.confirms);
         (is_open && may_be_replaced(id, lent.around)).then_some((id, across, ground))
     })
 }

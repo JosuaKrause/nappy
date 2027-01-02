@@ -5,7 +5,7 @@ use super::arrow::{Place, PointedAt, Target};
 use super::{Lent, OnOffer, REACH, contact};
 use base::{Vec2, tuning};
 use facts::EventId;
-use ports::EventNow;
+use ports::{EventNow, WayOnFoot, goal_of};
 use rows::resistance_steps::Step;
 
 pub(super) struct LookAlikes {
@@ -51,7 +51,8 @@ impl LookAlikes {
         let stands = around.on.ground.world_to_tile(her);
         if !lent
             .ways
-            .lead_to(stands, &mut |_| true, around, lent.task.confirms)
+            // She stands there, however she came.
+            .lead_to(stands, WayOnFoot::AlongARoad, &mut |_| true, around, lent.task.confirms)
         {
             return;
         }
@@ -66,13 +67,20 @@ impl LookAlikes {
 }
 
 impl PointedAt for LookAlikes {
+    /// Those an open way leads to, and all of them only where it leads to none.
     fn places(&self, lent: &mut Lent<'_, '_, '_>) -> Vec<Place> {
         let events = &*lent.around.events;
         let ids = events.ids().iter();
-        ids.filter_map(|&id| contact::there(lent.around, id))
+        let all = ids
+            .filter_map(|&id| contact::there(lent.around, id))
             .filter(|event| event.row.id() == self.row)
-            .map(place_of)
-            .collect()
+            .map(place_of);
+        let (mut open, others): (Vec<Place>, Vec<Place>) =
+            all.partition(|place| an_open_way_leads_to(place, lent));
+        if open.is_empty() {
+            open = others;
+        }
+        open
     }
 
     fn own(&self) -> Option<Target> {
@@ -106,6 +114,15 @@ fn place_of(event: &EventNow) -> Place {
         reach: touch_reach(event.row.solid_reach()),
         beat,
     }
+}
+
+/// Whether an open way leads to where a touch of it counts.
+fn an_open_way_leads_to(place: &Place, lent: &Lent<'_, '_, '_>) -> bool {
+    let (world, reach) = (&*lent.around.on.ground, &*lent.around.reach);
+    let (_, tiles) = goal_of(world, 0, place.at, place.reach, &place.beat);
+    tiles
+        .into_iter()
+        .any(|tile| reach.reaches(tile, WayOnFoot::Open))
 }
 
 /// How near its middle a thing of this solid reach is touched.

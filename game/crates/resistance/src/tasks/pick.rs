@@ -6,7 +6,7 @@
 use super::way::Ways;
 use base::{Cell, Random, Rect, Vec2};
 use facts::{EventPlan, WorldMap};
-use ports::{AroundHer, ConfirmsAWay, Sight, StartAsk, StartRule};
+use ports::{AroundHer, ConfirmsAWay, Sight, StartAsk, StartRule, WayOnFoot};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -17,6 +17,8 @@ const REDRAWS: usize = 24;
 #[derive(Clone, Copy)]
 pub(super) struct Wanted<'a> {
     pub(super) legal: StartRule,
+    /// The kind of way that has to lead there.
+    pub(super) by: WayOnFoot,
     /// She walks: the way is confirmed from where she is, not from home with her nowhere.
     pub(super) while_she_walks: bool,
     /// The row that comes to stand there.
@@ -25,9 +27,10 @@ pub(super) struct Wanted<'a> {
 
 impl Wanted<'_> {
     /// What a dawn asks: a bare place under `legal`.
-    pub(super) fn at_dawn(legal: StartRule) -> Self {
+    pub(super) fn at_dawn(legal: StartRule, by: WayOnFoot) -> Self {
         Self {
             legal,
+            by,
             while_she_walks: false,
             row: None,
         }
@@ -67,15 +70,15 @@ pub(super) fn pick_reachable(
             || wanted
                 .row
                 .is_some_and(|row| stands_in_something(around, row, tile))
-            || !around.reach.reaches(tile)
+            || !around.reach.reaches(tile, wanted.by)
         {
             return false;
         }
         let mut free = |around: &mut AroundHer<'_>| allows(around, StartRule::OpenToIt, tile);
         if wanted.while_she_walks {
-            ways.lead_to(tile, &mut free, around, confirms)
+            ways.lead_to(tile, wanted.by, &mut free, around, confirms)
         } else {
-            ways.lead_from_home_to(tile, &mut free, around, confirms)
+            ways.lead_from_home_to(tile, wanted.by, &mut free, around, confirms)
         }
     };
     let mut drawn = draw(&pool, chance);

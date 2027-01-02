@@ -197,19 +197,33 @@ pub trait DayPaths {
     ) -> Vec<(Cell, f64)>;
 }
 
+/// Which ground is a way for her to a place she is sent to. **Nothing that is shut is one of either kind**; a district's
+/// door is open, since she walks through it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WayOnFoot {
+    /// Sidewalks, crossings, alleys, squares and parks, and straight over a road from one sidewalk to the other.
+    #[default]
+    Open,
+    /// Along a road as well, which is how she passes a street with a thing on each of its sidewalks, and over the churned
+    /// ground of a park that was taken, round a street that is shut beside it.
+    AlongARoad,
+}
+
 /// What can be walked to today with the plans' bodies in the way, kept up as more is laid. Implemented by `dawn-draws`.
 /// Replaces `src/events/model/day_reach.gd`, whose two static functions are [`DayPaths`]: who asks for which is said
 /// there.
 pub trait DayReach {
-    fn reaches(&self, tile: Cell) -> bool;
+    /// Whether a way of this kind leads from home to `tile`.
+    fn reaches(&self, tile: Cell, by: WayOnFoot) -> bool;
     fn is_shut(&self, tile: Cell) -> bool;
     /// The tiles the day's plans shut, in the order they were shut.
     fn shut(&self) -> &[Cell];
-    /// The walk from home, empty for none.
-    fn way_from_home(&self, tile: Cell) -> Vec<Cell>;
+    /// The walk from home by such a way, empty for none.
+    fn way_from_home(&self, tile: Cell, by: WayOnFoot) -> Vec<Cell>;
     /// Shuts more ground.
     fn shut_more(&mut self, city: CityNow<'_>, placed: &[&EventPlan]);
-    /// A place whose way from home is kept known from now on: what a task of the resistance needs.
+    /// A place whose way from home is kept known from now on, an open one where there is one: what a task of the
+    /// resistance needs.
     fn keep_a_way_to(&mut self, tile: Option<Cell>);
     /// The way that is kept, `None` where none is asked for or it is not worked out yet. The units round it are drawn
     /// ahead ([`crate::ground_round`]).
@@ -230,7 +244,7 @@ pub trait DayReach {
         center: base::Vec2,
         radius: f64,
     ) -> Vec<(Cell, f64)>;
-    /// Whether `tile` is among those, asked without walking the whole circle.
+    /// Whether a path of this kind leads to `tile` without leaving the circle, asked without walking the whole of it.
     fn path_reaches_within(
         &mut self,
         city: CityNow<'_>,
@@ -238,6 +252,7 @@ pub trait DayReach {
         center: base::Vec2,
         radius: f64,
         tile: Cell,
+        by: WayOnFoot,
     ) -> bool;
     /// The day's reach if `more` were shut as well, asked about one tile. For a target that may not lose its way.
     fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool;
@@ -577,11 +592,13 @@ pub struct FakeReach {
     pub kept: Vec<Cell>,
     /// The paths answered for a circle of each radius; for one not named, the tiles asked from alone.
     pub paths: Vec<(f64, Vec<(Cell, f64)>)>,
+    /// The tiles no open way leads to, only one along a road.
+    pub along_a_road: Vec<Cell>,
 }
 
 impl DayReach for FakeReach {
-    fn reaches(&self, tile: Cell) -> bool {
-        !self.is_shut(tile)
+    fn reaches(&self, tile: Cell, by: WayOnFoot) -> bool {
+        !self.is_shut(tile) && (by == WayOnFoot::AlongARoad || !self.along_a_road.contains(&tile))
     }
     fn is_shut(&self, tile: Cell) -> bool {
         self.shut.contains(&tile)
@@ -589,8 +606,8 @@ impl DayReach for FakeReach {
     fn shut(&self) -> &[Cell] {
         &self.shut
     }
-    fn way_from_home(&self, tile: Cell) -> Vec<Cell> {
-        if self.reaches(tile) {
+    fn way_from_home(&self, tile: Cell, by: WayOnFoot) -> Vec<Cell> {
+        if self.reaches(tile, by) {
             vec![tile]
         } else {
             Vec::new()
@@ -632,11 +649,12 @@ impl DayReach for FakeReach {
         center: base::Vec2,
         radius: f64,
         tile: Cell,
+        by: WayOnFoot,
     ) -> bool {
-        city.tile_to_world(tile).distance_to(center) <= radius && !self.is_shut(tile)
+        city.tile_to_world(tile).distance_to(center) <= radius && self.reaches(tile, by)
     }
     fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool {
-        self.reaches(tile) && !under(city, more).contains(&tile)
+        self.reaches(tile, WayOnFoot::AlongARoad) && !under(city, more).contains(&tile)
     }
 }
 

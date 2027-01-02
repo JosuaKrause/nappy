@@ -72,6 +72,14 @@ impl Paths {
         &self.shut
     }
 
+    /// The same with `tiles` shut as well.
+    pub(crate) fn with_shut(mut self, tiles: &[Cell]) -> Self {
+        for &tile in tiles {
+            self.shut_one(tile);
+        }
+        self
+    }
+
     /// Shuts what `blockers` stand on as well and answers the tiles that were open before, in the order shut.
     pub(crate) fn close(&mut self, city: CityNow<'_>, blockers: &[EventPlan]) -> Vec<Cell> {
         let mut closed = Vec::new();
@@ -103,7 +111,7 @@ impl DayPaths for Paths {
         center: Vec2,
         radius: f64,
     ) -> Vec<(Cell, f64)> {
-        paths_over(city, self, from, center, radius)
+        paths_over(city, self, from, center, radius, |_, _| true)
     }
 }
 
@@ -145,7 +153,7 @@ impl Looked {
 }
 
 /// The ground her paths reach from `from` without leaving the circle, walked tile by tile over walkable ground that is
-/// not shut, going on only from a tile inside the circle: each tile with its distance from `center`, in the order
+/// not shut, going on only from a tile inside the circle and only where it `joins` the next: each tile with its distance from `center`, in the order
 /// reached.
 pub(crate) fn paths_over(
     city: CityNow<'_>,
@@ -153,6 +161,7 @@ pub(crate) fn paths_over(
     from: &[Cell],
     center: Vec2,
     radius: f64,
+    joins: impl Fn(Cell, Cell) -> bool,
 ) -> Vec<(Cell, f64)> {
     let mut looked = Looked::round(city, center, radius);
     let mut found = Vec::new();
@@ -172,7 +181,11 @@ pub(crate) fn paths_over(
         head += 1;
         for step in STEPS {
             let next = tile + step;
-            if looked.first_look(next) && city.is_walkable(next) && !ground.is_shut(next) {
+            if joins(tile, next)
+                && looked.first_look(next)
+                && city.is_walkable(next)
+                && !ground.is_shut(next)
+            {
                 found.extend(near(next));
             }
         }

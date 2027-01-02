@@ -2,7 +2,7 @@
 
 use base::{Cell, StreetLattice, Vec2};
 use facts::{CityNow, EventPlan, PlanId, WorldMap};
-use ports::{AroundHer, ConfirmsAWay, ground_round};
+use ports::{AroundHer, ConfirmsAWay, WayOnFoot, ground_round};
 
 /// How often a way is walked and the ground round it drawn before the place is refused.
 const PASSES: u32 = 8;
@@ -22,11 +22,12 @@ impl ConfirmsAWay for WayConfirmation {
     fn a_way_stands(
         &mut self,
         tile: Cell,
+        by: WayOnFoot,
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool {
-        her_own_way_stands(tile, around)
-            || a_way_from_home_stands(tile, still_stands, around, &mut self.owed)
+        her_own_way_stands(tile, by, around)
+            || a_way_from_home_stands(tile, by, still_stands, around, &mut self.owed)
     }
 
     fn take_what_her_walk_is_owed(&mut self) -> Vec<PlanId> {
@@ -40,15 +41,16 @@ fn clear_by(lattice: &StreetLattice, draw_ahead: f64) -> f64 {
     draw_ahead - STEP * f64::from(tile.x.max(tile.y)) / 2.0
 }
 
-/// Whether her own paths reach the place inside the ground drawn round her. Draws nothing.
-fn her_own_way_stands(tile: Cell, around: &mut AroundHer<'_>) -> bool {
+/// Whether her own paths reach the place inside the ground drawn round her. Draws nothing. **Where they have to be open,
+/// one has to lead there from home as well**: she may stand where she got to along a road herself.
+fn her_own_way_stands(tile: Cell, by: WayOnFoot, around: &mut AroundHer<'_>) -> bool {
     let her = around.her.place;
     let Some(city) = around.on.ground.city().filter(|_| her != Vec2::INF) else {
         return false;
     };
     let her_tile = city.world_to_tile(her);
     let Some(&nearest) = around.draw.undrawn_within(her, f64::INFINITY).first() else {
-        return tile == her_tile || around.reach.reaches(tile);
+        return tile == her_tile || around.reach.reaches(tile, by);
     };
     let clear = clear_by(city.map.lattice(), around.draw.draw_ahead());
     let within = around.draw.distance_from(nearest, her) - clear;
@@ -56,19 +58,21 @@ fn her_own_way_stands(tile: Cell, around: &mut AroundHer<'_>) -> bool {
         return false;
     }
     let from = [her_tile];
-    around
-        .reach
-        .path_reaches_within(city, &from, her, within, tile)
+    (by == WayOnFoot::AlongARoad || around.reach.reaches(tile, by))
+        && around
+            .reach
+            .path_reaches_within(city, &from, her, within, tile, by)
 }
 
 fn a_way_from_home_stands(
     tile: Cell,
+    by: WayOnFoot,
     still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
     around: &mut AroundHer<'_>,
     owed: &mut Vec<PlanId>,
 ) -> bool {
     for _ in 0..PASSES {
-        let way = around.reach.way_from_home(tile);
+        let way = around.reach.way_from_home(tile, by);
         let Some(city) = around.on.ground.city().filter(|_| !way.is_empty()) else {
             return false;
         };

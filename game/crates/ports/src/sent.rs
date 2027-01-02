@@ -4,7 +4,7 @@
 use crate::{
     BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,
     GroundForRows, HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook,
-    PlaceJudge, Told, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart,
+    PlaceJudge, Told, Warned, WarningBoard, WarningId, WayFinder, WayOnFoot, WhatStands, WhereToStart,
     WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
@@ -100,13 +100,14 @@ pub trait SendsToHer: MayGoOn + OwnsWarnings {
     fn ask(&mut self, ask: SendAsk, around: &mut AroundHer<'_>) -> Sent;
 }
 
-/// Says whether she can get to a place fixed for her while the city is still being drawn. The ground along her way is
-/// drawn for it, a few passes at most, and after each `still_stands` says whether the place is one to go to after all.
+/// Says whether she can get to a place fixed for her, by a way of the kind asked for, while the city is
+/// still being drawn. The ground along her way is drawn for it, a few passes at most, and after each `still_stands` says whether the place is one to go to after all.
 /// Implemented by `dawn-phases`, asked by `resistance`. Replaces `src/events/model/way_confirmation.gd`.
 pub trait ConfirmsAWay {
     fn a_way_stands(
         &mut self,
         tile: Cell,
+        by: WayOnFoot,
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool;
@@ -127,6 +128,7 @@ impl ConfirmsAWay for FakeConfirms {
     fn a_way_stands(
         &mut self,
         _tile: Cell,
+        _by: WayOnFoot,
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool {

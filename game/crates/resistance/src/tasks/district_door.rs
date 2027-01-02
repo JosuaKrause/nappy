@@ -3,7 +3,7 @@
 
 use super::contact::Touch;
 use super::pick::{self, Wanted};
-use super::{Lent, OnOffer, REACH, Task};
+use super::{Lent, OnOffer, REACH, Task, way};
 use base::{Cell, Random, Vec2};
 use facts::{EventPlan, RegionPlan, WorldMap};
 use ports::{AroundHer, StartRule};
@@ -30,19 +30,22 @@ impl Task for DistrictDoor {
     fn place(&mut self, step: &Step, _mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
         let districts = lent.task.districts;
         let candidates = facts::narrow_target_tiles(step, lent.around.on.ground.city()?, districts);
-        let wanted = Wanted {
-            legal: StartRule::GroundEvenIfHeld,
-            while_she_walks: true,
-            row: None,
-        };
-        let ground = pick::pick_reachable(
-            &candidates,
-            wanted,
-            lent.chance,
-            lent.ways,
-            lent.around,
-            lent.task.confirms,
-        )?;
+        let ground = way::openly_first(|by| {
+            let wanted = Wanted {
+                legal: StartRule::GroundEvenIfHeld,
+                by,
+                while_she_walks: true,
+                row: None,
+            };
+            pick::pick_reachable(
+                &candidates,
+                wanted,
+                lent.chance,
+                lent.ways,
+                lent.around,
+                lent.task.confirms,
+            )
+        })?;
         lent.around.reach.keep_a_way_to(None);
         let (at, door) = districts
             .and_then(|districts| {

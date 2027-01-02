@@ -2,26 +2,43 @@
 //! asked before it is offered, whichever search found it.
 
 use base::{Cell, Vec2};
-use ports::{AroundHer, ConfirmsAWay, GroundAndPlans, HerNow};
+use ports::{AroundHer, ConfirmsAWay, GroundAndPlans, HerNow, WayOnFoot};
+
+/// **A place with no open way to it is none she is sent to while the day has another**: the whole of a search goes by the
+/// open ways first, and only where that finds nothing once more by those along a road.
+pub(super) fn openly_first<T>(mut look: impl FnMut(WayOnFoot) -> Option<T>) -> Option<T> {
+    look(WayOnFoot::Open).or_else(|| look(WayOnFoot::AlongARoad))
+}
 
 /// The places a way was confirmed to today. **Such a place keeps its way**: nothing drawn later takes it, so it is asked
 /// once.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Ways {
-    confirmed: Vec<Cell>,
+    confirmed: Vec<(Cell, WayOnFoot)>,
 }
 
 impl Ways {
+    fn knows(&self, tile: Cell, by: WayOnFoot) -> bool {
+        // An open way is one of either kind.
+        self.leads_openly_to(tile) || self.confirmed.contains(&(tile, by))
+    }
+
+    /// Whether an open way to `tile` was confirmed today.
+    pub(super) fn leads_openly_to(&self, tile: Cell) -> bool {
+        self.confirmed.contains(&(tile, WayOnFoot::Open))
+    }
+
     /// Whether a way from home to `tile` stands over ground that has drawn, with nobody walking yet. `still_stands` is
     /// asked again after each pass that drew more.
     pub(super) fn lead_from_home_to(
         &mut self,
         tile: Cell,
+        by: WayOnFoot,
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
     ) -> bool {
-        if self.confirmed.contains(&tile) {
+        if self.knows(tile, by) {
             return true;
         }
         let nobody = HerNow {
@@ -30,6 +47,7 @@ impl Ways {
         };
         self.lead_to(
             tile,
+            by,
             still_stands,
             &mut lent_with(&nobody, around),
             confirms,
@@ -41,16 +59,17 @@ impl Ways {
     pub(super) fn lead_to(
         &mut self,
         tile: Cell,
+        by: WayOnFoot,
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
     ) -> bool {
-        if self.confirmed.contains(&tile) {
+        if self.knows(tile, by) {
             return true;
         }
-        let stands = confirms.a_way_stands(tile, still_stands, around);
+        let stands = confirms.a_way_stands(tile, by, still_stands, around);
         if stands {
-            self.confirmed.push(tile);
+            self.confirmed.push((tile, by));
         }
         stands
     }

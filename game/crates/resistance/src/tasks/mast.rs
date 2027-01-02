@@ -5,10 +5,10 @@
 use super::arrow::{Arrow, Place, PointedAt, Target};
 use super::contact::{self, Touch};
 use super::near::{self, Circle};
-use super::{Lent, OnOffer, REACH, Task, mark};
+use super::{Lent, OnOffer, REACH, Task, mark, way};
 use base::{Cell, Random, TileType, Vec2, floats::maxf, run_trace, tuning, words};
 use facts::{CityNow, EventPlan, PlanId, PlanToday, WorldMap, mark_reach};
-use ports::{AroundHer, EventWord, SendAsk, Sent, StartRule};
+use ports::{AroundHer, EventWord, SendAsk, Sent, StartRule, WayOnFoot};
 use rows::event_rules::SILENCED_MAST;
 use rows::resistance_steps::Step;
 
@@ -21,6 +21,8 @@ pub(super) struct Mast {
     /// The step's number, and the mast that a touch silences.
     index: i64,
     sent_to: Option<PlanId>,
+    /// The kind of way that leads to it, and so to every other the arrow may point at.
+    by: WayOnFoot,
     /// Where it stands, as the arrow moves it.
     foot: Vec2,
 }
@@ -35,23 +37,11 @@ struct Offered {
 impl Task for Mast {
     fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
         self.index = step.index;
-        let (plan, ground) = near_the_mark(mark, lent)?;
-        let stands = lent.ways.lead_to(
-            ground,
-            &mut |around| mark::nothing_stands_on(around, ground),
-            lent.around,
-            lent.task.confirms,
-        );
+        let (plan, ground) = way::openly_first(|by| {
+            self.by = by;
+            a_way_leads_to_one(step.index, mark, by, lent)
+        })?;
         let around = &mut *lent.around;
-        if !stands {
-            let index = step.index;
-            let tile = run_trace::tile(ground);
-            let line = format!(
-                "step {index}: no way stands to {tile} over ground that has drawn; it has no place"
-            );
-            around.trace.note("contact", line);
-            return None;
-        }
         around.reach.keep_a_way_to(None);
         self.foot = around.on.plans.plan(plan).placed_at();
         self.sent_to = Some(plan);
@@ -98,7 +88,9 @@ impl Mast {
                 Some(id) != self.sent_to && at.distance_to(her) <= reach
             })
             .collect();
-        let there = near.into_iter().find_map(|id| offered(id, lent.around));
+        let there = near
+            .into_iter()
+            .find_map(|id| offered(id, WayOnFoot::AlongARoad, lent.around));
         if let Some(mast) = there {
             arrow.point_at(&place_of(&mast, reach), self, lent);
         }
@@ -108,7 +100,7 @@ impl Mast {
 impl PointedAt for Mast {
     fn places(&self, lent: &mut Lent<'_, '_, '_>) -> Vec<Place> {
         let reach = reach_of(lent.around);
-        let masts = all_offered(lent.around);
+        let masts = all_offered(self.by, lent.around);
         masts.iter().map(|mast| place_of(mast, reach)).collect()
     }
 
@@ -126,10 +118,17 @@ impl PointedAt for Mast {
         let Target::Mast(plan) = place.target else {
             return false;
         };
-        let Some(mast) = offered(plan, lent.around) else {
+        // One she is at is the task's however she came to it.
+        let is_at_it = place.at.distance_to(lent.around.her.place) <= place.reach;
+        let by = if is_at_it {
+            WayOnFoot::AlongARoad
+        } else {
+            self.by
+        };
+        let Some(mast) = offered(plan, by, lent.around) else {
             return false;
         };
-        let is_open = mast.beside.iter().any(|&side| can_be_sent_to(side, lent));
+        let is_open = mast.beside.iter().any(|&side| can_be_sent_to(side, by, lent));
         if is_open {
             self.sent_to = Some(plan);
             self.foot = place.at;
@@ -157,9 +156,10 @@ fn reach_of(around: &AroundHer<'_>) -> f64 {
     contact::body_reach(pole, REACH)
 }
 
-fn can_be_sent_to(tile: Cell, lent: &mut Lent<'_, '_, '_>) -> bool {
+fn can_be_sent_to(tile: Cell, by: WayOnFoot, lent: &mut Lent<'_, '_, '_>) -> bool {
     lent.ways.lead_to(
         tile,
+        by,
         &mut |around| is_open(around, tile),
         lent.around,
         lent.task.confirms,
@@ -171,15 +171,15 @@ fn is_open(around: &AroundHer<'_>, tile: Cell) -> bool {
     mark::is_open(around, &StartRule::CONTACT_GROUND, at)
 }
 
-/// Every mast that answers the task today, in the day's order.
-fn all_offered(around: &AroundHer<'_>) -> Vec<Offered> {
+/// Every mast that answers the task today and a way of the kind `by` leads to, in the day's order.
+fn all_offered(by: WayOnFoot, around: &AroundHer<'_>) -> Vec<Offered> {
     let ids = around.on.plans.ids();
-    ids.iter().filter_map(|&id| offered(id, around)).collect()
+    ids.iter().filter_map(|&id| offered(id, by, around)).collect()
 }
 
 /// The plan `id` where it is a live mast with ground beside its foot she can walk to, off the home block and off every
 /// closed street. The pole is a body, so it is touched from beside it and never from its own tile.
-fn offered(id: PlanId, around: &AroundHer<'_>) -> Option<Offered> {
+fn offered(id: PlanId, by: WayOnFoot, around: &AroundHer<'_>) -> Option<Offered> {
     let plans = &*around.on.plans;
     let (plan, today): (&EventPlan, &PlanToday) = (plans.plan(id), plans.today(id));
     if !today.is_a_live_mast(plan) || !plan.is_placed() {
@@ -193,7 +193,7 @@ fn offered(id: PlanId, around: &AroundHer<'_>) -> Option<Offered> {
     let beside: Vec<Cell> = SIDES
         .into_iter()
         .map(|side| foot + side)
-        .filter(|&tile| is_open(around, tile) && around.reach.reaches(tile))
+        .filter(|&tile| is_open(around, tile) && around.reach.reaches(tile, by))
         .collect();
     (!beside.is_empty()).then(|| Offered {
         plan: id,
@@ -202,11 +202,40 @@ fn offered(id: PlanId, around: &AroundHer<'_>) -> Option<Offered> {
     })
 }
 
+/// The mast of the task and the tile beside it she is sent to, once a way of the kind `by` is confirmed to that.
+fn a_way_leads_to_one(
+    index: i64,
+    mark: Vec2,
+    by: WayOnFoot,
+    lent: &mut Lent<'_, '_, '_>,
+) -> Option<(PlanId, Cell)> {
+    let (plan, ground) = near_the_mark(mark, by, lent)?;
+    let stands = lent.ways.lead_to(
+        ground,
+        by,
+        &mut |around| mark::nothing_stands_on(around, ground),
+        lent.around,
+        lent.task.confirms,
+    );
+    if !stands {
+        let tile = run_trace::tile(ground);
+        let line = format!(
+            "step {index}: no way stands to {tile} over ground that has drawn; it has no place"
+        );
+        lent.around.trace.note("contact", line);
+    }
+    stands.then_some((plan, ground))
+}
+
 /// The mast of the task whose mark she has just read at `mark`, and the tile beside it she is sent to.
-fn near_the_mark(mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<(PlanId, Cell)> {
+fn near_the_mark(
+    mark: Vec2,
+    by: WayOnFoot,
+    lent: &mut Lent<'_, '_, '_>,
+) -> Option<(PlanId, Cell)> {
     let radius = mark_reach(lent.around.on.ground.city()?.map.lattice());
     near::draw_the_ground(radius, lent);
-    let masts = all_offered(lent.around);
+    let masts = all_offered(by, lent.around);
     let circle = Circle::round_her(lent.around);
     let near: Vec<(PlanId, Cell)> = masts
         .iter()
@@ -216,10 +245,10 @@ fn near_the_mark(mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<(PlanId, Cel
     if !near.is_empty() {
         return Some(drawn_by_nearness(&near, lent.chance, lent.around));
     }
-    if let Some(added) = put_one_up(&circle, mark, radius, lent) {
+    if let Some(added) = put_one_up(&circle, mark, (radius, by), lent) {
         return Some(added);
     }
-    let stand_in = nearest_confirmed(&masts, mark, lent);
+    let stand_in = nearest_confirmed(&masts, mark, by, lent);
     let how_far = stand_in.map_or_else(
         || "none".to_owned(),
         |(plan, _)| {
@@ -272,6 +301,7 @@ fn drawn_by_nearness(
 fn nearest_confirmed(
     masts: &[Offered],
     mark: Vec2,
+    by: WayOnFoot,
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<(PlanId, Cell)> {
     let mut refused = vec![false; masts.len()];
@@ -288,8 +318,8 @@ fn nearest_confirmed(
         }
         let index = nearest?;
         // Asked again over the ground as the refusals before it drew it.
-        let sides = offered(masts[index].plan, lent.around).map_or_else(Vec::new, |it| it.beside);
-        if let Some(side) = sides.into_iter().find(|&side| can_be_sent_to(side, lent)) {
+        let sides = offered(masts[index].plan, by, lent.around).map_or_else(Vec::new, |it| it.beside);
+        if let Some(side) = sides.into_iter().find(|&side| can_be_sent_to(side, by, lent)) {
             return Some((masts[index].plan, side));
         }
         refused[index] = true;
@@ -301,10 +331,10 @@ fn nearest_confirmed(
 fn put_one_up(
     circle: &Circle,
     mark: Vec2,
-    radius: f64,
+    (radius, by): (f64, WayOnFoot),
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<(PlanId, Cell)> {
-    let feet = feet_for_one_more(circle, lent.around);
+    let feet = feet_for_one_more(circle, by, lent.around);
     let tiles: Vec<Cell> = feet.iter().map(|&(foot, _)| foot).collect();
     let sent = if tiles.is_empty() {
         Sent::Nothing
@@ -335,7 +365,11 @@ fn put_one_up(
 }
 
 /// The tiles of the circle's edge a mast may be put up on, each with the first tile beside it that she reaches.
-fn feet_for_one_more(circle: &Circle, around: &AroundHer<'_>) -> Vec<(Cell, Cell)> {
+fn feet_for_one_more(
+    circle: &Circle,
+    by: WayOnFoot,
+    around: &AroundHer<'_>,
+) -> Vec<(Cell, Cell)> {
     let (Some(city), Some(mast)) = (around.on.ground.city(), around.rows.mast()) else {
         return Vec::new();
     };
@@ -345,7 +379,7 @@ fn feet_for_one_more(circle: &Circle, around: &AroundHer<'_>) -> Vec<(Cell, Cell
         let at = city.tile_to_world(tile);
         if !near::is_unseen(around, at)
             || !is_open(around, tile)
-            || !around.reach.reaches(tile)
+            || !around.reach.reaches(tile, by)
             || !facts::a_mast_may_stand(&mast, at, city, &doors)
         {
             continue;
@@ -353,7 +387,9 @@ fn feet_for_one_more(circle: &Circle, around: &AroundHer<'_>) -> Vec<(Cell, Cell
         let beside = SIDES
             .into_iter()
             .map(|side| tile + side)
-            .find(|next| is_open(around, *next) && around.reach.reaches(*next) && circle.has(next));
+            .find(|next| {
+                is_open(around, *next) && around.reach.reaches(*next, by) && circle.has(next)
+            });
         if let Some(beside) = beside {
             feet.push((tile, beside));
         }

@@ -44,7 +44,7 @@ use mark::Notice;
 use pinned::OfAScene;
 use ports::{
     AroundHer, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, SendAsk,
-    SendsToHer, Sent, StartRule, SweptWalks, Told,
+    SendsToHer, Sent, StartRule, SweptWalks, Told, WayOnFoot,
 };
 use pursuers::Pursuers;
 use rows::resistance_steps::{self, Step, TargetKind};
@@ -348,7 +348,7 @@ impl ResistanceTasks {
             // Nowhere to go in this city: the day has no task.
             return;
         };
-        tell_it_is_on_offer(&offer, around);
+        tell_it_is_on_offer(&offer, &self.ways, around);
         if let Some(marks) = &self.marks
             && self.day >= FIRST_GUARDED_DAY
         {
@@ -461,6 +461,7 @@ impl ResistanceTasks {
         let new = around.on.ground.world_to_tile(new_place);
         let stands = self.ways.lead_to(
             new,
+            WayOnFoot::Open,
             &mut |around| mark::nothing_stands_on(around, new),
             around,
             confirms,
@@ -653,7 +654,7 @@ impl ResistanceTasks {
             },
         );
         if let Some(offer) = placed {
-            tell_it_is_on_offer(&offer, around);
+            tell_it_is_on_offer(&offer, &self.ways, around);
             let away = words::fixed(mark.distance_to(offer.at), 0);
             let line = format!("step {index} stands {away}px from the mark it was read at");
             around.trace.note("contact", line);
@@ -775,7 +776,7 @@ fn lay_its_row_on_her_way(step: &Step, sender: &mut dyn SendsToHer, around: &mut
     }
 }
 
-fn tell_it_is_on_offer(offer: &OnOffer, around: &mut AroundHer<'_>) {
+fn tell_it_is_on_offer(offer: &OnOffer, ways: &Ways, around: &mut AroundHer<'_>) {
     let index = offer.step.index;
     around
         .on
@@ -784,6 +785,10 @@ fn tell_it_is_on_offer(offer: &OnOffer, around: &mut AroundHer<'_>) {
     let tile = around.on.ground.world_to_tile(offer.at);
     let line = format!("step {index} on offer at {}", run_trace::tile(tile));
     around.trace.note("contact", line);
+    if !ways.leads_openly_to(offer.ground) {
+        let line = format!("step {index}: no place of today has an open way; this one is reached along a road");
+        around.trace.note("contact", line);
+    }
 }
 
 fn tell_the_news(news: &[RunNews], around: &mut AroundHer<'_>) {
@@ -833,14 +838,16 @@ fn place_at_dawn(
             StartRule::GroundEvenIfHeld,
         )
     };
-    let ground = pick::pick_reachable(
-        &tiles,
-        pick::Wanted::at_dawn(legal),
-        chance,
-        ways,
-        around,
-        confirms,
-    )?;
+    let ground = way::openly_first(|by| {
+        pick::pick_reachable(
+            &tiles,
+            pick::Wanted::at_dawn(legal, by),
+            chance,
+            ways,
+            around,
+            confirms,
+        )
+    })?;
     if step.is_pickup {
         let at = around.on.ground.tile_to_world(ground);
         return Some(OnOffer::of_a_place(

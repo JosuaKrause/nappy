@@ -174,6 +174,8 @@ struct DerivedFromTheCity {
     /// The ground contracted, with the posts on it and with them left open.
     lattice_grid: OnceCell<Rc<ReachabilityGrid>>,
     ground_grid: OnceCell<Rc<ReachabilityGrid>>,
+    /// The lattice's with every road crossed and not walked along.
+    open_ways_grid: OnceCell<Rc<ReachabilityGrid>>,
     /// 1 for each tile that may be walked, by row: the type of its ground lets her, and no post stands on it.
     walkable: Vec<u8>,
 }
@@ -197,6 +199,7 @@ impl CityMap {
                 chalk_marks: OnceCell::new(),
                 lattice_grid: OnceCell::new(),
                 ground_grid: OnceCell::new(),
+                open_ways_grid: OnceCell::new(),
                 walkable: Vec::new(),
             },
             facts,
@@ -277,6 +280,7 @@ impl CityMap {
         self.derived.chalk_marks = OnceCell::new();
         self.derived.lattice_grid = OnceCell::new();
         self.derived.ground_grid = OnceCell::new();
+        self.derived.open_ways_grid = OnceCell::new();
         for (_, edge) in self.derived.calm_edges.iter_mut() {
             edge.take();
         }
@@ -1195,6 +1199,15 @@ impl CityMap {
         build: impl FnOnce() -> ReachabilityGrid,
     ) -> Rc<ReachabilityGrid> {
         let kept = &self.derived.lattice_grid;
+        Rc::clone(kept.get_or_init(|| Rc::new(build())))
+    }
+
+    /// [`CityNow::open_ways_grid`], kept in the same way.
+    pub(super) fn grid_of_the_open_ways(
+        &self,
+        build: impl FnOnce() -> ReachabilityGrid,
+    ) -> Rc<ReachabilityGrid> {
+        let kept = &self.derived.open_ways_grid;
         Rc::clone(kept.get_or_init(|| Rc::new(build())))
     }
 

@@ -4,10 +4,10 @@
 //! **A pin is refused and never moved**: what a day could not have drawn there does not stand there.
 
 use super::way::Ways;
-use super::{OnOffer, REACH, Touch, mark};
+use super::{OnOffer, REACH, Touch, mark, way};
 use base::{Vec2, words};
 use facts::ChalkMarks;
-use ports::{AroundHer, ConfirmsAWay, StartRule};
+use ports::{AroundHer, ConfirmsAWay, StartRule, WayOnFoot};
 use rows::resistance_steps::Step;
 
 /// The two places of a day's task a scene may name.
@@ -65,7 +65,9 @@ pub(super) fn place_the_mark(
         Some("is not a tile centre")
     } else if !(ground.is_walkable(tile) && marks.may_stand_on(tile)) {
         Some("is not one tile in from an alley mouth")
-    } else if !mark::is_open(around, &rules, at) || !around.reach.reaches(tile) {
+    } else if !mark::is_open(around, &rules, at)
+        || !around.reach.reaches(tile, WayOnFoot::AlongARoad)
+    {
         Some("is not open ground reachable from home today")
     } else {
         None
@@ -75,8 +77,11 @@ pub(super) fn place_the_mark(
         return None;
     }
     let mut free = |around: &mut AroundHer<'_>| mark::nothing_stands_on(around, tile);
-    let stands = ways.lead_from_home_to(tile, &mut free, around, confirms);
-    stands.then(|| OnOffer::of_a_place(step.clone(), at, tile, Touch::Near, REACH))
+    let found = way::openly_first(|by| {
+        let stands = ways.lead_from_home_to(tile, by, &mut free, around, confirms);
+        stands.then_some(())
+    });
+    found.map(|()| OnOffer::of_a_place(step.clone(), at, tile, Touch::Near, REACH))
 }
 
 #[cfg(test)]

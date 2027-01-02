@@ -615,6 +615,13 @@ impl CityNow<'_> {
             .grid_of_the_lattice(|| ReachabilityGrid::build(*self, Some(Mover::lattice())))
     }
 
+    /// The same with every road crossed and not walked along ([`ReachabilityGrid::with_roads_crossed_alone`]): the ground
+    /// of the open ways.
+    pub fn open_ways_grid(&self) -> Rc<ReachabilityGrid> {
+        self.map
+            .grid_of_the_open_ways(|| ReachabilityGrid::with_roads_crossed_alone(*self))
+    }
+
     /// The same with the posts left open ([`Mover::ground`]), which the routes grow on.
     pub fn ground_grid(&self) -> Rc<ReachabilityGrid> {
         self.map

@@ -6,7 +6,7 @@ use super::pick::{self, Wanted};
 use super::{Lent, mark};
 use base::{Cell, OrderedSet, Rect, TileType, Vec2, tuning, words};
 use facts::{WorldMap, mark_reach};
-use ports::{AroundHer, SendAsk, StartRule};
+use ports::{AroundHer, SendAsk, StartRule, WayOnFoot};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -100,11 +100,12 @@ impl Circle {
     }
 }
 
-/// A tile of `candidates` for `row` near the mark at `mark`.
+/// A tile of `candidates` for `row` near the mark at `mark`, which a way of the kind `by` leads to.
 pub(super) fn pick_near(
     candidates: &[Cell],
     row: &Rc<EventDef>,
     mark: Vec2,
+    by: WayOnFoot,
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<Cell> {
     let radius = mark_reach(lent.around.on.ground.city()?.map.lattice());
@@ -120,6 +121,7 @@ pub(super) fn pick_near(
         .collect();
     let wanted = Wanted {
         legal: StartRule::LegalGround,
+        by,
         while_she_walks: true,
         row: Some(row),
     };
@@ -134,7 +136,7 @@ pub(super) fn pick_near(
     if drawn.is_some() {
         return drawn;
     }
-    let nearest = nearest_to_the_mark(candidates, row, mark, lent);
+    let nearest = nearest_to_the_mark(candidates, row, mark, by, lent);
     let how_far = nearest.map_or_else(
         || "none".to_owned(),
         |tile| {
@@ -156,6 +158,7 @@ fn nearest_to_the_mark(
     candidates: &[Cell],
     row: &Rc<EventDef>,
     mark: Vec2,
+    by: WayOnFoot,
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<Cell> {
     let mut refused = vec![false; candidates.len()];
@@ -171,7 +174,7 @@ fn nearest_to_the_mark(
             let far = at.distance_to(mark);
             if far >= nearest_far
                 || !mark::is_open(around, &StartRule::CONTACT_GROUND, at)
-                || !around.reach.reaches(tile)
+                || !around.reach.reaches(tile, by)
                 || !is_unseen(around, at)
                 || pick::stands_in_something(around, row, tile)
             {
@@ -184,6 +187,7 @@ fn nearest_to_the_mark(
         let tile = candidates[index];
         let stands = lent.ways.lead_to(
             tile,
+            by,
             &mut |around| mark::nothing_stands_on(around, tile),
             around,
             lent.task.confirms,

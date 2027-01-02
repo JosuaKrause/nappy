@@ -2,11 +2,11 @@
 //! takes from where it begins to the door. Reached, the neighbor is warned and runs; home, taken with the raid.
 
 use super::contact::{self, Touch};
-use super::{Lent, OnOffer, REACH, Task, mark};
+use super::{Lent, OnOffer, REACH, Task, mark, way};
 use crate::{NeighborStarts, StartsAmong};
 use base::{Cell, OrderedSet, Rect, Vec2, floats::roundi, run_trace, tuning, words};
 use facts::{CityNow, EventId, WorldMap};
-use ports::{AroundHer, EventPhase, EventWord, SendAsk, Spawn, StartAsk};
+use ports::{AroundHer, EventPhase, EventWord, SendAsk, Spawn, StartAsk, WayOnFoot};
 use rows::EventDef;
 use rows::resistance_steps::Step;
 
@@ -20,6 +20,15 @@ const CLEAR_OF_HER: f64 = 400.0;
 const PASSES: u32 = 8;
 /// The city is drawn along the walk at every so many px of it.
 const STRIDE: f64 = 8.0 * tuning::TILE_SIZE as f64;
+
+/// The walks a start is looked for on, in turn: by the kind of way that leads her to it, and by which of the two walks
+/// home it is.
+const WALKS: [(WayOnFoot, usize); 4] = [
+    (WayOnFoot::Open, 0),
+    (WayOnFoot::Open, 1),
+    (WayOnFoot::AlongARoad, 0),
+    (WayOnFoot::AlongARoad, 1),
+];
 
 /// The ways on from a tile, the one tried first where several lead home.
 const STEPS: [Cell; 4] = [Cell::RIGHT, Cell::DOWN, Cell::LEFT, Cell::UP];
@@ -51,14 +60,15 @@ impl Task for NeighborWalksHome {
             ..Spawn::at(&row, walk[0], facing)
         };
         let rider = around.events.spawn(&mut around.on, &asked);
-        let stands = lent.ways.lead_to(
-            start,
-            &mut |around| mark::nothing_stands_on(around, start),
-            around,
-            lent.task.confirms,
-        );
+        let way = way::openly_first(|by| {
+            let free = &mut |around: &mut AroundHer<'_>| mark::nothing_stands_on(around, start);
+            let stands = lent
+                .ways
+                .lead_to(start, by, free, around, lent.task.confirms);
+            stands.then_some(())
+        });
         around.reach.keep_a_way_to(None);
-        if !stands {
+        if way.is_none() {
             let tile = run_trace::tile(start);
             let index = step.index;
             let line = format!(
@@ -126,7 +136,7 @@ fn drawn(around: &AroundHer<'_>, row: &EventDef) -> Rect {
 
 impl NeighborWalksHome {
     /// The tile the walk begins on and its corners from there home: along the sidewalks where such a walk is as long as
-    /// asked for, else over the roads too.
+    /// asked for, else over the roads too. From a tile an open way leads her to, where there is one of either.
     ///
     /// **The city along the walk is drawn before it is taken**, which may put something in its way: then it is laid
     /// again, from the same tile where that still does.
@@ -144,8 +154,8 @@ impl NeighborWalksHome {
         let mut kept = None;
         for pass in 0..PASSES {
             let mut is_laid_again = false;
-            for which in 0..2 {
-                let begins = self.a_start(which, &asked_for, kept, drawing, lent);
+            for (by, which) in WALKS {
+                let begins = self.a_start((by, which), &asked_for, kept, drawing, lent);
                 let Some((start, walk, tiles)) = begins else {
                     continue;
                 };
@@ -183,7 +193,7 @@ impl NeighborWalksHome {
     /// else drawn from all that will.
     fn a_start(
         &mut self,
-        which: usize,
+        (by, which): (WayOnFoot, usize),
         asked_for: &Walk,
         kept: Option<Cell>,
         drawing: Rect,
@@ -209,6 +219,9 @@ impl NeighborWalksHome {
         };
         let wanted = asked_for.tiles();
         let walk_from = |start: Cell| {
+            if !around.reach.reaches(start, by) {
+                return None;
+            }
             let walk = walk_home(city, field, start);
             asked_for.is_as_long(&walk, city).then_some(walk)
         };

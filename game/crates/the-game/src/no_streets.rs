@@ -5,7 +5,7 @@ use base::{BlockerRole, Cell, CellRect, StreetSide, TileType, Vec2};
 use facts::{CityNow, EventPlan, Location, PlanId};
 use ports::{
     DawnsDraw, DayReach, DrawnStreet, FrontStop, GroundAndPlans, GroundForRows, GroundWeights,
-    LocationId, PlaceBook, PlaceJudge, Readiness, UnitId,
+    LocationId, PlaceBook, PlaceJudge, Readiness, UnitId, WayOnFoot,
 };
 use rows::{EventDef, PlacementView};
 use std::rc::Rc;
@@ -165,7 +165,7 @@ impl DawnsDraw for NoStreets {
 
 /// Nothing is shut and nothing is asked for a way: she cannot be cut off from where she is going.
 impl DayReach for NoStreets {
-    fn reaches(&self, _: Cell) -> bool {
+    fn reaches(&self, _: Cell, _: WayOnFoot) -> bool {
         true
     }
     fn is_shut(&self, _: Cell) -> bool {
@@ -174,7 +174,7 @@ impl DayReach for NoStreets {
     fn shut(&self) -> &[Cell] {
         &[]
     }
-    fn way_from_home(&self, _: Cell) -> Vec<Cell> {
+    fn way_from_home(&self, _: Cell, _: WayOnFoot) -> Vec<Cell> {
         Vec::new()
     }
     fn shut_more(&mut self, _: CityNow<'_>, _: &[&EventPlan]) {}
@@ -198,6 +198,7 @@ impl DayReach for NoStreets {
         _: Vec2,
         _: f64,
         _: Cell,
+        _: WayOnFoot,
     ) -> bool {
         false
     }
