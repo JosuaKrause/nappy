@@ -99,12 +99,12 @@ fn the_pages_hold_every_member_and_nothing_else(regions: &serde_json::Map<String
     for (group, record) in &groups {
         for member in &record.members {
             let name = membership::region_name(member);
-            let on = regions.get(&name).map(|region| region["group"].as_str());
-            assert_eq!(
-                on,
-                Some(Some(group.as_str())),
-                "{member} is not on its page"
-            );
+            // A page over the limit lies on several, `<page>-2` after `<page>`.
+            let on = regions
+                .get(&name)
+                .and_then(|region| region["group"].as_str());
+            let on = on.and_then(|on| on.split('-').next());
+            assert_eq!(on, Some(group.as_str()), "{member} is not on its page");
             listed.insert(name);
         }
     }

@@ -40,6 +40,12 @@ pub struct Made {
     problems: Vec<String>,
 }
 
+/// The page of the bake's list a sheet is of, by its file's name: a page over the limit lies on several sheets, `<page>`,
+/// `<page>-2` and so on (`tools/bake-without-godot/src/page_limit.rs`).
+pub(crate) fn page_of(sheet: &str) -> &str {
+    sheet.split_once('-').map_or(sheet, |(page, _)| page)
+}
+
 impl Made {
     /// How large each picture is.
     pub fn sizes(&self) -> &PictureSizes {

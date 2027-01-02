@@ -66,7 +66,7 @@ fn a_run_of_the_release_before_begins_anew() {
     assert!(is_said(&page, rows::texts::TITLE_HARD_MODE), "a new run");
 }
 
-/// The sheets of every street are on their way while the city is made, after the wait for the old run too.
+/// The sheets of every title are on their way while the city is made, after the wait for the old run too.
 #[test]
 fn the_first_sheets_are_asked_for_as_the_old_run_comes() {
     let browser = Browser::default();
@@ -77,12 +77,12 @@ fn the_first_sheets_are_asked_for_as_the_old_run_comes() {
     let (mut page, mut desk) = Desk::open_published(browser, "", channel);
     desk.show(&mut page, 0, 0.0, &[]);
     assert!(matches!(page.stage, Some(Stage::Asking(..))));
-    assert!(desk.sheets.needed.is_empty(), "nobody knows who walks");
+    assert!(desk.sheets.needed.is_empty(), "there is no run yet");
     while matches!(page.stage, Some(Stage::Asking(..))) {
         desk.show(&mut page, 0, 0.0, &[]);
     }
     let asked = desk.sheets_needed(&page);
-    for name in FIRST_SHEETS.iter().chain(&[page.parent]) {
+    for name in FIRST_SHEETS {
         assert!(asked.iter().any(|one| one == name), "{name}");
     }
 }

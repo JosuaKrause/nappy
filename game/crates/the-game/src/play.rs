@@ -1173,12 +1173,16 @@ impl Play {
             .work_ahead(around, PIECES_AHEAD, &city.shades, &made.pictures)
     }
 
-    /// The sheets the picture at this place is drawn from, for the start, which waits for them.
+    /// The sheets the picture at this place is drawn from, for the start, which waits for them. Behind a title it is these
+    /// alone: she is not drawn there, and every way from there to her waits for the day's sheets.
     pub fn sheets_in_view(&mut self) -> Vec<SheetId> {
         let made = Rc::clone(&self.made);
         let mut sheets = self.draw(1.0).sheets(&made.pictures);
-        // She is not drawn behind a title, and is the first thing a player looks for once it is left. And a door is a cut:
-        // whatever lies behind any of them has to be here before she sets out.
+        if self.is_at_the_title {
+            return sheets;
+        }
+        // Else she is the first thing a player looks for. And a door is a cut: whatever lies behind any of them has to be here
+        // before she sets out.
         let hers = self.sheets_of_her();
         for sheet in hers.into_iter().chain(self.sheets_of_the_building()) {
             if !sheets.contains(&sheet) {
