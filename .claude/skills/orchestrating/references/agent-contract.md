@@ -179,6 +179,8 @@ end a turn on every tick, as a loop of turns, a scheduled wakeup or a monitor th
 tick does: each turn you end while waiting notifies the orchestrating session and puts a line on
 the player's screen, so a wait that wakes every minute floods both with nothing to say. Batch
 what you can into one command, so one wait gives one notification.
+Nor is it waited for with a row of foreground sleeps: each of those turns reads your whole context
+again. Start the one background command, end your turn, and you are woken when it is done.
 
 **No window on the player's screen.** An agent plays the game in a headless Chrome (`tools/game.sh
 shot` and the page's scripts), which reaches nobody's save, and runs `tools/game.sh serve` without

@@ -2,7 +2,8 @@
 
 **Tried on the built page, and it works:** the box for Hard Mode takes its press on the box, on its words and by
 `H`, on a phone held upright, a phone held sideways and a desktop, with a fresh save and after a run is thrown away
-by the held restart. A chosen box shows its check mark, and the run that begins is in Hard Mode.
+by the held restart. A chosen box shows its check mark, and the run that begins is in Hard Mode. It still is, and the title
+names it, when the page is opened anew.
 
 **The player is asked what they pressed.** A title over a saved run names the mode where the box would stand,
 "Normal" or "Hard Mode", and nothing happens on a press there, on purpose. If they took that word for a switch,

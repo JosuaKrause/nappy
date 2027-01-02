@@ -1877,8 +1877,8 @@ long as some other one is still in reach. Its guard moves with it, to where the 
 on in that alley, or in the courtyard, no further than 155px from the mark and never within 62px of it, so that
 whoever reads the mark wakes him (`docs/NARRATIVE.md`, "Every mark is guarded"), and never within his own
 `EventDef::notice_within()` (225px as shipped) of her or in view when he is placed. A move never lands where
-that spot would be within his notice of her, as it never lands where he would be in view, so a moved mark always
-has its guard. The mark does not move while its guard is awake or any part of him is on her screen, since the
+that spot would be within his notice of her, as it never lands where he would be in view, so a moved mark has
+its guard unless the ground refuses him everywhere. The mark does not move while its guard is awake or any part of him is on her screen, since the
 move retires him and he would vanish in front of her or out of a chase; once read, the mark never moves and its
 guard stays until the day ends. The guard a task stands at its own contact, placed the instant she reads its
 mark, is never placed in view of her either.
