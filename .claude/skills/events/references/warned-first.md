@@ -38,8 +38,8 @@ it from where she is by then: `SpawnSiting::just_out_of_sight()` (`finding-the-w
 draw (`event_boxes::footprint_of()` in `rows`) wholly outside the camera's whole view, corners included, never
 nearer than the view's half height (`offscreen::min_boundary()`). **No pop-in** (olive-hedgehog #598):
 `the-game/src/play/tests/no_pop_in.rs` walks and runs real days over eight bearings and fails where anything appears or
-goes in her picture, two walks by itself and the fourteen days with `OLD_SWEEPS=all`. It lets two breaks by, which its
-ignored test names: a queued car pushed back into the picture, and a chaser who gave up and ends in it. Each kind of row has its own ground, listed in the doc; a
+goes in her picture, two walks by itself and the fourteen days of several cities with `OLD_SWEEPS=all`, and names what is
+right as it is (`is_right()` there). Each kind of row has its own ground, listed in the doc; a
 pursuer sent from out of her sight (the resistance's trap, the torn poster's man on foot) is one
 `SpawnSiting` search under its named rules (`ports::StartRule`; `sent_to_her/poster_pursuer.rs`,
 `resistance/src/tasks/pursuers.rs`).

@@ -911,6 +911,12 @@ forever, and recycling puts a car into a lane at a point it cannot see. `space_o
 lane from the front backwards, so a whole chain comes apart in one pass. It is the same shape as the player's
 bump, for the same reason — see the **events** skill.
 
+**No car is moved where she would see it move** *(olive-hedgehog #598, the player: "I don't want any pop in")*. One in her
+picture waits until the car ahead has driven on, and one out of it goes back to the picture's edge at the most, or as far
+as whoever stands behind it can make room unseen (`room_behind()`, `game/crates/crowd/src/keeper.rs`). What a car lacks for
+braking a little late, up to 4px in a step, is made good anywhere: it reads as slowing down. The gap a lane keeps is that of
+the way the lane runs, also while its last car stands across it in the arc of a turn.
+
 The relationship, rather than the numbers: **the headway has to outlast the time it takes to
 brake from cruise**, or a car cannot physically honour the gap it is keeping and the queue
 resolves by interpenetration again however good the controller is.
