@@ -1317,6 +1317,17 @@ precinct's paving and a van parked on its lane, which is not a junction and so i
 pocket record. It does the same thing for the same reason: it stands, and it goes when nobody is
 looking.
 
+**Nobody on foot is put down penned in.** Between two things that stop him and stand close together a
+walker can only go to and fro on a tile or two, turning about at every step or two, for as long as he is
+there. So a place is a walker's only where four tiles are free before him and behind him together
+(`ROOM_TO_WALK_TILES`, `game/crates/crowd/src/walkers/walker.rs`), counted along his sidewalk to what
+would turn him round; the end of a cut-out piece of the city is a way out, however near. **The morning, a
+recycle at the field's edge and a seat for the opening shot ask it.** Where their rolls find no such
+place, the first place refused for it alone is taken, so no day has fewer people. **What does not ask:**
+somebody who comes out of a checkpoint's hut walks on along his own way, with the way he came behind
+him; somebody who comes in at an open end of a cut-out street has that end to leave by; and a scene's
+recipe puts people where it says.
+
 **A car a body lands on is the third.** A body placed after dawn can land on a lane where a car already stands:
 a unit's stall or barrier drawn as she comes near it (900px or more from her, out of her view), day 13's
 roadblock swapped in across a section, a mast put up, a place put on her route, a siting moved. A plan new to

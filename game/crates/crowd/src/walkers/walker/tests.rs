@@ -1,8 +1,10 @@
 //! The rules of the walker's own numbers: his answer at a hut, and how his measures fit the lanes of every sidewalk.
 
 use super::*;
+use crate::walkers::tests::streets_with;
 use crate::walkers::{CurbGrounds, Huts};
-use base::{CitySizes, StreetLattice};
+use base::{CellRect, CitySizes, OrderedMap, StreetLattice};
+use facts::{AuthoredScene, BodyOwner, CityMap, Stretch, Today};
 use ports::HutLines;
 
 /// How far apart the two lines lie that walkers go down one sidewalk by.
@@ -95,4 +97,93 @@ fn a_walker_put_down_in_a_new_coat_stands_as_that_coat_has_him() {
         walker.look.motion.run_on(1.0 / 30.0);
         his.run_on(1.0 / 30.0);
     }
+}
+
+/// The street and the lane the next ones are asked in.
+const ON: i64 = 4;
+
+/// His answer at this row of the first lane of the street's first sidewalk, going either way.
+fn gets_away(map: &CityMap, today: &Today, runs_up: bool, row: i64) -> [bool; 2] {
+    let walker = Walker::new(WalkerId(1), &Rc::new(CurbGrounds::new(map)), 1);
+    let (up, across) = (map.lattice().streets(runs_up), map.lattice().grid());
+    let lane = up.sidewalk_lanes()[0];
+    [1.0, -1.0].map(|direction| {
+        let here = LaneNow {
+            place: across.tile_to_world(tile_of(runs_up, up.start_of(ON) + lane, row)),
+            runs_up,
+            corridor: ON,
+            lane,
+            direction,
+            ..crate::walkers::body::nowhere()
+        };
+        walker.can_go_on_from_here(CityNow { map, today }, &here)
+    })
+}
+
+/// Both lanes of that sidewalk shut at each of these rows.
+fn shut_at(map: &CityMap, runs_up: bool, rows: &[i64]) -> Today {
+    let street = map.lattice().streets(runs_up);
+    let tiles: Vec<Cell> = rows
+        .iter()
+        .flat_map(|row| {
+            let lanes = street.sidewalk_lanes().iter();
+            lanes
+                .filter(|lane| **lane < street.road_start())
+                .map(|lane| tile_of(runs_up, street.start_of(ON) + lane, *row))
+        })
+        .collect();
+    let mut today = Today::new(map);
+    today.obstruct_tiles(BodyOwner::Garbage(0), &tiles, false);
+    today
+}
+
+#[test]
+fn he_is_put_down_only_where_four_tiles_are_free_before_and_behind_him_together() {
+    let map = streets_with(|_| {});
+    for runs_up in [true, false] {
+        let first = map.lattice().cross_streets(runs_up).block_middle(2);
+        // Five tiles between two things leave him four besides his own, and four leave him three.
+        for (between, gets) in [(1, false), (2, false), (4, false), (5, true), (6, true)] {
+            let today = shut_at(&map, runs_up, &[first - 1, first + between]);
+            for row in first..first + between {
+                assert_eq!(
+                    gets_away(&map, &today, runs_up, row),
+                    [gets; 2],
+                    "{between} tiles between, row {row}, up {runs_up}"
+                );
+            }
+        }
+        // Before one thing alone, the way behind him is enough.
+        let today = shut_at(&map, runs_up, &[first]);
+        assert_eq!(gets_away(&map, &today, runs_up, first - 1), [true; 2]);
+        assert_eq!(gets_away(&map, &today, runs_up, first + 1), [true; 2]);
+    }
+}
+
+/// The end of a cut-out piece of the city is a way out, however near it is.
+#[test]
+fn between_a_thing_and_the_end_of_a_cut_out_street_he_gets_away() {
+    let mut ends = (0, 0);
+    let map = streets_with(|draft| {
+        let lattice = draft.laid().lattice().clone();
+        let (up, across) = (lattice.up(), lattice.across());
+        ends = (up.block_middle(2), up.block_middle(6));
+        let street = CellRect::at(
+            Cell::new(ends.0 as i32, across.start_of(ON) as i32),
+            Cell::new((ends.1 - ends.0) as i32, across.width() as i32),
+        );
+        let mut tiles = OrderedMap::new();
+        for tile in street.cells() {
+            tiles.insert(tile, draft.so_far().tile_at(tile));
+        }
+        draft.lay_a_scene(AuthoredScene {
+            stretch: Some(Stretch {
+                tiles,
+                ..Stretch::default()
+            }),
+            ..AuthoredScene::default()
+        });
+    });
+    let today = shut_at(&map, false, &[ends.1 - 3]);
+    assert_eq!(gets_away(&map, &today, false, ends.1 - 2), [true; 2]);
 }

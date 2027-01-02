@@ -153,7 +153,8 @@ pub trait LaneKind {
     fn is_clear_of_crossing_traffic(&self, _body: &dyn LaneBody, _streets: &Streets<'_>) -> bool {
         true
     }
-    /// Of the ground alone, which stands still, so that a survey ([`crate::Places`]) asks it too.
+    /// Whether one set down here can get away from here. Of the ground alone, which stands still, so that a survey
+    /// ([`crate::Places`]) asks it too.
     fn can_go_on_from_here(&self, _city: CityNow<'_>, _lane: &LaneNow) -> bool {
         true
     }

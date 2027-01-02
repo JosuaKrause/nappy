@@ -172,6 +172,90 @@ fn a_seated_walker_stands_on_its_stretch_out_of_view_and_off_the_bodies() {
     assert_eq!(body.lane().place, stood);
 }
 
+/// Both sidewalks of every street that runs up, shut at these rows.
+fn shut_the_sidewalks(street: &mut Street, rows: impl Iterator<Item = i64> + Clone) {
+    let size = city(street).size_in_tiles();
+    let up = street.map.lattice().up().clone();
+    let shut: Vec<Cell> = rows
+        .flat_map(|row| (0..size.x).map(move |across| Cell::new(across, row as i32)))
+        .filter(|tile| {
+            let offset = up.offset_at(i64::from(tile.x));
+            offset >= 0 && !up.is_road(offset)
+        })
+        .collect();
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+}
+
+/// The free tiles before him and behind him along a street that runs up, as far as eight each way.
+fn free_round(street: &Street, place: Vec2) -> usize {
+    let here = tile_under(street, place);
+    let free = |way: i32| {
+        let tiles = (1..=8).take_while(|tiles| {
+            let tile = Cell::new(here.x, here.y + way * tiles);
+            !city(street).obstructed_tiles().has(&tile)
+        });
+        tiles.count()
+    };
+    free(1) + free(-1)
+}
+
+/// The sidewalks are cut into pieces of three tiles over a part of the field. A morning's roll that lands in one is rolled
+/// again, and so is that of one who comes in again.
+#[test]
+fn nobody_is_rolled_into_a_piece_of_sidewalk_too_short_to_walk() {
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    let middle = tile_under(&street, street.field.looks_at()).y;
+    let middle = i64::from(middle);
+    shut_the_sidewalks(&mut street, (middle - 6..=middle + 6).step_by(4));
+    for roll in 0..400 {
+        if roll % 2 == 0 {
+            street.with(|streets| body.be_placed_anew(streets, 0.0));
+        } else {
+            street.with(|streets| body.be_given_up(streets));
+        }
+        if !body.lane().runs_up {
+            continue;
+        }
+        let free = free_round(&street, body.lane().place);
+        assert!(free >= 4, "roll {roll}: {free} tiles free");
+    }
+}
+
+#[test]
+fn a_seat_is_taken_off_the_short_pieces_and_in_one_where_there_is_nothing_else() {
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    let cross = street.map.lattice().across().clone();
+    let far = Seat {
+        runs_up: true,
+        corridor: STREET,
+        along: (cross.start_px(8), cross.end_px(9)),
+        is_under_a_cut: false,
+    };
+    let (from, to) = (
+        cross.coordinate_at(far.along.0),
+        cross.coordinate_at(far.along.1),
+    );
+    // One piece of three tiles on the stretch.
+    shut_the_sidewalks(&mut street, [from + 2, from + 6].into_iter());
+    for ask in 0..200 {
+        assert!(street.with(|streets| body.be_seated_on(streets, far)));
+        let free = free_round(&street, body.lane().place);
+        assert!(free >= 4, "ask {ask}: {free} tiles free");
+    }
+    // The whole stretch in such pieces: he is not one fewer for it.
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    shut_the_sidewalks(&mut street, (from - 4..=to + 4).step_by(4));
+    assert!(street.with(|streets| body.be_seated_on(streets, far)));
+    let lane = body.lane();
+    assert!(lane.runs_up && lane.corridor == STREET);
+    assert!((far.along.0..=far.along.1).contains(&lane.along()));
+}
+
 /// Where the rig's field looks, along the street that runs across.
 fn body_along(street: &Street) -> f64 {
     street.field.looks_at().x()

@@ -33,6 +33,8 @@ const DOOR_QUEUE_MAX: u32 = 2;
 /// He goes round a body from so many tiles off; and comes round a corner only where so many are free.
 const BODY_SIDESTEP_TILES: i64 = 4;
 const BODY_TURN_CLEARANCE_TILES: i64 = 3;
+/// The tiles that have to be free before him and behind him together where he is put down.
+const ROOM_TO_WALK_TILES: i64 = 4;
 const DOOR_PASS_FRACTION: f64 = 0.125;
 const DOOR_TURN_BACK_FRACTION: f64 = 0.25;
 const FIGURE_NOTICE_SQUARED: f64 = SeparationPass::NOTICE_REACH * SeparationPass::NOTICE_REACH;
@@ -811,6 +813,25 @@ impl LaneKind for Walker {
     }
     fn may_be_rolled_onto(&self, city: CityNow<'_>, _lane: &LaneNow, tile: Cell) -> bool {
         !Tile::is_road(city.tile_at(tile))
+    }
+    /// Between two things nearer together than `ROOM_TO_WALK_TILES` he would go to and fro on a tile or two for as long as
+    /// he is there. A way that leaves the cut-out piece of the city is free.
+    fn can_go_on_from_here(&self, city: CityNow<'_>, lane: &LaneNow) -> bool {
+        let here = city.world_to_tile(lane.place);
+        let across = i64::from(if lane.runs_up { here.x } else { here.y });
+        let along = along_of(lane.runs_up, here);
+        let free = |direction: f64| {
+            let going = LaneNow {
+                direction,
+                ..lane.clone()
+            };
+            let tiles = (1..=ROOM_TO_WALK_TILES).take_while(|tiles| {
+                let tile = tile_of(lane.runs_up, across, along + forward(direction) * tiles);
+                city.is_cut_off(tile) || !self.cannot_go_on(city, &going, lane.runs_up, tile)
+            });
+            tiles.count()
+        };
+        i64::try_from(free(1.0) + free(-1.0)).expect("a few tiles") >= ROOM_TO_WALK_TILES
     }
     fn may_stand_on(&self, city: CityNow<'_>, _lane: &LaneNow, tile: Cell) -> bool {
         self.is_lane_open(city, tile) && !self.is_street_shut_at(city, tile)

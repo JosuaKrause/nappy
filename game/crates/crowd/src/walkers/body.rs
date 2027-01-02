@@ -1744,7 +1744,8 @@ impl CrowdBody for Body {
         let stood = self.core.placement();
         // The old game hands the two ends over in 32 bits.
         let along = Vec2::new(on.along.0, on.along.1);
-        let mut is_seated = false;
+        // Where nothing better is rolled, a place with no way out is taken, as a morning and a recycle do.
+        let (mut is_seated, mut penned) = (false, None);
         for _ in 0..SEAT_ROLLS {
             self.core.face(on.runs_up);
             self.settle(streets);
@@ -1761,13 +1762,21 @@ impl CrowdBody for Body {
             {
                 continue;
             }
-            self.core.looked = None;
-            self.kind.on_recycled(&mut self.core, streets);
-            self.settle(streets);
+            if !self.can_go_on_from_here(streets.city) {
+                penned.get_or_insert_with(|| self.core.placement());
+                continue;
+            }
             is_seated = true;
             break;
         }
+        if !is_seated && let Some(taken) = penned {
+            self.take_the_placement(taken, streets);
+            is_seated = true;
+        }
         if is_seated {
+            self.core.looked = None;
+            self.kind.on_recycled(&mut self.core, streets);
+            self.settle(streets);
             LaneBody::is_drawn_from_here(&mut self.core);
         } else {
             self.take_the_placement(stood, streets);
