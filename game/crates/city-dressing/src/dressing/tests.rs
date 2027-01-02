@@ -7,7 +7,7 @@ use facts::{EventPlan, Mover, ShutGround};
 use ports::{
     DaysPlans, Dressing as _, FakePlans, Solid, SolidOf, SolidShape, SolidThings, WhatComesToStand,
 };
-use rows::EventCatalogue;
+use rows::{EventCatalogue, EventDef};
 
 pub(crate) mod large;
 
@@ -595,6 +595,46 @@ fn a_large_heap_is_solid_until_it_gives_way_and_no_longer() {
         today_is_clear(&map, &today),
         "none stands anew as a large one"
     );
+}
+
+/// What is sent at her is put down just out of her picture, and the heap beside it reaches into it: what only passes there
+/// leaves all of it as it lies, and what stands and waits there does not.
+#[test]
+fn no_garbage_gives_way_to_what_only_passes_through() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = |id| rows.by_id(id).expect("a row of the catalogue");
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = of_a_run(&Rc::new(map));
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let plans = FakePlans::default();
+    let laid = dressing.laid().to_vec();
+    let mut lay = |row: &Rc<EventDef>, at: Vec2| {
+        let mut plan = EventPlan::as_it_stands(row, at, Vec2::RIGHT);
+        if row.moves() {
+            let past = [at - Vec2::new(60.0, 60.0), at + Vec2::new(60.0, 60.0)];
+            plan = EventPlan::new(row, at, &past);
+        }
+        dressing.make_way_for(WhatComesToStand::WithNoPlan(&plan), &plans, &mut today);
+        dressing.laid().to_vec()
+    };
+    for passes in [
+        row("charging_dog").as_warned(),
+        row("loose_dog"),
+        row("robber_giving_chase"),
+        row("cat_dash"),
+    ] {
+        for &(_, at) in &laid {
+            assert!(lay(&passes, at) == laid, "{} at {at:?}", passes.id());
+        }
+    }
+    let waits = row("alley_robbery");
+    let (_, at) = *laid
+        .iter()
+        .find(|(name, _)| name.contains("sack"))
+        .expect("a sack");
+    assert!(lay(&waits, at) != laid, "he stands there");
 }
 
 /// What `dressing` puts on the list of what is solid near her.
