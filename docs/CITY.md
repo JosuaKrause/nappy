@@ -2299,6 +2299,8 @@ streets, at which junction, on which side and with what (`tutorial_lessons::Layo
   first.
 - **Straight on at the last junction, along the park: a thing on each sidewalk**, past the end cell.
 
+One of a pair's two things is left out where a street tree near the corner leaves it no room, as at any mouth.
+
 A dead end is shut at its mouth as a street is. **Each way is shut only where another park is still reached with it**
 (`lesson_route()` asks it as the walk is laid); nothing is mended afterwards. Whether every arrow of day 1 is held to this is asked of
 whole days by `game/crates/the-game/tests/real_days/where_arrows_point.rs`, of a hundred cities with `OLD_SWEEPS=all`. *Ours, not
