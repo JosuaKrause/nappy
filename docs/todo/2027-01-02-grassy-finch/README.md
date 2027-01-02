@@ -4,7 +4,7 @@ priority: next
 
 **What a player sees:** she tears posters, goes into a checkpoint's hut and is searched. The guard who was sent after her arrives and catches her in there: the day is lost, and its picture shows him reaching at nobody, since she is not drawn while she is in the hut.
 
-**Found by the assistant, not asked for by the player:** by the pass over the scenes of the new game (spry-egret, what the game in Rust still lacks), which plays them and looks. Not looked at in the old game.
+**Found by the assistant, not asked for by the player:** by the pass over the scenes of the new game (spry-egret, what the game in Rust still lacks), which plays them and looks. The old game does the same, seen in a copy of it that was run.
 
 **Pictures:** `docs/evidence/spry-egret-scenes-played-2027-01-02/caught-in-the-hut.webp`.
 
