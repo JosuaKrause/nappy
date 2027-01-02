@@ -40,6 +40,7 @@ const [WIDTH, HEIGHT] = [480, 270];
 // Where the screens of the game have their buttons (game/crates/screens, game/crates/controls), and a place of the
 // street to walk to.
 const TITLE_TAP_BUTTON = [640, 480];
+const HARD_MODE_BOX = [574, 655];
 const PAUSE_BUTTON = [1218, 62];
 const CONTINUE_BUTTON = [562, 483];
 const MIDDLE = [640, 360];
@@ -444,6 +445,8 @@ try {
   await theLinks(true, 'on a touchscreen\'s title');
   await useTheLogsLink(aFingerOnTheLogsLink, 'a tap', title, 'a tap on "Save the log" leaves the title: it has begun the day', 'the-title-on-a-phone');
   await beginTheShot(async () => {
+    // The box for Hard Mode, pressed once on the way: the run that is kept says below whether the press took.
+    await tap(HARD_MODE_BOX);
     await tap(TITLE_TAP_BUTTON);
     await hasCome('a tap on the title\'s button begins no day: the title stays', 'in_the_morning');
     await until('a tap on the title\'s button leaves the title on the screen', async () => shareChanged(title, await picture('the-morning-on-a-phone')) > SCROLLED);
@@ -453,7 +456,9 @@ try {
   await hasCome('the morning stays: a tap does not bring her to her door', 'while_she_walks');
   await holdTheCut(beforeTheTap, 'a tap');
   const door = await settled('the day does not come to her door after a tap: the picture never comes to rest', 'the-door-on-a-phone');
-  passed('a tap begins the day');
+  await until('a tap on the title\'s box for Hard Mode chooses nothing: the run that began is kept as a normal one',
+    async () => (await ask('JSON.parse(localStorage.getItem(window.nappyFaultName.replace("fault", "save")))?.hard_mode')) === true);
+  passed('a tap begins the day, in Hard Mode as the box chose');
   await tap(WALK_TO);
   await until('she does not walk: a tap on the street leaves it standing still', async () => shareChanged(door, await picture('the-walk-on-a-phone')) > SCROLLED);
   passed('a tap walks her');

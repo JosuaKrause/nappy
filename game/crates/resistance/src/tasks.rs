@@ -51,6 +51,7 @@ use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
 
 pub use contact::Touch;
+pub use guard::MARK_GUARD_WITHIN;
 pub use pinned::PinnedTask;
 pub use warnings::ResistanceWarnings;
 
@@ -203,10 +204,12 @@ enum Today {
 pub struct ResistanceTasks {
     /// The tasks with rules of their own.
     lines: &'static [TaskLine],
+    /// How far from a mark its guard stands at the most, in px.
+    mark_guards_within: f64,
     /// The day's task from the step its mark is read in.
     task: Option<Box<dyn Task>>,
     day: i64,
-    /// The day's own stream, none before a day has begun. The guard of a mark that moves is drawn from it too.
+    /// The day's own stream, none before a day has begun.
     chance: Option<Random>,
     today: Today,
     /// Where the mark she read stands, with her line under it, until the day ends.
@@ -234,8 +237,22 @@ impl ResistanceTasks {
     fn with(lines: &'static [TaskLine]) -> Self {
         Self {
             lines,
+            mark_guards_within: MARK_GUARD_WITHIN,
             ..Self::default()
         }
+    }
+
+    /// The same with the guard of a mark no farther from it than `px`, where that is not the game's own
+    /// [`MARK_GUARD_WITHIN`]: what a walk was recorded with that is played again.
+    #[must_use]
+    pub fn with_mark_guards_within(mut self, px: f64) -> Self {
+        self.mark_guards_within = px;
+        self
+    }
+
+    /// Nothing of the day before is left.
+    fn forget_the_day(&mut self) {
+        *self = Self::with(self.lines).with_mark_guards_within(self.mark_guards_within);
     }
 
     /// Begins `day`: puts the package down, chooses the day's step by what the run did, failed and left on the days
@@ -249,7 +266,7 @@ impl ResistanceTasks {
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
     ) {
-        *self = Self::with(self.lines);
+        self.forget_the_day();
         self.offer_the_days_step(day, None, around, confirms);
     }
 
@@ -266,7 +283,7 @@ impl ResistanceTasks {
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
     ) -> Vec<String> {
-        *self = Self::with(self.lines);
+        self.forget_the_day();
         self.scene = OfAScene::with(pinned.neighbor);
         self.offer_the_days_step(day, pinned.mark, around, confirms);
         let mut refused = self.refusals().to_vec();
@@ -336,7 +353,8 @@ impl ResistanceTasks {
             && self.day >= FIRST_GUARDED_DAY
         {
             let clear = guard::ClearOf::TheDoor;
-            self.guard = guard::set_over_the_mark(marks, offer.at, clear, chance, around);
+            self.guard =
+                guard::set_over_the_mark(marks, offer.at, clear, self.mark_guards_within, around);
         }
         if step.is_pickup {
             keep_ways_ahead(&step, around);
@@ -434,7 +452,9 @@ impl ResistanceTasks {
         let Some(marks) = &self.marks else {
             return;
         };
-        let Some(new_place) = mark::where_it_goes(marks, at, self.guard, around) else {
+        let Some(new_place) =
+            mark::where_it_goes(marks, at, self.guard, self.mark_guards_within, around)
+        else {
             return;
         };
         let old = around.on.ground.world_to_tile(at);
@@ -472,10 +492,13 @@ impl ResistanceTasks {
                 .events
                 .tell(&mut around.on, her, robber, EventWord::TakeAway);
         }
-        if let Some(chance) = &mut self.chance {
-            let clear = guard::ClearOf::Her;
-            self.guard = guard::set_over_the_mark(marks, new_place, clear, chance, around);
-        }
+        self.guard = guard::set_over_the_mark(
+            marks,
+            new_place,
+            guard::ClearOf::Her,
+            self.mark_guards_within,
+            around,
+        );
     }
 
     /// Whether she touches the day's place in this step, from her place of now. The place goes with what it rides on.

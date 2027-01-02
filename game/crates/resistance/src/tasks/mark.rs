@@ -2,7 +2,7 @@
 //! view and near her for a while is seen, and stays. One she has not seen moves to the alley she has come near, so that
 //! it is found wherever she walks, and never in front of her.
 
-use super::{REACH, guard};
+use super::guard;
 use base::{Cell, Rect, Vec2};
 use facts::{ChalkMarks, EventId, Mover, WorldMap};
 use ports::{AroundHer, EventPhase, Sight, StartAsk, StartRule};
@@ -61,6 +61,7 @@ pub(super) fn where_it_goes(
     marks: &ChalkMarks,
     at: Vec2,
     guard: Option<EventId>,
+    guards_within: f64,
     around: &AroundHer<'_>,
 ) -> Option<Vec2> {
     let her = around.her.place;
@@ -71,13 +72,18 @@ pub(super) fn where_it_goes(
     if holds_it || her.distance_to(at) <= MOVES_WITHIN || !is_unseen(around, MARK_BOX, at) {
         return None;
     }
-    nearest_alley(marks, her, around)
+    nearest_alley(marks, her, guards_within, around)
 }
 
 /// The mark tile nearest `her`, within reach of a move, where the mark and its guard would both stand out of her view
 /// and the guard out of his notice of her. A tile no earlier task used is taken first, and a used one where no other is
 /// left: a move keeps the mark findable, which outranks that.
-fn nearest_alley(marks: &ChalkMarks, her: Vec2, around: &AroundHer<'_>) -> Option<Vec2> {
+fn nearest_alley(
+    marks: &ChalkMarks,
+    her: Vec2,
+    guards_within: f64,
+    around: &AroundHer<'_>,
+) -> Option<Vec2> {
     let city = around.on.ground.city()?;
     let used = around.run.facts().completed_resistance_alley_tiles();
     let robber = around.rows.mark_guard();
@@ -95,7 +101,7 @@ fn nearest_alley(marks: &ChalkMarks, her: Vec2, around: &AroundHer<'_>) -> Optio
         if !is_open(around, &StartRule::CONTACT_GROUND, place) || !around.reach.reaches(tile) {
             continue;
         }
-        let guard_at = guard::spot(city, marks, place, &robber, REACH);
+        let guard_at = guard::spot(city, marks, place, &robber, guards_within);
         if !is_unseen(around, MARK_BOX, place)
             || !is_unseen(around, guard::BOX, guard_at)
             || guard_at.distance_to(her) <= notice

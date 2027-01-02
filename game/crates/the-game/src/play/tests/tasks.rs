@@ -1,6 +1,8 @@
 //! The day's task in the joined day: who is asked in which part of a step, and what reaches the page.
 
 use super::*;
+use facts::EventId;
+use ports::EventNow;
 
 /// The day `query` names, with the mark of the task on offer and her at `away` from it.
 fn at_the_mark(query: &str, away: Vec2) -> (Play, Vec2) {
@@ -348,4 +350,53 @@ fn a_row_the_address_forces_comes_and_an_unknown_one_is_named() {
     let lines = play.take_lines();
     let said = "--force names no event";
     assert!(lines.iter().any(|line| line.contains(said)));
+}
+
+fn there(play: &Play, id: EventId) -> &EventNow {
+    play.events().living().now(id).expect("he is there")
+}
+
+/// She walks in to the mark of day 6, stands on it for so many steps and goes back out, at a run once its robber charges.
+/// Whether he had noticed her on the mark, whether he charged, and how near he came.
+fn reads_the_mark_and_goes_back(stands: u32) -> (bool, bool, f64) {
+    // The alley goes down the screen from the street above the mark.
+    let (mut play, mark) = at_the_mark("day=6&invincible=1", Vec2::new(0.0, -100.0));
+    let living = play.events().living();
+    let is_robber = |id: &EventId| {
+        let event = living.now(*id);
+        event.is_some_and(|event| event.row.id() == "alley_robbery")
+    };
+    let robber = living.ids().iter().copied().find(is_robber);
+    let robber = robber.expect("the mark has its robber");
+    assert!(there(&play, robber).is.waiting);
+    let her = |play: &Play| play.day().her().now().place;
+    while her(&play).y() < mark.y() {
+        walk(&mut play, Vec2::DOWN, 1);
+    }
+    walk(&mut play, Vec2::ZERO, stands);
+    assert_eq!(play.events().mark_on_offer(), None, "she read it");
+    let is_woken = !there(&play, robber).is.waiting;
+    let (mut charged, mut nearest) = (false, f64::INFINITY);
+    for _ in 0..50 {
+        let him = there(&play, robber);
+        charged |= him.is.chasing;
+        nearest = nearest.min(him.place.distance_to(her(&play)));
+        let way = Vec2::UP;
+        play.step(STEP, HerKeys { way, runs: charged });
+    }
+    (is_woken, charged, nearest)
+}
+
+/// Whoever walks in to a mark has its robber coming, and gets away from him by the way she came: at a walk where she goes
+/// back at once, at a run where she stood about. The mark, its robber, what she sees of him and how he comes are four
+/// parts' answers.
+#[test]
+fn whoever_reads_a_mark_wakes_its_robber_and_gets_away_by_going_back() {
+    let robber_catches_at = play("day=6").city().rows.mark_guard().core_within();
+    for (stands, charges) in [(0, false), (30, true)] {
+        let (is_woken, charged, nearest) = reads_the_mark_and_goes_back(stands);
+        assert!(is_woken, "{stands}");
+        assert_eq!(charged, charges, "{stands}");
+        assert!(nearest > 2.0 * robber_catches_at, "{stands}: {nearest}");
+    }
 }

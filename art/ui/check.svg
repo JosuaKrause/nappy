@@ -1,0 +1,8 @@
+<!-- The check mark of the title's chosen Hard Mode box: one heavy stroke, short arm down, long arm
+     up. Plain white, tinted dark by `screens`' title, which lays it on the box's light fill.
+     Authored on a 48 grid, twice the box's 24 px of the design box, so that a phone held upright
+     (about 13 px for the box) scales it down by little. The stroke is a sixth of the canvas: a
+     thinner one breaks up at that size. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <path d="M11 25 L20 34 L37 14" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

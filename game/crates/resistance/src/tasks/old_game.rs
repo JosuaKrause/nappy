@@ -3,6 +3,9 @@
 //! `game/recordings/resistance/ask_dawns.sh` asks the old game and says how these are held to a larger set, with
 //! `cargo test --release -p resistance --lib tasks::old_game`.
 //!
+//! **The robber of a mark is held to where the old game had him**, two thirds along his alley however far that is from the
+//! mark: how far he may stand from it is handed in, and the game's own is [`super::MARK_GUARD_WITHIN`].
+//!
 //! What another part answers is taken from the recording, looked up by the question: whether a place is legal ground or
 //! open, whether the walk reaches it and whether a way to it stands.
 
@@ -139,7 +142,7 @@ pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage
         answers: old.ways.clone(),
         asked: Vec::new(),
     };
-    let mut tasks = ResistanceTasks::new();
+    let mut tasks = ResistanceTasks::new().with_mark_guards_within(f64::INFINITY);
     stage.lend(|around, _| tasks.begin_day(day, around, &mut ways));
 
     let siting = stage.siting.as_ref().expect("set above");

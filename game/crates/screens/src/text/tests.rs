@@ -65,6 +65,7 @@ pub(crate) fn pictures() -> FakePictures {
         "ui/tap",
         "ui/restart",
         "ui/continue",
+        "ui/check",
         "ui/pause",
         "ui/run",
         "ui/save",

@@ -1,6 +1,6 @@
 use super::super::tests::with_an_alley;
 use super::*;
-use facts::ChalkMarks;
+use base::CellRect;
 
 #[test]
 fn an_alley_that_leads_through_ends_at_its_two_tiles_the_nearer_first() {
@@ -56,4 +56,39 @@ fn a_place_in_the_street_is_in_no_alley() {
         ),
         None
     );
+}
+
+/// Past a passage it is the far side of the courtyard straight on, on the passage's own line, whether the mark stands in
+/// the passage or, past one of a single tile, in the courtyard itself.
+#[test]
+fn past_a_passage_the_other_end_is_the_courtyards_far_side_straight_on() {
+    for passage_tiles in [4, 1] {
+        let column = 25;
+        let stage = crate::testing::Stage::on(crate::testing::town_with(|draft, lattice| {
+            let street = crate::testing::across_start(lattice, 1);
+            let top = street + i32::try_from(lattice.across().width()).expect("tiles");
+            let passage = CellRect::new(column, top, 1, passage_tiles);
+            let court = CellRect::new(column - 1, top + passage_tiles, 4, 4);
+            draft.fill_rect(court, TileType::Courtyard);
+            draft.add_courtyard(court);
+            draft.fill_rect(passage, TileType::Alley);
+        }));
+        let city = CityNow {
+            map: &stage.city.map,
+            today: &stage.city.today,
+        };
+        let marks = ChalkMarks::of(city);
+        let &[mark] = marks.tiles() else {
+            panic!("one mark: {:?}", marks.tiles());
+        };
+        let ends = ends_from(city, &marks, city.tile_to_world(mark)).expect("a passage");
+        let far = city.world_to_tile(ends.far);
+        let near = city.world_to_tile(ends.near);
+        assert_eq!(near, mark + Cell::UP, "{passage_tiles}");
+        assert_eq!(
+            far,
+            near + Cell::new(0, passage_tiles + 3),
+            "{passage_tiles}"
+        );
+    }
 }

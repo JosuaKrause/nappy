@@ -258,7 +258,7 @@ impl Events {
             ),
             sender: Director::default(),
             happenings: ResistanceHappenings::new(),
-            tasks: ResistanceTasks::new(),
+            tasks: ResistanceTasks::new().with_mark_guards_within(among.made.mark_guards_within),
             plans,
             book,
             ground_for_rows,

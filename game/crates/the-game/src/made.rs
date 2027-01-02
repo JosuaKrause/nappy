@@ -35,6 +35,8 @@ pub struct Made {
     pub(crate) fountain: FountainWater,
     pub(crate) chalk_marks: ChalkMarks,
     pub(crate) cordon: CordonLook,
+    /// How far from a chalk mark the robber who guards it stands at the most, in px.
+    pub(crate) mark_guards_within: f64,
     problems: Vec<String>,
 }
 
@@ -91,8 +93,17 @@ impl Made {
             edge,
             chalk_marks,
             cordon,
+            mark_guards_within: resistance::MARK_GUARD_WITHIN,
             problems,
         })
+    }
+
+    /// The same with the robber of a chalk mark wherever two thirds of his alley are, however far from the mark: as the old
+    /// game had him, for a walk of it that is played again.
+    #[must_use]
+    pub fn with_the_old_games_mark_guards(mut self) -> Self {
+        self.mark_guards_within = f64::INFINITY;
+        self
     }
 
     pub fn pictures(&self) -> &dyn Pictures {
