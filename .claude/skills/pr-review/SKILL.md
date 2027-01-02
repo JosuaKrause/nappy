@@ -72,10 +72,11 @@ Each "no" is a finding:
   description names as open to overturn (the agent contract, "Forks come back, never guessed",
   `../orchestrating/references/agent-contract.md`). An unmarked
   addition is a finding; so is a game-wide one the player never agreed to.
-- **Is what it leaves out named, and queued?** (inbox #3127 in coral-gecko) A feature, a step of a scene or a case that the
-  change does not do is under "Left out" in the description, with what somebody who plays will miss, and is an entry or an
-  item of the queue. One the reviewer finds that is not named there is a finding, and so is a control that is drawn and does
-  nothing.
+- **Is what it leaves out named, and queued?** (inbox #3127 in coral-gecko) What was too hard to build or to carry over (a
+  feature, a step of a scene, a case) is under "Left out" in the description, with what somebody who plays will miss, and is an
+  entry or an item of the queue. One the reviewer finds that is not named there is a finding. Naming it does not excuse a defect
+  of the change itself, such as a control that is drawn and does nothing where the change was to make it work: that is mended in
+  the change (below).
 - **Does it meet every word the player has said of the model?** (inbox #2788 in olive-lemur) For a pull request that
   builds, changes or shows a model, the reviewer reads its work item whole (the brief's `Items:`
   line; an item the branch deletes as it stands on `main`, with the record that takes it over), and
@@ -382,3 +383,5 @@ proposes it:
   (bouncy-heron 4), the filer's proposal (leafy-finch).
 - **A fix keyed on one row's id or picture is raised as a proposal-backed finding** ("Then the
   code"), since the rule it breaks is **designing-classes**' proposal (plush-kestrel).
+- **The heading "Left out" and what each of its lines says** (the question on what a change leaves out): the
+  orchestrator's; the player asked that it be flagged and queued (inbox #3127 in coral-gecko).

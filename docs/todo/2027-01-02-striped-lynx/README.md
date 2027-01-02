@@ -8,7 +8,9 @@ priority: now
 
 **Read as** (the filer's reading, open to the player's correction): the burst main shuts a street from house to house. Along a park there is no house on one side, and there she is held by something that is not drawn. There should be a wall that is seen.
 
-**Read before:** the record plaid-swan (the main between its two rows of barricades) and its review item.
+**Read before:** the record plaid-swan (the main between its two rows of barricades) and its review item. Day 1's straight way to the park (teal-badger, the tutorial's direct way to the shown park is blocked) is shut mostly by this same burst main, so this is met on day 1.
+
+**Proposed, not asked for:** that the other things that shut a street from house to house get the same wall where they have the same fault. The plainer alternative is the burst main alone.
 
 **The band `now`:** a note from playing.
 

@@ -228,7 +228,9 @@ silence** (inbox #3127 in coral-gecko). That holds for a whole feature and for a
 nothing, a scene without one of its steps, a case the change does not reach. Say it in the pull request's description, under a
 heading of its own, "Left out", each with what somebody who plays will miss; and in the report, so that the orchestrator files
 each as an entry or an item before the pull request lands. A comment in the code, a line in a list of differences or a test that
-passes over it is not saying it. Nothing left out is said too, in one line.
+passes over it is not saying it. Nothing left out is said too, in one line. This gives no leave to leave out what is not hard: a
+defect found in the change is mended in it (**pr-review**), and the item whose work is not all done stays in the queue and says
+what is left.
 
 ## Final report
 
@@ -251,3 +253,7 @@ that did not happen.
   orchestrator's, that no Workflow starts unless its brief names it, and the sentence in **orchestrating**
   and in **pr-review** that carry it are the same proposal. The Workflow's opt-in is the harness's
   requirement, not part of the proposal.
+- **How a thing left out is named** ("What is left out is named and queued"): the player's words are to flag what is hard to
+  implement or replicate and queue it instead of silently not doing it (inbox #3127 in coral-gecko). The heading, what each line
+  says, the line for nothing left out, what does not count as saying it, and that it reaches a part of a feature are the
+  orchestrator's, as are the sentences in **pr-review** and **orchestrating** that carry it.
